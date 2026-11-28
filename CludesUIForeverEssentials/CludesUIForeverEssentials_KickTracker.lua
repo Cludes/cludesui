@@ -86,7 +86,13 @@ local function Interrupters()
             local level = UnitLevel(unit)
             if not (Secret(guid) or Secret(name) or Secret(level)) then
                 local kick = KickFor(class, level)
-                if kick and guid and name then out[#out + 1] = { guid = guid, name = name, class = class, kick = kick } end
+                if kick and guid and name then
+                    -- Dead or offline: can kick nobody, so never "next".
+                    local dead, online = UnitIsDeadOrGhost(unit), UnitIsConnected(unit)
+                    local away = (not Secret(online) and online == false) and "offline"
+                        or ((not Secret(dead) and dead) and "dead") or nil
+                    out[#out + 1] = { guid = guid, name = name, class = class, kick = kick, away = away }
+                end
             end
         end
     end
@@ -162,8 +168,9 @@ local function Draw()
     for _, entry in ipairs(list) do
         entry.left = math.max(0, (readyAt[entry.guid] or 0) - now)
     end
-    -- Ready ones first, then the soonest.
+    -- Ready ones first, then the soonest; the dead and offline last.
     table.sort(list, function(a, b)
+        if (a.away == nil) ~= (b.away == nil) then return a.away == nil end
         if (a.left == 0) ~= (b.left == 0) then return a.left == 0 end
         if a.left ~= b.left then return a.left < b.left end
         return a.name < b.name
@@ -173,7 +180,9 @@ local function Draw()
         local entry = list[i]
         local row = Row(i)
         row.name:SetText(("%s%s|r  |cffa3adb5%s|r"):format(ClassHex(entry.class), entry.name, INTERRUPTS[entry.kick].name))
-        if entry.left == 0 then
+        if entry.away then
+            row.state:SetText("|cff808080" .. CUI.L(entry.away) .. "|r")
+        elseif entry.left == 0 then
             row.state:SetText(i == 1 and "|cff60d080next|r" or "|cff60d080ready|r")
         else
             row.state:SetText(("|cffffb040%ds|r"):format(math.ceil(entry.left)))

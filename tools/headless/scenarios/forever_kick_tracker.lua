@@ -23,6 +23,8 @@ UnitName = function(u) return members[u] and members[u][1] end
 UnitClass = function(u) return nil, members[u] and members[u][2] end
 UnitLevel = function(u) return members[u] and members[u][3] or 1 end
 UnitGUID = function(u) return members[u] and members[u][4] end
+UnitIsDeadOrGhost = function() return false end
+UnitIsConnected = function() return true end
 GetSpellBaseCooldown = function(id) return id == 1766 and 10000 or 0, 1500 end
 local function Show(label)
     KT.Draw()
@@ -45,3 +47,10 @@ HARNESS_FIRE_EVENT("UNIT_SPELLCAST_SUCCEEDED", "party1", "cast-1", 1767)
 Show("Sneaky kicked (rank 2)")
 HARNESS_ADVANCE(11)
 Show("eleven seconds later")
+
+-- The mage (first and next) dies and the rogue goes offline: the warrior is
+-- next, the dead and offline sit at the bottom.
+local gone = { player = "dead", party1 = "offline" }
+UnitIsDeadOrGhost = function(u) return gone[u] == "dead" end
+UnitIsConnected = function(u) return gone[u] ~= "offline" end
+Show("Me dead, Sneaky offline")
