@@ -85,11 +85,18 @@ local function GroupUnits()
     return units
 end
 
--- Everyone in the group: { name, class, level }.
+-- Everyone in the group who can cast: { name, class, level } (the dead and
+-- offline left out).
+local function CanAct(unit)
+    local dead, online = UnitIsDeadOrGhost(unit), UnitIsConnected(unit)
+    if not Secret(online) and online == false then return false end
+    return Secret(dead) or not dead
+end
+
 local function Roster()
     local list = {}
     for _, unit in ipairs(GroupUnits()) do
-        if UnitExists(unit) then
+        if UnitExists(unit) and CanAct(unit) then
             local name = UnitName(unit)
             local _, class = UnitClass(unit)
             local level = UnitLevel(unit)

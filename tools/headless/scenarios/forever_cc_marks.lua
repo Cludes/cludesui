@@ -40,6 +40,8 @@ local function Stub(e)
     e.UnitAffectingCombat = function() return target.combat or false end
     e.InCombatLockdown = function() return false end
     e.IsInInstance = function() return true, "party" end
+    e.UnitIsDeadOrGhost = function(u) return members[u] ~= nil and members[u].dead == true end
+    e.UnitIsConnected = function() return true end
 end
 Stub(_G)
 local said = {}
@@ -110,3 +112,12 @@ UnitGUID = function(u) return u == "target" and HIDDEN or nil end
 Press("GUID hidden, first humanoid", "Humanoid", 38, "Defias Thug")
 Press("GUID hidden, second humanoid", "Humanoid", 589, "Defias Pillager")
 CUI.Print = oldPrint
+
+-- The mage dead: a humanoid gets Sap from the rogue, not Polymorph from a corpse.
+CC.Reset()
+members.player.dead = true
+members.party3 = nil
+GetNumSubgroupMembers = function() return 2 end
+GetNumGroupMembers = function() return 3 end
+UnitGUID = function(u) return u == "target" and target.guid or nil end
+Press("mage dead, humanoid", "Humanoid", 38, "Defias Thug")
