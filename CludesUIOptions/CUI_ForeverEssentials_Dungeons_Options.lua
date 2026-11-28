@@ -4,8 +4,8 @@ local CUI = CludesUI
 --  CUI_ForeverEssentials_Dungeons_Options.lua
 --  Forever Tools > Dungeons: everything for dungeons and raids in one place:
 --  the Dungeon Journal, Dungeon Map and Boss Kill History, the CC Marker
---  Bar, Looking For Group, Group Inspect, the Instance Tracker and Raid
---  Debuffs. Each section reads and writes its own feature's keys (the same
+--  Bar, Res Helper, Interrupt Tracker, Who Pulled, Looking For Group, Group
+--  Inspect, the Instance Tracker and Raid Debuffs. Each section reads and writes its own feature's keys (the same
 --  ones it had on the General page).
 -------------------------------------------------------------------------------
 if not CUI._ModuleNS["CludesUIForeverEssentials"] then return end

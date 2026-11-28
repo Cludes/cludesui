@@ -130,7 +130,7 @@ CUI._WHATSNEW_PATCHES = {
                 module = "Forever Tools",
                 forever = true,
                 title = "Dungeons & Raids page",
-                desc = "Everything for dungeons and raids in one place in Forever Tools: the Journal, Dungeon Map, Boss Kills, CC Marker Bar, Res Helper, Looking For Group, Group Inspect, Instance Tracker and Raid Debuffs.",
+                desc = "Everything for dungeons and raids in one place in Forever Tools: the Journal, Dungeon Map, Boss Kills, CC Marker Bar, Res Helper, Interrupt Tracker, Who Pulled, Looking For Group, Group Inspect, Instance Tracker and Raid Debuffs.",
             },
             {
                 module = "Forever Tools",
