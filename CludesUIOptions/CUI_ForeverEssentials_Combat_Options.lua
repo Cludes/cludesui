@@ -161,6 +161,47 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
     end
 
     ---------------------------------------------------------------------------
+    --  WEAPON SKILLS
+    ---------------------------------------------------------------------------
+    local WS = CUI._WeaponSkills
+    if WS then
+        local function wsOff() return not WS.Get("enabled") end
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "WEAPON SKILLS", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Weapon Skill Warning",
+            tooltip = "Logging in and levelling up, chat warns when the weapon in your hands has a skill well behind its cap: a low weapon skill misses more. /cskills lists every weapon skill below its cap.",
+            getValue = function() return not wsOff() end,
+            setValue = function(val)
+                WS.Cfg().enabled = val and true or false
+                WS.Apply()
+            end,
+        }, {
+            type = "slider",
+            text = "Warn When Behind By",
+            min = 5,
+            max = 50,
+            step = 5,
+            disabled = wsOff,
+            getValue = function() return WS.Get("behind") end,
+            setValue = function(val) WS.Cfg().behind = math.floor(val + 0.5) end,
+        })
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "labeledButton",
+            text = "Your Weapon Skills",
+            buttonText = "Show",
+            width = 90,
+            tooltip = "Lists your weapon skills and Defense below their cap in chat. Also /cskills.",
+            onClick = function() WS.Show() end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
+    end
+
+    ---------------------------------------------------------------------------
     --  TRACKING REMINDER
     ---------------------------------------------------------------------------
     local TR = CUI._TrackingReminder

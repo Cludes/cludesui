@@ -4554,6 +4554,7 @@ local HELP_COMMANDS = {
     { "CUIGROUPQUESTS", "/clfm", "Group Quests: an LFM line for the group quests in your log" },
     { "CUIALTRESTED", "/calts", "Alt Rested XP: your other characters' rested XP" },
     { "CUIPROFCD", "/ccd", "Profession Cooldowns on all your characters" },
+    { "CUIWEAPONSKILLS", "/cskills", "Weapon Skills below their cap" },
     { "CUIPERF", "/cuiperf", "CPU time of each CludesUI addon" },
 }
 local function PrintHelp()

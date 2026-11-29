@@ -185,6 +185,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Weapon Skills",
+                desc = "Chat warns when the weapon in your hands has a skill well behind its cap, and /cskills lists every weapon skill still to train.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Profession Cooldowns",
                 desc = "Transmutes, Mooncloth and other long profession cooldowns are remembered per character: /ccd shows when each is ready, and logging in says which are ready now.",
             },
