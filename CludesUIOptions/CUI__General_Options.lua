@@ -185,6 +185,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Level-Up Summary",
+                desc = "With XP per Hour on, each new level says in chat how long it took and how many kills and quests it needed.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Kills to Level",
                 desc = "The XP per Hour card shows how many kills like your last ten are left to your next level.",
             },

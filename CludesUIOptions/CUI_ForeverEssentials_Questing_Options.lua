@@ -508,6 +508,13 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             Tog(xt, "kills", "Kills to Level", "How many kills like your last ten are left to your next level, on the card.", xOff)
         )
         cursorY = cursorY - height
+        _, height = W:DualRow(
+            hostFrame,
+            cursorY,
+            Tog(xt, "ding", "Level-Up Summary", "On each new level, a chat line says how long the level took and how many kills and quests it needed.", xOff),
+            { type = "label", text = "" }
+        )
+        cursorY = cursorY - height
 
         _, height = W:Spacer(hostFrame, cursorY, 20)
         cursorY = cursorY - height

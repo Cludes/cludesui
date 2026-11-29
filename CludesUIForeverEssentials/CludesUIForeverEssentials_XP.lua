@@ -6,7 +6,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  XP per Hour: this session's XP per hour, the time to your next level at
 --  that rate, an arrow when the rate is rising or falling, the session's time,
 --  how many kills like your last ones are left to level, and how long your
---  last levels took. Pause and reset buttons on the card;
+--  last levels took. On each new level a chat line says how long it took and
+--  how many kills and quests it needed. Pause and reset buttons on the card;
 --  /cxp start, pause or reset. Hidden at max level and, if you like, while
 --  resting.
 --  Group XP: a bar per group member with their level and XP. It needs them to
@@ -48,7 +49,7 @@ end
 -------------------------------------------------------------------------------
 local X = module.Feature(
     "xpTicker",
-    { enabled = false, hideResting = true, splits = true, history = 5, size = 16, kills = true },
+    { enabled = false, hideResting = true, splits = true, history = 5, size = 16, kills = true, ding = true },
     { point = "CENTER", relPoint = "CENTER", x = -300, y = 0 }
 )
 local TREND_WINDOW, TREND_MIN_SHARE = 180, 0.05
@@ -77,6 +78,7 @@ local function NoteKill(text)
     if not gained or gained <= 0 then return end
     killXP[#killXP + 1] = gained
     if #killXP > KILLS_KEPT then table.remove(killXP, 1) end
+    return true
 end
 
 -- Kills like your last ones left to level, and their average XP; nil before a kill.
@@ -97,7 +99,8 @@ local lastXP, lastXPMax
 local current, anchor -- the level being timed, and when its clock last started
 local trendBase, trendAt, trendDir = 0, 0, 0
 
--- Per character: { current = { level, base, partial }, levels = { [level] = { total } } }
+-- Per character: { current = { level, base, partial, kills, quests },
+-- levels = { [level] = { total, kills, quests } } }
 local function Splits()
     local c = X.Cfg()
     c.chars = c.chars or {}
@@ -128,7 +131,13 @@ local function TrackSplits(newLevel)
     end
     local level = newLevel or UnitLevel("player")
     if level > current.level then
-        cfg.levels[current.level] = { total = not current.partial and TimeThisLevel() or nil }
+        local took = not current.partial and TimeThisLevel() or nil
+        cfg.levels[current.level] = { total = took, kills = current.kills, quests = current.quests }
+        if newLevel and X.Get("ding") then
+            local counts = ("%d kills, %d quests"):format(current.kills or 0, current.quests or 0)
+            CUI.Print("|cff4cc9f0" .. CUI.L("Level") .. " " .. level .. "|r "
+                .. (took and CUI.Lf("reached in %1$s: %2$s.", Clock(took), counts) or CUI.Lf("reached: %s.", counts)))
+        end
         StartLevelTimer(cfg, true, level)
     elseif not anchor and not paused then
         anchor = GetTime()
@@ -293,7 +302,11 @@ xEv:SetScript("OnEvent", function(_, evt, arg1)
         return
     end
     if evt == "CHAT_MSG_COMBAT_XP_GAIN" then
-        NoteKill(arg1)
+        if NoteKill(arg1) and current then current.kills = (current.kills or 0) + 1 end
+        return
+    end
+    if evt == "QUEST_TURNED_IN" then
+        if current then current.quests = (current.quests or 0) + 1 end
         return
     end
     if evt == "PLAYER_XP_UPDATE" then
@@ -334,6 +347,7 @@ local function XApply()
         "PLAYER_LOGOUT",
         "UPDATE_EXHAUSTION",
         "CHAT_MSG_COMBAT_XP_GAIN",
+        "QUEST_TURNED_IN",
     }) do
         xEv:RegisterEvent(event)
     end
