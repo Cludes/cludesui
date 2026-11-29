@@ -352,6 +352,9 @@ local QUERY_SYNONYMS = {
     { "ah", { "auction" } },
     { "dps meter", { "damage meter" } },
     { "recount", { "damage meter" } },
+    { "boss mods", { "boss timeline" } },
+    { "dbm", { "boss timeline" } },
+    { "bigwigs", { "boss timeline" } },
     { "mplus", { "mythic", "keystone" } },
     -- Other words for the same thing
     { "transparency", { "opacity" } },
@@ -398,7 +401,8 @@ local QUERY_SYNONYMS = {
 }
 -- WoW Forever's Name Format (first or last names; Forever Essentials > General),
 -- the words players use for the Dungeons & Raids page's CC Marker Bar and Res Helper,
--- the World Map's Reveal Unexplored Areas and Journeys (route planning).
+-- the World Map's Reveal Unexplored Areas, Journeys (route planning) and the
+-- quest giver pins other addons are known for.
 if CUI.IS_FOREVER then
     for _, syn in ipairs({
         { "surname", { "name format" } },
@@ -416,6 +420,8 @@ if CUI.IS_FOREVER then
         { "navigation", { "journeys" } },
         { "tomtom", { "journeys" } },
         { "route planner", { "journeys" } },
+        { "questie", { "quest giver" } },
+        { "quest helper", { "quest giver" } },
     }) do
         QUERY_SYNONYMS[#QUERY_SYNONYMS + 1] = syn
     end
