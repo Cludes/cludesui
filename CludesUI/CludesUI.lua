@@ -4551,6 +4551,7 @@ local HELP_COMMANDS = {
     { "CUILFG", "/clfg", "Looking For Group: browse, apply to and list groups" },
     { "CUICCMARK", "/ccmark", "CC Marker Bar: raid marks and crowd control assignments" },
     { "CUIQUESTSHARE", "/cshare", "Quest Sharing: share your quests with group members who lack them" },
+    { "CUIGROUPQUESTS", "/clfm", "Group Quests: an LFM line for the group quests in your log" },
     { "CUIPERF", "/cuiperf", "CPU time of each CludesUI addon" },
 }
 local function PrintHelp()

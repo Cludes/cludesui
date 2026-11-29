@@ -95,6 +95,18 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             onClick = function() QS.Share() end,
         })
         cursorY = cursorY - height
+        local GQ = CUI._GroupQuests
+        if GQ then
+            _, height = W:DualRow(hostFrame, cursorY, {
+                type = "labeledButton",
+                text = "Find a Group for Group Quests",
+                buttonText = "Post",
+                width = 90,
+                tooltip = "Writes an LFM line for the group quests in your log that are not done yet into the chat box for the looking-for-group channel (or General); press Enter to post it. Also /clfm.",
+                onClick = function() GQ.Post() end,
+            }, { type = "label", text = "" })
+            cursorY = cursorY - height
+        end
     end
 
     ---------------------------------------------------------------------------

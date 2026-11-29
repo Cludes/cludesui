@@ -185,6 +185,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Group Quest LFM",
+                desc = "/clfm writes an LFM line for the group quests in your log into the chat box for the looking-for-group channel; press Enter to post it.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Quest Log Space",
                 desc = "When your quest log is nearly full, chat says so and names the quests far below your level that are worth abandoning.",
             },
