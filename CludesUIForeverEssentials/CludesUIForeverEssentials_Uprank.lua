@@ -9,7 +9,9 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  each spell is remembered per character and per pet, so a rank learned
 --  while the option was off or the pet was away is caught at the next check.
 --  A character's first check upranks everything; after that a lower rank
---  placed on purpose stays.
+--  placed on purpose stays. Each spec has its own bars, so the highest ranks
+--  are remembered per spec: swapping spec checks that spec's bars for every
+--  rank learned since it was last active (its first check upranks all).
 --
 --  Cost: nothing while off. While on, every event only marks what to read and
 --  one check per frame reads it: the player's whole spellbook at the first
@@ -109,6 +111,21 @@ local function Known()
     return mine
 end
 
+-- The active spec's remembered ranks (dual spec: each spec has its own bars).
+-- Without a spec, the character's own list.
+local function SpecRanks(known)
+    local index = C_SpecializationInfo and C_SpecializationInfo.GetSpecialization and C_SpecializationInfo.GetSpecialization()
+    index = Plain(index)
+    if not index then return known.player end
+    known.specs = known.specs or {}
+    local ranks = known.specs[index]
+    if not ranks then
+        ranks = {}
+        known.specs[index] = ranks
+    end
+    return ranks
+end
+
 -- Marks every name whose highest rank is not the remembered one, then remembers it.
 local function Diff(nowTime, was, into)
     for name, ident in pairs(nowTime) do
@@ -121,7 +138,7 @@ end
 
 -- The spells learned since the last check, each on its own; false when one is
 -- not in the spellbook yet, so the check reads the whole book instead.
-local function ProbeLearned(known)
+local function ProbeLearned(ranks)
     for ident in pairs(learned) do
         local name = C_Spell.GetSpellName(ident)
         local slot, bank = C_SpellBook.FindSpellBookSlotForSpell(ident)
@@ -130,9 +147,9 @@ local function ProbeLearned(known)
             bank == PLAYER
             and not C_SpellBook.IsSpellBookItemPassive(slot, PLAYER)
             and not C_SpellBook.IsSpellBookItemLowRank(slot, PLAYER)
-            and known.player[name] ~= ident
+            and ranks[name] ~= ident
         then
-            known.player[name] = ident
+            ranks[name] = ident
             pending.player[name] = true
         end
     end
@@ -210,11 +227,12 @@ end
 local function Check()
     flusher:Hide()
     local known = Known()
+    local ranks = SpecRanks(known)
     if next(learned) then
-        if not wantPlayer and not ProbeLearned(known) then wantPlayer = true end
+        if not wantPlayer and not ProbeLearned(ranks) then wantPlayer = true end
         wipe(learned)
     end
-    if wantPlayer then Diff(ReadPlayerTop(), known.player, pending.player) end
+    if wantPlayer then Diff(ReadPlayerTop(), ranks, pending.player) end
     if wantPet then
         local key = PetKey()
         if key and ReadPetTop() then
@@ -243,6 +261,14 @@ end
 local function OnEvent(_, evt, spellId)
     if evt == "CURSOR_CHANGED" then
         Flush()
+        return
+    end
+    if evt == "PLAYER_SPECIALIZATION_CHANGED" then
+        -- The other spec's bars load a moment after the swap; then read them.
+        C_Timer.After(1, function()
+            wantPlayer = true
+            Queue()
+        end)
         return
     end
     if evt == "LEARNED_SPELL_IN_SKILL_LINE" then
@@ -282,6 +308,7 @@ local function Apply()
     events:RegisterEvent("SPELLS_CHANGED")
     events:RegisterEvent("PET_BAR_UPDATE")
     events:RegisterUnitEvent("UNIT_PET", "player")
+    events:RegisterUnitEvent("PLAYER_SPECIALIZATION_CHANGED", "player")
     if login then
         -- At login the spellbook is not ready yet: the SPELLS_CHANGED that follows reads it.
         firstScan = true
