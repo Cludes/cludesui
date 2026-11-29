@@ -185,6 +185,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Quest Sharing",
+                desc = "/cshare (or Share Now on the Questing page) shares your quests with group members who do not have them yet.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Mark bosses on the Dungeon Map",
                 desc = "Click a boss on the Dungeon Map to mark it killed or skipped, and the route moves on to the next.",
             },

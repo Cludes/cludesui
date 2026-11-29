@@ -67,6 +67,37 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
     end
 
     ---------------------------------------------------------------------------
+    --  QUEST SHARING
+    ---------------------------------------------------------------------------
+    local QS = CUI._QuestShare
+    if QS then
+        local function qsOff() return not QS.Get("enabled") end
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "QUEST SHARING", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Quest Sharing",
+            tooltip = "/cshare shares every quest in your log that can be shared and that someone in your group does not have, one every few seconds, and says which quests go to whom.",
+            getValue = function() return not qsOff() end,
+            setValue = function(val)
+                QS.Cfg().enabled = val and true or false
+                QS.Apply()
+            end,
+        }, {
+            type = "labeledButton",
+            text = "Share Missing Quests",
+            buttonText = "Share Now",
+            width = 90,
+            disabled = qsOff,
+            tooltip = "Shares your quests with group members who do not have them. Also /cshare.",
+            onClick = function() QS.Share() end,
+        })
+        cursorY = cursorY - height
+    end
+
+    ---------------------------------------------------------------------------
     --  DISCOVERY
     ---------------------------------------------------------------------------
     local DC = CUI._Discovery

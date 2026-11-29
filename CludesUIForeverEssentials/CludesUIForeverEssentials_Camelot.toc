@@ -44,6 +44,7 @@ CludesUIForeverEssentials_Journal.lua
 CludesUIForeverEssentials_JournalData.lua
 CludesUIForeverEssentials_DungeonMap.lua
 CludesUIForeverEssentials_DungeonQuests.lua
+CludesUIForeverEssentials_QuestShare.lua
 CludesUIForeverEssentials_BossKills.lua
 CludesUIForeverEssentials_LFG.lua
 CludesUIForeverEssentials_LFGWindow.lua
