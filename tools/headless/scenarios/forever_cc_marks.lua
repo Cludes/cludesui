@@ -121,3 +121,27 @@ GetNumSubgroupMembers = function() return 2 end
 GetNumGroupMembers = function() return 3 end
 UnitGUID = function(u) return u == "target" and target.guid or nil end
 Press("mage dead, humanoid", "Humanoid", 38, "Defias Thug")
+
+-- Right-click CC picks by hand: the choices list everyone free with their
+-- control; picking Sap from Sneaky wins over the automatic Polymorph for one
+-- press, then CC picks automatically again.
+CC.Reset()
+members.player.dead = nil
+local names = {}
+for _, option in ipairs(CC.Choices()) do names[#names + 1] = option.control.name .. ": " .. option.player end
+OUT:write("== choices: " .. table.concat(names, ", ") .. "\n")
+for _, option in ipairs(CC.Choices()) do
+    if option.control.name == "Sap" then CC.Choose(option) end
+end
+Press("picked by hand: Sap from Sneaky", "Humanoid", 38, "Defias Thug")
+OUT:write("== hand pick kept after the press: " .. tostring(CC.Chosen() ~= nil) .. "\n")
+Press("next humanoid, automatic again", "Humanoid", 589, "Defias Pillager")
+local menuRows
+local showMenu = CUI.ShowContextMenu
+CUI.ShowContextMenu = function(owner, items, ...)
+    menuRows = items and #items
+    return showMenu(owner, items, ...)
+end
+button:GetScript("PreClick")(button, "RightButton")
+CUI.ShowContextMenu = showMenu
+OUT:write(("== right-click: macro %q, menu rows %s\n"):format(button:GetAttribute("macrotext") or "", tostring(menuRows)))

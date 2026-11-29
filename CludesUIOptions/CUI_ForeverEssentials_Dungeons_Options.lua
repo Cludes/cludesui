@@ -121,7 +121,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "CC Marker Bar",
-            tooltip = "A bar with the raid marks, plus CC: target a mob and press it to give it the crowd control that works on it (Polymorph, Sap, Shackle Undead, Hibernate, Banish or Freezing Trap) from someone in your group who can cast it, mark it and say so in chat. Shift-drag to move it; /ccmark shows or hides it; key binding under CludesUI CC Marker Bar.",
+            tooltip = "A bar with the raid marks, plus CC: target a mob and press it to give it the crowd control that works on it (Polymorph, Sap, Shackle Undead, Hibernate, Banish or Freezing Trap) from someone in your group who can cast it, mark it and say so in chat. Right-click CC to choose the control and player yourself. Shift-drag to move it; /ccmark shows or hides it; key binding under CludesUI CC Marker Bar.",
             getValue = function() return not cOff() end,
             setValue = function(val) Set("enabled", val and true or false) end,
         }, {

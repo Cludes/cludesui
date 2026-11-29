@@ -179,6 +179,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "CC by hand",
+                desc = "Right-click the CC Marker Bar's CC button to pick who crowd controls the next mob and with what, for when the game hides what a mob is.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Who Pulled",
                 desc = "In a dungeon or raid group, says who was first into each fight, and on which mob.",
             },

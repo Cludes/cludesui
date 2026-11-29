@@ -62,6 +62,7 @@ local CONTROLS = {
 CUI._CCControls = CONTROLS
 
 local assigned = {} -- mark -> { mob, control, player }
+local ChooseMenu -- below, with the bar
 local bar, assignButton, sayButton, listText
 local queued -- a show/hide waiting for combat to end
 
@@ -115,6 +116,25 @@ local function Busy(name)
     return false
 end
 
+-- A control picked by hand for the next CC press (right-click CC):
+-- { control, player }, or nil to pick automatically.
+local chosen
+
+-- Everyone free who could crowd control now: { control, player }, in the
+-- order controls are tried.
+local function Choices()
+    local list = {}
+    local roster = Roster()
+    for _, control in ipairs(CONTROLS) do
+        for _, member in ipairs(roster) do
+            if member.class == control.class and member.level >= control.level and not Busy(member.name) then
+                list[#list + 1] = { control = control, player = member.name }
+            end
+        end
+    end
+    return list
+end
+
 -- Immune by Creature Scout's data (nil when it is not loaded).
 local function Immune(npc, control)
     if not (control.mechanic and npc and CUI._Scout and CUI._Scout.Lookup) then return false end
@@ -161,8 +181,22 @@ local function KindOf(unit)
     end
 end
 
+-- The mark for a control on this mob: its own, or the first free one when
+-- another mob holds it (with no GUID to tell, always another).
+local function FreeMark(control, guid)
+    local mark = control.mark
+    if assigned[mark] and (guid == nil or assigned[mark].guid ~= guid) then
+        for m = 1, 6 do
+            if not assigned[m] then return m end
+        end
+        return nil
+    end
+    return mark
+end
+
 -- The best control for the target: control, player name, mark, GUID, mob
--- name and whether its type was unknown; or nil and why.
+-- name and whether its type was unknown; or nil and why. A control picked
+-- by hand (right-click CC) wins while that player is still free.
 local function Pick(unit)
     unit = unit or "target"
     if not UnitExists(unit) or UnitIsPlayer(unit) or UnitIsDead(unit) then return nil, "Target an enemy first." end
@@ -172,6 +206,14 @@ local function Pick(unit)
     local kind = KindOf(unit)
     local guid = Plain(UnitGUID(unit))
     local npc = NpcID(guid)
+    if chosen then
+        for _, option in ipairs(Choices()) do
+            if option.control == chosen.control and option.player == chosen.player then
+                local mark = FreeMark(chosen.control, guid)
+                if mark then return chosen.control, chosen.player, mark, guid, Plain(UnitName(unit)), false end
+            end
+        end
+    end
     local inCombat = UnitAffectingCombat(unit)
     local roster = Roster()
     local blocked
@@ -185,17 +227,7 @@ local function Pick(unit)
         if fits then
             for _, member in ipairs(roster) do
                 if member.class == control.class and member.level >= control.level and not Busy(member.name) then
-                    local mark = control.mark
-                    -- Taken by another mob (with no GUID to tell, always another).
-                    if assigned[mark] and (guid == nil or assigned[mark].guid ~= guid) then
-                        mark = nil
-                        for m = 1, 6 do
-                            if not assigned[m] then
-                                mark = m
-                                break
-                            end
-                        end
-                    end
+                    local mark = FreeMark(control, guid)
                     if mark then return control, member.name, mark, guid, Plain(UnitName(unit)), kind == nil end
                 end
             end
@@ -263,6 +295,22 @@ local function Assigned(control, player, mark, guid, mob)
     end
 end
 
+-- Right-click CC: pick who crowd controls the next mob, and with what. The
+-- pick lasts one press; Automatic goes back to the best fit.
+ChooseMenu = function(owner)
+    Kit.ContextMenu(owner, function(_, root)
+        root:CreateTitle(CUI.L("Next CC"))
+        root:CreateRadio(CUI.L("Automatic"), function() return chosen == nil end, function() chosen = nil end)
+        for _, option in ipairs(Choices()) do
+            root:CreateRadio(
+                ("%s: %s"):format(option.control.name, option.player),
+                function() return chosen ~= nil and chosen.control == option.control and chosen.player == option.player end,
+                function() chosen = option end
+            )
+        end
+    end)
+end
+
 -------------------------------------------------------------------------------
 --  The bar
 -------------------------------------------------------------------------------
@@ -319,8 +367,13 @@ local function BuildBar()
     assignButton:SetAttribute("type", "macro")
     assignButton:SetAttribute("macrotext", "")
     assignButton:SetPoint("LEFT", x, 0)
-    assignButton:SetScript("PreClick", function(self)
+    assignButton:SetScript("PreClick", function(self, button)
         pending = nil
+        if button == "RightButton" then
+            self:SetAttribute("macrotext", "")
+            ChooseMenu(self)
+            return
+        end
         if InCombatLockdown() then
             CUI.Print("|cff4cc9f0CC:|r assign crowd control before the pull: the game blocks it in combat.")
             return
@@ -340,7 +393,10 @@ local function BuildBar()
         pending = { control, player, mark, guid, mob }
     end)
     assignButton:SetScript("PostClick", function()
-        if pending then Assigned(unpack(pending)) end
+        if pending then
+            Assigned(unpack(pending))
+            chosen = nil -- a hand pick is for one press
+        end
         pending = nil
     end)
     assignButton:HookScript("OnEnter", function(self)
@@ -353,6 +409,10 @@ local function BuildBar()
         else
             GameTooltip:AddLine(player, 1, 0.6, 0.6, true)
         end
+        if chosen then
+            GameTooltip:AddLine(("Picked by hand: %s from %s"):format(chosen.control.name, chosen.player), 0.3, 0.8, 0.95, true)
+        end
+        GameTooltip:AddLine("Right-click: choose the control and player yourself.", 0.6, 0.6, 0.6, true)
         GameTooltip:Show()
     end)
     assignButton:HookScript("OnLeave", function() GameTooltip:Hide() end)
@@ -421,6 +481,9 @@ CUI._CCMarks = {
     Pick = Pick,
     Assigned = Assigned,
     Announce = Announce,
+    Choices = Choices,
+    Choose = function(option) chosen = option end,
+    Chosen = function() return chosen end,
     Reset = ClearAssignments,
     State = function() return assigned end,
     Toggle = function()
