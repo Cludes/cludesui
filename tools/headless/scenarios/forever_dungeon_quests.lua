@@ -34,6 +34,21 @@ for _ = 1, 30 do HARNESS_ADVANCE(0.1) end
 OUT:write("== summary: " .. tostring(printed[1]) .. "\n")
 OUT:write("== summary line now: " .. tostring(DQ.SummaryLine(dungeon)) .. "\n")
 
+-- In a party with two members under the dungeon's range: they are named.
+local party = { party1 = { "Sneaky", 15 }, party2 = { "Tanky", 20 }, party3 = { "Holy", 16 } }
+local realExists, realName, realLevel, realIsUnit = UnitExists, UnitName, UnitLevel, UnitIsUnit
+local realInGroup, realInRaid, realSubgroup = IsInGroup, IsInRaid, GetNumSubgroupMembers
+IsInGroup = function() return true end
+IsInRaid = function() return false end
+GetNumSubgroupMembers = function() return 3 end
+UnitExists = function(u) return party[u] ~= nil or realExists(u) end
+UnitName = function(u) return party[u] and party[u][1] or realName(u) end
+UnitLevel = function(u) return party[u] and party[u][2] or realLevel(u) end
+UnitIsUnit = function(a, b) return a == b end
+OUT:write("== summary in a party: " .. tostring(DQ.SummaryLine(dungeon)) .. "\n")
+UnitExists, UnitName, UnitLevel, UnitIsUnit = realExists, realName, realLevel, realIsUnit
+IsInGroup, IsInRaid, GetNumSubgroupMembers = realInGroup, realInRaid, realSubgroup
+
 -- The tooltip.
 local lines = {}
 local fake = { AddLine = function(_, t) lines[#lines + 1] = t end, AddDoubleLine = function(_, l, r) lines[#lines + 1] = l .. " | " .. r end }

@@ -173,6 +173,7 @@ end
 
 local lastSummary
 -- "(levels 17-26, you are 14)" when you are outside the dungeon's range.
+-- (GroupNote below names group members under it.)
 local function LevelNote(dungeon)
     local levels = dungeon.levels
     local low, high = levels and levels[1], levels and levels[#levels]
@@ -181,10 +182,36 @@ local function LevelNote(dungeon)
     return (" (levels %d-%d, you are %d)"):format(low, high, mine)
 end
 
+-- " Below its level range: Sneaky (15), Holy (16)." for group members under
+-- the dungeon's lowest level; "" when nobody is.
+local function GroupNote(dungeon)
+    local levels = dungeon.levels
+    local low = levels and levels[1]
+    if not low or not IsInGroup() then return "" end
+    local prefix, count = IsInRaid() and "raid" or "party", IsInRaid() and GetNumGroupMembers() or GetNumSubgroupMembers()
+    local under = {}
+    for i = 1, count do
+        local unit = prefix .. i
+        if UnitExists(unit) and not UnitIsUnit(unit, "player") then
+            local name, level = UnitName(unit), UnitLevel(unit)
+            local hidden = issecretvalue and (issecretvalue(name) or issecretvalue(level))
+            if not hidden and name and level and level > 0 and level < low then
+                under[#under + 1] = ("%s (%d)"):format(Ambiguate(name, "short"), level)
+            end
+        end
+    end
+    if #under == 0 then return "" end
+    return " Below its level range: " .. table.concat(under, ", ") .. "."
+end
+
 local function SummaryLine(dungeon)
     local rows = QuestsOf(dungeon)
     local levelNote = LevelNote(dungeon)
-    if #rows == 0 then return levelNote ~= "" and (dungeon.name .. levelNote .. ".") or nil end
+    local groupNote = GroupNote(dungeon)
+    if #rows == 0 then
+        if levelNote == "" and groupNote == "" then return nil end
+        return dungeon.name .. levelNote .. "." .. groupNote
+    end
     local inLog, done, todo, firstTodo = Tally(rows)
     local parts = {}
     if inLog > 0 then parts[#parts + 1] = (inLog == 1 and "1 quest" or inLog .. " quests") .. " in your log" end
@@ -192,7 +219,7 @@ local function SummaryLine(dungeon)
     if done > 0 and inLog == 0 and todo == 0 then parts[#parts + 1] = "all done" end
     local line = dungeon.name .. levelNote .. ": " .. table.concat(parts, ", ") .. "."
     if inLog == 0 and firstTodo and firstTodo[QUEST_WHERE] then line = line .. " " .. firstTodo[QUEST_NAME] .. " is given at " .. firstTodo[QUEST_WHERE] .. "." end
-    return line
+    return line .. groupNote
 end
 
 local events = CreateFrame("Frame")

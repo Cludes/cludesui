@@ -63,7 +63,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             _, height = W:DualRow(hostFrame, cursorY, {
                 type = "toggle",
                 text = "Dungeon Quests on Entering",
-                tooltip = "A chat line as you enter a dungeon: how many of its quests are in your log, and how many you have not picked up yet (with where the first is given). The Dungeon Map's Quests button lists them; click it to share yours with your group.",
+                tooltip = "A chat line as you enter a dungeon: how many of its quests are in your log, and how many you have not picked up yet (with where the first is given), and which group members are below its level range. The Dungeon Map's Quests button lists them; click it to share yours with your group.",
                 getValue = function() return DQ.Get("summary") end,
                 setValue = function(val)
                     DQ.Cfg().summary = val and true or false
