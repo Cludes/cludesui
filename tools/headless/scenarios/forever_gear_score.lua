@@ -58,3 +58,16 @@ if sheet then
     local line = GS.SheetText()
     OUT:write("== character sheet: " .. Plain(tostring(line)) .. "\n")
 end
+
+-- The game can hand a unit token back as a secret value (GameTooltip:GetUnit,
+-- unit events); UnitGUID refuses one, so it must never reach UnitGUID.
+local HIDDEN = {}
+local realSecret = issecretvalue
+issecretvalue = function(v) return v == HIDDEN or (realSecret and realSecret(v)) or false end
+local realGuid = UnitGUID
+rawset(_G, "UnitGUID", function(unit)
+    if unit == HIDDEN then error("UnitGUID: secret unit token") end
+    return realGuid(unit)
+end)
+local ok, err = pcall(HARNESS_FIRE_EVENT, "UNIT_INVENTORY_CHANGED", HIDDEN)
+OUT:write("== secret unit token on a gear change: " .. (ok and "ignored" or ("ERROR " .. tostring(err))) .. string.char(10))

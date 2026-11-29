@@ -121,10 +121,12 @@ end
 -------------------------------------------------------------------------------
 local known = {} -- guid -> { score, level, complete, when }
 
--- A unit's GUID, or nil while the game hands it back as a secret value (those
--- can be neither compared nor used as a table key).
+-- A unit's GUID, or nil while the game hands it (or the unit token itself,
+-- as GameTooltip:GetUnit can) back as a secret value: those can be neither
+-- compared nor used as a table key, and UnitGUID refuses a secret token.
 local function Guid(unit)
-    local guid = unit and UnitGUID(unit)
+    if not unit or (issecretvalue and issecretvalue(unit)) then return nil end
+    local guid = UnitGUID(unit)
     if guid and issecretvalue and issecretvalue(guid) then return nil end
     return guid
 end
