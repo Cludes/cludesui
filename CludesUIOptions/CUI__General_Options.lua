@@ -185,6 +185,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Profession Cooldowns",
+                desc = "Transmutes, Mooncloth and other long profession cooldowns are remembered per character: /ccd shows when each is ready, and logging in says which are ready now.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Alt Rested XP",
                 desc = "/calts shows how much rested XP each of your other characters has built up since you logged them out, and when they will be full.",
             },

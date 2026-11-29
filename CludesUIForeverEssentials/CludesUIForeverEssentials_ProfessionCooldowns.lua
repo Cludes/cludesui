@@ -1,0 +1,133 @@
+if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_ClientGate.lua)
+local CUI = CludesUI
+if not (CUI and CUI.IS_FOREVER) then return end
+-------------------------------------------------------------------------------
+--  CludesUIForeverEssentials_ProfessionCooldowns.lua  (WoW Forever only)
+--  Profession Cooldowns: any spell you cast with a cooldown of more than six
+--  hours (transmutes, Mooncloth and the like; the Hearthstone and class
+--  cooldowns are shorter) is remembered per character with when it is ready
+--  again. /ccd lists them for all your characters; logging in says which
+--  are ready now, on any character. Nothing is listed by hand, so new ones
+--  are picked up as you use them.
+--  Account data outside the settings: CludesUIDB.professionCooldowns[guid].
+-------------------------------------------------------------------------------
+local _, module = ...
+
+local F = module.Feature("professionCooldowns", { enabled = true, remindAtLogin = true })
+local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
+
+local LONG = 6 * 3600 -- shorter cooldowns are not profession ones
+
+local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) and v or nil end
+
+local function Store()
+    local all = CludesUIDB.professionCooldowns
+    if type(all) ~= "table" then
+        all = {}
+        CludesUIDB.professionCooldowns = all
+    end
+    return all
+end
+
+local function Mine()
+    local guid = Plain(UnitGUID("player"))
+    if not guid then return nil end
+    local all = Store()
+    local _, class = UnitClass("player")
+    local entry = all[guid] or { spells = {} }
+    entry.name, entry.class = UnitName("player"), class
+    all[guid] = entry
+    return entry
+end
+
+-- After a cast: a long cooldown is remembered with its ready time (clock time).
+local function Note(spellID)
+    local cd = C_Spell.GetSpellCooldown(spellID)
+    local start, duration = cd and Plain(cd.startTime), cd and Plain(cd.duration)
+    if not (start and duration and duration > LONG) then return end
+    local mine = Mine()
+    if not mine then return end
+    mine.spells[spellID] = { name = C_Spell.GetSpellName(spellID) or ("#" .. spellID), readyAt = time() + (start + duration - GetTime()) }
+end
+
+local function Left(seconds)
+    if seconds <= 0 then return CUI.L("ready") end
+    local hours = math.floor(seconds / 3600)
+    if hours >= 24 then return ("%dd %dh"):format(math.floor(hours / 24), hours % 24) end
+    if hours >= 1 then return ("%dh %dm"):format(hours, math.floor(seconds % 3600 / 60)) end
+    return ("%dm"):format(math.max(1, math.floor(seconds / 60 + 0.5)))
+end
+
+local function ClassName(entry)
+    local cc = entry.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[entry.class]
+    return cc and ("|cff%02x%02x%02x%s|r"):format(cc.r * 255, cc.g * 255, cc.b * 255, entry.name or "?") or (entry.name or "?")
+end
+
+-- Every remembered cooldown: { who, spell, left }, ready ones first.
+local function All(now)
+    now = now or time()
+    local list = {}
+    for _, entry in pairs(Store()) do
+        if type(entry) == "table" and type(entry.spells) == "table" then
+            for _, spell in pairs(entry.spells) do
+                list[#list + 1] = { who = ClassName(entry), spell = spell.name, left = (spell.readyAt or now) - now }
+            end
+        end
+    end
+    table.sort(list, function(a, b) return a.left < b.left end)
+    return list
+end
+
+local function Show()
+    local list = All()
+    if #list == 0 then
+        CUI.Print("|cff4cc9f0" .. CUI.L("Profession Cooldowns:") .. "|r " .. CUI.L("none yet: they are picked up when you use them (a transmute, Mooncloth...)."))
+        return
+    end
+    CUI.Print("|cff4cc9f0" .. CUI.L("Profession Cooldowns:") .. "|r")
+    for _, row in ipairs(list) do
+        local when = row.left <= 0 and ("|cff60d080" .. CUI.L("ready") .. "|r") or Left(row.left)
+        CUI.Print(("   %s: %s, %s"):format(row.who, row.spell, when))
+    end
+end
+
+-- At login: the ones ready now, on any character.
+local function Remind()
+    local ready = {}
+    for _, row in ipairs(All()) do
+        if row.left <= 0 then ready[#ready + 1] = ("%s (%s)"):format(row.spell, row.who) end
+    end
+    if #ready > 0 then
+        CUI.Print("|cff4cc9f0" .. CUI.L("Profession Cooldowns:") .. "|r " .. CUI.L("ready:") .. " " .. table.concat(ready, ", ") .. ".")
+    end
+end
+
+SLASH_CUIPROFCD1 = "/ccd"
+SlashCmdList.CUIPROFCD = Show
+
+local events = CreateFrame("Frame")
+local reminded = false
+events:SetScript("OnEvent", function(_, event, unit, _, spellID)
+    if event == "UNIT_SPELLCAST_SUCCEEDED" then
+        spellID = Plain(spellID)
+        -- The cooldown is set a moment after the cast.
+        if spellID then C_Timer.After(1, function() Note(spellID) end) end
+        return
+    end
+    -- PLAYER_ENTERING_WORLD: once a session.
+    if not reminded then
+        reminded = true
+        if Get("remindAtLogin") then C_Timer.After(5, Remind) end
+    end
+end)
+
+local function Apply()
+    events:UnregisterAllEvents()
+    if not Enabled() then return end
+    events:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
+    events:RegisterEvent("PLAYER_ENTERING_WORLD")
+end
+
+CUI._ProfessionCooldowns = { Get = Get, Cfg = Cfg, Apply = Apply, Show = Show, All = All, Note = Note, Remind = Remind }
+
+F.Start(Apply)

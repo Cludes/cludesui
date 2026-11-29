@@ -141,6 +141,46 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
     end
 
     ---------------------------------------------------------------------------
+    --  PROFESSION COOLDOWNS
+    ---------------------------------------------------------------------------
+    local PC = CUI._ProfessionCooldowns
+    if PC then
+        local function pcOff() return not PC.Get("enabled") end
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "PROFESSION COOLDOWNS", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Profession Cooldowns",
+            tooltip = "Remembers your long profession cooldowns (transmutes, Mooncloth and the like) per character as you use them, so /ccd shows when each is ready on all your characters.",
+            getValue = function() return not pcOff() end,
+            setValue = function(val)
+                PC.Cfg().enabled = val and true or false
+                PC.Apply()
+            end,
+        }, {
+            type = "toggle",
+            text = "Say What Is Ready at Login",
+            disabled = pcOff,
+            tooltip = "Logging in, chat lists the profession cooldowns ready now, on any of your characters.",
+            getValue = function() return PC.Get("remindAtLogin") end,
+            setValue = function(val) PC.Cfg().remindAtLogin = val and true or false end,
+        })
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "labeledButton",
+            text = "All Characters",
+            buttonText = "Show",
+            width = 90,
+            disabled = pcOff,
+            tooltip = "Lists every remembered profession cooldown in chat. Also /ccd.",
+            onClick = function() PC.Show() end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
+    end
+
+    ---------------------------------------------------------------------------
     --  THE MARKET
     ---------------------------------------------------------------------------
     local MK = CUI._Market

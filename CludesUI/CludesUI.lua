@@ -4553,6 +4553,7 @@ local HELP_COMMANDS = {
     { "CUIQUESTSHARE", "/cshare", "Quest Sharing: share your quests with group members who lack them" },
     { "CUIGROUPQUESTS", "/clfm", "Group Quests: an LFM line for the group quests in your log" },
     { "CUIALTRESTED", "/calts", "Alt Rested XP: your other characters' rested XP" },
+    { "CUIPROFCD", "/ccd", "Profession Cooldowns on all your characters" },
     { "CUIPERF", "/cuiperf", "CPU time of each CludesUI addon" },
 }
 local function PrintHelp()
