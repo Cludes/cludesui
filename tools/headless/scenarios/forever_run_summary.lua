@@ -23,7 +23,7 @@ BreakUpLargeNumbers = function(n)
     return (s:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
 end
 GetCoinTextureString = function(c) return ("%dg %ds %dc"):format(c / 10000, (c % 10000) / 100, c % 100) end
--- (Items stay 0 here: the loot line prefix is read from the game's string at load.)
+LOOT_ITEM_SELF = "You receive loot: %s."
 local said = {}
 local oldPrint = CUI.Print
 CUI.Print = function(t) said[#said + 1] = (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T[^|]*|t", "")) end
@@ -40,8 +40,15 @@ HARNESS_FIRE_EVENT("ENCOUNTER_END", 2742, "Sneed", 1, 5, 0)
 HARNESS_FIRE_EVENT("ENCOUNTER_END", 2742, "Sneed", 1, 5, 1)
 xp = 6000
 HARNESS_FIRE_EVENT("PLAYER_XP_UPDATE", "player")
-HARNESS_FIRE_EVENT("CHAT_MSG_LOOT", (LOOT_SELF or "You receive loot: ") .. "[Thin Cloth]")
-HARNESS_FIRE_EVENT("CHAT_MSG_LOOT", (LOOT_SELF or "You receive loot: ") .. "[Linen Cloth]")
+-- Two greys and a white say nothing; a blue and a purple are named.
+local function Loot(colour, name)
+    HARNESS_FIRE_EVENT("CHAT_MSG_LOOT", ("You receive loot: |cff%s|Hitem:1::::::::|h[%s]|h|r."):format(colour, name))
+end
+Loot("9d9d9d", "Thin Cloth")
+Loot("ffffff", "Linen Cloth")
+Loot("0070dd", "Cruel Barb")
+Loot("a335ee", "Smite's Mighty Hammer")
+HARNESS_FIRE_EVENT("CHAT_MSG_LOOT", "Sneaky receives loot: |cffa335ee|Hitem:2::::::::|h[Not Mine]|h|r.")
 money = 80000
 -- Twenty minutes later, out.
 local realTime = time

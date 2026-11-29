@@ -117,7 +117,7 @@ end)
 local function StartVisit(reload)
     local name, _, _, _, _, _, _, mapID = GetInstanceInfo()
     if visit and visit.map == mapID then return end -- still the same visit
-    visit = { map = mapID, name = name, start = time(), deaths = 0, xp = 0, items = 0, bosses = 0, money = GetMoney() }
+    visit = { map = mapID, name = name, start = time(), deaths = 0, xp = 0, items = 0, bosses = 0, money = GetMoney(), loot = {} }
     lastXP, lastMax = UnitXP("player"), UnitXPMax("player")
     if not reload then
         local record = { t = time(), map = mapID }
@@ -142,10 +142,15 @@ local function StartVisit(reload)
 end
 
 local function Plural(n, word) return ("%d %s%s"):format(n, word, n == 1 and "" or "s") end
+-- Item link colours worth naming in a run's summary: rare, epic, legendary.
+local NOTABLE = { ["0070dd"] = true, ["a335ee"] = true, ["ff8000"] = true }
+local MAX_LOOT = 6
+
 local function Thousands(n) return BreakUpLargeNumbers and BreakUpLargeNumbers(n) or tostring(n) end
 
 -- "Deadmines: 24:10, 6 bosses, 1 death, 8,240 XP (61% of a level, 20,457 an
--- hour), 3g 12s, 14 items" (the parts with nothing to say are left out).
+-- hour), 3g 12s, 14 items. Loot: [Cruel Barb], [Smite's Mighty Hammer]" (the
+-- parts with nothing to say are left out).
 function module.RunSummaryText(name, seconds, run)
     local parts = { SecondsToClock and SecondsToClock(seconds) or (math.floor(seconds / 60) .. "m") }
     if (run.bosses or 0) > 0 then parts[#parts + 1] = run.bosses == 1 and "1 boss" or (run.bosses .. " bosses") end
@@ -164,7 +169,9 @@ function module.RunSummaryText(name, seconds, run)
         parts[#parts + 1] = Coins and Coins(gained) or (math.floor(gained / 10000) .. "g")
     end
     parts[#parts + 1] = Plural(run.items or 0, "item")
-    return (name or "?") .. ": " .. table.concat(parts, ", ")
+    local text = (name or "?") .. ": " .. table.concat(parts, ", ")
+    if run.loot and #run.loot > 0 then text = text .. ". " .. CUI.L("Loot:") .. " " .. table.concat(run.loot, ", ") end
+    return text
 end
 
 local function EndVisit()
@@ -185,6 +192,7 @@ local function EndVisit()
         items = val.items,
         bosses = val.bosses,
         money = math.max(0, GetMoney() - (val.money or GetMoney())),
+        loot = val.loot,
     })
     while #runs[unitGuid] > KEEP_RUNS do
         table.remove(runs[unitGuid])
@@ -246,8 +254,15 @@ end
 -------------------------------------------------------------------------------
 --  Events
 -------------------------------------------------------------------------------
-local LOOT_SELF = LOOT_ITEM_SELF and LOOT_ITEM_SELF:match("^(.-)%%s")
-local LOOT_SELF_MULTI = LOOT_ITEM_SELF_MULTIPLE and LOOT_ITEM_SELF_MULTIPLE:match("^(.-)%%s")
+-- The start of the game's "You receive loot: %s" lines, read on first use.
+local lootSelf, lootSelfMulti
+local function LootPrefixes()
+    if lootSelf == nil then
+        lootSelf = type(LOOT_ITEM_SELF) == "string" and LOOT_ITEM_SELF:match("^(.-)%%s") or false
+        lootSelfMulti = type(LOOT_ITEM_SELF_MULTIPLE) == "string" and LOOT_ITEM_SELF_MULTIPLE:match("^(.-)%%s") or false
+    end
+    return lootSelf, lootSelfMulti
+end
 
 local eventFrame = CreateFrame("Frame")
 eventFrame:SetScript("OnEvent", function(_, evt, a1, a2, _, _, a5)
@@ -276,9 +291,18 @@ eventFrame:SetScript("OnEvent", function(_, evt, a1, a2, _, _, a5)
         end
         lastXP, lastMax = xp, max
     elseif evt == "CHAT_MSG_LOOT" and type(a1) == "string" and not Secret(a1) then
-        local mine = (LOOT_SELF and a1:sub(1, #LOOT_SELF) == LOOT_SELF)
-            or (LOOT_SELF_MULTI and a1:sub(1, #LOOT_SELF_MULTI) == LOOT_SELF_MULTI)
-        if mine then visit.items = visit.items + 1 end
+        local single, multi = LootPrefixes()
+        local mine = (single and a1:sub(1, #single) == single) or (multi and a1:sub(1, #multi) == multi)
+        if mine then
+            visit.items = visit.items + 1
+            -- Rare and better (blue, purple, orange by the link's own colour,
+            -- read before the item is cached): kept for the summary.
+            local colour = a1:match("|c%x%x(%x%x%x%x%x%x)|Hitem:")
+            local link = a1:match("|c%x+|Hitem:.-|h.-|h|r")
+            if colour and link and NOTABLE[colour:lower()] and #visit.loot < MAX_LOOT then
+                visit.loot[#visit.loot + 1] = link
+            end
+        end
     end
     PaintHud()
 end)

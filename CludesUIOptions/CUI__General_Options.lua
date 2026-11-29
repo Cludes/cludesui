@@ -162,7 +162,7 @@ CUI._WHATSNEW_PATCHES = {
                 module = "Forever Tools",
                 forever = true,
                 title = "Better run summaries",
-                desc = "The summary after each dungeon shows bosses killed, how much of a level you gained, XP an hour and gold made.",
+                desc = "The summary after each dungeon shows bosses killed, how much of a level you gained, XP an hour, gold made and the blue and purple items you looted.",
             },
             {
                 module = "Forever Tools",

@@ -403,7 +403,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Instance Tracker",
-            tooltip = "Counts the new dungeons and raids your account enters in a rolling hour against the cap, times your runs, and prints a summary when you leave. Re-entering the same copy does not count again.",
+            tooltip = "Counts the new dungeons and raids your account enters in a rolling hour against the cap, times your runs, and prints a summary when you leave (time, bosses, XP, gold and the blue and purple items you looted). Re-entering the same copy does not count again.",
             getValue = function() return not itOff() end,
             setValue = function(val) ITSet("enabled", val and true or false) end,
         }, {
