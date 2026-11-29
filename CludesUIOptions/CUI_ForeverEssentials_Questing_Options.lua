@@ -98,6 +98,38 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
     end
 
     ---------------------------------------------------------------------------
+    --  QUEST LOG
+    ---------------------------------------------------------------------------
+    local QLS = CUI._QuestLogSpace
+    if QLS then
+        local function qlsOff() return not QLS.Get("enabled") end
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "QUEST LOG", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Quest Log Space Warning",
+            tooltip = "When accepting a quest leaves your log nearly full, chat says how many slots are left and names the quests furthest below your level, the ones worth abandoning.",
+            getValue = function() return not qlsOff() end,
+            setValue = function(val)
+                QLS.Cfg().enabled = val and true or false
+                QLS.Apply()
+            end,
+        }, {
+            type = "slider",
+            text = "Warn With Slots Left",
+            min = 0,
+            max = 5,
+            step = 1,
+            disabled = qlsOff,
+            getValue = function() return QLS.Get("warnAt") end,
+            setValue = function(val) QLS.Cfg().warnAt = math.floor(val + 0.5) end,
+        })
+        cursorY = cursorY - height
+    end
+
+    ---------------------------------------------------------------------------
     --  DISCOVERY
     ---------------------------------------------------------------------------
     local DC = CUI._Discovery

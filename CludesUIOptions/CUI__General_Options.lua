@@ -185,6 +185,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Quest Log Space",
+                desc = "When your quest log is nearly full, chat says so and names the quests far below your level that are worth abandoning.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Repair Check",
                 desc = "Walking into a dungeon or raid, chat names any worn or broken gear so you can repair before the first pull.",
             },
