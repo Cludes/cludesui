@@ -657,8 +657,8 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
-                title = "Layer Tracker",
-                desc = "Which layer you are on, a countdown before the game moves you, and the layer swap accepted for you when you join a group.",
+                title = "Layer Swap",
+                desc = "The layer swap is accepted for you when you join a group.",
             },
             {
                 module = "Forever Tools",

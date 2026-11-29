@@ -806,47 +806,18 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local LY = CUI._Layers
     if LY then
-        local lt, ls = LY.tracker, LY.swap
-        local function lOff() return not lt.Get("enabled") end
-        local function Set(key, val)
-            lt.Cfg()[key] = val
-            lt.Apply()
-        end
+        local ls = LY.swap
         _, height = W:Spacer(hostFrame, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "LAYERS", cursorY)
+        _, height = W:SectionHeader(hostFrame, "LAYERS", cursorY)
         cursorY = cursorY - height
-        CUI.BuildSectionUnlockJump(
-            heading,
-            { key = "CUI_LayerTracker", disabled = lOff, disabledTooltip = "Layer Tracker" }
-        )
         _, height = W:DualRow(hostFrame, cursorY, {
-            type = "toggle",
-            text = "Layer Tracker",
-            tooltip = "Which layer of the zone you are on, read from the NPCs around you. Hover it for the layers seen in this zone.",
-            getValue = function() return not lOff() end,
-            setValue = function(val) Set("enabled", val and true or false) end,
-        }, {
             type = "toggle",
             text = "Auto-Accept Layer Swap",
             tooltip = "Confirms the game's layer swap prompt when you join a group.",
             getValue = function() return ls.Get("enabled") end,
             setValue = function(val) ls.Cfg().enabled = val and true or false end,
-        })
-        cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
-            type = "toggle",
-            text = "Countdown to a Layer Change",
-            disabled = lOff,
-            getValue = function() return lt.Get("countdown") end,
-            setValue = function(val) Set("countdown", val and true or false) end,
-        }, {
-            type = "toggle",
-            text = "Say When You Move",
-            disabled = lOff,
-            getValue = function() return lt.Get("chat") end,
-            setValue = function(val) Set("chat", val and true or false) end,
-        })
+        }, { type = "label", text = "" })
         cursorY = cursorY - height
     end
 

@@ -7,7 +7,7 @@ local CUI = CludesUI
 --    * General -- quality of life features (built by CUI_ForeverEssentials_General_Options.lua)
 --    * Questing, Combat, Gear, Trade -- the General page's features by theme
 --      (CUI_ForeverEssentials_<Page>_Options.lua); Travel also takes Journeys,
---      boat timers, the Town Map and Layers
+--      boat timers, the Town Map and the layer swap
 --    * Dungeons -- "Dungeons & Raids": journal, map, kills, CC Marker Bar, LFG, inspect,
 --      instance tracker, raid debuffs (CUI_ForeverEssentials_Dungeons_Options.lua)
 --    * Travel -- flight timer (built by CUI_ForeverEssentials_Travel_Options.lua)
