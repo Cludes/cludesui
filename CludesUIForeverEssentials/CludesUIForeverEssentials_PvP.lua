@@ -300,7 +300,8 @@ do
         elseif event == "UPDATE_MOUSEOVER_UNIT" then
             NoteLevel("mouseover")
         elseif event == "NAME_PLATE_UNIT_ADDED" then
-            NoteLevel(unit)
+            -- A secret token (the game hides the unit): Unit* refuse it.
+            if not Secret(unit) then NoteLevel(unit) end
         else
             local levels = F.Read().levels
             if levels then

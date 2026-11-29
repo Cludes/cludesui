@@ -1317,6 +1317,9 @@ do
     end
 
     alertEvents:SetScript("OnEvent", function(_, evt, unitToken, onMinimap)
+        -- Unit and nameplate events can hand the token back as a secret
+        -- value, which Unit* refuse.
+        if (evt == "UNIT_FLAGS" or evt == "NAME_PLATE_UNIT_ADDED") and Secret(unitToken) then return end
         if evt == "UNIT_FLAGS" then
             if not shownGuid then return end
             local unitGuid = UnitGUID(unitToken)

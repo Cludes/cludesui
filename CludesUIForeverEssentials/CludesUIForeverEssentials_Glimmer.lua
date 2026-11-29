@@ -664,6 +664,8 @@ local function WatchSoft(_, elapsed)
 end
 
 highlightFrame:SetScript("OnEvent", function(_, evt, unit)
+    -- A nameplate token the game hands back as a secret value: Unit* refuse it.
+    if (evt == "NAME_PLATE_UNIT_ADDED" or evt == "NAME_PLATE_UNIT_REMOVED") and issecretvalue and issecretvalue(unit) then return end
     if evt == "PLAYER_REGEN_DISABLED" then
         ShowOnPlate(false)
         StopSparkle()

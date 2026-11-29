@@ -109,7 +109,8 @@ copyEvents:SetScript("OnEvent", function(_, evt, unitToken)
     elseif evt == "PLAYER_TARGET_CHANGED" then
         ReadCopy("target")
     elseif evt == "NAME_PLATE_UNIT_ADDED" then
-        ReadCopy(unitToken)
+        -- A secret token (the game hides the unit): Unit* refuse it.
+        if not Secret(unitToken) then ReadCopy(unitToken) end
     end
 end)
 
