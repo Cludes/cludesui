@@ -185,6 +185,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Pet Happiness Alert",
+                desc = "Hunters: when your pet becomes unhappy, a message says so with what it eats, so you feed it before it runs off.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Weapon Skills",
                 desc = "Chat warns when the weapon in your hands has a skill well behind its cap, and /cskills lists every weapon skill still to train.",
             },

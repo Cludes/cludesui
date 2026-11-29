@@ -202,6 +202,36 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
     end
 
     ---------------------------------------------------------------------------
+    --  PET HAPPINESS ALERT
+    ---------------------------------------------------------------------------
+    local PH = CUI._PetHappiness
+    if PH and select(2, UnitClass("player")) == "HUNTER" then
+        local function phOff() return not PH.Get("enabled") end
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "PET HAPPINESS ALERT", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Pet Happiness Alert",
+            tooltip = "When your pet becomes unhappy, a message on screen and in chat says so, with the damage it is doing and what it eats, so you feed it before it runs off.",
+            getValue = function() return not phOff() end,
+            setValue = function(val)
+                PH.Cfg().enabled = val and true or false
+                PH.Apply()
+            end,
+        }, {
+            type = "toggle",
+            text = "Also When Only Content",
+            disabled = phOff,
+            tooltip = "Warns one step earlier, when your pet drops from happy to content.",
+            getValue = function() return PH.Get("content") end,
+            setValue = function(val) PH.Cfg().content = val and true or false end,
+        })
+        cursorY = cursorY - height
+    end
+
+    ---------------------------------------------------------------------------
     --  TRACKING REMINDER
     ---------------------------------------------------------------------------
     local TR = CUI._TrackingReminder
