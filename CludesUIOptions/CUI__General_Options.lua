@@ -185,6 +185,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Mark bosses on the Dungeon Map",
+                desc = "Click a boss on the Dungeon Map to mark it killed or skipped, and the route moves on to the next.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Who Pulled",
                 desc = "In a dungeon or raid group, says who was first into each fight, and on which mob.",
             },

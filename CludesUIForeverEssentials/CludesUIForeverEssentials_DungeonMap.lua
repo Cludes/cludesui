@@ -58,6 +58,7 @@ local FIT_MAP = 0.06 -- the same, for readings on the game's map (a share of its
 local MAX_READINGS = 12 -- per floor, oldest dropped
 local youDot, youLine, arrow, yardsText, ticker
 local Fit, DrawYou, PositionShown -- below, used by Draw
+local MarkByHand -- below Draw, used by the pins
 local fits = {} -- floor -> fit, for the dungeon on show (nil: not worked out yet)
 
 -------------------------------------------------------------------------------
@@ -132,6 +133,7 @@ local function PinEnter(pin)
     if entry.tag then GameTooltip:AddLine(CUI.L(({ rare = "Rare", optional = "Optional", quest = "Quest boss", chest = "Chest" })[entry.tag]), Pal.muted[1], Pal.muted[2], Pal.muted[3]) end
     if killed[entry.boss.npc] then GameTooltip:AddLine(CUI.L("Killed this run"), Pal.green[1], Pal.green[2], Pal.green[3]) end
     if module.BossKills then module.BossKills.AddToTooltip(GameTooltip, entry.boss) end
+    GameTooltip:AddLine(CUI.L(killed[entry.boss.npc] and "Click: mark not killed" or "Click: mark killed"), Pal.muted[1], Pal.muted[2], Pal.muted[3])
     GameTooltip:Show()
 end
 
@@ -149,6 +151,11 @@ local function NewPin()
     pin.text:SetPoint("CENTER")
     pin:SetScript("OnEnter", PinEnter)
     pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    pin:SetScript("OnMouseUp", function(self, button)
+        if button ~= "LeftButton" or not self.entry then return end
+        MarkByHand(self.entry)
+        if self:IsMouseOver() then PinEnter(self) end
+    end)
     return pin
 end
 
@@ -427,6 +434,16 @@ end
 -------------------------------------------------------------------------------
 --  Window
 -------------------------------------------------------------------------------
+-- A click on a boss pin marks it killed (or not) by hand, for a boss the
+-- game never reports or one skipped: the route moves on to the next. Not a
+-- reading for the map's line-up, as you may be anywhere.
+function MarkByHand(entry)
+    local npc = entry.boss.npc
+    killed[npc] = not killed[npc] or nil
+    manualFloor = false
+    Draw()
+end
+
 local function StepFloor(by)
     local floors = map and map.floors or 1
     floor = ((floor or 1) - 1 + by) % floors + 1
@@ -651,4 +668,5 @@ CUI._DungeonMap = {
     Enter = Enter,
     KilledEncounter = KilledEncounter,
     Killed = Killed,
+    MarkByHand = function(entry) MarkByHand(entry) end,
 }

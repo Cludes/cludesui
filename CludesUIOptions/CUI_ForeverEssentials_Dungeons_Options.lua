@@ -37,7 +37,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             _, height = W:DualRow(hostFrame, cursorY, {
                 type = "toggle",
                 text = "Dungeon Map",
-                tooltip = "Inside a dungeon, a small map with the route: bosses numbered in kill order and joined by a line, the next one ringed, killed ones dimmed. It turns to the next boss's floor and moves on with each kill. /cdmap shows or hides it; move it in Edit Layout.",
+                tooltip = "Inside a dungeon, a small map with the route: bosses numbered in kill order and joined by a line, the next one ringed, killed ones dimmed. It turns to the next boss's floor and moves on with each kill; click a boss to mark it killed (or not) yourself. /cdmap shows or hides it; move it in Edit Layout.",
                 getValue = function() return DM.Get("enabled") end,
                 setValue = function(val)
                     DM.Cfg().enabled = val and true or false
