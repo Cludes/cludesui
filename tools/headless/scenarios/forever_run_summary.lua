@@ -41,11 +41,17 @@ HARNESS_FIRE_EVENT("ENCOUNTER_END", 2742, "Sneed", 1, 5, 1)
 xp = 6000
 HARNESS_FIRE_EVENT("PLAYER_XP_UPDATE", "player")
 -- Two greys and a white say nothing; a blue and a purple are named.
-local function Loot(colour, name)
-    HARNESS_FIRE_EVENT("CHAT_MSG_LOOT", ("You receive loot: |cff%s|Hitem:1::::::::|h[%s]|h|r."):format(colour, name))
+-- Vendor prices: Thin Cloth 5c, Linen 13c, Cruel Barb 1g 20s, the hammer 3g.
+local PRICE = { ["Thin Cloth"] = 5, ["Linen Cloth"] = 13, ["Cruel Barb"] = 12000, ["Smite's Mighty Hammer"] = 30000 }
+C_Item.GetItemInfo = function(link)
+    local name = link:match("%[(.-)%]")
+    return name, link, 1, 1, 1, "", "", 1, "", 0, PRICE[name]
+end
+local function Loot(colour, name, count)
+    HARNESS_FIRE_EVENT("CHAT_MSG_LOOT", ("You receive loot: |cff%s|Hitem:1::::::::|h[%s]|h|r%s."):format(colour, name, count and ("x" .. count) or ""))
 end
 Loot("9d9d9d", "Thin Cloth")
-Loot("ffffff", "Linen Cloth")
+Loot("ffffff", "Linen Cloth", 3)
 Loot("0070dd", "Cruel Barb")
 Loot("a335ee", "Smite's Mighty Hammer")
 HARNESS_FIRE_EVENT("CHAT_MSG_LOOT", "Sneaky receives loot: |cffa335ee|Hitem:2::::::::|h[Not Mine]|h|r.")

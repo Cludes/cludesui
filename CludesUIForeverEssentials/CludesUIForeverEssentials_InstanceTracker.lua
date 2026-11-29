@@ -168,7 +168,12 @@ function module.RunSummaryText(name, seconds, run)
         local Coins = GetCoinTextureString or GetMoneyString
         parts[#parts + 1] = Coins and Coins(gained) or (math.floor(gained / 10000) .. "g")
     end
-    parts[#parts + 1] = Plural(run.items or 0, "item")
+    local items = Plural(run.items or 0, "item")
+    if (run.vendor or 0) > 0 then
+        local Coins = GetCoinTextureString or GetMoneyString
+        items = items .. " (" .. CUI.L("about") .. " " .. (Coins and Coins(run.vendor) or (math.floor(run.vendor / 10000) .. "g")) .. " " .. CUI.L("to a vendor") .. ")"
+    end
+    parts[#parts + 1] = items
     local text = (name or "?") .. ": " .. table.concat(parts, ", ")
     if run.loot and #run.loot > 0 then text = text .. ". " .. CUI.L("Loot:") .. " " .. table.concat(run.loot, ", ") end
     return text
@@ -193,6 +198,7 @@ local function EndVisit()
         bosses = val.bosses,
         money = math.max(0, GetMoney() - (val.money or GetMoney())),
         loot = val.loot,
+        vendor = val.vendor,
     })
     while #runs[unitGuid] > KEEP_RUNS do
         table.remove(runs[unitGuid])
@@ -301,6 +307,13 @@ eventFrame:SetScript("OnEvent", function(_, evt, a1, a2, _, _, a5)
             local link = a1:match("|c%x+|Hitem:.-|h.-|h|r")
             if colour and link and NOTABLE[colour:lower()] and #visit.loot < MAX_LOOT then
                 visit.loot[#visit.loot + 1] = link
+            end
+            -- What it sells for at a vendor, times the stack ("[Linen Cloth]x3").
+            -- An item the game has not cached yet counts nothing.
+            if link then
+                local price = select(11, C_Item.GetItemInfo(link))
+                local count = tonumber(a1:match("|h|r%s*x(%d+)")) or 1
+                if type(price) == "number" and price > 0 then visit.vendor = (visit.vendor or 0) + price * count end
             end
         end
     end
