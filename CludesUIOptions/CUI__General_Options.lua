@@ -185,6 +185,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Kills to Level",
+                desc = "The XP per Hour card shows how many kills like your last ten are left to your next level.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Pet Happiness Alert",
                 desc = "Hunters: when your pet becomes unhappy, a message says so with what it eats, so you feed it before it runs off.",
             },

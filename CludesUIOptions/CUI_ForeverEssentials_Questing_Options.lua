@@ -505,7 +505,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             hostFrame,
             cursorY,
             Num(xt, "size", "Text Size", 10, 28, 1, xOff),
-            { type = "label", text = "" }
+            Tog(xt, "kills", "Kills to Level", "How many kills like your last ten are left to your next level, on the card.", xOff)
         )
         cursorY = cursorY - height
 

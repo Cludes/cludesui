@@ -5,7 +5,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  CludesUIForeverEssentials_XP.lua  (WoW Forever only)
 --  XP per Hour: this session's XP per hour, the time to your next level at
 --  that rate, an arrow when the rate is rising or falling, the session's time,
---  and how long your last levels took. Pause and reset buttons on the card;
+--  how many kills like your last ones are left to level, and how long your
+--  last levels took. Pause and reset buttons on the card;
 --  /cxp start, pause or reset. Hidden at max level and, if you like, while
 --  resting.
 --  Group XP: a bar per group member with their level and XP. It needs them to
@@ -47,10 +48,47 @@ end
 -------------------------------------------------------------------------------
 local X = module.Feature(
     "xpTicker",
-    { enabled = false, hideResting = true, splits = true, history = 5, size = 16 },
+    { enabled = false, hideResting = true, splits = true, history = 5, size = 16, kills = true },
     { point = "CENTER", relPoint = "CENTER", x = -300, y = 0 }
 )
 local TREND_WINDOW, TREND_MIN_SHARE = 180, 0.05
+local KILLS_KEPT = 10 -- the last kills averaged for "kills to level"
+
+-- The XP of your last kills, read from the game's "<mob> dies, you gain N
+-- experience" line (its rested and group bonus forms start the same way).
+local killXP = {}
+local killPattern
+local function KillPattern()
+    if killPattern == nil then
+        local fmt = COMBATLOG_XPGAIN_FIRSTPERSON
+        -- The game's own wording, if it carries the number; else English.
+        if type(fmt) ~= "string" or not fmt:find("%d", 1, true) then fmt = "%s dies, you gain %d experience." end
+        fmt = fmt:gsub("%.$", "")
+        local pattern = "^" .. fmt:gsub("[%(%)%.%+%-%*%?%[%]%^%$]", "%%%0")
+        pattern = pattern:gsub("%%s", ".+"):gsub("%%d", "(%%d+)")
+        killPattern = pattern
+    end
+    return killPattern
+end
+
+local function NoteKill(text)
+    if type(text) ~= "string" or (issecretvalue and issecretvalue(text)) then return end
+    local gained = tonumber(text:match(KillPattern()))
+    if not gained or gained <= 0 then return end
+    killXP[#killXP + 1] = gained
+    if #killXP > KILLS_KEPT then table.remove(killXP, 1) end
+end
+
+-- Kills like your last ones left to level, and their average XP; nil before a kill.
+local function KillsToLevel()
+    if #killXP == 0 then return nil end
+    local sum = 0
+    for _, v in ipairs(killXP) do
+        sum = sum + v
+    end
+    local each = sum / #killXP
+    return math.ceil((UnitXPMax("player") - UnitXP("player")) / each), math.floor(each + 0.5)
+end
 
 local cardFrame
 local sessionStart, sessionXP = 0, 0
@@ -205,6 +243,9 @@ RefreshCard = function()
         local ding = (UnitXPMax("player") - UnitXP("player")) / rate * HOUR
         lines[#lines + 1] = "Ding in " .. Clock(ding)
     end
+    local kills, each
+    if X.Get("kills") then kills, each = KillsToLevel() end
+    if kills then lines[#lines + 1] = ("~%d kills to level |cff9aa6b2(%d xp each)|r"):format(kills, each) end
     lines[#lines + 1] = (paused and "|cffffb040paused|r  " or "") .. "Session " .. Clock(elapsed)
     if current then
         lines[#lines + 1] = ("Level %d  %s%s"):format(
@@ -251,6 +292,10 @@ xEv:SetScript("OnEvent", function(_, evt, arg1)
         if current then current.base = TimeThisLevel() end
         return
     end
+    if evt == "CHAT_MSG_COMBAT_XP_GAIN" then
+        NoteKill(arg1)
+        return
+    end
     if evt == "PLAYER_XP_UPDATE" then
         local xp, max = UnitXP("player"), UnitXPMax("player")
         local gained = xp >= lastXP and xp - lastXP or (lastXPMax - lastXP) + xp
@@ -288,6 +333,7 @@ local function XApply()
         "PLAYER_LEVEL_UP",
         "PLAYER_LOGOUT",
         "UPDATE_EXHAUSTION",
+        "CHAT_MSG_COMBAT_XP_GAIN",
     }) do
         xEv:RegisterEvent(event)
     end
