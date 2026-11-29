@@ -54,3 +54,14 @@ local gone = { player = "dead", party1 = "offline" }
 UnitIsDeadOrGhost = function(u) return gone[u] == "dead" end
 UnitIsConnected = function(u) return gone[u] ~= "offline" end
 Show("Me dead, Sneaky offline")
+
+-- Call Order posts the live interrupters, shortest cooldown first (the dead
+-- and offline left out); with everyone back, all three in order.
+local posted = {}
+C_ChatInfo.SendChatMessage = function(text, channel) posted[#posted + 1] = channel .. ": " .. text end
+C_ChatInfo.InChatMessagingLockdown = function() return false end
+IsInGroup = function() return true end
+KT.CallOrder()
+gone = {}
+KT.CallOrder()
+OUT:write("== Call Order: " .. table.concat(posted, " / ") .. string.char(10))

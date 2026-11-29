@@ -174,7 +174,7 @@ CUI._WHATSNEW_PATCHES = {
                 module = "Forever Tools",
                 forever = true,
                 title = "Interrupt Tracker",
-                desc = "A small list of your group's interrupts: whose is ready, how long until the others are, and whose turn is next.",
+                desc = "A small list of your group's interrupts: whose is ready, how long until the others are, and whose turn is next. Call Order posts a kick order to the group.",
             },
             {
                 module = "Forever Tools",

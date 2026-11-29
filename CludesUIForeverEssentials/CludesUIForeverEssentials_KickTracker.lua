@@ -107,6 +107,36 @@ local function Wanted()
     return inside and (kind == "party" or kind == "raid")
 end
 
+-- Call Order: the live interrupters, shortest cooldown first (they come back
+-- soonest, so the rotation goes round fastest), posted to the group:
+-- "Kick order: 1 Sneaky (Kick), 2 Tanky (Shield Bash), 3 Me (Counterspell)".
+local function KickOrder()
+    local live = {}
+    for _, entry in ipairs(Interrupters()) do
+        if not entry.away then live[#live + 1] = entry end
+    end
+    table.sort(live, function(a, b)
+        local ca, cb = Cooldown(a.kick), Cooldown(b.kick)
+        if ca ~= cb then return ca < cb end
+        return a.name < b.name
+    end)
+    local parts = {}
+    for i, entry in ipairs(live) do
+        parts[#parts + 1] = ("%d %s (%s)"):format(i, Ambiguate(entry.name, "short"), INTERRUPTS[entry.kick].name)
+    end
+    return #parts > 0 and ("Kick order: " .. table.concat(parts, ", ")) or nil
+end
+
+local function CallOrder()
+    local text = KickOrder()
+    if not text then return CUI.Print("|cff4cc9f0Interrupts:|r " .. CUI.L("nobody in your group has an interrupt.")) end
+    local channel = IsInRaid() and "RAID" or IsInGroup() and "PARTY" or nil
+    if not channel or (C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown()) then
+        return CUI.Print("|cff4cc9f0Interrupts:|r " .. text)
+    end
+    C_ChatInfo.SendChatMessage(text, channel)
+end
+
 local function Build()
     if panel then return panel end
     panel = CreateFrame("Frame", "CludesUIKickTracker", UIParent)
@@ -119,6 +149,12 @@ local function Build()
     title:SetPoint("TOPLEFT", 8, -8)
     title:SetText(CUI.L("Interrupts"))
     title:SetTextColor(Kit.Accent())
+    local call = Kit.Button(panel, "Call Order", 70, 16, CallOrder, {
+        key = "essentials",
+        size = 10,
+        tip = "Post a kick order to the group: everyone with an interrupt, shortest cooldown first.",
+    })
+    call:SetPoint("TOPRIGHT", -6, -5)
     F.Place(panel)
     panel:Hide()
     return panel
@@ -237,6 +273,8 @@ CUI._KickTracker = {
     Apply = Apply,
     Draw = Draw,
     State = function() return readyAt end,
+    KickOrder = KickOrder,
+    CallOrder = CallOrder,
 }
 
 F.Start(Apply, {

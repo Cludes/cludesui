@@ -219,7 +219,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Interrupt Tracker",
-            tooltip = "Your group's interrupts (Kick, Pummel or Shield Bash, Earth Shock, Counterspell) in a small list: ready or how long until it is, the first ready one marked next. Read from your group's casts, so it works for everyone.",
+            tooltip = "Your group's interrupts (Kick, Pummel or Shield Bash, Earth Shock, Counterspell) in a small list: ready or how long until it is, the first ready one marked next. Call Order posts a kick order to the group. Read from your group's casts, so it works for everyone.",
             getValue = function() return not kOff() end,
             setValue = function(val)
                 KT.Cfg().enabled = val and true or false
