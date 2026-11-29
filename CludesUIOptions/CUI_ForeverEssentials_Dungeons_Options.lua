@@ -240,6 +240,38 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
     end
 
     ---------------------------------------------------------------------------
+    --  REPAIR CHECK
+    ---------------------------------------------------------------------------
+    local GC = CUI._GearCheck
+    if GC then
+        local function gcOff() return not GC.Get("enabled") end
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "REPAIR CHECK", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Repair Check on Entering",
+            tooltip = "Walking into a dungeon or raid, chat names any piece of your gear below the durability you choose, broken ones first, so you can repair before the first pull.",
+            getValue = function() return not gcOff() end,
+            setValue = function(val)
+                GC.Cfg().enabled = val and true or false
+                GC.Apply()
+            end,
+        }, {
+            type = "slider",
+            text = "Warn Below (%)",
+            min = 10,
+            max = 90,
+            step = 5,
+            disabled = gcOff,
+            getValue = function() return GC.Get("below") end,
+            setValue = function(val) GC.Cfg().below = math.floor(val + 0.5) end,
+        })
+        cursorY = cursorY - height
+    end
+
+    ---------------------------------------------------------------------------
     --  WHO PULLED
     ---------------------------------------------------------------------------
     local PW = CUI._PullWatch

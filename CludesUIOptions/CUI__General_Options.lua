@@ -185,6 +185,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Repair Check",
+                desc = "Walking into a dungeon or raid, chat names any worn or broken gear so you can repair before the first pull.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Quest Sharing",
                 desc = "/cshare (or Share Now on the Questing page) shares your quests with group members who do not have them yet.",
             },
