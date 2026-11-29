@@ -185,6 +185,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Alt Rested XP",
+                desc = "/calts shows how much rested XP each of your other characters has built up since you logged them out, and when they will be full.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Group Quest LFM",
                 desc = "/clfm writes an LFM line for the group quests in your log into the chat box for the looking-for-group channel; press Enter to post it.",
             },

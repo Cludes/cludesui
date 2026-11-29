@@ -545,5 +545,36 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         cursorY = cursorY - height
     end
 
+    ---------------------------------------------------------------------------
+    --  ALT RESTED XP
+    ---------------------------------------------------------------------------
+    local AR = CUI._AltRested
+    if AR then
+        local function arOff() return not AR.Get("enabled") end
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "ALT RESTED XP", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Alt Rested XP",
+            tooltip = "Remembers each character's rested XP as you log out, so /calts can show how rested your other characters are now and when they will be full (estimated: 5% of a level per 8 hours at an inn, a quarter of that elsewhere, up to a level and a half).",
+            getValue = function() return not arOff() end,
+            setValue = function(val)
+                AR.Cfg().enabled = val and true or false
+                AR.Apply()
+            end,
+        }, {
+            type = "labeledButton",
+            text = "Your Characters",
+            buttonText = "Show",
+            width = 90,
+            disabled = arOff,
+            tooltip = "Lists your other characters' rested XP in chat. Also /calts.",
+            onClick = function() AR.Show() end,
+        })
+        cursorY = cursorY - height
+    end
+
     return math.abs(cursorY)
 end
