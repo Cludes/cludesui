@@ -621,7 +621,16 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
                 RW.Cfg().enabled = val and true or false
                 RW.Apply()
             end,
-        }, { type = "label", text = "" })
+        }, CUI._AutoRep and {
+            type = "toggle",
+            text = "Auto Watch Reputation",
+            tooltip = "Gaining reputation with a faction makes it the one your reputation bar follows, so the bar shows what you are working on. Losing reputation never changes it.",
+            getValue = function() return CUI._AutoRep.Get("enabled") end,
+            setValue = function(val)
+                CUI._AutoRep.Cfg().enabled = val and true or false
+                CUI._AutoRep.Apply()
+            end,
+        } or { type = "label", text = "" })
         cursorY = cursorY - height
     end
 
