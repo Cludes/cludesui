@@ -1,0 +1,55 @@
+if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_ClientGate.lua)
+local CUI = CludesUI
+if not (CUI and CUI.IS_FOREVER) then return end
+-------------------------------------------------------------------------------
+--  CludesUIForeverEssentials_AutoGreed.lua  (WoW Forever only)
+--  Auto Greed on Greens (off by default): in a group, every green item that
+--  comes up for a roll gets Greed for you, and chat says which. Blue and
+--  better are always left to you. A bind-on-pickup green still asks: the
+--  game's own confirmation comes up and is never clicked for you.
+-------------------------------------------------------------------------------
+local THIS_ADDON, module = ...
+
+local F = module.Feature("autoGreed", { enabled = false })
+local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
+
+local GREEN = 2
+local GREED = 2
+
+local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) and v or nil end
+
+local events = CreateFrame("Frame")
+events:SetScript("OnEvent", function(_, _, rollID)
+    rollID = Plain(rollID)
+    if not rollID then return end
+    local _, _, _, quality = GetLootRollItemInfo(rollID)
+    if Plain(quality) ~= GREEN then return end
+    RollOnLoot(rollID, GREED)
+    local link = GetLootRollItemLink and Plain(GetLootRollItemLink(rollID))
+    CUI.Print("|cff4cc9f0" .. CUI.L("Auto Greed:") .. "|r " .. (link or CUI.L("a green item")))
+end)
+
+local Apply
+
+-- If the game will not let addons roll, Auto Greed turns itself off and says
+-- so once, rather than failing on every roll.
+local blockWatch = CreateFrame("Frame")
+blockWatch:SetScript("OnEvent", function(_, _, addon, func)
+    if addon ~= THIS_ADDON or type(func) ~= "string" or not func:find("RollOnLoot", 1, true) then return end
+    Cfg().enabled = false
+    Apply()
+    CUI.Print("|cff4cc9f0" .. CUI.L("Auto Greed:") .. "|r " .. CUI.L("the game does not let addons roll on loot, so it is switched off."))
+end)
+
+function Apply()
+    events:UnregisterAllEvents()
+    blockWatch:UnregisterAllEvents()
+    if not Enabled() then return end
+    events:RegisterEvent("START_LOOT_ROLL")
+    blockWatch:RegisterEvent("ADDON_ACTION_BLOCKED")
+    blockWatch:RegisterEvent("ADDON_ACTION_FORBIDDEN")
+end
+
+CUI._AutoGreed = { Get = Get, Cfg = Cfg, Apply = Apply }
+
+F.Start(Apply)

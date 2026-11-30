@@ -509,5 +509,27 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     )
     cursorY = cursorY - height
 
+    ---------------------------------------------------------------------------
+    --  AUTO GREED
+    ---------------------------------------------------------------------------
+    local AG = CUI._AutoGreed
+    if AG then
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "AUTO GREED", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Auto Greed on Greens",
+            tooltip = "In a group, every green item that comes up for a roll gets Greed for you, and chat says which. Blue and better are always yours to roll. A bind-on-pickup green still asks you first.",
+            getValue = function() return AG.Get("enabled") end,
+            setValue = function(val)
+                AG.Cfg().enabled = val and true or false
+                AG.Apply()
+            end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
+    end
+
     return math.abs(cursorY)
 end

@@ -185,6 +185,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Auto Greed on Greens",
+                desc = "Off by default (Loot page): rolls Greed for you on green items in groups; blue and better stay yours.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Level-Up Summary",
                 desc = "With XP per Hour on, each new level says in chat how long it took and how many kills and quests it needed.",
             },
