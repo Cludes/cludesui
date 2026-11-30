@@ -1,0 +1,136 @@
+if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_ClientGate.lua)
+local CUI = CludesUI
+if not (CUI and CUI.IS_FOREVER) then return end
+-------------------------------------------------------------------------------
+--  CludesUIForeverEssentials_RaidCheck.lua  (WoW Forever only)
+--  Raid Check (/craidcheck): before a raid, who is offline, who is in another
+--  zone (and so needs a summon), who is dead, who is below level 60, and the
+--  tanks, healers and damage dealers. Shown to you only; "/craidcheck post"
+--  puts a short version in raid or party chat. When you start a ready check
+--  it runs by itself (a switch). From the group roster, never positions.
+-------------------------------------------------------------------------------
+local _, module = ...
+
+local F = module.Feature("raidCheck", { enabled = true, onReadyCheck = true })
+local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
+
+local MAX_LEVEL = 60
+
+local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) and v or nil end
+
+local function Short(name) return name and (name:gsub("%-.*$", "")) or "?" end
+
+-- Everyone in the group but you: { name, level, zone, online, dead, role }.
+local function Members()
+    local list = {}
+    if IsInRaid() then
+        local me = UnitName("player")
+        for i = 1, GetNumGroupMembers() do
+            local name, _, _, level, _, _, zone, online, dead, _, _, role = GetRaidRosterInfo(i)
+            name = Plain(name)
+            if name and Short(name) ~= me then
+                list[#list + 1] = { name = Short(name), level = Plain(level) or 0, zone = Plain(zone), online = online and true or false, dead = dead and true or false, role = Plain(role) }
+            end
+        end
+    elseif IsInGroup() then
+        for i = 1, GetNumSubgroupMembers() do
+            local unit = "party" .. i
+            if UnitExists(unit) then
+                list[#list + 1] = {
+                    name = Short(Plain(UnitName(unit))), level = Plain(UnitLevel(unit)) or 0,
+                    online = UnitIsConnected(unit) and true or false, dead = UnitIsDeadOrGhost(unit) and true or false,
+                    role = Plain(UnitGroupRolesAssigned(unit)),
+                }
+            end
+        end
+    end
+    return list
+end
+
+local function RoleOf(role)
+    if role == "TANK" or role == "MAINTANK" then return "tank" end
+    if role == "HEALER" then return "healer" end
+    if role == "DAMAGER" then return "damage" end
+    return "unset"
+end
+
+-- The findings: lists of names and role counts (you are counted too).
+local function Check()
+    local here = GetRealZoneText()
+    local out = { size = 1, offline = {}, away = {}, dead = {}, low = {}, roles = { tank = 0, healer = 0, damage = 0, unset = 0 } }
+    local mine = RoleOf(UnitGroupRolesAssigned("player"))
+    out.roles[mine] = out.roles[mine] + 1
+    for _, m in ipairs(Members()) do
+        out.size = out.size + 1
+        local role = RoleOf(m.role)
+        out.roles[role] = out.roles[role] + 1
+        if not m.online then
+            out.offline[#out.offline + 1] = m.name
+        else
+            if m.zone and here and m.zone ~= here then out.away[#out.away + 1] = ("%s (%s)"):format(m.name, m.zone) end
+            if m.dead then out.dead[#out.dead + 1] = m.name end
+        end
+        if m.level > 0 and m.level < MAX_LEVEL then out.low[#out.low + 1] = ("%s (%d)"):format(m.name, m.level) end
+    end
+    return out
+end
+
+local function Lines(c)
+    local lines = {}
+    local r = c.roles
+    lines[#lines + 1] = CUI.Lf("%1$d in the group. Tanks %2$d, healers %3$d, damage %4$d", c.size, r.tank, r.healer, r.damage)
+        .. (r.unset > 0 and CUI.Lf(", no role %d", r.unset) or "") .. "."
+    local function Add(label, list)
+        if #list > 0 then lines[#lines + 1] = label .. " " .. table.concat(list, ", ") end
+    end
+    Add(CUI.L("Offline:"), c.offline)
+    Add(CUI.L("Elsewhere (summon):"), c.away)
+    Add(CUI.L("Dead:"), c.dead)
+    Add(CUI.L("Below 60:"), c.low)
+    if #c.offline + #c.away + #c.dead + #c.low == 0 then lines[#lines + 1] = CUI.L("Everyone is online, here and alive.") end
+    return lines
+end
+
+local function Show()
+    if not IsInGroup() then
+        CUI.Print("|cff4cc9f0" .. CUI.L("Raid Check:") .. "|r " .. CUI.L("you are not in a group."))
+        return
+    end
+    for i, line in ipairs(Lines(Check())) do
+        CUI.Print((i == 1 and ("|cff4cc9f0" .. CUI.L("Raid Check:") .. "|r ") or "  ") .. line)
+    end
+end
+
+-- One short line for the group's chat.
+local function Post()
+    if not IsInGroup() then return Show() end
+    local c = Check()
+    local parts = {}
+    if #c.offline > 0 then parts[#parts + 1] = CUI.L("offline") .. " " .. table.concat(c.offline, ", ") end
+    if #c.away > 0 then parts[#parts + 1] = CUI.L("need a summon") .. " " .. table.concat(c.away, ", ") end
+    if #c.dead > 0 then parts[#parts + 1] = CUI.L("dead") .. " " .. table.concat(c.dead, ", ") end
+    if #c.low > 0 then parts[#parts + 1] = CUI.L("below 60") .. " " .. table.concat(c.low, ", ") end
+    local text = CUI.L("Raid check:") .. " " .. (#parts > 0 and table.concat(parts, "; ") or CUI.L("everyone is here"))
+    local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+    send(text, IsInRaid() and "RAID" or "PARTY")
+end
+
+SLASH_CUIRAIDCHECK1 = "/craidcheck"
+SlashCmdList.CUIRAIDCHECK = function(msg)
+    if (msg or ""):lower():match("post") then Post() else Show() end
+end
+
+local events = CreateFrame("Frame")
+events:SetScript("OnEvent", function(_, _, initiator)
+    initiator = Plain(initiator)
+    if initiator and Short(initiator) == UnitName("player") then Show() end
+end)
+
+local function Apply()
+    events:UnregisterAllEvents()
+    if Enabled() and Get("onReadyCheck") then events:RegisterEvent("READY_CHECK") end
+end
+
+CUI._RaidCheck = { Get = Get, Cfg = Cfg, Apply = Apply, Check = Check, Lines = Lines, Show = Show, Post = Post }
+
+F.Start(Apply)

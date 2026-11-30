@@ -567,5 +567,34 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         cursorY = cursorY - height
     end
 
+    ---------------------------------------------------------------------------
+    --  RAID CHECK
+    ---------------------------------------------------------------------------
+    local RC = CUI._RaidCheck
+    if RC then
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "RAID CHECK", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "labeledButton",
+            text = "Raid Check",
+            buttonText = "Check",
+            width = 90,
+            tooltip = "Who in your group is offline, in another zone (needs a summon), dead or below level 60, and how many tanks, healers and damage dealers you have. Shown to you only. /craidcheck, or /craidcheck post to say it in group chat.",
+            onClick = function() RC.Show() end,
+        }, {
+            type = "toggle",
+            text = "Check on Ready Check",
+            tooltip = "When you start a ready check, the raid check shows in your chat too.",
+            getValue = function() return RC.Get("onReadyCheck") end,
+            setValue = function(val)
+                RC.Cfg().onReadyCheck = val and true or false
+                RC.Apply()
+            end,
+        })
+        cursorY = cursorY - height
+    end
+
     return math.abs(cursorY)
 end

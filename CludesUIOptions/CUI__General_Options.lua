@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Raid Check",
+                desc = "/craidcheck: who is offline, elsewhere (needs a summon), dead or below 60, and your tanks, healers and damage; also when you start a ready check.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Weekly Checklist",
                 desc = "/cweekly: your level 60 week at a glance: Pix Xizzix's weekly quest, PvP journey tasks, the three raids, the Onyxia attunement and profession cooldowns, ticked off as you do them.",
             },
