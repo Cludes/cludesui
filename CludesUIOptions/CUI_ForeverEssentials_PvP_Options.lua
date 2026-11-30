@@ -229,6 +229,36 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
     )
     cursorY = cursorY - height
 
+    ---------------------------------------------------------------------------
+    --  DUELS
+    ---------------------------------------------------------------------------
+    local DD = CUI._DeclineDuels
+    if DD then
+        local function ddOff() return not DD.Get("enabled") end
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "DUELS", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Decline Duels",
+            tooltip = "Duel requests are turned down for you, and chat says who asked.",
+            getValue = function() return not ddOff() end,
+            setValue = function(val)
+                DD.Cfg().enabled = val and true or false
+                DD.Apply()
+            end,
+        }, {
+            type = "toggle",
+            text = "Allow Friends and Guild",
+            tooltip = "Duels from your friends list and your guild still show the game's prompt.",
+            disabled = ddOff,
+            getValue = function() return DD.Get("allowFriends") end,
+            setValue = function(val) DD.Cfg().allowFriends = val and true or false end,
+        })
+        cursorY = cursorY - height
+    end
+
     cursorY = _G._CUI_BuildForeverPvPAuras(hostFrame, cursorY)
     return math.abs(cursorY)
 end

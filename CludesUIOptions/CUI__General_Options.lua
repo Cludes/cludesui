@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Decline Duels",
+                desc = "Off by default (PvP page): turns duel requests down for you and says who asked; friends and guildmates can still ask.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Auto Accept Summon",
                 desc = "Off by default (Dungeons page): accepts a warlock's or meeting stone summon for you, never in combat, and says who and where.",
             },
