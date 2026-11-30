@@ -246,7 +246,7 @@ CUI._WHATSNEW_PATCHES = {
                 module = "Forever Tools",
                 forever = true,
                 title = "Auto Watch Reputation",
-                desc = "Gaining reputation with a faction puts it on your reputation bar, so the bar shows what you are working on.",
+                desc = "Off by default (Questing page): gaining reputation with a faction puts it on your reputation bar, so the bar shows what you are working on.",
             },
             {
                 module = "Forever Tools",

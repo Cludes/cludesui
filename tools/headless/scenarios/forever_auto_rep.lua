@@ -30,6 +30,9 @@ local function Gain(label, msg)
 end
 CludesUIDB.autoRep = nil
 AR.Apply()
+Gain("off by default, gain with Stormwind", "Reputation with Stormwind increased by 75.")
+AR.Cfg().enabled = true
+AR.Apply()
 Gain("gain with Stormwind", "Reputation with Stormwind increased by 75.")
 Gain("gain with Stormwind again", "Reputation with Stormwind increased by 25.")
 Gain("loss with Defias", "Reputation with Defias Brotherhood decreased by 25.")

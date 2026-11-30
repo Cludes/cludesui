@@ -3,7 +3,8 @@ local CUI = CludesUI
 if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 --  CludesUIForeverEssentials_AutoRep.lua  (WoW Forever only)
---  Auto Watch Reputation: gaining reputation with a faction makes it the one
+--  Auto Watch Reputation (off by default: it puts the reputation bar up):
+--  gaining reputation with a faction makes it the one
 --  your reputation bar follows, so the bar always shows what you are working
 --  on (a dungeon's faction, a zone's quest givers). Losses are ignored, so
 --  killing the other side never steals the bar.
@@ -13,7 +14,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 local THIS_ADDON, module = ...
 
-local F = module.Feature("autoRep", { enabled = true, toNext = true })
+local F = module.Feature("autoRep", { enabled = false, toNext = true })
 local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
 
 local AddFilter = (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter) or ChatFrame_AddMessageEventFilter
