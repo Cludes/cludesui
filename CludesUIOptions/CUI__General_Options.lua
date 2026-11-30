@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Quest Starter Alert",
+                desc = "When an item that starts a quest drops into your bags, chat names it once so it never gets sold unread.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Quest Log Space",
                 desc = "When your quest log is nearly full, chat says so and names the quests far below your level that are worth abandoning.",
             },

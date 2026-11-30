@@ -141,6 +141,27 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         cursorY = cursorY - height
     end
 
+    local QST = CUI._QuestStarters
+    if QST then
+        if not QLS then
+            _, height = W:Spacer(hostFrame, cursorY, 20)
+            cursorY = cursorY - height
+            _, height = W:SectionHeader(hostFrame, "QUEST LOG", cursorY)
+            cursorY = cursorY - height
+        end
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Quest Starter Alert",
+            tooltip = "When an item that starts a quest lands in your bags, chat names it once so you read it instead of selling it. Right-click the item to see the quest.",
+            getValue = function() return QST.Get("enabled") end,
+            setValue = function(val)
+                QST.Cfg().enabled = val and true or false
+                QST.Apply()
+            end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
+    end
+
     ---------------------------------------------------------------------------
     --  DISCOVERY
     ---------------------------------------------------------------------------
