@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Forever Tools Menu",
+                desc = "Shift-click the CludesUI minimap button for every Forever Tools window by name: Weekly Checklist, Dungeon Map, Professions and the rest.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Roll Tracker",
                 desc = "/croll: every /roll in your group, highest first; repeat and odd-range rolls never win; Announce says the winner.",
             },

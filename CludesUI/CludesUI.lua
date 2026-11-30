@@ -4839,9 +4839,9 @@ do
             type = "launcher",
             text = NAME,
             icon = ICON_PATH,
-            OnClick = function(_, btnFrame)
+            OnClick = function(owner, btnFrame)
                 if btnFrame == "LeftButton" or btnFrame == "RightButton" then
-                    CUI.LauncherClick(btnFrame)
+                    CUI.LauncherClick(btnFrame, owner)
                 elseif InCombatLockdown() then
                     return
                 elseif btnFrame == "MiddleButton" then
@@ -4857,6 +4857,9 @@ do
                 tt:AddLine(CUI.L("|cff4cc9f0Left-click:|r |cffE0E0E0Toggle CludesUI|r"))
                 tt:AddLine(CUI.L("|cff4cc9f0Right-click:|r |cffE0E0E0Enter Layout Mode|r"))
                 tt:AddLine(CUI.L("|cff4cc9f0Middle-click:|r |cffE0E0E0Hide Minimap Button|r"))
+                if CUI.ForeverToolsMenu then
+                    tt:AddLine(CUI.L("|cff4cc9f0Shift-click:|r |cffE0E0E0Forever Tools menu|r"))
+                end
             end,
         })
         LDBIcon:Register(NAME, launcher, IconDB())
@@ -4865,7 +4868,12 @@ do
 
     -- The minimap button's and the addon compartment's clicks: left the options,
     -- right Edit Layout; asked in combat, they open once it ends.
-    function CUI.LauncherClick(button)
+    function CUI.LauncherClick(button, owner)
+        -- Shift-click on Forever: the Forever Tools menu (none of its windows is secure).
+        if button == "LeftButton" and IsShiftKeyDown() and CUI.ForeverToolsMenu then
+            CUI.ForeverToolsMenu(owner or UIParent)
+            return
+        end
         if InCombatLockdown() then
             if button == "RightButton" then
                 CUI.AfterCombat(function() CUI.LauncherClick(button) end, "Edit Layout")
@@ -4884,7 +4892,7 @@ do
 
     -- The addon compartment (the minimap's addon list, CludesUI.toc's
     -- AddonCompartmentFunc*): there even while the minimap button is hidden.
-    function CludesUI_OnAddonCompartmentClick(_, button) CUI.LauncherClick(button) end
+    function CludesUI_OnAddonCompartmentClick(_, button, menuButton) CUI.LauncherClick(button, menuButton) end
     function CludesUI_OnAddonCompartmentEnter(_, menuButton)
         GameTooltip:SetOwner(menuButton, "ANCHOR_LEFT")
         GameTooltip:AddLine("|cff4cc9f0CludesUI|r")
