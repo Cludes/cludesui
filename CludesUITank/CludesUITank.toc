@@ -8,7 +8,7 @@
 ## Version: 1.7.0
 ## Dependencies: CludesUI
 ## SavedVariables: CludesUITankDB
-## IconTexture: Interface\AddOns\CludesUITank\Media\HappyBufo
+## IconTexture: Interface\AddOns\CludesUITank\Media\HappyBufo.png
 
 Guard.lua
 Core.lua

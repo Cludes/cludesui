@@ -4810,7 +4810,7 @@ end
 -------------------------------------------------------------------------------
 do
     local NAME = "CludesUI"
-    local ICON_PATH = "Interface\\AddOns\\CludesUI\\media\\HappyBufo"
+    local ICON_PATH = "Interface\\AddOns\\CludesUI\\media\\HappyBufo.png"
     local LDBIcon
 
     local function IconDB()

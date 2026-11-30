@@ -4,7 +4,7 @@
 ## Author: Cludes
 ## Version: 1.7.0
 ## SavedVariables: CludesUIDB
-## IconTexture: Interface\AddOns\CludesUI\media\HappyBufo
+## IconTexture: Interface\AddOns\CludesUI\media\HappyBufo.png
 ## AddonCompartmentFunc: CludesUI_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: CludesUI_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: CludesUI_OnAddonCompartmentLeave
