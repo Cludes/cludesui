@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Auto Dismount and Auto Stand",
+                desc = "Travel page: a spell, attack or flight that fails because you are mounted or sitting takes you off the mount or stands you up, so the next press works.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Quest Starter Alert",
                 desc = "When an item that starts a quest drops into your bags, chat names it once so it never gets sold unread.",
             },

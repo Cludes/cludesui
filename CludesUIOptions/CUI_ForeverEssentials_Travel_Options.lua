@@ -821,5 +821,35 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
         cursorY = cursorY - height
     end
 
+    ---------------------------------------------------------------------------
+    --  MOUNT
+    ---------------------------------------------------------------------------
+    local AD = CUI._AutoDismount
+    if AD then
+        local function adOff() return not AD.Get("enabled") end
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "MOUNT", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Auto Dismount",
+            tooltip = "When a spell, an attack or a flight fails because you are mounted, you are taken off the mount, so pressing it again works. Opening a flight map dismounts you too.",
+            getValue = function() return not adOff() end,
+            setValue = function(val)
+                AD.Cfg().enabled = val and true or false
+                AD.Apply()
+            end,
+        }, {
+            type = "toggle",
+            text = "Auto Stand",
+            tooltip = "When a spell, an attack, looting or a flight fails because you are sitting, you stand up.",
+            disabled = adOff,
+            getValue = function() return AD.Get("stand") end,
+            setValue = function(val) AD.Cfg().stand = val and true or false end,
+        })
+        cursorY = cursorY - height
+    end
+
     return math.abs(cursorY)
 end
