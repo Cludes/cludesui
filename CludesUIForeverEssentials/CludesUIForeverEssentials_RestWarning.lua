@@ -20,11 +20,51 @@ local function Levelling()
     return most <= 0 or level < most
 end
 
+-- The on-screen line sits just above the logout countdown window (the game's
+-- error text would land behind it) and goes when that window does.
+local banner, watcher
+local function CampPopup()
+    return StaticPopup_FindVisible and StaticPopup_FindVisible("CAMP") or nil
+end
+
+local function ShowBanner(text)
+    if not banner then
+        banner = CreateFrame("Frame", "CludesUIRestWarning", UIParent)
+        banner:SetFrameStrata("DIALOG")
+        banner:SetFrameLevel(100)
+        banner:SetSize(420, 40)
+        banner.text = banner:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        banner.text:SetAllPoints()
+        banner.text:SetTextColor(1, 0.82, 0)
+        banner.text:SetShadowOffset(1, -1)
+        banner.text:SetWordWrap(true)
+    end
+    banner.text:SetText(text)
+    banner:ClearAllPoints()
+    local popup = CampPopup()
+    if popup then
+        banner:SetPoint("BOTTOM", popup, "TOP", 0, 8)
+    else
+        banner:SetPoint("CENTER", UIParent, "CENTER", 0, 220)
+    end
+    banner:Show()
+    if watcher then watcher:Cancel() end
+    local waited = 0
+    watcher = C_Timer.NewTicker(0.25, function(self)
+        waited = waited + 0.25
+        if (popup and not popup:IsShown()) or (not popup and waited >= 20) then
+            banner:Hide()
+            self:Cancel()
+            watcher = nil
+        end
+    end)
+end
+
 local function Check()
     if not Enabled() or IsResting() or not Levelling() then return false end
     local text = CUI.L("Not resting here: rested XP builds four times slower than at an inn or in a city.")
     CUI.Print("|cff4cc9f0" .. CUI.L("Logout:") .. "|r " .. text)
-    if UIErrorsFrame then UIErrorsFrame:AddMessage(text, 1, 0.82, 0) end
+    ShowBanner(text)
     return true
 end
 
