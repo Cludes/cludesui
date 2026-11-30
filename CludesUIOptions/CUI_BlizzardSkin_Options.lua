@@ -2531,7 +2531,7 @@ CUI.AtOptionsLogin(function()
                     {
                         key = "showRegionIcons",
                         label = "Region Icons",
-                        tooltip = "Shows a map icon of the friend's region if they are not playing within your region",
+                        tooltip = "Shows a map icon of the friend's region if they are not playing within your region.",
                     },
                     { key = "classColorNames", label = "Class Colored Names" },
                 },
@@ -2554,7 +2554,7 @@ CUI.AtOptionsLogin(function()
         row, height = Widg:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Auto-Accept Friend Invites",
-            tooltip = "Auto-accepts all group invites from people on your friends list",
+            tooltip = "Auto-accepts all group invites from people on your friends list.",
             getValue = function() return mod.FriendsCardGet("autoAcceptFriendInvites") == true end,
             setValue = function(val)
                 mod.FriendsCardSet("autoAcceptFriendInvites", val)
@@ -3552,7 +3552,7 @@ CUI.AtOptionsLogin(function()
         {
             key = "delvepicker",
             title = "Delve Tier Picker",
-            desc = "The delve difficulty window: tier dropdown, reward list and Enter button. The Map Properties row is left stock -- it is a Blizzard widget display and is not safe to restyle.",
+            desc = "The delve difficulty window: tier dropdown, reward list and Enter button. The Map Properties row is left stock, as it is a Blizzard widget display and is not safe to restyle.",
             reloadMsg = "Changing the Delve Tier Picker reskin requires a UI reload to fully swap between Blizzard and Cludes styles.",
             setEnabled = function(val) Account().reskinDelvePicker = val end,
         },
@@ -5065,7 +5065,7 @@ CUI.AtOptionsLogin(function()
                 step = 1,
                 -- The gap between pips: nothing to space with no pip row shown.
                 disabled = function() return EDR_IsGems() and not EDR_ShowSW() end,
-                disabledTooltip = "This option requires the Bars vigor style or Show Second Wind",
+                disabledTooltip = "This option requires the Bars vigor style or Show Second Wind.",
                 getValue = function() return DragonRidingCfg("stackSpacing") end,
                 setValue = EDR_SetRowThen("stackSpacing"),
             })

@@ -1090,7 +1090,7 @@ CUI_NS.unlockParts.Positions = function(LM)
         return (CUI._ScreenEdgeAxis(edgeKey) == "X") and offX or offY
     end
 
-    -- Anchor-target shift providers ("Shift Elements if No Resource" and kin):  -- cui-style: allow comment-budget
+    -- Anchor-target shift providers ("Shift Elements If No Resource" and kin):  -- cui-style: allow comment-budget
     -- modules register (targetKey, childKey) -> dir, extraY functions; the public
     -- CludesUI._GetAnchorTargetShiftDir the apply paths consult dispatches to
     -- them, first non-zero answer wins (each provider returns 0 for foreign keys).

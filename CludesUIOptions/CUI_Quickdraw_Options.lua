@@ -4139,7 +4139,7 @@ CUI.AtOptionsLogin(function()
             Gated({
                 type = "toggle",
                 text = "Toggle World Markers",
-                tooltip = "Use a world marker entry again to pick that marker "
+                tooltip = "Use a world marker entry again to pick that marker."
                     .. "back up. Off places the marker again, at the new "
                     .. "position.\n"
                     .. "This does not change the entry that clears all world "

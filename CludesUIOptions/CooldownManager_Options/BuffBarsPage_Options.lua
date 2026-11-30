@@ -3248,7 +3248,7 @@ local function InitBuffBarsPage(
             cursorY = cursorY - height
 
             -- Global Group | Shift Elements If No Bars (+ Extra Y Offset cog,
-            -- the Resource Bars "Shift Elements if No Resource" twin).
+            -- the Resource Bars "Shift Elements If No Resource" twin).
             local shiftRow
             shiftRow, height = W:DualRow(hostFrame, cursorY, {
                 type = "toggle",
@@ -3808,7 +3808,7 @@ local function InitBuffBarsPage(
                 BarSlider("Y Offset", "timerY", -100, 100, 0),
             },
             disabled = function() return TextOff("timer") end,
-            disabledTooltip = "This option requires a Duration Text position other than None",
+            disabledTooltip = "This option requires a Duration Text position other than None.",
         })
         AddTBBTextSwatch(nameRow, nameRow._rightRegion, "timer")
         PositionSync(nameRow._rightRegion, "Duration Text", "timer", "showTimer")
@@ -3842,7 +3842,7 @@ local function InitBuffBarsPage(
                 local barData = SelectedTBB()
                 return barData and TextPosition(barData, "stacks") == "none"
             end,
-            disabledTooltip = "This option requires a Stacks Text position other than None",
+            disabledTooltip = "This option requires a Stacks Text position other than None.",
             rows = {
                 BarSlider("Size", "stacksSize", 6, 24, 11),
                 BarSlider("X Offset", "stacksX", -250, 250, 0),
@@ -4749,7 +4749,7 @@ local function InitBuffBarsPage(
         threshRow, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Enable Stack Threshold",
-            tooltip = "This will change the color of your bar if you have more than your chosen number of stacks",
+            tooltip = "This will change the color of your bar if you have more than your chosen number of stacks.",
             getValue = function()
                 local barData = SelectedTBB()
                 return barData and barData.stackThresholdEnabled

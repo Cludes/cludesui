@@ -1041,7 +1041,7 @@ local function IsSpecDisabled() return false end
 
 -- Is the power bar effectively hidden right now? True when it leaves no visible slot:
 -- globally disabled, filtered for the spec, spec has no primary power, hidden per druid
--- form, or hidden by "Hide Power Bar if Resource". Mirrors what ResolveShiftDirPower
+-- form, or hidden by "Hide Power Bar If Resource". Mirrors what ResolveShiftDirPower
 -- reacts to plus the dynamic hidePowerIfResource/per-form toggles. Gates features shown
 -- only in the power bar's absence (e.g. class resource "Resource Text").
 local function IsPowerBarHidden()

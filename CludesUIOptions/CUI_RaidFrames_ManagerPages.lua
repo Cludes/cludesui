@@ -1424,7 +1424,7 @@ local function BuildBaseDetailDM(widget, fontFile)
             gap = 9,
             disabled = tipOff,
             -- Whole sentence: DisabledTooltip passes "This option..." strings through verbatim (still localized).
-            disabledTooltip = "This option requires Tooltips to be set to Shown on Modifier",
+            disabledTooltip = "This option requires Tooltips to be set to Shown on Modifier.",
             title = "Tooltips",
             rows = {
                 {

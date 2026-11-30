@@ -375,7 +375,7 @@ function mod.NP_BuildDebuffColorsOptions(hostFrame, cursorY)
         order = { "none", "nameplate", "texture", "border", "name" },
         disabledValues = function(colorKey)
             if colorKey == "border" and NoBorder() then
-                return "This option requires a Border to be selected"
+                return "This option requires a Border to be selected."
             end
             if colorKey == "name" and not mod.FindNameSlot() then
                 return "This option requires the enemy name to be shown"
@@ -708,7 +708,7 @@ function mod.NP_BuildDebuffColorsOptions(hostFrame, cursorY)
                     Write(swatchCell.class, singles, combos)
                 end,
                 disabled = function() return SpellOf(swatchCell) == 0 end,
-                disabledTooltip = "This option requires a debuff to be selected",
+                disabledTooltip = "This option requires a debuff to be selected.",
             },
         })
     end
@@ -941,7 +941,7 @@ function mod.NP_BuildDebuffColorsOptions(hostFrame, cursorY)
             width = ADD_W,
             onClick = function() AddCombo(classFile) end,
             disabled = function() return not ComboRoom(classFile) end,
-            disabledTooltip = "This option requires two debuffs for the same class",
+            disabledTooltip = "This option requires two debuffs for the same class.",
         }
     end
 
@@ -1290,7 +1290,7 @@ local function MakeColorPreviewBar(parentRow, colorType, colorKey, anchorFrame)
         local _overlayColorKey = (colorKey == "target") and "targetOverlayColor" or "focusOverlayColor"
         local _overlayFullBgKey = (colorKey == "target") and "targetOverlayFullBgAlpha"
             or "focusOverlayFullBgAlpha"
-        -- Empty-portion (bg) opacity: full when "Full alpha on empty part of bar" is on, else dimmed to 30% (matches live plates).
+        -- Empty-portion (bg) opacity: full when "Full Alpha on Empty Part of Bar" is on, else dimmed to 30% (matches live plates).
         local function _overlayBgAlpha(oAlpha)
             local full = DbValue(_overlayFullBgKey)
             if full == nil then full = defaultSet[_overlayFullBgKey] end
@@ -1707,7 +1707,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
     if not CUI._prebuilding and OOCMode() == "color" then
         CUI.BuildInlineSwatches(enemyTypesRow._rightRegion, {
             {
-                tooltip = "Out of Combat Color",
+                tooltip = "Out of Combat Color.",
                 getValue = function()
                     local saved = DB()
                     local color = (saved and saved.darkenOOCColor) or defaultSet.darkenOOCColor
@@ -2142,7 +2142,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
             RedrawPlates()
         end
 
-        -- Inline cog: independent "Override Mini-Boss colors" / "Override Caster colors" / "Override Boss colors" toggles promote the DPS No Aggro color above that single mob-type color (kept separate for contrast); dimmed while off.
+        -- Inline cog: independent "Override Mini-Boss Colors" / "Override Caster Colors" / "Override Boss Colors" toggles promote the DPS No Aggro color above that single mob-type color (kept separate for contrast); dimmed while off.
         CUI.BuildInlineCog(region, {
             disabled = function() return noThreat() or isDpsNoAggroDisabled() or isThreatHealthOff() end,
             disabledTooltip = function()
@@ -2154,7 +2154,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
             rows = {
                 {
                     type = "toggle",
-                    label = "Override Mini-Boss colors",
+                    label = "Override Mini-Boss Colors",
                     get = function()
                         local saved = DB()
                         if saved and saved.dpsNoAggroOverrideMiniBoss ~= nil then
@@ -2169,7 +2169,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
                 },
                 {
                     type = "toggle",
-                    label = "Override Caster colors",
+                    label = "Override Caster Colors",
                     get = function()
                         local saved = DB()
                         if saved and saved.dpsNoAggroOverrideCaster ~= nil then
@@ -2184,7 +2184,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
                 },
                 {
                     type = "toggle",
-                    label = "Override Boss colors",
+                    label = "Override Boss Colors",
                     get = function()
                         local saved = DB()
                         if saved and saved.dpsNoAggroOverrideBoss ~= nil then
@@ -2283,7 +2283,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
             RedrawPlates()
         end
 
-        -- Inline cog "Override Mini-Boss and Caster colors" promotes the tank has-aggro color above the mini-boss/caster priority steps; dimmed while Has Aggro is off.
+        -- Inline cog "Override Mini-Boss and Caster Colors" promotes the tank has-aggro color above the mini-boss/caster priority steps; dimmed while Has Aggro is off.
         CUI.BuildInlineCog(region, {
             disabled = function() return noThreat() or isTankHasAggroDisabled() or isThreatHealthOff() end,
             disabledTooltip = function()
@@ -2295,7 +2295,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
             rows = {
                 {
                     type = "toggle",
-                    label = "Override Mini-Boss and Caster colors",
+                    label = "Override Mini-Boss and Caster Colors",
                     get = function()
                         local saved = DB()
                         if saved and saved.tankHasAggroOverrideMobType ~= nil then
@@ -2310,7 +2310,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
                 },
                 {
                     type = "toggle",
-                    label = "Override Boss colors",
+                    label = "Override Boss Colors",
                     get = function()
                         local saved = DB()
                         if saved and saved.tankHasAggroOverrideBoss ~= nil then
@@ -2468,7 +2468,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
                     if CUI.BlizzStyle.Get("nameplates") then
                         return CUI.DisabledTooltip(CUI.BlizzStyle.Label("nameplates"), "disabled")
                     end
-                    return "This option requires a Border to be selected"
+                    return "This option requires a Border to be selected."
                 end,
             },
             { key = "name", label = "Name" },

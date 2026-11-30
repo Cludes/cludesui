@@ -101,7 +101,7 @@ local function ModuleOutlineCfg(folder, display)
     return {
         type = "dropdown",
         text = "Module Outline",
-        tooltip = "Outline style override for all "
+        tooltip = "Outline style override for all."
             .. display
             .. " text. CUI Global Outline follows the global Outline Mode setting above.",
         values = MODULE_OUTLINE_VALUES,
@@ -2019,7 +2019,7 @@ function _G._CUI_BuildFontsPage(page, hostFrame, yOffset)
     }, {
         type = "dropdown",
         text = "Outline Mode",
-        tooltip = "Controls the text rendering style used across all UI elements",
+        tooltip = "Controls the text rendering style used across all UI elements.",
         values = outlineModeValues,
         order = outlineModeOrder,
         getValue = function()

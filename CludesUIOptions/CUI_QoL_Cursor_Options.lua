@@ -355,7 +355,7 @@ CUI.AtOptionsLogin(function()
             }, {
                 type = "toggle",
                 text = "Only Show When Hidden",
-                tooltip = "Only shows the cursor circle while the mouse is hidden -- that is, while you hold the left and/or right mouse button to pan the camera or move your character.",
+                tooltip = "Only shows the cursor circle while the mouse is hidden, that is, while you hold the left and/or right mouse button to pan the camera or move your character.",
                 getValue = function()
                     local profile = DB()
                     return profile and profile.onlyWhenHidden or false

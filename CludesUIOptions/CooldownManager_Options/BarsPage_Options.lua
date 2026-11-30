@@ -372,7 +372,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                     if mod.ClearRPTSync then mod.ClearRPTSync() end
                     CUI.Print(
                         "|cff4cc9f0CludesUI CDM:|r "
-                            .. CUI.L("Sync cleared -- fewer than two specs remained selected.")
+                            .. CUI.L("Sync cleared: fewer than two specs remained selected.")
                     )
                     CUI:RefreshPage(true)
                     return
@@ -1181,7 +1181,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
             local region = visRow._leftRegion
             CUI.BuildSyncIcon({
                 region = region,
-                tooltip = "Apply Visibility to all Bars",
+                tooltip = "Apply Visibility to all Bars.",
                 isSynced = function()
                     local source = BarList()
                     local inSync = true
@@ -1372,7 +1372,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                             return false
                         end,
                         disabledTooltip = function()
-                            if notTwoRows() then return "This option requires exactly 2 rows" end
+                            if notTwoRows() then return "This option requires exactly 2 rows." end
                             return "Not available while this bar is anchored to another element"
                         end,
                         rawTooltip = true,
@@ -1396,7 +1396,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                         -- runtime for old profiles but no longer have UI. Enabling this
                         -- clears the legacy bottom flag so the base count takes effect.
                         disabled = notTwoRows,
-                        disabledTooltip = "This option requires exactly 2 rows",
+                        disabledTooltip = "This option requires exactly 2 rows.",
                         rawTooltip = true,
                         get = BDFieldGet("customTopRowEnabled"),
                         set = function(value)
@@ -1414,7 +1414,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                         tooltip = "How many icons to show on the base row (the row that fills first and that Row Growth keeps in place). The rest go on the second row.",
                         disabled = function() return notTwoRows() or customTopOff() end,
                         disabledTooltip = function()
-                            if notTwoRows() then return "This option requires exactly 2 rows" end
+                            if notTwoRows() then return "This option requires exactly 2 rows." end
                             return "Custom Base Row Count"
                         end,
                         get = function()
@@ -1448,7 +1448,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                                 or BarList().customBottomRowSizeEnabled == true
                         end,
                         disabledTooltip = function()
-                            if notTwoRows() then return "This option requires exactly 2 rows" end
+                            if notTwoRows() then return "This option requires exactly 2 rows." end
                             if rowSizeLocked() then return rowSizeLockTip() end
                             return "Disabled while Custom Second Row Size is enabled"
                         end,
@@ -1471,7 +1471,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                             return notTwoRows() or rowSizeLocked() or not BarList().customTopRowSizeEnabled
                         end,
                         disabledTooltip = function()
-                            if notTwoRows() then return "This option requires exactly 2 rows" end
+                            if notTwoRows() then return "This option requires exactly 2 rows." end
                             if rowSizeLocked() then return rowSizeLockTip() end
                             return "Custom Base Row Size"
                         end,
@@ -1493,7 +1493,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                                 or BarList().customTopRowSizeEnabled == true
                         end,
                         disabledTooltip = function()
-                            if notTwoRows() then return "This option requires exactly 2 rows" end
+                            if notTwoRows() then return "This option requires exactly 2 rows." end
                             if rowSizeLocked() then return rowSizeLockTip() end
                             return "Disabled while Custom Base Row Size is enabled"
                         end,
@@ -1518,7 +1518,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                                 or not BarList().customBottomRowSizeEnabled
                         end,
                         disabledTooltip = function()
-                            if notTwoRows() then return "This option requires exactly 2 rows" end
+                            if notTwoRows() then return "This option requires exactly 2 rows." end
                             if rowSizeLocked() then return rowSizeLockTip() end
                             return "Custom Second Row Size"
                         end,
@@ -2193,7 +2193,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
     local function AttachCropCog(region)
         CUI.BuildInlineCog(region, {
             disabled = function() return (BarList().iconShape or "none") ~= "cropped" end,
-            disabledTooltip = "This option requires Custom Icon Shape to be set to Cropped",
+            disabledTooltip = "This option requires Custom Icon Shape to be set to Cropped.",
             title = "Custom Icon Shape",
             rows = {
                 {
@@ -2253,7 +2253,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         if CUI._prebuilding then return end
         CUI.BuildSyncIcon({
             region = region,
-            tooltip = "Apply Icon Shape to all Bars",
+            tooltip = "Apply Icon Shape to all Bars.",
             isSynced = function()
                 local edge = BarList()
                 local value = edge.iconShape or "none"
@@ -2299,7 +2299,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         if CUI._prebuilding then return end
         CUI.BuildSyncIcon({
             region = region,
-            tooltip = "Apply Icon Zoom to all Bars",
+            tooltip = "Apply Icon Zoom to all Bars.",
             isSynced = function()
                 local value = BarList().iconZoom or 0.08
                 local inSync = true
@@ -2320,7 +2320,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         if CUI._prebuilding then return end
         CUI.BuildSyncIcon({
             region = region,
-            tooltip = "Apply Border Style to all Bars",
+            tooltip = "Apply Border Style to all Bars.",
             onClick = function()
                 local edge = BarList()
                 local bt = edge.borderTexture or "solid"
@@ -2467,7 +2467,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         end)
         buffGlowDesc.caps = { mode = true }
         buffGlowDesc.isOff, buffGlowDesc.disabled = CustomShapeOn, CustomShapeOn
-        buffGlowDesc.disabledTooltip = "This option requires a non-custom button shape"
+        buffGlowDesc.disabledTooltip = "This option requires a non-custom button shape."
         local buffGlowRow
         buffGlowRow, height = W:DualRow(hostFrame, cursorY, GO.DropdownSpec(buffGlowDesc, "Buff Glow"), {
             type = "slider",
@@ -2586,7 +2586,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                     end,
                     itemDisabledTooltip = function(value)
                         if CustomShapeOn() and (value == "thin" or value == "normal" or value == "heavy") then
-                            return "This option requires a non-custom shape to be selected"
+                            return "This option requires a non-custom shape to be selected."
                         end
                     end,
                     getValue = BDFieldOr("borderThickness", "thin"),
@@ -2619,7 +2619,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                     type = "dropdown",
                     text = "Border Style",
                     disabled = function() return CustomShapeOn() end,
-                    disabledTooltip = "This option requires a non-custom button shape",
+                    disabledTooltip = "This option requires a non-custom button shape.",
                     values = texValues,
                     order = texOrder,
                     getValue = BDFieldOr("borderTexture", "solid"),
@@ -2663,7 +2663,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                     local ocfgL, ocfgR = CUI.BorderOffsetRowCfgs({
                         addonKey = "cdm",
                         disabled = function() return CustomShapeOn() end,
-                        disabledTooltip = "This option requires a non-custom button shape",
+                        disabledTooltip = "This option requires a non-custom button shape.",
                         getTex = function() return BarList().borderTexture or "solid" end,
                         getStep = function() return BarList().borderSize or 1 end,
                         getSizeKey = function() return BarList().borderThickness or "thin" end,
@@ -2840,7 +2840,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
             if not CUI._prebuilding then
                 CUI.BuildSyncIcon({
                     region = buffBsRow._leftRegion,
-                    tooltip = "Apply Border Size to all Bars",
+                    tooltip = "Apply Border Size to all Bars.",
                     isSynced = function()
                         local edge = BarList()
                         local value = edge.borderThickness or "thin"
@@ -2934,7 +2934,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         if not CUI._prebuilding then
             CUI.BuildSyncIcon({
                 region = scaleAnimRow._rightRegion,
-                tooltip = "Apply Icon Spacing to all Bars",
+                tooltip = "Apply Icon Spacing to all Bars.",
                 isSynced = function()
                     local value = BarList().spacing or 2
                     local inSync = true
@@ -3013,7 +3013,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                     end,
                     itemDisabledTooltip = function(value)
                         if CustomShapeOn() and (value == "thin" or value == "normal" or value == "heavy") then
-                            return "This option requires a non-custom shape to be selected"
+                            return "This option requires a non-custom shape to be selected."
                         end
                     end,
                     getValue = BDFieldOr("borderThickness", "thin"),
@@ -3045,7 +3045,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                     type = "dropdown",
                     text = "Border Style",
                     disabled = function() return CustomShapeOn() end,
-                    disabledTooltip = "This option requires a non-custom button shape",
+                    disabledTooltip = "This option requires a non-custom button shape.",
                     values = texValues,
                     order = texOrder,
                     getValue = BDFieldOr("borderTexture", "solid"),
@@ -3090,7 +3090,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                     local ocfgL, ocfgR = CUI.BorderOffsetRowCfgs({
                         addonKey = "cdm",
                         disabled = function() return CustomShapeOn() end,
-                        disabledTooltip = "This option requires a non-custom button shape",
+                        disabledTooltip = "This option requires a non-custom button shape.",
                         getTex = function() return BarList().borderTexture or "solid" end,
                         getStep = function() return BarList().borderSize or 1 end,
                         getSizeKey = function() return BarList().borderThickness or "thin" end,
@@ -3263,7 +3263,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
             if not CUI._prebuilding then
                 CUI.BuildSyncIcon({
                     region = bsRow._rightRegion,
-                    tooltip = "Apply Border Size to all Bars",
+                    tooltip = "Apply Border Size to all Bars.",
                     isSynced = function()
                         local edge = BarList()
                         local value = edge.borderThickness or "thin"
@@ -3958,7 +3958,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         -- utility bars keep it beside Mirror Key Presses further down.
         local hideMissingCfg = {
             type = "toggle",
-            text = "Hide Items if Missing",
+            text = "Hide Items If Missing",
             tooltip = "Hide consumable items (potions, healthstone) from the bar when you have none in your bags, instead of showing them dimmed. They reappear automatically once you have the item again.",
             getValue = BDFieldIs("hideItemsIfMissing"),
             setValue = function(value)
@@ -4091,7 +4091,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                 text = "Show Rotation Helper",
                 tooltip = "Highlight Blizzard's next recommended ability on all CDM bars. Requires Assisted Highlight to be enabled in Blizzard's options. Disabling this hides only the CDM highlight.\n\nPress the normal ability's keybind yourself. This does not cast spells or use the Single-Button Assistant, so it does not add that assistant's global cooldown penalty. Only abilities present on your CDM bars can be highlighted.",
                 disabled = function() return not mod.RotationAssistAvailable() end,
-                disabledTooltip = "This option requires Blizzard's Assisted Highlight to be enabled",
+                disabledTooltip = "This option requires Blizzard's Assisted Highlight to be enabled.",
                 rawTooltip = true,
                 getValue = function()
                     local profile = DB()
@@ -4320,7 +4320,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                             title = "Pixel Glow Settings",
                             captureRegion = rotThRow._leftRegion,
                             disabled = notPixel,
-                            disabledTooltip = "This option requires Pixel Glow to be the selected glow type",
+                            disabledTooltip = "This option requires Pixel Glow to be the selected glow type.",
                             rows = rotCogRows,
                         })
                     end
@@ -4341,7 +4341,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
             _, height = W:DualRow(hostFrame, cursorY, hideMissingCfg, {
                 type = "toggle",
                 text = "Mirror Key Presses",
-                tooltip = "When you press an ability's keybind, show the action button's \"pushed down\" look on its icon on this bar -- even while the ability is on cooldown.",
+                tooltip = "When you press an ability's keybind, show the action button's \"pushed down\" look on its icon on this bar, even while the ability is on cooldown.",
                 getValue = BDFieldIs("pressMirror"),
                 setValue = function(value)
                     BarList().pressMirror = value

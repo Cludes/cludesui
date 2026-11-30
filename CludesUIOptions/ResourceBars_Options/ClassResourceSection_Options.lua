@@ -409,7 +409,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                 local region = classSizeRow._leftRegion
                 CludesUI.BuildSyncIcon({
                     region = region,
-                    tooltip = "Apply Height to all Bars",
+                    tooltip = "Apply Height to all Bars.",
                     onClick = function()
                         local profile = DB()
                         if not profile then return end
@@ -438,7 +438,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                 local region = classSizeRow._rightRegion
                 CludesUI.BuildSyncIcon({
                     region = region,
-                    tooltip = "Apply Width to all Bars",
+                    tooltip = "Apply Width to all Bars.",
                     onClick = function()
                         local profile = DB()
                         if not profile then return end
@@ -945,7 +945,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                 -- Border Style: class -> primary + health
                 CludesUI.BuildSyncIcon({
                     region = classBsRow._leftRegion,
-                    tooltip = "Apply Border Style to all Bars",
+                    tooltip = "Apply Border Style to all Bars.",
                     onClick = function()
                         local profile = DB()
                         if not profile then return end
@@ -985,7 +985,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                 -- Border: right region of the Border Style row
                 CludesUI.BuildSyncIcon({
                     region = classBsRow._rightRegion,
-                    tooltip = "Apply Border to all Bars",
+                    tooltip = "Apply Border to all Bars.",
                     onClick = function()
                         local profile = DB()
                         if not profile then return end
@@ -1061,7 +1061,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                     rows = {
                         {
                             type = "toggle",
-                            label = "Border on individual pips",
+                            label = "Border on Individual Pips",
                             tooltip = "Draws a border around each pip instead of the bar as a whole.",
                             get = ConfGetter("borderOnPips"),
                             set = ConfSetter("borderOnPips", RebuildClass, true),
@@ -1071,7 +1071,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                         -- Blizzard Style stands it down at runtime).
                         {
                             type = "toggle",
-                            label = "Background on individual pips",
+                            label = "Background on Individual Pips",
                             tooltip = "Draws the class resource background inside each pip so the gaps between pips stay clear.",
                             disabled = function()
                                 local rowCfg = rowConf()
@@ -1081,7 +1081,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                                 if mod.IsBarTypeSecondary() then
                                     return "This option applies to pip and rune resources only."
                                 end
-                                return "Border on individual pips"
+                                return "Border on Individual Pips"
                             end,
                             rawTooltip = function() return mod.IsBarTypeSecondary() and true or false end,
                             get = ConfGetter("pipBgOnPips", false),
@@ -1448,7 +1448,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                 local region = classBorderRow._leftRegion
                 CludesUI.BuildSyncIcon({
                     region = region,
-                    tooltip = "Apply Opacity to all Bars",
+                    tooltip = "Apply Opacity to all Bars.",
                     onClick = function()
                         local profile = DB()
                         if not profile then return end
@@ -1571,8 +1571,8 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                 },
                 {
                     type = "toggle",
-                    label = "Only if Power Bar Hidden",
-                    tooltip = 'Show the resource text only while the power bar is hidden - disabled, filtered off for this spec, a spec with no power, or hidden by "Hide Power Bar if Resource". Off = always show the text.',
+                    label = "Only If Power Bar Hidden",
+                    tooltip = 'Show the resource text only while the power bar is hidden - disabled, filtered off for this spec, a spec with no power, or hidden by "Hide Power Bar If Resource". Off = always show the text.',
                     get = function()
                         local profile = DB()
                         return profile and profile.secondary.showTextOnlyIfNoPower
@@ -1837,7 +1837,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                         thresholdB = cfg.thresholdB or 0x9d / 255,
                         thresholdA = cfg.thresholdA or 1,
                     }
-                    -- Default for "Threshold color below value": the only bar-type spender class resource is Hunter
+                    -- Default for "Threshold Color Below Value": the only bar-type spender class resource is Hunter
                     -- Focus, so it starts ON (warn when low); builders (Maelstrom/Insanity/Astral) start OFF.
                     -- Only when the entry covers the current spec (resource readable).
                     if entryIsBar then
@@ -1973,7 +1973,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                             },
                             {
                                 type = "toggle",
-                                label = "Only color at/above threshold",
+                                label = "Only Color At or Above Threshold",
                                 rawTooltip = true,
                                 disabled = function()
                                     return (not resourceUsable()) or entryIsBar() or isUpTo() or isWarrCharge()
@@ -2074,7 +2074,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                 }, {
                     type = "toggle",
                     text = "Simple Runes",
-                    tooltip = "Show rune count in center and remove recharge text/animation",
+                    tooltip = "Show rune count in center and remove recharge text/animation.",
                     disabled = classBarOff,
                     disabledTooltip = "Class Resource",
                     getValue = ConfGetter("runesSimple"),

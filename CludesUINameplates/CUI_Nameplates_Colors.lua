@@ -1252,9 +1252,9 @@ local function GetReactionColor(unitToken, castSeen)
         if saved.dpsNoAggroEnabled ~= nil then en = saved.dpsNoAggroEnabled end
         dpsNoAggroActive = en
     end
-    -- 6b. Tank has aggro -- "Override Mini-Boss and Caster colors" option. Promotes the
+    -- 6b. Tank has aggro -- "Override Mini-Boss and Caster Colors" option. Promotes the
     -- has-aggro color above the mini-boss/caster steps, still below target/focus/enemy-class.
-    -- Boss units excluded (governed by "Override Boss colors", step 9/10b). Sits between the
+    -- Boss units excluded (governed by "Override Boss Colors", step 9/10b). Sits between the
     -- absolute-priority Classic Tank Aggro path above and low-priority step 9.
     if isThreatUnit and _isTankRole and threatState >= 3 and not _isBossUnit then
         local hae = defaultSet.tankHasAggroEnabled
@@ -1270,7 +1270,7 @@ local function GetReactionColor(unitToken, castSeen)
     -- 7. Mini-boss. Boss is intentionally LOWER priority than the low-priority threat colors
     -- below, so it is deferred to step 10b (see _isBossUnit); mini-boss stays here, above threat.
     if _isMiniBoss then
-        -- DPS/healer No Aggro "Override Mini-Boss colors": promotes the No Aggro
+        -- DPS/healer No Aggro "Override Mini-Boss Colors": promotes the No Aggro
         -- color above the mini-boss color when enabled.
         if dpsNoAggroActive then
             local ovr = defaultSet.dpsNoAggroOverrideMiniBoss
@@ -1321,7 +1321,7 @@ local function GetReactionColor(unitToken, castSeen)
     end
     -- 8. Caster
     if _isCaster then
-        -- DPS/healer No Aggro "Override Caster colors": promotes No Aggro above the caster
+        -- DPS/healer No Aggro "Override Caster Colors": promotes No Aggro above the caster
         -- color when enabled. Kept separate from the mini-boss override for contrast.
         if dpsNoAggroActive then
             local ovr = defaultSet.dpsNoAggroOverrideCaster
@@ -1335,7 +1335,7 @@ local function GetReactionColor(unitToken, castSeen)
         return MaybeDarken(color.r, color.g, color.b, combatNow)
     end
     -- 9. Tank has aggro (if enabled) below focus/caster/miniboss. Normally sits above the boss
-    -- color (step 10b); with "Override Boss colors" disabled it's held below boss instead (the
+    -- color (step 10b); with "Override Boss Colors" disabled it's held below boss instead (the
     -- 10b return wins for boss units, so has-aggro lands just below bosses).
     if isThreatUnit and _isTankRole and threatState >= 3 then
         local enabled = defaultSet.tankHasAggroEnabled
@@ -1351,7 +1351,7 @@ local function GetReactionColor(unitToken, castSeen)
         end
     end
     -- 10. Non-tank no aggro (if enabled) below focus/caster/miniboss. Boss units gated behind
-    -- their own "Override Boss colors" toggle (default ON = the behaviour before the toggle
+    -- their own "Override Boss Colors" toggle (default ON = the behaviour before the toggle
     -- existed, so nothing changes for users who did not touch it), mirroring tank has-aggro's
     -- ovrBoss check at step 9 above -- previously unconditional, so a DPS/healer without aggro
     -- always lost the Bosses color on engage with no way to turn that off (unlike Mini-Boss/
@@ -1370,7 +1370,7 @@ local function GetReactionColor(unitToken, castSeen)
         end
     end
     -- 10b. Boss (intentionally below the low-priority threat colors above, so tank-has-aggro/
-    -- dps-no-aggro takes precedence over boss -- unless "Override Boss colors" is disabled, in
+    -- dps-no-aggro takes precedence over boss -- unless "Override Boss Colors" is disabled, in
     -- which case the has-aggro/no-aggro step above defers to this boss color for boss units).
     if _isBossUnit then
         local color = _ColorOf("boss")

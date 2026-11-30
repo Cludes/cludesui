@@ -193,7 +193,7 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
             local function CopyTo(key, source) CopyVisibilitySettings(ABAR.db.profile.bars[key], source, key) end
             CUI.BuildSyncIcon({
                 region = region,
-                tooltip = "Apply Visibility to all Bars",
+                tooltip = "Apply Visibility to all Bars.",
                 onClick = function()
                     local source = SB()
                     for _, key in ipairs(GROUP_BAR_ORDER) do
@@ -487,7 +487,7 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
         local region = row._leftRegion
         CUI.BuildSyncIcon({
             region = region,
-            tooltip = "Apply Bar Opacity to all Bars",
+            tooltip = "Apply Bar Opacity to all Bars.",
             onClick = function()
                 local value = SB().mouseoverAlpha or 1
                 for _, key in ipairs(GROUP_BAR_ORDER) do
@@ -612,7 +612,7 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
         })
         CUI.BuildSyncIcon({
             region = region,
-            tooltip = "Apply Advanced Fade to all Bars",
+            tooltip = "Apply Advanced Fade to all Bars.",
             onClick = function() ApplyAdvancedFadeTo(GROUP_BAR_ORDER) end,
             isSynced = AdvancedFadeSynced,
             flashTargets = function() return { region } end,
@@ -768,7 +768,7 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
             local region = iconSizeRow._leftRegion
             CUI.BuildSyncIcon({
                 region = region,
-                tooltip = "Apply Icon Size to all Bars",
+                tooltip = "Apply Icon Size to all Bars.",
                 onClick = function()
                     local barCfg = SB()
                     local details = BAR_LOOKUP[SelectedKey()]
@@ -823,7 +823,7 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
             local region = iconSizeRow._rightRegion
             CUI.BuildSyncIcon({
                 region = region,
-                tooltip = "Apply Icon Spacing to all Bars",
+                tooltip = "Apply Icon Spacing to all Bars.",
                 onClick = function()
                     local value = SB().buttonPadding or 2
                     for _, key in ipairs(GROUP_BAR_ORDER) do
@@ -900,7 +900,7 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
             local region = row._leftRegion
             CUI.BuildSyncIcon({
                 region = region,
-                tooltip = "Apply Number of Icons to all Bars",
+                tooltip = "Apply Number of Icons to all Bars.",
                 onClick = function()
                     local value = SB().overrideNumIcons or 12
                     for _, key in ipairs(GROUP_BAR_ORDER) do
@@ -936,7 +936,7 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
             local region = row._rightRegion
             CUI.BuildSyncIcon({
                 region = region,
-                tooltip = "Apply Number of Rows to all Bars",
+                tooltip = "Apply Number of Rows to all Bars.",
                 onClick = function()
                     local value = SB().overrideNumRows or 1
                     for _, key in ipairs(GROUP_BAR_ORDER) do
@@ -1015,7 +1015,7 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
                 text = "Vertical Orientation",
                 tooltip = "Lays the icons out in a column instead of a row.",
                 disabled = function() return not ABAR:BarSupportsOrientation(SelectedKey()) end,
-                disabledTooltip = "This option is not supported for this bar type",
+                disabledTooltip = "This option is not supported for this bar type.",
                 rawTooltip = true,
                 getValue = function() return not ABAR:GetOrientationForBar(SelectedKey()) end,
                 setValue = function(value)
@@ -1053,7 +1053,7 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
                 local region = orientRow._leftRegion
                 CUI.BuildSyncIcon({
                     region = region,
-                    tooltip = "Apply Orientation to all Bars",
+                    tooltip = "Apply Orientation to all Bars.",
                     onClick = function()
                         local isHoriz = ABAR:GetOrientationForBar(SelectedKey())
                         for _, key in ipairs(GROUP_BAR_ORDER) do

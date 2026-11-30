@@ -93,7 +93,7 @@ end
 function mod.ERB_ClassicBorderSync(regionFrame, dbFn, barKey, refresh, flashFn)
     CUI.BuildSyncIcon({
         region = regionFrame,
-        tooltip = "Apply Border Size to all Bars",
+        tooltip = "Apply Border Size to all Bars.",
         onClick = function()
             local p = dbFn()
             if not p then return end
@@ -433,7 +433,7 @@ CUI.AtOptionsLogin(function()
             end
             -- Power hides while the class resource takes its place, as live.
             if secondaryCfg.hidePowerIfResource and secondaryCfg.enabled ~= false and HasClassResource() then
-                return CUI.DisabledTooltip("Hide Power Bar if Resource", "disabled")
+                return CUI.DisabledTooltip("Hide Power Bar If Resource", "disabled")
             end
         elseif barKey == "health" then
             if not profile.health.enabled then return CUI.DisabledTooltip("Health Bar") end
@@ -3696,7 +3696,7 @@ CUI.AtOptionsLogin(function()
             hashRow._lbl2 = hashLbl
             local byPercent = {
                 type = "toggle",
-                label = "Position by percent",
+                label = "Position by Percent",
                 get = function()
                     local entry = CurEntry()
                     return ((entry and entry.hashMode) or HASH_NIL) == "percent"

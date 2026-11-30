@@ -413,7 +413,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
         end
         CludesUI.BuildInlineCog(leftRegion, {
             disabled = wrapCogOff,
-            disabledTooltip = "This option requires a Border to be selected",
+            disabledTooltip = "This option requires a Border to be selected.",
             title = "Castbar Border",
             rows = wrapRows,
         })
@@ -635,7 +635,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
             end
             CludesUI.BuildInlineCog(leftRegion, {
                 disabled = cbCogOff,
-                disabledTooltip = "This option requires a textured border style",
+                disabledTooltip = "This option requires a textured border style.",
                 title = "Border Options",
                 rows = {
                     {
@@ -2189,7 +2189,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
         CludesUI:RefreshPage()
     end
 
-    local DISABLED_TIP = "This option requires an aura or indicator to be assigned"
+    local DISABLED_TIP = "This option requires an aura or indicator to be assigned."
 
     -- Per-kind slot Tracked Auras popup (12.1). Filter composition is INTERNAL (debuffs=Default, dcc=CC+Default, cc=CC; Default is Blizzard's
     -- nameplateShowPersonal curation): holds only Show All Debuffs (debuffs only) + INCLUDED/EXCLUDED lists (debuff side shared by debuffs/dcc; cc has its own pair). Storage/engine groups live in the containers file (ns.NPF_Root/Include/Exclude, NPC_ReloadAll).
@@ -2683,7 +2683,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
         getValue = function() return GetElementAtPosition("top") end,
         setValue = function(val) CoreSingleSet("top", val) end,
         disabled = function() return CorePosLocked("top") end,
-        disabledTooltip = "This option requires an aura or indicator to be assigned",
+        disabledTooltip = "This option requires an aura or indicator to be assigned.",
         rawTooltip = true,
         labelOnlyDisabled = true,
     }, {
@@ -2694,7 +2694,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
         getValue = function() return GetElementAtPosition("right") end,
         setValue = function(val) CoreSingleSet("right", val) end,
         disabled = function() return CorePosLocked("right") end,
-        disabledTooltip = "This option requires an aura or indicator to be assigned",
+        disabledTooltip = "This option requires an aura or indicator to be assigned.",
         rawTooltip = true,
         labelOnlyDisabled = true,
     })
@@ -2715,7 +2715,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
         getValue = function() return GetElementAtPosition("left") end,
         setValue = function(val) CoreSingleSet("left", val) end,
         disabled = function() return CorePosLocked("left") end,
-        disabledTooltip = "This option requires an aura or indicator to be assigned",
+        disabledTooltip = "This option requires an aura or indicator to be assigned.",
         rawTooltip = true,
         labelOnlyDisabled = true,
     }, {
@@ -2726,7 +2726,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
         getValue = function() return GetElementAtPosition("topright") end,
         setValue = function(val) CoreSingleSet("topright", val) end,
         disabled = function() return CorePosLocked("topright") end,
-        disabledTooltip = "This option requires an aura or indicator to be assigned",
+        disabledTooltip = "This option requires an aura or indicator to be assigned.",
         rawTooltip = true,
         labelOnlyDisabled = true,
     })
@@ -2747,7 +2747,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
         getValue = function() return GetElementAtPosition("topleft") end,
         setValue = function(val) CoreSingleSet("topleft", val) end,
         disabled = function() return CorePosLocked("topleft") end,
-        disabledTooltip = "This option requires an aura or indicator to be assigned",
+        disabledTooltip = "This option requires an aura or indicator to be assigned.",
         rawTooltip = true,
         labelOnlyDisabled = true,
     }, {
@@ -2758,7 +2758,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
         getValue = function() return GetElementAtPosition("bottom") end,
         setValue = function(val) CoreSingleSet("bottom", val) end,
         disabled = function() return CorePosLocked("bottom") end,
-        disabledTooltip = "This option requires an aura or indicator to be assigned",
+        disabledTooltip = "This option requires an aura or indicator to be assigned.",
         rawTooltip = true,
         labelOnlyDisabled = true,
     })

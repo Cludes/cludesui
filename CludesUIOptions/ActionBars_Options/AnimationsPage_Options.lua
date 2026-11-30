@@ -539,7 +539,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
         row, height = W:DualRow(hostFrame, cursorY, {
             type = "dropdown",
             text = "Pushed Type",
-            tooltip = "The overlay that appears on the icon when you press and hold a spell button",
+            tooltip = "The overlay that appears on the icon when you press and hold a spell button.",
             disabled = function() return CUI.BlizzStyle.Get("actionbars") end,
             disabledTooltip = CUI.BlizzStyle.Label("actionbars"),
             requireState = "disabled",
@@ -555,7 +555,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
         }, {
             type = "dropdown",
             text = "Highlight Type",
-            tooltip = "The overlay that appears on the icon when you hover your mouse over a spell button",
+            tooltip = "The overlay that appears on the icon when you hover your mouse over a spell button.",
             disabled = function() return CUI.BlizzStyle.Get("actionbars") end,
             disabledTooltip = CUI.BlizzStyle.Label("actionbars"),
             requireState = "disabled",
@@ -671,9 +671,9 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
         castRow, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Hide Casting Animations",
-            tooltip = "This is the full overlay that swipes from right to left on the icon during its cast duration",
+            tooltip = "This is the full overlay that swipes from right to left on the icon during its cast duration.",
             disabled = castAnimForced,
-            disabledTooltip = "This option requires a non-custom shaped action bar",
+            disabledTooltip = "This option requires a non-custom shaped action bar.",
             rawTooltip = true,
             getValue = function() return profile.hideCastingAnimations or castAnimForced() end,
             setValue = function(val)
@@ -803,7 +803,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
             order = assistOrder,
             tooltip = "How Blizzard's next-spell suggestion is drawn on the button. Button Overlay replaces the blue ring with a flat tint, leaving the button edge free for the proc glow; a glow style runs that glow in combat and shows the ring outside it.",
             disabled = AssistOff,
-            disabledTooltip = "This option requires Blizzard's Assisted Highlight to be enabled",
+            disabledTooltip = "This option requires Blizzard's Assisted Highlight to be enabled.",
             rawTooltip = true,
             getValue = function()
                 local custom = profile.assistGlowType or 0
@@ -830,7 +830,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
             step = 1,
             tooltip = "Moves the blue Assisted Highlight ring outward (or inward at negative values) so it no longer overlaps the proc glow on the same button. With Ring + Overlay the tint resizes along with it, so the two stay flush.",
             disabled = RingOff,
-            disabledTooltip = "This option requires Glow Ring or Ring + Overlay",
+            disabledTooltip = "This option requires Glow Ring or Ring + Overlay.",
             rawTooltip = true,
             getValue = function() return profile.assistGlowOutset or 0 end,
             setValue = function(val)
@@ -854,7 +854,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
             leftRegion._lastInline = _assistGlowPreview
             CUI.BuildInlineSwatches(leftRegion, {
                 {
-                    tooltip = "Assisted Highlight Glow Color",
+                    tooltip = "Assisted Highlight Glow Color.",
                     hasAlpha = false,
                     getValue = function()
                         local color = profile.assistGlowColor or { r = 0.15, g = 0.5, b = 1 }
@@ -872,10 +872,10 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
                 end,
                 disabledTooltip = function()
                     if AssistOff() then
-                        return "This option requires Blizzard's Assisted Highlight to be enabled"
+                        return "This option requires Blizzard's Assisted Highlight to be enabled."
                     end
                     if not assistCustomSelected() then
-                        return "This option requires a custom Assisted Highlight glow to be selected"
+                        return "This option requires a custom Assisted Highlight glow to be selected."
                     end
                     return CUI.DisabledTooltip("Use Class Color", "disabled")
                 end,
@@ -904,7 +904,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
             step = 1,
             tooltip = "Opacity of the Button Overlay tint.",
             disabled = OverlayOff,
-            disabledTooltip = "This option requires the Button Overlay or Ring + Overlay style",
+            disabledTooltip = "This option requires the Button Overlay or Ring + Overlay style.",
             rawTooltip = true,
             getValue = function() return profile.assistGlowOverlayAlpha or 30 end,
             setValue = function(val)
@@ -917,7 +917,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
             text = "Fit Ring to Cropped Buttons",
             tooltip = "On Cropped bars, shapes the Assisted Highlight ring to the button instead of a square.",
             disabled = RingOff,
-            disabledTooltip = "This option requires Glow Ring or Ring + Overlay",
+            disabledTooltip = "This option requires Glow Ring or Ring + Overlay.",
             rawTooltip = true,
             getValue = function() return profile.assistGlowFitCropped or false end,
             setValue = function(val)
@@ -942,7 +942,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
                 },
             }, {
                 disabled = OverlayOff,
-                disabledTooltip = "This option requires the Button Overlay or Ring + Overlay style",
+                disabledTooltip = "This option requires the Button Overlay or Ring + Overlay style.",
             })
         end
         cursorY = cursorY - height
@@ -954,7 +954,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
             text = "Use Class Color",
             tooltip = "Uses your class color.",
             disabled = function() return AssistOff() or not assistCustomSelected() end,
-            disabledTooltip = "This option requires a custom Assisted Highlight glow to be selected",
+            disabledTooltip = "This option requires a custom Assisted Highlight glow to be selected.",
             rawTooltip = true,
             getValue = function() return profile.assistGlowUseClassColor or false end,
             setValue = function(val)

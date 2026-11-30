@@ -203,7 +203,7 @@ function mod.UFO_BuildHealthBarSection(hostFrame, cursorY, context)
                 -- healthClassColored are left exactly as the user had them and come
                 -- back untouched the moment Dynamic Color goes to Off.
                 disabled = function() return ReadSetting("healthColorMode", "none") ~= "none" end,
-                disabledTooltip = "Dynamic Color is on -- the fill color comes from the unit's health",
+                disabledTooltip = "Dynamic Color is on, so the fill color comes from the unit's health.",
                 rawTooltip = true,
                 getValue = function()
                     local color = SGet("customFillColor")
@@ -241,7 +241,7 @@ function mod.UFO_BuildHealthBarSection(hostFrame, cursorY, context)
                 -- uses the class color, but as the 100% stop of the curve, not as
                 -- this flat choice.
                 disabled = function() return ReadSetting("healthColorMode", "none") ~= "none" end,
-                disabledTooltip = "Dynamic Color is on -- the fill color comes from the unit's health",
+                disabledTooltip = "Dynamic Color is on, so the fill color comes from the unit's health.",
                 rawTooltip = true,
                 getValue = function()
                     local _, ct = UnitClass("player")
@@ -434,7 +434,7 @@ function mod.UFO_BuildHealthBarSection(hostFrame, cursorY, context)
                 {
                     type = "dropdown",
                     label = "Dynamic Color",
-                    tooltip = "Color the health bar by how much health is left, instead of a flat color. Classic runs green at full health through yellow to red at empty. Custom Colors blends between the three stop swatches on this row -- full (100%), half (50%) and empty (0%). Class Reactive shows the class color at full health, bleeding into the 50% and 0% colors as the unit takes damage. Off leaves the flat Fill Color swatches in charge; either way the Gradient below still applies, running from whichever color this picks.",
+                    tooltip = "Color the health bar by how much health is left, instead of a flat color. Classic runs green at full health through yellow to red at empty. Custom Colors blends between the three stop swatches on this row: full (100%), half (50%) and empty (0%). Class Reactive shows the class color at full health, bleeding into the 50% and 0% colors as the unit takes damage. Off leaves the flat Fill Color swatches in charge; either way the Gradient below still applies, running from whichever color this picks.",
                     values = {
                         none = "Off",
                         classic = "Classic",

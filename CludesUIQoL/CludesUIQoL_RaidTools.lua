@@ -2392,7 +2392,7 @@ SlashCmdList["CUIRAIDTOOLS"] = function()
         CUI.Print(
             CUI.COLOR_CODES.BRAND
                 .. "CludesUI:|r "
-                .. CUI.L("Raid Tools cannot be toggled by slash command in combat -- use the keybind.")
+                .. CUI.L("Raid Tools cannot be toggled by slash command in combat. Use the keybind instead.")
         )
         return
     end

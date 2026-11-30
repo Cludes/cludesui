@@ -611,7 +611,7 @@ local function BuildTabStrip(aside)
     local prev
     for _, tab in ipairs({
         { key = "learned", text = "Learned" },
-        { key = "unlearned", text = "Not learned" },
+        { key = "unlearned", text = "Not Learned" },
     }) do
         local button = CreateFrame("Button", nil, aside)
         button:SetHeight(28)

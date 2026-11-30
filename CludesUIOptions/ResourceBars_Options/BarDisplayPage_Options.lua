@@ -275,7 +275,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
     -- resource bar (secondary), using the same flat dark fill/bg as Unit Frames / Raid Frames;
     -- secondary.darkTheme is the single source of truth, health/primary are never darkened.
     -- Background is shared by Health & Power, plus the class resource bar while Dark Mode is off
-    -- (the label says so). With splitBg on (the cog's "Choose background per bar") the
+    -- (the label says so). With splitBg on (the cog's "Choose Background per Bar") the
     -- per-bar rows below own Health & Power and this row narrows to the class resource bar; it
     -- stays live in every case, never disabled.
     local backgroundLabel = "Background"
@@ -357,7 +357,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
             rows = {
                 {
                     type = "toggle",
-                    label = "Choose background per bar",
+                    label = "Choose Background per Bar",
                     get = function()
                         local profile = DB()
                         return (profile and profile.splitBg) == true
@@ -876,9 +876,9 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
     local shiftRow
     shiftRow, height = W:DualRow(hostFrame, cursorY, {
         type = "toggle",
-        text = "Expand Power Bar if No Resource",
+        text = "Expand Power Bar If No Resource",
         tooltip = "When the class resource bar is not shown, this automatically adds the class resource height to the power bar.",
-        -- Mutually exclusive with "Shift Elements if No Resource": grey this while shift is set, but only when this is itself OFF so a legacy profile with both on can still turn this off (no deadlock).
+        -- Mutually exclusive with "Shift Elements If No Resource": grey this while shift is set, but only when this is itself OFF so a legacy profile with both on can still turn this off (no deadlock).
         disabled = function()
             local profile = DB()
             if not profile then return false end
@@ -921,9 +921,9 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
         end,
     }, {
         type = "segmented",
-        text = "Shift Elements if No Resource",
+        text = "Shift Elements If No Resource",
         tooltip = "Shifts any elements anchored to the class resource bar up or down to offset the missing class resource.",
-        -- Mutually exclusive with "Expand Power Bar if No Resource": grey this while expand is on,
+        -- Mutually exclusive with "Expand Power Bar If No Resource": grey this while expand is on,
         -- but only when this is itself OFF (== "None") so a legacy profile with both on can still
         -- turn this off (no deadlock). Independent of "Show Class Resource" -- the shift setting is
         -- exactly what's wanted while the resource bar is hidden, so that toggle must NOT change this control's disabled state.
@@ -956,7 +956,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
         end,
     })
     cursorY = cursorY - height
-    -- Inline reposition cog on "Expand Power Bar if No Resource": Extra Y Offset.
+    -- Inline reposition cog on "Expand Power Bar If No Resource": Extra Y Offset.
     -- Greyed whenever the expand cannot apply (the toggle off, the Power Bar
     -- off, or the bar Height Matched), with the toggle's own reasons.
     if not CludesUI._prebuilding then
@@ -978,7 +978,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
                 if matchedHeight() then
                     return "This option can't be used while you have the Power Bar Height Matched in the Edit Layout."
                 end
-                return "Expand Power Bar if No Resource"
+                return "Expand Power Bar If No Resource"
             end,
             title = "Expand Offset",
             rows = {
@@ -1003,7 +1003,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
             },
         })
     end
-    -- Inline reposition cog on "Shift Elements if No Resource": Extra Y Offset
+    -- Inline reposition cog on "Shift Elements If No Resource": Extra Y Offset
     if not CludesUI._prebuilding then
         local region = shiftRow._rightRegion
         CludesUI.BuildInlineCog(region, {
@@ -1042,7 +1042,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
     local shiftRow2
     shiftRow2, height = W:DualRow(hostFrame, cursorY, {
         type = "segmented",
-        text = "Shift Elements if No Power",
+        text = "Shift Elements If No Power",
         tooltip = "Shifts any elements anchored to the power bar up or down to offset the missing power bar. Applies both when the Power Bar is disabled and for specs that have no power (for example, Beast Mastery and Marksmanship Hunters, whose Focus shows as the class resource bar).",
         -- Intentionally NOT disabled when the Power Bar is off: this setting is meant to fire precisely when the bar is disabled, so it must stay configurable in that state.
         values = { None = "None", Up = "Up", Down = "Down" },
@@ -1060,7 +1060,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
         end,
     }, {
         type = "toggle",
-        text = "Hide Power Bar if Resource",
+        text = "Hide Power Bar If Resource",
         tooltip = "Hides the power bar whenever the class resource bar is showing.",
         disabled = function()
             local profile = DB()
@@ -1079,7 +1079,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
         end,
     })
     cursorY = cursorY - height
-    -- Inline reposition cog on "Shift Elements if No Power": Extra Y Offset
+    -- Inline reposition cog on "Shift Elements If No Power": Extra Y Offset
     if not CludesUI._prebuilding then
         local region = shiftRow2._leftRegion
         CludesUI.BuildInlineCog(region, {
@@ -1386,8 +1386,8 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
                     return not (druidMana and druidMana.enabled)
                 end
                 local function FdmOffTip()
-                    if DruidManaIsMana() then return "This option requires Power Type to be set to Match Form" end
-                    return "Mana Bar while Shapeshifted"
+                    if DruidManaIsMana() then return "This option requires Power Type to be set to Match Form." end
+                    return "Mana Bar While Shapeshifted"
                 end
                 local function FdmTextDis()
                     if DruidManaOff() then return true end
@@ -1404,10 +1404,10 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
                 local fdmLine
                 fdmLine, height = W:DualRow(hostFrame, cursorY, {
                     type = "toggle",
-                    text = "Mana Bar while Shapeshifted",
+                    text = "Mana Bar While Shapeshifted",
                     tooltip = "Shows a thin mana bar with the Power Bar while in Bear and Cat Form.",
                     disabled = DruidManaIsMana,
-                    disabledTooltip = "This option requires Power Type to be set to Match Form",
+                    disabledTooltip = "This option requires Power Type to be set to Match Form.",
                     getValue = function()
                         local druidMana = FdmCfg()
                         return druidMana and druidMana.enabled or false
@@ -1489,7 +1489,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
                                     local druidMana = FdmCfg()
                                     return (druidMana and druidMana.position == "inside") and true or false
                                 end,
-                                disabledTooltip = "This option requires Position to be Below or Above",
+                                disabledTooltip = "This option requires Position to be Below or Above.",
                                 get = function()
                                     local druidMana = FdmCfg()
                                     return druidMana and druidMana.gap or 2
@@ -2135,7 +2135,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
                         local profile = DB()
                         return not profile or not profile.arcaneSoul.enabled or not AsSoulCountsGcd()
                     end,
-                    disabledTooltip = "This option requires Countdown Format to count GCDs inside Arcane Soul",
+                    disabledTooltip = "This option requires Countdown Format to count GCDs inside Arcane Soul.",
                     getValue = function()
                         local profile = DB()
                         if not profile then return 1, 1, 1 end

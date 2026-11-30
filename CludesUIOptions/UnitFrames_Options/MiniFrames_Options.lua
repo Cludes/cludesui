@@ -1497,7 +1497,7 @@ local function AttachPortraitSideCog(region, unitSettings, withArtStyle, unitNam
                 RepaintPreview()
             end,
             disabled = function() return unitSettings.portraitMode ~= "class" end,
-            disabledTooltip = "This option requires Art Style to be set to Class",
+            disabledTooltip = "This option requires Art Style to be set to Class.",
             rawTooltip = true,
         }
         -- The Non-Player Portrait opt-in and its choice, as on the main frames.
@@ -1528,7 +1528,7 @@ local function AttachPortraitSideCog(region, unitSettings, withArtStyle, unitNam
             end,
             disabledTooltip = function()
                 if unitSettings.portraitMode ~= "class" then
-                    return "This option requires Art Style to be set to Class"
+                    return "This option requires Art Style to be set to Class."
                 end
                 return "Custom Non-Player Portrait"
             end,
@@ -1659,7 +1659,7 @@ function mod.UFO_BuildFoTToTOptions(W, hostFrame, posY, unitSettings, unitName)
             AttachPortraitSideCog(portraitLine._rightRegion, unitSettings, true, unitName)
         end
         AddFrameSourceCog(portraitLine._leftRegion, unitName, {
-            tooltip = "Due to Blizzard API restrictions, Blizzard's native "
+            tooltip = "Due to Blizzard API restrictions, Blizzard's native."
                 .. childName
                 .. " can't be hidden in combat and will show the whole time you are in combat. Recommended: match the "
                 .. parentLabel
@@ -3132,7 +3132,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
                     key = "stealable",
                     label = "Stealable",
                     dual = true,
-                    tooltip = "Buffs you can spellsteal or purge",
+                    tooltip = "Buffs you can spellsteal or purge.",
                 },
                 {
                     key = "bigDefensive",
@@ -3144,7 +3144,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
                     key = "dispellable",
                     label = "Dispellable",
                     dual = true,
-                    tooltip = "Auras with a dispel type you can dispel",
+                    tooltip = "Auras with a dispel type you can dispel.",
                 },
             }
             BUFF_FILTER_KEYS = {
@@ -3734,7 +3734,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
                         type = "toggle",
                         label = "Dispel Type Borders",
                         disabled = function() return CUI.BlizzStyle.Get("unitframes") end,
-                        disabledTooltip = "This option requires Blizzard Style to be disabled",
+                        disabledTooltip = "This option requires Blizzard Style to be disabled.",
                         get = function() return saved.profile.boss.buffDispelBorder == true end,
                         set = function(value)
                             saved.profile.boss.buffDispelBorder = value

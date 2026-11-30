@@ -577,7 +577,7 @@ CUI.AtOptionsLogin(function()
             if o.syncKeys then
                 CUI.BuildSyncIcon({
                     region = region,
-                    tooltip = "Apply End Caps to all Bars",
+                    tooltip = "Apply End Caps to all Bars.",
                     onClick = function()
                         for _, key in ipairs(o.syncKeys) do
                             C.CopyTo(key)

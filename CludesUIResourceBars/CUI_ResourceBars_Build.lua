@@ -661,7 +661,7 @@ local function BuildBars()
         local sp2 = _G._CURB_ResolveSecondaryCfg(p) or FALLBACK.secondary
         -- The class resource leaves an empty slot to expand into when "Show Class
         -- Resource" is off, spec-disabled, or the spec has none. Mirrors the
-        -- "Shift Elements if No Resource" checks (IsSpecDisabled +
+        -- "Shift Elements If No Resource" checks (IsSpecDisabled +
         -- GetSecondaryResource) plus the master-disable case.
         if sp2.enabled == false or IsSpecDisabled(sp2) or not GetSecondaryResource() then
             ppExpandDelta = math.max(0, (sp2.pipHeight or 20) + (pp.expandIfNoResourceExtraY or 0))
@@ -940,7 +940,7 @@ local function BuildBars()
     Inner.SetCachedSecondary(GetSecondaryResource())
     local sp = _G._CURB_ResolveSecondaryCfg(p) or FALLBACK.secondary
     -- Create the frame UNCONDITIONALLY (mirrors the power bar) so anchored elements
-    -- always have a target and "Shift Elements if No Resource" works whether the bar
+    -- always have a target and "Shift Elements If No Resource" works whether the bar
     -- is spec-hidden OR toggled off. When off, the branch below keeps it sized and
     -- zero-alpha.
     if not secondaryFrame then
@@ -1756,7 +1756,7 @@ local function BuildBars()
                 end
                 secondaryFrame._countText._cuiHidden, secondaryFrame._countText._cuiHiddenText = false, nil
             end
-            -- "Only if Power Bar Hidden": the fontstring is still created and
+            -- "Only If Power Bar Hidden": the fontstring is still created and
             -- updated (so text-value writes never hit nil), just hidden while the
             -- power bar is visible. Re-evaluated every build (spec/power changes
             -- trigger a rebuild, same as the shift feature).
@@ -1831,7 +1831,7 @@ local function BuildBars()
 
     ReapplyInternalBarAnchors()
 
-    -- "Shift Elements if No Resource": re-cascade the class resource bar so
+    -- "Shift Elements If No Resource": re-cascade the class resource bar so
     -- anchored elements pick up (or drop) the temporary shift. The present/absent
     -- transition keeps the frame the same size, so neither OnSizeChanged nor the
     -- SetPoint move-hook fires and the cascade must be explicit. Gated so a
@@ -1859,7 +1859,7 @@ local function BuildBars()
         end
     end
 
-    -- "Shift Elements if No Power": same re-cascade for the power bar. The
+    -- "Shift Elements If No Power": same re-cascade for the power bar. The
     -- present/absent transition (e.g. a Hunter swapping specs) keeps the frame
     -- size unchanged, so the cascade must be explicit; gated so a None-forever
     -- profile schedules ZERO anchor work, and never fires during unlock mode.

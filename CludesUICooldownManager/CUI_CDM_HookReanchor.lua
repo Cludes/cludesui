@@ -854,7 +854,7 @@ local function CollectAndReanchor()
                                 -- (generation-gated, ~free when clean) so a rebuild
                                 -- or profile change restamps the icon immediately.
                                 local dispID = PotSwap.Ensure(frame)
-                                -- "Hide Items if Missing": mirror the CD/utility item
+                                -- "Hide Items If Missing": mirror the CD/utility item
                                 -- path. When the bar opts in and the item (plus alts)
                                 -- isn't in bags, skip injection so it drops out of the
                                 -- layout instead of showing. Setting _hidePresenceCached
@@ -1593,7 +1593,7 @@ local function CollectAndReanchor()
                                 -- too (generation-gated, ~free when clean) so a
                                 -- rebuild or profile change restamps immediately.
                                 local dispID = PotSwap.Ensure(frame)
-                                -- "Hide Items if Missing": when the bar opts in
+                                -- "Hide Items If Missing": when the bar opts in
                                 -- and the item (plus its alts) isn't in bags,
                                 -- skip injection entirely so it drops out of the
                                 -- layout instead of showing dimmed. A bag update

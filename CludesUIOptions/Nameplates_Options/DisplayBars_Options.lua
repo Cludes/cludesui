@@ -774,7 +774,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
         local inFrontCfg = {
             type = "toggle",
             text = "Casts In Front of Nameplates",
-            tooltip = "Forces all casts to be shown in front of nameplates for visual clarity",
+            tooltip = "Forces all casts to be shown in front of nameplates for visual clarity.",
             getValue = function() return DbValue("castOverlayEnabled") == true end,
             setValue = function(val)
                 DB().castOverlayEnabled = val
@@ -970,7 +970,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
             {
                 key = "borderSize",
                 label = "Border Size",
-                tooltip = "Change Size in the Cogwheel",
+                tooltip = "Change Size in the Cogwheel.",
                 lockedFn = fvLocked,
                 lockedTooltip = fvTip,
             },
@@ -1575,7 +1575,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
                 },
                 {
                     type = "toggle",
-                    label = "Full alpha on empty part of bar",
+                    label = "Full Alpha on Empty Part of Bar",
                     get = function()
                         local val = DbValue("targetOverlayFullBgAlpha")
                         if val == nil then return defaultSet.targetOverlayFullBgAlpha end
@@ -1591,7 +1591,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
                 },
                 {
                     type = "toggle",
-                    label = "Don't tint (keep bar's own color)",
+                    label = "Don't Tint (Keep Bar's Own Color)",
                     tooltip = "Tints the pattern with the bar's current color instead of the custom overlay color.",
                     get = isTargetNoTint,
                     set = function(val)
@@ -1665,7 +1665,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
                 },
                 {
                     type = "toggle",
-                    label = "Full alpha on empty part of bar",
+                    label = "Full Alpha on Empty Part of Bar",
                     get = function()
                         local val = DbValue("focusOverlayFullBgAlpha")
                         if val == nil then return defaultSet.focusOverlayFullBgAlpha end
@@ -1678,7 +1678,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
                 },
                 {
                     type = "toggle",
-                    label = "Don't tint (keep bar's own color)",
+                    label = "Don't Tint (Keep Bar's Own Color)",
                     tooltip = "Tints the pattern with the bar's current color instead of the custom overlay color.",
                     get = isFocusNoTint,
                     set = function(val)
@@ -1888,7 +1888,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
                 {
                     key = "borderSize",
                     label = "Border Size",
-                    tooltip = "Change Size in the Cogwheel",
+                    tooltip = "Change Size in the Cogwheel.",
                 },
             }
             local hvDD, hvDDRefresh = CUI.BuildVisOptsCBDropdown(
@@ -2085,7 +2085,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
                 rows = {
                     {
                         type = "toggle",
-                        label = "Full alpha on empty part of bar",
+                        label = "Full Alpha on Empty Part of Bar",
                         get = function()
                             local val = DbValue("hoverOverlayFullBgAlpha")
                             if val == nil then return defaultSet.hoverOverlayFullBgAlpha end

@@ -108,28 +108,28 @@ CUI.VIS_OPT_ITEMS = {
     {
         key = "visOnlyHousing",
         label = "Only Show in Housing",
-        tooltip = "This element will only show while you are inside a house or plot",
+        tooltip = "This element will only show while you are inside a house or plot.",
     },
-    { key = "visHideMounted", label = "Hide when Mounted" },
+    { key = "visHideMounted", label = "Hide When Mounted" },
     {
         key = "visHideDragonriding",
-        label = "Hide when Skyriding Mounted",
+        label = "Hide When Skyriding Mounted",
         tooltip = "Hides this element while you are on a skyriding (glide-capable) mount, where Blizzard shows its vigor HUD.",
     },
     {
         key = "visOnlyMounted",
-        label = "Only Show when Mounted",
-        tooltip = "This element will only show while you are mounted",
+        label = "Only Show When Mounted",
+        tooltip = "This element will only show while you are mounted.",
     },
     {
         key = "visHideNoTarget",
-        label = "Hide without Target",
+        label = "Hide Without Target",
         tooltip = "*Blizzard's auto targeting (soft target) setting can cause brief flickering when your actual target dies but a soft-target is still active.",
     },
     {
         key = "visHideNoEnemy",
-        label = "Hide without Enemy Target",
-        tooltip = "This bar will only show if you have an enemy targeted",
+        label = "Hide Without Enemy Target",
+        tooltip = "This bar will only show if you have an enemy targeted.",
     },
 }
 
@@ -233,7 +233,7 @@ end
 -- canGlide is already scoped to being on a glide-capable mount or form, so it
 -- needs no mount-shaped prefilter. IsPlayerMountedLike used to gate this and
 -- hard-returns false off DRUID, which silently excluded the non-druid flight
--- forms (Dracthyr Soar, Haranir) from "Hide when Skyriding Mounted". Deliberately
+-- forms (Dracthyr Soar, Haranir) from "Hide When Skyriding Mounted". Deliberately
 -- no IsFlying() term: unlike the show/hide visibility MODES, this option fires
 -- on the ground too, as soon as the skyriding bar is available.
 function CUI.IsPlayerSkyriding()

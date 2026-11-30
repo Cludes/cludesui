@@ -251,7 +251,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
                 end,
                 itemDisabledTooltip = function(val)
                     if HasCustomShape() and (val == "thin" or val == "normal" or val == "heavy") then
-                        return "This option requires a non-custom shape to be selected"
+                        return "This option requires a non-custom shape to be selected."
                     end
                 end,
                 getValue = function()
@@ -321,7 +321,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
                 text = "Border Style",
                 disabled = function() return BlizzLookOn() or HasCustomShape() end,
                 disabledTooltip = function()
-                    if HasCustomShape() then return "This option requires a non-custom button shape" end
+                    if HasCustomShape() then return "This option requires a non-custom button shape." end
                     return CUI.DisabledTooltip(CUI.BlizzStyle.Label("actionbars"), "disabled")
                 end,
                 rawTooltip = true,
@@ -503,7 +503,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
                                 )
                             end
                             if HasCustomShape() then
-                                return "This option requires a non-custom button shape"
+                                return "This option requires a non-custom button shape."
                             end
                             return CUI.DisabledTooltip("Show Behind", "disabled")
                         end,
@@ -529,7 +529,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
         local bsLeftRgn = abBsRow._leftRegion
         BarSync(
             bsLeftRgn,
-            "Apply Border Style to all Bars",
+            "Apply Border Style to all Bars.",
             function()
                 local barCfg = SB()
                 return {
@@ -659,7 +659,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
 
     do
         local region = abBsRow._rightRegion
-        BarSync(region, "Apply Border Size and Color to all Bars", function()
+        BarSync(region, "Apply Border Size and Color to all Bars.", function()
             local barCfg = SB()
             -- borderThicknessPx is copied as is (string, false or nil).
             return {
@@ -843,7 +843,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
         local region = classColorBorderRow._rightRegion
         BarSync(
             region,
-            "Apply Icon Zoom to all Bars",
+            "Apply Icon Zoom to all Bars.",
             function() return SB().iconZoom or ABAR.db.profile.iconZoom or 5.5 end,
             function(bar, value, key)
                 bar.iconZoom = value

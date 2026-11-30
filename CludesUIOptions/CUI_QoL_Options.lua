@@ -1612,7 +1612,7 @@ CUI.AtOptionsLogin(function()
         }, {
             type = "toggle",
             text = "Guild Chat Privacy Cover",
-            tooltip = "Displays a spoiler tag over guild chat in the communities window that you can click to hide",
+            tooltip = "Displays a spoiler tag over guild chat in the communities window that you can click to hide.",
             getValue = function() return CludesUIDB and CludesUIDB.guildChatPrivacy or false end,
             setValue = function(val)
                 Account().guildChatPrivacy = val

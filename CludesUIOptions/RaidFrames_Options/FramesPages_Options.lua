@@ -1556,7 +1556,7 @@ local function BuildMainPage(page, hostFrame, yOffset)
                 {
                     type = "toggle",
                     label = "Prioritize Class",
-                    tooltip = "This will not override sorting by role",
+                    tooltip = "This will not override sorting by role.",
                     get = function() return db.profile.prioritizeClass end,
                     set = function(value)
                         db.profile.prioritizeClass = value
@@ -2251,7 +2251,7 @@ local function BuildPartyPage(page, hostFrame, yOffset)
                 {
                     type = "toggle",
                     label = "Prioritize Class",
-                    tooltip = "This will not override sorting by role",
+                    tooltip = "This will not override sorting by role.",
                     get = function() return db.profile.partyPrioritizeClass end,
                     set = function(value)
                         db.profile.partyPrioritizeClass = value

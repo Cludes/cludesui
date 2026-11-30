@@ -344,7 +344,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
         text = "Fill Color",
         values = healthColorValues,
         order = healthColorOrder,
-        tooltip = "Custom Dynamic Colors: the health bar smoothly blends between three colors you pick -- one for full health (100%), one for half (50%), and one for empty (0%) -- shifting through them as the unit takes damage or is healed.",
+        tooltip = "Custom Dynamic Colors: the health bar smoothly blends between three colors you pick (one for full health at 100%, one for half at 50% and one for empty at 0%), shifting through them as the unit takes damage or is healed.",
         getValue = SValRow("healthColorMode", "class"),
         setValue = function(val)
             WriteSetting("healthColorMode", val)

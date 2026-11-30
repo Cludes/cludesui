@@ -1525,7 +1525,7 @@ local function BuildVisualIndicators(
         local region = row._rightRegion
         CUI.BuildInlineCog(region, {
             disabled = function() return not SettingOr("showDispelIcons", false) end,
-            disabledTooltip = "This option requires a Type Icon Position other than None",
+            disabledTooltip = "This option requires a Type Icon Position other than None.",
             title = "Dispel Icon",
             rows = {
                 {
@@ -2020,7 +2020,7 @@ local function BuildVisualIndicators(
                     anchorTo = button,
                     chain = false,
                     disabled = function() return not (FBEnabled() and FriendlyBossCfg().position == "free") end,
-                    disabledTooltip = "This option requires Position to be set to Free Move",
+                    disabledTooltip = "This option requires Position to be set to Free Move.",
                     title = "Free Move Options",
                     rows = {
                         {
@@ -2550,7 +2550,7 @@ local function BuildVisualIndicators(
     }, {
         type = "dropdown",
         text = "Show Group Frames Tooltip",
-        tooltip = "Controls when the tooltip appears as you hover a raid or party frame",
+        tooltip = "Controls when the tooltip appears as you hover a raid or party frame.",
         values = {
             always = "Always",
             outOfCombat = "Out of Combat",

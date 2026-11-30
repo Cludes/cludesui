@@ -312,7 +312,7 @@ CUI.AtOptionsLogin(function()
                     local mapDB = MinimapDB()
                     return mapDB ~= nil and (CUI.VisOverrideValue(mapDB) or mapDB.visibility) == "never"
                 end,
-                disabledTooltip = "This option requires a Visibility other than Never",
+                disabledTooltip = "This option requires a Visibility other than Never.",
                 rows = {
                     {
                         type = "slider",
@@ -387,7 +387,7 @@ CUI.AtOptionsLogin(function()
             min = 16,
             max = 40,
             step = 1,
-            tooltip = "Size of mail, calendar, tracking, and minimap button group toggle",
+            tooltip = "Size of mail, calendar, tracking, and minimap button group toggle.",
             getValue = MapGetRow("interactableBtnSize", 21),
             setValue = MapSetRow("interactableBtnSize"),
         })
@@ -855,7 +855,7 @@ CUI.AtOptionsLogin(function()
             min = 14,
             max = 40,
             step = 1,
-            tooltip = "Size of addon minimap buttons in the flyout grid",
+            tooltip = "Size of addon minimap buttons in the flyout grid.",
             getValue = MapGetRow("addonBtnSize", 24),
             setValue = MapSetRow("addonBtnSize"),
         })

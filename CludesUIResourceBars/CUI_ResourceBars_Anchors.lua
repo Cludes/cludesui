@@ -680,7 +680,7 @@ local function BarEffectiveY(conf)
     return (conf and conf.offsetY) or 0
 end
 
--- "Expand Power Bar if No Resource" direction: the power bar fills the area the
+-- "Expand Power Bar If No Resource" direction: the power bar fills the area the
 -- absent class resource would occupy, growing TOWARD it. +1 = class resource
 -- ABOVE -> grow up; -1 = below -> grow down. Pure read of stored config (no
 -- writes, no live bounds), resolved even when the class resource is disabled so

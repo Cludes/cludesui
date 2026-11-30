@@ -78,9 +78,9 @@ mod.K = {
     -- AuraContainer as candidateFilters; the engine applies it, so it works
     -- while auras are secret.
     DEBUFF_FILTER_MODES = {
-        { id = "ALL", label = "All debuffs", filters = {} },
-        { id = "BOSS_ROLE", label = "Boss and role debuffs", filters = { isBossOrRoleAura = true } },
-        { id = "BOSS", label = "Boss debuffs only", filters = { isBossAura = true } },
+        { id = "ALL", label = "All Debuffs", filters = {} },
+        { id = "BOSS_ROLE", label = "Boss and Role Debuffs", filters = { isBossOrRoleAura = true } },
+        { id = "BOSS", label = "Boss Debuffs Only", filters = { isBossAura = true } },
     },
     -- Stack count at which a debuff icon gets its highlight border (0 = off).
     STACK_HIGHLIGHT_DEFAULT = 0,

@@ -977,7 +977,7 @@ for i = 1, 18 do
         if e.isAtMax then
             lineList[#lineList + 1] = CUI.L("|cff20c020At maximum item level|r")
         elseif e.trackKey == "Crafted" then
-            lineList[#lineList + 1] = CUI.L("Crafted item — cannot be upgraded here")
+            lineList[#lineList + 1] = CUI.L("Crafted item: cannot be upgraded here")
         elseif e.trackKey then
             local trackData = Data.tracks[e.trackKey]
             local snap = CalcDB()

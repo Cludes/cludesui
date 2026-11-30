@@ -933,7 +933,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
                 return not profile.castBar.gradientEnabled
             end,
             disabledTooltip = function()
-                if castFillBlizz then return "This option requires Blizzard Style to be disabled" end
+                if castFillBlizz then return "This option requires Blizzard Style to be disabled." end
                 local profile = DB()
                 if not profile or not profile.castBar.enabled then return "Player Cast Bar" end
                 return "Gradient"
@@ -1018,7 +1018,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
         size = 20,
         disabled = function() return castFillBlizz or castBarOff() end,
         disabledTooltip = function()
-            if castFillBlizz then return "This option requires Blizzard Style to be disabled" end
+            if castFillBlizz then return "This option requires Blizzard Style to be disabled." end
             return "Player Cast Bar"
         end,
     })

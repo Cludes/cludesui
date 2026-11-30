@@ -841,7 +841,7 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
             type = "toggle",
             label = "Show Rested",
             disabled = function() return not Eligible() end,
-            disabledTooltip = "This option requires Current %, Current or Current / Max",
+            disabledTooltip = "This option requires Current %, Current or Current / Max.",
             get = function()
                 local _, legacy = SlotChoices(stem, i, scratch)
                 return mod.XPTextRested(BarCfg(), key, legacy)

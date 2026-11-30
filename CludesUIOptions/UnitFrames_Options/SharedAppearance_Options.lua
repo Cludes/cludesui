@@ -1596,7 +1596,7 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
                 values = portraitNonPlayerValues,
                 order = portraitNonPlayerOrder,
                 disabled = function() return ReadSetting("portraitMode", "2d") ~= "class" end,
-                disabledTooltip = "This option requires Art Style to be set to Class",
+                disabledTooltip = "This option requires Art Style to be set to Class.",
                 rawTooltip = true,
                 -- A 3D model cannot be masked: a Detached shape keeps NPCs on 2D.
                 itemDisabled = function(value)

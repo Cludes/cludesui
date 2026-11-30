@@ -1055,7 +1055,7 @@ local function CreateDMWindow(winIdx)
                 end,
             },
             {
-                text = Loc("Hide out of Instances"),
+                text = Loc("Hide Outside Instances"),
                 isActive = wdb.hideOutOfInstance,
                 onClick = function()
                     wdb.hideOutOfInstance = not wdb.hideOutOfInstance

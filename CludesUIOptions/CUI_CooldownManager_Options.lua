@@ -471,7 +471,7 @@ CUI.AtOptionsLogin(function()
         -- Assisted Highlight off (always on Forever) or Show Rotation Helper off.
         local function RotationLockTip()
             if not mod.RotationAssistAvailable() then
-                return "This option requires Blizzard's Assisted Highlight to be enabled"
+                return "This option requires Blizzard's Assisted Highlight to be enabled."
             end
             local c = CdmBarList()
             if c and c.hideRotationHelper then return "Show Rotation Helper" end
@@ -1750,7 +1750,7 @@ CUI.AtOptionsLogin(function()
                             values = glowLabels,
                             order = glowOrder,
                             disabled = function() return BarHasCustomShape(curBar) end,
-                            disabledTooltip = "This option is not available for custom shaped icons",
+                            disabledTooltip = "This option is not available for custom shaped icons.",
                             getValue = function()
                                 if BarHasCustomShape(curBar) then return 2 end
                                 return record.glowStyle or 1
@@ -1901,7 +1901,7 @@ CUI.AtOptionsLogin(function()
                                     end,
                                     disabledTooltip = function()
                                         return BarHasCustomShape(curBar)
-                                                and "This option is not available for custom shaped icons"
+                                                and "This option is not available for custom shaped icons."
                                             or "This option requires the Blackout glow type"
                                     end,
                                     frameStrata = "FULLSCREEN_DIALOG",
@@ -2605,7 +2605,7 @@ CUI.AtOptionsLogin(function()
         -- Assisted Highlight off, or the icon itself off.
         local function IconLockTip()
             if not mod.RotationAssistAvailable() then
-                return "This option requires Blizzard's Assisted Highlight to be enabled"
+                return "This option requires Blizzard's Assisted Highlight to be enabled."
             end
             if Settings().enabled ~= true then return "Show Rotation Assist Icon" end
         end
@@ -2633,7 +2633,7 @@ CUI.AtOptionsLogin(function()
             -- Locked only while off: an icon left on after the highlight was
             -- switched off can always be turned off here.
             disabled = function() return not mod.RotationAssistAvailable() and Settings().enabled ~= true end,
-            disabledTooltip = "This option requires Blizzard's Assisted Highlight to be enabled",
+            disabledTooltip = "This option requires Blizzard's Assisted Highlight to be enabled.",
             rawTooltip = true,
             getValue = function() return Settings().enabled == true end,
             setValue = function(val)

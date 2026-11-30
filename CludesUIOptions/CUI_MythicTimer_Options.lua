@@ -1757,7 +1757,7 @@ CUI.AtOptionsLogin(function()
                         label = "Always Show Split Times",
                         tooltip = "Shows your best split on upcoming bosses instead of only killed ones.",
                         disabled = function() return (TimerCfg("objectiveCompareMode") or "NONE") == "NONE" end,
-                        disabledTooltip = "This option requires a Split Compare mode",
+                        disabledTooltip = "This option requires a Split Compare mode.",
                         get = IsTrue("showUpcomingSplitTargets"),
                         set = Keep("showUpcomingSplitTargets"),
                     },
@@ -1769,7 +1769,7 @@ CUI.AtOptionsLogin(function()
                             local mode = TimerCfg("objectiveCompareMode") or "NONE"
                             return mode ~= "LEVEL" and mode ~= "LEVEL_AFFIX"
                         end,
-                        disabledTooltip = "This option requires Split Compare to include a key level",
+                        disabledTooltip = "This option requires Split Compare to include a key level.",
                         get = IsTrue("objectiveCompareStrict"),
                         set = Keep("objectiveCompareStrict"),
                     },
@@ -1778,7 +1778,7 @@ CUI.AtOptionsLogin(function()
                         label = "Fastest Run Splits",
                         tooltip = "Compare against the splits of your fastest completed run instead of your best individual splits.",
                         disabled = function() return (TimerCfg("objectiveCompareMode") or "NONE") == "NONE" end,
-                        disabledTooltip = "This option requires a Split Compare mode",
+                        disabledTooltip = "This option requires a Split Compare mode.",
                         get = IsTrue("showFastestRunSplits"),
                         set = Keep("showFastestRunSplits"),
                     },

@@ -142,7 +142,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
                 local region = powerSizeRow._leftRegion
                 CUI.BuildSyncIcon({
                     region = region,
-                    tooltip = "Apply Height to all Bars",
+                    tooltip = "Apply Height to all Bars.",
                     onClick = function()
                         local profile = DB()
                         if not profile then return end
@@ -172,7 +172,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
                 local region = powerSizeRow._rightRegion
                 CUI.BuildSyncIcon({
                     region = region,
-                    tooltip = "Apply Width to all Bars",
+                    tooltip = "Apply Width to all Bars.",
                     onClick = function()
                         local profile = DB()
                         if not profile then return end
@@ -656,7 +656,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
                 context.syncRows.powerBorder = pwrBsRow._rightRegion
                 CUI.BuildSyncIcon({
                     region = pwrBsRow._leftRegion,
-                    tooltip = "Apply Border Style to all Bars",
+                    tooltip = "Apply Border Style to all Bars.",
                     onClick = function()
                         local profile = DB()
                         if not profile then return end
@@ -695,7 +695,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
                 })
                 CUI.BuildSyncIcon({
                     region = pwrBsRow._rightRegion,
-                    tooltip = "Apply Border to all Bars",
+                    tooltip = "Apply Border to all Bars.",
                     onClick = function()
                         local profile = DB()
                         if not profile then return end
@@ -947,7 +947,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
             local region = powerBorderRow._leftRegion
             CUI.BuildSyncIcon({
                 region = region,
-                tooltip = "Apply Opacity to all Bars",
+                tooltip = "Apply Opacity to all Bars.",
                 onClick = function()
                     local profile = DB()
                     if not profile then return end
@@ -1263,7 +1263,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
                         return {
                             {
                                 type = "toggle",
-                                label = "Threshold color below value",
+                                label = "Threshold Color Below Value",
                                 rawTooltip = true,
                                 disabled = function()
                                     local ent = current()

@@ -3613,7 +3613,7 @@ CUI.AtOptionsLogin(function()
                     {
                         type = "dropdown",
                         text = "Plugin",
-                        tooltip = "Any LibDataBroker plugin registered right now. One block per plugin -- add the block again for a second one.",
+                        tooltip = "Any LibDataBroker plugin registered right now. One block per plugin; add the block again for a second one.",
                         values = lValues,
                         order = lOrder,
                         getValue = SFieldOr("source", ""),

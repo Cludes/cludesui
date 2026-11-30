@@ -1648,7 +1648,7 @@ CUI.AtOptionsLogin(function()
                 local display = DDB()
                 return not display or display.iconShape ~= "cropped"
             end,
-            disabledTooltip = "This option requires Icon Shape to be set to Cropped",
+            disabledTooltip = "This option requires Icon Shape to be set to Cropped.",
             rows = {
                 {
                     type = "slider",
@@ -1766,7 +1766,7 @@ CUI.AtOptionsLogin(function()
             type = "dropdown",
             text = "Border Style",
             disabled = function() return ns.IconShapeMasked(DDB()) end,
-            disabledTooltip = "This option requires Icon Shape to be set to None or Cropped",
+            disabledTooltip = "This option requires Icon Shape to be set to None or Cropped.",
             values = values,
             order = order,
             getValue = Get("borderTexture", "solid"),
@@ -1991,7 +1991,7 @@ CUI.AtOptionsLogin(function()
             {
                 type = "toggle",
                 text = "Attach Important Buffs to Cursor",
-                tooltip = "This option only affects Raid Buffs and Paladin Beacons",
+                tooltip = "This option only affects Raid Buffs and Paladin Beacons.",
                 getValue = Raw("cursorAttach"),
                 setValue = Set("cursorAttach", function()
                     RequestRefresh()

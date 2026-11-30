@@ -781,7 +781,7 @@ mod._MarkPresetCdDirty = function()
     if mod.ArmBuffTicker then mod.ArmBuffTicker() end
 end
 
--- "Hide Items if Missing": detect when a tracked consumable's bag presence
+-- "Hide Items If Missing": detect when a tracked consumable's bag presence
 -- flips (acquired or fully used up) for any bar that opted in, and queue a
 -- reanchor so the injection pass re-evaluates and shows/hides it. Cheap: only
 -- iterates the handful of injected preset frames, and only counts items for

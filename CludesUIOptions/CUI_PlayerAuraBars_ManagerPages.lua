@@ -1451,7 +1451,7 @@ local function BuildDisplayFields(widget, fontFile, startY, rowConf, applyFn, bu
             itemDisabled = function(val)
                 return IsMaskShape(rowConf.iconShape) and BORDER_SIZE_SHAPE_DISABLED[val] or false
             end,
-            itemDisabledTooltip = function() return "This option requires a non-custom shape to be selected" end,
+            itemDisabledTooltip = function() return "This option requires a non-custom shape to be selected." end,
             getValue = function() return BORDER_SIZE_KEY[rowConf.borderSize or 1] or "thin" end,
             setValue = function(val)
                 rowConf.borderSize = BORDER_SIZE_NUM[val] or 1
@@ -1481,7 +1481,7 @@ local function BuildDisplayFields(widget, fontFile, startY, rowConf, applyFn, bu
             text = "Border Style",
             tooltip = "The look of the border around each icon.",
             disabled = function() return IsMaskShape(rowConf.iconShape) end,
-            disabledTooltip = "This option requires a non-custom shape to be selected",
+            disabledTooltip = "This option requires a non-custom shape to be selected.",
             rawTooltip = true,
             values = textureValues,
             order = textureOrder,
@@ -1619,7 +1619,7 @@ local function BuildDisplayFields(widget, fontFile, startY, rowConf, applyFn, bu
         end
         CludesUI.BuildSyncIcon({
             region = region,
-            tooltip = "Apply Border Style to all Bars",
+            tooltip = "Apply Border Style to all Bars.",
             onClick = function()
                 for _, record in ipairs(PabAllBarEntries()) do
                     if record.cfg ~= rowConf then CopyBorderStyleTo(record) end
@@ -1772,7 +1772,7 @@ local function BuildDisplayFields(widget, fontFile, startY, rowConf, applyFn, bu
         end
         CludesUI.BuildSyncIcon({
             region = region,
-            tooltip = "Apply Border Size and Color to all Bars",
+            tooltip = "Apply Border Size and Color to all Bars.",
             onClick = function()
                 for _, record in ipairs(PabAllBarEntries()) do
                     if record.cfg ~= rowConf then CopyBorderTo(record) end
@@ -1932,7 +1932,7 @@ local function BuildDisplayFields(widget, fontFile, startY, rowConf, applyFn, bu
         CludesUI.BuildInlineCog(region, {
             title = "Icon Shape",
             disabled = function() return rowConf.iconShape ~= "cropped" end,
-            disabledTooltip = "This option requires Icon Shape to be set to Cropped",
+            disabledTooltip = "This option requires Icon Shape to be set to Cropped.",
             rows = {
                 {
                     type = "slider",
@@ -1975,7 +1975,7 @@ local function BuildDisplayFields(widget, fontFile, startY, rowConf, applyFn, bu
         end
         CludesUI.BuildSyncIcon({
             region = region,
-            tooltip = "Apply Icon Shape to all Bars",
+            tooltip = "Apply Icon Shape to all Bars.",
             onClick = function()
                 for _, record in ipairs(PabAllBarEntries()) do
                     if record.cfg ~= rowConf then CopyShapeTo(record) end
@@ -2251,7 +2251,7 @@ local function BuildFxEffects(widget, startY, rowConf, applyFn)
                         return IsMaskShape(rowConf.iconShape) and BORDER_SIZE_SHAPE_DISABLED[val] or false
                     end,
                     itemDisabledTooltip = function()
-                        return "This option requires a non-custom shape to be selected"
+                        return "This option requires a non-custom shape to be selected."
                     end,
                     getValue = function() return BORDER_SIZE_KEY[e.borderSize or 0] or "none" end,
                     setValue = function(val)

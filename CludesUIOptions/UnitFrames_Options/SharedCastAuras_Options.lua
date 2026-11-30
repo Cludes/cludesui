@@ -1602,7 +1602,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
                 if optionState.selectedUnit == "player" then
                     return "This option is not available on the player frame"
                 end
-                return "This option requires Blizzard Style to be disabled"
+                return "This option requires Blizzard Style to be disabled."
             end,
             get = function()
                 return optionState.selectedUnit ~= "player"
@@ -2237,7 +2237,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
                     key = "stealable",
                     label = "Stealable",
                     dual = true,
-                    tooltip = "Buffs you can spellsteal or purge",
+                    tooltip = "Buffs you can spellsteal or purge.",
                 },
                 {
                     key = "bigDefensive",
@@ -2249,7 +2249,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
                     key = "dispellable",
                     label = "Dispellable",
                     dual = true,
-                    tooltip = "Auras with a dispel type you can dispel",
+                    tooltip = "Auras with a dispel type you can dispel.",
                 },
             }
             BUFF_FILTER_KEYS = {
@@ -3104,7 +3104,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
         if not CUI._prebuilding then
             CUI.BuildInlineCog(iconRow._leftRegion, {
                 disabled = function() return saved.profile.showDispelIcons ~= true end,
-                disabledTooltip = "This option requires a Type Icon Position other than None",
+                disabledTooltip = "This option requires a Type Icon Position other than None.",
                 title = "Dispel Icon",
                 rows = {
                     {

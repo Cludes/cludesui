@@ -456,7 +456,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
         disabled = guildSubtitleOff,
         disabledTooltip = function()
             if friendlyOff() then return "Show CludesUI Friendly Player Nameplates" end
-            return "This option requires Subtitle Text to include the Guild Name"
+            return "This option requires Subtitle Text to include the Guild Name."
         end,
         rawTooltip = function() return not friendlyOff() end,
         swatches = MakeGuildColorSwatches(),
@@ -496,7 +496,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
                     type = "toggle",
                     label = "Color Level by Difficulty",
                     disabled = function() return DbValue("friendlyShowLevel") ~= true end,
-                    disabledTooltip = "This option requires Show Level",
+                    disabledTooltip = "This option requires Show Level.",
                     rawTooltip = true,
                     get = DBValIs("friendlyLevelDiffColor"),
                     set = function(val)
@@ -508,7 +508,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
                     type = "toggle",
                     label = "Show <> Around Guild",
                     disabled = guildSubtitleOff,
-                    disabledTooltip = "This option requires Subtitle Text to include the Guild Name",
+                    disabledTooltip = "This option requires Subtitle Text to include the Guild Name.",
                     rawTooltip = true,
                     get = function() return DbValue("friendlyBelowNameGuildBrackets") ~= false end,
                     set = function(val)
@@ -1314,7 +1314,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
         local region = tfScaleRow._rightRegion
         CludesUI.BuildInlineCog(region, {
             disabled = ntOff,
-            disabledTooltip = "This option requires Non-Target Opacity or Out of Combat Opacity to be below 100",
+            disabledTooltip = "This option requires Non-Target Opacity or Out of Combat Opacity to be below 100.",
             title = "Non-Target Opacity",
             rows = {
                 {
@@ -1774,7 +1774,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
         end,
     }, {
         type = "toggle",
-        text = "Hide Enemy Nameplates out of Combat",
+        text = "Hide Enemy Nameplates Out of Combat",
         tooltip = "Hide enemy nameplates while you are out of combat; they return the moment combat starts. Drives the same game setting as the Show Enemy Name Plates keybind.",
         getValue = DBValIs("hideEnemyPlatesOOC"),
         setValue = function(val)

@@ -678,7 +678,7 @@ function ERB:OnInitialize()
     _G._CURB_GetPrimaryPowerType = GetPrimaryPowerType
     _G._CURB_PowerColors = POWER_COLORS
 
-    -- "Shift Elements if No Resource" / "Shift Elements if No Power": direction
+    -- "Shift Elements If No Resource" / "Shift Elements If No Power": direction
     -- signals the shared anchor engine consults to temporarily move elements
     -- anchored to the class resource bar (spec has no class resource) or the
     -- power bar (spec has no primary power, e.g. BM/MM Hunter whose Focus shows

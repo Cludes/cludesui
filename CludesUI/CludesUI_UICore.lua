@@ -265,7 +265,7 @@ local function DisabledTooltip(requirement, state)
     end
     local verb = (state == "disabled") and "disabled" or "enabled"
     -- Positional template so wrapper sentence, requirement noun and verb each localize independently (translator controls word order).
-    return CUI.Lf("This option requires %1$s to be %2$s", CUI.L(requirement), CUI.L(verb))
+    return CUI.Lf("This option requires %1$s to be %2$s.", CUI.L(requirement), CUI.L(verb))
 end
 CUI.DisabledTooltip = DisabledTooltip
 

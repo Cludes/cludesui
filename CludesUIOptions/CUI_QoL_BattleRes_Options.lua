@@ -242,7 +242,7 @@ local function BuildBattleResPage(page, hostFrame, yOffset)
             end,
             disabledTooltip = function()
                 if ResCfg("visibility") == "NEVER" then return "BattleRes Icon" end
-                return "This option requires Icon Shape to be set to None or Cropped"
+                return "This option requires Icon Shape to be set to None or Cropped."
             end,
             min = 0,
             max = 20,
@@ -474,7 +474,7 @@ _G._CUI_BuildBattleResSection = function(hostFrame, yOffset, W, Pix)
                 end,
                 disabledTooltip = function()
                     if ShowsText() then return ICON_ROWS_TIP end
-                    return "This option requires Icon Shape to be set to None or Cropped"
+                    return "This option requires Icon Shape to be set to None or Cropped."
                 end,
                 min = 0,
                 max = 20,
@@ -909,7 +909,7 @@ _G._CUI_BuildBloodlustSection = function(hostFrame, yOffset, W, Pix)
                 local s = LustCfg("shape") or "none"
                 return s ~= "none" and s ~= "cropped"
             end,
-            disabledTooltip = "This option requires Icon Shape to be set to None or Cropped",
+            disabledTooltip = "This option requires Icon Shape to be set to None or Cropped.",
             min = 0,
             max = 20,
             step = 0.5,
@@ -1013,7 +1013,7 @@ _G._CUI_BuildBloodlustSection = function(hostFrame, yOffset, W, Pix)
             -- stays stale (not greyed/ungreyed) until something else repaints the page.
             row, height = W:DualRow(hostFrame, cursorY, {
                 type = "toggle",
-                text = "Show Icon when Sated",
+                text = "Show Icon When Sated",
                 tooltip = "Show the Sated/Exhaustion lockout countdown on the icon.",
                 getValue = function() return LustCfg("showSated") ~= false end,
                 setValue = function(val)
@@ -1045,7 +1045,7 @@ _G._CUI_BuildBloodlustSection = function(hostFrame, yOffset, W, Pix)
                         ApplyBloodlust()
                     end,
                     function() return LustCfg("showSated") == false end,
-                    "Show Icon when Sated"
+                    "Show Icon When Sated"
                 )
             end
 

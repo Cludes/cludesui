@@ -1551,7 +1551,7 @@ local function SyncSecondary()
     -- Bar-type only: reverse so the threshold color shows below the value
     local _tsReverse = _tsEntry and _tsEntry.thresholdReverse
     if _tsReverse == nil then _tsReverse = secondaryCfg.thresholdReverse end
-    -- "Only color at/above threshold" (partial pip recolor) is "From"-only --
+    -- "Only Color At or Above Threshold" (partial pip recolor) is "From"-only --
     -- meaningless under "Up to" (low count = no pips past the threshold), so the
     -- option is greyed there and ignored here.
     if _tsReverse then _tsPartialOnly = false end

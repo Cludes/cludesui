@@ -1748,7 +1748,7 @@ local function DrawQuestList(R2, hostFrame)
         questSearch = textValue
         module.DiscoveryRedraw()
     end, function() return questSearch end, {
-        label = "Hide done",
+        label = "Hide Done",
         get = function() return Get("hideDone") end,
         set = function(val)
             F.Cfg().hideDone = val and true or false
@@ -1837,7 +1837,7 @@ local function DrawRareList(R2, hostFrame)
         rareSearch = textValue
         module.DiscoveryRedraw()
     end, function() return rareSearch end, {
-        label = "Hide killed",
+        label = "Hide Killed",
         get = function() return Get("rareHideKilled") end,
         set = function(val)
             F.Cfg().rareHideKilled = val and true or false

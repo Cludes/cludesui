@@ -171,7 +171,7 @@ function mod.UF_ClassicCastBorderRow(
         end
         CludesUI.BuildSyncIcon({
             region = region,
-            tooltip = "Apply Border Size to all Frames",
+            tooltip = "Apply Border Size to all Frames.",
             onClick = function() applyFn(syncFn.units) end,
             isSynced = function()
                 local cfg = settingGet()
@@ -560,7 +560,7 @@ function mod.UF_CastBorderRows(W, hostFrame, cursorY, settingGet, changed, match
         local lr, rr = line._leftRegion, line._rightRegion
         CludesUI.BuildSyncIcon({
             region = lr,
-            tooltip = "Apply Cast Bar Border Style to all Frames",
+            tooltip = "Apply Cast Bar Border Style to all Frames.",
             onClick = function() CopyTo(syncFn.units, false) end,
             isSynced = StyleSynced,
             flashTargets = function() return { lr } end,
@@ -573,7 +573,7 @@ function mod.UF_CastBorderRows(W, hostFrame, cursorY, settingGet, changed, match
         })
         CludesUI.BuildSyncIcon({
             region = rr,
-            tooltip = "Apply Cast Bar Border to all Frames",
+            tooltip = "Apply Cast Bar Border to all Frames.",
             onClick = function() CopyTo(syncFn.units, true) end,
             isSynced = SizeSynced,
             flashTargets = function() return { rr } end,

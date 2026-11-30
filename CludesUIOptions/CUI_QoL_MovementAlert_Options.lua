@@ -794,7 +794,7 @@ local function BuildMovementAlertPage(page, hostFrame, yOffset)
         text = "TTS Voice",
         values = ttsValues,
         order = ttsOrder,
-        tooltip = "Speaks the ability name once, right when it comes off cooldown -- not a running countdown. None = no speech.",
+        tooltip = "Speaks the ability name once, right when it comes off cooldown, not as a running countdown. None = no speech.",
         disabled = maOff,
         disabledTooltip = "Select a class above",
         rawTooltip = true,

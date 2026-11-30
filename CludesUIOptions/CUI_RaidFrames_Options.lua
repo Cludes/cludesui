@@ -83,7 +83,7 @@ function mod.RF_OptMoveFramesButton(row, region, options)
         elseif not options.allowed() then
             CUI.ShowWidgetTooltip(
                 self,
-                CUI.DisabledTooltip("This option requires Position to be set to Free Move")
+                CUI.DisabledTooltip("This option requires Position to be set to Free Move.")
             )
         else
             CUI.ShowWidgetTooltip(
@@ -415,7 +415,7 @@ function mod.RF_BuildPartyPortrait(hostFrame, cursorY, W, PSSet)
                     return ProfileVal("partyPortraitStyle", "none") ~= "detached"
                         or not IsInside(ProfileVal("partyPortraitSide", "left"))
                 end,
-                disabledTooltip = "This option requires an Inside position",
+                disabledTooltip = "This option requires an Inside position.",
                 get = PVRow("partyPortraitCharScale", 100),
                 set = PtSetRow("partyPortraitCharScale"),
             },

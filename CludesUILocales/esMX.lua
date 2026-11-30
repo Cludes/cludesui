@@ -134,7 +134,7 @@ L["Search is not available on this page."] = "La búsqueda no está disponible e
 L["Language"]          = "Idioma"
 
 -- == Format templates (keep %1$s / %2$s) ===================================
-L["This option requires %1$s to be %2$s"] = "Esta opción requiere que %1$s esté %2$s"
+L["This option requires %1$s to be %2$s."] = "Esta opción requiere que %1$s esté %2$s"
 L["Reset %1$s"]        = "Restablecer %1$s"
 L["%1$s Sync"]         = "Sincronizar %1$s"
 L["%1$s Settings"]     = "Ajustes: %1$s"

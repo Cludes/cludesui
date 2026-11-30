@@ -490,7 +490,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
                 local region = healthSizeRow._leftRegion
                 CUI.BuildSyncIcon({
                     region = region,
-                    tooltip = "Apply Height to all Bars",
+                    tooltip = "Apply Height to all Bars.",
                     onClick = function()
                         local profile = DB()
                         if not profile then return end
@@ -520,7 +520,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
                 local region = healthSizeRow._rightRegion
                 CUI.BuildSyncIcon({
                     region = region,
-                    tooltip = "Apply Width to all Bars",
+                    tooltip = "Apply Width to all Bars.",
                     onClick = function()
                         local profile = DB()
                         if not profile then return end
@@ -876,7 +876,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
                 context.syncRows.healthBorder = hpBsRow._rightRegion
                 CUI.BuildSyncIcon({
                     region = hpBsRow._leftRegion,
-                    tooltip = "Apply Border Style to all Bars",
+                    tooltip = "Apply Border Style to all Bars.",
                     onClick = function()
                         local profile = DB()
                         if not profile then return end
@@ -915,7 +915,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
                 })
                 CUI.BuildSyncIcon({
                     region = hpBsRow._rightRegion,
-                    tooltip = "Apply Border to all Bars",
+                    tooltip = "Apply Border to all Bars.",
                     onClick = function()
                         local profile = DB()
                         if not profile then return end
@@ -1148,7 +1148,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
             local region = healthBorderRow._leftRegion
             CUI.BuildSyncIcon({
                 region = region,
-                tooltip = "Apply Opacity to all Bars",
+                tooltip = "Apply Opacity to all Bars.",
                 onClick = function()
                     local profile = DB()
                     if not profile then return end

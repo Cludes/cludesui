@@ -171,7 +171,7 @@ CUI.AtOptionsLogin(function()
                 or {
                     type = "slider",
                     text = "Refresh Rate",
-                    tooltip = "Increase to improve performance, Decrease to update meters faster",
+                    tooltip = "Increase to improve performance, Decrease to update meters faster.",
                     min = 0.5,
                     max = 2,
                     step = 0.1,
@@ -422,7 +422,7 @@ CUI.AtOptionsLogin(function()
         rrRow, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Always Show Player",
-            tooltip = "This will pin your bar to the window when it is not within the visible area",
+            tooltip = "This will pin your bar to the window when it is not within the visible area.",
             getValue = function() return MeterGet("showPinnedSelf") ~= false end,
             setValue = function(val)
                 MeterSet("showPinnedSelf", val)
@@ -2379,7 +2379,7 @@ CUI.AtOptionsLogin(function()
             { key = "iconHideInRaid", label = "Hide in Raids" },
             { key = "iconHideInDelve", label = "Hide in Delves" },
             { key = "iconHideInPvP", label = "Hide in PvP" },
-            { key = "iconHideOutOfInstance", label = "Hide out of Instances" },
+            { key = "iconHideOutOfInstance", label = "Hide Outside Instances" },
         }
         -- No delves on WoW Forever: the list drops its Delves entry there.
         if CUI.IS_FOREVER then
@@ -2568,7 +2568,7 @@ CUI.AtOptionsLogin(function()
             { key = "barHideInRaid", label = "Hide in Raids" },
             { key = "barHideInDelve", label = "Hide in Delves" },
             { key = "barHideInPvP", label = "Hide in PvP" },
-            { key = "barHideOutOfInstance", label = "Hide out of Instances" },
+            { key = "barHideOutOfInstance", label = "Hide Outside Instances" },
         }
         -- No delves on WoW Forever: the list drops its Delves entry there.
         if CUI.IS_FOREVER then

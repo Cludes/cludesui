@@ -211,12 +211,12 @@ local function BuildPage(_, host, yOffset)
             "showRegionIcons",
             RepaintRows,
             true,
-            "Shows a map icon of the friend's region if they are not playing within your region"
+            "Shows a map icon of the friend's region if they are not playing within your region."
         ),
         Toggle("Auto-Accept Friend Invites", "autoAcceptFriendInvites", function()
             Call("_CUFR_SyncAutoAccept")
             CUI:RefreshPage() -- the cog's disabled state follows the toggle
-        end, false, "Auto-accepts all group invites from people on your friends list")
+        end, false, "Auto-accepts all group invites from people on your friends list.")
     )
     y = y - h
 

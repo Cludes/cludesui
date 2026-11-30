@@ -1463,7 +1463,7 @@ CUI.AtOptionsLogin(function()
             min = 0.40,
             max = 1.00,
             step = 0.01,
-            tooltip = "Sets the scale of the whole game UI. 0.53 = 0.5333 and 0.71 = 0.7111",
+            tooltip = "Sets the scale of the whole game UI. 0.53 = 0.5333 and 0.71 = 0.7111.",
             tooltipOnControl = true,
             getValue = function()
                 if CUI._uiScaleDragVal then return CUI._uiScaleDragVal end

@@ -115,7 +115,7 @@ CUI.AtOptionsLogin(function()
                     }, {
                         type = "toggle",
                         text = "Group by Category",
-                        tooltip = "Split items by category -- Armor, Consumables, Professions and so on -- using the same category list, order and renames as the All Items bag view. Nests inside the expansion headers when Nest by Expansion is also on. Categories that split further do so automatically: gear by equipment slot, Professions and Trade Goods by profession and material type.",
+                        tooltip = "Split items by category (Armor, Consumables, Professions and so on) using the same category list, order and renames as the All Items bag view. Nests inside the expansion headers when Nest by Expansion is also on. Categories that split further do so automatically: gear by equipment slot, Professions and Trade Goods by profession and material type.",
                         getValue = function() return saved.profile.bankGroupByCategory == true end,
                         setValue = function(val)
                             saved.profile.bankGroupByCategory = val and true or false
@@ -131,7 +131,7 @@ CUI.AtOptionsLogin(function()
                     _, height = W:DualRow(hostFrame, cursorY, {
                         type = "toggle",
                         text = "Category Sidebar",
-                        tooltip = "List item categories in the bank sidebar the way the bags sidebar does -- groups such as The Armory with Weapons and Armor under them. Selecting one filters the grid to that category. Categories that split further list their parts as a third level while selected: Professions by profession, Armor by equipment slot, Trade Goods by material. Spans your character bank and warband together, so a category shows everything you own.",
+                        tooltip = "List item categories in the bank sidebar the way the bags sidebar does, with groups such as The Armory with Weapons and Armor under them. Selecting one filters the grid to that category. Categories that split further list their parts as a third level while selected: Professions by profession, Armor by equipment slot, Trade Goods by material. Spans your character bank and warband together, so a category shows everything you own.",
                         getValue = function() return saved.profile.bankCategorySidebar == true end,
                         setValue = function(val)
                             saved.profile.bankCategorySidebar = val and true or false
@@ -1457,7 +1457,7 @@ CUI.AtOptionsLogin(function()
                             {
                                 type = "toggle",
                                 label = "Sort to Bottom",
-                                tooltip = "Sorting normally packs your items into the first free slots, at the top of the grid. Turn this on to pack them into the last slots instead, so the empty slots end up at the top. The item order itself does not change. This affects the OneBag, MultiBag and bank views -- category views fill their own grid with no gaps, so there is nothing to move. MultiBag and the bank use Blizzard's own sorting, so while this is on it also flips Blizzard's cleanup direction; turning it back off restores the direction you had.",
+                                tooltip = "Sorting normally packs your items into the first free slots, at the top of the grid. Turn this on to pack them into the last slots instead, so the empty slots end up at the top. The item order itself does not change. This affects the OneBag, MultiBag and bank views. Category views fill their own grid with no gaps, so there is nothing to move. MultiBag and the bank use Blizzard's own sorting, so while this is on it also flips Blizzard's cleanup direction; turning it back off restores the direction you had.",
                                 get = function() return saved.profile.bagSortToBottom == true end,
                                 set = function(val)
                                     val = val and true or false
