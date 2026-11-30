@@ -259,6 +259,28 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
         cursorY = cursorY - height
     end
 
+    ---------------------------------------------------------------------------
+    --  BATTLEGROUNDS
+    ---------------------------------------------------------------------------
+    local BR = CUI._BGRelease
+    if BR then
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "BATTLEGROUNDS", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Release in Battlegrounds",
+            tooltip = "Dying in a battleground releases your spirit straight away, so you make the next graveyard wave. With a soulstone or another way to come back where you fell, the game's own choice stays up.",
+            getValue = function() return BR.Get("enabled") end,
+            setValue = function(val)
+                BR.Cfg().enabled = val and true or false
+                BR.Apply()
+            end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
+    end
+
     cursorY = _G._CUI_BuildForeverPvPAuras(hostFrame, cursorY)
     return math.abs(cursorY)
 end

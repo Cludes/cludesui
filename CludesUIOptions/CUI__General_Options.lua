@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Release in Battlegrounds",
+                desc = "Off by default (PvP page): dying in a battleground releases your spirit at once, unless you have a soulstone.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Decline Duels",
                 desc = "Off by default (PvP page): turns duel requests down for you and says who asked; friends and guildmates can still ask.",
             },
