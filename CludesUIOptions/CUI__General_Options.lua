@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Gold Spam Filter",
+                desc = "General page: hides gold-seller and boosting adverts that name a website; friends, guild and group are never hidden.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Release in Battlegrounds",
                 desc = "Off by default (PvP page): dying in a battleground releases your spirit at once, unless you have a soulstone.",
             },

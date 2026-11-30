@@ -1044,5 +1044,27 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         cursorY = cursorY - height
     end
 
+    ---------------------------------------------------------------------------
+    --  SPAM FILTER
+    ---------------------------------------------------------------------------
+    local SF = CUI._SpamFilter
+    if SF then
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "SPAM FILTER", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Gold Spam Filter",
+            tooltip = "Hides gold-seller and boosting adverts in channels, say, yell and whispers: lines that name a website and sell gold, levelling or boosts. Ordinary trade chat stays, and friends, guildmates and your group are never hidden.",
+            getValue = function() return SF.Get("enabled") end,
+            setValue = function(val)
+                SF.Cfg().enabled = val and true or false
+                SF.Apply()
+            end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
+    end
+
     return math.abs(cursorY)
 end

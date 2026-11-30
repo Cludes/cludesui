@@ -79,6 +79,7 @@ CludesUIForeverEssentials_PlayerHistory.lua
 CludesUIForeverEssentials_ScoutData.lua
 CludesUIForeverEssentials_Scout.lua
 CludesUIForeverEssentials_ChatZones.lua
+CludesUIForeverEssentials_SpamFilter.lua
 CludesUIForeverEssentials_JourneysData.lua
 CludesUIForeverEssentials_Walking.lua
 CludesUIForeverEssentials_Journeys.lua
