@@ -69,4 +69,10 @@ for _, child in ipairs({ win:GetChildren() }) do
     if child:IsObjectType("Button") and child:IsShown() and child.label then shown = shown + 1 end
 end
 OUT:write(("== window shown %s, %d lines, foot: %s\n"):format(tostring(win:IsShown()), shown, tostring(win.foot:GetText())))
+UnitResistance = function(_, school) if school == 2 then return 0, 85, 85, 0 end return 0, 0, 0, 0 end
+for _, r in ipairs(WC.Rows()) do
+    if r.key == "Onyxia's Lair" or r.key == "Hyjal Summit" then
+        OUT:write(("== %s detail: %s\n"):format(r.key, (r.detail:gsub("\n", " | "))))
+    end
+end
 time = realTime

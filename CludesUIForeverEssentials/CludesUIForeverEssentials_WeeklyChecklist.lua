@@ -55,6 +55,17 @@ local function Mine()
     return entry
 end
 
+local FIRE = 2 -- UnitResistance school index
+
+-- 2d 5h / 5h 20m / 12m
+local function Duration(seconds)
+    seconds = math.max(0, math.floor(seconds or 0))
+    local days, hours, minutes = math.floor(seconds / 86400), math.floor(seconds % 86400 / 3600), math.floor(seconds % 3600 / 60)
+    if days > 0 then return ("%dd %dh"):format(days, hours) end
+    if hours > 0 then return ("%dh %dm"):format(hours, minutes) end
+    return ("%dm"):format(math.max(1, minutes))
+end
+
 local function SavedTo(raid)
     for i = 1, GetNumSavedInstances() or 0 do
         local name, _, reset, _, locked = GetSavedInstanceInfo(i)
@@ -89,11 +100,17 @@ local function Rows()
     }
     local open = time() >= RAIDS_OPEN
     for _, raid in ipairs(RAIDS) do
-        local saved = SavedTo(raid)
+        local saved, reset = SavedTo(raid)
+        local detail = saved and CUI.Lf("Saved to it. The lockout ends in %s.", Duration(reset))
+            or CUI.L("Done once you are saved to it this week. Raids reset weekly.")
+        if raid == "Onyxia's Lair" then
+            local fire = Plain(select(2, UnitResistance("player", FIRE)))
+            if fire then detail = detail .. "\n" .. CUI.Lf("Your fire resistance: %d. Guides suggest some for her breath and the fire pits.", fire) end
+        end
         rows[#rows + 1] = {
             key = raid, label = CUI.L(raid), done = saved,
             note = (not saved and not open) and CUI.L("opens 9 December") or nil,
-            detail = CUI.L("Done once you are saved to it this week. Raids reset weekly."),
+            detail = detail,
         }
     end
     local amulet = (C_Item and C_Item.GetItemCount and C_Item.GetItemCount(DRAKEFIRE_AMULET, true)) or 0
@@ -241,7 +258,10 @@ function Refresh()
     end
     for i = count + 1, #lines do lines[i]:Hide() end
     local left = Left()
-    window.foot:SetText(left == 0 and CUI.L("All done this week.") or CUI.Lf("%d left this week. Hover a line for details.", left))
+    local foot = left == 0 and CUI.L("All done this week.") or CUI.Lf("%d left this week. Hover a line for details.", left)
+    local resetAt = Mine().resetAt
+    if resetAt and resetAt > time() then foot = foot .. " " .. CUI.Lf("Resets in %s.", Duration(resetAt - time())) end
+    window.foot:SetText(foot)
     window:SetHeight(Kit.HEADER_H + 16 + count * Kit.ROW_H + 24)
     Snapshot()
 end
