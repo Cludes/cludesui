@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Weekly Checklist",
+                desc = "/cweekly: your level 60 week at a glance: Pix Xizzix's weekly quest, PvP journey tasks, the three raids, the Onyxia attunement and profession cooldowns, ticked off as you do them.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Honor Tracker",
                 desc = "PvP page: honorable kill lines say how often you killed that player today; /chonor lists today's kills and honor.",
             },

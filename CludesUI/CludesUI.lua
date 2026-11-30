@@ -4556,6 +4556,7 @@ local HELP_COMMANDS = {
     { "CUIPROFCD", "/ccd", "Profession Cooldowns on all your characters" },
     { "CUIWEAPONSKILLS", "/cskills", "Weapon Skills below their cap" },
     { "CUIHONOR", "/chonor", "Honor Tracker: today's honorable kills" },
+    { "CUIWEEKLY", "/cweekly", "Weekly Checklist for level 60" },
     { "CUIPERF", "/cuiperf", "CPU time of each CludesUI addon" },
 }
 local function PrintHelp()

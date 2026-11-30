@@ -538,5 +538,34 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         cursorY = cursorY - height
     end
 
+    ---------------------------------------------------------------------------
+    --  WEEKLY CHECKLIST
+    ---------------------------------------------------------------------------
+    local WC = CUI._WeeklyChecklist
+    if WC then
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "WEEKLY CHECKLIST", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "labeledButton",
+            text = "Weekly Checklist",
+            buttonText = "Open",
+            width = 90,
+            tooltip = "What a level 60 does each week: Pix Xizzix's weekly quest in Booty Bay, the PvP season journey tasks, the three raids, the Onyxia attunement and ready profession cooldowns. Ticked by what the game says where it can. Also /cweekly.",
+            onClick = function() WC.Toggle() end,
+        }, {
+            type = "toggle",
+            text = "Remind at Login",
+            tooltip = "At level 60, logging in says how many weekly items are left.",
+            getValue = function() return WC.Get("remind") end,
+            setValue = function(val)
+                WC.Cfg().remind = val and true or false
+                WC.Apply()
+            end,
+        })
+        cursorY = cursorY - height
+    end
+
     return math.abs(cursorY)
 end
