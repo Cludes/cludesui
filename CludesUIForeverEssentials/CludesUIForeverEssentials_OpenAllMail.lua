@@ -38,8 +38,8 @@ local function Finish(reason)
     running = false
     if button then button:Enable() end
     local gained = (GetMoney() or 0) - startMoney
-    local text = CUI.Lf("took from %d letters", letters)
-    if gained > 0 then text = text .. ", " .. CUI.Lf("%s in gold", Coins(gained)) end
+    local text = CUI.Lf("Took gold and items from %d letters", letters)
+    if gained > 0 then text = text .. " " .. CUI.Lf("and collected %s", Coins(gained)) end
     if reason then text = text .. ". " .. reason end
     CUI.Print("|cff4cc9f0" .. CUI.L("Open All:") .. "|r " .. text .. ".")
 end
@@ -99,7 +99,7 @@ local function MakeButton()
     button:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(CUI.L("Open All"))
-        GameTooltip:AddLine(CUI.L("Takes the gold and items from every letter. Cash on delivery letters are left for you."), 1, 1, 1, true)
+        GameTooltip:AddLine(CUI.L("Takes the gold and items from every letter. Cash on delivery letters are left alone."), 1, 1, 1, true)
         GameTooltip:Show()
     end)
     button:SetScript("OnLeave", GameTooltip_Hide)

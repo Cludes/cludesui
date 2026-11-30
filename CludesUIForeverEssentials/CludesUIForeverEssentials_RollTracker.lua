@@ -69,7 +69,7 @@ local function Add(name, roll, low, high)
     if now - lastAt > QUIET then wipe(rolls) end
     lastAt = now
     local why
-    if low ~= 1 or high ~= 100 then why = CUI.Lf("rolled %1$d-%2$d", low, high) end
+    if low ~= 1 or high ~= 100 then why = CUI.Lf("rolled %1$d-%2$d, not 1-100", low, high) end
     for _, r in ipairs(rolls) do
         if r.name == name and not r.why then
             why = why or CUI.L("rolled again")
@@ -97,7 +97,7 @@ local function Announce()
     local names = {}
     for _, r in ipairs(winners) do names[#names + 1] = r.name end
     local text = #winners == 1 and CUI.Lf("Roll winner: %1$s (%2$d)", names[1], winners[1].roll)
-        or CUI.Lf("Roll tie at %1$d: %2$s, roll again", winners[1].roll, table.concat(names, ", "))
+        or CUI.Lf("Roll tie at %1$d between %2$s. Please roll again.", winners[1].roll, (table.concat(names, ", "):gsub(", ([^,]+)$", " and %1")))
     local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
     send(text, IsInRaid() and "RAID" or "PARTY")
 end
@@ -162,7 +162,7 @@ local function Build()
     window.empty = window:CreateFontString(nil, "OVERLAY")
     Kit.Font(window.empty, Kit.SMALL_SIZE, "essentials")
     window.empty:SetPoint("TOPLEFT", 10, -(Kit.HEADER_H + 8))
-    window.empty:SetText(CUI.L("No rolls yet. /roll to roll."))
+    window.empty:SetText(CUI.L("No rolls yet. Type /roll to roll."))
     local muted = Kit.Palette.muted
     window.empty:SetTextColor(muted[1], muted[2], muted[3])
     window.announce = Kit.Button(window, CUI.L("Announce"), 105, 22, Announce, { key = "essentials", tip = CUI.L("Say the winner (or a tie) in group chat.") })

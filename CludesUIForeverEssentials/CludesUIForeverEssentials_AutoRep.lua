@@ -91,7 +91,7 @@ local function ToNext(name, amount)
     if left <= 0 or type(label) ~= "string" then return nil end
     local shown = BreakUpLargeNumbers and BreakUpLargeNumbers(left) or tostring(left)
     local text = CUI.Lf("%1$s to %2$s", shown, label)
-    if amount and amount > 0 then text = text .. ", " .. CUI.Lf("about %d more", math.ceil(left / amount)) end
+    if amount and amount > 0 then text = text .. ", " .. CUI.Lf("about %d more like this", math.ceil(left / amount)) end
     return " (" .. text .. ")"
 end
 
@@ -121,7 +121,7 @@ blockWatch:SetScript("OnEvent", function(_, _, addon, func)
     if addon ~= THIS_ADDON or type(func) ~= "string" or not func:find("Watched", 1, true) then return end
     Cfg().enabled = false
     Apply()
-    CUI.Print("|cff4cc9f0" .. CUI.L("Auto Watch Reputation:") .. "|r " .. CUI.L("the game does not let addons change the watched faction, so it is switched off."))
+    CUI.Print("|cff4cc9f0" .. CUI.L("Auto Watch Reputation:") .. "|r " .. CUI.L("The game does not let addons change the watched faction, so it has been turned off."))
 end)
 
 local filtering = false

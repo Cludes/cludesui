@@ -78,8 +78,8 @@ end
 local function Lines(c)
     local lines = {}
     local r = c.roles
-    lines[#lines + 1] = CUI.Lf("%1$d in the group. Tanks %2$d, healers %3$d, damage %4$d", c.size, r.tank, r.healer, r.damage)
-        .. (r.unset > 0 and CUI.Lf(", no role %d", r.unset) or "") .. "."
+    lines[#lines + 1] = CUI.Lf("%1$d in the group. Tanks: %2$d, healers: %3$d, damage: %4$d", c.size, r.tank, r.healer, r.damage)
+        .. (r.unset > 0 and CUI.Lf(", no role: %d", r.unset) or "") .. "."
     local function Add(label, list)
         if #list > 0 then lines[#lines + 1] = label .. " " .. table.concat(list, ", ") end
     end
@@ -93,7 +93,7 @@ end
 
 local function Show()
     if not IsInGroup() then
-        CUI.Print("|cff4cc9f0" .. CUI.L("Raid Check:") .. "|r " .. CUI.L("you are not in a group."))
+        CUI.Print("|cff4cc9f0" .. CUI.L("Raid Check:") .. "|r " .. CUI.L("You are not in a group."))
         return
     end
     for i, line in ipairs(Lines(Check())) do
@@ -106,11 +106,11 @@ local function Post()
     if not IsInGroup() then return Show() end
     local c = Check()
     local parts = {}
-    if #c.offline > 0 then parts[#parts + 1] = CUI.L("offline") .. " " .. table.concat(c.offline, ", ") end
-    if #c.away > 0 then parts[#parts + 1] = CUI.L("need a summon") .. " " .. table.concat(c.away, ", ") end
-    if #c.dead > 0 then parts[#parts + 1] = CUI.L("dead") .. " " .. table.concat(c.dead, ", ") end
-    if #c.low > 0 then parts[#parts + 1] = CUI.L("below 60") .. " " .. table.concat(c.low, ", ") end
-    local text = CUI.L("Raid check:") .. " " .. (#parts > 0 and table.concat(parts, "; ") or CUI.L("everyone is here"))
+    if #c.offline > 0 then parts[#parts + 1] = CUI.L("Offline:") .. " " .. table.concat(c.offline, ", ") .. "." end
+    if #c.away > 0 then parts[#parts + 1] = CUI.L("Needs a summon:") .. " " .. table.concat(c.away, ", ") .. "." end
+    if #c.dead > 0 then parts[#parts + 1] = CUI.L("Dead:") .. " " .. table.concat(c.dead, ", ") .. "." end
+    if #c.low > 0 then parts[#parts + 1] = CUI.L("Below 60:") .. " " .. table.concat(c.low, ", ") .. "." end
+    local text = CUI.L("Raid Check.") .. " " .. (#parts > 0 and table.concat(parts, " ") or CUI.L("Everyone is here."))
     local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
     send(text, IsInRaid() and "RAID" or "PARTY")
 end

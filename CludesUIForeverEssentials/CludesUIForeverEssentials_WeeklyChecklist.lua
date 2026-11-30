@@ -92,7 +92,7 @@ local function Rows()
     local inLog = C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(WEEKLY_QUEST)
     rows[#rows + 1] = {
         key = "quest", label = CUI.L("Weekly quest: In Demand"), done = quest and true or false,
-        note = (not quest and inLog) and CUI.L("in your log") or nil,
+        note = (not quest and inLog) and CUI.L("In your log") or nil,
         detail = CUI.L("Pix Xizzix in Booty Bay wants one item from each Dire Maul wing (East, West and North). The satchel holds 10 to 100 gold."),
     }
     rows[#rows + 1] = {
@@ -102,29 +102,29 @@ local function Rows()
     local open = time() >= RAIDS_OPEN
     for _, raid in ipairs(RAIDS) do
         local saved, reset = SavedTo(raid)
-        local detail = saved and CUI.Lf("Saved to it. The lockout ends in %s.", Duration(reset))
-            or CUI.L("Done once you are saved to it this week. Raids reset weekly.")
+        local detail = saved and CUI.Lf("You are saved. The lockout ends in %s.", Duration(reset))
+            or CUI.L("Ticked once you are saved to it this week. Raids reset weekly.")
         if raid == "Onyxia's Lair" then
             local fire = Plain(select(2, UnitResistance("player", FIRE)))
-            if fire then detail = detail .. "\n" .. CUI.Lf("Your fire resistance: %d. Guides suggest some for her breath and the fire pits.", fire) end
+            if fire then detail = detail .. "\n" .. CUI.Lf("Your fire resistance: %d. Guides recommend some for her fire breath.", fire) end
         end
         rows[#rows + 1] = {
             key = raid, label = CUI.L(raid), done = saved,
-            note = (not saved and not open) and CUI.L("opens 9 December") or nil,
+            note = (not saved and not open) and CUI.L("Opens 9 December") or nil,
             detail = detail,
         }
     end
     local amulet = (C_Item and C_Item.GetItemCount and C_Item.GetItemCount(DRAKEFIRE_AMULET, true)) or 0
     rows[#rows + 1] = {
         key = "attune", label = CUI.L("Onyxia attunement"), done = amulet > 0,
-        detail = CUI.L("Every raider needs the Drakefire Amulet to enter Onyxia's Lair. Alliance start Dragonkin Menace in the Burning Steppes, Horde start Blood and Thunder in Kargath."),
+        detail = CUI.L("Every raider needs the Drakefire Amulet to enter Onyxia's Lair. Alliance start with Dragonkin Menace in the Burning Steppes; Horde start with Blood and Thunder in Kargath."),
     }
     local ready = ReadyCooldowns()
     if ready then
         rows[#rows + 1] = {
             key = "cooldowns", label = CUI.L("Profession cooldowns"), done = ready == 0,
             note = ready > 0 and CUI.Lf("%d ready", ready) or nil,
-            detail = CUI.L("Transmutes, Mooncloth and other long cooldowns ready on any of your characters. /ccd lists them."),
+            detail = CUI.L("Transmutes, Mooncloth and other long cooldowns that are ready on any of your characters. /ccd lists them."),
         }
     end
     return rows
@@ -306,7 +306,7 @@ local function Remind()
     reminded = true
     local left, total = Left()
     if left == 0 then return end
-    CUI.Print("|cff4cc9f0" .. CUI.L("Weekly Checklist:") .. "|r " .. CUI.Lf("%1$d of %2$d left this week. /cweekly to see them.", left, total))
+    CUI.Print("|cff4cc9f0" .. CUI.L("Weekly Checklist:") .. "|r " .. CUI.Lf("%1$d of %2$d weekly tasks left. Type /cweekly to see them.", left, total))
 end
 
 -------------------------------------------------------------------------------
@@ -344,7 +344,7 @@ local function MakeBroker()
                     tt:AddDoubleLine(row.label, status, 0.9, 0.9, 0.9, 1, 0.7, 0.25)
                 end
             end
-            tt:AddLine(CUI.L("Click: open the checklist"), 0.64, 0.68, 0.71)
+            tt:AddLine(CUI.L("Click to open the checklist."), 0.64, 0.68, 0.71)
         end,
     })
 end

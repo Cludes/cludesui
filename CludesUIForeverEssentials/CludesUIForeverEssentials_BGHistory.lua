@@ -73,10 +73,10 @@ local function Finish()
     mine.maps[map] = rec
     table.insert(mine.games, 1, { map = map, won = won, kb = kb, hk = hk, deaths = deaths, honor = honor, secs = secs, at = time() })
     while #mine.games > KEEP do table.remove(mine.games) end
-    local result = won and ("|cff5ec46b" .. CUI.L("won") .. "|r") or ("|cffff6161" .. CUI.L("lost") .. "|r")
-    CUI.Print("|cff4cc9f0" .. map .. "|r " .. result .. " " .. CUI.Lf("in %s", Minutes(secs)) .. ": "
+    local result = won and ("|cff5ec46b" .. CUI.L("Won") .. "|r") or ("|cffff6161" .. CUI.L("Lost") .. "|r")
+    CUI.Print("|cff4cc9f0" .. map .. ":|r " .. result .. " " .. CUI.Lf("in %s", Minutes(secs)) .. ". "
         .. CUI.Lf("%1$d killing blows, %2$d honorable kills, %3$d deaths, %4$d honor.", kb, hk, deaths, honor)
-        .. " " .. CUI.Lf("Record here: %1$d-%2$d.", rec.won, rec.lost))
+        .. " " .. CUI.Lf("Your record here: %1$d-%2$d.", rec.won, rec.lost))
 end
 
 local function Show()
@@ -84,7 +84,7 @@ local function Show()
     local names = {}
     for map in pairs(mine.maps) do names[#names + 1] = map end
     if #names == 0 then
-        CUI.Print("|cff4cc9f0" .. CUI.L("Battleground History:") .. "|r " .. CUI.L("no battlegrounds finished yet."))
+        CUI.Print("|cff4cc9f0" .. CUI.L("Battleground History:") .. "|r " .. CUI.L("No battlegrounds finished yet."))
         return
     end
     table.sort(names)
@@ -96,7 +96,7 @@ local function Show()
     end
     local last = mine.games[1]
     if last then
-        CUI.Print("  " .. CUI.Lf("Last: %1$s, %2$s, %3$d killing blows, %4$d honor.", last.map, last.won and CUI.L("won") or CUI.L("lost"), last.kb, last.honor))
+        CUI.Print("  " .. CUI.Lf("Last game: %1$s, %2$s, %3$d killing blows, %4$d honor.", last.map, last.won and CUI.L("won") or CUI.L("lost"), last.kb, last.honor))
     end
 end
 

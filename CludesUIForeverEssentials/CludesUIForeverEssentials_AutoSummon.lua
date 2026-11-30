@@ -25,7 +25,7 @@ local function Accept()
     C_SummonInfo.ConfirmSummon()
     StaticPopup_Hide("CONFIRM_SUMMON")
     CUI.Print("|cff4cc9f0" .. CUI.L("Auto Summon:") .. "|r "
-        .. CUI.Lf("accepted %1$s's summon to %2$s.", who or CUI.L("someone"), where or CUI.L("somewhere")))
+        .. CUI.Lf("Accepted %1$s's summon to %2$s.", who or CUI.L("someone"), where or CUI.L("somewhere")))
 end
 
 local events = CreateFrame("Frame")
@@ -40,7 +40,7 @@ blockWatch:SetScript("OnEvent", function(_, _, addon, func)
     if addon ~= THIS_ADDON or type(func) ~= "string" or not func:find("ConfirmSummon", 1, true) then return end
     Cfg().enabled = false
     Apply()
-    CUI.Print("|cff4cc9f0" .. CUI.L("Auto Summon:") .. "|r " .. CUI.L("the game does not let addons accept summons, so it is switched off."))
+    CUI.Print("|cff4cc9f0" .. CUI.L("Auto Summon:") .. "|r " .. CUI.L("The game does not let addons accept summons, so it has been turned off."))
 end)
 
 function Apply()

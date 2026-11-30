@@ -36,7 +36,7 @@ events:SetScript("OnEvent", function(_, _, name)
     if Get("allowFriends") and Known(name) then return end
     CancelDuel()
     StaticPopup_Hide("DUEL_REQUESTED")
-    CUI.Print("|cff4cc9f0" .. CUI.L("Decline Duels:") .. "|r " .. CUI.Lf("turned down a duel from %s.", name))
+    CUI.Print("|cff4cc9f0" .. CUI.L("Decline Duels:") .. "|r " .. CUI.Lf("Turned down a duel from %s.", name))
 end)
 
 local Apply
@@ -48,7 +48,7 @@ blockWatch:SetScript("OnEvent", function(_, _, addon, func)
     if addon ~= THIS_ADDON or type(func) ~= "string" or not func:find("CancelDuel", 1, true) then return end
     Cfg().enabled = false
     Apply()
-    CUI.Print("|cff4cc9f0" .. CUI.L("Decline Duels:") .. "|r " .. CUI.L("the game does not let addons decline duels, so it is switched off."))
+    CUI.Print("|cff4cc9f0" .. CUI.L("Decline Duels:") .. "|r " .. CUI.L("The game does not let addons decline duels, so it has been turned off."))
 end)
 
 function Apply()

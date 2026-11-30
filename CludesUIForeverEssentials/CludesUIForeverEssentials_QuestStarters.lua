@@ -34,7 +34,7 @@ local function Check()
     for _, s in ipairs(Starters()) do
         if not told[s.questID] then
             told[s.questID] = true
-            CUI.Print("|cff4cc9f0" .. CUI.L("Quest Starter:") .. "|r " .. CUI.Lf("%s starts a quest. Right-click it to read.", s.link or CUI.L("an item")))
+            CUI.Print("|cff4cc9f0" .. CUI.L("Quest Starter:") .. "|r " .. CUI.Lf("%s starts a quest. Right-click it to see the quest.", s.link or CUI.L("an item")))
         end
     end
 end

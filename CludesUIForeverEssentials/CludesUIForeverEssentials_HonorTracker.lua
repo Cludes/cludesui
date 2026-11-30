@@ -91,7 +91,7 @@ end
 local function Show()
     local day = Today()
     if day.total == 0 then
-        CUI.Print("|cff4cc9f0" .. CUI.L("Honor Tracker:") .. "|r " .. CUI.L("no honorable kills today yet."))
+        CUI.Print("|cff4cc9f0" .. CUI.L("Honor Tracker:") .. "|r " .. CUI.L("No honorable kills today yet."))
         return
     end
     local list = {}
@@ -100,8 +100,8 @@ local function Show()
     local most = {}
     for i = 1, math.min(5, #list) do most[#most + 1] = ("%s x%d"):format(list[i].name, list[i].n) end
     CUI.Print("|cff4cc9f0" .. CUI.L("Honor Tracker:") .. "|r "
-        .. CUI.Lf("%1$d honorable kills today, %2$d honor shown.", day.total, day.honor)
-        .. " " .. CUI.L("Most:") .. " " .. table.concat(most, ", "))
+        .. CUI.Lf("%1$d honorable kills today for about %2$d honor.", day.total, day.honor)
+        .. " " .. CUI.L("Most killed:") .. " " .. table.concat(most, ", "))
 end
 
 SLASH_CUIHONOR1 = "/chonor"

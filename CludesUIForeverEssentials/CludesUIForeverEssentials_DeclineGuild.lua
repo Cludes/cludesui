@@ -26,7 +26,7 @@ events:SetScript("OnEvent", function(_, _, inviter, guild)
     StaticPopup_Hide("GUILD_INVITE")
     if GuildInviteFrame and GuildInviteFrame:IsShown() then GuildInviteFrame:Hide() end
     CUI.Print("|cff4cc9f0" .. CUI.L("Decline Guild Invites:") .. "|r "
-        .. CUI.Lf("turned down %1$s's invite to %2$s.", inviter or CUI.L("someone"), guild or CUI.L("a guild")))
+        .. CUI.Lf("Turned down %1$s's invite to %2$s.", inviter or CUI.L("someone"), guild or CUI.L("a guild")))
 end)
 
 local Apply
@@ -38,7 +38,7 @@ blockWatch:SetScript("OnEvent", function(_, _, addon, func)
     if addon ~= THIS_ADDON or type(func) ~= "string" or not func:find("DeclineGuild", 1, true) then return end
     Cfg().enabled = false
     Apply()
-    CUI.Print("|cff4cc9f0" .. CUI.L("Decline Guild Invites:") .. "|r " .. CUI.L("the game does not let addons decline guild invites, so it is switched off."))
+    CUI.Print("|cff4cc9f0" .. CUI.L("Decline Guild Invites:") .. "|r " .. CUI.L("The game does not let addons decline guild invites, so it has been turned off."))
 end)
 
 function Apply()
