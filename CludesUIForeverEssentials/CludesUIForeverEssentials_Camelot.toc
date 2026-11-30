@@ -78,6 +78,7 @@ CludesUIForeverEssentials_BGRelease.lua
 CludesUIForeverEssentials_HonorTracker.lua
 CludesUIForeverEssentials_BGHistory.lua
 CludesUIForeverEssentials_XP.lua
+CludesUIForeverEssentials_KillXP.lua
 CludesUIForeverEssentials_Layers.lua
 CludesUIForeverEssentials_AutoDismount.lua
 CludesUIForeverEssentials_MailAlts.lua

@@ -533,7 +533,16 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             hostFrame,
             cursorY,
             Tog(xt, "ding", "Level-Up Summary", "On each new level, a chat line says how long the level took and how many kills and quests it needed.", xOff),
-            { type = "label", text = "" }
+            CUI._KillXP and {
+                type = "toggle",
+                text = "Kill XP on Tooltips",
+                tooltip = "A creature's tooltip says the experience you got the last time you killed one at your level, and about how many like it are left to your next level.",
+                getValue = function() return CUI._KillXP.Get("enabled") end,
+                setValue = function(val)
+                    CUI._KillXP.Cfg().enabled = val and true or false
+                    CUI._KillXP.Apply()
+                end,
+            } or { type = "label", text = "" }
         )
         cursorY = cursorY - height
 
