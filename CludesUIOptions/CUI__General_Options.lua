@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Roll Tracker",
+                desc = "/croll: every /roll in your group, highest first; repeat and odd-range rolls never win; Announce says the winner.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Raid Check",
                 desc = "/craidcheck: who is offline, elsewhere (needs a summon), dead or below 60, and your tanks, healers and damage; also when you start a ready check.",
             },

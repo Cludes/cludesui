@@ -531,5 +531,35 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
         cursorY = cursorY - height
     end
 
+    ---------------------------------------------------------------------------
+    --  ROLL TRACKER
+    ---------------------------------------------------------------------------
+    local RT = CUI._RollTracker
+    if RT then
+        local function rtOff() return not RT.Get("enabled") end
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "ROLL TRACKER", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Roll Tracker",
+            tooltip = "Lists every /roll in your group, highest first, in a small window. A second roll from the same player or a roll that is not 1-100 never wins. Announce says the winner in group chat. Also /croll.",
+            getValue = function() return not rtOff() end,
+            setValue = function(val)
+                RT.Cfg().enabled = val and true or false
+                RT.Apply()
+            end,
+        }, {
+            type = "toggle",
+            text = "Open When Someone Rolls",
+            tooltip = "In a group, the roll window opens by itself on the first roll.",
+            disabled = rtOff,
+            getValue = function() return RT.Get("autoOpen") end,
+            setValue = function(val) RT.Cfg().autoOpen = val and true or false end,
+        })
+        cursorY = cursorY - height
+    end
+
     return math.abs(cursorY)
 end
