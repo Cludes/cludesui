@@ -73,6 +73,7 @@ CludesUIForeverEssentials_XP.lua
 CludesUIForeverEssentials_Layers.lua
 CludesUIForeverEssentials_AutoDismount.lua
 CludesUIForeverEssentials_MailAlts.lua
+CludesUIForeverEssentials_OpenAllMail.lua
 CludesUIForeverEssentials_TransportData.lua
 CludesUIForeverEssentials_Transport.lua
 CludesUIForeverEssentials_PlayerHistory.lua

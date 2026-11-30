@@ -313,7 +313,16 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             width = 90,
             tooltip = "Removes a deleted or moved character from the counts and the Alts list.",
             onClick = function(self) MA.Forget(self) end,
-        }, { type = "label", text = "" })
+        }, CUI._OpenAllMail and {
+            type = "toggle",
+            text = "Open All Button",
+            tooltip = "An Open All button on the mailbox inbox takes the gold and items from every letter and says how much gold came in. Cash on delivery and Game Master letters are left for you; it stops when your bags are full.",
+            getValue = function() return CUI._OpenAllMail.Get("enabled") end,
+            setValue = function(val)
+                CUI._OpenAllMail.Cfg().enabled = val and true or false
+                CUI._OpenAllMail.Apply()
+            end,
+        } or { type = "label", text = "" })
         cursorY = cursorY - height
     end
 

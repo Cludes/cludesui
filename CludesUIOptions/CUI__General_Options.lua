@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Open All Mail",
+                desc = "An Open All button on the mailbox takes the gold and items from every letter and says how much gold came in; cash on delivery letters are left for you.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Decline Guild Invites",
                 desc = "Off by default (General page, Spam Filter): turns down guild invites from strangers and says who and which guild; friends still ask.",
             },
