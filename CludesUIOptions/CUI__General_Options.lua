@@ -228,7 +228,7 @@ CUI._WHATSNEW_PATCHES = {
                 module = "Forever Tools",
                 forever = true,
                 title = "Weekly Checklist",
-                desc = "/cweekly: your level 60 week at a glance: Pix Xizzix's weekly quest, PvP journey tasks, the three raids, the Onyxia attunement and profession cooldowns, ticked off as you do them.",
+                desc = "/cweekly: your level 60 week at a glance: Pix Xizzix's weekly quest, PvP journey tasks, the three raids, the Onyxia attunement and profession cooldowns, ticked off as you do them; your other 60s too, and Weekly 3 left on any data bar.",
             },
             {
                 module = "Forever Tools",

@@ -19,6 +19,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  At level 60, logging in says how many are left. Hand ticks are kept per
 --  character in CludesUIDB.weeklyChecklist[guid], with a copy of each level
 --  60's rows (.snap) so the window lists your other characters too.
+--  A data broker, "CludesUI Weekly", puts "Weekly 3 left" on any data bar.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -308,6 +309,46 @@ local function Remind()
     CUI.Print("|cff4cc9f0" .. CUI.L("Weekly Checklist:") .. "|r " .. CUI.Lf("%1$d of %2$d left this week. /cweekly to see them.", left, total))
 end
 
+-------------------------------------------------------------------------------
+--  Data broker "CludesUI Weekly": "Weekly 3 left" for any data bar (the Info
+--  Bar's Data Broker block, or another addon's bar). Hover lists the rows,
+--  click opens the window.
+-------------------------------------------------------------------------------
+local broker
+local function BrokerText()
+    local left = Left()
+    return left == 0 and CUI.L("Weekly done") or CUI.Lf("Weekly %d left", left)
+end
+
+local function UpdateBroker()
+    if broker then broker.text = BrokerText() end
+end
+
+local function MakeBroker()
+    if broker then return end
+    local LDB = LibStub and LibStub("LibDataBroker-1.1", true)
+    if not LDB then return end
+    broker = LDB:NewDataObject("CludesUI Weekly", {
+        type = "data source",
+        label = CUI.L("Weekly"),
+        icon = "Interface\\Icons\\INV_Misc_Note_01",
+        text = BrokerText(),
+        OnClick = function() Toggle() end,
+        OnTooltipShow = function(tt)
+            tt:AddLine(CUI.L("Weekly Checklist"))
+            for _, row in ipairs(Rows()) do
+                local status = row.done and CUI.L("Done") or (row.note or CUI.L("To do"))
+                if row.done then
+                    tt:AddDoubleLine(row.label, status, 0.9, 0.9, 0.9, 0.37, 0.77, 0.42)
+                else
+                    tt:AddDoubleLine(row.label, status, 0.9, 0.9, 0.9, 1, 0.7, 0.25)
+                end
+            end
+            tt:AddLine(CUI.L("Click: open the checklist"), 0.64, 0.68, 0.71)
+        end,
+    })
+end
+
 local events = CreateFrame("Frame")
 events:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_ENTERING_WORLD" then
@@ -315,23 +356,30 @@ events:SetScript("OnEvent", function(_, event)
         C_Timer.After(5, function()
             Snapshot()
             Remind()
+            UpdateBroker()
         end)
     elseif event == "PLAYER_LOGOUT" then
         Snapshot()
+    else
+        UpdateBroker()
     end
 end)
 
 local function Apply()
     events:UnregisterAllEvents()
     if not Enabled() then return end
-    events:RegisterEvent("PLAYER_ENTERING_WORLD")
-    events:RegisterEvent("PLAYER_LOGOUT")
+    MakeBroker()
+    UpdateBroker()
+    for _, ev in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_LOGOUT", "UPDATE_INSTANCE_INFO", "QUEST_TURNED_IN", "BAG_UPDATE_DELAYED" }) do
+        events:RegisterEvent(ev)
+    end
 end
 
 CUI._WeeklyChecklist = {
     Get = Get, Cfg = Cfg, Apply = Apply, Rows = Rows, Left = Left, Toggle = Toggle, Remind = Remind,
     Snapshot = Snapshot, Alts = Alts,
     Window = function() return window end,
+    Broker = function() return broker end,
 }
 
 F.Start(Apply)

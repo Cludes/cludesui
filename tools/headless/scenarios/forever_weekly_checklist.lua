@@ -75,4 +75,17 @@ for _, r in ipairs(WC.Rows()) do
         OUT:write(("== %s detail: %s\n"):format(r.key, (r.detail:gsub("\n", " | "))))
     end
 end
+local broker = WC.Broker()
+if broker then
+    HARNESS_FIRE_EVENT("QUEST_TURNED_IN", 96076, 0, 0)
+    local tip = {}
+    local fakeTip = {
+        AddLine = function(_, t) tip[#tip + 1] = t end,
+        AddDoubleLine = function(_, l, r) tip[#tip + 1] = l .. "=" .. r end,
+    }
+    broker.OnTooltipShow(fakeTip)
+    OUT:write(("== data broker text: %s | tooltip: %s\n"):format(tostring(broker.text), table.concat(tip, ", ")))
+else
+    OUT:write("== no data broker\n")
+end
 time = realTime

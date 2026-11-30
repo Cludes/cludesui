@@ -552,7 +552,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             text = "Weekly Checklist",
             buttonText = "Open",
             width = 90,
-            tooltip = "What a level 60 does each week: Pix Xizzix's weekly quest in Booty Bay, the PvP season journey tasks, the three raids, the Onyxia attunement and ready profession cooldowns. Ticked by what the game says where it can. Also /cweekly.",
+            tooltip = "What a level 60 does each week: Pix Xizzix's weekly quest in Booty Bay, the PvP season journey tasks, the three raids, the Onyxia attunement and ready profession cooldowns. Ticked by what the game says where it can. Also /cweekly, and on any data bar as the CludesUI Weekly data broker (Info Bar > Data Broker block).",
             onClick = function() WC.Toggle() end,
         }, {
             type = "toggle",
