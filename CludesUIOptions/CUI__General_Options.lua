@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Logout Rest Warning",
+                desc = "Logging out away from an inn or city while levelling warns you during the countdown that rested XP builds four times slower there.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Open All Mail",
                 desc = "An Open All button on the mailbox takes the gold and items from every letter and says how much gold came in; cash on delivery letters are left for you.",
             },

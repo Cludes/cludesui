@@ -604,5 +604,26 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         cursorY = cursorY - height
     end
 
+    local RW = CUI._RestWarning
+    if RW then
+        if not AR then
+            _, height = W:Spacer(hostFrame, cursorY, 20)
+            cursorY = cursorY - height
+            _, height = W:SectionHeader(hostFrame, "ALT RESTED XP", cursorY)
+            cursorY = cursorY - height
+        end
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Logout Rest Warning",
+            tooltip = "Starting to log out away from an inn or a city, while still levelling, warns you during the countdown: rested XP builds four times slower out there, so you can cancel and walk to an inn.",
+            getValue = function() return RW.Get("enabled") end,
+            setValue = function(val)
+                RW.Cfg().enabled = val and true or false
+                RW.Apply()
+            end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
+    end
+
     return math.abs(cursorY)
 end
