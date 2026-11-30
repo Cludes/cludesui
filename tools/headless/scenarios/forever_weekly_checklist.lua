@@ -45,6 +45,23 @@ CUI.Print = function(t) said[#said + 1] = (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub
 WC.Remind()
 OUT:write("== login reminder at 60: " .. (said[1] or "nothing") .. "\n")
 CUI.Print = oldPrint
+-- Two other characters: one at 60 that did the quest and Onyxia before this
+-- week's reset (so only the attunement still counts), one fresh this week
+-- with everything done, and a level 30 alt that is not listed.
+local function Snap(name, level, resetAt, doneKeys)
+    local rows = {}
+    for _, key in ipairs({ "quest", "pvp", "The Barrow Deeps", "Hyjal Summit", "Onyxia's Lair", "attune" }) do
+        rows[#rows + 1] = { key = key, label = key, done = doneKeys[key] or nil }
+    end
+    return { snap = { name = name, class = "MAGE", level = level, at = clock - 86400, resetAt = resetAt, rows = rows }, ticks = {} }
+end
+local all = { quest = true, pvp = true, ["The Barrow Deeps"] = true, ["Hyjal Summit"] = true, ["Onyxia's Lair"] = true, attune = true }
+CludesUIDB.weeklyChecklist["Player-1-OLDWEEK"] = Snap("Frostbolt", 60, clock - 60, { quest = true, ["Onyxia's Lair"] = true, attune = true })
+CludesUIDB.weeklyChecklist["Player-1-THISWEEK"] = Snap("Healz", 60, clock + 86400, all)
+CludesUIDB.weeklyChecklist["Player-1-LOWBIE"] = Snap("Lowbie", 30, clock + 86400, {})
+local alts = {}
+for _, a in ipairs(WC.Alts()) do alts[#alts + 1] = ("%s %d left"):format(a.name, a.left) end
+OUT:write("== other characters: " .. table.concat(alts, ", ") .. "\n")
 WC.Toggle()
 local win = WC.Window()
 local shown = 0

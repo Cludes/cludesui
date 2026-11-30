@@ -17,7 +17,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --    Cooldowns       profession cooldowns ready on any character (from
 --                    Profession Cooldowns)
 --  At level 60, logging in says how many are left. Hand ticks are kept per
---  character in CludesUIDB.weeklyChecklist[guid].
+--  character in CludesUIDB.weeklyChecklist[guid], with a copy of each level
+--  60's rows (.snap) so the window lists your other characters too.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -121,6 +122,46 @@ local function Left()
 end
 
 -------------------------------------------------------------------------------
+--  Your other characters: each level 60 keeps a copy of its rows (not the
+--  account-wide cooldowns) as of its last login, so the window can say how
+--  much each still has to do. Past that character's weekly reset, everything
+--  but the attunement counts as to do again.
+-------------------------------------------------------------------------------
+local ONCE = { attune = true }
+
+local function Snapshot()
+    local level = UnitLevel("player") or 0
+    if level < MAX_LEVEL then return end
+    local entry = Mine()
+    local snap = { name = UnitName("player"), class = select(2, UnitClass("player")), level = level, at = time(), resetAt = entry.resetAt, rows = {} }
+    for _, row in ipairs(Rows()) do
+        if row.key ~= "cooldowns" then snap.rows[#snap.rows + 1] = { key = row.key, label = row.label, done = row.done or nil } end
+    end
+    entry.snap = snap
+end
+
+-- { name, class, left, total, todo = { labels } } for every other level 60.
+local function Alts()
+    local me = UnitGUID("player")
+    local now = time()
+    local list = {}
+    for guid, entry in pairs(CludesUIDB.weeklyChecklist or {}) do
+        local snap = type(entry) == "table" and entry.snap
+        if guid ~= me and snap and (snap.level or 0) >= MAX_LEVEL then
+            local expired = snap.resetAt and now >= snap.resetAt
+            local todo = {}
+            for _, row in ipairs(snap.rows or {}) do
+                local done = row.done and (ONCE[row.key] or not expired)
+                if not done then todo[#todo + 1] = row.label end
+            end
+            list[#list + 1] = { name = snap.name or "?", class = snap.class, left = #todo, total = #(snap.rows or {}), todo = todo }
+        end
+    end
+    table.sort(list, function(a, b) return a.left > b.left or (a.left == b.left and a.name < b.name) end)
+    return list
+end
+
+-------------------------------------------------------------------------------
 --  Window
 -------------------------------------------------------------------------------
 local WIN_W = 360
@@ -172,10 +213,37 @@ function Refresh()
         line.status:SetTextColor(colour[1], colour[2], colour[3])
         line:Show()
     end
-    for i = #rows + 1, #lines do lines[i]:Hide() end
+    local count = #rows
+    local alts = Alts()
+    if #alts > 0 then
+        count = count + 1
+        local heading = Line(count)
+        heading.key, heading.manual, heading.detail = nil, nil, nil
+        heading.label:SetText(CUI.L("Your other characters"))
+        local accentR, accentG, accentB = Kit.Accent()
+        heading.label:SetTextColor(accentR, accentG, accentB)
+        heading.status:SetText("")
+        heading:Show()
+        for _, alt in ipairs(alts) do
+            count = count + 1
+            local line = Line(count)
+            line.key, line.manual = nil, nil
+            line.detail = alt.left == 0 and CUI.L("Everything done this week.")
+                or (CUI.L("Still to do:") .. "\n" .. table.concat(alt.todo, "\n"))
+            local cc = alt.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[alt.class]
+            line.label:SetText(alt.name)
+            if cc then line.label:SetTextColor(cc.r, cc.g, cc.b) else line.label:SetTextColor(P.text[1], P.text[2], P.text[3]) end
+            local colour = alt.left == 0 and P.green or P.amber
+            line.status:SetText(alt.left == 0 and CUI.L("Done") or CUI.Lf("%d left", alt.left))
+            line.status:SetTextColor(colour[1], colour[2], colour[3])
+            line:Show()
+        end
+    end
+    for i = count + 1, #lines do lines[i]:Hide() end
     local left = Left()
     window.foot:SetText(left == 0 and CUI.L("All done this week.") or CUI.Lf("%d left this week. Hover a line for details.", left))
-    window:SetHeight(Kit.HEADER_H + 16 + #rows * Kit.ROW_H + 24)
+    window:SetHeight(Kit.HEADER_H + 16 + count * Kit.ROW_H + 24)
+    Snapshot()
 end
 
 local watch = CreateFrame("Frame")
@@ -224,17 +292,25 @@ local events = CreateFrame("Frame")
 events:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_ENTERING_WORLD" then
         if RequestRaidInfo then RequestRaidInfo() end
-        C_Timer.After(5, Remind)
+        C_Timer.After(5, function()
+            Snapshot()
+            Remind()
+        end)
+    elseif event == "PLAYER_LOGOUT" then
+        Snapshot()
     end
 end)
 
 local function Apply()
     events:UnregisterAllEvents()
-    if Enabled() and Get("remind") then events:RegisterEvent("PLAYER_ENTERING_WORLD") end
+    if not Enabled() then return end
+    events:RegisterEvent("PLAYER_ENTERING_WORLD")
+    events:RegisterEvent("PLAYER_LOGOUT")
 end
 
 CUI._WeeklyChecklist = {
     Get = Get, Cfg = Cfg, Apply = Apply, Rows = Rows, Left = Left, Toggle = Toggle, Remind = Remind,
+    Snapshot = Snapshot, Alts = Alts,
     Window = function() return window end,
 }
 
