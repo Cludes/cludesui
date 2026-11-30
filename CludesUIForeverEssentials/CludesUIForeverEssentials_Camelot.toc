@@ -54,6 +54,7 @@ CludesUIForeverEssentials_WeaponSkills.lua
 CludesUIForeverEssentials_PetHappiness.lua
 CludesUIForeverEssentials_AutoGreed.lua
 CludesUIForeverEssentials_GearCheck.lua
+CludesUIForeverEssentials_AutoSummon.lua
 CludesUIForeverEssentials_BossKills.lua
 CludesUIForeverEssentials_LFG.lua
 CludesUIForeverEssentials_LFGWindow.lua

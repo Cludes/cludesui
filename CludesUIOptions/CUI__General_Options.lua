@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Auto Accept Summon",
+                desc = "Off by default (Dungeons page): accepts a warlock's or meeting stone summon for you, never in combat, and says who and where.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Auto Dismount and Auto Stand",
                 desc = "Travel page: a spell, attack or flight that fails because you are mounted or sitting takes you off the mount or stands you up, so the next press works.",
             },

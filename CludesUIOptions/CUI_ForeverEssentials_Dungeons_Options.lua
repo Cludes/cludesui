@@ -516,5 +516,27 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         cursorY = cursorY - height
     end
 
+    ---------------------------------------------------------------------------
+    --  SUMMONS
+    ---------------------------------------------------------------------------
+    local AS = CUI._AutoSummon
+    if AS then
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "SUMMONS", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Auto Accept Summon",
+            tooltip = "A warlock's or meeting stone summon is accepted for you after a moment, and chat says who summoned you and where to. Never in combat: then the game's own prompt stays up.",
+            getValue = function() return AS.Get("enabled") end,
+            setValue = function(val)
+                AS.Cfg().enabled = val and true or false
+                AS.Apply()
+            end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
+    end
+
     return math.abs(cursorY)
 end
