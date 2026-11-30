@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Honor Tracker",
+                desc = "PvP page: honorable kill lines say how often you killed that player today; /chonor lists today's kills and honor.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Auto Watch Reputation",
                 desc = "Gaining reputation with a faction puts it on your reputation bar, so the bar shows what you are working on.",
             },

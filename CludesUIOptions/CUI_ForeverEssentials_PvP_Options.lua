@@ -277,7 +277,16 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
                 BR.Cfg().enabled = val and true or false
                 BR.Apply()
             end,
-        }, { type = "label", text = "" })
+        }, CUI._HonorTracker and {
+            type = "toggle",
+            text = "Honor Tracker",
+            tooltip = "Each honorable kill line in chat says how many times you have killed that player today, since repeat kills are worth less. /chonor lists today's kills and honor.",
+            getValue = function() return CUI._HonorTracker.Get("enabled") end,
+            setValue = function(val)
+                CUI._HonorTracker.Cfg().enabled = val and true or false
+                CUI._HonorTracker.Apply()
+            end,
+        } or { type = "label", text = "" })
         cursorY = cursorY - height
     end
 

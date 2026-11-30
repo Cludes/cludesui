@@ -4555,6 +4555,7 @@ local HELP_COMMANDS = {
     { "CUIALTRESTED", "/calts", "Alt Rested XP: your other characters' rested XP" },
     { "CUIPROFCD", "/ccd", "Profession Cooldowns on all your characters" },
     { "CUIWEAPONSKILLS", "/cskills", "Weapon Skills below their cap" },
+    { "CUIHONOR", "/chonor", "Honor Tracker: today's honorable kills" },
     { "CUIPERF", "/cuiperf", "CPU time of each CludesUI addon" },
 }
 local function PrintHelp()
