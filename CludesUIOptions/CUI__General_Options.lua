@@ -124,58 +124,22 @@ end
 -------------------------------------------------------------------------------
 CUI._WHATSNEW_PATCHES = {
     {
-        version = "1.6.0",
+        version = "1.7.0",
         heroes = {
-            {
-                module = "Forever Tools",
-                forever = true,
-                title = "Dungeons & Raids page",
-                desc = "Everything for dungeons and raids in one place in Forever Tools: the Journal, Dungeon Map, Boss Kills, CC Marker Bar, Res Helper, Interrupt Tracker, Who Pulled, Looking For Group, Group Inspect, Instance Tracker and Raid Debuffs.",
-            },
-            {
-                module = "Forever Tools",
-                forever = true,
-                title = "CC Marker Bar",
-                desc = "Target a mob and press CC: it picks the right crowd control for that mob from your group (Polymorph, Sap, Shackle, Hibernate, Banish or Freezing Trap), skips ones it is immune to, marks it and calls it in chat.",
-            },
-        },
-        features = {
-            {
-                module = "Forever Tools",
-                forever = true,
-                title = "Journeys on real walking maps",
-                desc = "Walks go round hills and water and along piers, the arrow follows the path, the minimap shows the route, and walks are timed at your mount's speed.",
-            },
-            {
-                module = "Forever Tools",
-                forever = true,
-                title = "Dungeon Quests",
-                desc = "Entering a dungeon tells you which of its quests you have and its level range; the Dungeon Map's Quests button lists them and shares yours with the group.",
-            },
-            {
-                module = "Forever Tools",
-                forever = true,
-                title = "Res Helper",
-                desc = "After a wipe, click a dead player's name to resurrect them; the group is told who you are resurrecting.",
-            },
-            {
-                module = "Forever Tools",
-                forever = true,
-                title = "Better run summaries",
-                desc = "The summary after each dungeon shows bosses killed, how much of a level you gained, XP an hour, gold made and the blue and purple items you looted.",
-            },
-            {
-                module = "Forever Tools",
-                forever = true,
-                title = "Say When You Drink",
-                desc = "Healers can tell the group when they sit down to drink and when their mana is full.",
-            },
             {
                 module = "Forever Tools",
                 forever = true,
                 title = "Interrupt Tracker",
                 desc = "A small list of your group's interrupts: whose is ready, how long until the others are, and whose turn is next. Call Order posts a kick order to the group.",
             },
+            {
+                module = "Forever Tools",
+                forever = true,
+                title = "Quest Sharing",
+                desc = "/cshare (or Share Now on the Questing page) shares your quests with group members who do not have them yet.",
+            },
+        },
+        features = {
             {
                 module = "Forever Tools",
                 forever = true,
@@ -245,12 +209,6 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
-                title = "Quest Sharing",
-                desc = "/cshare (or Share Now on the Questing page) shares your quests with group members who do not have them yet.",
-            },
-            {
-                module = "Forever Tools",
-                forever = true,
                 title = "Mark bosses on the Dungeon Map",
                 desc = "Click a boss on the Dungeon Map to mark it killed or skipped, and the route moves on to the next.",
             },
@@ -265,6 +223,62 @@ CUI._WHATSNEW_PATCHES = {
                 forever = true,
                 title = "Looking For Group and the Group Finder",
                 desc = "The LFG window's Group Finder button opens the game's Group Finder; the groups you find in Premade Groups show in the CludesUI window.",
+            },
+        },
+        fixes = {
+            { module = "Forever Tools", forever = true, text = "Spell upranking with dual spec: swapping spec now upgrades that spec's action bars too." },
+            { module = "Forever Tools", forever = true, text = "No more Gear Score errors when hovering players the game hides." },
+            { module = "Forever Tools", forever = true, text = "The Interrupt Tracker and the LFG window no longer cause errors (the game keeps the combat log and the group search to itself)." },
+            { module = "Forever Tools", forever = true, text = "The CC Marker Bar works in dungeons where the game hides a mob's type, and never asks a dead or offline player." },
+            { module = "Forever Tools", forever = true, text = "Switching a feature on in the settings unlocks its other options straight away." },
+        },
+    },
+    {
+        version = "1.6.0",
+        heroes = {
+            {
+                module = "Forever Tools",
+                forever = true,
+                title = "Dungeons & Raids page",
+                desc = "Everything for dungeons and raids in one place in Forever Tools: the Journal, Dungeon Map, Boss Kills, CC Marker Bar, Res Helper, Interrupt Tracker, Who Pulled, Looking For Group, Group Inspect, Instance Tracker and Raid Debuffs.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
+                title = "CC Marker Bar",
+                desc = "Target a mob and press CC: it picks the right crowd control for that mob from your group (Polymorph, Sap, Shackle, Hibernate, Banish or Freezing Trap), skips ones it is immune to, marks it and calls it in chat.",
+            },
+        },
+        features = {
+            {
+                module = "Forever Tools",
+                forever = true,
+                title = "Journeys on real walking maps",
+                desc = "Walks go round hills and water and along piers, the arrow follows the path, the minimap shows the route, and walks are timed at your mount's speed.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
+                title = "Dungeon Quests",
+                desc = "Entering a dungeon tells you which of its quests you have and its level range; the Dungeon Map's Quests button lists them and shares yours with the group.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
+                title = "Res Helper",
+                desc = "After a wipe, click a dead player's name to resurrect them; the group is told who you are resurrecting.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
+                title = "Better run summaries",
+                desc = "The summary after each dungeon shows bosses killed, how much of a level you gained, XP an hour, gold made and the blue and purple items you looted.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
+                title = "Say When You Drink",
+                desc = "Healers can tell the group when they sit down to drink and when their mana is full.",
             },
         },
     },
