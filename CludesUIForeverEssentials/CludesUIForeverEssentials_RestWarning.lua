@@ -62,8 +62,8 @@ end
 
 local function Check()
     if not Enabled() or IsResting() or not Levelling() then return false end
-    local text = CUI.L("Not resting here: rested XP builds four times slower than at an inn or in a city.")
-    CUI.Print("|cff4cc9f0" .. CUI.L("Logout:") .. "|r " .. text)
+    local text = CUI.L("You are not at an inn or in a city, so you will earn less rested XP while logged out here.")
+    CUI.Print("|cff4cc9f0" .. CUI.L("Rested XP:") .. "|r " .. text)
     ShowBanner(text)
     return true
 end
