@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Decline Guild Invites",
+                desc = "Off by default (General page, Spam Filter): turns down guild invites from strangers and says who and which guild; friends still ask.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Gold Spam Filter",
                 desc = "General page: hides gold-seller and boosting adverts that name a website; friends, guild and group are never hidden.",
             },

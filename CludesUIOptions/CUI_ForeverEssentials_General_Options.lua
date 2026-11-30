@@ -1048,12 +1048,13 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
     --  SPAM FILTER
     ---------------------------------------------------------------------------
     local SF = CUI._SpamFilter
-    if SF then
+    local DG = CUI._DeclineGuild
+    if SF or DG then
         _, height = W:Spacer(hostFrame, cursorY, 20)
         cursorY = cursorY - height
         _, height = W:SectionHeader(hostFrame, "SPAM FILTER", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(hostFrame, cursorY, SF and {
             type = "toggle",
             text = "Gold Spam Filter",
             tooltip = "Hides gold-seller and boosting adverts in channels, say, yell and whispers: lines that name a website and sell gold, levelling or boosts. Ordinary trade chat stays, and friends, guildmates and your group are never hidden.",
@@ -1062,7 +1063,16 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
                 SF.Cfg().enabled = val and true or false
                 SF.Apply()
             end,
-        }, { type = "label", text = "" })
+        } or { type = "label", text = "" }, DG and {
+            type = "toggle",
+            text = "Decline Guild Invites",
+            tooltip = "Guild invites from anyone not on your friends list are turned down for you, and chat says who asked and for which guild. A friend's invite still shows the game's prompt.",
+            getValue = function() return DG.Get("enabled") end,
+            setValue = function(val)
+                DG.Cfg().enabled = val and true or false
+                DG.Apply()
+            end,
+        } or { type = "label", text = "" })
         cursorY = cursorY - height
     end
 
