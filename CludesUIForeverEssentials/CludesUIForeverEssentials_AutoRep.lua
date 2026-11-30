@@ -7,15 +7,24 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  your reputation bar follows, so the bar always shows what you are working
 --  on (a dungeon's faction, a zone's quest givers). Losses are ignored, so
 --  killing the other side never steals the bar.
+--  Reputation to Next Standing (its own switch, toNext): the game's
+--  "Reputation with X increased by N." line gains how much is left to the
+--  next standing and about how many more gains like that it takes.
 -------------------------------------------------------------------------------
 local THIS_ADDON, module = ...
 
-local F = module.Feature("autoRep", { enabled = true })
+local F = module.Feature("autoRep", { enabled = true, toNext = true })
 local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
+
+local AddFilter = (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter) or ChatFrame_AddMessageEventFilter
+local RemoveFilter = (ChatFrameUtil and ChatFrameUtil.RemoveMessageEventFilter) or ChatFrame_RemoveMessageEventFilter
+local EVENT = "CHAT_MSG_COMBAT_FACTION_CHANGE"
+local EXALTED = 8
 
 local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) and v or nil end
 
--- "Reputation with %s increased by %d." as a pattern capturing the faction.
+-- "Reputation with %s increased by %d." as a pattern capturing the faction
+-- and the amount.
 local patterns
 local function Patterns()
     if patterns then return patterns end
@@ -24,7 +33,7 @@ local function Patterns()
         local text = _G[name]
         if type(text) == "string" and text:find("%s", 1, true) then
             local pattern = text:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1")
-                :gsub("%%s", "(.+)"):gsub("%%d", "%%d+")
+                :gsub("%%s", "(.+)"):gsub("%%d", "(%%d+)")
             patterns[#patterns + 1] = "^" .. pattern .. "$"
         end
     end
@@ -33,23 +42,25 @@ end
 
 local function FactionOf(message)
     for _, pattern in ipairs(Patterns()) do
-        local name = message:match(pattern)
-        if name then return name end
+        local name, amount = message:match(pattern)
+        if name then return name, tonumber(amount) end
     end
 end
 
--- The faction's row in the reputation list: index, id, and whether it is
--- already watched.
+-- The faction's row in the reputation list: index, id, whether it is
+-- already watched, and its standing (reaction 1-8, value, next threshold).
 local function Find(name)
     if C_Reputation and C_Reputation.GetNumFactions and C_Reputation.GetFactionDataByIndex then
         for i = 1, C_Reputation.GetNumFactions() do
             local data = C_Reputation.GetFactionDataByIndex(i)
-            if data and data.name == name and not data.isHeader then return i, data.factionID, data.isWatched end
+            if data and data.name == name and not data.isHeader then
+                return i, data.factionID, data.isWatched, data.reaction, data.currentStanding, data.nextReactionThreshold
+            end
         end
     elseif GetNumFactions and GetFactionInfo then
         for i = 1, GetNumFactions() do
-            local factionName, _, _, _, _, _, _, _, isHeader, _, _, isWatched, _, factionID = GetFactionInfo(i)
-            if factionName == name and not isHeader then return i, factionID, isWatched end
+            local factionName, _, standing, _, barMax, barValue, _, _, isHeader, _, _, isWatched, _, factionID = GetFactionInfo(i)
+            if factionName == name and not isHeader then return i, factionID, isWatched, standing, barValue, barMax end
         end
     end
 end
@@ -67,6 +78,29 @@ local function Watch(name)
         return false
     end
     return true
+end
+
+-- " (1,250 to Honored, about 17 more)" for a gain, or nil.
+local function ToNext(name, amount)
+    local index, _, _, reaction, value, nextAt = Find(name)
+    reaction, value, nextAt = Plain(reaction), Plain(value), Plain(nextAt)
+    if not (index and reaction and value and nextAt) or reaction >= EXALTED then return nil end
+    local left = nextAt - value
+    local label = _G["FACTION_STANDING_LABEL" .. (reaction + 1)]
+    if left <= 0 or type(label) ~= "string" then return nil end
+    local shown = BreakUpLargeNumbers and BreakUpLargeNumbers(left) or tostring(left)
+    local text = CUI.Lf("%1$s to %2$s", shown, label)
+    if amount and amount > 0 then text = text .. ", " .. CUI.Lf("about %d more", math.ceil(left / amount)) end
+    return " (" .. text .. ")"
+end
+
+local function Filter(_, _, message, ...)
+    message = Plain(message)
+    if type(message) ~= "string" or not Get("toNext") then return false end
+    local name, amount = FactionOf(message)
+    local extra = name and ToNext(name, amount)
+    if not extra then return false end
+    return false, message .. "|cffaaaaaa" .. extra .. "|r", ...
 end
 
 local events = CreateFrame("Frame")
@@ -89,15 +123,21 @@ blockWatch:SetScript("OnEvent", function(_, _, addon, func)
     CUI.Print("|cff4cc9f0" .. CUI.L("Auto Watch Reputation:") .. "|r " .. CUI.L("the game does not let addons change the watched faction, so it is switched off."))
 end)
 
+local filtering = false
 function Apply()
     events:UnregisterAllEvents()
     blockWatch:UnregisterAllEvents()
+    local wantFilter = Get("toNext") and true or false
+    if AddFilter and RemoveFilter and wantFilter ~= filtering then
+        if wantFilter then AddFilter(EVENT, Filter) else RemoveFilter(EVENT, Filter) end
+        filtering = wantFilter
+    end
     if not Enabled() then return end
-    events:RegisterEvent("CHAT_MSG_COMBAT_FACTION_CHANGE")
+    events:RegisterEvent(EVENT)
     blockWatch:RegisterEvent("ADDON_ACTION_BLOCKED")
     blockWatch:RegisterEvent("ADDON_ACTION_FORBIDDEN")
 end
 
-CUI._AutoRep = { Get = Get, Cfg = Cfg, Apply = Apply, FactionOf = FactionOf }
+CUI._AutoRep = { Get = Get, Cfg = Cfg, Apply = Apply, FactionOf = FactionOf, Filter = Filter }
 
 F.Start(Apply)

@@ -36,3 +36,18 @@ Gain("loss with Defias", "Reputation with Defias Brotherhood decreased by 25.")
 AR.Cfg().enabled = false
 AR.Apply()
 Gain("off, gain with Ironforge", "Reputation with Ironforge increased by 10.")
+
+-- Reputation to Next Standing: Stormwind at Friendly 2,000 of 6,000 to Honored.
+FACTION_STANDING_LABEL6 = "Honored"
+BreakUpLargeNumbers = function(n) return (tostring(n):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")) end
+rows[2].reaction, rows[2].currentStanding, rows[2].nextReactionThreshold = 5, 2000, 6000
+rows[4].reaction, rows[4].currentStanding, rows[4].nextReactionThreshold = 8, 999, 999
+local function Note(label, msg)
+    local _, out = AR.Filter(nil, "CHAT_MSG_COMBAT_FACTION_CHANGE", msg)
+    OUT:write(("== %s: %s%s"):format(label, out and (out:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) or "(unchanged)", string.char(10)))
+end
+Note("gain at Friendly", "Reputation with Stormwind increased by 250.")
+Note("gain at Exalted", "Reputation with Defias Brotherhood increased by 5.")
+Note("a loss", "Reputation with Stormwind decreased by 25.")
+AR.Cfg().toNext = false
+Note("switched off", "Reputation with Stormwind increased by 250.")
