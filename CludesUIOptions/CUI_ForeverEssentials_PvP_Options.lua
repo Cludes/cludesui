@@ -288,6 +288,27 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
             end,
         } or { type = "label", text = "" })
         cursorY = cursorY - height
+        local BH = CUI._BGHistory
+        if BH then
+            _, height = W:DualRow(hostFrame, cursorY, {
+                type = "toggle",
+                text = "Battleground History",
+                tooltip = "When a battleground ends, chat sums up your game (won or lost, how long, killing blows, honorable kills, deaths, honor) and your record in that battleground. /cbg lists your record in each.",
+                getValue = function() return BH.Get("enabled") end,
+                setValue = function(val)
+                    BH.Cfg().enabled = val and true or false
+                    BH.Apply()
+                end,
+            }, {
+                type = "labeledButton",
+                text = "Your Record",
+                buttonText = "Show",
+                width = 90,
+                tooltip = "Lists your win and loss record in each battleground in chat. Also /cbg.",
+                onClick = function() BH.Show() end,
+            })
+            cursorY = cursorY - height
+        end
     end
 
     cursorY = _G._CUI_BuildForeverPvPAuras(hostFrame, cursorY)

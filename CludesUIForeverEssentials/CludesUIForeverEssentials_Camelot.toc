@@ -76,6 +76,7 @@ CludesUIForeverEssentials_PvP.lua
 CludesUIForeverEssentials_DeclineDuels.lua
 CludesUIForeverEssentials_BGRelease.lua
 CludesUIForeverEssentials_HonorTracker.lua
+CludesUIForeverEssentials_BGHistory.lua
 CludesUIForeverEssentials_XP.lua
 CludesUIForeverEssentials_Layers.lua
 CludesUIForeverEssentials_AutoDismount.lua

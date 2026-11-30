@@ -632,6 +632,19 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             end,
         } or { type = "label", text = "" })
         cursorY = cursorY - height
+        if CUI._AutoRep then
+            _, height = W:DualRow(hostFrame, cursorY, {
+                type = "toggle",
+                text = "Reputation to Next Standing",
+                tooltip = "The reputation gain line in chat also says how much is left to the next standing and about how many more gains like it that takes: (1,250 to Honored, about 17 more).",
+                getValue = function() return CUI._AutoRep.Get("toNext") end,
+                setValue = function(val)
+                    CUI._AutoRep.Cfg().toNext = val and true or false
+                    CUI._AutoRep.Apply()
+                end,
+            }, { type = "label", text = "" })
+            cursorY = cursorY - height
+        end
     end
 
     return math.abs(cursorY)

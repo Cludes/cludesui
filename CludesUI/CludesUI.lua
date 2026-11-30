@@ -4556,6 +4556,7 @@ local HELP_COMMANDS = {
     { "CUIPROFCD", "/ccd", "Profession Cooldowns on all your characters" },
     { "CUIWEAPONSKILLS", "/cskills", "Weapon Skills below their cap" },
     { "CUIHONOR", "/chonor", "Honor Tracker: today's honorable kills" },
+    { "CUIBGHISTORY", "/cbg", "Battleground History: your record in each battleground" },
     { "CUIWEEKLY", "/cweekly", "Weekly Checklist for level 60" },
     { "CUIRAIDCHECK", "/craidcheck", "Raid Check: offline, elsewhere, dead, roles (post: say it)" },
     { "CUIROLLS", "/croll", "Roll Tracker: the group's /rolls, highest first" },

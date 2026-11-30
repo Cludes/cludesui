@@ -197,6 +197,18 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Battleground History",
+                desc = "When a battleground ends, chat sums up your game and your record there; /cbg lists your record in each battleground.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
+                title = "Reputation to Next Standing",
+                desc = "Reputation gain lines in chat say how much is left to the next standing and about how many more gains that takes.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Forever Tools Menu",
                 desc = "Shift-click the CludesUI minimap button for every Forever Tools window by name: Weekly Checklist, Dungeon Map, Professions and the rest.",
             },

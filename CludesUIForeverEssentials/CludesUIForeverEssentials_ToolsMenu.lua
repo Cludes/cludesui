@@ -40,6 +40,7 @@ local GROUPS = {
     } },
     { "PvP", {
         { "CUIPVP", "PvP" },
+        { "CUIBGHISTORY", "Battleground History" },
     } },
 }
 
