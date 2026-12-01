@@ -67,3 +67,25 @@ HARNESS_FIRE_EVENT("READY_CHECK_CONFIRM", "raid3", false)
 HARNESS_FIRE_EVENT("READY_CHECK_FINISHED", false)
 OUT:write("== someone else's check ends: " .. (#said > 0 and table.concat(said, " / ") or "nothing") .. "\n")
 CUI.Print = oldPrint
+
+-- Drakefire Amulet check at level 60: I have it, Tanky answers yes, Holy no,
+-- Stabby never answers; someone asking me gets an addon whisper back.
+local sentAddon = {}
+C_ChatInfo.SendAddonMessage = function(prefix, text, channel, target) sentAddon[#sentAddon + 1] = prefix .. " " .. text .. " " .. channel .. (target and (" " .. target) or "") end
+C_Item = C_Item or {}
+C_Item.GetItemCount = function(id) return id == 16309 and 1 or 0 end
+UnitLevel = function() return 60 end
+CludesUIDB.raidCheck = nil
+CUI._RaidCheck.Apply()
+wipe(said)
+CUI.Print = function(t) said[#said + 1] = (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+CUI._RaidCheck.Show()
+HARNESS_FIRE_EVENT("CHAT_MSG_ADDON", "CUIRC", "A1", "WHISPER", "Tanky-Realm")
+HARNESS_FIRE_EVENT("CHAT_MSG_ADDON", "CUIRC", "A0", "WHISPER", "Holy")
+for _ = 1, 25 do HARNESS_ADVANCE(0.1) end
+OUT:write("== amulet: " .. tostring(said[#said]) .. string.char(10))
+OUT:write("== asked with: " .. tostring(sentAddon[1]) .. string.char(10))
+wipe(sentAddon)
+HARNESS_FIRE_EVENT("CHAT_MSG_ADDON", "CUIRC", "Q", "RAID", "Holy-Realm")
+OUT:write("== answered: " .. tostring(sentAddon[1]) .. string.char(10))
+CUI.Print = oldPrint

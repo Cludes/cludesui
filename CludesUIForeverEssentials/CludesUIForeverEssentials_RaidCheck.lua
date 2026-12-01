@@ -13,7 +13,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 local _, module = ...
 
-local F = module.Feature("raidCheck", { enabled = true, onReadyCheck = true, readySummary = true })
+local F = module.Feature("raidCheck", { enabled = true, onReadyCheck = true, readySummary = true, amulet = true })
 local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
 
 local MAX_LEVEL = 60
@@ -93,6 +93,8 @@ local function Lines(c)
     return lines
 end
 
+local AskAmulets
+
 local function Show()
     if not IsInGroup() then
         CUI.Print("|cff4cc9f0" .. CUI.L("Raid Check:") .. "|r " .. CUI.L("You are not in a group."))
@@ -101,6 +103,7 @@ local function Show()
     for i, line in ipairs(Lines(Check())) do
         CUI.Print((i == 1 and ("|cff4cc9f0" .. CUI.L("Raid Check:") .. "|r ") or "  ") .. line)
     end
+    if (UnitLevel("player") or 0) >= MAX_LEVEL and Get("amulet") then AskAmulets() end
 end
 
 -- One short line for the group's chat.
@@ -181,8 +184,69 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
     end
 end)
 
+-------------------------------------------------------------------------------
+--  Drakefire Amulet check (at level 60, with the raid check): other CludesUI
+--  users in the group are asked by a hidden addon message whether they carry
+--  the amulet; two seconds later one line says who has it, who does not, and
+--  who did not answer (no CludesUI). Answers go back by addon whisper, so no
+--  one sees anything in chat.
+-------------------------------------------------------------------------------
+local PREFIX = "CUIRC"
+local AMULET = 16309
+local WAIT = 2
+local amulets, asking = {}, false
+local repliedAt = {}
+
+local function HaveAmulet()
+    return ((C_Item and C_Item.GetItemCount and C_Item.GetItemCount(AMULET, true)) or 0) > 0
+end
+
+function AskAmulets()
+    if asking or not (C_ChatInfo and C_ChatInfo.SendAddonMessage) then return end
+    asking = true
+    wipe(amulets)
+    C_ChatInfo.SendAddonMessage(PREFIX, "Q", IsInRaid() and "RAID" or "PARTY")
+    C_Timer.After(WAIT, function()
+        asking = false
+        local have, missing, unknown = { }, {}, {}
+        if HaveAmulet() then have[#have + 1] = UnitName("player") else missing[#missing + 1] = UnitName("player") end
+        for _, name in ipairs(GroupNames()) do
+            local answer = amulets[name]
+            if answer == true then have[#have + 1] = name
+            elseif answer == false then missing[#missing + 1] = name
+            else unknown[#unknown + 1] = name end
+        end
+        local parts = { CUI.Lf("Drakefire Amulet: %1$d of %2$d have it.", #have, #have + #missing + #unknown) }
+        if #missing > 0 then parts[#parts + 1] = CUI.L("Missing:") .. " " .. table.concat(missing, ", ") .. "." end
+        if #unknown > 0 then parts[#parts + 1] = CUI.L("No answer (no CludesUI):") .. " " .. table.concat(unknown, ", ") .. "." end
+        CUI.Print("|cff4cc9f0" .. CUI.L("Raid Check:") .. "|r " .. table.concat(parts, " "))
+    end)
+end
+
+local comms = CreateFrame("Frame")
+comms:SetScript("OnEvent", function(_, _, prefix, text, _, sender)
+    prefix, text, sender = Plain(prefix), Plain(text), Plain(sender)
+    if prefix ~= PREFIX or type(text) ~= "string" or type(sender) ~= "string" then return end
+    local name = Short(sender)
+    if name == UnitName("player") then return end
+    if text == "Q" then
+        -- At most one answer to the same asker every five seconds.
+        local now = GetTime()
+        if repliedAt[name] and now - repliedAt[name] < 5 then return end
+        repliedAt[name] = now
+        C_ChatInfo.SendAddonMessage(PREFIX, HaveAmulet() and "A1" or "A0", "WHISPER", sender)
+    elseif asking and (text == "A1" or text == "A0") then
+        amulets[name] = text == "A1"
+    end
+end)
+
 local function Apply()
     events:UnregisterAllEvents()
+    comms:UnregisterAllEvents()
+    if Enabled() and Get("amulet") and C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then
+        C_ChatInfo.RegisterAddonMessagePrefix(PREFIX)
+        comms:RegisterEvent("CHAT_MSG_ADDON")
+    end
     if not (Enabled() and (Get("onReadyCheck") or Get("readySummary"))) then return end
     events:RegisterEvent("READY_CHECK")
     if Get("readySummary") then
@@ -191,6 +255,6 @@ local function Apply()
     end
 end
 
-CUI._RaidCheck = { Get = Get, Cfg = Cfg, Apply = Apply, Check = Check, Lines = Lines, Show = Show, Post = Post, Summary = Summary }
+CUI._RaidCheck = { Get = Get, Cfg = Cfg, Apply = Apply, Check = Check, Lines = Lines, Show = Show, Post = Post, Summary = Summary, AskAmulets = function() AskAmulets() end }
 
 F.Start(Apply)

@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Drakefire Amulet Check",
+                desc = "Raid Check at level 60 asks other CludesUI users whether they carry the Drakefire Amulet and says who is missing it.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Reset Dungeons",
                 desc = "/creset resets your dungeons, or says why it cannot, and how many you have entered this hour.",
             },
