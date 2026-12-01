@@ -7,7 +7,10 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --    Auto Accept     takes the quests an NPC offers.
 --    Auto Turn In    hands in finished quests, and takes the reward when
 --                    there is one or none to choose. With a choice of
---                    rewards it always stops and lets you pick.
+--                    rewards it stops and lets you pick, unless Pick
+--                    Most Valuable (off by default) is on: then it takes
+--                    the choice that sells for most, and still stops when
+--                    an item's price is not known yet.
 --    Skip Grey       leaves quests far below your level (grey) alone.
 --    Party Progress  says your objective progress ("Kobold Vermin slain:
 --                    4/10") in party chat. Party only, never raid.
@@ -17,11 +20,27 @@ local _, module = ...
 
 local F = module.Feature(
     "questAutomation",
-    { enabled = false, accept = true, turnIn = true, skipGrey = true, progress = false }
+    { enabled = false, accept = true, turnIn = true, skipGrey = true, progress = false, pickValuable = false }
 )
 local Get, Enabled = F.Get, F.Enabled
 
 local function Paused() return IsShiftKeyDown() end
+
+-- The reward choice that sells for most (price times count), or nil when a
+-- choice's price is not known yet or none sells.
+local function MostValuable(count)
+    local best, bestValue = nil, 0
+    for index = 1, count do
+        local _, _, total = GetQuestItemInfo("choice", index)
+        local link = GetQuestItemLink("choice", index)
+        if not link then return nil end
+        local price = select(11, C_Item.GetItemInfo(link))
+        if price == nil then return nil end
+        local value = price * (total or 1)
+        if value > bestValue then best, bestValue = index, value end
+    end
+    return best
+end
 local function Secret(val) return issecretvalue and issecretvalue(val) end
 
 local eventFrame = CreateFrame("Frame")
@@ -85,7 +104,14 @@ eventFrame:SetScript("OnEvent", function(_, evt, a1, a2)
     elseif evt == "QUEST_PROGRESS" then
         if Get("turnIn") and IsQuestCompletable() then CompleteQuest() end
     elseif evt == "QUEST_COMPLETE" then
-        if Get("turnIn") and GetNumQuestChoices() <= 1 then GetQuestReward(GetNumQuestChoices()) end
+        if not Get("turnIn") then return end
+        local count = GetNumQuestChoices()
+        if count <= 1 then
+            GetQuestReward(count)
+        elseif Get("pickValuable") then
+            local best = MostValuable(count)
+            if best then GetQuestReward(best) end
+        end
     end
 end)
 

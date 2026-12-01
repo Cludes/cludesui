@@ -62,7 +62,14 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             tooltip = "Says your quest objective progress (Kobold Vermin slain: 4/10) in party chat. Never in a raid.",
             getValue = function() return QA.Get("progress") end,
             setValue = function(val) QASet("progress", val) end,
-        }, { type = "label", text = "" })
+        }, {
+            type = "toggle",
+            text = "Pick Most Valuable Reward",
+            disabled = function() return qaOff() or not QA.Get("turnIn") end,
+            tooltip = "With Auto Turn In, a quest with a choice of rewards takes the one that sells for most instead of stopping. Off, you always pick. It still stops when an item's price is not known yet.",
+            getValue = function() return QA.Get("pickValuable") end,
+            setValue = function(val) QASet("pickValuable", val) end,
+        })
         cursorY = cursorY - height
     end
 

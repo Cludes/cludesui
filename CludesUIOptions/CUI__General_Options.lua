@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Pick Most Valuable Reward",
+                desc = "Off by default (Questing page): Auto Turn In takes the reward choice that sells for most instead of stopping.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Share on Accept",
                 desc = "Off by default (Questing page): in a party, a quest you accept is shared with your group a moment later.",
             },
