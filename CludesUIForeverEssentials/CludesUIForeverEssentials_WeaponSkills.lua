@@ -65,7 +65,7 @@ end
 local function Show()
     local list = Behind()
     if #list == 0 then
-        CUI.Print("|cff4cc9f0" .. CUI.L("Weapon Skills:") .. "|r " .. CUI.L("all at their cap."))
+        CUI.Print("|cff4cc9f0" .. CUI.L("Weapon Skills:") .. "|r " .. CUI.L("All at their cap."))
         return
     end
     local parts = {}

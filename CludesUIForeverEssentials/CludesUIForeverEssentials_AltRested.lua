@@ -94,7 +94,7 @@ end
 local function Show()
     local lines = Lines()
     if #lines == 0 then
-        CUI.Print("|cff4cc9f0" .. CUI.L("Alt Rested XP:") .. "|r " .. CUI.L("log in to your other characters once so they can be counted."))
+        CUI.Print("|cff4cc9f0" .. CUI.L("Alt Rested XP:") .. "|r " .. CUI.L("Log in to your other characters once so they can be counted."))
         return
     end
     CUI.Print("|cff4cc9f0" .. CUI.L("Alt Rested XP (estimated):") .. "|r")

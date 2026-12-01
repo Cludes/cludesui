@@ -262,7 +262,7 @@ local function Announce()
         if assigned[mark] then parts[#parts + 1] = AssignmentText(mark, assigned[mark]) end
     end
     if #parts == 0 then
-        CUI.Print("|cff4cc9f0CC:|r nothing is assigned yet. Target a mob and press CC.")
+        CUI.Print("|cff4cc9f0CC:|r Nothing is assigned yet. Target a mob and press CC.")
         return
     end
     Send(table.concat(parts, ", ") .. ". Kill {rt8} then {rt7}.")
@@ -375,7 +375,7 @@ local function BuildBar()
             return
         end
         if InCombatLockdown() then
-            CUI.Print("|cff4cc9f0CC:|r assign crowd control before the pull: the game blocks it in combat.")
+            CUI.Print("|cff4cc9f0CC:|r Assign crowd control before the pull. The game blocks it in combat.")
             return
         end
         local control, player, mark, guid, mob, unsure = Pick("target")
@@ -385,7 +385,7 @@ local function BuildBar()
             return
         end
         if unsure then
-            CUI.Print(("|cff4cc9f0CC:|r the game hides what this mob is: check %s works on it."):format(control.name))
+            CUI.Print(("|cff4cc9f0CC:|r The game hides what this mob is. Check that %s works on it."):format(control.name))
         end
         local already = guid and MarkOf(guid)
         if already then assigned[already] = nil end

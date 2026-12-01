@@ -38,7 +38,7 @@ blockWatch:SetScript("OnEvent", function(_, _, addon, func)
     if addon ~= THIS_ADDON or type(func) ~= "string" or not func:find("RollOnLoot", 1, true) then return end
     Cfg().enabled = false
     Apply()
-    CUI.Print("|cff4cc9f0" .. CUI.L("Auto Greed:") .. "|r " .. CUI.L("the game does not let addons roll on loot, so it is switched off."))
+    CUI.Print("|cff4cc9f0" .. CUI.L("Auto Greed:") .. "|r " .. CUI.L("The game does not let addons roll on loot, so it has been turned off."))
 end)
 
 function Apply()

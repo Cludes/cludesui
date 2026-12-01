@@ -1136,7 +1136,7 @@ function Window.Craft(count)
     local info = Window.Selected()
     if not info or count < 1 then return end
     local ok, err = pcall(C_TradeSkillUI.CraftRecipe, info.recipeID, count)
-    if not ok then CUI.Print("|cff4cc9f0Professions:|r could not craft: " .. tostring(err)) end
+    if not ok then CUI.Print("|cff4cc9f0Professions:|r Could not craft: " .. tostring(err)) end
 end
 
 function Window.RowClick(row, button)

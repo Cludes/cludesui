@@ -100,7 +100,7 @@ local function RecordKill(boss, took)
     local length = took and math.floor(took + 0.5) or nil
     if length and (not record.best or length < record.best) then
         if record.best then
-            CUI.Print(("|cff4cc9f0Boss Kills:|r new best on %s: %s, was %s."):format(boss.name, Length(length), Length(record.best)))
+            CUI.Print(("|cff4cc9f0Boss Kills:|r New best on %s: %s, was %s."):format(boss.name, Length(length), Length(record.best)))
         end
         record.best, record.bestAt = length, now
     end

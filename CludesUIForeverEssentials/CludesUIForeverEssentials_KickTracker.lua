@@ -129,7 +129,7 @@ end
 
 local function CallOrder()
     local text = KickOrder()
-    if not text then return CUI.Print("|cff4cc9f0Interrupts:|r " .. CUI.L("nobody in your group has an interrupt.")) end
+    if not text then return CUI.Print("|cff4cc9f0Interrupts:|r " .. CUI.L("Nobody in your group has an interrupt.")) end
     local channel = IsInRaid() and "RAID" or IsInGroup() and "PARTY" or nil
     if not channel or (C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown()) then
         return CUI.Print("|cff4cc9f0Interrupts:|r " .. text)

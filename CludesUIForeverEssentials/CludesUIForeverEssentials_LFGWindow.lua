@@ -378,7 +378,7 @@ local function NewApplicantRow(i)
         local app = row.app
         if app and Group.Answering() and Comms.IsApplicant(app) then
             if not Comms.Refuse(app.name) then
-                CUI.Print("|cff4cc9f0Looking For Group:|r too many whispers are waiting to be sent. Try Decline again in a moment.")
+                CUI.Print("|cff4cc9f0Looking For Group:|r Too many whispers are waiting to be sent. Try Decline again in a moment.")
             end
             Paint()
         end

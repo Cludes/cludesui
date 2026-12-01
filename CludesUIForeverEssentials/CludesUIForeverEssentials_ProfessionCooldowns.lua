@@ -81,7 +81,7 @@ end
 local function Show()
     local list = All()
     if #list == 0 then
-        CUI.Print("|cff4cc9f0" .. CUI.L("Profession Cooldowns:") .. "|r " .. CUI.L("none yet: they are picked up when you use them (a transmute, Mooncloth...)."))
+        CUI.Print("|cff4cc9f0" .. CUI.L("Profession Cooldowns:") .. "|r " .. CUI.L("None yet. They are picked up when you use them (a transmute, Mooncloth and the like)."))
         return
     end
     CUI.Print("|cff4cc9f0" .. CUI.L("Profession Cooldowns:") .. "|r")
@@ -98,7 +98,7 @@ local function Remind()
         if row.left <= 0 then ready[#ready + 1] = ("%s (%s)"):format(row.spell, row.who) end
     end
     if #ready > 0 then
-        CUI.Print("|cff4cc9f0" .. CUI.L("Profession Cooldowns:") .. "|r " .. CUI.L("ready:") .. " " .. table.concat(ready, ", ") .. ".")
+        CUI.Print("|cff4cc9f0" .. CUI.L("Profession Cooldowns:") .. "|r " .. CUI.L("Ready:") .. " " .. table.concat(ready, ", ") .. ".")
     end
 end
 
