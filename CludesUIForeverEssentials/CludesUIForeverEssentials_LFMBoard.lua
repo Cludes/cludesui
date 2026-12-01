@@ -75,6 +75,7 @@ for _, d in ipairs(DUNGEONS) do
 end
 
 local adverts = {} -- name -> { name, dungeon, text, at, seeking }
+local Poster
 local Alert
 
 local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) and v or nil end
@@ -165,7 +166,7 @@ end
 
 local UpdateBroker
 
-local function Note(message, author)
+local function Note(message, author, guid)
     message, author = Plain(message), Plain(author)
     if type(message) ~= "string" or type(author) ~= "string" then return end
     local name = author:gsub("%-.*$", "")
@@ -175,7 +176,14 @@ local function Note(message, author)
     if not wanted then return end
     local dungeon = DungeonOf(lower)
     if not dungeon then return end
-    adverts[name] = { name = name, full = author, dungeon = dungeon, text = message, at = time(), seeking = seeking, roles = RolesOf(lower) }
+    -- The poster's class from the line's sender GUID (for the colour).
+    local class
+    guid = Plain(guid)
+    if type(guid) == "string" and guid ~= "" and GetPlayerInfoByGUID then
+        local _, classFile = GetPlayerInfoByGUID(guid)
+        class = Plain(classFile)
+    end
+    adverts[name] = { name = name, full = author, dungeon = dungeon, text = message, at = time(), seeking = seeking, roles = RolesOf(lower), class = class }
     Alert(adverts[name])
 end
 
@@ -194,6 +202,18 @@ local function List()
     end
     table.sort(out, function(a, b) return a.at > b.at end)
     return out
+end
+
+-- The poster's name in their class colour, with their level when Chat Zones
+-- has seen it: "Tanky (58)".
+function Poster(ad)
+    local name = ad.name
+    local cc = ad.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[ad.class]
+    if cc then name = ("|cff%02x%02x%02x%s|r"):format(cc.r * 255, cc.g * 255, cc.b * 255, name) end
+    local CZ = CUI._ChatZones
+    local seen = CZ and CZ.Recent and CZ.Recent(ad.name)
+    if seen and seen.level then name = name .. " (" .. seen.level .. ")" end
+    return name
 end
 
 local function Ago(seconds)
@@ -348,7 +368,7 @@ function Refresh()
             line.dungeon:SetTextColor(ar, ag, ab)
         end
         local roles = ad.roles and not ad.seeking and ("|cff5ec46b[" .. CUI.L(ad.roles) .. "]|r ") or ""
-        line.text:SetText(roles .. ad.name .. ": " .. ad.text)
+        line.text:SetText(roles .. Poster(ad) .. ": " .. ad.text)
         local colour = ad.seeking and P.muted or P.text
         line.text:SetTextColor(colour[1], colour[2], colour[3])
         line.age:SetText(Ago(now - ad.at))
@@ -430,8 +450,8 @@ local function MakeBroker()
 end
 
 local events = CreateFrame("Frame")
-events:SetScript("OnEvent", function(_, _, message, author)
-    Note(message, author)
+events:SetScript("OnEvent", function(_, _, message, author, ...)
+    Note(message, author, select(10, ...))
     UpdateBroker()
     if window and window:IsShown() then Refresh() end
 end)
@@ -455,7 +475,7 @@ end
 CUI._LFMBoard = {
     Get = Get, Cfg = Cfg, Apply = Apply, List = List, Note = Note, Toggle = Toggle,
     DungeonOf = DungeonOf, Window = function() return window end, SetWatched = SetWatched, Watched = Watched,
-    RolesOf = RolesOf, Broker = function() return broker end,
+    RolesOf = RolesOf, Broker = function() return broker end, Poster = function(ad) return Poster(ad) end,
     DungeonsForMe = DungeonsForMe, LfmText = LfmText, Post = Post,
 }
 

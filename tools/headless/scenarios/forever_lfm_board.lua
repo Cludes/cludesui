@@ -50,6 +50,15 @@ time = function() return realTime() + 700 end
 Show("ten minutes later")
 time = realTime
 
+-- Poster colour and level: a line with a sender GUID gives the class; Chat
+-- Zones knows the level.
+GetPlayerInfoByGUID = function(guid) if guid == "Player-1-WAR" then return "Warrior", "WARRIOR" end end
+CUI._ChatZones.Recent = function(name) if name == "Shieldy" then return { level = 22 } end end
+HARNESS_FIRE_EVENT("CHAT_MSG_CHANNEL", "LFM SFK need tank", "Shieldy-Realm", "", "4. LookingForGroup", "", "", 0, 4, "LookingForGroup", 0, 1, "Player-1-WAR")
+for _, ad in ipairs(LB.List()) do
+    if ad.name == "Shieldy" then OUT:write("== poster: " .. (LB.Poster(ad):gsub("|c(%x%x)(%x%x%x%x%x%x)", "{%2}"):gsub("|r", "")) .. " class " .. tostring(ad.class) .. "\n") end
+end
+
 -- Post LFM: dungeons for a level 20, the LFM line with no roles set (a group
 -- of two) and with a tank set, and the chat box it opens.
 OUT:write("== post list at 20: " .. table.concat(LB.DungeonsForMe(), ", ") .. "\n")
