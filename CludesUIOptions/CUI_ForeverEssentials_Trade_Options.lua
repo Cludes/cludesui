@@ -176,7 +176,14 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             disabled = pcOff,
             tooltip = "Lists every remembered profession cooldown in chat. Also /ccd.",
             onClick = function() PC.Show() end,
-        }, { type = "label", text = "" })
+        }, {
+            type = "toggle",
+            text = "Say When One Is Ready",
+            disabled = pcOff,
+            tooltip = "While you play, chat says once when a profession cooldown becomes ready, on any of your characters.",
+            getValue = function() return PC.Get("remindWhenReady") end,
+            setValue = function(val) PC.Cfg().remindWhenReady = val and true or false end,
+        })
         cursorY = cursorY - height
     end
 

@@ -31,4 +31,14 @@ for _, line in ipairs(said) do OUT:write("== " .. line .. "\n") end
 wipe(said)
 PC.Remind()
 OUT:write("== login: " .. table.concat(said, " / ") .. "\n")
+-- While playing: the transmute is seen running, then comes ready once.
+wipe(said)
+PC.CheckReady()
+OUT:write("== check while running: " .. (#said > 0 and table.concat(said, " / ") or "nothing") .. "\n")
+CludesUIDB.professionCooldowns["Player-1-ME"].spells[17187].readyAt = time() - 1
+PC.CheckReady()
+OUT:write("== it comes ready: " .. (#said > 0 and table.concat(said, " / ") or "nothing") .. "\n")
+wipe(said)
+PC.CheckReady()
+OUT:write("== next check: " .. (#said > 0 and table.concat(said, " / ") or "nothing") .. "\n")
 CUI.Print = oldPrint

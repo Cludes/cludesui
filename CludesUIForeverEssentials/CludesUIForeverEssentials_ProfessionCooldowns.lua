@@ -7,13 +7,14 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  hours (transmutes, Mooncloth and the like; the Hearthstone and class
 --  cooldowns are shorter) is remembered per character with when it is ready
 --  again. /ccd lists them for all your characters; logging in says which
---  are ready now, on any character. Nothing is listed by hand, so new ones
---  are picked up as you use them.
+--  are ready now, on any character, and while you play a chat line says so
+--  once when one becomes ready. Nothing is listed by hand, so new ones are
+--  picked up as you use them.
 --  Account data outside the settings: CludesUIDB.professionCooldowns[guid].
 -------------------------------------------------------------------------------
 local _, module = ...
 
-local F = module.Feature("professionCooldowns", { enabled = true, remindAtLogin = true })
+local F = module.Feature("professionCooldowns", { enabled = true, remindAtLogin = true, remindWhenReady = true })
 local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
 
 local LONG = 6 * 3600 -- shorter cooldowns are not profession ones
@@ -102,6 +103,28 @@ local function Remind()
     end
 end
 
+-- While you play: a cooldown seen still running this session says so once
+-- when it becomes ready (checked every minute).
+local waiting = {} -- guid .. spellID -> true while it was seen running
+local function CheckReady()
+    if not Get("remindWhenReady") then return end
+    local now = time()
+    for guid, entry in pairs(Store()) do
+        if type(entry) == "table" and type(entry.spells) == "table" then
+            for spellID, spell in pairs(entry.spells) do
+                local key = tostring(guid) .. ":" .. tostring(spellID)
+                if (spell.readyAt or now) > now then
+                    waiting[key] = true
+                elseif waiting[key] then
+                    waiting[key] = nil
+                    CUI.Print("|cff4cc9f0" .. CUI.L("Profession Cooldowns:") .. "|r "
+                        .. CUI.Lf("%1$s is ready on %2$s.", spell.name or "?", ClassName(entry)))
+                end
+            end
+        end
+    end
+end
+
 SLASH_CUIPROFCD1 = "/ccd"
 SlashCmdList.CUIPROFCD = Show
 
@@ -121,13 +144,18 @@ events:SetScript("OnEvent", function(_, event, unit, _, spellID)
     end
 end)
 
+local ticker
 local function Apply()
     events:UnregisterAllEvents()
+    if ticker then ticker:Cancel() end
+    ticker = nil
     if not Enabled() then return end
     events:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
     events:RegisterEvent("PLAYER_ENTERING_WORLD")
+    CheckReady()
+    ticker = C_Timer.NewTicker(60, CheckReady)
 end
 
-CUI._ProfessionCooldowns = { Get = Get, Cfg = Cfg, Apply = Apply, Show = Show, All = All, Note = Note, Remind = Remind }
+CUI._ProfessionCooldowns = { Get = Get, Cfg = Cfg, Apply = Apply, Show = Show, All = All, Note = Note, Remind = Remind, CheckReady = CheckReady }
 
 F.Start(Apply)

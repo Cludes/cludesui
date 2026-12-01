@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Cooldown Ready Alerts",
+                desc = "Profession Cooldowns: while you play, chat says once when a transmute, Mooncloth or other long cooldown becomes ready.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Past Runs When You Enter",
                 desc = "Instance Tracker: entering a dungeon you have cleared before, chat says your best time there and your average.",
             },
