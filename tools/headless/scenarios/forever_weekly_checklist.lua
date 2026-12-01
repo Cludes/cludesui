@@ -32,6 +32,22 @@ local function Show(label)
     OUT:write(("== %s: %s\n"):format(label, table.concat(out, ", ")))
 end
 Show("fresh week, 1 December")
+-- The weekly quest in the log with one of its three items, then all three.
+local objectives = {
+    { text = "Felvine Seed: 1/1", finished = true },
+    { text = "Ancient Memento: 0/1", finished = false },
+    { text = "Earthstone Ring: 0/1", finished = false },
+}
+C_QuestLog.IsOnQuest = function(id) return id == 96076 end
+C_QuestLog.GetQuestObjectives = function(id) return id == 96076 and objectives or {} end
+local function QuestRow(label)
+    local r = WC.Rows()[1]
+    OUT:write(("== %s: %s | %s\n"):format(label, tostring(r.note), (r.detail:gsub("\n", " / "))))
+end
+QuestRow("quest in the log, 1 item")
+objectives[2].finished, objectives[3].finished = true, true
+QuestRow("all items")
+C_QuestLog.IsOnQuest = function() return false end
 clock = time({ year = 2026, month = 12, day = 10, hour = 12 })
 questDone, saved, amulet = true, { "Onyxia's Lair" }, 1
 local guid = UnitGUID("player") or "?"

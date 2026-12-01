@@ -90,10 +90,25 @@ local function Rows()
     local rows = {}
     local quest = C_QuestLog.IsQuestFlaggedCompleted(WEEKLY_QUEST)
     local inLog = C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(WEEKLY_QUEST)
+    local note = (not quest and inLog) and CUI.L("In your log") or nil
+    local detail = CUI.L("Pix Xizzix in Booty Bay wants one item from each Dire Maul wing (East, West and North). The satchel holds 10 to 100 gold.")
+    -- In the log: how many of its items you have, and each one's line.
+    if not quest and inLog and C_QuestLog.GetQuestObjectives then
+        local objectives = C_QuestLog.GetQuestObjectives(WEEKLY_QUEST) or {}
+        local have, lines = 0, {}
+        for _, objective in ipairs(objectives) do
+            if objective.finished then have = have + 1 end
+            if type(objective.text) == "string" and objective.text ~= "" then lines[#lines + 1] = objective.text end
+        end
+        if #objectives > 0 then
+            note = have == #objectives and CUI.L("Ready to hand in") or CUI.Lf("%1$d of %2$d items", have, #objectives)
+            if #lines > 0 then detail = detail .. "\n\n" .. table.concat(lines, "\n") end
+        end
+    end
     rows[#rows + 1] = {
         key = "quest", label = CUI.L("Weekly quest: In Demand"), done = quest and true or false,
-        note = (not quest and inLog) and CUI.L("In your log") or nil,
-        detail = CUI.L("Pix Xizzix in Booty Bay wants one item from each Dire Maul wing (East, West and North). The satchel holds 10 to 100 gold."),
+        note = note,
+        detail = detail,
     }
     rows[#rows + 1] = {
         key = "pvp", label = CUI.L("PvP season journey tasks"), done = Mine().ticks.pvp and true or false, manual = true,
