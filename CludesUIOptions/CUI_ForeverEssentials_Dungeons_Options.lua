@@ -622,7 +622,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         }, {
             type = "toggle",
             text = "Drakefire Amulet Check",
-            tooltip = "At level 60, the raid check also asks other CludesUI users in the group whether they carry the Drakefire Amulet for Onyxia's Lair, and says who has it, who does not and who did not answer. Nothing shows in anyone's chat. Also answers when someone else asks.",
+            tooltip = "At level 60, the raid check also asks other CludesUI users in the group whether they carry the Drakefire Amulet for Onyxia's Lair, and says who has it, who does not and who did not answer, plus the group's fire resistance (average and lowest). Nothing shows in anyone's chat. Also answers when someone else asks.",
             getValue = function() return RC.Get("amulet") end,
             setValue = function(val)
                 RC.Cfg().amulet = val and true or false

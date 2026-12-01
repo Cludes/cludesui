@@ -75,13 +75,14 @@ C_ChatInfo.SendAddonMessage = function(prefix, text, channel, target) sentAddon[
 C_Item = C_Item or {}
 C_Item.GetItemCount = function(id) return id == 16309 and 1 or 0 end
 UnitLevel = function() return 60 end
+UnitResistance = function(_, school) if school == 2 then return 0, 85, 85, 0 end return 0, 0, 0, 0 end
 CludesUIDB.raidCheck = nil
 CUI._RaidCheck.Apply()
 wipe(said)
 CUI.Print = function(t) said[#said + 1] = (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 CUI._RaidCheck.Show()
-HARNESS_FIRE_EVENT("CHAT_MSG_ADDON", "CUIRC", "A1", "WHISPER", "Tanky-Realm")
-HARNESS_FIRE_EVENT("CHAT_MSG_ADDON", "CUIRC", "A0", "WHISPER", "Holy")
+HARNESS_FIRE_EVENT("CHAT_MSG_ADDON", "CUIRC", "A1 F120", "WHISPER", "Tanky-Realm")
+HARNESS_FIRE_EVENT("CHAT_MSG_ADDON", "CUIRC", "A0 F15", "WHISPER", "Holy")
 for _ = 1, 25 do HARNESS_ADVANCE(0.1) end
 OUT:write("== amulet: " .. tostring(said[#said]) .. string.char(10))
 OUT:write("== asked with: " .. tostring(sentAddon[1]) .. string.char(10))

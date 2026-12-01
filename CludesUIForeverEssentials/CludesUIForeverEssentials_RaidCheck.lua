@@ -188,13 +188,20 @@ end)
 --  Drakefire Amulet check (at level 60, with the raid check): other CludesUI
 --  users in the group are asked by a hidden addon message whether they carry
 --  the amulet; two seconds later one line says who has it, who does not, and
---  who did not answer (no CludesUI). Answers go back by addon whisper, so no
+--  who did not answer (no CludesUI), plus the group's fire resistance
+--  (average and lowest) for Onyxia. Answers go back by addon whisper, so no
 --  one sees anything in chat.
 -------------------------------------------------------------------------------
 local PREFIX = "CUIRC"
 local AMULET = 16309
 local WAIT = 2
-local amulets, asking = {}, false
+local amulets, fires, asking = {}, {}, false
+local FIRE = 2 -- UnitResistance school index
+
+local function MyFire()
+    local value = Plain(select(2, UnitResistance("player", FIRE)))
+    return type(value) == "number" and value or nil
+end
 local repliedAt = {}
 
 local function HaveAmulet()
@@ -205,6 +212,7 @@ function AskAmulets()
     if asking or not (C_ChatInfo and C_ChatInfo.SendAddonMessage) then return end
     asking = true
     wipe(amulets)
+    wipe(fires)
     C_ChatInfo.SendAddonMessage(PREFIX, "Q", IsInRaid() and "RAID" or "PARTY")
     C_Timer.After(WAIT, function()
         asking = false
@@ -219,6 +227,17 @@ function AskAmulets()
         local parts = { CUI.Lf("Drakefire Amulet: %1$d of %2$d have it.", #have, #have + #missing + #unknown) }
         if #missing > 0 then parts[#parts + 1] = CUI.L("Missing:") .. " " .. table.concat(missing, ", ") .. "." end
         if #unknown > 0 then parts[#parts + 1] = CUI.L("No answer (no CludesUI):") .. " " .. table.concat(unknown, ", ") .. "." end
+        -- Fire resistance of everyone who answered (and you): the average and the lowest.
+        local mine = MyFire()
+        if mine then fires[UnitName("player")] = mine end
+        local total, count, lowName, lowValue = 0, 0, nil, nil
+        for name, value in pairs(fires) do
+            total, count = total + value, count + 1
+            if not lowValue or value < lowValue then lowName, lowValue = name, value end
+        end
+        if count > 0 then
+            parts[#parts + 1] = CUI.Lf("Fire resistance: average %1$d, lowest %2$s %3$d.", math.floor(total / count + 0.5), lowName, lowValue)
+        end
         CUI.Print("|cff4cc9f0" .. CUI.L("Raid Check:") .. "|r " .. table.concat(parts, " "))
     end)
 end
@@ -234,9 +253,15 @@ comms:SetScript("OnEvent", function(_, _, prefix, text, _, sender)
         local now = GetTime()
         if repliedAt[name] and now - repliedAt[name] < 5 then return end
         repliedAt[name] = now
-        C_ChatInfo.SendAddonMessage(PREFIX, HaveAmulet() and "A1" or "A0", "WHISPER", sender)
-    elseif asking and (text == "A1" or text == "A0") then
-        amulets[name] = text == "A1"
+        local fire = MyFire()
+        C_ChatInfo.SendAddonMessage(PREFIX, (HaveAmulet() and "A1" or "A0") .. (fire and (" F" .. fire) or ""), "WHISPER", sender)
+    elseif asking then
+        -- "A1" or "A0", then " F<fire resistance>" from players on this version.
+        local has, fire = text:match("^A([01])%s*F?(%d*)$")
+        if has then
+            amulets[name] = has == "1"
+            if fire ~= "" then fires[name] = tonumber(fire) end
+        end
     end
 end)
 
