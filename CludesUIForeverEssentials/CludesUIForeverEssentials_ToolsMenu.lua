@@ -25,6 +25,7 @@ local GROUPS = {
         { "CUIGROUPINSPECT", "Group Inspect" },
     } },
     { "Levelling", {
+        { "CUIZONES", "Where to Level" },
         { "CUIDISCOVERY", "Discovery" },
         { "CUIALTRESTED", "Alt Rested XP" },
         { "CUIQUESTSHARE", "Share Quests" },

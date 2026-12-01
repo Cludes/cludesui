@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Where to Level",
+                desc = "/czones lists the zones and dungeons that suit your level now, with their level ranges.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Drakefire Amulet Check",
                 desc = "Raid Check at level 60 asks other CludesUI users whether they carry the Drakefire Amulet and says who is missing it.",
             },

@@ -4555,6 +4555,7 @@ local HELP_COMMANDS = {
     { "CUIQUESTSHARE", "/cshare", "Quest Sharing: share your quests with group members who lack them" },
     { "CUIGROUPQUESTS", "/clfm", "Group Quests: an LFM line for the group quests in your log" },
     { "CUIALTRESTED", "/calts", "Alt Rested XP: your other characters' rested XP" },
+    { "CUIZONES", "/czones", "Where to Level: zones and dungeons for your level" },
     { "CUIPROFCD", "/ccd", "Profession Cooldowns on all your characters" },
     { "CUIWEAPONSKILLS", "/cskills", "Weapon Skills below their cap" },
     { "CUIHONOR", "/chonor", "Honor Tracker: today's honorable kills" },

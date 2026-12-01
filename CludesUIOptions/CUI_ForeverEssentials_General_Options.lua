@@ -566,6 +566,15 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         end,
     })
     cursorY = cursorY - height
+    _, height = W:DualRow(hostFrame, cursorY, {
+        type = "labeledButton",
+        text = "Where to Level",
+        buttonText = "Show",
+        width = 90,
+        tooltip = "Lists the zones and dungeons that suit your level now, with their level ranges. Also /czones.",
+        onClick = function() ZL.WhereToLevel() end,
+    }, { type = "label", text = "" })
+    cursorY = cursorY - height
 
     -- Quest Area Tint (CludesUIForeverEssentials_QuestAreaTint.lua) | Zone Info
     -- (CludesUIForeverEssentials_ZoneInfo.lua).

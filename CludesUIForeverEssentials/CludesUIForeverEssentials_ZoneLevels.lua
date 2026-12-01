@@ -273,10 +273,69 @@ local function Apply()
 end
 
 -- Options-page entry points.
+-------------------------------------------------------------------------------
+--  Where to Level (/czones): the zones and dungeons whose level range suits
+--  you now (within two levels of it), lowest first, in one chat answer.
+--  Works whether or not Show Zone Levels is on.
+-------------------------------------------------------------------------------
+local SLACK = 2
+
+local function Fits(low, high, level) return level >= low - SLACK and level <= high + SLACK end
+
+local function ZonesFor(level)
+    local list = {}
+    for mapID, range in pairs(LEVELS) do
+        if Fits(range[1], range[2], level) then
+            local info = C_Map.GetMapInfo(mapID)
+            local name = info and info.name
+            if type(name) == "string" and name ~= "" then list[#list + 1] = { name = name, low = range[1], high = range[2] } end
+        end
+    end
+    table.sort(list, function(a, b) return a.low < b.low or (a.low == b.low and a.name < b.name) end)
+    return list
+end
+
+local function DungeonsFor(level)
+    local data = module.Journal and module.Journal.QuestData
+    local list = {}
+    for _, d in ipairs(data or {}) do
+        local range = d.levels
+        if range and range[1] < 60 and Fits(range[1], range[2], level) then
+            list[#list + 1] = { name = d.name, low = range[1], high = range[2] }
+        end
+    end
+    table.sort(list, function(a, b) return a.low < b.low or (a.low == b.low and a.name < b.name) end)
+    return list
+end
+
+local function Names(list)
+    local out = {}
+    for _, e in ipairs(list) do out[#out + 1] = ("%s (%d-%d)"):format(e.name, e.low, e.high) end
+    return table.concat(out, ", ")
+end
+
+local function WhereToLevel()
+    local level = UnitLevel("player") or 1
+    local prefix = "|cff4cc9f0" .. CUI.L("Where to Level:") .. "|r "
+    local zones, dungeons = ZonesFor(level), DungeonsFor(level)
+    if #zones == 0 and #dungeons == 0 then
+        CUI.Print(prefix .. CUI.L("No zones on record for your level."))
+        return
+    end
+    if #zones > 0 then CUI.Print(prefix .. CUI.Lf("Zones for level %1$d: %2$s.", level, Names(zones))) end
+    if #dungeons > 0 then CUI.Print(prefix .. CUI.Lf("Dungeons: %s.", Names(dungeons))) end
+end
+
+SLASH_CUIZONES1 = "/czones"
+SlashCmdList.CUIZONES = WhereToLevel
+
 CUI._ZoneLevels = {
     Get = F.Get,
     Cfg = F.Cfg,
     Apply = Apply,
+    ZonesFor = ZonesFor,
+    DungeonsFor = DungeonsFor,
+    WhereToLevel = WhereToLevel,
     -- For Zone Info: a zone's level range { low, high }, and the fishing
     -- skill it needs (the lowest that catches, the lowest no fish escape).
     Levels = function(mapID) return LEVELS[mapID] end,
