@@ -15,7 +15,9 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  until you choose.
 --  Each advert shows the roles it asks for (Tank, Heal, DPS), and a data
 --  broker, "CludesUI LFM", puts "LFM 6" on any data bar (click opens the
---  board, hover lists the newest adverts).
+--  board, hover lists the newest adverts). Post LFM picks a dungeon around
+--  your level and opens the chat box with "LFM <dungeon>, need tank and
+--  heal" for the looking for group channel; you press Enter to send it.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -207,6 +209,69 @@ local window
 local lines = {}
 local Refresh
 
+-------------------------------------------------------------------------------
+--  Post LFM: pick a dungeon for your level; the chat box opens on the looking
+--  for group channel with "LFM <dungeon>, need tank and heal", for you to send.
+-------------------------------------------------------------------------------
+-- The dungeons around your level, in the order of the list.
+local function DungeonsForMe()
+    local level, out = UnitLevel("player") or 0, {}
+    for _, d in ipairs(DUNGEONS) do
+        local low, high = Levels(d[1])
+        if low and level >= low - LEVEL_SLACK and level <= high + LEVEL_SLACK then out[#out + 1] = d[1] end
+    end
+    return out
+end
+
+-- What the group still needs: "need tank and heal" from the roles set, or
+-- "need N more" when nobody has a role.
+local function NeedText()
+    local size = math.max(1, GetNumGroupMembers())
+    local roles, anySet = { TANK = 0, HEALER = 0, DAMAGER = 0 }, false
+    local units = { "player" }
+    for i = 1, GetNumSubgroupMembers() do units[#units + 1] = "party" .. i end
+    for _, unit in ipairs(units) do
+        local role = UnitExists(unit) and UnitGroupRolesAssigned(unit)
+        if roles[role] then
+            roles[role] = roles[role] + 1
+            anySet = true
+        end
+    end
+    local more = math.max(1, 5 - size)
+    if not anySet then return CUI.Lf("need %d more", more) end
+    local need = {}
+    if roles.TANK == 0 then need[#need + 1] = CUI.L("tank") end
+    if roles.HEALER == 0 then need[#need + 1] = CUI.L("heal") end
+    local dps = math.max(0, 3 - roles.DAMAGER)
+    if dps > 0 then need[#need + 1] = dps == 1 and CUI.L("1 dps") or CUI.Lf("%d dps", dps) end
+    if #need == 0 then return CUI.Lf("need %d more", more) end
+    if #need == 1 then return CUI.L("need") .. " " .. need[1] end
+    return CUI.L("need") .. " " .. table.concat(need, ", ", 1, #need - 1) .. " " .. CUI.L("and") .. " " .. need[#need]
+end
+
+local function LfmText(dungeon) return ("LFM %s, %s"):format(dungeon, NeedText()) end
+
+local function Post(dungeon)
+    local GQ = CUI._GroupQuests
+    local id, name = 1, "General"
+    if GQ and GQ.Channel then id, name = GQ.Channel() end
+    local open = (ChatFrameUtil and ChatFrameUtil.OpenChat) or ChatFrame_OpenChat
+    if not open then return end
+    open("/" .. id .. " " .. LfmText(dungeon))
+    CUI.Print("|cff4cc9f0" .. CUI.L("LFM Board:") .. "|r " .. CUI.Lf("Press Enter to post it in %s (edit it first if you like).", name))
+end
+
+local function PostMenu(owner)
+    Kit.ContextMenu(owner, function(_, root)
+        root:CreateTitle(CUI.L("Post LFM for"))
+        local list = DungeonsForMe()
+        if #list == 0 then root:CreateTitle(CUI.L("No dungeons around your level.")) end
+        for _, dungeon in ipairs(list) do
+            root:CreateButton(dungeon, function() Post(dungeon) end)
+        end
+    end)
+end
+
 local function Whisper(name)
     local SendTell = (ChatFrameUtil and ChatFrameUtil.SendTell) or ChatFrame_SendTell
     if SendTell then SendTell(name, DEFAULT_CHAT_FRAME) end
@@ -304,6 +369,9 @@ local function Build()
         Refresh()
     end, { key = "essentials", tip = CUI.L("Only dungeons around your level.") })
     window.myLevel:SetPoint("TOPLEFT", 10, -(Kit.HEADER_H + 6))
+    window.post = Kit.Button(window, CUI.L("Post LFM"), 90, 20, function(self) PostMenu(self) end,
+        { key = "essentials", tip = CUI.L("Pick a dungeon; the chat box opens with an LFM line for the looking for group channel, ready for you to send.") })
+    window.post:SetPoint("LEFT", window.myLevel, "RIGHT", 6, 0)
     window.empty = window:CreateFontString(nil, "OVERLAY")
     Kit.Font(window.empty, Kit.SMALL_SIZE, "essentials")
     window.empty:SetPoint("TOPLEFT", 10, -(Kit.HEADER_H + 36))
@@ -388,6 +456,7 @@ CUI._LFMBoard = {
     Get = Get, Cfg = Cfg, Apply = Apply, List = List, Note = Note, Toggle = Toggle,
     DungeonOf = DungeonOf, Window = function() return window end, SetWatched = SetWatched, Watched = Watched,
     RolesOf = RolesOf, Broker = function() return broker end,
+    DungeonsForMe = DungeonsForMe, LfmText = LfmText, Post = Post,
 }
 
 F.Start(Apply)

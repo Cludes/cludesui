@@ -57,12 +57,12 @@ end
 
 local function Post()
     local quests = GroupQuests()
-    if #quests == 0 then return Say("no group quests left to do in your log.") end
+    if #quests == 0 then return Say("No group quests left to do in your log.") end
     local id, name = Channel()
     local open = (ChatFrameUtil and ChatFrameUtil.OpenChat) or ChatFrame_OpenChat
     if not open then return Say(LfmText(quests)) end
     open("/" .. id .. " " .. LfmText(quests))
-    Say(("press Enter to post in %s (edit it first if you like)."):format(name))
+    Say(("Press Enter to post it in %s (edit it first if you like)."):format(name))
 end
 
 SLASH_CUIGROUPQUESTS1 = "/clfm"

@@ -50,6 +50,24 @@ time = function() return realTime() + 700 end
 Show("ten minutes later")
 time = realTime
 
+-- Post LFM: dungeons for a level 20, the LFM line with no roles set (a group
+-- of two) and with a tank set, and the chat box it opens.
+OUT:write("== post list at 20: " .. table.concat(LB.DungeonsForMe(), ", ") .. "\n")
+GetNumGroupMembers = function() return 2 end
+GetNumSubgroupMembers = function() return 1 end
+UnitExists = function(u) return u == "player" or u == "party1" end
+local roles = { player = "NONE", party1 = "NONE" }
+UnitGroupRolesAssigned = function(u) return roles[u] or "NONE" end
+OUT:write("== no roles set: " .. LB.LfmText("The Deadmines") .. "\n")
+roles.party1 = "TANK"
+OUT:write("== a tank set: " .. LB.LfmText("The Deadmines") .. "\n")
+local opened
+ChatFrame_OpenChat = function(text) opened = text end
+if ChatFrameUtil then ChatFrameUtil.OpenChat = ChatFrame_OpenChat end
+CUI._GroupQuests.Channel = function() return 4, "LookingForGroup" end
+LB.Post("The Deadmines")
+OUT:write("== chat box: " .. tostring(opened) .. "\n")
+
 -- Watch: the Deadmines watched; a new Deadmines advert alerts once with a
 -- clickable name and a sound, the same poster again soon does not, and an
 -- unwatched dungeon never does.
