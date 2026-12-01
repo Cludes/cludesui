@@ -48,6 +48,18 @@ QuestRow("quest in the log, 1 item")
 objectives[2].finished, objectives[3].finished = true, true
 QuestRow("all items")
 C_QuestLog.IsOnQuest = function() return false end
+-- Attunement step: an Alliance character with A Crumpled Up Note and an
+-- older chain quest in the log, no amulet yet.
+local savedAmulet = amulet
+amulet = 0
+UnitFactionGroup = function() return "Alliance" end
+local log = { { title = "Burning Steppes", isHeader = true }, { title = "Marshal Windsor" }, { title = "A Crumpled Up Note" }, { title = "Some Other Quest" } }
+C_QuestLog.GetNumQuestLogEntries = function() return #log end
+C_QuestLog.GetInfo = function(i) return log[i] end
+for _, r in ipairs(WC.Rows()) do
+    if r.key == "attune" then OUT:write(("== attunement: %s | %s\n"):format(tostring(r.note), (r.detail:gsub("\n", " / ")))) end
+end
+amulet = savedAmulet
 clock = time({ year = 2026, month = 12, day = 10, hour = 12 })
 questDone, saved, amulet = true, { "Onyxia's Lair" }, 1
 local guid = UnitGUID("player") or "?"

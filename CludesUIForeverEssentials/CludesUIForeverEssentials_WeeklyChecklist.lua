@@ -85,6 +85,35 @@ local function ReadyCooldowns()
     return ready
 end
 
+-- The Drakefire Amulet chains as Blizzard's raid overview lists them, in
+-- order (a title matches the start of a quest's name, so the four Test of
+-- Skulls quests are one step).
+local ATTUNEMENT = {
+    Alliance = { "Dragonkin Menace", "The True Masters", "Marshal Windsor", "Abandoned Hope", "A Crumpled Up Note",
+        "A Shred of Hope", "Jail Break!", "Stormwind Rendezvous", "The Great Masquerade", "The Dragon's Eye", "Drakefire Amulet" },
+    Horde = { "Blood and Thunder", "Warlord's Command", "For the Horde!", "What the Wind Carries", "The Champion of the Horde",
+        "The Testament of Rexxar", "Oculus Illusions", "Emberstrife", "The Test of Skulls", "Ascension",
+        "Blood of the Black Dragon Champion" },
+}
+
+-- The furthest attunement quest in your log: step, steps in all, its title.
+local function AttunementStep()
+    local chain = ATTUNEMENT[UnitFactionGroup("player") or ""]
+    if not chain or not C_QuestLog.GetNumQuestLogEntries then return nil end
+    local best, bestTitle
+    for i = 1, C_QuestLog.GetNumQuestLogEntries() do
+        local info = C_QuestLog.GetInfo(i)
+        local title = info and not info.isHeader and Plain(info.title)
+        if type(title) == "string" then
+            local lower = title:lower()
+            for step, name in ipairs(chain) do
+                if lower:sub(1, #name) == name:lower() and (not best or step > best) then best, bestTitle = step, title end
+            end
+        end
+    end
+    if best then return best, #chain, bestTitle end
+end
+
 -- Every row: { key, label, done, detail, manual, note }.
 local function Rows()
     local rows = {}
@@ -130,9 +159,19 @@ local function Rows()
         }
     end
     local amulet = (C_Item and C_Item.GetItemCount and C_Item.GetItemCount(DRAKEFIRE_AMULET, true)) or 0
+    local attuneDetail = CUI.L("Every raider needs the Drakefire Amulet to enter Onyxia's Lair. Alliance start with Dragonkin Menace in the Burning Steppes; Horde start with Blood and Thunder in Kargath.")
+    local attuneNote
+    if amulet == 0 then
+        local step, total, title = AttunementStep()
+        if step then
+            attuneNote = CUI.Lf("Step %1$d of %2$d", step, total)
+            attuneDetail = attuneDetail .. "\n\n" .. CUI.Lf("In your log: %s.", title)
+        end
+    end
     rows[#rows + 1] = {
         key = "attune", label = CUI.L("Onyxia attunement"), done = amulet > 0,
-        detail = CUI.L("Every raider needs the Drakefire Amulet to enter Onyxia's Lair. Alliance start with Dragonkin Menace in the Burning Steppes; Horde start with Blood and Thunder in Kargath."),
+        note = attuneNote,
+        detail = attuneDetail,
     }
     local ready = ReadyCooldowns()
     if ready then
