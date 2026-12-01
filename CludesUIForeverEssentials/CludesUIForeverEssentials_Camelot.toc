@@ -127,6 +127,7 @@ CludesUIForeverEssentials_TradeEnchants.lua
 CludesUIForeverEssentials_GearScore.lua
 CludesUIForeverEssentials_TalentBuilds.lua
 CludesUIForeverEssentials_QuestRewards.lua
+CludesUIForeverEssentials_QuestLevels.lua
 
 # Travel (flight timer)
 CludesUIForeverEssentials_FlightTimerData.lua

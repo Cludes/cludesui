@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Quest Level in Quest Window",
+                desc = "A quest's title in the quest window shows its level, coloured by how hard it is for you, before you accept it.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Boss Alerts",
                 desc = "In Onyxia's Lair, a big warning with a sound for Deep Breath, her take-off and her landing, read from her own emotes and yells.",
             },

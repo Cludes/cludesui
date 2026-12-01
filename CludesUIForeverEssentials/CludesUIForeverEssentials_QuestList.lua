@@ -1943,6 +1943,11 @@ end
 CUI._QuestList = {
     Get = Get,
     Cfg = F.Cfg,
+    -- A quest's level from the quest data (nil when it is not in it).
+    QuestLevel = function(ident)
+        local quest = ident and LoadQuestData().Quests[ident]
+        return quest and quest[2] or nil
+    end,
     Apply = function() module.QuestListApply() end,
     TestAlert = RareAlert.Test,
 }
