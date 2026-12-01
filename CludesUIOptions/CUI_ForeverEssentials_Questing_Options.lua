@@ -95,6 +95,18 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             onClick = function() QS.Share() end,
         })
         cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Share on Accept",
+            disabled = qsOff,
+            tooltip = "In a party, a quest you accept that can be shared is shared with your group a moment later (after combat if you are fighting), and chat says so.",
+            getValue = function() return QS.Get("autoShare") end,
+            setValue = function(val)
+                QS.Cfg().autoShare = val and true or false
+                QS.Apply()
+            end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
         local GQ = CUI._GroupQuests
         if GQ then
             _, height = W:DualRow(hostFrame, cursorY, {

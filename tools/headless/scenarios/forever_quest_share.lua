@@ -59,4 +59,24 @@ Report("everyone up to date")
 grouped = false
 QS.Share()
 Report("solo")
+
+-- Share on Accept: off by default nothing is pushed; on, accepting a quest in
+-- a party shares it a moment later; solo it does not.
+local function Accept(label, id)
+    wipe(pushed)
+    wipe(said)
+    HARNESS_FIRE_EVENT("QUEST_ACCEPTED", id)
+    for _ = 1, 8 do HARNESS_ADVANCE(0.25) end
+    OUT:write(("== %s: pushed %s | %s\n"):format(label, #pushed > 0 and table.concat(pushed, ", ") or "nothing", table.concat(said, " / ")))
+end
+C_QuestLog.IsPushableQuest = function() return true end
+C_QuestLog.GetTitleForQuestID = function(id) for _, q in ipairs(log) do if q.questID == id then return q.title end end end
+grouped = true
+QS.Apply()
+Accept("accept, Share on Accept off", 64)
+QS.Cfg().autoShare = true
+QS.Apply()
+Accept("accept in a party", 64)
+grouped = false
+Accept("accept solo", 64)
 CUI.Print = oldPrint

@@ -9,10 +9,12 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  combat. Chat says which quests go to whom. Where the game cannot say who
 --  has a quest, every shareable quest is offered and the game skips anyone
 --  who already has it.
+--  Share on Accept (off by default): in a party, a quest you accept that can
+--  be shared is shared a moment later (after combat if you are fighting).
 -------------------------------------------------------------------------------
 local _, module = ...
 
-local F = module.Feature("questShare", { enabled = true })
+local F = module.Feature("questShare", { enabled = true, autoShare = false })
 local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
 
 local SHARE_GAP = 3
@@ -117,10 +119,46 @@ end
 SLASH_CUIQUESTSHARE1 = "/cshare"
 SlashCmdList.CUIQUESTSHARE = Share
 
+-- Share on Accept.
+local pendingAccept = {}
+local function ShareAccepted()
+    if InCombatLockdown() then return end
+    for _, questID in ipairs(pendingAccept) do
+        local index = C_QuestLog.GetLogIndexForQuestID(questID)
+        local pushable = C_QuestLog.IsPushableQuest and C_QuestLog.IsPushableQuest(questID)
+        if index and pushable and IsInGroup() and not IsInRaid() then
+            if C_QuestLog.SetSelectedQuest then C_QuestLog.SetSelectedQuest(questID) end
+            if QuestLogPushQuest then QuestLogPushQuest(index) end
+            local title = C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(questID)
+            if title then Say(CUI.Lf("Shared %s with your group.", title)) end
+        end
+    end
+    wipe(pendingAccept)
+end
+
+local acceptEvents = CreateFrame("Frame")
+acceptEvents:SetScript("OnEvent", function(_, event, a1, a2)
+    if event == "PLAYER_REGEN_ENABLED" then
+        if #pendingAccept > 0 then C_Timer.After(1, ShareAccepted) end
+        return
+    end
+    -- QUEST_ACCEPTED: the quest ID (older clients pass the log index first).
+    local questID = Secret(a2) and nil or a2
+    if type(questID) ~= "number" then questID = not Secret(a1) and a1 or nil end
+    if type(questID) ~= "number" or not IsInGroup() or IsInRaid() then return end
+    pendingAccept[#pendingAccept + 1] = questID
+    C_Timer.After(1, ShareAccepted)
+end)
+
 local function Apply()
     if not Enabled() then
         wipe(queue)
         sharing = false
+    end
+    acceptEvents:UnregisterAllEvents()
+    if Enabled() and Get("autoShare") then
+        acceptEvents:RegisterEvent("QUEST_ACCEPTED")
+        acceptEvents:RegisterEvent("PLAYER_REGEN_ENABLED")
     end
 end
 

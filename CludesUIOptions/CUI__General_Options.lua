@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Share on Accept",
+                desc = "Off by default (Questing page): in a party, a quest you accept is shared with your group a moment later.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Turn-In Reminder on Leaving",
                 desc = "Leaving a dungeon, chat names its quests you have completed and where each was given.",
             },
