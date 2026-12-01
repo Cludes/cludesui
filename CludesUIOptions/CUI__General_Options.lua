@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Loot Log",
+                desc = "/cloot: every green or better item your group looted this session, with who got it and when; Shift-click an item to link it.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Healer Marks in Battlegrounds",
                 desc = "Off by default (PvP page): a healer icon above each enemy healer's nameplate in battlegrounds, read from the scoreboard.",
             },

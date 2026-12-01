@@ -561,5 +561,34 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
         cursorY = cursorY - height
     end
 
+    ---------------------------------------------------------------------------
+    --  LOOT LOG
+    ---------------------------------------------------------------------------
+    local LL = CUI._LootLog
+    if LL then
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "LOOT LOG", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Loot Log",
+            tooltip = "Keeps every green or better item looted in your group this session, with who got it and when. Chat is not changed. /cloot opens it.",
+            getValue = function() return LL.Get("enabled") end,
+            setValue = function(val)
+                LL.Cfg().enabled = val and true or false
+                LL.Apply()
+            end,
+        }, {
+            type = "labeledButton",
+            text = "Group Loot",
+            buttonText = "Open",
+            width = 90,
+            tooltip = "Opens the Loot Log. Hover an item for its tooltip; Shift-click links it in chat. Also /cloot.",
+            onClick = function() LL.Toggle() end,
+        })
+        cursorY = cursorY - height
+    end
+
     return math.abs(cursorY)
 end

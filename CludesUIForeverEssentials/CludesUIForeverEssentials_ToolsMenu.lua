@@ -13,6 +13,7 @@ local GROUPS = {
         { "CUIWEEKLY", "Weekly Checklist" },
         { "CUIRAIDCHECK", "Raid Check" },
         { "CUIROLLS", "Roll Tracker" },
+        { "CUILOOTLOG", "Loot Log" },
         { "CUIHONOR", "Honor Today" },
     } },
     { "Dungeons", {

@@ -4561,6 +4561,7 @@ local HELP_COMMANDS = {
     { "CUIWEEKLY", "/cweekly", "Weekly Checklist for level 60" },
     { "CUIRAIDCHECK", "/craidcheck", "Raid Check: offline, elsewhere, dead, roles (post: say it)" },
     { "CUIROLLS", "/croll", "Roll Tracker: the group's /rolls, highest first" },
+    { "CUILOOTLOG", "/cloot", "Loot Log: what your group looted this session" },
     { "CUIPERF", "/cuiperf", "CPU time of each CludesUI addon" },
 }
 local function PrintHelp()
