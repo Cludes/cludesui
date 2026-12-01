@@ -13,6 +13,9 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  watched dungeon plays a sound and puts one line in chat with the poster's
 --  name to click (once per poster every five minutes). Nothing is watched
 --  until you choose.
+--  Each advert shows the roles it asks for (Tank, Heal, DPS), and a data
+--  broker, "CludesUI LFM", puts "LFM 6" on any data bar (click opens the
+--  board, hover lists the newest adverts).
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -137,6 +140,29 @@ function Alert(ad)
     CUI.Print("|cff4cc9f0" .. CUI.L("LFM Board:") .. "|r " .. what)
 end
 
+-- The roles an advert asks for: "Tank Heal", or nil.
+local ROLE_WORDS = {
+    { "Tank", { "tank", "tanks", "mt", "ot" } },
+    { "Heal", { "heal", "heals", "healer", "healers", "healz" } },
+    { "DPS", { "dps", "dd", "damage" } },
+}
+local function RolesOf(lower)
+    local words = {}
+    for word in lower:gsub("[^%w]", " "):gmatch("%S+") do words[word] = true end
+    local out = {}
+    for _, role in ipairs(ROLE_WORDS) do
+        for _, word in ipairs(role[2]) do
+            if words[word] then
+                out[#out + 1] = role[1]
+                break
+            end
+        end
+    end
+    return #out > 0 and table.concat(out, " ") or nil
+end
+
+local UpdateBroker
+
 local function Note(message, author)
     message, author = Plain(message), Plain(author)
     if type(message) ~= "string" or type(author) ~= "string" then return end
@@ -147,7 +173,7 @@ local function Note(message, author)
     if not wanted then return end
     local dungeon = DungeonOf(lower)
     if not dungeon then return end
-    adverts[name] = { name = name, full = author, dungeon = dungeon, text = message, at = time(), seeking = seeking }
+    adverts[name] = { name = name, full = author, dungeon = dungeon, text = message, at = time(), seeking = seeking, roles = RolesOf(lower) }
     Alert(adverts[name])
 end
 
@@ -256,7 +282,8 @@ function Refresh()
         else
             line.dungeon:SetTextColor(ar, ag, ab)
         end
-        line.text:SetText(ad.name .. ": " .. ad.text)
+        local roles = ad.roles and not ad.seeking and ("|cff5ec46b[" .. CUI.L(ad.roles) .. "]|r ") or ""
+        line.text:SetText(roles .. ad.name .. ": " .. ad.text)
         local colour = ad.seeking and P.muted or P.text
         line.text:SetTextColor(colour[1], colour[2], colour[3])
         line.age:SetText(Ago(now - ad.at))
@@ -302,24 +329,65 @@ end
 SLASH_CUILFMBOARD1 = "/cboard"
 SlashCmdList.CUILFMBOARD = Toggle
 
+-------------------------------------------------------------------------------
+--  Data broker "CludesUI LFM"
+-------------------------------------------------------------------------------
+local broker
+function UpdateBroker()
+    if broker then broker.text = CUI.Lf("LFM %d", #List()) end
+end
+
+local function MakeBroker()
+    if broker then return end
+    local LDB = LibStub and LibStub("LibDataBroker-1.1", true)
+    if not LDB then return end
+    broker = LDB:NewDataObject("CludesUI LFM", {
+        type = "data source",
+        label = CUI.L("LFM"),
+        icon = "Interface\\Icons\\INV_Misc_GroupNeedMore",
+        text = CUI.Lf("LFM %d", 0),
+        OnClick = function() Toggle() end,
+        OnTooltipShow = function(tt)
+            tt:AddLine(CUI.L("LFM Board"))
+            local list = List()
+            local now = time()
+            for i = 1, math.min(#list, 8) do
+                local ad = list[i]
+                tt:AddDoubleLine(ad.dungeon .. (ad.roles and not ad.seeking and (" (" .. CUI.L(ad.roles) .. ")") or ""), ad.name .. "  " .. Ago(now - ad.at), 0.9, 0.9, 0.9, 0.64, 0.68, 0.71)
+            end
+            if #list == 0 then tt:AddLine(CUI.L("No group adverts in the last ten minutes."), 0.64, 0.68, 0.71) end
+            tt:AddLine(CUI.L("Click to open the board."), 0.64, 0.68, 0.71)
+        end,
+    })
+end
+
 local events = CreateFrame("Frame")
 events:SetScript("OnEvent", function(_, _, message, author)
     Note(message, author)
+    UpdateBroker()
     if window and window:IsShown() then Refresh() end
 end)
 
+local brokerTicker
 local function Apply()
     events:UnregisterAllEvents()
+    if brokerTicker then brokerTicker:Cancel() end
+    brokerTicker = nil
     if not Enabled() then
         wipe(adverts)
+        UpdateBroker()
         return
     end
+    MakeBroker()
+    UpdateBroker()
+    brokerTicker = C_Timer.NewTicker(30, UpdateBroker)
     events:RegisterEvent("CHAT_MSG_CHANNEL")
 end
 
 CUI._LFMBoard = {
     Get = Get, Cfg = Cfg, Apply = Apply, List = List, Note = Note, Toggle = Toggle,
     DungeonOf = DungeonOf, Window = function() return window end, SetWatched = SetWatched, Watched = Watched,
+    RolesOf = RolesOf, Broker = function() return broker end,
 }
 
 F.Start(Apply)
