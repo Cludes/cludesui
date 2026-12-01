@@ -9,6 +9,10 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  keeps it to dungeons around your level; clicking a line whispers the
 --  poster. Chat itself is never changed. A poster's newer advert replaces
 --  their older one, and adverts older than ten minutes drop off.
+--  Watch: right-click an advert to watch its dungeon; a new advert for a
+--  watched dungeon plays a sound and puts one line in chat with the poster's
+--  name to click (once per poster every five minutes). Nothing is watched
+--  until you choose.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -17,6 +21,7 @@ local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
 local Kit = CUI.Kit
 
 local MAX_AGE = 600
+local ALERT_AGAIN = 300
 local SHOWN = 14
 local LEVEL_SLACK = 3
 
@@ -65,6 +70,7 @@ for _, d in ipairs(DUNGEONS) do
 end
 
 local adverts = {} -- name -> { name, dungeon, text, at, seeking }
+local Alert
 
 local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) and v or nil end
 
@@ -105,6 +111,32 @@ local function Levels(name)
     end
 end
 
+-- Watched dungeons: Cfg().watch[dungeon] = true.
+local alerted = {} -- name .. dungeon -> time
+local function Watched(dungeon)
+    local watch = Get("watch")
+    return type(watch) == "table" and watch[dungeon] and true or false
+end
+
+local function SetWatched(dungeon, on)
+    local cfg = Cfg()
+    cfg.watch = type(cfg.watch) == "table" and cfg.watch or {}
+    cfg.watch[dungeon] = on and true or nil
+end
+
+function Alert(ad)
+    if not Watched(ad.dungeon) then return end
+    local key = ad.name .. "\0" .. ad.dungeon
+    local now = time()
+    if alerted[key] and now - alerted[key] < ALERT_AGAIN then return end
+    alerted[key] = now
+    if PlaySound and SOUNDKIT and SOUNDKIT.IG_PLAYER_INVITE then PlaySound(SOUNDKIT.IG_PLAYER_INVITE) end
+    local link = ("|Hplayer:%s|h[%s]|h"):format(ad.full, ad.name)
+    local what = ad.seeking and CUI.Lf("%1$s wants a group for %2$s.", link, ad.dungeon)
+        or CUI.Lf("%1$s is forming a group for %2$s.", link, ad.dungeon)
+    CUI.Print("|cff4cc9f0" .. CUI.L("LFM Board:") .. "|r " .. what)
+end
+
 local function Note(message, author)
     message, author = Plain(message), Plain(author)
     if type(message) ~= "string" or type(author) ~= "string" then return end
@@ -116,6 +148,7 @@ local function Note(message, author)
     local dungeon = DungeonOf(lower)
     if not dungeon then return end
     adverts[name] = { name = name, full = author, dungeon = dungeon, text = message, at = time(), seeking = seeking }
+    Alert(adverts[name])
 end
 
 -- The current adverts, newest first, filtered to your level if asked.
@@ -181,13 +214,26 @@ local function Line(index)
     hover:Hide()
     line:SetScript("OnEnter", function(self)
         hover:Show()
-        if self.ad then CUI.ShowWidgetTooltip(self, self.ad.full .. "\n" .. self.ad.text .. "\n\n" .. CUI.L("Click to whisper.")) end
+        if self.ad then
+            local watchHint = Watched(self.ad.dungeon) and CUI.Lf("Right-click to stop watching %s.", self.ad.dungeon)
+                or CUI.Lf("Right-click to watch %s: new adverts for it alert you.", self.ad.dungeon)
+            CUI.ShowWidgetTooltip(self, self.ad.full .. "\n" .. self.ad.text .. "\n\n" .. CUI.L("Click to whisper.") .. "\n" .. watchHint)
+        end
     end)
     line:SetScript("OnLeave", function()
         hover:Hide()
         CUI.HideWidgetTooltip()
     end)
-    line:SetScript("OnClick", function(self) if self.ad then Whisper(self.ad.full) end end)
+    line:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    line:SetScript("OnClick", function(self, button)
+        if not self.ad then return end
+        if button == "RightButton" then
+            SetWatched(self.ad.dungeon, not Watched(self.ad.dungeon))
+            Refresh()
+        else
+            Whisper(self.ad.full)
+        end
+    end)
     lines[index] = line
     return line
 end
@@ -204,7 +250,12 @@ function Refresh()
         line.ad = ad
         line.dungeon:SetText(ad.dungeon)
         local ar, ag, ab = Kit.Accent()
-        line.dungeon:SetTextColor(ar, ag, ab)
+        if Watched(ad.dungeon) then
+            line.dungeon:SetText("* " .. ad.dungeon)
+            line.dungeon:SetTextColor(P.green[1], P.green[2], P.green[3])
+        else
+            line.dungeon:SetTextColor(ar, ag, ab)
+        end
         line.text:SetText(ad.name .. ": " .. ad.text)
         local colour = ad.seeking and P.muted or P.text
         line.text:SetTextColor(colour[1], colour[2], colour[3])
@@ -268,7 +319,7 @@ end
 
 CUI._LFMBoard = {
     Get = Get, Cfg = Cfg, Apply = Apply, List = List, Note = Note, Toggle = Toggle,
-    DungeonOf = DungeonOf, Window = function() return window end,
+    DungeonOf = DungeonOf, Window = function() return window end, SetWatched = SetWatched, Watched = Watched,
 }
 
 F.Start(Apply)

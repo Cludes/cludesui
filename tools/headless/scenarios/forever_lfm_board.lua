@@ -46,3 +46,18 @@ local realTime = time
 time = function() return realTime() + 700 end
 Show("ten minutes later")
 time = realTime
+
+-- Watch: the Deadmines watched; a new Deadmines advert alerts once with a
+-- clickable name and a sound, the same poster again soon does not, and an
+-- unwatched dungeon never does.
+local said, sounds = {}, 0
+local oldPrint = CUI.Print
+CUI.Print = function(t) said[#said + 1] = (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1")) end
+PlaySound = function() sounds = sounds + 1 end
+LB.SetWatched("The Deadmines", true)
+Say("Tanky-Realm", "LFM DM need heal")
+Say("Tanky-Realm", "LFM DM still need heal")
+Say("Healz", "LF2M SFK")
+Say("Newbie", "LFG deadmines priest")
+OUT:write(("== watching the Deadmines: %d sounds | %s\n"):format(sounds, table.concat(said, " / ")))
+CUI.Print = oldPrint

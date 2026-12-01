@@ -630,7 +630,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             text = "Group Adverts",
             buttonText = "Open",
             width = 90,
-            tooltip = "Opens the LFM Board. Click an advert to whisper its poster. Also /cboard.",
+            tooltip = "Opens the LFM Board. Click an advert to whisper its poster; right-click it to watch its dungeon, so new adverts for it play a sound and put a line in chat. Also /cboard.",
             onClick = function() LB.Toggle() end,
         })
         cursorY = cursorY - height
