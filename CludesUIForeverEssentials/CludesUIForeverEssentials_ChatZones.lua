@@ -8,8 +8,9 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  each Group Finder listing, and every member's zone when you hover one.
 --  The game never says where a stranger is, so a player is tagged once they
 --  turn up in the Group Finder, your guild, your friends or your group, or a
---  /who. A whisper from someone not known yet ends in a [Where?] link that
---  runs a /who for them. Zones older than Forget After are dropped.
+--  /who. With Where Links on (off by default), a whisper from someone not
+--  known yet ends in a [Where?] link that runs a /who for them. Zones older
+--  than Forget After are dropped.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -18,7 +19,7 @@ local F = module.Feature("chatZones", {
     chat = true,
     level = true,
     classColor = true,
-    where = true,
+    where = false,
     finder = true,
     maxAge = 15,
 })
