@@ -31,6 +31,10 @@ end
 Say("guild member in a channel", "CHAT_MSG_CHANNEL", "Korvath-Lightbane", "Player-1-AAA")
 Say("stranger in a channel", "CHAT_MSG_CHANNEL", "Zed-Lightbane", "Player-1-BBB")
 Say("stranger whispers", "CHAT_MSG_WHISPER", "Zed-Lightbane", "Player-1-BBB")
+Say("guild member whispers (Zones in Whispers off)", "CHAT_MSG_WHISPER", "Korvath-Lightbane", "Player-1-AAA")
+CZ.Cfg().whispers = true
+Say("guild member whispers (Zones in Whispers on)", "CHAT_MSG_WHISPER", "Korvath-Lightbane", "Player-1-AAA")
+CZ.Cfg().whispers = nil
 HARNESS_FIRE_EVENT("LFG_LIST_SEARCH_RESULTS_RECEIVED")
 Say("listed in the Group Finder", "CHAT_MSG_CHANNEL", "Nessa", "Player-1-CCC")
 CZ.Cfg().level = false

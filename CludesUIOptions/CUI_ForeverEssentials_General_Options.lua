@@ -992,7 +992,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             type = "toggle",
             text = "Zones in Chat",
             disabled = zOff,
-            tooltip = "The speaker's zone in front of their message in chat channels, guild chat and whispers.",
+            tooltip = "The speaker's zone in front of their message in chat channels and guild chat.",
             getValue = function() return CZ.Get("chat") end,
             setValue = function(val) Set("chat", val and true or false) end,
         })
@@ -1015,8 +1015,17 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         cursorY = cursorY - height
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
-            text = "Where? on Whispers",
+            text = "Zones in Whispers",
             disabled = chatOff,
+            tooltip = "Also puts the zone in front of whispers. Off, whispers are left exactly as they were sent.",
+            getValue = function() return CZ.Get("whispers") end,
+            setValue = function(val) Set("whispers", val and true or false) end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Where? on Whispers",
+            disabled = function() return chatOff() or not CZ.Get("whispers") end,
             tooltip = "A [Where?] link after a whisper from someone whose zone is not known. Click it to look them up with /who; their next messages show their zone.",
             getValue = function() return CZ.Get("where") end,
             setValue = function(val) Set("where", val and true or false) end,

@@ -3,8 +3,9 @@ local CUI = CludesUI
 if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 --  CludesUIForeverEssentials_ChatZones.lua  (WoW Forever only)
---  Chat Zones: the zone (and level) of whoever speaks in a chat channel,
---  guild chat or a whisper, in front of their message; the leader's zone on
+--  Chat Zones: the zone (and level) of whoever speaks in a chat channel or
+--  guild chat (whispers too with Zones in Whispers, off by default), in front
+--  of their message; the leader's zone on
 --  each Group Finder listing, and every member's zone when you hover one.
 --  The game never says where a stranger is, so a player is tagged once they
 --  turn up in the Group Finder, your guild, your friends or your group, or a
@@ -19,6 +20,7 @@ local F = module.Feature("chatZones", {
     chat = true,
     level = true,
     classColor = true,
+    whispers = false,
     where = false,
     finder = true,
     maxAge = 15,
@@ -190,6 +192,8 @@ local function TagChat(_, event, line, author, ...)
     if Secret(line) or Secret(author) then return false end
     local who = PlainName(author)
     if not who or who == UnitName("player") then return false end
+    -- Whispers are left as they are unless Zones in Whispers is on.
+    if event == "CHAT_MSG_WHISPER" and not Get("whispers") then return false end
     local item = Recent(who)
     if not item then
         if event == "CHAT_MSG_WHISPER" and Get("where") then
