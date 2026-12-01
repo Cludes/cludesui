@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Boss Alerts",
+                desc = "In Onyxia's Lair, a big warning with a sound for Deep Breath, her take-off and her landing, read from her own emotes and yells.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Loot Log",
                 desc = "/cloot: every green or better item your group looted this session, with who got it and when; Shift-click an item to link it.",
             },

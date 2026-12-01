@@ -608,6 +608,36 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
     end
 
     ---------------------------------------------------------------------------
+    --  BOSS ALERTS
+    ---------------------------------------------------------------------------
+    local BA = CUI._BossAlerts
+    if BA then
+        local function baOff() return not BA.Get("enabled") end
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "BOSS ALERTS", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Boss Alerts",
+            tooltip = "In Onyxia's Lair, her emotes and yells become a big warning in the middle of the screen saying what to do: Deep Breath, when she takes off and when she lands. Read from her own lines, never the combat log.",
+            getValue = function() return not baOff() end,
+            setValue = function(val)
+                BA.Cfg().enabled = val and true or false
+                BA.Apply()
+            end,
+        }, {
+            type = "toggle",
+            text = "Alert Sound",
+            disabled = baOff,
+            tooltip = "Plays the raid warning sound with each alert.",
+            getValue = function() return BA.Get("sound") end,
+            setValue = function(val) BA.Cfg().sound = val and true or false end,
+        })
+        cursorY = cursorY - height
+    end
+
+    ---------------------------------------------------------------------------
     --  LFM BOARD
     ---------------------------------------------------------------------------
     local LB = CUI._LFMBoard
