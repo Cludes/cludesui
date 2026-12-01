@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Ready Check Summary",
+                desc = "When a ready check you started ends, one chat line names who was not ready and who did not answer.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Kill XP on Tooltips",
                 desc = "A creature's tooltip shows the XP you got for your last kill of it at your level, and about how many more take you to the next level.",
             },

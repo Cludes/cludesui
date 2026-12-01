@@ -41,4 +41,29 @@ HARNESS_FIRE_EVENT("READY_CHECK", "Tanky-Realm", 30)
 OUT:write("== someone else's ready check: " .. #said .. " lines\n")
 HARNESS_FIRE_EVENT("READY_CHECK", "Me", 30)
 OUT:write("== my ready check: " .. #said .. " lines\n")
+
+-- Ready Check Summary: Tanky ready, Holy not ready, Stabby no answer.
+local units = { raid1 = "Me", raid2 = "Tanky", raid3 = "Holy", raid4 = "Stabby" }
+GetNumGroupMembers = function() return 4 end
+UnitExists = function(u) return units[u] ~= nil end
+UnitIsUnit = function(a, b) return a == b or (units[a] == "Me" and b == "player") end
+UnitName = function(u) return units[u] or (u == "player" and "Me") or nil end
+wipe(said)
+HARNESS_FIRE_EVENT("READY_CHECK", "Me", 30)
+wipe(said)
+HARNESS_FIRE_EVENT("READY_CHECK_CONFIRM", "raid2", true)
+HARNESS_FIRE_EVENT("READY_CHECK_CONFIRM", "raid3", false)
+HARNESS_FIRE_EVENT("READY_CHECK_FINISHED", false)
+OUT:write("== my ready check ends: " .. table.concat(said, " / ") .. "\n")
+wipe(said)
+HARNESS_FIRE_EVENT("READY_CHECK", "Me", 30)
+wipe(said)
+for _, u in ipairs({ "raid2", "raid3", "raid4" }) do HARNESS_FIRE_EVENT("READY_CHECK_CONFIRM", u, true) end
+HARNESS_FIRE_EVENT("READY_CHECK_FINISHED", false)
+OUT:write("== everyone ready: " .. table.concat(said, " / ") .. "\n")
+wipe(said)
+HARNESS_FIRE_EVENT("READY_CHECK", "Tanky", 30)
+HARNESS_FIRE_EVENT("READY_CHECK_CONFIRM", "raid3", false)
+HARNESS_FIRE_EVENT("READY_CHECK_FINISHED", false)
+OUT:write("== someone else's check ends: " .. (#said > 0 and table.concat(said, " / ") or "nothing") .. "\n")
 CUI.Print = oldPrint

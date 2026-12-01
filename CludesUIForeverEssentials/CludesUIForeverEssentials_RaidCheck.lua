@@ -7,11 +7,13 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  zone (and so needs a summon), who is dead, who is below level 60, and the
 --  tanks, healers and damage dealers. Shown to you only; "/craidcheck post"
 --  puts a short version in raid or party chat. When you start a ready check
---  it runs by itself (a switch). From the group roster, never positions.
+--  it runs by itself (a switch), and when it ends a line names who was not
+--  ready and who did not answer (another switch). From the group roster,
+--  never positions.
 -------------------------------------------------------------------------------
 local _, module = ...
 
-local F = module.Feature("raidCheck", { enabled = true, onReadyCheck = true })
+local F = module.Feature("raidCheck", { enabled = true, onReadyCheck = true, readySummary = true })
 local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
 
 local MAX_LEVEL = 60
@@ -120,17 +122,75 @@ SlashCmdList.CUIRAIDCHECK = function(msg)
     if (msg or ""):lower():match("post") then Post() else Show() end
 end
 
+-------------------------------------------------------------------------------
+--  Ready Check Summary (its own switch): when a ready check you started ends,
+--  one line says who was not ready and who did not answer.
+-------------------------------------------------------------------------------
+local answers, tracking = {}, false
+
+-- Everyone in the group but you, by short name.
+local function GroupNames()
+    local names = {}
+    local prefix, count = "party", GetNumSubgroupMembers()
+    if IsInRaid() then prefix, count = "raid", GetNumGroupMembers() end
+    for i = 1, count do
+        local unit = prefix .. i
+        if UnitExists(unit) and not UnitIsUnit(unit, "player") then
+            local name = Plain(UnitName(unit))
+            if name then names[#names + 1] = name end
+        end
+    end
+    return names
+end
+
+local function Summary()
+    local notReady, noAnswer = {}, {}
+    for _, name in ipairs(GroupNames()) do
+        local answer = answers[name]
+        if answer == false then
+            notReady[#notReady + 1] = name
+        elseif answer == nil then
+            noAnswer[#noAnswer + 1] = name
+        end
+    end
+    if #notReady == 0 and #noAnswer == 0 then return CUI.L("Everyone is ready.") end
+    local parts = {}
+    if #notReady > 0 then parts[#parts + 1] = CUI.L("Not ready:") .. " " .. table.concat(notReady, ", ") .. "." end
+    if #noAnswer > 0 then parts[#parts + 1] = CUI.L("No answer:") .. " " .. table.concat(noAnswer, ", ") .. "." end
+    return table.concat(parts, " ")
+end
+
 local events = CreateFrame("Frame")
-events:SetScript("OnEvent", function(_, _, initiator)
-    initiator = Plain(initiator)
-    if initiator and Short(initiator) == UnitName("player") then Show() end
+events:SetScript("OnEvent", function(_, event, arg1, arg2)
+    if event == "READY_CHECK" then
+        local initiator = Plain(arg1)
+        local mine = initiator and Short(initiator) == UnitName("player")
+        wipe(answers)
+        tracking = mine and Get("readySummary") or false
+        if mine and Get("onReadyCheck") then Show() end
+    elseif event == "READY_CHECK_CONFIRM" then
+        if not tracking then return end
+        local unit = Plain(arg1)
+        if not unit or (issecretvalue and issecretvalue(arg2)) then return end
+        local name = Plain(UnitName(unit))
+        if name then answers[name] = arg2 and true or false end
+    elseif event == "READY_CHECK_FINISHED" then
+        if not tracking then return end
+        tracking = false
+        CUI.Print("|cff4cc9f0" .. CUI.L("Ready Check:") .. "|r " .. Summary())
+    end
 end)
 
 local function Apply()
     events:UnregisterAllEvents()
-    if Enabled() and Get("onReadyCheck") then events:RegisterEvent("READY_CHECK") end
+    if not (Enabled() and (Get("onReadyCheck") or Get("readySummary"))) then return end
+    events:RegisterEvent("READY_CHECK")
+    if Get("readySummary") then
+        events:RegisterEvent("READY_CHECK_CONFIRM")
+        events:RegisterEvent("READY_CHECK_FINISHED")
+    end
 end
 
-CUI._RaidCheck = { Get = Get, Cfg = Cfg, Apply = Apply, Check = Check, Lines = Lines, Show = Show, Post = Post }
+CUI._RaidCheck = { Get = Get, Cfg = Cfg, Apply = Apply, Check = Check, Lines = Lines, Show = Show, Post = Post, Summary = Summary }
 
 F.Start(Apply)

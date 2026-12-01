@@ -594,6 +594,17 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             end,
         })
         cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Ready Check Summary",
+            tooltip = "When a ready check you started ends, one chat line says who was not ready and who did not answer.",
+            getValue = function() return RC.Get("readySummary") end,
+            setValue = function(val)
+                RC.Cfg().readySummary = val and true or false
+                RC.Apply()
+            end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
     end
 
     return math.abs(cursorY)
