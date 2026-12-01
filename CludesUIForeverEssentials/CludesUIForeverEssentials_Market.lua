@@ -35,7 +35,7 @@ local button
 local events = CreateFrame("Frame")
 
 local function Tag() return CUI.HexColor(CUI.Kit.Accent()) .. "CludesUI Market|r: " end
-local function Say(text) CUI.Print(Tag() .. text) end
+local function Say(text) CUI.Print(Tag() .. CUI.SentenceCase(text)) end
 
 -------------------------------------------------------------------------------
 --  The store: CludesUIDB.market.houses["Realm-Faction"] =

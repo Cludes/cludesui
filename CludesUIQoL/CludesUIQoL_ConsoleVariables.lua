@@ -56,7 +56,7 @@ local names, lowered, about, byLower
 local values, defaults = {}, {}
 local filter, shownTab = "", "changed"
 
-local function Say(text) CUI.Print(Kit.AccentHex() .. "Console Variables:|r " .. text) end
+local function Say(text) CUI.Print(Kit.AccentHex() .. "Console Variables:|r " .. CUI.SentenceCase(text)) end
 
 local function Pins()
     if not CludesUIDB then return {} end

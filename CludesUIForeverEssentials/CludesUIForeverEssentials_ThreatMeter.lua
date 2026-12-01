@@ -1909,7 +1909,7 @@ end)
 -- Chat feedback; nothing prints in combat.
 local function Say(message)
     if InCombatLockdown() then return end
-    CUI.Print(CUI.COLOR_CODES.BRAND .. "CludesUI:|r " .. message)
+    CUI.Print(CUI.COLOR_CODES.BRAND .. "CludesUI:|r " .. CUI.SentenceCase(message))
 end
 
 SLASH_CLUDESUITHREAT1 = "/cuitm"

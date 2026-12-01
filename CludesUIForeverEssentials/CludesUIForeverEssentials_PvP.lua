@@ -73,7 +73,7 @@ local WATCHED = { target = true, focus = true, mouseover = true }
 -- The CludesUI theme colour, read each time so a theme change follows.
 local function Accent() return CUI.GetAccentColor() end
 local function AccentHex() return CUI.HexColor(Accent()) end
-local function Say(text) CUI.Print(AccentHex() .. "PvP:|r " .. text) end
+local function Say(text) CUI.Print(AccentHex() .. "PvP:|r " .. CUI.SentenceCase(text)) end
 local function Font() return CUI.GetFontPath("essentials") end
 local function Secret(v) return issecretvalue and issecretvalue(v) end
 local function R(v)

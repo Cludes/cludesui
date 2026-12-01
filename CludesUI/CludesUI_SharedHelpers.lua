@@ -832,6 +832,14 @@ end
 --  rule: "??" (level <= 0) red, a unit you cannot attack gold, otherwise the
 --  color for its level against yours.
 -------------------------------------------------------------------------------
+-- A chat message after a "Name:" prefix starts with a capital letter: the first
+-- letter is raised if it is a lower-case ASCII one (links, colour codes and
+-- slash commands are left as they are).
+function CUI.SentenceCase(text)
+    if type(text) ~= "string" then return text end
+    return (text:gsub("^%l", string.upper))
+end
+
 function CUI.GetLevelDifficultyColor(lvl, attackable)
     if lvl <= 0 then return 1, 0.1, 0.1 end
     if not attackable then

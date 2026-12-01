@@ -13,7 +13,7 @@ local _, module = ...
 
 local CHANNEL_NAMES = { "lookingforgroup", "lfg", "world" }
 
-local function Say(text) CUI.Print("|cff4cc9f0" .. CUI.L("Group Quests:") .. "|r " .. CUI.L(text)) end
+local function Say(text) CUI.Print("|cff4cc9f0" .. CUI.L("Group Quests:") .. "|r " .. CUI.SentenceCase(CUI.L(text))) end
 
 -- Group quests in your log not yet done: { title, level, size }.
 local function GroupQuests()

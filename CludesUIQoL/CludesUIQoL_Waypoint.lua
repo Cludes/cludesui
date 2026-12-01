@@ -22,7 +22,7 @@ local C = CUI.COLOR_CODES
 local L, Lf = CludesUI.L, CludesUI.Lf
 local floor, abs, min = math.floor, math.abs, math.min
 
-local function Say(text) CUI.Print(C.BRAND .. "CludesUI:|r " .. text) end
+local function Say(text) CUI.Print(C.BRAND .. "CludesUI:|r " .. CUI.SentenceCase(text)) end
 local function Note(text) Say(C.DIM .. text .. "|r") end
 
 -- The hand-placed pin setting, read each time (the options cog writes it).

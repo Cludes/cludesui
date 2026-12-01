@@ -27,7 +27,7 @@ local SIDE = { Alliance = "A", Horde = "H" }
 local SHARE_GAP = 3 -- seconds between shares, for the group's answers
 local TAG = "|cff4cc9f0Dungeon Quests:|r "
 
-local function Say(text) CUI.Print(TAG .. text) end
+local function Say(text) CUI.Print(TAG .. CUI.SentenceCase(text)) end
 
 local function ForMyFaction(quest)
     local side = quest[QUEST_SIDE]

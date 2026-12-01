@@ -13,7 +13,7 @@ local _, mod = ...
 
 local PARTY_MAX = 5
 
-local function Say(textValue) CUI.Print("|cff4cc9f0Raid Lead:|r " .. textValue) end
+local function Say(textValue) CUI.Print("|cff4cc9f0Raid Lead:|r " .. CUI.SentenceCase(textValue)) end
 
 local function Settings()
     local profile = mod.RaidLeadDB()

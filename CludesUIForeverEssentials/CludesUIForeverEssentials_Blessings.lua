@@ -70,7 +70,7 @@ local function PlayerIsPaladin() return select(2, UnitClass("player")) == "PALAD
 local function PlayerName() return (UnitFullName("player")) end
 local function ClassLabel(class) return LOCALIZED_CLASS_NAMES_MALE[class] or class end
 local function On() return F.Enabled() end
-local function Print(message) CUI.Print("|cff4cc9f0Blessings:|r " .. message) end
+local function Print(message) CUI.Print("|cff4cc9f0Blessings:|r " .. CUI.SentenceCase(message)) end
 -- Shared between the sections below (each keeps its own helpers in a do block).
 local AurasHidden, RememberedBlessing, DropIfDead, OnCastSent, RecordCast, OnCastDone, DropCasts
 local OnPallyPowerMessage, PP_PREFIX, asked

@@ -47,7 +47,7 @@ local MINING = 186
 local ACCENT, MUTED, GOLD = CUI.Kit.SyncAccent({}), { 0.6, 0.65, 0.7 }, { 1, 0.82, 0 }
 local ORANGE, YELLOW, GREEN, GREY = { 1, 0.5, 0.25 }, { 1, 1, 0 }, { 0.25, 0.75, 0.25 }, { 0.5, 0.5, 0.5 }
 local function Grey(textValue) return "|cff9aa6b2" .. textValue .. "|r" end
-local function Print(message) CUI.Print("|cff4cc9f0Professions:|r " .. message) end
+local function Print(message) CUI.Print("|cff4cc9f0Professions:|r " .. CUI.SentenceCase(message)) end
 local function ListFont() return CUI.GetFontPath("essentials") end
 
 local RD

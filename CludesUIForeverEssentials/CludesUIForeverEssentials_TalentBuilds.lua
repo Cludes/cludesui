@@ -213,7 +213,7 @@ end
 local window
 local picked -- the build on show
 
-local function Say(text) CUI.Print(CUI.HexColor(CUI.Kit.Accent()) .. "Talent Builds|r: " .. text) end
+local function Say(text) CUI.Print(CUI.HexColor(CUI.Kit.Accent()) .. "Talent Builds|r: " .. CUI.SentenceCase(text)) end
 
 local Render
 

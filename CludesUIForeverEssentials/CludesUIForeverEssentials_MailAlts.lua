@@ -27,7 +27,7 @@ local EXPIRY_WARN = 3 * DAY
 local TRADE_GOODS = Enum.ItemClass.Tradegoods
 local GEAR = { [Enum.ItemClass.Weapon] = true, [Enum.ItemClass.Armor] = true }
 
-local function Say(textValue) CUI.Print("|cff4cc9f0Mail:|r " .. textValue) end
+local function Say(textValue) CUI.Print("|cff4cc9f0Mail:|r " .. CUI.SentenceCase(textValue)) end
 local function Secret(val) return issecretvalue and issecretvalue(val) end
 local function ClassLabel(name, class)
     local color = class and C_ClassColor and C_ClassColor.GetClassColor(class)

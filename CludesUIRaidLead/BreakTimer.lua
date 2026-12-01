@@ -23,7 +23,7 @@ function mod.BreakSettings()
     return cfg
 end
 
-local function Say(textValue) CUI.Print("|cff4cc9f0Raid Lead:|r " .. textValue) end
+local function Say(textValue) CUI.Print("|cff4cc9f0Raid Lead:|r " .. CUI.SentenceCase(textValue)) end
 
 local bar, labelText, ticker
 local current -- { ends, total, from, warned }

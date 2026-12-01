@@ -18,7 +18,7 @@ local MAX_SLOT = 180
 local F = module.Feature("actionBarProfiles", { enabled = true, bindings = false })
 local Get = F.Get
 
-local function Say(textValue) CUI.Print("|cff4cc9f0Action Bars:|r " .. textValue) end
+local function Say(textValue) CUI.Print("|cff4cc9f0Action Bars:|r " .. CUI.SentenceCase(textValue)) end
 local function Plain(val, kind)
     if not (issecretvalue and issecretvalue(val)) and type(val) == (kind or "number") then return val end
 end

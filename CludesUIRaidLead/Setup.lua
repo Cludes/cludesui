@@ -28,7 +28,7 @@ local lastLayout -- target[name] = group from before the last sort
 local widget = CreateFrame("Frame")
 
 local function Say(textValue)
-    local line = "|cff4cc9f0Raid Lead:|r " .. textValue
+    local line = "|cff4cc9f0Raid Lead:|r " .. ((CUI and CUI.SentenceCase) and CUI.SentenceCase(textValue) or textValue)
     if CUI and CUI.Print then
         CUI.Print(line)
     else

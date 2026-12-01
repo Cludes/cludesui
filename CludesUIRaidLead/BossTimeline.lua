@@ -86,7 +86,7 @@ end
 
 local function Font() return CUI.GetFontPath(nil) end
 local function Secret(val) return issecretvalue and issecretvalue(val) end
-local function Say(textValue) CUI.Print("|cff4cc9f0Raid Lead:|r " .. textValue) end
+local function Say(textValue) CUI.Print("|cff4cc9f0Raid Lead:|r " .. CUI.SentenceCase(textValue)) end
 
 local function Keywords(category)
     local entries = {}

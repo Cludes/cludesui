@@ -21,7 +21,7 @@ local queue = {}
 local sharing = false
 local waiter = CreateFrame("Frame")
 
-local function Say(text) CUI.Print("|cff4cc9f0Quest Sharing:|r " .. CUI.L(text)) end
+local function Say(text) CUI.Print("|cff4cc9f0Quest Sharing:|r " .. CUI.SentenceCase(CUI.L(text))) end
 local function Secret(v) return v ~= nil and issecretvalue and issecretvalue(v) end
 
 local function GroupUnits()
@@ -110,7 +110,7 @@ local function Share()
         parts[#parts + 1] = quest.lacking and ("%s (%s)"):format(quest.title, table.concat(quest.lacking, ", ")) or quest.title
     end
     sharing = true
-    CUI.Print(("|cff4cc9f0Quest Sharing:|r %s %s"):format(CUI.L("sharing"), table.concat(parts, "; ")))
+    CUI.Print(("|cff4cc9f0Quest Sharing:|r %s %s"):format(CUI.SentenceCase(CUI.L("sharing")), table.concat(parts, "; ")))
     ShareNext()
 end
 

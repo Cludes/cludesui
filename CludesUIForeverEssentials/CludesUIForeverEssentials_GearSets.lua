@@ -26,7 +26,7 @@ local queuedSet -- a set to wear once combat ends
 local previous -- the set worn before an automatic swap
 
 local function Font() return CUI.GetFontPath("essentials") end
-local function Say(textValue) CUI.Print("|cff4cc9f0Gear Sets:|r " .. textValue) end
+local function Say(textValue) CUI.Print("|cff4cc9f0Gear Sets:|r " .. CUI.SentenceCase(textValue)) end
 
 --- { {id, name, icon, equipped}, ... } sorted by name.
 function module.GearSetList()
