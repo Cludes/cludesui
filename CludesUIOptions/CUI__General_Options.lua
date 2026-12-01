@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Reset Dungeons",
+                desc = "/creset resets your dungeons, or says why it cannot, and how many you have entered this hour.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Cooldown Ready Alerts",
                 desc = "Profession Cooldowns: while you play, chat says once when a transmute, Mooncloth or other long cooldown becomes ready.",
             },

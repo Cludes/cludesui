@@ -440,7 +440,14 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             tooltip = "Entering a dungeon you have cleared before, chat says your best time there and your average. Only runs with a boss killed count.",
             getValue = function() return IT.Get("pastRuns") end,
             setValue = function(val) ITSet("pastRuns", val and true or false) end,
-        }, { type = "label", text = "" })
+        }, CUI._InstanceReset and {
+            type = "labeledButton",
+            text = "Reset Dungeons",
+            buttonText = "Reset",
+            width = 90,
+            tooltip = "Resets your dungeons, or says why it cannot (leave the dungeon first, or only the group leader can). Also /creset.",
+            onClick = function() CUI._InstanceReset.Reset() end,
+        } or { type = "label", text = "" })
         cursorY = cursorY - height
         if not itOff() then
             local runs = IT.Runs()
