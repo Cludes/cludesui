@@ -195,8 +195,15 @@ end)
 local PREFIX = "CUIRC"
 local AMULET = 16309
 local WAIT = 2
-local amulets, fires, asking = {}, {}, false
+local amulets, fires, durabilities, asking = {}, {}, {}, false
 local FIRE = 2 -- UnitResistance school index
+
+-- Your lowest gear durability in percent (100 when nothing is worn down).
+local function MyDurability()
+    local GC = CUI._GearCheck
+    local worst = GC and GC.Worn and GC.Worn(101)[1]
+    return worst and worst.pct or 100
+end
 
 local function MyFire()
     local value = Plain(select(2, UnitResistance("player", FIRE)))
@@ -213,6 +220,7 @@ function AskAmulets()
     asking = true
     wipe(amulets)
     wipe(fires)
+    wipe(durabilities)
     C_ChatInfo.SendAddonMessage(PREFIX, "Q", IsInRaid() and "RAID" or "PARTY")
     C_Timer.After(WAIT, function()
         asking = false
@@ -238,6 +246,15 @@ function AskAmulets()
         if count > 0 then
             parts[#parts + 1] = CUI.Lf("Fire resistance: average %1$d, lowest %2$s %3$d.", math.floor(total / count + 0.5), lowName, lowValue)
         end
+        -- The most worn-down gear among those who answered (and you).
+        durabilities[UnitName("player")] = MyDurability()
+        local worstName, worstPct
+        for name, pct in pairs(durabilities) do
+            if not worstPct or pct < worstPct then worstName, worstPct = name, pct end
+        end
+        if worstPct and worstPct < 100 then
+            parts[#parts + 1] = CUI.Lf("Lowest durability: %1$s %2$d%%.", worstName, worstPct)
+        end
         CUI.Print("|cff4cc9f0" .. CUI.L("Raid Check:") .. "|r " .. table.concat(parts, " "))
     end)
 end
@@ -254,13 +271,17 @@ comms:SetScript("OnEvent", function(_, _, prefix, text, _, sender)
         if repliedAt[name] and now - repliedAt[name] < 5 then return end
         repliedAt[name] = now
         local fire = MyFire()
-        C_ChatInfo.SendAddonMessage(PREFIX, (HaveAmulet() and "A1" or "A0") .. (fire and (" F" .. fire) or ""), "WHISPER", sender)
+        C_ChatInfo.SendAddonMessage(PREFIX, (HaveAmulet() and "A1" or "A0") .. (fire and (" F" .. fire) or "") .. " D" .. MyDurability(), "WHISPER", sender)
     elseif asking then
-        -- "A1" or "A0", then " F<fire resistance>" from players on this version.
-        local has, fire = text:match("^A([01])%s*F?(%d*)$")
+        -- "A1" or "A0", then " F<fire resistance>" and " D<durability %>" from
+        -- players on newer versions.
+        local has = text:match("^A([01])")
         if has then
             amulets[name] = has == "1"
-            if fire ~= "" then fires[name] = tonumber(fire) end
+            local fire = text:match(" F(%d+)")
+            if fire then fires[name] = tonumber(fire) end
+            local dura = text:match(" D(%d+)")
+            if dura then durabilities[name] = tonumber(dura) end
         end
     end
 end)

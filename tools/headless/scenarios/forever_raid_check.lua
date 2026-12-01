@@ -81,8 +81,8 @@ CUI._RaidCheck.Apply()
 wipe(said)
 CUI.Print = function(t) said[#said + 1] = (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 CUI._RaidCheck.Show()
-HARNESS_FIRE_EVENT("CHAT_MSG_ADDON", "CUIRC", "A1 F120", "WHISPER", "Tanky-Realm")
-HARNESS_FIRE_EVENT("CHAT_MSG_ADDON", "CUIRC", "A0 F15", "WHISPER", "Holy")
+HARNESS_FIRE_EVENT("CHAT_MSG_ADDON", "CUIRC", "A1 F120 D96", "WHISPER", "Tanky-Realm")
+HARNESS_FIRE_EVENT("CHAT_MSG_ADDON", "CUIRC", "A0 F15 D12", "WHISPER", "Holy")
 for _ = 1, 25 do HARNESS_ADVANCE(0.1) end
 OUT:write("== amulet: " .. tostring(said[#said]) .. string.char(10))
 OUT:write("== asked with: " .. tostring(sentAddon[1]) .. string.char(10))
