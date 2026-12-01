@@ -18,7 +18,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 local _, module = ...
 
-local F = module.Feature("dungeonQuests", { enabled = true, summary = true, acceptShared = false })
+local F = module.Feature("dungeonQuests", { enabled = true, summary = true, acceptShared = false, turnIns = true })
 local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
 local J = module.Journal
 
@@ -222,6 +222,21 @@ local function SummaryLine(dungeon)
     return line .. groupNote
 end
 
+-- Leaving a dungeon: its quests in your log that are now complete, with
+-- where each was given (usually where it is handed in), or nil.
+local function TurnInLine(dungeon)
+    local ready = {}
+    for _, row in ipairs(QuestsOf(dungeon)) do
+        local id = row.quest[QUEST_ID]
+        if row.standing == "log" and C_QuestLog.IsComplete and C_QuestLog.IsComplete(id) then
+            local where = row.quest[QUEST_WHERE]
+            ready[#ready + 1] = where and ("%s (%s)"):format(row.quest[QUEST_NAME], where) or row.quest[QUEST_NAME]
+        end
+    end
+    if #ready == 0 then return nil end
+    return CUI.L("Ready to hand in:") .. " " .. table.concat(ready, ", ") .. "."
+end
+
 local events = CreateFrame("Frame")
 events:SetScript("OnEvent", function(_, event)
     if event == "QUEST_DETAIL" then
@@ -237,6 +252,10 @@ events:SetScript("OnEvent", function(_, event)
         local dungeon = DM and DM.State and DM.State()
         local inside = IsInInstance()
         if not inside then
+            if lastSummary and Get("turnIns") then
+                local line = TurnInLine(lastSummary)
+                if line then Say(line) end
+            end
             lastSummary = nil
             return
         end
@@ -261,6 +280,7 @@ CUI._DungeonQuests = {
     Cfg = Cfg,
     Apply = Apply,
     SummaryLine = SummaryLine,
+    TurnInLine = TurnInLine,
     QuestsOf = QuestsOf,
     ShareAll = ShareAll,
     IsDungeonQuest = IsDungeonQuest,

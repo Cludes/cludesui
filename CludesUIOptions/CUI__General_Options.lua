@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Turn-In Reminder on Leaving",
+                desc = "Leaving a dungeon, chat names its quests you have completed and where each was given.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Where to Level",
                 desc = "/czones lists the zones and dungeons that suit your level now, with their level ranges.",
             },

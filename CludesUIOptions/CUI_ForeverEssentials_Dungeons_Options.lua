@@ -80,6 +80,14 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
                 end,
             })
             cursorY = cursorY - height
+            _, height = W:DualRow(hostFrame, cursorY, {
+                type = "toggle",
+                text = "Turn-In Reminder on Leaving",
+                tooltip = "Leaving a dungeon, a chat line names its quests you have now completed and where each was given, so none is forgotten.",
+                getValue = function() return DQ.Get("turnIns") end,
+                setValue = function(val) DQ.Cfg().turnIns = val and true or false end,
+            }, { type = "label", text = "" })
+            cursorY = cursorY - height
         end
         local BK = CUI._BossKills
         if BK then

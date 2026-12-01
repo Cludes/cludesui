@@ -78,4 +78,13 @@ HARNESS_FIRE_EVENT("QUEST_DETAIL")
 GetQuestID = function() return 99999 end
 HARNESS_FIRE_EVENT("QUEST_DETAIL")
 OUT:write("== accepted " .. accepted .. " (a dungeon quest yes, another quest no)\n")
+
+-- Leaving: the quest in your log is now complete, so the turn-in line names it.
+C_QuestLog.IsComplete = function(id) return id == inLogId end
+wipe(printed)
+OUT:write("== turn-in line: " .. tostring(DQ.TurnInLine(dungeon)) .. "\n")
+IsInInstance = function() return false, "none" end
+HARNESS_FIRE_EVENT("ZONE_CHANGED_NEW_AREA")
+for _ = 1, 30 do HARNESS_ADVANCE(0.1) end
+OUT:write("== on leaving: " .. (#printed > 0 and table.concat(printed, " / ") or "nothing") .. "\n")
 CUI.Print = oldPrint
