@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Past Runs When You Enter",
+                desc = "Instance Tracker: entering a dungeon you have cleared before, chat says your best time there and your average.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Quest Level in Quest Window",
                 desc = "A quest's title in the quest window shows its level, coloured by how hard it is for you, before you accept it.",
             },

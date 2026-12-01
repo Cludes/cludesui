@@ -433,6 +433,15 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             setValue = function(val) ITSet("summary", val and true or false) end,
         })
         cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Past Runs When You Enter",
+            disabled = itOff,
+            tooltip = "Entering a dungeon you have cleared before, chat says your best time there and your average. Only runs with a boss killed count.",
+            getValue = function() return IT.Get("pastRuns") end,
+            setValue = function(val) ITSet("pastRuns", val and true or false) end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
         if not itOff() then
             local runs = IT.Runs()
             for idx = 1, math.min(#runs, 6), 2 do

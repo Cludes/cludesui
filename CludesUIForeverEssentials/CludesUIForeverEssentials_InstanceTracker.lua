@@ -19,7 +19,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 local _, module = ...
 
-local DEFAULTS = { enabled = false, cap = 10, hud = true, summary = true }
+local DEFAULTS = { enabled = false, cap = 10, hud = true, summary = true, pastRuns = true }
 local F = module.Feature(
     "instanceTracker",
     DEFAULTS,
@@ -114,9 +114,16 @@ copyEvents:SetScript("OnEvent", function(_, evt, unitToken)
     end
 end)
 
+-- Your past runs of an instance: "best 31m, average 38m over 4 runs", or nil.
+-- Only real runs count: a boss killed and at least five minutes inside.
+local PastRuns
 local function StartVisit(reload)
     local name, _, _, _, _, _, _, mapID = GetInstanceInfo()
     if visit and visit.map == mapID then return end -- still the same visit
+    if not reload and Get("pastRuns") then
+        local past = PastRuns(name)
+        if past then Say(past) end
+    end
     visit = { map = mapID, name = name, start = time(), deaths = 0, xp = 0, items = 0, bosses = 0, money = GetMoney(), loot = {} }
     lastXP, lastMax = UnitXP("player"), UnitXPMax("player")
     if not reload then
@@ -142,6 +149,21 @@ local function StartVisit(reload)
 end
 
 local function Plural(n, word) return ("%d %s%s"):format(n, word, n == 1 and "" or "s") end
+
+function PastRuns(name)
+    local best, total, count = nil, 0, 0
+    for _, run in ipairs(Store().runs[UnitGUID("player")] or {}) do
+        if run.name == name and (run.bosses or 0) > 0 and (run.seconds or 0) >= 300 then
+            count = count + 1
+            total = total + run.seconds
+            if not best or run.seconds < best then best = run.seconds end
+        end
+    end
+    if count == 0 then return nil end
+    local function M(s) return ("%dm"):format(math.floor(s / 60 + 0.5)) end
+    if count == 1 then return ("Your last run of %s took %s."):format(name, M(best)) end
+    return ("Your best run of %s took %s, and %s on average over %d runs."):format(name, M(best), M(total / count), count)
+end
 -- Item link colours worth naming in a run's summary: rare, epic, legendary.
 local NOTABLE = { ["0070dd"] = true, ["a335ee"] = true, ["ff8000"] = true }
 local MAX_LOOT = 6
@@ -216,6 +238,7 @@ end
 
 --- This character's recent runs, newest first.
 function module.InstanceRuns() return Store().runs[UnitGUID("player")] or {} end
+function module.InstancePastRuns(name) return PastRuns(name) end
 
 -------------------------------------------------------------------------------
 --  HUD
@@ -357,6 +380,7 @@ CUI._InstanceTracker = {
     Apply = Apply,
     Count = module.InstanceCount,
     Runs = module.InstanceRuns,
+    PastRuns = module.InstancePastRuns,
 }
 
 F.Start(Apply, {
