@@ -309,6 +309,20 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
             })
             cursorY = cursorY - height
         end
+        local HM = CUI._BGHealers
+        if HM then
+            _, height = W:DualRow(hostFrame, cursorY, {
+                type = "toggle",
+                text = "Healer Marks",
+                tooltip = "In battlegrounds, a healer icon above each enemy healer's nameplate. Healers are read from the scoreboard (healing at least twice their damage), so one shows once they have healed.",
+                getValue = function() return HM.Get("enabled") end,
+                setValue = function(val)
+                    HM.Cfg().enabled = val and true or false
+                    HM.Apply()
+                end,
+            }, { type = "label", text = "" })
+            cursorY = cursorY - height
+        end
     end
 
     cursorY = _G._CUI_BuildForeverPvPAuras(hostFrame, cursorY)

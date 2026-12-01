@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Healer Marks in Battlegrounds",
+                desc = "Off by default (PvP page): a healer icon above each enemy healer's nameplate in battlegrounds, read from the scoreboard.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "LFM Board",
                 desc = "/cboard: group adverts from the chat channels in one list, with the dungeon and how long ago; click one to whisper the poster, or right-click to watch that dungeon and be told about new adverts. Each advert shows the roles it needs, and LFM 6 can sit on any data bar.",
             },

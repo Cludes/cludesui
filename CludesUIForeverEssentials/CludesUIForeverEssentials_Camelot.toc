@@ -78,6 +78,7 @@ CludesUIForeverEssentials_DeclineDuels.lua
 CludesUIForeverEssentials_BGRelease.lua
 CludesUIForeverEssentials_HonorTracker.lua
 CludesUIForeverEssentials_BGHistory.lua
+CludesUIForeverEssentials_BGHealers.lua
 CludesUIForeverEssentials_XP.lua
 CludesUIForeverEssentials_KillXP.lua
 CludesUIForeverEssentials_Layers.lua
