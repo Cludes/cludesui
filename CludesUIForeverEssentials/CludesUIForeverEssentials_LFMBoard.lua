@@ -1,0 +1,274 @@
+if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_ClientGate.lua)
+local CUI = CludesUI
+if not (CUI and CUI.IS_FOREVER) then return end
+-------------------------------------------------------------------------------
+--  CludesUIForeverEssentials_LFMBoard.lua  (WoW Forever only)
+--  LFM Board (/cboard): group adverts from the public chat channels ("LFM
+--  Deadmines need heal", "LF2M strat") gathered into one list, newest first,
+--  with the dungeon each one is for, who posted it and how long ago. My Level
+--  keeps it to dungeons around your level; clicking a line whispers the
+--  poster. Chat itself is never changed. A poster's newer advert replaces
+--  their older one, and adverts older than ten minutes drop off.
+-------------------------------------------------------------------------------
+local _, module = ...
+
+local F = module.Feature("lfmBoard", { enabled = true, myLevel = true })
+local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
+local Kit = CUI.Kit
+
+local MAX_AGE = 600
+local SHOWN = 14
+local LEVEL_SLACK = 3
+
+-- Words players use for each dungeon (lower case, whole words), with the
+-- dungeon's journal name (its level range comes from the journal).
+local DUNGEONS = {
+    { "Ragefire Chasm", { "rfc", "ragefire" } },
+    { "The Hall of Thanes", { "thanes" } },
+    { "Wailing Caverns", { "wc", "wailing" } },
+    { "The Deadmines", { "deadmines", "vc" } },
+    { "Ruins of Lordaeron", { "lordaeron" } },
+    { "Shadowfang Keep", { "sfk", "shadowfang" } },
+    { "Blackfathom Deeps", { "bfd", "blackfathom" } },
+    { "The Stockade", { "stocks", "stockade", "stockades" } },
+    { "Excavation Site: Wetlands", { "excavation" } },
+    { "Gnomeregan", { "gnomer", "gnomeregan" } },
+    { "Razorfen Kraul", { "rfk", "kraul" } },
+    { "City of Dalaran", { "dalaran" } },
+    { "Scarlet Monastery - Graveyard", { "gy", "graveyard" } },
+    { "Scarlet Monastery - Library", { "lib", "library" } },
+    { "Scarlet Monastery - Armory", { "arm", "armory", "armoury" } },
+    { "Scarlet Monastery - Cathedral", { "cath", "cathedral" } },
+    { "Razorfen Downs", { "rfd", "downs" } },
+    { "The Drowned City", { "drowned" } },
+    { "Uldaman", { "ulda", "uldaman", "uld" } },
+    { "Krol'dok Stronghold", { "kroldok", "krol'dok" } },
+    { "Zul'Farrak", { "zf", "zulfarrak", "zul'farrak" } },
+    { "Maraudon", { "mara", "maraudon" } },
+    { "Sunken Temple", { "st", "sunken" } },
+    { "Alcaz Prison", { "alcaz" } },
+    { "Blackrock Depths", { "brd" } },
+    { "Lower Blackrock Spire", { "lbrs" } },
+    { "Upper Blackrock Spire", { "ubrs" } },
+    { "Dire Maul", { "dme", "dmw", "dmn", "tribute", "diremaul" } },
+    { "Scholomance", { "scholo", "scholomance" } },
+    { "Stratholme", { "strat", "stratholme" } },
+    { "Blackmaw Hold", { "blackmaw" } },
+    { "Shaper's Terrace", { "shaper", "shapers", "shaper's" } },
+    { "Onyxia's Lair", { "ony", "onyxia" } },
+    { "The Barrow Deeps", { "barrow" } },
+    { "Hyjal Summit", { "hyjal" } },
+}
+local BY_WORD = {}
+for _, d in ipairs(DUNGEONS) do
+    for _, word in ipairs(d[2]) do BY_WORD[word] = d[1] end
+end
+
+local adverts = {} -- name -> { name, dungeon, text, at, seeking }
+
+local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) and v or nil end
+
+-- "lfm", "lf2m", "lfg", "need heal", "looking for": an advert, and whether
+-- the poster is a player looking for a group rather than a group.
+local function Intent(lower)
+    local lfm = lower:find("%f[%w]lf%d*m%f[%W]") or lower:find("%f[%w]need%f[%W]") or lower:find("looking for more")
+    local lfg = lower:find("%f[%w]lfg%f[%W]") or lower:find("looking for group")
+    local lf = lower:find("%f[%w]lf%f[%W]")
+    if lfm or lf then return true, false end
+    if lfg then return true, true end
+    return false
+end
+
+-- The dungeon a message names, or nil. "dm" alone is the Deadmines unless a
+-- Dire Maul wing word is there too; "sm" alone is the Scarlet Monastery.
+local function DungeonOf(lower)
+    local words = {}
+    for word in lower:gsub("[^%w']", " "):gmatch("%S+") do words[#words + 1] = word end
+    for _, word in ipairs(words) do
+        if BY_WORD[word] then return BY_WORD[word] end
+    end
+    for i, word in ipairs(words) do
+        if word == "dm" then
+            local nextWord = words[i + 1]
+            if nextWord == "east" or nextWord == "west" or nextWord == "north" or lower:find("tribute") then return "Dire Maul" end
+            return "The Deadmines"
+        end
+        if word == "sm" then return "Scarlet Monastery" end
+    end
+end
+
+local function Levels(name)
+    local data = module.Journal and module.Journal.QuestData
+    if not data then return nil end
+    for _, d in ipairs(data) do
+        if d.name == name and d.levels then return d.levels[1], d.levels[2] end
+    end
+end
+
+local function Note(message, author)
+    message, author = Plain(message), Plain(author)
+    if type(message) ~= "string" or type(author) ~= "string" then return end
+    local name = author:gsub("%-.*$", "")
+    if name == UnitName("player") then return end
+    local lower = message:lower()
+    local wanted, seeking = Intent(lower)
+    if not wanted then return end
+    local dungeon = DungeonOf(lower)
+    if not dungeon then return end
+    adverts[name] = { name = name, full = author, dungeon = dungeon, text = message, at = time(), seeking = seeking }
+end
+
+-- The current adverts, newest first, filtered to your level if asked.
+local function List()
+    local now, level = time(), UnitLevel("player") or 0
+    local out = {}
+    for name, ad in pairs(adverts) do
+        if now - ad.at > MAX_AGE then
+            adverts[name] = nil
+        else
+            local low, high = Levels(ad.dungeon)
+            local fits = not low or (level >= low - LEVEL_SLACK and level <= high + LEVEL_SLACK)
+            if fits or not Get("myLevel") then out[#out + 1] = ad end
+        end
+    end
+    table.sort(out, function(a, b) return a.at > b.at end)
+    return out
+end
+
+local function Ago(seconds)
+    if seconds < 60 then return CUI.L("now") end
+    return CUI.Lf("%dm", math.floor(seconds / 60))
+end
+
+-------------------------------------------------------------------------------
+--  Window
+-------------------------------------------------------------------------------
+local WIN_W = 460
+local window
+local lines = {}
+local Refresh
+
+local function Whisper(name)
+    local SendTell = (ChatFrameUtil and ChatFrameUtil.SendTell) or ChatFrame_SendTell
+    if SendTell then SendTell(name, DEFAULT_CHAT_FRAME) end
+end
+
+local function Line(index)
+    local line = lines[index]
+    if line then return line end
+    line = CreateFrame("Button", nil, window)
+    line:SetHeight(Kit.ROW_H)
+    line:SetPoint("TOPLEFT", 10, -(Kit.HEADER_H + 34) - (index - 1) * Kit.ROW_H)
+    line:SetPoint("RIGHT", -10, 0)
+    line.dungeon = line:CreateFontString(nil, "OVERLAY")
+    Kit.Font(line.dungeon, Kit.SMALL_SIZE, "essentials")
+    line.dungeon:SetPoint("LEFT")
+    line.dungeon:SetWidth(120)
+    line.dungeon:SetJustifyH("LEFT")
+    line.dungeon:SetWordWrap(false)
+    line.age = line:CreateFontString(nil, "OVERLAY")
+    Kit.Font(line.age, Kit.SMALL_SIZE, "essentials")
+    line.age:SetPoint("RIGHT")
+    line.text = line:CreateFontString(nil, "OVERLAY")
+    Kit.Font(line.text, Kit.SMALL_SIZE, "essentials")
+    line.text:SetPoint("LEFT", line.dungeon, "RIGHT", 6, 0)
+    line.text:SetPoint("RIGHT", line.age, "LEFT", -6, 0)
+    line.text:SetJustifyH("LEFT")
+    line.text:SetWordWrap(false)
+    local hover = line:CreateTexture(nil, "BACKGROUND")
+    hover:SetAllPoints()
+    hover:SetColorTexture(1, 1, 1, 0.06)
+    hover:Hide()
+    line:SetScript("OnEnter", function(self)
+        hover:Show()
+        if self.ad then CUI.ShowWidgetTooltip(self, self.ad.full .. "\n" .. self.ad.text .. "\n\n" .. CUI.L("Click to whisper.")) end
+    end)
+    line:SetScript("OnLeave", function()
+        hover:Hide()
+        CUI.HideWidgetTooltip()
+    end)
+    line:SetScript("OnClick", function(self) if self.ad then Whisper(self.ad.full) end end)
+    lines[index] = line
+    return line
+end
+
+function Refresh()
+    if not (window and window:IsShown()) then return end
+    local P = Kit.Palette
+    local list = List()
+    local now = time()
+    local count = math.min(#list, SHOWN)
+    for i = 1, count do
+        local ad = list[i]
+        local line = Line(i)
+        line.ad = ad
+        line.dungeon:SetText(ad.dungeon)
+        local ar, ag, ab = Kit.Accent()
+        line.dungeon:SetTextColor(ar, ag, ab)
+        line.text:SetText(ad.name .. ": " .. ad.text)
+        local colour = ad.seeking and P.muted or P.text
+        line.text:SetTextColor(colour[1], colour[2], colour[3])
+        line.age:SetText(Ago(now - ad.at))
+        line.age:SetTextColor(P.muted[1], P.muted[2], P.muted[3])
+        line:Show()
+    end
+    for i = count + 1, #lines do lines[i]:Hide() end
+    window.empty:SetShown(count == 0)
+    window.myLevel:SetActive(Get("myLevel"))
+    window:SetHeight(Kit.HEADER_H + 44 + math.max(count, 1) * Kit.ROW_H)
+end
+
+local ticker
+local function Build()
+    window = Kit.Window("CludesUILFMBoard", WIN_W, 200, CUI.L("LFM Board"), { key = "essentials", special = false })
+    window.myLevel = Kit.Button(window, CUI.L("My Level"), 90, 20, function()
+        Cfg().myLevel = not Get("myLevel")
+        Refresh()
+    end, { key = "essentials", tip = CUI.L("Only dungeons around your level.") })
+    window.myLevel:SetPoint("TOPLEFT", 10, -(Kit.HEADER_H + 6))
+    window.empty = window:CreateFontString(nil, "OVERLAY")
+    Kit.Font(window.empty, Kit.SMALL_SIZE, "essentials")
+    window.empty:SetPoint("TOPLEFT", 10, -(Kit.HEADER_H + 36))
+    window.empty:SetText(CUI.L("No group adverts in the last ten minutes."))
+    local muted = Kit.Palette.muted
+    window.empty:SetTextColor(muted[1], muted[2], muted[3])
+    window:HookScript("OnShow", function()
+        Refresh()
+        ticker = C_Timer.NewTicker(10, Refresh)
+    end)
+    window:HookScript("OnHide", function()
+        if ticker then ticker:Cancel() end
+        ticker = nil
+    end)
+    window:Hide()
+end
+
+local function Toggle()
+    if not window then Build() end
+    window:SetShown(not window:IsShown())
+end
+
+SLASH_CUILFMBOARD1 = "/cboard"
+SlashCmdList.CUILFMBOARD = Toggle
+
+local events = CreateFrame("Frame")
+events:SetScript("OnEvent", function(_, _, message, author)
+    Note(message, author)
+    if window and window:IsShown() then Refresh() end
+end)
+
+local function Apply()
+    events:UnregisterAllEvents()
+    if not Enabled() then
+        wipe(adverts)
+        return
+    end
+    events:RegisterEvent("CHAT_MSG_CHANNEL")
+end
+
+CUI._LFMBoard = {
+    Get = Get, Cfg = Cfg, Apply = Apply, List = List, Note = Note, Toggle = Toggle,
+    DungeonOf = DungeonOf, Window = function() return window end,
+}
+
+F.Start(Apply)

@@ -18,6 +18,7 @@ local GROUPS = {
     { "Dungeons", {
         { "CUIDUNGEONMAP", "Dungeon Map" },
         { "CUILFG", "Looking For Group" },
+        { "CUILFMBOARD", "LFM Board" },
         { "CUIJOURNAL", "Dungeon Journal" },
         { "CUIGROUPINSPECT", "Group Inspect" },
     } },

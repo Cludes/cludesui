@@ -4549,6 +4549,7 @@ local HELP_COMMANDS = {
     { "CUIWAY", "/way", "Set a map waypoint" },
     { "CUIDUNGEONMAP", "/cdmap", "Dungeon Map: the dungeon's route, boss by boss" },
     { "CUILFG", "/clfg", "Looking For Group: browse, apply to and list groups" },
+    { "CUILFMBOARD", "/cboard", "LFM Board: group adverts from chat in one list" },
     { "CUICCMARK", "/ccmark", "CC Marker Bar: raid marks and crowd control assignments" },
     { "CUIQUESTSHARE", "/cshare", "Quest Sharing: share your quests with group members who lack them" },
     { "CUIGROUPQUESTS", "/clfm", "Group Quests: an LFM line for the group quests in your log" },

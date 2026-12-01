@@ -607,5 +607,34 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         cursorY = cursorY - height
     end
 
+    ---------------------------------------------------------------------------
+    --  LFM BOARD
+    ---------------------------------------------------------------------------
+    local LB = CUI._LFMBoard
+    if LB then
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "LFM BOARD", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "LFM Board",
+            tooltip = "Gathers group adverts from the public chat channels (LFM Deadmines, LF2M Strat and the like) into one list with the dungeon, who posted it and how long ago. Chat itself is not changed. /cboard opens it.",
+            getValue = function() return LB.Get("enabled") end,
+            setValue = function(val)
+                LB.Cfg().enabled = val and true or false
+                LB.Apply()
+            end,
+        }, {
+            type = "labeledButton",
+            text = "Group Adverts",
+            buttonText = "Open",
+            width = 90,
+            tooltip = "Opens the LFM Board. Click an advert to whisper its poster. Also /cboard.",
+            onClick = function() LB.Toggle() end,
+        })
+        cursorY = cursorY - height
+    end
+
     return math.abs(cursorY)
 end

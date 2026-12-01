@@ -1,0 +1,48 @@
+-- LFM Board (CludesUIForeverEssentials_LFMBoard.lua, Forever): channel lines
+-- are read for adverts. A level 20 sees Deadmines (dm), SFK and a WC LFG; a
+-- Strat advert is hidden by My Level and shown with it off; a line with no
+-- advert word, a dm east line (Dire Maul), and a newer advert from the same
+-- poster replacing their old one; ten minutes on, the list is empty. The
+-- window opens with a line per advert.
+local CUI = rawget(_G, "CludesUI")
+local LB = CUI._LFMBoard
+if not LB then
+    OUT:write("== no LFM Board on this client\n")
+    return
+end
+UnitLevel = function() return 20 end
+UnitName = function() return "Me" end
+local function Say(author, text) HARNESS_FIRE_EVENT("CHAT_MSG_CHANNEL", text, author) end
+local function Show(label)
+    local out = {}
+    for _, ad in ipairs(LB.List()) do out[#out + 1] = ad.dungeon .. " <" .. ad.name .. (ad.seeking and " LFG" or "") .. ">" end
+    OUT:write(("== %s: %s\n"):format(label, #out > 0 and table.concat(out, ", ") or "nothing"))
+end
+CludesUIDB.lfmBoard = nil
+LB.Apply()
+Say("Tanky-Realm", "LFM DM need heal and 1 dps")
+HARNESS_ADVANCE(1)
+Say("Healz", "LF2M SFK quests")
+HARNESS_ADVANCE(1)
+Say("Newbie", "LFG WC, priest healer")
+Say("Seller", "WTS Linen Cloth cheap")
+Say("Old", "LF1M strat live")
+Say("Sixty", "LFM dm east jump run")
+Show("level 20, My Level on")
+LB.Cfg().myLevel = false
+Show("My Level off")
+LB.Cfg().myLevel = nil
+Say("Tanky-Realm", "LFM Gnomer need tank")
+Show("Tanky moves to Gnomeregan")
+OUT:write("== words: sm = " .. tostring(LB.DungeonOf("lfm sm cath")) .. ", gy = " .. tostring(LB.DungeonOf("lf2m gy")) .. ", stocks = " .. tostring(LB.DungeonOf("lfm stocks")) .. "\n")
+LB.Toggle()
+local w = LB.Window()
+local shown = 0
+for _, child in ipairs({ w:GetChildren() }) do
+    if child.ad and child:IsShown() then shown = shown + 1 end
+end
+OUT:write(("== window shown %s with %d adverts\n"):format(tostring(w:IsShown()), shown))
+local realTime = time
+time = function() return realTime() + 700 end
+Show("ten minutes later")
+time = realTime

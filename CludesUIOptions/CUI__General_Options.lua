@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "LFM Board",
+                desc = "/cboard: group adverts from the chat channels in one list, with the dungeon and how long ago; click one to whisper the poster.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Ready Check Summary",
                 desc = "When a ready check you started ends, one chat line names who was not ready and who did not answer.",
             },

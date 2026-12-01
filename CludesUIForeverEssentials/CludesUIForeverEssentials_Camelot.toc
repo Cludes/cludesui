@@ -64,6 +64,7 @@ CludesUIForeverEssentials_AutoSummon.lua
 CludesUIForeverEssentials_BossKills.lua
 CludesUIForeverEssentials_LFG.lua
 CludesUIForeverEssentials_LFGWindow.lua
+CludesUIForeverEssentials_LFMBoard.lua
 CludesUIForeverEssentials_CCMarks.lua
 CludesUIForeverEssentials_ResHelper.lua
 CludesUIForeverEssentials_PullWatch.lua
