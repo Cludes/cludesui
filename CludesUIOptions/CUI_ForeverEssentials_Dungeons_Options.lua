@@ -580,7 +580,16 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
                 GJ.Cfg().enabled = val and true or false
                 GJ.Apply()
             end,
-        }, { type = "label", text = "" })
+        }, CUI._WhisperInvite and {
+            type = "toggle",
+            text = "Whisper Invite",
+            tooltip = "Someone who whispers you just inv or invite gets a party invite, and chat says so. When you cannot invite, chat says why.",
+            getValue = function() return CUI._WhisperInvite.Get("enabled") end,
+            setValue = function(val)
+                CUI._WhisperInvite.Cfg().enabled = val and true or false
+                CUI._WhisperInvite.Apply()
+            end,
+        } or { type = "label", text = "" })
         cursorY = cursorY - height
     end
 

@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Whisper Invite",
+                desc = "Off by default (Dungeons page, Group Joins): someone who whispers you inv or invite gets a party invite.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Reagent Uses on Tooltips",
                 desc = "Trade page, Professions: an item's tooltip names the recipes you know that use it, once you have opened each profession window.",
             },
