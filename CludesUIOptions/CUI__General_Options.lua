@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Boss Kill Screenshot",
+                desc = "Off by default (Questing page, beside Level-Up Screenshot): takes a screenshot the first time each character kills a dungeon or raid boss.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Quest Levels in NPC Lists",
                 desc = "Off by default (Questing page, Quest Log section): the quests a character offers in its chat window or greeting list show their coloured level.",
             },

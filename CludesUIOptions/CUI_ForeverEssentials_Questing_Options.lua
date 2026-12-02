@@ -601,7 +601,16 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
                     CUI._LevelShot.Cfg().enabled = val and true or false
                     CUI._LevelShot.Apply()
                 end,
-            }, { type = "label", text = "" })
+            }, {
+                type = "toggle",
+                text = "Boss Kill Screenshot",
+                tooltip = "The first time this character kills each dungeon or raid boss, a screenshot is taken a moment later. It is saved in your Screenshots folder.",
+                getValue = function() return CUI._LevelShot.Get("bossKills") end,
+                setValue = function(val)
+                    CUI._LevelShot.Cfg().bossKills = val and true or false
+                    CUI._LevelShot.Apply()
+                end,
+            })
             cursorY = cursorY - height
         end
 

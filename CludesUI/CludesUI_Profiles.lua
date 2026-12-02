@@ -2983,6 +2983,7 @@ local FULL_EXPORT_EXCLUDED = {
     mageArmorByChar = true,
     classBuffByChar = true,
     spellUprankChars = true,
+    levelShotKills = true,
     global = true,
     cogSeen = true,
 }
