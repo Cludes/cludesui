@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Decline Invites from Strangers",
+                desc = "Off by default (General page, Spam Filter): party invites from anyone not on your friends list or in your guild are turned down.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Whisper Invite",
                 desc = "Off by default (Dungeons page, Group Joins): someone who whispers you inv or invite gets a party invite.",
             },

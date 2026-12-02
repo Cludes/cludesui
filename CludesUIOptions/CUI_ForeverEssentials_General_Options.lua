@@ -1125,6 +1125,19 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             end,
         } or { type = "label", text = "" })
         cursorY = cursorY - height
+        if CUI._DeclineParty then
+            _, height = W:DualRow(hostFrame, cursorY, {
+                type = "toggle",
+                text = "Decline Invites from Strangers",
+                tooltip = "Party invites from anyone not on your friends list and not in your guild are turned down for you, and chat says who asked. Friends and guildmates still get the game's prompt.",
+                getValue = function() return CUI._DeclineParty.Get("enabled") end,
+                setValue = function(val)
+                    CUI._DeclineParty.Cfg().enabled = val and true or false
+                    CUI._DeclineParty.Apply()
+                end,
+            }, { type = "label", text = "" })
+            cursorY = cursorY - height
+        end
     end
 
     return math.abs(cursorY)
