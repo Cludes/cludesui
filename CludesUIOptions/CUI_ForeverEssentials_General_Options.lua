@@ -573,7 +573,16 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         width = 90,
         tooltip = "Lists the zones and dungeons that suit your level now, with their level ranges. Also /czones.",
         onClick = function() ZL.WhereToLevel() end,
-    }, { type = "label", text = "" })
+    }, {
+        type = "toggle",
+        text = "Zone Level Note",
+        tooltip = "When you enter a zone, a chat line gives its level range against your level, once per zone each time you log in. Not inside dungeons.",
+        getValue = function() return ZL.Get("note") end,
+        setValue = function(val)
+            ZL.Cfg().note = val and true or false
+            ZL.Apply()
+        end,
+    })
     cursorY = cursorY - height
 
     -- Quest Area Tint (CludesUIForeverEssentials_QuestAreaTint.lua) | Zone Info

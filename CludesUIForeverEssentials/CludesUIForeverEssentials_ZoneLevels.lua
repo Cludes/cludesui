@@ -23,7 +23,7 @@ local _, module = ...
 -- Settings live in CludesUIDB.zoneLevels; unset keys read these.
 --   enabled   Show Zone Levels
 --   fishing   Show Fishing Skill
-local F = module.Feature("zoneLevels", { enabled = false, fishing = false })
+local F = module.Feature("zoneLevels", { enabled = false, fishing = false, note = false })
 
 -- uiMapID = { min, max }
 local LEVELS = {
@@ -242,9 +242,63 @@ local function Build()
     hooksecurefunc(labelText.Name, "SetText", OnLabelName)
 end
 
+-------------------------------------------------------------------------------
+--  Zone Level Note (note, off by default): entering a zone with a known
+--  level range, once per zone each session, a chat line gives the range
+--  against your level. Never inside an instance (no map reading there).
+-------------------------------------------------------------------------------
+local noteEvents, noted = nil, {}
+
+-- The zone you are in with a level range: the map the game puts you on, or
+-- the nearest one above it (a city or a cave inside a zone).
+local function CurrentZone()
+    local mapID = C_Map.GetBestMapForUnit("player")
+    for _ = 1, 4 do
+        if not mapID then return end
+        if LEVELS[mapID] then return mapID end
+        local info = C_Map.GetMapInfo(mapID)
+        mapID = info and info.parentMapID
+    end
+end
+
+local function Note()
+    if IsInInstance() then return end
+    local mapID = CurrentZone()
+    if not mapID or noted[mapID] then return end
+    noted[mapID] = true
+    local info = C_Map.GetMapInfo(mapID)
+    local name = info and info.name
+    if type(name) ~= "string" or name == "" then return end
+    local low, high = LEVELS[mapID][1], LEVELS[mapID][2]
+    local level = UnitLevel("player") or 1
+    local where
+    if level < low then
+        where = CUI.Lf("You are level %d, below it.", level)
+    elseif level > high then
+        where = CUI.Lf("You are level %d, above it.", level)
+    else
+        where = CUI.Lf("You are level %d, right for it.", level)
+    end
+    CUI.Print("|cff4cc9f0" .. CUI.L("Zone Levels:") .. "|r " .. CUI.Lf("%1$s is for levels %2$d to %3$d.", name, low, high) .. " " .. where)
+end
+
+local function ApplyNote()
+    if not F.Get("note") then
+        if noteEvents then noteEvents:UnregisterAllEvents() end
+        return
+    end
+    if not noteEvents then
+        noteEvents = CreateFrame("Frame")
+        noteEvents:SetScript("OnEvent", Note)
+    end
+    noteEvents:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+    noteEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
+end
+
 -- Nothing exists until a setting is first on; both off, the text hides and
 -- the hook returns at once. The world map loads on demand, so building may wait.
 local function Apply()
+    ApplyNote()
     local any = F.Enabled() or F.Get("fishing")
     if hooked then
         if not any then
