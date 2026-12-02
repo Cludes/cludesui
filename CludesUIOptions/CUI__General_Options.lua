@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Rested XP Full Note",
+                desc = "Off by default (Questing page, Alt Rested XP): while you rest, chat says once when your rested experience is full.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Say When Low on Mana",
                 desc = "Off by default (Combat page, Healer Mana): as a healer in a group, dropping below 10% mana says so once in group chat.",
             },

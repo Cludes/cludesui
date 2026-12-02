@@ -733,7 +733,16 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
                     CUI._AutoRep.Cfg().toNext = val and true or false
                     CUI._AutoRep.Apply()
                 end,
-            }, { type = "label", text = "" })
+            }, CUI._RestedFull and {
+                type = "toggle",
+                text = "Rested XP Full Note",
+                tooltip = "While you rest at an inn or in a city, a chat line says once when your rested experience reaches its cap of a level and a half.",
+                getValue = function() return CUI._RestedFull.Get("enabled") end,
+                setValue = function(val)
+                    CUI._RestedFull.Cfg().enabled = val and true or false
+                    CUI._RestedFull.Apply()
+                end,
+            } or { type = "label", text = "" })
             cursorY = cursorY - height
         end
     end
