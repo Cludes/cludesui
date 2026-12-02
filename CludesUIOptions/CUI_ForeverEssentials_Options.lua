@@ -31,6 +31,7 @@ local PAGE_QUESTING = "Questing"
 local PAGE_COMBAT = "Combat"
 local PAGE_GEAR = "Gear"
 local PAGE_TRADE = "Trade"
+local PAGE_TRINKETS = "Trinkets"
 
 -- Item quality dropdown values and order from Poor up to last, each in its
 -- colour (the General and Loot pages).
@@ -56,8 +57,8 @@ CUI.AtLogin(function()
     CUI:RegisterModule("CludesUIForeverEssentials", {
         title = "Forever Tools",
         description = "Essential tools for WoW Forever.",
-        pages = { PAGE_GENERAL, PAGE_DUNGEONS, PAGE_QUESTING, PAGE_COMBAT, PAGE_GEAR, PAGE_TRADE, PAGE_TRAVEL, PAGE_THREAT, PAGE_LOOT, PAGE_MACROS, PAGE_TRAINING, PAGE_PVP },
-        tabLabels = { [PAGE_DUNGEONS] = "Dungeons & Raids" },
+        pages = { PAGE_GENERAL, PAGE_DUNGEONS, PAGE_QUESTING, PAGE_COMBAT, PAGE_GEAR, PAGE_TRINKETS, PAGE_TRADE, PAGE_TRAVEL, PAGE_THREAT, PAGE_LOOT, PAGE_MACROS, PAGE_TRAINING, PAGE_PVP },
+        tabLabels = { [PAGE_DUNGEONS] = "Dungeons & Raids", [PAGE_TRINKETS] = "Trinket Menu" },
         searchTerms = {
             "flight timer",
             "flight path",
@@ -149,6 +150,9 @@ CUI.AtLogin(function()
             end
             if page == PAGE_TRAINING and _G._CUI_BuildForeverTrainingPage then
                 return _G._CUI_BuildForeverTrainingPage(page, hostFrame, yOffset)
+            end
+            if page == PAGE_TRINKETS and _G._CUI_BuildForeverTrinketsPage then
+                return _G._CUI_BuildForeverTrinketsPage(page, hostFrame, yOffset)
             end
             if page == PAGE_PVP and _G._CUI_BuildForeverPvPPage then
                 return _G._CUI_BuildForeverPvPPage(page, hostFrame, yOffset)

@@ -1,0 +1,36 @@
+<Bindings>
+    <Binding name="CLICK ForeverTrinketMenuSlot1:LeftButton" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuSlot2:LeftButton" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuUseSlot1:LeftButton" header="FOREVERTRINKETMENUSLOTS" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuUseSlot2:LeftButton" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuUseSlot3:LeftButton" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuUseSlot15:LeftButton" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuUseSlot5:LeftButton" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuUseSlot9:LeftButton" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuUseSlot10:LeftButton" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuUseSlot6:LeftButton" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuUseSlot7:LeftButton" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuUseSlot8:LeftButton" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuUseSlot11:LeftButton" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuUseSlot12:LeftButton" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuUseSlot16:LeftButton" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuUseSlot17:LeftButton" category="Trinket Menu">
+    </Binding>
+    <Binding name="CLICK ForeverTrinketMenuUseSlot18:LeftButton" category="Trinket Menu">
+    </Binding>
+</Bindings>

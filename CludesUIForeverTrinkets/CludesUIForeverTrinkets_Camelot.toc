@@ -1,0 +1,15 @@
+## Interface: 16001
+## AllowLoadGameType: camelot
+## Title: |cff4cc9f0CludesUI|r Trinket Menu
+## Category: |cff4cc9f0Cludes|rUI
+## Group: CludesUI
+## Notes: Quick trinket swapping, combat queue and auto-rotation for WoW Forever.
+## Author: Cludes
+## Version: 1.7.0
+## Dependencies: CludesUI
+## SavedVariables: TrinketMenuDB
+## IconTexture: Interface\Icons\INV_Jewelry_Talisman_01
+
+CludesUIForeverTrinkets_Guard.lua
+Locales.lua
+TrinketMenu.lua

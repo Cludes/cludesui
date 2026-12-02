@@ -72,6 +72,7 @@ CUI_ForeverEssentials_MacroModel_Options.lua
 CUI_ForeverEssentials_Macros_Options.lua
 CUI_ForeverEssentials_Training_Options.lua
 CUI_ForeverEssentials_PvP_Options.lua
+CUI_ForeverEssentials_Trinkets_Options.lua
 CUI_Friends_Options.lua
 CUI_Tank_Options.lua
 CUI_TitleLine_Options.lua

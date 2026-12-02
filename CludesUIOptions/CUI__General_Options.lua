@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Trinket Menu",
+                desc = "Quick trinket swapping, a combat queue and auto-rotation, with all its settings on its own Trinket Menu page.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Known Items at Vendors",
                 desc = "Trade page: recipes and anything else you already know are tinted green on vendors, so you never buy them twice.",
             },

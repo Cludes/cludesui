@@ -38,6 +38,7 @@ local GROUPS = {
     } },
     { "Character", {
         { "CUIBIS", "Best in Slot" },
+        { "FOREVERTRINKETMENU", "Trinket Menu", "options" },
         { "CUITALENTBUILDS", "Talent Builds" },
         { "CUIWEAPONSKILLS", "Weapon Skills" },
         { "CUIHISTORY", "Player History" },
@@ -48,9 +49,9 @@ local GROUPS = {
     } },
 }
 
-local function Run(key)
+local function Run(key, arg)
     local handler = SlashCmdList[key]
-    if handler then handler("") end
+    if handler then handler(arg or "") end
 end
 
 -- The menu's groups and entries for loaded commands only: { title, { {key, label} } }.
@@ -72,7 +73,7 @@ local function Show(owner)
         for _, group in ipairs(Entries()) do
             local sub = root:CreateButton(CUI.L(group[1]))
             for _, entry in ipairs(group[2]) do
-                sub:CreateButton(CUI.L(entry[2]), function() Run(entry[1]) end)
+                sub:CreateButton(CUI.L(entry[2]), function() Run(entry[1], entry[3]) end)
             end
         end
     end)
