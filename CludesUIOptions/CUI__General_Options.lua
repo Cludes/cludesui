@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Group Join Note",
+                desc = "Off by default (Dungeons page, Group Joins): when someone joins your party, a chat line gives their level and class.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Low Rank on Tooltips",
                 desc = "General page, under Auto Uprank Spells on Bars: a spell that is not your highest rank says so on its tooltip, with the rank you know.",
             },

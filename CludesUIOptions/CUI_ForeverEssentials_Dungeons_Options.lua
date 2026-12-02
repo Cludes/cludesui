@@ -563,6 +563,28 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
     end
 
     ---------------------------------------------------------------------------
+    --  GROUP JOINS
+    ---------------------------------------------------------------------------
+    local GJ = CUI._GroupJoin
+    if GJ then
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "GROUP JOINS", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Group Join Note",
+            tooltip = "When someone joins your party, a chat line gives their level and class. Not in raids.",
+            getValue = function() return GJ.Get("enabled") end,
+            setValue = function(val)
+                GJ.Cfg().enabled = val and true or false
+                GJ.Apply()
+            end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
+    end
+
+    ---------------------------------------------------------------------------
     --  WEEKLY CHECKLIST
     ---------------------------------------------------------------------------
     local WC = CUI._WeeklyChecklist
