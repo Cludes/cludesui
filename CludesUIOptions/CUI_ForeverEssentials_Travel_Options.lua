@@ -851,5 +851,27 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
         cursorY = cursorY - height
     end
 
+    ---------------------------------------------------------------------------
+    --  CORPSE FINDER
+    ---------------------------------------------------------------------------
+    local CF = CUI._CorpseFinder
+    if CF then
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "CORPSE FINDER", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Corpse Finder",
+            tooltip = "While you are a ghost out in the world, a line at the top of the screen says how far your corpse is and which way to turn. Not inside dungeons, where the game hides positions.",
+            getValue = function() return CF.Get("enabled") end,
+            setValue = function(val)
+                CF.Cfg().enabled = val and true or false
+                CF.Apply()
+            end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
+    end
+
     return math.abs(cursorY)
 end

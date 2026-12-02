@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Corpse Finder",
+                desc = "Off by default (Travel page): as a ghost out in the world, how far your corpse is and which way to turn.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Pick Most Valuable Reward",
                 desc = "Off by default (Questing page): Auto Turn In takes the reward choice that sells for most instead of stopping.",
             },
