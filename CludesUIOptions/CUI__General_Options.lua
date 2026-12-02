@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Full Health and Mana Alert",
+                desc = "Off by default (Combat page): after eating or drinking from below 60%, a sound plays and the taskbar icon flashes once your health and mana are full.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Boss Kill Screenshot",
                 desc = "Off by default (Questing page, beside Level-Up Screenshot): takes a screenshot the first time each character kills a dungeon or raid boss.",
             },

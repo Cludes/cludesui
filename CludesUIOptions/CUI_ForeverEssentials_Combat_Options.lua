@@ -232,6 +232,36 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
     end
 
     ---------------------------------------------------------------------------
+    --  FULL HEALTH AND MANA ALERT
+    ---------------------------------------------------------------------------
+    local RA = CUI._ReadyAlert
+    if RA then
+        local function raOff() return not RA.Get("enabled") end
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "FULL HEALTH AND MANA ALERT", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Full Health and Mana Alert",
+            tooltip = "After your health or mana drops below 60% out of combat, a sound plays and the game's taskbar icon flashes when both are full again, so you can eat and drink with the game in the background.",
+            getValue = function() return not raOff() end,
+            setValue = function(val)
+                RA.Cfg().enabled = val and true or false
+                RA.Apply()
+            end,
+        }, {
+            type = "toggle",
+            text = "Also Say It in Chat",
+            disabled = raOff,
+            tooltip = "A chat line says your health and mana are full as well.",
+            getValue = function() return RA.Get("chat") end,
+            setValue = function(val) RA.Cfg().chat = val and true or false end,
+        })
+        cursorY = cursorY - height
+    end
+
+    ---------------------------------------------------------------------------
     --  TRACKING REMINDER
     ---------------------------------------------------------------------------
     local TR = CUI._TrackingReminder

@@ -86,6 +86,7 @@ CludesUIForeverEssentials_BGHealers.lua
 CludesUIForeverEssentials_XP.lua
 CludesUIForeverEssentials_KillXP.lua
 CludesUIForeverEssentials_LevelShot.lua
+CludesUIForeverEssentials_ReadyAlert.lua
 CludesUIForeverEssentials_Layers.lua
 CludesUIForeverEssentials_AutoDismount.lua
 CludesUIForeverEssentials_CorpseFinder.lua
