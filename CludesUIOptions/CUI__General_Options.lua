@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Low Rank on Tooltips",
+                desc = "General page, under Auto Uprank Spells on Bars: a spell that is not your highest rank says so on its tooltip, with the rank you know.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Dungeon Level Note",
                 desc = "Off by default (General page, under Zone Level Note): entering a dungeon or raid, a chat line gives its level range against yours.",
             },

@@ -279,6 +279,19 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         tooltip = "Choose which windows open in their classic version.",
     })
     cursorY = cursorY - height
+    if CUI._LowRankTip then
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Low Rank on Tooltips",
+            tooltip = "Hovering a spell that is not your highest rank of it adds an orange line naming the rank you know, so old ranks left on your bars stand out.",
+            getValue = function() return CUI._LowRankTip.Get("enabled") end,
+            setValue = function(val)
+                CUI._LowRankTip.Cfg().enabled = val and true or false
+                CUI._LowRankTip.Apply()
+            end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
+    end
     if not CUI._prebuilding then
         local region = generalRow._rightRegion
         local byKey = {}
