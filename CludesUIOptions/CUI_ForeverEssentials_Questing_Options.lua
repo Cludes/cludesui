@@ -582,6 +582,19 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             } or { type = "label", text = "" }
         )
         cursorY = cursorY - height
+        if CUI._LevelShot then
+            _, height = W:DualRow(hostFrame, cursorY, {
+                type = "toggle",
+                text = "Level-Up Screenshot",
+                tooltip = "A moment after each new level, a screenshot is taken while the level-up glow is on screen. It is saved in your Screenshots folder.",
+                getValue = function() return CUI._LevelShot.Get("enabled") end,
+                setValue = function(val)
+                    CUI._LevelShot.Cfg().enabled = val and true or false
+                    CUI._LevelShot.Apply()
+                end,
+            }, { type = "label", text = "" })
+            cursorY = cursorY - height
+        end
 
         _, height = W:Spacer(hostFrame, cursorY, 20)
         cursorY = cursorY - height

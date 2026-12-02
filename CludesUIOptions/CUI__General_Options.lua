@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Level-Up Screenshot",
+                desc = "Off by default (Questing page, XP per Hour section): takes a screenshot a moment after each new level, with the level-up glow on screen.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "CC by hand",
                 desc = "Right-click the CC Marker Bar's CC button to pick who crowd controls the next mob and with what, for when the game hides what a mob is.",
             },
