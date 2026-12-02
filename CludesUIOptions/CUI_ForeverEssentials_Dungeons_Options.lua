@@ -109,6 +109,19 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             })
             cursorY = cursorY - height
         end
+        if CUI._DungeonProgress then
+            _, height = W:DualRow(hostFrame, cursorY, {
+                type = "toggle",
+                text = "Dungeon Progress Note",
+                tooltip = "After each boss kill in a dungeon or raid, a chat line says how many of its bosses are down. A dungeon with wings counts the wing you are in.",
+                getValue = function() return CUI._DungeonProgress.Get("enabled") end,
+                setValue = function(val)
+                    CUI._DungeonProgress.Cfg().enabled = val and true or false
+                    CUI._DungeonProgress.Apply()
+                end,
+            }, { type = "label", text = "" })
+            cursorY = cursorY - height
+        end
     end
 
     ---------------------------------------------------------------------------

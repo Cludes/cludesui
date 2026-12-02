@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Dungeon Progress Note",
+                desc = "Off by default (Dungeons page, Dungeon Journal): after each boss kill, a chat line says how many of the dungeon's bosses are down.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Hearthstone Ready Note",
                 desc = "Off by default (Travel page, beside Corpse Finder): when your Hearthstone comes off its cooldown, a chat line says so and where it takes you.",
             },
