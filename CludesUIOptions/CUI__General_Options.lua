@@ -197,6 +197,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Known Items at Vendors",
+                desc = "Trade page: recipes and anything else you already know are tinted green on vendors, so you never buy them twice.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Corpse Finder",
                 desc = "Off by default (Travel page): as a ghost out in the world, how far your corpse is and which way to turn.",
             },

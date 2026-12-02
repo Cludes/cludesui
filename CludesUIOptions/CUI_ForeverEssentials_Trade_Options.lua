@@ -334,6 +334,28 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
     end
 
     ---------------------------------------------------------------------------
+    --  VENDORS
+    ---------------------------------------------------------------------------
+    local KV = CUI._KnownAtVendor
+    if KV then
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "VENDORS", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Tint Known Items",
+            tooltip = "On a vendor, recipes and anything else you already know are tinted green, so you never buy them twice.",
+            getValue = function() return KV.Get("enabled") end,
+            setValue = function(val)
+                KV.Cfg().enabled = val and true or false
+                KV.Apply()
+            end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
+    end
+
+    ---------------------------------------------------------------------------
     --  JUNK ITEMS (the rows after the toggle are built while the window is
     --  on; the toggle rebuilds the page)
     ---------------------------------------------------------------------------
