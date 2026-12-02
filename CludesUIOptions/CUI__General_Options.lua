@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Reagent Uses on Tooltips",
+                desc = "Trade page, Professions: an item's tooltip names the recipes you know that use it, once you have opened each profession window.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Rested XP Full Note",
                 desc = "Off by default (Questing page, Alt Rested XP): while you rest, chat says once when your rested experience is full.",
             },

@@ -2984,6 +2984,7 @@ local FULL_EXPORT_EXCLUDED = {
     classBuffByChar = true,
     spellUprankChars = true,
     levelShotKills = true,
+    reagentUses = true,
     global = true,
     cogSeen = true,
 }

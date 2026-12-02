@@ -58,6 +58,19 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             setValue = function(val) Set("showLater", val and true or false) end,
         })
         cursorY = cursorY - height
+        if CUI._ReagentUses then
+            _, height = W:DualRow(hostFrame, cursorY, {
+                type = "toggle",
+                text = "Reagent Uses on Tooltips",
+                tooltip = "An item's tooltip names the recipes you know that use it. Open each of your profession windows once so it knows your recipes.",
+                getValue = function() return CUI._ReagentUses.Get("enabled") end,
+                setValue = function(val)
+                    CUI._ReagentUses.Cfg().enabled = val and true or false
+                    CUI._ReagentUses.Apply()
+                end,
+            }, { type = "label", text = "" })
+            cursorY = cursorY - height
+        end
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Recipe Window",
