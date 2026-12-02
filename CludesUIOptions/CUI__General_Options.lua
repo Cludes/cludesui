@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Quest Levels in NPC Lists",
+                desc = "Off by default (Questing page, Quest Log section): the quests a character offers in its chat window or greeting list show their coloured level.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Level-Up Screenshot",
                 desc = "Off by default (Questing page, XP per Hour section): takes a screenshot a moment after each new level, with the level-up glow on screen.",
             },

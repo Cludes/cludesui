@@ -174,7 +174,16 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             tooltip = "When a character offers a quest, its title shows the quest's level, coloured by how hard it is for you.",
             getValue = function() return QLV.Get("enabled") end,
             setValue = function(val) QLV.Cfg().enabled = val and true or false end,
-        }, { type = "label", text = "" })
+        }, {
+            type = "toggle",
+            text = "Quest Levels in NPC Lists",
+            tooltip = "The quests a character offers in its chat window or greeting list show their level after the name, coloured by how hard each one is for you.",
+            getValue = function() return QLV.Get("lists") end,
+            setValue = function(val)
+                QLV.Cfg().lists = val and true or false
+                QLV.Apply()
+            end,
+        })
         cursorY = cursorY - height
     end
 
