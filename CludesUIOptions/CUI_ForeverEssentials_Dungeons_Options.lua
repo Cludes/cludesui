@@ -591,6 +591,17 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             end,
         } or { type = "label", text = "" })
         cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Group Level-Up Note",
+            tooltip = "When a party member gains a level, a chat line says so with their new level.",
+            getValue = function() return GJ.Get("levels") end,
+            setValue = function(val)
+                GJ.Cfg().levels = val and true or false
+                GJ.Apply()
+            end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
     end
 
     ---------------------------------------------------------------------------

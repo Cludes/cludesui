@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Group Level-Up Note",
+                desc = "Off by default (Dungeons page, Group Joins): when a party member gains a level, a chat line says so.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Decline Invites from Strangers",
                 desc = "Off by default (General page, Spam Filter): party invites from anyone not on your friends list or in your guild are turned down.",
             },

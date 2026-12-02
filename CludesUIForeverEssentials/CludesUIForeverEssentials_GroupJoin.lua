@@ -8,15 +8,18 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  "Group: Bob, a level 23 Warrior, joined." Parties only (a raid filling up
 --  would flood chat). The people already there when you log in or join a
 --  group are not named.
+--  Group Level-Up Note (levels, off by default): when a party member gains a
+--  level, a chat line says so: "Group: Bob reached level 24."
 -------------------------------------------------------------------------------
 local _, module = ...
 
-local F = module.Feature("groupJoin", { enabled = false })
+local F = module.Feature("groupJoin", { enabled = false, levels = false })
 local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
 
 local DELAY = 1 -- seconds: a new member's level and class load just after the roster changes
 
 local seen, ready = {}, false -- GUIDs in the party; false until the first roster is read
+local levels = {} -- GUID -> the level last seen, for Group Level-Up Note
 
 local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) and v or nil end
 
@@ -69,12 +72,41 @@ local function Update()
         end
     end
     wipe(seen)
-    for guid in pairs(now) do seen[guid] = true end
+    for guid, unit in pairs(now) do
+        seen[guid] = true
+        local level = Plain(UnitLevel(unit))
+        if type(level) == "number" and level > 0 and not levels[guid] then levels[guid] = level end
+    end
+    for guid in pairs(levels) do
+        if not now[guid] then levels[guid] = nil end
+    end
     ready = true -- the roster is known from now on (a reload or login reads it first)
 end
 
+-- A party member's level went up: say so once per new level.
+local function LevelUp(unit)
+    unit = Plain(unit)
+    if type(unit) ~= "string" or not unit:match("^party%d$") then return end
+    local guid = Plain(UnitGUID(unit))
+    local level = Plain(UnitLevel(unit))
+    if not guid or type(level) ~= "number" or level <= 0 then return end
+    local was = levels[guid]
+    levels[guid] = level
+    if not (was and level > was) then return end
+    local name = Plain(UnitName(unit))
+    if type(name) ~= "string" then return end
+    local _, class = UnitClass(unit)
+    class = Plain(class)
+    local color = class and C_ClassColor and C_ClassColor.GetClassColor(class)
+    Say(CUI.Lf("%1$s reached level %2$d.", color and color:WrapTextInColorCode(name) or name, level))
+end
+
 local events = CreateFrame("Frame")
-events:SetScript("OnEvent", function(_, event)
+events:SetScript("OnEvent", function(_, event, unit)
+    if event == "UNIT_LEVEL" then
+        if Get("levels") then LevelUp(unit) end
+        return
+    end
     if event == "PLAYER_ENTERING_WORLD" then ready = false end
     Update()
 end)
@@ -82,10 +114,12 @@ end)
 local function Apply()
     events:UnregisterAllEvents()
     wipe(seen)
+    wipe(levels)
     ready = false
-    if not Enabled() then return end
+    if not (Enabled() or Get("levels")) then return end
     events:RegisterEvent("GROUP_ROSTER_UPDATE")
     events:RegisterEvent("PLAYER_ENTERING_WORLD")
+    if Get("levels") then events:RegisterEvent("UNIT_LEVEL") end
     Update()
 end
 
