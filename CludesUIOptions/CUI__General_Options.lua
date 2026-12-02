@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Grey Quest Note",
+                desc = "Questing page, Quest Log section: after each new level, a chat line names the quests in your log that have just turned grey.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Full Health and Mana Alert",
                 desc = "Off by default (Combat page): after eating or drinking from below 60%, a sound plays and the taskbar icon flashes once your health and mana are full.",
             },

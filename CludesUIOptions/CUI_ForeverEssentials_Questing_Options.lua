@@ -185,6 +185,20 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             end,
         })
         cursorY = cursorY - height
+        local GQ = CUI._GreyQuests
+        if GQ then
+            _, height = W:DualRow(hostFrame, cursorY, {
+                type = "toggle",
+                text = "Grey Quest Note",
+                tooltip = "After each new level, a chat line names the quests in your log that have just turned grey and now give little experience.",
+                getValue = function() return GQ.Get("enabled") end,
+                setValue = function(val)
+                    GQ.Cfg().enabled = val and true or false
+                    GQ.Apply()
+                end,
+            }, { type = "label", text = "" })
+            cursorY = cursorY - height
+        end
     end
 
     local QST = CUI._QuestStarters
