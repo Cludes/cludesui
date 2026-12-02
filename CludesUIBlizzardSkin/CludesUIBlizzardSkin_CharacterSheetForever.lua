@@ -1104,21 +1104,27 @@ local function SkinFrame()
         -- Blizzard spaces them unevenly away from the window: dock the shown
         -- ones in one even column against the right edge, under the top bar,
         -- again whenever the game moves, shows or hides one.
+        -- The house square (36 px) sits centred on the left of each tab button,
+        -- and the buttons are taller than it: so each button is placed by its
+        -- left middle, one square plus a 4 px gap apart, whatever its height.
+        local SQUARE, GAP, TOP = 36, 4, 34
         local docking = false
         local function DockModeTabs()
             if docking then return end
-            local previous
+            local slot = 0
             docking = true
             for index = 1, 6 do
                 local tab = _G["CharacterFrameModeTab" .. index]
                 if tab and tab:IsShown() and not (tab.IsProtected and tab:IsProtected() and InCombatLockdown()) then
                     tab:ClearAllPoints()
-                    if previous then
-                        tab:SetPoint("TOPLEFT", previous, "BOTTOMLEFT", 0, -4)
-                    else
-                        tab:SetPoint("TOPLEFT", widget, "TOPRIGHT", 1, -34)
+                    tab:SetPoint("LEFT", widget, "TOPRIGHT", 1, -(TOP + SQUARE / 2 + slot * (SQUARE + GAP)))
+                    -- Closer together than their own height: each clicks only on its square.
+                    local tall = tab:GetHeight() or 0
+                    if tall > SQUARE and tab.SetHitRectInsets then
+                        local inset = (tall - SQUARE) / 2
+                        tab:SetHitRectInsets(0, 0, inset, inset)
                     end
-                    previous = tab
+                    slot = slot + 1
                 end
             end
             docking = false
