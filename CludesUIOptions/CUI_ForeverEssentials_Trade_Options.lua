@@ -334,6 +334,28 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
     end
 
     ---------------------------------------------------------------------------
+    --  TRADING
+    ---------------------------------------------------------------------------
+    local TN = CUI._TradeNote
+    if TN then
+        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(hostFrame, "TRADING", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(hostFrame, cursorY, {
+            type = "toggle",
+            text = "Trade Partner Note",
+            tooltip = "When a trade window opens, a chat line names who you are trading with, with their level, class and guild.",
+            getValue = function() return TN.Get("enabled") end,
+            setValue = function(val)
+                TN.Cfg().enabled = val and true or false
+                TN.Apply()
+            end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
+    end
+
+    ---------------------------------------------------------------------------
     --  VENDORS
     ---------------------------------------------------------------------------
     local KV = CUI._KnownAtVendor

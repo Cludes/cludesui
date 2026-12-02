@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Trade Partner Note",
+                desc = "Off by default (Trade page, Trading): when a trade window opens, a chat line names who you are trading with, with their level, class and guild.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Group Join Note",
                 desc = "Off by default (Dungeons page, Group Joins): when someone joins your party, a chat line gives their level and class.",
             },
