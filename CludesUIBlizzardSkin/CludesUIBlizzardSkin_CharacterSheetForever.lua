@@ -1101,6 +1101,39 @@ local function SkinFrame()
         for index = 1, 6 do
             Skin.SideTab(_G["CharacterFrameModeTab" .. index])
         end
+        -- Blizzard spaces them unevenly away from the window: dock the shown
+        -- ones in one even column against the right edge, under the top bar,
+        -- again whenever the game moves, shows or hides one.
+        local docking = false
+        local function DockModeTabs()
+            if docking then return end
+            local previous
+            docking = true
+            for index = 1, 6 do
+                local tab = _G["CharacterFrameModeTab" .. index]
+                if tab and tab:IsShown() and not (tab.IsProtected and tab:IsProtected() and InCombatLockdown()) then
+                    tab:ClearAllPoints()
+                    if previous then
+                        tab:SetPoint("TOPLEFT", previous, "BOTTOMLEFT", 0, -4)
+                    else
+                        tab:SetPoint("TOPLEFT", widget, "TOPRIGHT", 1, -34)
+                    end
+                    previous = tab
+                end
+            end
+            docking = false
+        end
+        for index = 1, 6 do
+            local tab = _G["CharacterFrameModeTab" .. index]
+            if tab and not GetFFD(tab).docked then
+                GetFFD(tab).docked = true
+                hooksecurefunc(tab, "SetPoint", DockModeTabs)
+                tab:HookScript("OnShow", DockModeTabs)
+                tab:HookScript("OnHide", DockModeTabs)
+            end
+        end
+        widget:HookScript("OnShow", DockModeTabs)
+        DockModeTabs()
     end
     -- The paper doll's sidebar buttons over the stats (stats, titles,
     -- equipment sets): their gold frame goes, the icon sits in a 1 px border,

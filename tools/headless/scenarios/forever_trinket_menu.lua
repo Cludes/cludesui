@@ -25,3 +25,26 @@ _G._CUI_BuildForeverTrinketsPage("Trinkets", host, -10)
 host:Hide()
 TM:OpenOptions()
 OUT:write(("== page closed again, minimap open: window on UIParent %s, shown %s" .. string.char(10)):format(tostring(TM.options:GetParent() == UIParent), tostring(TM.options:IsShown())))
+
+-- The CludesUI look in the page: house panel, no title, no "also try" buttons,
+-- the open tab marked; switching tabs keeps the window pinned in the page.
+TM.options:Hide()
+host:Show()
+_G._CUI_BuildForeverTrinketsPage("Trinkets", host, -10)
+local o = TM.options
+local skinned = 0
+local function Count(w, d)
+    if d > 8 then return end
+    for _, c in ipairs({ w:GetChildren() }) do
+        if c._cuiSkinned then skinned = skinned + 1 end
+        Count(c, d + 1)
+    end
+end
+Count(o, 0)
+OUT:write(("== look: house panel %s, title hidden %s, also-try hidden %s, %d controls restyled, open tab %s marked %s" .. string.char(10)):format(
+    tostring(o._cuiPanel), tostring(o.title and not o.title:IsShown()), tostring(TrinketMenuDB.hideOmniCCButton),
+    skinned, tostring(o.currentTab), tostring(o.tabs[o.currentTab] and o.tabs[o.currentTab]._cuiBar and o.tabs[o.currentTab]._cuiBar:IsShown())))
+TM:ShowOptionsTab("alerts")
+local _, rel = o:GetPoint(1)
+OUT:write(("== switched to %s: still pinned in the page %s, its tab marked %s" .. string.char(10)):format(
+    tostring(o.currentTab), tostring(rel == host), tostring(o.tabs.alerts and o.tabs.alerts._cuiBar and o.tabs.alerts._cuiBar:IsShown())))
