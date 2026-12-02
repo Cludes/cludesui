@@ -584,6 +584,17 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         end,
     })
     cursorY = cursorY - height
+    _, height = W:DualRow(hostFrame, cursorY, {
+        type = "toggle",
+        text = "Dungeon Level Note",
+        tooltip = "When you enter a dungeon or raid, a chat line gives its level range against your level, once per dungeon each time you log in.",
+        getValue = function() return ZL.Get("dungeonNote") end,
+        setValue = function(val)
+            ZL.Cfg().dungeonNote = val and true or false
+            ZL.Apply()
+        end,
+    }, { type = "label", text = "" })
+    cursorY = cursorY - height
 
     -- Quest Area Tint (CludesUIForeverEssentials_QuestAreaTint.lua) | Zone Info
     -- (CludesUIForeverEssentials_ZoneInfo.lua).

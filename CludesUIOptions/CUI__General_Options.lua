@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Dungeon Level Note",
+                desc = "Off by default (General page, under Zone Level Note): entering a dungeon or raid, a chat line gives its level range against yours.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Zone Level Note",
                 desc = "Off by default (General page, beside Where to Level): entering a zone, a chat line gives its level range against yours, once per zone each session.",
             },

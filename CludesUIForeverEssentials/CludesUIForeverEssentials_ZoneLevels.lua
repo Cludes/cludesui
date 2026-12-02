@@ -23,7 +23,7 @@ local _, module = ...
 -- Settings live in CludesUIDB.zoneLevels; unset keys read these.
 --   enabled   Show Zone Levels
 --   fishing   Show Fishing Skill
-local F = module.Feature("zoneLevels", { enabled = false, fishing = false, note = false })
+local F = module.Feature("zoneLevels", { enabled = false, fishing = false, note = false, dungeonNote = false })
 
 -- uiMapID = { min, max }
 local LEVELS = {
@@ -246,8 +246,11 @@ end
 --  Zone Level Note (note, off by default): entering a zone with a known
 --  level range, once per zone each session, a chat line gives the range
 --  against your level. Never inside an instance (no map reading there).
+--  Dungeon Level Note (dungeonNote, off by default): the same on entering a
+--  dungeon or raid, its range from the Dungeon Journal's data, matched by
+--  the instance's ID (GetInstanceInfo), so no map or position is read.
 -------------------------------------------------------------------------------
-local noteEvents, noted = nil, {}
+local noteEvents, noted, notedInstance = nil, {}, {}
 
 -- The zone you are in with a level range: the map the game puts you on, or
 -- the nearest one above it (a city or a cave inside a zone).
@@ -261,15 +264,7 @@ local function CurrentZone()
     end
 end
 
-local function Note()
-    if IsInInstance() then return end
-    local mapID = CurrentZone()
-    if not mapID or noted[mapID] then return end
-    noted[mapID] = true
-    local info = C_Map.GetMapInfo(mapID)
-    local name = info and info.name
-    if type(name) ~= "string" or name == "" then return end
-    local low, high = LEVELS[mapID][1], LEVELS[mapID][2]
+local function SayRange(prefix, name, low, high)
     local level = UnitLevel("player") or 1
     local where
     if level < low then
@@ -279,11 +274,40 @@ local function Note()
     else
         where = CUI.Lf("You are level %d, right for it.", level)
     end
-    CUI.Print("|cff4cc9f0" .. CUI.L("Zone Levels:") .. "|r " .. CUI.Lf("%1$s is for levels %2$d to %3$d.", name, low, high) .. " " .. where)
+    CUI.Print("|cff4cc9f0" .. CUI.L(prefix) .. "|r " .. CUI.Lf("%1$s is for levels %2$d to %3$d.", name, low, high) .. " " .. where)
+end
+
+-- The Dungeon Journal's entry for the instance you are in, by its ID.
+local function CurrentDungeon()
+    local instanceID = select(8, GetInstanceInfo())
+    if issecretvalue and issecretvalue(instanceID) then return end
+    local data = module.Journal and module.Journal.QuestData
+    for _, d in ipairs(data or {}) do
+        if d.map == instanceID and d.levels then return d, instanceID end
+    end
+end
+
+local function Note()
+    if IsInInstance() then
+        if not F.Get("dungeonNote") then return end
+        local d, instanceID = CurrentDungeon()
+        if not d or notedInstance[instanceID] then return end
+        notedInstance[instanceID] = true
+        SayRange("Dungeon Levels:", d.name, d.levels[1], d.levels[2])
+        return
+    end
+    if not F.Get("note") then return end
+    local mapID = CurrentZone()
+    if not mapID or noted[mapID] then return end
+    noted[mapID] = true
+    local info = C_Map.GetMapInfo(mapID)
+    local name = info and info.name
+    if type(name) ~= "string" or name == "" then return end
+    SayRange("Zone Levels:", name, LEVELS[mapID][1], LEVELS[mapID][2])
 end
 
 local function ApplyNote()
-    if not F.Get("note") then
+    if not (F.Get("note") or F.Get("dungeonNote")) then
         if noteEvents then noteEvents:UnregisterAllEvents() end
         return
     end

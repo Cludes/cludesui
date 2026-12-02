@@ -19,6 +19,8 @@ local here, inside, level = 1436, false, 14
 C_Map.GetBestMapForUnit = function() return here end
 C_Map.GetMapInfo = function(id) return MAPS[id] end
 IsInInstance = function() return inside end
+local instanceID = 36 -- The Deadmines
+GetInstanceInfo = function() return "The Deadmines", "party", 1, "Normal", 5, 0, false, instanceID end
 UnitLevel = function() return level end
 local said = {}
 local oldPrint = CUI.Print
@@ -39,8 +41,15 @@ Enter(9001, "Sentinel Hill (in Westfall)")
 Enter(1431, "Duskwood at 14")
 Enter(1429, "Elwynn Forest at 14")
 inside = true
-Enter(1431, "inside a dungeon")
+Enter(1431, "inside a dungeon, Dungeon Level Note off")
+ZL.Cfg().dungeonNote = true
+ZL.Apply()
+Enter(1431, "inside The Deadmines, Dungeon Level Note on")
+Enter(1431, "The Deadmines again")
+instanceID = 999999
+Enter(1431, "a dungeon with no data")
 inside = false
+ZL.Cfg().dungeonNote = nil
 ZL.Cfg().note = nil
 ZL.Apply()
 Enter(1436, "off again")
