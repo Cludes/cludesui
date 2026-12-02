@@ -923,7 +923,13 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             tooltip = "As a healer in a dungeon or raid group, sitting down to drink says \"Drinking (25% mana)\" in group chat, and \"Mana full\" once you are ready. Works even with the Healer Mana list off.",
             getValue = function() return hm.Get("sayDrink") end,
             setValue = function(val) Set(hm, "sayDrink", val and true or false) end,
-        }, { type = "label", text = "" })
+        }, {
+            type = "toggle",
+            text = "Say When Low on Mana",
+            tooltip = "As a healer in a dungeon or raid group, dropping below 10% mana says Low on mana with the percentage in group chat, once until your mana is back above 30%. Works even with the Healer Mana list off.",
+            getValue = function() return hm.Get("sayLow") end,
+            setValue = function(val) Set(hm, "sayLow", val and true or false) end,
+        })
         cursorY = cursorY - height
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "slider",

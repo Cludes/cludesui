@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Say When Low on Mana",
+                desc = "Off by default (Combat page, Healer Mana): as a healer in a group, dropping below 10% mana says so once in group chat.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Trade Partner Note",
                 desc = "Off by default (Trade page, Trading): when a trade window opens, a chat line names who you are trading with, with their level, class and guild.",
             },

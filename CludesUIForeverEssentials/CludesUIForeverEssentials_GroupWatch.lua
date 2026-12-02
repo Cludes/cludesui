@@ -27,7 +27,7 @@ end
 -------------------------------------------------------------------------------
 local HM = module.Feature(
     "healerMana",
-    { enabled = false, where = "instance", showSelf = true, drinking = true, width = 160, size = 12, sayDrink = false },
+    { enabled = false, where = "instance", showSelf = true, drinking = true, width = 160, size = 12, sayDrink = false, sayLow = false },
     { point = "LEFT", relPoint = "LEFT", x = 40, y = -120 }
 )
 
@@ -384,6 +384,9 @@ end
 local drinkWatch = CreateFrame("Frame")
 local selfDrinking, saidFull = false, false
 local FULL = 0.98
+-- Say When Low on Mana: said once below LOW, said again only after climbing past REARM.
+local LOW, REARM = 0.10, 0.30
+local saidLow = false
 
 local function GroupChat()
     if IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then return "INSTANCE_CHAT" end
@@ -403,14 +406,27 @@ local function SayToGroup(text)
     C_ChatInfo.SendChatMessage(text, channel)
 end
 
-local function DrinkCallWanted()
-    if not (HM.Get("sayDrink") and HealerManaWanted()) then return false end
+local function DrinkCallWanted(key)
+    if not (HM.Get(key or "sayDrink") and HealerManaWanted()) then return false end
     local _, class = UnitClass("player")
     return IsHealerUnit("player", class)
 end
 
+-- Low on mana: mana is readable in combat, when it runs out, unlike auras.
+local function CheckLow()
+    local share = ManaShare()
+    if not share then return end
+    if share >= REARM then
+        saidLow = false
+    elseif share < LOW and not saidLow then
+        saidLow = true
+        if DrinkCallWanted("sayLow") then SayToGroup(("Low on mana (%d%%)."):format(share * 100)) end
+    end
+end
+
 drinkWatch:SetScript("OnEvent", function(_, event)
-    if AurasSecret() then return end
+    if HM.Get("sayLow") then CheckLow() end
+    if not HM.Get("sayDrink") or AurasSecret() then return end
     local name = C_Spell.GetSpellName(DRINK_SPELL)
     local drinking = name and C_UnitAuras.GetAuraDataBySpellName and C_UnitAuras.GetAuraDataBySpellName("player", name, "HELPFUL") ~= nil
     local share = ManaShare()
@@ -426,7 +442,8 @@ end)
 
 local function ApplyDrinkCall()
     drinkWatch:UnregisterAllEvents()
-    if not HM.Get("sayDrink") then return end
+    saidLow = false
+    if not (HM.Get("sayDrink") or HM.Get("sayLow")) then return end
     drinkWatch:RegisterUnitEvent("UNIT_AURA", "player")
     drinkWatch:RegisterUnitEvent("UNIT_POWER_UPDATE", "player")
 end
