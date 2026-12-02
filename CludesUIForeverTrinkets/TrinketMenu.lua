@@ -7469,6 +7469,7 @@ function addon:ToggleOptions()
         frame.title:SetPoint("TOP", frame, "TOP", 0, -12)
         local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
         close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -2, -2)
+        frame.closeButton = close -- CludesUI: hidden while the window sits in the Trinket Menu page
 
         -- Tabs: General, Bar, Trinket list, Alerts, Auto-queue.
         frame.tabs, frame.panels = {}, {}

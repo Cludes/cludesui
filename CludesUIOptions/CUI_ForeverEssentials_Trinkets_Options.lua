@@ -18,6 +18,7 @@ local function Release(frame)
     frame:SetFrameStrata("DIALOG")
     frame:SetMovable(true)
     frame._cuiEmbedded = nil
+    if frame.closeButton then frame.closeButton:Show() end
 end
 
 -- While parked in a closed page the window still counts as shown, so both
@@ -82,6 +83,8 @@ function _G._CUI_BuildForeverTrinketsPage(_, hostFrame, yOffset)
     frame:SetFrameLevel(hostFrame:GetFrameLevel() + 10)
     frame:SetMovable(false)
     frame._cuiEmbedded = true
+    -- Inside the page its own close button would only leave the page empty.
+    if frame.closeButton then frame.closeButton:Hide() end
     frame:Show()
     cursorY = cursorY - EMBED_H - 16
     return math.abs(cursorY)
