@@ -790,7 +790,7 @@ local function ApplyTooltipBackdrop(f, thin)
     if not f then return end
     if IsFlatSkin() then
         f:SetBackdrop(FLAT_BACKDROP)
-        f:SetBackdropColor(0.06, 0.06, 0.06, 0.85)
+        f:SetBackdropColor(0.062, 0.070, 0.082, 0.95) -- CludesUI: the house panel fill
         f:SetBackdropBorderColor(0, 0, 0, 1)
     else
         local tint = IsDarkSkin() and DARK_TINT or 1
