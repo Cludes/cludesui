@@ -156,11 +156,31 @@ local function ListingsDone(state)
     if Listings.onDone then Listings.onDone() end
 end
 
+-- True while the game's own Sell tab holds an item. A search then refreshes
+-- that tab, and on WoW Forever its deposit can read nil for some items (a
+-- reagent bag one, 2 Dec), so the game's frame errors. The panel waits.
+local function GameSellBusy()
+    local ah = rawget(_G, "AuctionHouseFrame")
+    if not ah then return false end
+    for _, sell in ipairs({ ah.CommoditiesSellFrame, ah.ItemSellFrame }) do
+        local item = sell and (sell.GetItem and sell:GetItem() or sell.itemLocation)
+        if item then return true end
+    end
+    return false
+end
+
 function Listings.Send()
     local want = Listings.want
     if not want then return end
     if not C_AuctionHouse.IsThrottledMessageSystemReady() then
         Listings.state = "waiting"
+        return
+    end
+    if GameSellBusy() then
+        Listings.state = "waiting"
+        C_Timer.After(1, function()
+            if Listings.want == want and Listings.state == "waiting" then Listings.Send() end
+        end)
         return
     end
     Listings.gen = Listings.gen + 1
