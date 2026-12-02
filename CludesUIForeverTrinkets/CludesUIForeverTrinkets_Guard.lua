@@ -27,5 +27,11 @@ if not skip then
         if name ~= THIS_ADDON then return end
         self:UnregisterAllEvents()
         if rawget(_G, "TrinketMenuDB") == nil then TrinketMenuDB = { hideMinimapButton = true, hideChat = true } end
+        -- The bars start in its Flat skin (square 1 px borders, cropped
+        -- icons), the CludesUI look. Done once: a skin picked later is kept.
+        if not TrinketMenuDB.cuiFlatSkin then
+            TrinketMenuDB.cuiFlatSkin = true
+            TrinketMenuDB.skin = "flat"
+        end
     end)
 end

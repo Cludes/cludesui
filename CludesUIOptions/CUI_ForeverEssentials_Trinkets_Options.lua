@@ -11,11 +11,29 @@ local CUI = CludesUI
 -------------------------------------------------------------------------------
 local Kit = CUI.Kit
 local EMBED_H = 596 -- the tallest tab, until the window says otherwise
-local anchor = {} -- where the window sits in the page: host, x, y
+local anchor = {} -- where the window sits in the page: under anchor.row
 
 local function WSkin()
     local ns = CUI._ModuleNS and CUI._ModuleNS["CludesUIBlizzardSkin"]
     return ns and ns.WSkin
+end
+
+-- Its checkboxes are the game's 32 px template on 24 px rows: the flat box
+-- drawn over the whole frame overlapped the rows above and below and crowded
+-- the labels. The frame shrinks to 26 px about the same centre, so the box
+-- (18 px, inside the border) fits the row with a gap.
+local CHECK = 26
+local function FitCheck(check)
+    local w = check:GetWidth() or 0
+    if w <= CHECK or check:GetNumPoints() ~= 1 then return end
+    local shift = (w - CHECK) / 2
+    local point, relative, relPoint, x, y = check:GetPoint(1)
+    if type(point) ~= "string" then return end
+    local dx = point:find("LEFT") and shift or point:find("RIGHT") and -shift or 0
+    local dy = point:find("TOP") and -shift or point:find("BOTTOM") and shift or 0
+    check:SetSize(CHECK, CHECK)
+    check:ClearAllPoints()
+    check:SetPoint(point, relative, relPoint, (x or 0) + dx, (y or 0) + dy)
 end
 
 -- The house look on the window and everything in it (side windows too, which
@@ -35,7 +53,11 @@ local function Restyle(frame)
             if child ~= frame.closeButton and not (child.IsForbidden and child:IsForbidden()) then
                 local kind = child.GetObjectType and child:GetObjectType()
                 if kind == "CheckButton" and WS.Checkbox then
-                    if not child._cuiSkinned then child._cuiSkinned = true; WS.Checkbox(child) end
+                    if not child._cuiSkinned then
+                        child._cuiSkinned = true
+                        FitCheck(child)
+                        WS.Checkbox(child, { borderInset = 4 })
+                    end
                 elseif kind == "EditBox" and WS.EditBox then
                     if not child._cuiSkinned then child._cuiSkinned = true; WS.EditBox(child) end
                 elseif kind == "Button" and child.Left and child.Middle and child.Right and WS.Button then
@@ -76,10 +98,13 @@ local function MarkTabs(frame)
     end
 end
 
+-- Under the intro row, from its left edge, so the window lines up with the
+-- page's card instead of sitting half outside it. It keeps its own width:
+-- some controls are pinned to its right edge.
 local function Pin(frame)
-    if not (frame._cuiEmbedded and anchor.host) then return end
+    if not (frame._cuiEmbedded and anchor.row) then return end
     frame:ClearAllPoints()
-    frame:SetPoint("TOPLEFT", anchor.host, "TOPLEFT", anchor.x, anchor.y)
+    frame:SetPoint("TOPLEFT", anchor.row, "BOTTOMLEFT", 0, -6)
 end
 
 -- Puts the settings window back as a free window (when it is opened by its
@@ -163,7 +188,8 @@ function _G._CUI_BuildForeverTrinketsPage(_, hostFrame, yOffset)
         return math.abs(cursorY)
     end
 
-    _, height = W:DualRow(hostFrame, cursorY, {
+    local row
+    row, height = W:DualRow(hostFrame, cursorY, {
         type = "label",
         text = "Quick trinket swapping, a combat queue and auto-rotation.",
     }, { type = "label", text = "" })
@@ -178,7 +204,7 @@ function _G._CUI_BuildForeverTrinketsPage(_, hostFrame, yOffset)
     if TM.SetHideOmniCCButton and TrinketMenuDB and not TrinketMenuDB.hideOmniCCButton then
         TM:SetHideOmniCCButton(true, true)
     end
-    anchor.host, anchor.x, anchor.y = hostFrame, 10, cursorY - 6
+    anchor.row = row
     frame:SetParent(hostFrame)
     frame._cuiEmbedded = true
     Pin(frame)

@@ -9,6 +9,7 @@ if not TM then
     return
 end
 OUT:write("== loaded, slash command " .. tostring(SlashCmdList.FOREVERTRINKETMENU ~= nil) .. "\n")
+OUT:write("== bar skin " .. tostring(TrinketMenuDB.skin) .. ", set once " .. tostring(TrinketMenuDB.cuiFlatSkin) .. string.char(10))
 OUT:write(("== fresh setup: minimap button hidden %s, chat quiet %s\n"):format(tostring(TrinketMenuDB.hideMinimapButton), tostring(TrinketMenuDB.hideChat)))
 local host = CreateFrame("Frame", nil, UIParent)
 host:SetSize(700, 900)
@@ -47,4 +48,6 @@ OUT:write(("== look: house panel %s, title hidden %s, also-try hidden %s, %d con
 TM:ShowOptionsTab("alerts")
 local _, rel = o:GetPoint(1)
 OUT:write(("== switched to %s: still pinned in the page %s, its tab marked %s" .. string.char(10)):format(
-    tostring(o.currentTab), tostring(rel == host), tostring(o.tabs.alerts and o.tabs.alerts._cuiBar and o.tabs.alerts._cuiBar:IsShown())))
+    tostring(o.currentTab), tostring(rel ~= nil and rel ~= host and rel:GetParent() == host), tostring(o.tabs.alerts and o.tabs.alerts._cuiBar and o.tabs.alerts._cuiBar:IsShown())))
+local lock = rawget(_G, "ForeverTrinketMenuOptLock")
+OUT:write(("== checkbox in the page: %dx%d px (rows are 24 px)" .. string.char(10)):format(lock and lock:GetWidth() or -1, lock and lock:GetHeight() or -1))
