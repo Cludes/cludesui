@@ -1,7 +1,8 @@
 -- Trinket Menu in CludesUI (CludesUIForeverTrinkets + the Trinket Menu page,
--- Forever): the addon is loaded and handed to CludesUI; building the page
--- puts its settings window inside the page; with the page closed,
--- /trinketmenu opens it again as a window of its own.
+-- Forever): the page is CludesUI rows that work the addon's own (hidden)
+-- controls. Shows: the rows built per type, the addon window not put in the
+-- page, a toggle, a button row, sliders and a dropdown changing the real
+-- settings, and /trinketmenu options still opening its own window.
 local CUI = rawget(_G, "CludesUI")
 local TM = CUI._TrinketMenu
 if not TM then
@@ -9,45 +10,87 @@ if not TM then
     return
 end
 OUT:write("== loaded, slash command " .. tostring(SlashCmdList.FOREVERTRINKETMENU ~= nil) .. "\n")
-OUT:write("== bar skin " .. tostring(TrinketMenuDB.skin) .. ", set once " .. tostring(TrinketMenuDB.cuiFlatSkin) .. string.char(10))
+OUT:write("== bar skin " .. tostring(TrinketMenuDB.skin) .. ", set once " .. tostring(TrinketMenuDB.cuiFlatSkin) .. "\n")
 OUT:write(("== fresh setup: minimap button hidden %s, chat quiet %s\n"):format(tostring(TrinketMenuDB.hideMinimapButton), tostring(TrinketMenuDB.hideChat)))
 local host = CreateFrame("Frame", nil, UIParent)
 host:SetSize(700, 900)
 host:Show()
 local height = _G._CUI_BuildForeverTrinketsPage("Trinkets", host, -10)
-local frame = TM.options
-OUT:write(("== page built, height %d, window inside the page %s, shown %s, close button hidden %s\n"):format(height or -1, tostring(frame and frame:GetParent() == host), tostring(frame and frame:IsShown()), tostring(frame.closeButton ~= nil and not frame.closeButton:IsShown())))
-host:Hide()
-SlashCmdList.FOREVERTRINKETMENU("options")
-OUT:write(("== page closed, /trinketmenu options: window on UIParent %s, shown %s, close button back %s\n"):format(tostring(frame:GetParent() == UIParent), tostring(frame:IsShown()), tostring(frame.closeButton ~= nil and frame.closeButton:IsShown())))
-TM.options:Hide()
-host:Show()
-_G._CUI_BuildForeverTrinketsPage("Trinkets", host, -10)
-host:Hide()
-TM:OpenOptions()
-OUT:write(("== page closed again, minimap open: window on UIParent %s, shown %s" .. string.char(10)):format(tostring(TM.options:GetParent() == UIParent), tostring(TM.options:IsShown())))
-
--- The CludesUI look in the page: house panel, no title, no "also try" buttons,
--- the open tab marked; switching tabs keeps the window pinned in the page.
-TM.options:Hide()
-host:Show()
-_G._CUI_BuildForeverTrinketsPage("Trinkets", host, -10)
 local o = TM.options
-local skinned = 0
-local function Count(w, d)
+local rows = CUI._TrinketMenuPage.rows
+local kinds = {}
+for _, cfg in ipairs(rows) do kinds[cfg.type] = (kinds[cfg.type] or 0) + 1 end
+local list = {}
+for kind, n in pairs(kinds) do list[#list + 1] = kind .. " " .. n end
+table.sort(list)
+OUT:write(("== page built, height %d, rows: %s\n"):format(height or -1, table.concat(list, ", ")))
+OUT:write(("== addon window: in the page %s, shown %s\n"):format(tostring(o and o:GetParent() == host), tostring(o and o:IsShown())))
+
+-- The fake client's Click does nothing: give the addon's controls a real one
+-- (a checkbox flips, then its OnClick runs), as the game's does.
+local function RealClick(self)
+    if self.GetObjectType and self:GetObjectType() == "CheckButton" then self:SetChecked(not self:GetChecked()) end
+    local onClick = self:GetScript("OnClick")
+    if onClick then onClick(self, "LeftButton") end
+end
+local function Walk(w, d)
     if d > 8 then return end
     for _, c in ipairs({ w:GetChildren() }) do
-        if c._cuiSkinned then skinned = skinned + 1 end
-        Count(c, d + 1)
+        c.Click = RealClick
+        Walk(c, d + 1)
     end
 end
-Count(o, 0)
-OUT:write(("== look: house panel %s, title hidden %s, also-try hidden %s, %d controls restyled, open tab %s marked %s" .. string.char(10)):format(
-    tostring(o._cuiPanel), tostring(o.title and not o.title:IsShown()), tostring(TrinketMenuDB.hideOmniCCButton),
-    skinned, tostring(o.currentTab), tostring(o.tabs[o.currentTab] and o.tabs[o.currentTab]._cuiBar and o.tabs[o.currentTab]._cuiBar:IsShown())))
-TM:ShowOptionsTab("alerts")
-local _, rel = o:GetPoint(1)
-OUT:write(("== switched to %s: still pinned in the page %s, its tab marked %s" .. string.char(10)):format(
-    tostring(o.currentTab), tostring(rel ~= nil and rel ~= host and rel:GetParent() == host), tostring(o.tabs.alerts and o.tabs.alerts._cuiBar and o.tabs.alerts._cuiBar:IsShown())))
-local lock = rawget(_G, "ForeverTrinketMenuOptLock")
-OUT:write(("== checkbox in the page: %dx%d px (rows are 24 px)" .. string.char(10)):format(lock and lock:GetWidth() or -1, lock and lock:GetHeight() or -1))
+Walk(o, 0)
+
+local function Find(text)
+    for _, cfg in ipairs(rows) do
+        if cfg.text == text then return cfg end
+    end
+end
+local labels = {}
+for i = 1, 6 do labels[#labels + 1] = tostring(rows[i] and rows[i].text) end
+OUT:write("== first labels: " .. table.concat(labels, " | ") .. "\n")
+
+local minimap = Find("Hide the Minimap Button")
+if minimap then
+    local before = TrinketMenuDB.hideMinimapButton and true or false
+    minimap.setValue(not before)
+    OUT:write(("== Hide the Minimap Button: %s -> saved %s, row reads %s\n"):format(tostring(before), tostring(TrinketMenuDB.hideMinimapButton), tostring(minimap.getValue())))
+    minimap.setValue(before)
+else
+    OUT:write("== no Hide the Minimap Button row\n")
+end
+
+for _, cfg in ipairs(rows) do
+    if cfg.type == "segmented" or cfg.type == "dropdown" then
+        local names = {}
+        for _, key in ipairs(cfg.order) do names[#names + 1] = tostring(key) .. "=" .. tostring(cfg.values[key]) end
+        OUT:write(("== choice %s (%s): %s, chosen %s\n"):format(tostring(cfg.text), cfg.type, table.concat(names, " "), tostring(cfg.getValue())))
+    end
+end
+local skin
+for _, cfg in ipairs(rows) do
+    if cfg.values and cfg.values.classic then skin = cfg end
+end
+if skin then
+    skin.setValue("dark")
+    OUT:write(("== skin row set to dark: saved %s, row reads %s\n"):format(tostring(TrinketMenuDB.skin), tostring(skin.getValue())))
+    skin.setValue("flat")
+end
+
+local scale = Find("Bar Scale")
+scale.setValue(120)
+OUT:write(("== Bar Scale 120: saved %s, row reads %s\n"):format(tostring(TrinketMenuDB.scale), tostring(scale.getValue())))
+local size = Find("Number Size")
+size.setValue(130)
+OUT:write(("== Number Size 130: saved %s\n"):format(tostring(TrinketMenuDB.textSize)))
+local delay = Find("Swap Delay")
+delay.setValue(3)
+OUT:write(("== Swap Delay 3: saved %s\n"):format(tostring(TrinketMenuDB.swapDelay)))
+local soon = Find("Seconds Before")
+OUT:write(("== Seconds Before disabled while Ready Soon is off: %s\n"):format(tostring(soon.disabled())))
+
+host:Hide()
+SlashCmdList.FOREVERTRINKETMENU("options")
+OUT:write(("== /trinketmenu options: window on UIParent %s, shown %s, house panel %s\n"):format(tostring(o:GetParent() == UIParent), tostring(o:IsShown()), tostring(o._cuiPanel)))
+o:Hide()
