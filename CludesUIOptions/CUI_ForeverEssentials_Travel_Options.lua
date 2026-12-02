@@ -869,7 +869,16 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
                 CF.Cfg().enabled = val and true or false
                 CF.Apply()
             end,
-        }, { type = "label", text = "" })
+        }, CUI._HearthReady and {
+            type = "toggle",
+            text = "Hearthstone Ready Note",
+            tooltip = "When your Hearthstone comes off its cooldown, a chat line says so and where it takes you.",
+            getValue = function() return CUI._HearthReady.Get("enabled") end,
+            setValue = function(val)
+                CUI._HearthReady.Cfg().enabled = val and true or false
+                CUI._HearthReady.Apply()
+            end,
+        } or { type = "label", text = "" })
         cursorY = cursorY - height
     end
 

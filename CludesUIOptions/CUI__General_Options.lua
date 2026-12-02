@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Hearthstone Ready Note",
+                desc = "Off by default (Travel page, beside Corpse Finder): when your Hearthstone comes off its cooldown, a chat line says so and where it takes you.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Group Level-Up Note",
                 desc = "Off by default (Dungeons page, Group Joins): when a party member gains a level, a chat line says so.",
             },
