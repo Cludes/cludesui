@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Confirm Bind on Pickup When Solo",
+                desc = "Off by default (Loot page, beside Auto Greed): while you are not in a group, bind-on-pickup loot skips the game's question.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Grey Quest Note",
                 desc = "Questing page, Quest Log section: after each new level, a chat line names the quests in your log that have just turned grey.",
             },

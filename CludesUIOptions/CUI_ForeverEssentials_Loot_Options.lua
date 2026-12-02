@@ -527,7 +527,16 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
                 AG.Cfg().enabled = val and true or false
                 AG.Apply()
             end,
-        }, { type = "label", text = "" })
+        }, CUI._BindConfirm and {
+            type = "toggle",
+            text = "Confirm Bind on Pickup When Solo",
+            tooltip = "While you are not in a group, looting an item that binds when picked up skips the game's question, and chat names the item. In a group the game still asks.",
+            getValue = function() return CUI._BindConfirm.Get("enabled") end,
+            setValue = function(val)
+                CUI._BindConfirm.Cfg().enabled = val and true or false
+                CUI._BindConfirm.Apply()
+            end,
+        } or { type = "label", text = "" })
         cursorY = cursorY - height
     end
 
