@@ -9,6 +9,7 @@ if not TM then
     return
 end
 OUT:write("== loaded, slash command " .. tostring(SlashCmdList.FOREVERTRINKETMENU ~= nil) .. "\n")
+OUT:write(("== fresh setup: minimap button hidden %s, chat quiet %s\n"):format(tostring(TrinketMenuDB.hideMinimapButton), tostring(TrinketMenuDB.hideChat)))
 local host = CreateFrame("Frame", nil, UIParent)
 host:SetSize(700, 900)
 host:Show()

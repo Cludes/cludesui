@@ -15,3 +15,17 @@ if not skip and C_AddOns and C_AddOns.GetAddOnEnableState then
     end
 end
 CUI_TRINKETS_SKIP = skip and true or false
+
+-- A fresh setup starts quiet: no second minimap button (the Trinket Menu page
+-- and the Forever Tools menu open it) and no chat lines but the replies to
+-- commands. Both are switches on its own settings; saved settings are kept.
+if not skip then
+    local THIS_ADDON = "CludesUIForeverTrinkets"
+    local seed = CreateFrame("Frame")
+    seed:RegisterEvent("ADDON_LOADED")
+    seed:SetScript("OnEvent", function(self, _, name)
+        if name ~= THIS_ADDON then return end
+        self:UnregisterAllEvents()
+        if rawget(_G, "TrinketMenuDB") == nil then TrinketMenuDB = { hideMinimapButton = true, hideChat = true } end
+    end)
+end
