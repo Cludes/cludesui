@@ -61,17 +61,30 @@ Frames(3)
 Bars("on in spec 1")
 spec = 2
 HARNESS_FIRE_EVENT("PLAYER_SPECIALIZATION_CHANGED", "player")
-Frames(15)
+Frames(35)
 Bars("swapped to spec 2")
 spec = 1
 HARNESS_FIRE_EVENT("PLAYER_SPECIALIZATION_CHANGED", "player")
-Frames(15)
+Frames(35)
 top = 19940
 HARNESS_FIRE_EVENT("LEARNED_SPELL_IN_SKILL_LINE", 19940)
 Frames(3)
 Bars("rank 3 learned in spec 1")
 spec = 2
 HARNESS_FIRE_EVENT("PLAYER_SPECIALIZATION_CHANGED", "player")
-Frames(15)
+Frames(35)
 Bars("swapped to spec 2")
+-- The user's case (2 Dec): spec 2's remembered ranks are already current,
+-- but rank 1 sits on its bars (placed while away, or its bars loaded after
+-- the check). Before: the swap changed nothing. Now every lower rank goes up.
+spec = 1
+HARNESS_FIRE_EVENT("PLAYER_SPECIALIZATION_CHANGED", "player")
+Frames(35)
+bars[2][3] = 19750
+bars[2][5] = 19939
+Bars("rank 1 and 2 put on spec 2's bars while in spec 1")
+spec = 2
+HARNESS_FIRE_EVENT("PLAYER_SPECIALIZATION_CHANGED", "player")
+Frames(35)
+Bars("swapped to spec 2 again")
 CUI.Print = oldPrint

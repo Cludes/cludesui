@@ -10,8 +10,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  while the option was off or the pet was away is caught at the next check.
 --  A character's first check upranks everything; after that a lower rank
 --  placed on purpose stays. Each spec has its own bars, so the highest ranks
---  are remembered per spec: swapping spec checks that spec's bars for every
---  rank learned since it was last active (its first check upranks all).
+--  are remembered per spec, and swapping spec upranks everything on the new
+--  spec's bars (ranks are often bought while the other spec is active).
 --
 --  Cost: nothing while off. While on, every event only marks what to read and
 --  one check per frame reads it: the player's whole spellbook at the first
@@ -32,6 +32,7 @@ local events, flusher
 local booted -- the login apply has run
 local firstScan -- the first SPELLS_CHANGED after login reads the player's spellbook whole
 local wantPlayer, wantPet = false, false -- what the next check reads
+local wantAll = false -- after a spec swap: every lower rank on the bars goes up
 local learned = {} -- spell IDs learned since the last check
 local pending = { player = {}, pet = {} } -- spell names to uprank once out of combat with an empty cursor
 -- Read tables, reused by every read
@@ -232,7 +233,14 @@ local function Check()
         if not wantPlayer and not ProbeLearned(ranks) then wantPlayer = true end
         wipe(learned)
     end
-    if wantPlayer then Diff(ReadPlayerTop(), ranks, pending.player) end
+    if wantAll then
+        for name, ident in pairs(ReadPlayerTop()) do
+            ranks[name] = ident
+            pending.player[name] = true
+        end
+    elseif wantPlayer then
+        Diff(ReadPlayerTop(), ranks, pending.player)
+    end
     if wantPet then
         local key = PetKey()
         if key and ReadPetTop() then
@@ -244,7 +252,7 @@ local function Check()
             Diff(petTop, was, pending.pet)
         end
     end
-    wantPlayer, wantPet = false, false
+    wantPlayer, wantPet, wantAll = false, false, false
     Flush()
 end
 
@@ -264,11 +272,17 @@ local function OnEvent(_, evt, spellId)
         return
     end
     if evt == "PLAYER_SPECIALIZATION_CHANGED" then
-        -- The other spec's bars load a moment after the swap; then read them.
-        C_Timer.After(1, function()
-            wantPlayer = true
-            Queue()
-        end)
+        -- The other spec's bars load a moment after the swap; then every
+        -- lower rank on them goes up, not only ranks learned since that spec
+        -- was last active (its remembered list could already be up to date
+        -- while its bars were not). Checked twice in case they load late.
+        for _, delay in ipairs({ 1, 3 }) do
+            C_Timer.After(delay, function()
+                if not F.Enabled() then return end
+                wantAll = true
+                Queue()
+            end)
+        end
         return
     end
     if evt == "LEARNED_SPELL_IN_SKILL_LINE" then
@@ -294,7 +308,7 @@ local function Apply()
     local login = not booted
     booted = true
     wipe(learned)
-    wantPlayer, wantPet, firstScan = false, false, false
+    wantPlayer, wantPet, wantAll, firstScan = false, false, false, false
     if not F.Enabled() then
         wipe(pending.player)
         wipe(pending.pet)
