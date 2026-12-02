@@ -627,6 +627,19 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             })
             cursorY = cursorY - height
         end
+        if CUI._QuestXPNote then
+            _, height = W:DualRow(hostFrame, cursorY, {
+                type = "toggle",
+                text = "Quest XP Share",
+                tooltip = "After you hand in a quest that gives experience, a chat line says how much of a level it was.",
+                getValue = function() return CUI._QuestXPNote.Get("enabled") end,
+                setValue = function(val)
+                    CUI._QuestXPNote.Cfg().enabled = val and true or false
+                    CUI._QuestXPNote.Apply()
+                end,
+            }, { type = "label", text = "" })
+            cursorY = cursorY - height
+        end
 
         _, height = W:Spacer(hostFrame, cursorY, 20)
         cursorY = cursorY - height

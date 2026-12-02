@@ -143,6 +143,12 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Quest XP Share",
+                desc = "Off by default (Questing page, XP per Hour section): after a quest hand-in, a chat line says how much of a level its experience was.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Dungeon Progress Note",
                 desc = "Off by default (Dungeons page, Dungeon Journal): after each boss kill, a chat line says how many of the dungeon's bosses are down.",
             },
