@@ -130,11 +130,14 @@ function module.ToggleBis(itemLink)
             break
         end
     end
+    local replaced = List()[target]
     List()[target] = ident
+    local function Name(id) return select(2, C_Item.GetItemInfo(id)) or ("item " .. id) end
     Say(
-        ("%s is your BiS for %s."):format(
-            select(2, C_Item.GetItemInfo(ident)) or ("item " .. ident),
-            SLOT_NAME[target]
+        ("%s is your BiS for %s%s."):format(
+            Name(ident),
+            SLOT_NAME[target],
+            replaced and (", in place of " .. Name(replaced)) or ""
         )
     )
     if Refresh then Refresh() end
@@ -161,6 +164,7 @@ function module.ImportBis(textValue)
             num = num + 1
         end
     end
+    List() -- makes the lists table on a first import
     F.Cfg().lists[CLASS] = entries
     Say(("imported %d pick%s."):format(num, num == 1 and "" or "s"))
     if Refresh then Refresh() end
