@@ -279,7 +279,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
                 {
                     type = "toggle",
                     label = "Target Border Effects",
-                    tooltip = "Also applies the target Border Color and Border Size effects to friendly nameplates.",
+                    tooltip = "Applies the target Border Color and Border Size effects to friendly nameplates.",
                     -- Borders stand down under the stock styles.
                     disabled = function()
                         return CludesUI.BlizzStyle.Get("nameplates")

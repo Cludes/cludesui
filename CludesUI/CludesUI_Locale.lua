@@ -170,7 +170,7 @@ CludesUI.IsEnglish = function() return effectiveLocale == nil or effectiveLocale
 -- name the panel shows for it (right). A new name must not already be English
 -- text anywhere in the suite, or EnKey would send that other text here.
 local ENGLISH_NAMES = {
-    ["Visibility Extras"] = "Also Show When",
+    ["Visibility Extras"] = "Extra Show Conditions",
     ["Toggle Action Bar"] = "Show/Hide Keybind",
     ["Always Show Buttons"] = "Show Empty Slots",
     ["Number of Icons"] = "Icon Count",

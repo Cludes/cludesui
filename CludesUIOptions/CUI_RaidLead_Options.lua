@@ -540,7 +540,7 @@ CUI.AtOptionsLogin(function()
                 text = "Boss Timeline Window",
                 buttonText = "Open",
                 width = 90,
-                tooltip = "Each boss's abilities and when they come, Heroic or Mythic, with Test to run one as if pulled. Also /cbt.",
+                tooltip = "Each boss's abilities and when they come, Heroic or Mythic, with Test to run one as if pulled. Slash command: /cbt.",
                 onClick = function() mod.OpenTimeline() end,
             }, {
                 type = "toggle",

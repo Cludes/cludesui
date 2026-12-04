@@ -1656,7 +1656,7 @@ CUI.AtOptionsLogin(function()
                 _, height = W:DualRow(hostFrame, cursorY, {
                     type = "toggle",
                     text = "Stack Splitter",
-                    tooltip = "Also use the split dialog with Auto Split in OneBag, MultiBag, the reagent bag, the bank and the guild bank, replacing Blizzard's split popup there. All Items and category views always use it.",
+                    tooltip = "Uses the split dialog with Auto Split in OneBag, MultiBag, the reagent bag, the bank and the guild bank, replacing Blizzard's split popup there. All Items and category views always use it.",
                     getValue = function() return saved.profile.bagStackSplitter == true end,
                     setValue = function(val) saved.profile.bagStackSplitter = val and true or false end,
                 }, {

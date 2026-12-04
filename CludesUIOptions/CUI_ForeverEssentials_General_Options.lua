@@ -341,7 +341,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
                 {
                     type = "toggle",
                     label = "Minimap",
-                    tooltip = "Also adds the required skill to herb and ore names on the minimap.",
+                    tooltip = "Adds the required skill to herb and ore names on the minimap.",
                     get = function() return GS.Get("minimap") end,
                     set = function(val)
                         GS.Cfg().minimap = val
@@ -584,7 +584,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         text = "Where to Level",
         buttonText = "Show",
         width = 90,
-        tooltip = "Lists the zones and dungeons that suit your level now, with their level ranges. Also /czones.",
+        tooltip = "Lists the zones and dungeons that suit your level now, with their level ranges. Slash command: /czones.",
         onClick = function() ZL.WhereToLevel() end,
     }, {
         type = "toggle",
@@ -808,7 +808,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         }, {
             type = "toggle",
             text = "Include Keybinds",
-            tooltip = "Also save and load your keybinds with the bars.",
+            tooltip = "Saves and loads your keybinds with the bars.",
             getValue = function() return AP.Get("bindings") end,
             setValue = function(val) rowConf.bindings = val and true or false end,
         })
@@ -890,7 +890,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             type = "toggle",
             text = "Record Chats",
             disabled = pOff,
-            tooltip = "Also keeps your last whispers and group chat lines with each player.",
+            tooltip = "Keeps your last whispers and group chat lines with each player.",
             getValue = function() return PH.Get("chats") end,
             setValue = function(val) Set("chats", val and true or false) end,
         })
@@ -1000,7 +1000,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             setValue = function(val) Set("family", val and true or false) end,
         }, {
             type = "toggle",
-            text = "Also in Dungeons",
+            text = "Show in Dungeons",
             disabled = sOff,
             tooltip = "Shows it inside dungeons and raids too.",
             getValue = function() return SC.Get("instances") end,
@@ -1050,7 +1050,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             type = "toggle",
             text = "Class Color",
             disabled = chatOff,
-            tooltip = "The zone in the speaker's class color. Off, it is grey.",
+            tooltip = "The zone in the speaker's class color. When off, it is grey.",
             getValue = function() return CZ.Get("classColor") end,
             setValue = function(val) Set("classColor", val and true or false) end,
         })
@@ -1059,7 +1059,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             type = "toggle",
             text = "Zones in Whispers",
             disabled = chatOff,
-            tooltip = "Also puts the zone in front of whispers. Off, whispers are left exactly as they were sent.",
+            tooltip = "Puts the zone in front of whispers. When off, whispers are left exactly as they were sent.",
             getValue = function() return CZ.Get("whispers") end,
             setValue = function(val) Set("whispers", val and true or false) end,
         }, { type = "label", text = "" })

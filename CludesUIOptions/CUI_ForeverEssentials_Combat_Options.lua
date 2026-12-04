@@ -195,7 +195,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             text = "Your Weapon Skills",
             buttonText = "Show",
             width = 90,
-            tooltip = "Lists your weapon skills and Defense below their cap in chat. Also /cskills.",
+            tooltip = "Lists your weapon skills and Defense below their cap in chat. Slash command: /cskills.",
             onClick = function() WS.Show() end,
         }, { type = "label", text = "" })
         cursorY = cursorY - height
@@ -222,7 +222,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             end,
         }, {
             type = "toggle",
-            text = "Also When Only Content",
+            text = "Warn When Content",
             disabled = phOff,
             tooltip = "Warns one step earlier, when your pet drops from happy to content.",
             getValue = function() return PH.Get("content") end,
@@ -252,7 +252,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             end,
         }, {
             type = "toggle",
-            text = "Also Say It in Chat",
+            text = "Say It in Chat",
             disabled = raOff,
             tooltip = "A chat line says your health and mana are full as well.",
             getValue = function() return RA.Get("chat") end,
@@ -619,7 +619,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             buttonText = "Open",
             width = 90,
             disabled = bOff,
-            tooltip = "Every paladin's blessing for each class and their aura, with Auto-Assign, a saved preset and a report to chat. Also /cbless.",
+            tooltip = "Every paladin's blessing for each class and their aura, with Auto-Assign, a saved preset and a report to chat. Slash command: /cbless.",
             onClick = function() BL.Open() end,
         })
         cursorY = cursorY - height

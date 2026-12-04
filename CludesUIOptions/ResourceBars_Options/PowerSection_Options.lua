@@ -1289,7 +1289,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
                 showSpenders = true,
                 spenderTip = "Choose the spells and their colors.",
                 spenderToggleTip = "Colors the bar while a chosen spell is ready.",
-                textInsteadTip = "Also applies to Spender Colors.",
+                textInsteadTip = "Spender Colors recolor the text too.",
                 thresholdLabel = "Threshold %",
                 threshMin = 1,
                 threshMax = 99,

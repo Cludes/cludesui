@@ -768,7 +768,7 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Global Settings",
                 title = "Clear names",
-                desc = "Pages and settings say what they do: Edit Layout, Core Settings, What's New, Group Frames, Buff Checks, Quality of Life, Also Show When, Show Empty Slots and more.",
+                desc = "Pages and settings say what they do: Edit Layout, Core Settings, What's New, Group Frames, Buff Checks, Quality of Life, Extra Show Conditions, Show Empty Slots and more.",
             },
             {
                 module = "Global Settings",
@@ -2195,7 +2195,7 @@ CUI.AtOptionsLogin(function()
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Round Timer Seconds Down",
-            tooltip = "Timer seconds round down like Blizzard's buff frame, so a timer reads 0 in its last second. Off, it reads 1 until it ends.",
+            tooltip = "Timer seconds round down like Blizzard's buff frame, so a timer reads 0 in its last second. When off, it reads 1 until it ends.",
             getValue = function() return CludesUIDB and CludesUIDB.timerSecondsDown == true or false end,
             setValue = function(val)
                 Account().timerSecondsDown = val or nil

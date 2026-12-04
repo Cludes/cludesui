@@ -525,7 +525,7 @@ CludesUI.AtLogin(function()
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Show Specialization",
-            tooltip = "Shows each member's specialization icon in place of the game's class and role icons. Off, the game's own icons stay.",
+            tooltip = "Shows each member's specialization icon in place of the game's class and role icons. When off, the game's own icons stay.",
             getValue = function() return ShownOr("specIcons") end,
             setValue = function(value) SetShown("specIcons", value) end,
         }, {

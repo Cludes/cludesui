@@ -2178,7 +2178,7 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
                 rowList[#rowList + 1] = {
                     type = "toggle",
                     label = "Show in Instances",
-                    tooltip = "Also show the dragon in dungeons and raids, where most enemies are elite.",
+                    tooltip = "Shows the dragon in dungeons and raids, where most enemies are elite.",
                     get = function() return DVal("instances") end,
                     set = function(value) DSet("detachedPortraitWinglessDragonInstances", value) end,
                 }
@@ -3853,7 +3853,7 @@ function mod.UFO_BuildExtrasSection(hostFrame, cursorY, context)
                     {
                         type = "toggle",
                         label = "Show in Instances",
-                        tooltip = "Also show the badge in dungeons and raids, where most enemies are elite.",
+                        tooltip = "Shows the badge in dungeons and raids, where most enemies are elite.",
                         get = function() return SupportedOr("eliteIndicatorShowInInstances", false) == true end,
                         set = function(value) eliteSet("eliteIndicatorShowInInstances", value) end,
                     },

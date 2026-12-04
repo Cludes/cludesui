@@ -553,7 +553,7 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Roll Tracker",
-            tooltip = "Lists every /roll in your group, highest first, in a small window. A second roll from the same player or a roll that is not 1-100 never wins. Announce says the winner in group chat. Also /croll.",
+            tooltip = "Lists every /roll in your group, highest first, in a small window. A second roll from the same player or a roll that is not 1-100 never wins. Announce says the winner in group chat. Slash command: /croll.",
             getValue = function() return not rtOff() end,
             setValue = function(val)
                 RT.Cfg().enabled = val and true or false
@@ -593,7 +593,7 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
             text = "Group Loot",
             buttonText = "Open",
             width = 90,
-            tooltip = "Opens the Loot Log. Hover an item for its tooltip; Shift-click links it in chat. Also /cloot.",
+            tooltip = "Opens the Loot Log. Hover an item for its tooltip; Shift-click links it in chat. Slash command: /cloot.",
             onClick = function() LL.Toggle() end,
         })
         cursorY = cursorY - height

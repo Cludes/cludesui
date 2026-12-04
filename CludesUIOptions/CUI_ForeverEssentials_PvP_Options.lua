@@ -132,7 +132,7 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
         Tog(
             "kosGuildWarn",
             "Include Their Guildmates",
-            "Also warns you about members of a Kill on Sight player's guild.",
+            "Warns you about members of a Kill on Sight player's guild.",
             Off
         )
     )
@@ -201,7 +201,7 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
         Tog(
             "watchGroupWarn",
             "Warn When One Joins My Group",
-            "Also warns you when someone on your watch list is in your party or raid.",
+            "Warns you when someone on your watch list is in your party or raid.",
             Off
         )
     )
@@ -304,7 +304,7 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
                 text = "Your Record",
                 buttonText = "Show",
                 width = 90,
-                tooltip = "Lists your win and loss record in each battleground in chat. Also /cbg.",
+                tooltip = "Lists your win and loss record in each battleground in chat. Slash command: /cbg.",
                 onClick = function() BH.Show() end,
             })
             cursorY = cursorY - height

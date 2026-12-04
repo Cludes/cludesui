@@ -302,7 +302,7 @@ local function WaySection(W, host, y)
             {
                 type = "toggle",
                 label = "Hand-Placed Pin Arrival",
-                tooltip = "Also announces arrival at pins you place.",
+                tooltip = "Announces arrival at pins you place.",
                 get = function() return Way().manualArrival == true end,
                 set = function(val)
                     SetWay("manualArrival", val or nil)

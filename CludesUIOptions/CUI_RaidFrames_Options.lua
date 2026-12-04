@@ -615,7 +615,7 @@ function mod.RF_BuildPartyTargets(hostFrame, cursorY, W)
     }, on and {
         type = "toggle",
         text = "Include Own Target",
-        tooltip = "Also show your own target beside your frame.",
+        tooltip = "Shows your own target beside your frame.",
         -- Hide Self leaves no frame of yours to attach to.
         disabled = function() return db.profile.partyHideSelf == true end,
         disabledTooltip = "Hide Self",

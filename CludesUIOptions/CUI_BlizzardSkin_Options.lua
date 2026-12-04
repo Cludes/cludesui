@@ -2902,7 +2902,7 @@ CUI.AtOptionsLogin(function()
         }, {
             type = "toggle",
             text = "Gold Toast Strip",
-            tooltip = "Also show the strip on gold toasts, in the header's gold color. Gold has no rarity to signal, so this is off by default.",
+            tooltip = "Shows the strip on gold toasts, in the header's gold color. Gold has no rarity to signal, so this is off by default.",
             getValue = function() return CludesUIDB and CludesUIDB.lootToastQualityStripMoney == true end,
             setValue = AccountFieldThen("lootToastQualityStripMoney"),
         })

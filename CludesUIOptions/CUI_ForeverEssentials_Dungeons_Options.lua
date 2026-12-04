@@ -165,7 +165,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             type = "toggle",
             text = "Whisper the Player",
             disabled = cOff,
-            tooltip = "Also whispers the player you gave the crowd control to.",
+            tooltip = "Whispers the player you gave the crowd control to.",
             getValue = function() return CC.Get("whisper") end,
             setValue = function(val) Set("whisper", val and true or false) end,
         })
@@ -315,7 +315,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             type = "toggle",
             text = "Say in Group",
             disabled = wOff,
-            tooltip = "Also says it in group chat. Off, only you see it.",
+            tooltip = "Says it in group chat. When off, only you see it.",
             getValue = function() return PW.Get("say") end,
             setValue = function(val)
                 PW.Cfg().say = val and true or false
@@ -466,7 +466,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             text = "Reset Dungeons",
             buttonText = "Reset",
             width = 90,
-            tooltip = "Resets your dungeons, or says why it cannot (leave the dungeon first, or only the group leader can). Also /creset.",
+            tooltip = "Resets your dungeons, or says why it cannot (leave the dungeon first, or only the group leader can). Slash command: /creset.",
             onClick = function() CUI._InstanceReset.Reset() end,
         } or { type = "label", text = "" })
         cursorY = cursorY - height
@@ -631,7 +631,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             text = "Weekly Checklist",
             buttonText = "Open",
             width = 90,
-            tooltip = "What a level 60 does each week: Pix Xizzix's weekly quest in Booty Bay, the PvP season journey tasks, the three raids, the Onyxia attunement and ready profession cooldowns. Ticked by what the game says where it can. Also /cweekly, and on any data bar as the CludesUI Weekly data broker (Info Bar > Data Broker block).",
+            tooltip = "What a level 60 does each week: Pix Xizzix's weekly quest in Booty Bay, the PvP season journey tasks, the three raids, the Onyxia attunement and ready profession cooldowns. Ticked by what the game says where it can. Slash command: /cweekly. Any data bar can show it as the CludesUI Weekly data broker (Info Bar > Data Broker block).",
             onClick = function() WC.Toggle() end,
         }, {
             type = "toggle",
@@ -685,7 +685,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         }, {
             type = "toggle",
             text = "Drakefire Amulet Check",
-            tooltip = "At level 60, the raid check also asks other CludesUI users in the group whether they carry the Drakefire Amulet for Onyxia's Lair, and says who has it, who does not and who did not answer, plus the group's fire resistance (average and lowest) and the most worn-down gear. Nothing shows in anyone's chat. Also answers when someone else asks.",
+            tooltip = "At level 60, the raid check also asks other CludesUI users in the group whether they carry the Drakefire Amulet for Onyxia's Lair, and says who has it, who does not and who did not answer, plus the group's fire resistance (average and lowest) and the most worn-down gear. Nothing shows in anyone's chat. Your game answers other players' checks the same way.",
             getValue = function() return RC.Get("amulet") end,
             setValue = function(val)
                 RC.Cfg().amulet = val and true or false
@@ -748,7 +748,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             text = "Group Adverts",
             buttonText = "Open",
             width = 90,
-            tooltip = "Opens the LFM Board. Click an advert to whisper its poster; right-click it to watch its dungeon, so new adverts for it play a sound and put a line in chat. Also /cboard.",
+            tooltip = "Opens the LFM Board. Click an advert to whisper its poster; right-click it to watch its dungeon, so new adverts for it play a sound and put a line in chat. Slash command: /cboard.",
             onClick = function() LB.Toggle() end,
         })
         cursorY = cursorY - height

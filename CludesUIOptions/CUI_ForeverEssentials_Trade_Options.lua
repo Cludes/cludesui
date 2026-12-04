@@ -38,7 +38,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             buttonText = "Open",
             width = 90,
             disabled = pOff,
-            tooltip = "Opens the Professions window. Also /cprof.",
+            tooltip = "Opens the Professions window. Slash command: /cprof.",
             onClick = function() PF.Open() end,
         })
         cursorY = cursorY - height
@@ -187,7 +187,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             buttonText = "Show",
             width = 90,
             disabled = pcOff,
-            tooltip = "Lists every remembered profession cooldown in chat. Also /ccd.",
+            tooltip = "Lists every remembered profession cooldown in chat. Slash command: /ccd.",
             onClick = function() PC.Show() end,
         }, {
             type = "toggle",
@@ -243,7 +243,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             type = "toggle",
             text = "Keep Other Addons' Scans",
             disabled = mOff,
-            tooltip = "Also keeps the prices from full scans that other addons start.",
+            tooltip = "Keeps the prices from full scans that other addons start.",
             getValue = function() return MK.Get("capture") end,
             setValue = function(val) Set("capture", val and true or false) end,
         })

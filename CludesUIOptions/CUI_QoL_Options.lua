@@ -893,7 +893,7 @@ CUI.AtOptionsLogin(function()
         }, {
             type = "toggle",
             text = "Auto-Fill Delete Confirmation",
-            tooltip = "Automatically types DELETE when throwing away a valuable item. Also allows you to press enter to accept the deletion.",
+            tooltip = "Automatically types DELETE when throwing away a valuable item. Pressing Enter then accepts the deletion.",
             getValue = function() return CludesUIDB and CludesUIDB.autoFillDelete or false end,
             setValue = AccountFieldThen("autoFillDelete"),
         })

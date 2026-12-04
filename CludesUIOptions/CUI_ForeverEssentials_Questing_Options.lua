@@ -66,7 +66,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             type = "toggle",
             text = "Pick Most Valuable Reward",
             disabled = function() return qaOff() or not QA.Get("turnIn") end,
-            tooltip = "With Auto Turn In, a quest with a choice of rewards takes the one that sells for most instead of stopping. Off, you always pick. It still stops when an item's price is not known yet.",
+            tooltip = "With Auto Turn In, a quest with a choice of rewards takes the one that sells for most instead of stopping. When off, you always pick. It still stops when an item's price is not known yet.",
             getValue = function() return QA.Get("pickValuable") end,
             setValue = function(val) QASet("pickValuable", val) end,
         })
@@ -98,7 +98,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             buttonText = "Share Now",
             width = 90,
             disabled = qsOff,
-            tooltip = "Shares your quests with group members who do not have them. Also /cshare.",
+            tooltip = "Shares your quests with group members who do not have them. Slash command: /cshare.",
             onClick = function() QS.Share() end,
         })
         cursorY = cursorY - height
@@ -121,7 +121,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
                 text = "Find a Group for Group Quests",
                 buttonText = "Post",
                 width = 90,
-                tooltip = "Writes an LFM line for the group quests in your log that are not done yet into the chat box for the looking-for-group channel (or General); press Enter to post it. Also /clfm.",
+                tooltip = "Writes an LFM line for the group quests in your log that are not done yet into the chat box for the looking-for-group channel (or General); press Enter to post it. Slash command: /clfm.",
                 onClick = function() GQ.Post() end,
             }, { type = "label", text = "" })
             cursorY = cursorY - height
@@ -262,7 +262,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             buttonText = "Open",
             width = 90,
             disabled = dOff,
-            tooltip = "Opens the Discovery window. Also /cdiscovery.",
+            tooltip = "Opens the Discovery window. Slash command: /cdiscovery.",
             onClick = function() DC.Open() end,
         })
         cursorY = cursorY - height
@@ -421,7 +421,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
                 "Rare Alerts",
                 "A card and a sound when a rare's nameplate, your target, your mouseover or the minimap shows one. Left-click the card to target it, right-click to close it. Move it in Edit Layout."
             ),
-            Tog("rareAlertKilled", "Alert for Killed Rares", "Also alerts for rares you have killed before.")
+            Tog("rareAlertKilled", "Alert for Killed Rares", "Alerts for rares you have killed before.")
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
@@ -664,7 +664,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         _, height = W:DualRow(
             hostFrame,
             cursorY,
-            Tog(gx, "raid", "Also in Raids", nil, gOff),
+            Tog(gx, "raid", "Show in Raids", nil, gOff),
             Num(gx, "width", "Width", 160, 500, 10, gOff)
         )
         cursorY = cursorY - height
@@ -702,7 +702,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             buttonText = "Show",
             width = 90,
             disabled = arOff,
-            tooltip = "Lists your other characters' rested XP in chat. Also /calts.",
+            tooltip = "Lists your other characters' rested XP in chat. Slash command: /calts.",
             onClick = function() AR.Show() end,
         })
         cursorY = cursorY - height

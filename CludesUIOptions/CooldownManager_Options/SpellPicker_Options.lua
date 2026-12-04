@@ -3217,10 +3217,10 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                             -- value, same shape as Threshold Seconds.
                             {
                                 val = "below",
-                                label = "Also Show Below",
+                                label = "Show Again Below",
                                 scalarApply = true,
                                 dynamicLabel = function()
-                                    local baseCaption = CUI.L("Also Show Below")
+                                    local baseCaption = CUI.L("Show Again Below")
                                     local text = tonumber(spellSettings.missingShowBelow) or 0
                                     if text > 0 then return baseCaption .. " (" .. text .. "s)" end
                                     return baseCaption
@@ -3273,7 +3273,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                                             )
                                             mod.QueueReanchor()
                                         end,
-                                        CUI.L("Also Show Below"),
+                                        CUI.L("Show Again Below"),
                                         CUI.L("Seconds left when the buff shows again (0 = off)")
                                     )
                                 end)

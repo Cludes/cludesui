@@ -6473,81 +6473,6 @@ end
 
 local LANGUAGE_NAMES = { en = "English", es = "Espa\195\177ol" }
 
--- Forever OmniCC, the author's other addon: opened when it is loaded, otherwise its CurseForge page to copy.
-local OMNICC_URL = "https://www.curseforge.com/wow/addons/forever-omnicc"
-
-function addon:OmniCCLoaded()
-    local loaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
-    return loaded ~= nil and loaded("ForeverOmniCC") and SlashCmdList ~= nil and SlashCmdList.FOREVEROMNICC ~= nil
-end
-
--- (1.9.3) Forever Cooldown Pulse, the author's newest addon: the same kind of button, green, next to OmniCC's.
--- Both have a row of their own under the tabs (PROMO_ROW pixels), so their words fit.
-addon.PROMO_ROW = 26
-addon.PULSE_URL = "https://www.curseforge.com/wow/addons/forever-cooldown-pulse"
-
-function addon:PulseLoaded()
-    local loaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
-    return loaded ~= nil and loaded("ForeverCooldownPulse") and SlashCmdList ~= nil
-        and SlashCmdList.FOREVERCOOLDOWNPULSE ~= nil
-end
-
-function addon:TryPulse()
-    if self:PulseLoaded() then
-        if self.options then self.options:Hide() end
-        SlashCmdList.FOREVERCOOLDOWNPULSE("")
-        return
-    end
-    self:TryOmniCC(self.PULSE_URL, "PULSE_COPY")
-end
-
--- url, copyKey: another addon's page (Forever Cooldown Pulse); nil = Forever OmniCC.
-function addon:TryOmniCC(url, copyKey)
-    if not url and self:OmniCCLoaded() then
-        if self.options then self.options:Hide() end
-        SlashCmdList.FOREVEROMNICC("")
-        return
-    end
-    url = url or OMNICC_URL
-    local box = self.omniccBox
-    if not box then
-        box = CreateFrame("Frame", "ForeverTrinketMenuOmniCC", UIParent, "BackdropTemplate")
-        box:SetSize(420, 112)
-        box:SetPoint("CENTER", UIParent, "CENTER", 0, 120)
-        box:SetFrameStrata("FULLSCREEN_DIALOG")
-        box:SetBackdrop(TOOLTIP_BACKDROP)
-        box:SetBackdropColor(0, 0, 0, 0.95)
-        box:EnableMouse(true)
-        box:SetClampedToScreen(true)
-        box.text = box:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        box.text:SetPoint("TOP", box, "TOP", 0, -14)
-        box.text:SetWidth(390)
-        box.edit = CreateFrame("EditBox", nil, box, "InputBoxTemplate")
-        box.edit:SetSize(360, 22)
-        box.edit:SetPoint("TOP", box, "TOP", 0, -46)
-        box.edit:SetAutoFocus(true)
-        box.edit:SetScript("OnTextChanged", function(edit, byUser)
-            if byUser then edit:SetText(box.url or OMNICC_URL); edit:HighlightText() end
-        end)
-        box.edit:SetScript("OnEscapePressed", function() box:Hide() end)
-        box.edit:SetScript("OnEnterPressed", function() box:Hide() end)
-        box.close = CreateFrame("Button", nil, box, "UIPanelButtonTemplate")
-        box.close:SetSize(90, 22)
-        box.close:SetPoint("BOTTOM", box, "BOTTOM", 0, 10)
-        box.close:SetText(CLOSE or "Close")
-        box.close:SetScript("OnClick", function() box:Hide() end)
-        box:Hide()
-        UISpecialFrames = UISpecialFrames or {}
-        table.insert(UISpecialFrames, box:GetName())
-        self.omniccBox = box
-    end
-    box.url = url
-    box.text:SetText(L(copyKey or "OMNICC_COPY"))
-    box:Show()
-    box.edit:SetText(url)
-    box.edit:SetFocus()
-    box.edit:HighlightText()
-end
 local QUEUE_ROW_WIDTH = OPTIONS_WIDTH - 76
 
 -- Moves a queued trinket one place up (-1) or down (+1).
@@ -7061,24 +6986,6 @@ function addon:UpdateOptionsText()
         button:SetText(L(mode == "keep" and "LIST_ORDER_KEEP" or "LIST_ORDER_NAME"))
         SetChoice(button, (mode == "keep") == KeepsPlaces())
     end
-    o.omniccSplash:SetText(L("OMNICC_SPLASH"))
-    o.pulseSplash:SetText(L("PULSE_SPLASH"))
-    -- each as wide as its words (and the icon), measured with a hidden text in the same font
-    if not o.splashMeasure then
-        o.splashMeasure = o:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-        o.splashMeasure:Hide()
-    end
-    for _, button in ipairs({ o.omniccSplash, o.pulseSplash }) do
-        local splashText = button.GetFontString and button:GetFontString()
-        if splashText then
-            splashText:ClearAllPoints()
-            splashText:SetPoint("CENTER", button, "CENTER", 10, 0) -- room for the icon on the left
-            splashText:SetTextColor(1, 1, 1)
-        end
-        o.splashMeasure:SetText(button:GetText() or "")
-        local width = tonumber(o.splashMeasure:GetStringWidth())
-        if width and width > 0 then button:SetWidth(math.floor(width + 38)) end
-    end
     o.hideChat.text:SetText(L("OPT_HIDE_CHAT"))
     o.hideChat:SetChecked(TrinketMenuDB.hideChat == true)
     o.muteSound.text:SetText(L("OPT_MUTE_SOUND"))
@@ -7403,11 +7310,7 @@ function addon:ShowOptionsTab(key)
     o.currentTab = key
     -- the window takes the height of the tab, its top edge staying where it is (the tabs do not move)
     local height = o.tabHeights and o.tabHeights[key]
-    -- (1.9.3) the "Also try" buttons have a row of their own under the tabs: the tab moves down to make room
-    -- (not on the Auto-queue tab, where they are left out, nor while they are folded away)
-    local promoRow = (key ~= "queue" and not TrinketMenuDB.hideOmniCCButton) and self.PROMO_ROW or 0
-    o.panels[key]:SetPoint("TOPLEFT", o, "TOPLEFT", 0, -72 - promoRow)
-    if height then height = height + promoRow end
+    o.panels[key]:SetPoint("TOPLEFT", o, "TOPLEFT", 0, -72)
     if height and math.abs((o:GetHeight() or 0) - height) > 0.5 then
         local left, top = o:GetLeft(), o:GetTop()
         o:SetHeight(height)
@@ -7421,30 +7324,6 @@ function addon:ShowOptionsTab(key)
         SetChoice(o.tabs[tab], tab == key)
     end
     if key == "queue" then self:RefreshQueuePanel() end
-    self:ApplyOmniCCButton()
-end
-
--- The Forever OmniCC button: folded away with the > button next to it (TrinketMenuDB.hideOmniCCButton, also
--- /trinketmenu omnicc), and left out on the Auto-queue tab, whose slot buttons sit there.
-function addon:ApplyOmniCCButton()
-    local o = self.options
-    if not o then return end
-    local onQueue = o.currentTab == "queue"
-    if TrinketMenuDB.hideOmniCCButton or onQueue then o.omniccSplash:Hide() else o.omniccSplash:Show() end
-    if TrinketMenuDB.hideOmniCCButton or onQueue then o.pulseSplash:Hide() else o.pulseSplash:Show() end
-    if onQueue then o.omniccFold:Hide() else o.omniccFold:Show() end
-    o.omniccFold:SetText(TrinketMenuDB.hideOmniCCButton and "v" or ">")
-    local foldText = o.omniccFold.GetFontString and o.omniccFold:GetFontString()
-    if foldText then foldText:SetTextColor(1, 1, 1) end
-    if GameTooltip:IsOwned(o.omniccFold) then o.omniccFold:GetScript("OnEnter")(o.omniccFold) end
-end
-
-function addon:SetHideOmniCCButton(hidden, quiet)
-    TrinketMenuDB.hideOmniCCButton = hidden and true or nil
-    if not quiet then Print(L(hidden and "OMNICC_BUTTON_HIDDEN" or "OMNICC_BUTTON_SHOWN"), true) end
-    self:ApplyOmniCCButton()
-    -- their row comes and goes with them: the tab moves and the window fits again
-    if self.options and self.options.currentTab then self:ShowOptionsTab(self.options.currentTab) end
 end
 
 function addon:ToggleOptions()
@@ -7487,84 +7366,6 @@ function addon:ToggleOptions()
             panel:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
             panel:Hide()
             frame.panels[key] = panel
-        end
-        -- "Also try Forever OmniCC": a button for the author's other addon in the top right corner, next to the first
-        -- section title. The game's own button, tinted blue (the colour of that addon) with its pocket watch icon.
-        -- The game's red button pictures, made grey and then blue (the colour of that addon). Done again when the game
-        -- swaps them (pressed, released, mouse over).
-        local function TintBlue(button, r, g, b)
-            for _, region in ipairs({ button:GetRegions() }) do
-                if region.IsObjectType and region:IsObjectType("Texture") and region ~= button.icon then
-                    pcall(region.SetDesaturated, region, true)
-                    region:SetVertexColor(r, g, b)
-                end
-            end
-        end
-        local function KeepBlue(button, r, g, b)
-            local function Tint(self) TintBlue(self, r, g, b) end
-            for _, event in ipairs({ "OnShow", "OnMouseDown", "OnMouseUp", "OnEnter", "OnLeave" }) do
-                button:HookScript(event, Tint)
-            end
-            Tint(button)
-        end
-        local splash = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-        splash:SetSize(232, 22)
-        splash.icon = splash:CreateTexture(nil, "OVERLAY")
-        splash.icon:SetSize(16, 16)
-        splash.icon:SetPoint("LEFT", splash, "LEFT", 6, 0)
-        splash.icon:SetTexture("Interface\\Icons\\INV_Misc_PocketWatch_01")
-        splash.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-        splash:SetScript("OnClick", function() addon:TryOmniCC() end)
-        splash:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(L("OMNICC_TIP_TITLE"))
-            GameTooltip:AddLine(L("OMNICC_TIP_DESC"), 0.85, 0.85, 0.85, true)
-            GameTooltip:AddLine(L(addon:OmniCCLoaded() and "OMNICC_TIP_OPEN" or "OMNICC_TIP_GET"), 0.55, 1, 0.55, true)
-            GameTooltip:Show()
-        end)
-        splash:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        KeepBlue(splash, 0.45, 0.68, 1)
-        -- A small > button on its right folds it away (then it shows v, which brings it back). It stays where it is,
-        -- so it is still under the mouse to bring the button back.
-        local fold = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-        fold:SetSize(24, 22)
-        fold:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -20, -71)
-        splash:SetPoint("RIGHT", fold, "LEFT", -4, 0)
-        fold:SetScript("OnClick", function() addon:SetHideOmniCCButton(not TrinketMenuDB.hideOmniCCButton, true) end)
-        fold:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(L(TrinketMenuDB.hideOmniCCButton and "OMNICC_FOLD_SHOW" or "OMNICC_FOLD_HIDE"))
-            GameTooltip:Show()
-        end)
-        fold:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        KeepBlue(fold, 0.6, 0.8, 1) -- a little lighter
-        frame.omniccFold = fold
-        frame.omniccSplash = splash
-        -- (1.9.3) "Also try Forever Cooldown Pulse": the same, green, on the left of OmniCC's. The > folds both.
-        frame.pulseSplash = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-        frame.pulseSplash:SetSize(200, 22)
-        frame.pulseSplash:SetPoint("RIGHT", splash, "LEFT", -4, 0)
-        frame.pulseSplash.icon = frame.pulseSplash:CreateTexture(nil, "OVERLAY")
-        frame.pulseSplash.icon:SetSize(16, 16)
-        frame.pulseSplash.icon:SetPoint("LEFT", frame.pulseSplash, "LEFT", 6, 0)
-        frame.pulseSplash.icon:SetTexture("Interface\\Icons\\Spell_Holy_BorrowedTime")
-        frame.pulseSplash.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-        frame.pulseSplash:SetScript("OnClick", function() addon:TryPulse() end)
-        frame.pulseSplash:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(L("PULSE_TIP_TITLE"))
-            GameTooltip:AddLine(L("PULSE_TIP_DESC"), 0.85, 0.85, 0.85, true)
-            GameTooltip:AddLine(L(addon:PulseLoaded() and "OMNICC_TIP_OPEN" or "OMNICC_TIP_GET"), 0.55, 1, 0.55, true)
-            GameTooltip:Show()
-        end)
-        frame.pulseSplash:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        KeepBlue(frame.pulseSplash, 0.45, 1, 0.5)
-        -- both a little smaller, so the two fit next to the section title
-        for _, button in ipairs({ splash, frame.pulseSplash }) do
-            if button.SetNormalFontObject then
-                button:SetNormalFontObject("GameFontNormalSmall")
-                button:SetHighlightFontObject("GameFontHighlightSmall")
-            end
         end
         local tabLine = frame:CreateTexture(nil, "ARTWORK")
         tabLine:SetColorTexture(1, 1, 1, 0.12)
@@ -9348,8 +9149,6 @@ addon:SetScript("OnEvent", function(self, event, ...)
                 self:SetHideTooltips(not TrinketMenuDB.hideTooltips)
             elseif cmd == "equipped" then
                 self:SetHideEquipped(not TrinketMenuDB.hideEquipped)
-            elseif cmd == "omnicc" then
-                self:SetHideOmniCCButton(not TrinketMenuDB.hideOmniCCButton)
             elseif cmd == "order" then
                 if arg == "" then arg = KeepsPlaces() and "name" or "keep" end
                 self:SetListOrder(arg)

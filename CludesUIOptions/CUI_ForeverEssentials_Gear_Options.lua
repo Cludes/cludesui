@@ -202,7 +202,7 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
             buttonText = "Open",
             width = 90,
             disabled = tOff,
-            tooltip = "Opens the Talent Builds window. Also /cbuilds.",
+            tooltip = "Opens the Talent Builds window. Slash command: /cbuilds.",
             onClick = function() TB.Builds.Toggle() end,
         })
         cursorY = cursorY - height

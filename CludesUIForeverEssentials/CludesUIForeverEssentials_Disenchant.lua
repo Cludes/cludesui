@@ -457,7 +457,7 @@ if RW and RW.Window.AddTitleButton then
         text = "Disenchant",
         width = 84,
         order = 1,
-        tip = "The Disenchant window: everything in your bags Disenchant can take. Also /cde.",
+        tip = "The Disenchant window: everything in your bags Disenchant can take. Slash command: /cde.",
         onClick = function() Window.Toggle() end,
         shown = function()
             local prof = RW.State.prof

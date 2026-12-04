@@ -2344,7 +2344,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
             return {
                 type = "toggle",
                 label = "Show In Instances",
-                tooltip = "Also shows inside dungeons, raids and other instances.",
+                tooltip = "Shows inside dungeons, raids and other instances.",
                 get = function() return mod.NP_ShowInInstances(kind, DB()) end,
                 set = function(val)
                     DB()[key] = val and true or false
