@@ -31,8 +31,15 @@ local day = 24 * 3600
 CludesUIDB.altRested["Player-1-A"] = { name = "Innkeeper", class = "MAGE", level = 30, max = 30000, rested = 3000, resting = true, at = now - day }
 CludesUIDB.altRested["Player-1-B"] = { name = "Wanderer", class = "ROGUE", level = 18, max = 10000, rested = 0, resting = false, at = now - day }
 CludesUIDB.altRested["Player-1-C"] = { name = "Sleeper", class = "PRIEST", level = 40, max = 50000, rested = 0, resting = true, at = now - 40 * day }
+-- A level 60 saved before the cap check: never listed.
+GetMaxPlayerLevel = function() return 60 end
+CludesUIDB.altRested["Player-1-D"] = { name = "Capped", class = "WARRIOR", level = 60, max = 209800, rested = 0, resting = true, at = now - day }
 AR.Show()
 for _, line in ipairs(said) do OUT:write("== " .. line .. "\n") end
 local me = CludesUIDB.altRested["Player-1-ME"]
 OUT:write(("== saved me: level %s, rested %s, resting %s\n"):format(tostring(me and me.level), tostring(me and me.rested), tostring(me and me.resting)))
+-- This character reaches 60: logging out clears its entry.
+UnitLevel = function() return 60 end
+HARNESS_FIRE_EVENT("PLAYER_LOGOUT")
+OUT:write("== at 60, saved me: " .. tostring(CludesUIDB.altRested["Player-1-ME"] ~= nil) .. "\n")
 CUI.Print = oldPrint

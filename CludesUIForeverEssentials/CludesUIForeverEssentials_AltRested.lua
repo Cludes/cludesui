@@ -30,11 +30,20 @@ end
 
 local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) and v or nil end
 
--- Saves this character's state (none at the level cap: no XP to rest for).
+-- The level cap (0 when the game does not say).
+local function LevelCap()
+    local most = (GetMaxLevelForPlayerExpansion and GetMaxLevelForPlayerExpansion()) or 0
+    if most <= 0 and GetMaxPlayerLevel then most = GetMaxPlayerLevel() or 0 end
+    return most
+end
+
+-- Saves this character's state (none at the level cap: no XP to rest for; the
+-- XP bar's size can still read above 0 there).
 local function Save()
     local guid, max = Plain(UnitGUID("player")), Plain(UnitXPMax("player"))
     if not guid then return end
-    if not (max and max > 0) then
+    local cap = LevelCap()
+    if not (max and max > 0) or (cap > 0 and (UnitLevel("player") or 0) >= cap) then
         Store()[guid] = nil
         return
     end
@@ -73,7 +82,10 @@ local function Lines(now)
     local me = Plain(UnitGUID("player"))
     local list = {}
     for guid, alt in pairs(Store()) do
-        if guid ~= me and type(alt) == "table" and alt.max and alt.max > 0 then
+        if
+            guid ~= me and type(alt) == "table" and alt.max and alt.max > 0
+            and not (LevelCap() > 0 and (alt.level or 0) >= LevelCap())
+        then
             local rested, left = Estimate(alt, now)
             list[#list + 1] = { alt = alt, share = rested / alt.max, left = left }
         end
