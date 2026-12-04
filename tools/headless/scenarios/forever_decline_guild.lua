@@ -27,6 +27,13 @@ DG.Cfg().enabled = true
 DG.Apply()
 Invite("on, stranger", "Recruiter-Nightslayer", "Mega Guild")
 Invite("on, friend", "Pal-Nightslayer", "Our Guild")
+-- A Battle.net friend's character, and a recruiter you whispered.
+BNGetNumFriends = function() return 1 end
+C_BattleNet = C_BattleNet or {}
+C_BattleNet.GetFriendAccountInfo = function() return { gameAccountInfo = { characterName = "Bestie" } } end
+Invite("on, Battle.net friend", "Bestie-Nightslayer", "Our Guild")
+HARNESS_FIRE_EVENT("CHAT_MSG_WHISPER_INFORM", "can I join?", "Officer-Nightslayer")
+Invite("on, an officer you whispered", "Officer", "Their Guild")
 HARNESS_FIRE_EVENT("ADDON_ACTION_BLOCKED", "CludesUIForeverEssentials", "DeclineGuild()")
 OUT:write("== after a block: setting " .. tostring(DG.Get("enabled")) .. " | " .. table.concat(said, " / ") .. string.char(10))
 wipe(said)

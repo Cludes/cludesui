@@ -1121,7 +1121,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         } or { type = "label", text = "" }, DG and {
             type = "toggle",
             text = "Decline Guild Invites",
-            tooltip = "Guild invites from anyone not on your friends list are turned down for you, and chat says who asked and for which guild. A friend's invite still shows the game's prompt.",
+            tooltip = "Guild invites from anyone not on your friends list (game or Battle.net) are turned down for you, and chat says who asked and for which guild. Friends, and anyone you whispered in the last 15 minutes, still get the game's prompt.",
             getValue = function() return DG.Get("enabled") end,
             setValue = function(val)
                 DG.Cfg().enabled = val and true or false
