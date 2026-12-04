@@ -7,6 +7,7 @@ local G = CUI._GuideWindow
 OUT:write("== guide " .. tostring(G ~= nil) .. "\n")
 if not G then return end
 
+local v2On = true
 local steps = {}
 for i = 1, 20 do steps[i] = {} end
 local wentTo
@@ -29,7 +30,7 @@ RXP = {
     },
     SetStep = function(i) wentTo = i end,
     v2 = {
-        IsGuideWindowEnabled = function() return true end,
+        IsEnabled = function() return v2On end, -- RestedXP's Enable V2 Interface setting
         BuildGuideStepsSnapshot = function()
             return { rows = { { index = 6, text = "Fly to the Crossroads" }, { index = 7, text = "Turn in Raptor Thieves" } } }
         end,
@@ -89,3 +90,16 @@ G.Cfg().folded = nil
 G.Cfg().enabled = false
 G.Apply()
 Dump("off")
+
+-- RestedXP's V2 interface off: no window, and turning the switch on says why.
+v2On = false
+G.Cfg().enabled = true
+G.Apply()
+HARNESS_ADVANCE(0.1)
+Dump("v2 off")
+local said
+local realPrint = CUI.Print
+CUI.Print = function(t) said = t end
+if G.Explain then G.Explain() end
+CUI.Print = realPrint
+OUT:write("== explain: " .. tostring(said) .. "\n")

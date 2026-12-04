@@ -55,9 +55,23 @@ local function CallSafely(name, fn, ...)
 end
 
 local function RestedXP() return _G.RXP end
+-- RestedXP's "Enable V2 Interface" setting (v2:IsEnabled; older builds had
+-- v2:IsGuideWindowEnabled).
 local function GuideReady()
     local v2 = DigField(RestedXP(), "v2")
+    if HasMethod(v2, "IsEnabled") then return v2:IsEnabled() and true or false end
     return HasMethod(v2, "IsGuideWindowEnabled") and v2:IsGuideWindowEnabled() and true or false
+end
+
+-- Turned on but nothing can show: one chat line saying why.
+local function ExplainMissing()
+    local why
+    if not RestedXP() then
+        why = CUI.L("It needs the RestedXP addon, which is not loaded.")
+    elseif not GuideReady() then
+        why = CUI.L("Turn on Enable V2 Interface in RestedXP's settings (it reloads your UI), and the window shows.")
+    end
+    if why then CUI.Print("|cff4cc9f0" .. CUI.L("Guide Window:") .. "|r " .. why) end
 end
 
 local function StripMarkup(text)
@@ -494,7 +508,7 @@ local function Apply()
     end
 end
 
-CUI._GuideWindow = { Get = Get, Cfg = F.Cfg, Apply = Apply, Read = ReadGuide, Loaded = function() return RestedXP() ~= nil end, Ready = GuideReady }
+CUI._GuideWindow = { Get = Get, Cfg = F.Cfg, Apply = Apply, Read = ReadGuide, Explain = ExplainMissing, Loaded = function() return RestedXP() ~= nil end, Ready = GuideReady }
 
 F.Start(Apply, {
     key = "CUI_GuideWindow",

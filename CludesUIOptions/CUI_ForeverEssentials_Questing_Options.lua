@@ -480,9 +480,12 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "RestedXP Guide Window",
-            tooltip = "Shows your RestedXP leveling guide in a CludesUI window in place of RestedXP's own: the guide and its progress, the active steps with their objectives, and the next steps. Shift-click a step to skip it or go to it; right-click for RestedXP's menu. Needs RestedXP with its V2 interface turned on.",
+            tooltip = "Shows your RestedXP leveling guide in a CludesUI window in place of RestedXP's own: the guide and its progress, the active steps with their objectives, and the next steps. Shift-click a step to skip it or go to it; right-click for RestedXP's menu. Needs RestedXP with Enable V2 Interface turned on in its settings.",
             getValue = function() return GUIDE.Get("enabled") end,
-            setValue = function(val) GWSet("enabled", val and true or false, true) end,
+            setValue = function(val)
+                GWSet("enabled", val and true or false, true)
+                if val and GUIDE.Explain then GUIDE.Explain() end
+            end,
         }, {
             type = "dropdown",
             text = "Skipping Steps",
