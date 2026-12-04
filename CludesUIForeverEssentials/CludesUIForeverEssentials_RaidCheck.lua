@@ -106,18 +106,44 @@ local function Show()
     if (UnitLevel("player") or 0) >= MAX_LEVEL and Get("amulet") then AskAmulets() end
 end
 
--- One short line for the group's chat.
+-- "Label: a, b, c." within a chat line's 255 characters; a long list ends
+-- "and N more".
+local LINE_ROOM = 250
+local function Fit(label, list)
+    local text = label
+    for index, name in ipairs(list) do
+        local piece = (index > 1 and ", " or " ") .. name
+        if #text + #piece + #(" and 99 more.") > LINE_ROOM then
+            return text .. (" and %d more."):format(#list - index + 1)
+        end
+        text = text .. piece
+    end
+    return text .. "."
+end
+
+-- Short lines for the group's chat: the findings joined while they fit a
+-- chat line, the rest on lines of their own.
 local function Post()
     if not IsInGroup() then return Show() end
     local c = Check()
     local parts = {}
-    if #c.offline > 0 then parts[#parts + 1] = CUI.L("Offline:") .. " " .. table.concat(c.offline, ", ") .. "." end
-    if #c.away > 0 then parts[#parts + 1] = CUI.L("Needs a summon:") .. " " .. table.concat(c.away, ", ") .. "." end
-    if #c.dead > 0 then parts[#parts + 1] = CUI.L("Dead:") .. " " .. table.concat(c.dead, ", ") .. "." end
-    if #c.low > 0 then parts[#parts + 1] = CUI.L("Below 60:") .. " " .. table.concat(c.low, ", ") .. "." end
-    local text = CUI.L("Raid Check.") .. " " .. (#parts > 0 and table.concat(parts, " ") or CUI.L("Everyone is here."))
+    if #c.offline > 0 then parts[#parts + 1] = Fit(CUI.L("Offline:"), c.offline) end
+    if #c.away > 0 then parts[#parts + 1] = Fit(CUI.L("Needs a summon:"), c.away) end
+    if #c.dead > 0 then parts[#parts + 1] = Fit(CUI.L("Dead:"), c.dead) end
+    if #c.low > 0 then parts[#parts + 1] = Fit(CUI.L("Below 60:"), c.low) end
+    if #parts == 0 then parts[1] = CUI.L("Everyone is here.") end
     local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
-    send(text, IsInRaid() and "RAID" or "PARTY")
+    local channel = IsInRaid() and "RAID" or "PARTY"
+    local line = CUI.L("Raid Check.")
+    for _, part in ipairs(parts) do
+        if #line + 1 + #part > LINE_ROOM then
+            send(line, channel)
+            line = part
+        else
+            line = line .. " " .. part
+        end
+    end
+    send(line, channel)
 end
 
 SLASH_CUIRAIDCHECK1 = "/craidcheck"

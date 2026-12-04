@@ -90,3 +90,18 @@ wipe(sentAddon)
 HARNESS_FIRE_EVENT("CHAT_MSG_ADDON", "CUIRC", "Q", "RAID", "Holy-Realm")
 OUT:write("== answered: " .. tostring(sentAddon[1]) .. string.char(10))
 CUI.Print = oldPrint
+
+-- A 40-player raid with 30 still in their capitals: every posted line fits
+-- a chat line (255 characters).
+roster = { { "Me", 60, "Dustwallow Marsh", true, false, "HEALER" } }
+for i = 2, 40 do
+    roster[i] = { "Raidmember" .. i, i % 7 == 0 and 58 or 60, i <= 31 and "Orgrimmar" or "Dustwallow Marsh", true, false, "DAMAGER" }
+end
+GetNumGroupMembers = function() return #roster end
+UnitExists = function() return true end
+UnitName = function() return "Me" end
+wipe(sent)
+RC.Post()
+local longest = 0
+for _, line in ipairs(sent) do longest = math.max(longest, #line) end
+OUT:write(("== big raid: %d lines posted, longest %d characters\n"):format(#sent, longest))
