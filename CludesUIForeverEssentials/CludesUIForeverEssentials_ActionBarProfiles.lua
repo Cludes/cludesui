@@ -7,10 +7,12 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  equipment sets) and, if you like, your keybinds, under a name. Load it on
 --  any character of the same class on your account. Out of combat only.
 --
---  Loading puts back what the character can use: a spell it has not learned
---  yet, an item it does not carry or a macro body it has none of are
---  counted and skipped (a missing macro is made, as a character macro). An
---  empty slot in the profile empties that slot.
+--  Loading puts back what the character can use: a spell rank it has not
+--  learned goes on as the highest rank of that spell it knows (a profile from
+--  a higher-level character); a spell it has no rank of, an item it does not
+--  carry or a macro body it has none of are counted and skipped (a missing
+--  macro is made, as a character macro). An empty slot in the profile empties
+--  that slot.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -81,12 +83,21 @@ function module.DeleteActionProfile(name)
     end
 end
 
+-- A saved spell this character can cast: the saved rank when it knows it,
+-- else its highest known rank of the same spell (nil when it has none).
+local function KnownSpell(spellId, topRanks)
+    if C_SpellBook.IsSpellKnown(spellId) then return spellId end
+    local name = C_Spell.GetSpellName and C_Spell.GetSpellName(spellId)
+    return name and topRanks and topRanks[name] or nil
+end
+
 -- Puts one saved row on the cursor; true when something is on it.
-local function Pickup(row)
+local function Pickup(row, topRanks)
     ClearCursor()
     if row.kind == "spell" and row.id then
-        if not C_SpellBook.IsSpellKnown(row.id) then return false end
-        C_Spell.PickupSpell(row.id)
+        local spellId = KnownSpell(row.id, topRanks)
+        if not spellId then return false end
+        C_Spell.PickupSpell(spellId)
     elseif row.kind == "item" and row.id then
         if (C_Item.GetItemCount(row.id) or 0) == 0 and not C_Item.IsEquippedItem(row.id) then return false end
         C_Item.PickupItem(row.id)
@@ -114,18 +125,21 @@ function module.LoadActionProfile(name)
     if not p then return Say("there is no profile called " .. tostring(name) .. ".") end
     if InCombatLockdown() then return Say("action bars cannot change in combat.") end
     local placed, skipped = 0, 0
+    -- Copied: the shared table is read again by the uprank check.
+    local topRanks = module.PlayerTopRanks and CopyTable(module.PlayerTopRanks()) or nil
     for slot = 1, MAX_SLOT do
         local row = p.actions[slot]
         local current = ReadSlot(slot)
+        local wantId = row and row.kind == "spell" and row.id and KnownSpell(row.id, topRanks) or (row and row.id)
         if not row then
             if current then
                 PickupAction(slot)
                 ClearCursor()
             end
         elseif
-            not (current and current.kind == row.kind and current.id == row.id and current.name == row.name)
+            not (current and current.kind == row.kind and current.id == wantId and current.name == row.name)
         then
-            if Pickup(row) then
+            if Pickup(row, topRanks) then
                 PlaceAction(slot)
                 placed = placed + 1
             else

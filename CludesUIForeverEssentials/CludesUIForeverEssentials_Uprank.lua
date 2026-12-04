@@ -66,6 +66,9 @@ local function ReadPlayerTop()
     end
     return playerTop
 end
+-- The player's highest rank per spell name, for other features (Action Bar
+-- Profiles). The table is reused by the next read: use it straight away.
+module.PlayerTopRanks = ReadPlayerTop
 
 -- The pet's highest rank per name, and the spellbook slot of every rank it
 -- knows; false when the pet has no spells (none out, or not loaded yet).
