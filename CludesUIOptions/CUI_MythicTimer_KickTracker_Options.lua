@@ -499,7 +499,7 @@ mod._KT_BuildPage = function(page, hostFrame, yOffset)
         }, {
             type = "dropdown",
             text = "Icon Effects",
-            tooltip = "The cooldown swipe, a border in the kicker's class color, and greying the icon while the interrupt is on cooldown.",
+            tooltip = "The cooldown swipe, a border in the kicker's class color, and graying the icon while the interrupt is on cooldown.",
             disabled = PlatesOff,
             disabledTooltip = REQ_PLATES,
             values = { __placeholder = "..." },

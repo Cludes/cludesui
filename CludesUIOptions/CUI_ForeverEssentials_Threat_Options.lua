@@ -283,7 +283,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
     _, height = CUI.BuildVisibilityRow(W, hostFrame, cursorY, {
         leftCfg = {
             type = "toggle",
-            text = "Enable Threat Meter",
+            text = "Threat Meter",
             tooltip = "Shows everyone's threat on your target, highest first. With a friendly target, it shows the threat on what they are fighting.",
             getValue = function() return not off() end,
             setValue = function(val)
@@ -302,7 +302,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
                 key = "onlyWithThreat",
                 label = "Only With Threat",
                 default = true,
-                tooltip = "Only show the meter while there is threat to list. Unchecked keeps the header and its buttons on screen.",
+                tooltip = "Only show the meter while there is threat to list. When off, the header and its buttons stay on screen.",
             },
         },
         disabledFn = off,
@@ -478,7 +478,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
                     table.insert(rowList, 1, {
                         type = "toggle",
                         label = "Color by Threat",
-                        tooltip = "Colors the number by threat status. Off shows it in white.",
+                        tooltip = "Colors the number by threat status. When off, it shows in white.",
                         get = function() return PGet("threatPctColorByThreat") end,
                         set = function(val) PSet("threatPctColorByThreat", val) end,
                     })
@@ -507,7 +507,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
                 }, {
                     type = "toggle",
                     text = "Color by Threat",
-                    tooltip = "Colors the number. Off shows it in white.",
+                    tooltip = "Colors the number by threat status. When off, it shows in white.",
                     getValue = function() return PGet("threatPctColorByThreat") end,
                     setValue = function(val)
                         PSet("threatPctColorByThreat", val)
@@ -565,7 +565,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
                     end
                 end,
                 function() return not (uf.frames.target or uf.frames.focus) end,
-                "This option requires an CludesUI Target or Focus frame.",
+                "This option requires a CludesUI Target or Focus frame.",
                 uf._threatPctPositions,
                 uf._threatPctPositionOrder
             )

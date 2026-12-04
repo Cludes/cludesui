@@ -1333,7 +1333,7 @@ CUI.AtOptionsLogin(function()
                         {
                             key = "bagDesaturateJunkItems",
                             label = "Desaturate",
-                            tooltip = "Display junk items in a greyed-out style.",
+                            tooltip = "Shows junk items grayed out.",
                         },
                     }
                     if not bagList then

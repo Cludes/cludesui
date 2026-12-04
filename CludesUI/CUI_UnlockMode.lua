@@ -897,7 +897,7 @@ CUI._unlockCoreInit = function()
             module = "CludesUIForeverEssentials",
             page = "Trade",
             sectionName = "JUNK ITEMS",
-            highlightText = "Enable Junk Items Window",
+            highlightText = "Junk Items Window",
         },
 
         -- Mythic+ Tools

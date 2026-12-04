@@ -3060,7 +3060,7 @@ CUI.AtOptionsLogin(function()
         rows[#rows + 1] = {
             type = "toggle",
             label = "Hide When None in Bags",
-            tooltip = "Hides a reminder when you have none of its item in your bags.\nOff: a chosen item still shows, greyed out. Auto only ever picks items you have.",
+            tooltip = "Hides a reminder when you have none of its item in your bags.\nOff: a chosen item still shows, grayed out. Auto only ever picks items you have.",
             get = function()
                 local foreverCfg = FDB()
                 return not foreverCfg or foreverCfg.weaponHideNoItem ~= false

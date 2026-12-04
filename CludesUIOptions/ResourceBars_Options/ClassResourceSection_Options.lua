@@ -2143,7 +2143,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                 _, height = W:DualRow(hostFrame, cursorY, {
                     type = "toggle",
                     text = "Show Focus as Power Bar (BM/MM)",
-                    tooltip = "When enabled, BM and MM specs show Focus as the standard power bar instead of a class resource bar.",
+                    tooltip = "Beast Mastery and Marksmanship show Focus as the standard power bar instead of a class resource bar.",
                     getValue = function()
                         local profile = DB()
                         if not profile then return false end

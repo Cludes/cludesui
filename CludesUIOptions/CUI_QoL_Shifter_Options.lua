@@ -156,7 +156,7 @@ _G._CUI_BuildShifterPage = function(page, hostFrame, yOffset)
     _, height = W:DualRow(hostFrame, cursorY, {
         type = "toggle",
         text = "Move Windows Without Shift",
-        tooltip = "When enabled, left-click dragging a window will save its position without needing to hold Shift. Ctrl+drag still does a temporary move.",
+        tooltip = "Dragging a window with the left mouse button saves its position without holding Shift. Ctrl+drag still does a temporary move.",
         getValue = function() return CludesUIDB and CludesUIDB.shifterNoShift or false end,
         setValue = function(val) Account().shifterNoShift = val end,
     }, { type = "label", text = "" })

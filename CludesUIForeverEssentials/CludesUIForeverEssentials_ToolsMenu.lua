@@ -24,7 +24,7 @@ local GROUPS = {
         { "CUIJOURNAL", "Dungeon Journal" },
         { "CUIGROUPINSPECT", "Group Inspect" },
     } },
-    { "Levelling", {
+    { "Leveling", {
         { "CUIZONES", "Where to Level" },
         { "CUIDISCOVERY", "Discovery" },
         { "CUIALTRESTED", "Alt Rested XP" },

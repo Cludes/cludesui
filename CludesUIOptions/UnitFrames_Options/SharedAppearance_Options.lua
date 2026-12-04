@@ -1196,7 +1196,7 @@ function mod.UFO_BuildDisplaySection(hostFrame, cursorY, context)
     if
         CUI.IS_FOREVER and (optionState.selectedUnit == "target" or optionState.selectedUnit == "focus")
     then
-        local NO_FRAMES = "This option requires an CludesUI Target or Focus frame."
+        local NO_FRAMES = "This option requires a CludesUI Target or Focus frame."
         local function noFrames() return not (frameList.target or frameList.focus) end
         local function ThreatPctOff() return noFrames() or not saved.profile.threatPctEnabled end
         local function threatPctOffTip()

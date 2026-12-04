@@ -53,14 +53,14 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
         text = "Enemy List",
         buttonText = "Open",
         width = 90,
-        tooltip = "Shows who is nearby, who you saw in the last hour, your Kill on Sight list and your ignore list. Click a name to target them. You can also type /cpvp.",
+        tooltip = "Shows who is nearby, who you saw in the last hour, your Kill on Sight list and your ignore list. Click a name to target them. Slash command: /cpvp.",
         onClick = function() P.Show() end,
     }, {
         type = "labeledButton",
         text = "Statistics",
         buttonText = "Open",
         width = 90,
-        tooltip = "Every enemy you have run into, with your wins and losses against each one. Searchable. You can also type /cpvp stats.",
+        tooltip = "Every enemy you have run into, with your wins and losses against each one. Searchable. Slash command: /cpvp stats.",
         onClick = function() P.Stats() end,
     })
     cursorY = cursorY - height

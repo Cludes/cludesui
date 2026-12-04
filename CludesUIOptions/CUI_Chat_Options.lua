@@ -857,7 +857,7 @@ CUI.AtOptionsLogin(function()
             }, {
                 type = "toggle",
                 text = "Free Move Icons",
-                tooltip = "When enabled, Shift+Click any sidebar icon to drag it to a custom position.",
+                tooltip = "Shift-click any sidebar icon to drag it to a custom position.",
                 getValue = CfgOr("freeMoveIcons", false),
                 setValue = function(val)
                     ChatSet("freeMoveIcons", val)

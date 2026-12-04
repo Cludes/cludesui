@@ -233,8 +233,8 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
-                title = "Grey Quest Note",
-                desc = "Questing page, Quest Log section: after each new level, a chat line names the quests in your log that have just turned grey.",
+                title = "Gray Quest Note",
+                desc = "Questing page, Quest Log section: after each new level, a chat line names the quests in your log that have just turned gray.",
             },
             {
                 module = "Forever Tools",
@@ -252,7 +252,7 @@ CUI._WHATSNEW_PATCHES = {
                 module = "Forever Tools",
                 forever = true,
                 title = "Quest Levels in NPC Lists",
-                desc = "Off by default (Questing page, Quest Log section): the quests a character offers in its chat window or greeting list show their coloured level.",
+                desc = "Off by default (Questing page, Quest Log section): the quests a character offers in its chat window or greeting list show their colored level.",
             },
             {
                 module = "Forever Tools",
@@ -384,7 +384,7 @@ CUI._WHATSNEW_PATCHES = {
                 module = "Forever Tools",
                 forever = true,
                 title = "Quest Level in Quest Window",
-                desc = "A quest's title in the quest window shows its level, coloured by how hard it is for you, before you accept it.",
+                desc = "A quest's title in the quest window shows its level, colored by how hard it is for you, before you accept it.",
             },
             {
                 module = "Forever Tools",
@@ -474,7 +474,7 @@ CUI._WHATSNEW_PATCHES = {
                 module = "Forever Tools",
                 forever = true,
                 title = "Logout Rest Warning",
-                desc = "Logging out away from an inn or city while levelling warns you during the countdown that rested XP builds four times slower there.",
+                desc = "Logging out away from an inn or city while leveling warns you during the countdown that rested XP builds four times slower there.",
             },
             {
                 module = "Forever Tools",

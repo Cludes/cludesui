@@ -173,7 +173,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Weapon Skill Warning",
-            tooltip = "Logging in and levelling up, chat warns when the weapon in your hands has a skill well behind its cap: a low weapon skill misses more. /cskills lists every weapon skill below its cap.",
+            tooltip = "When you log in or level up, chat warns when the weapon in your hands has a skill well behind its cap: a low weapon skill misses more. /cskills lists every weapon skill below its cap.",
             getValue = function() return not wsOff() end,
             setValue = function(val)
                 WS.Cfg().enabled = val and true or false
@@ -545,7 +545,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Stealth Reminder",
-            tooltip = "For rogues, and druids in Cat Form: Not stealthed shows while you are out of combat and out of stealth. Never in an inn or a city, or while mounted.",
+            tooltip = "For rogues, and druids in Cat Form: \"Not stealthed\" shows while you are out of combat and out of stealth. Never in an inn or a city, or while mounted.",
             getValue = function() return CE.stealth.Get("enabled") end,
             setValue = function(val) Set(CE.stealth, "enabled", val and true or false) end,
         }, {
@@ -653,7 +653,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
                 "Auto Buff Greater First",
                 "Swaps the Auto Buff button: left-click casts a Greater Blessing, right-click a single one."
             ),
-            Tog("showClasses", "Class Buttons", "Off leaves only the Auto Buff button and the key bindings.")
+            Tog("showClasses", "Class Buttons", "When off, only the Auto Buff button and the key bindings are left.")
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
@@ -996,13 +996,13 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         cursorY = cursorY - height
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
-            text = "Only In Combat",
+            text = "Only in Combat",
             disabled = ptOff,
             getValue = function() return pt.Get("combatOnly") end,
             setValue = function(val) Set(pt, "combatOnly", val and true or false) end,
         }, {
             type = "toggle",
-            text = "Only In Dungeons & Raids",
+            text = "Only in Dungeons and Raids",
             disabled = ptOff,
             getValue = function() return pt.Get("instanceOnly") end,
             setValue = function(val) Set(pt, "instanceOnly", val and true or false) end,

@@ -105,7 +105,7 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
 
     _, height = W:DualRow(hostFrame, cursorY, {
         type = "toggle",
-        text = "Enable Flight Timer",
+        text = "Flight Timer",
         tooltip = "Shows a bar with the time left while you ride a flight path.",
         getValue = function() return not off() end,
         setValue = function(val)
@@ -765,7 +765,7 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
         _, height = W:DualRow(
             hostFrame,
             cursorY,
-            Tog("flight", "Flight Masters", "Left to Map Markers when its Flight Points pins are on."),
+            Tog("flight", "Flight Masters", "Hidden here while Map Markers shows its Flight Points pins."),
             Tog("inn", "Innkeepers")
         )
         cursorY = cursorY - height

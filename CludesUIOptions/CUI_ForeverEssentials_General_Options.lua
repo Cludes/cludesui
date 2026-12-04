@@ -1050,7 +1050,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             type = "toggle",
             text = "Class Color",
             disabled = chatOff,
-            tooltip = "The zone in the speaker's class color. When off, it is grey.",
+            tooltip = "The zone in the speaker's class color. When off, it is gray.",
             getValue = function() return CZ.Get("classColor") end,
             setValue = function(val) Set("classColor", val and true or false) end,
         })
@@ -1108,7 +1108,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, SF and {
             type = "toggle",
             text = "Gold Spam Filter",
-            tooltip = "Hides gold-seller and boosting adverts in channels, say, yell and whispers: lines that name a website and sell gold, levelling or boosts. Ordinary trade chat stays, and friends, guildmates and your group are never hidden.",
+            tooltip = "Hides gold-seller and boosting adverts in channels, say, yell and whispers: lines that name a website and sell gold, leveling or boosts. Ordinary trade chat stays, and friends, guildmates and your group are never hidden.",
             getValue = function() return SF.Get("enabled") end,
             setValue = function(val)
                 SF.Cfg().enabled = val and true or false

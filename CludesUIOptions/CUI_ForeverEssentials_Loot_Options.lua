@@ -120,7 +120,7 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
 
     _, height = W:DualRow(hostFrame, cursorY, {
         type = "toggle",
-        text = "Enable Loot Feed",
+        text = "Loot Feed",
         tooltip = "Shows what you loot and gain as short-lived rows that fade out.",
         getValue = function() return not off() end,
         setValue = function(val)
@@ -582,7 +582,7 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Loot Log",
-            tooltip = "Keeps every green or better item looted in your group this session, with who got it and when. Chat is not changed. /cloot opens it.",
+            tooltip = "Keeps every green or better item looted in your group this session, with who got it and when. Chat is not changed.",
             getValue = function() return LL.Get("enabled") end,
             setValue = function(val)
                 LL.Cfg().enabled = val and true or false

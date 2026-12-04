@@ -97,7 +97,7 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Gear Sets Bar",
-            tooltip = "Your equipment sets on a bar; click one to wear it. The set you are wearing is lit. Armour cannot change in combat, so a click in combat waits for the fight to end.",
+            tooltip = "Your equipment sets on a bar; click one to wear it. The set you are wearing is lit. Armor cannot change in combat, so a click in combat waits for the fight to end.",
             getValue = function() return not gsOff() end,
             setValue = function(val) GSSet("enabled", val and true or false) end,
         }, {
@@ -232,7 +232,7 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
             text = "Your BiS List",
             buttonText = "Open",
             width = 90,
-            tooltip = "Your pick for every gear slot and whether you have it. Alt+Shift-click any item to add or remove it. Shared by your characters of this class. /cbis opens it too.",
+            tooltip = "Your pick for every gear slot and whether you have it. Alt+Shift-click any item to add or remove it. Shared by your characters of this class. Slash command: /cbis.",
             onClick = function() BI.Show() end,
         }, {
             type = "toggle",

@@ -28,7 +28,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             text = "Dungeon Journal",
             buttonText = "Open",
             width = 90,
-            tooltip = "Every dungeon and raid: bosses in kill order, their loot and drop chances, a tip per boss, and the quests. Alt+Shift-click an item to add it to your BiS list. /cjournal opens it too.",
+            tooltip = "Every dungeon and raid: bosses in kill order, their loot and drop chances, a tip per boss, and the quests. Alt+Shift-click an item to add it to your BiS list. Slash command: /cjournal.",
             onClick = function() CUI._Journal.Show() end,
         }, { type = "label", text = "Opens on the dungeon you are in." })
         cursorY = cursorY - height
@@ -158,7 +158,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             type = "toggle",
             text = "Announce in Chat",
             disabled = cOff,
-            tooltip = "Each assignment goes to group chat as you make it, e.g. {Moon} Polymorph: Frostbolt.",
+            tooltip = "Each assignment goes to group chat as you make it, for example {Moon} Polymorph: Frostbolt.",
             getValue = function() return CC.Get("announce") end,
             setValue = function(val) Set("announce", val and true or false) end,
         }, {
@@ -305,7 +305,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Who Pulled",
-            tooltip = "In a dungeon or raid group, says who was first into each fight, e.g. Pull: Sneaky on Defias Thug, or Holy was attacked first when a mob came to the group.",
+            tooltip = "In a dungeon or raid group, says who was first into each fight, for example Pull: Sneaky on Defias Thug, or Holy was attacked first when a mob came to the group.",
             getValue = function() return not wOff() end,
             setValue = function(val)
                 PW.Cfg().enabled = val and true or false
@@ -341,7 +341,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         cursorY = cursorY - height
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "labeledButton",
-            text = "Looking For Group",
+            text = "Looking for Group",
             buttonText = "Open",
             width = 90,
             tooltip = "A better window for the game's group finder: search in the Group Finder (its button opens it) and every group found shows here with the leader's zone, roles and age, filtered to your level or a dungeon, with sorts and Whisper on each. CludesUI players also see each other's Gear Score, boss kills and quests, and can apply to a group and be invited. /clfg opens it too.",
@@ -351,7 +351,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             end,
         }, {
             type = "toggle",
-            text = "Looking For Group",
+            text = "Looking for Group",
             tooltip = "Turns it on (opening the window does too). While you are listed, CludesUI players can ask for your card and apply.",
             getValue = function() return not lOff() end,
             setValue = function(val) Set("enabled", val and true or false) end,
@@ -397,7 +397,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             text = "Group Inspect",
             buttonText = "Open",
             width = 90,
-            tooltip = "Everyone in your group with their level, item level and unenchanted slots. Click a name to open the game's inspect window on them. /cinspect opens it too.",
+            tooltip = "Everyone in your group with their level, item level and unenchanted slots. Click a name to open the game's inspect window on them. Slash command: /cinspect.",
             onClick = function() CUI._GroupInspect.Show() end,
         }, { type = "label", text = "Players out of range answer when they come closer." })
         cursorY = cursorY - height
@@ -660,7 +660,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             text = "Raid Check",
             buttonText = "Check",
             width = 90,
-            tooltip = "Who in your group is offline, in another zone (needs a summon), dead or below level 60, and how many tanks, healers and damage dealers you have. Shown to you only. /craidcheck, or /craidcheck post to say it in group chat.",
+            tooltip = "Who in your group is offline, in another zone (needs a summon), dead or below level 60, and how many tanks, healers and damage dealers you have. Shown to you only. Slash command: /craidcheck, or /craidcheck post to say it in group chat.",
             onClick = function() RC.Show() end,
         }, {
             type = "toggle",
@@ -737,7 +737,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "LFM Board",
-            tooltip = "Gathers group adverts from the public chat channels (LFM Deadmines, LF2M Strat and the like) into one list with the dungeon, who posted it and how long ago. Chat itself is not changed. /cboard opens it.",
+            tooltip = "Gathers group adverts from the public chat channels (LFM Deadmines, LF2M Strat and the like) into one list with the dungeon, who posted it and how long ago. Chat itself is not changed.",
             getValue = function() return LB.Get("enabled") end,
             setValue = function(val)
                 LB.Cfg().enabled = val and true or false

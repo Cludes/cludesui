@@ -2167,7 +2167,7 @@ function _G._CUI_BuildFontsPage(page, hostFrame, yOffset)
             type = "dropdown",
             text = "Name Font",
             -- Coloured inline rather than via tooltipOpts.color, which would tint the explanation red along with the warning.
-            tooltip = "Sets the font for the names that float above players, NPCs and enemies in the world.\n\nSeparate from Global Font - changing this does not affect the rest of the UI, and Global Font does not affect it.\n\nBlizzard Default leaves the name text completely untouched.\n\n|cffff4d4dRequires a re-log or restart of WoW to take effect.|r",
+            tooltip = "Sets the font for the names that float above players, NPCs and enemies in the world.\n\nSeparate from Global Font: changing this does not affect the rest of the UI, and Global Font does not affect it.\n\nBlizzard Default leaves the name text completely untouched.\n\n|cffff4d4dRequires a re-log or restart of WoW to take effect.|r",
             values = nameFontValues,
             order = nameFontOrder,
             getValue = function()

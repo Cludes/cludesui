@@ -19,7 +19,7 @@ local DELAY = 2 -- seconds after the level-up: the new level has reached the que
 local known = {} -- questID -> true for quests already grey
 
 local function Say(text)
-    CUI.Print("|cff4cc9f0" .. CUI.L("Grey Quests:") .. "|r " .. CUI.SentenceCase(text))
+    CUI.Print("|cff4cc9f0" .. CUI.L("Gray Quests:") .. "|r " .. CUI.SentenceCase(text))
 end
 
 -- The quests in the log that are grey and not finished: { [questID] = title }.
@@ -51,9 +51,9 @@ local function Report()
     table.sort(fresh)
     local text
     if #fresh == 1 then
-        text = CUI.Lf("%s is now grey and gives little experience.", fresh[1])
+        text = CUI.Lf("%s is now gray and gives little experience.", fresh[1])
     else
-        text = CUI.Lf("%d quests are now grey and give little experience: %s.", #fresh, table.concat(fresh, ", "))
+        text = CUI.Lf("%d quests are now gray and give little experience: %s.", #fresh, table.concat(fresh, ", "))
     end
     Say(text)
 end

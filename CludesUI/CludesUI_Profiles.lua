@@ -5422,7 +5422,7 @@ end
 function CUI:ShowImportPopup(onImport, title, subtitle)
     local shade, inputBox = BuildStringPopup(
         title or "Import Profile",
-        subtitle or "Paste an CludesUI profile string below",
+        subtitle or "Paste a CludesUI profile string below",
         false,
         function(packed)
             if onImport then onImport(packed) end

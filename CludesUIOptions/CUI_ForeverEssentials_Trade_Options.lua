@@ -75,7 +75,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             type = "toggle",
             text = "Recipe Window",
             disabled = pOff,
-            tooltip = "Opening a profession shows CludesUI's recipe window in place of the game's: your recipes by category with how many you can make, favourites, a filter, reagents with what is in your bags and bank, and the recipes you have not learned yet with where to learn them.",
+            tooltip = "Opening a profession shows CludesUI's recipe window in place of the game's: your recipes by category with how many you can make, favorites, a filter, reagents with what is in your bags and bank, and the recipes you have not learned yet with where to learn them.",
             getValue = function() return PF.Get("craftWindow") end,
             setValue = function(val) Set("craftWindow", val and true or false) end,
         }, {
@@ -139,14 +139,14 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             type = "toggle",
             text = "Disenchant on Tooltips",
             disabled = function() return pOff() or not PF.Get("disenchant") end,
-            tooltip = "Green, blue and purple gear says about what it disenchants into is worth at your auction prices, and the Enchanting skill it needs (red when yours is lower).",
+            tooltip = "Green, blue and purple gear says roughly what its disenchanted materials are worth at your auction prices, and the Enchanting skill it needs (red when yours is lower).",
             getValue = function() return PF.Get("disenchantTooltip") end,
             setValue = function(val) Set("disenchantTooltip", val and true or false) end,
         }, {
             type = "toggle",
             text = "Trade Enchants",
             disabled = pOff,
-            tooltip = "While you trade with Enchanting open: beside the trade window, your enchants that go on the item in the \"Will not be traded\" slot, the ones they linked to you first. Enchant casts it in one click.",
+            tooltip = "While you trade with Enchanting open, a list beside the trade window shows your enchants for the item in the \"Will not be traded\" slot, with any they linked to you first. Click Enchant to cast one.",
             getValue = function() return PF.Get("tradeEnchants") end,
             setValue = function(val) Set("tradeEnchants", val and true or false) end,
         })
@@ -425,7 +425,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
     _, height = CUI.BuildVisibilityRow(W, hostFrame, cursorY, {
         leftCfg = {
             type = "toggle",
-            text = "Enable Junk Items Window",
+            text = "Junk Items Window",
             tooltip = "Shows your cheapest junk in a small window.",
             getValue = function() return not junkOff() end,
             setValue = CUI.SectionToggleSetValue(function(val) JunkSet("enabled", val) end),
@@ -473,7 +473,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             text = "Delete Without Confirming",
             values = qualityValues,
             order = qualityOrder,
-            tooltip = "Items of this quality and below delete on the first Ctrl + Left Click. Higher-quality items need a second click, and Rare and above also need DELETE typed.",
+            tooltip = "Items of this quality and below delete on the first Ctrl-click. Higher-quality items need a second click, and Rare and above also need DELETE typed.",
             getValue = function() return tostring(JI.Get("oneClickQuality")) end,
             setValue = function(val) JunkSet("oneClickQuality", tonumber(val)) end,
         }, {

@@ -973,7 +973,7 @@ CUI.AtOptionsLogin(function()
         }, {
             type = "toggle",
             text = "Mouseover Extra Buttons",
-            tooltip = "When enabled, the extra buttons (Great Vault, M+ Portals, Friends Online, Group Button) and any ungrouped minimap buttons only show while the mouse is over the minimap. The M+ Portals flyout keeps them shown until it closes.",
+            tooltip = "The extra buttons (Great Vault, M+ Portals, Friends Online, Group Button) and any ungrouped minimap buttons only show while the mouse is over the minimap. The M+ Portals flyout keeps them shown until it closes.",
             getValue = MapGetRow("mouseoverExtraBtns", false),
             setValue = function(value)
                 local mapDB = MinimapDB()
@@ -1193,7 +1193,7 @@ CUI.AtOptionsLogin(function()
         }, {
             type = "toggle",
             text = "Free Move Buttons",
-            tooltip = "When enabled, Shift+Click any minimap button (mail, calendar, tracking, addon buttons) to drag it to a custom position.",
+            tooltip = "Shift-click any minimap button (mail, calendar, tracking, addon buttons) to drag it to a custom position.",
             getValue = function()
                 local mapDB = MinimapDB()
                 return mapDB and mapDB.freeMoveBtns

@@ -171,13 +171,13 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Quest Level in Quest Window",
-            tooltip = "When a character offers a quest, its title shows the quest's level, coloured by how hard it is for you.",
+            tooltip = "When a character offers a quest, its title shows the quest's level, colored by how hard it is for you.",
             getValue = function() return QLV.Get("enabled") end,
             setValue = function(val) QLV.Cfg().enabled = val and true or false end,
         }, {
             type = "toggle",
             text = "Quest Levels in NPC Lists",
-            tooltip = "The quests a character offers in its chat window or greeting list show their level after the name, coloured by how hard each one is for you.",
+            tooltip = "The quests a character offers in its chat window or greeting list show their level after the name, colored by how hard each one is for you.",
             getValue = function() return QLV.Get("lists") end,
             setValue = function(val)
                 QLV.Cfg().lists = val and true or false
@@ -189,8 +189,8 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         if GQ then
             _, height = W:DualRow(hostFrame, cursorY, {
                 type = "toggle",
-                text = "Grey Quest Note",
-                tooltip = "After each new level, a chat line names the quests in your log that have just turned grey and now give little experience.",
+                text = "Gray Quest Note",
+                tooltip = "After each new level, a chat line names the quests in your log that have just turned gray and now give little experience.",
                 getValue = function() return GQ.Get("enabled") end,
                 setValue = function(val)
                     GQ.Cfg().enabled = val and true or false
@@ -382,7 +382,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
                 "Quest Giver Pins",
                 "A ! on the world map at each quest giver with a quest you can take now. Green for dungeon quests, blue for repeatable ones."
             ),
-            Tog("pinGrey", "Low Level Quests", "Pins givers whose quests are gray to you too.")
+            Tog("pinGrey", "Low Level Quests", "Includes quest givers whose quests are gray to you.")
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
@@ -398,7 +398,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             Tog(
                 "rarePinsKilled",
                 "Pins for Killed Rares",
-                "Keeps the stars of rares you have killed, greyed."
+                "Keeps the stars of rares you have killed, grayed out."
             ),
             {
                 type = "slider",
@@ -475,7 +475,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "RestedXP Guide Window",
-            tooltip = "Shows your RestedXP levelling guide in a CludesUI window in place of RestedXP's own: the guide and its progress, the active steps with their objectives, and the next steps. Shift-click a step to skip it or go to it; right-click for RestedXP's menu. Needs RestedXP with its V2 interface turned on.",
+            tooltip = "Shows your RestedXP leveling guide in a CludesUI window in place of RestedXP's own: the guide and its progress, the active steps with their objectives, and the next steps. Shift-click a step to skip it or go to it; right-click for RestedXP's menu. Needs RestedXP with its V2 interface turned on.",
             getValue = function() return GUIDE.Get("enabled") end,
             setValue = function(val) GWSet("enabled", val and true or false, true) end,
         }, {
@@ -719,7 +719,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Logout Rest Warning",
-            tooltip = "Starting to log out away from an inn or a city, while still levelling, warns you during the countdown: rested XP builds four times slower out there, so you can cancel and walk to an inn.",
+            tooltip = "Starting to log out away from an inn or a city, while still leveling, warns you during the countdown: rested XP builds four times slower out there, so you can cancel and walk to an inn.",
             getValue = function() return RW.Get("enabled") end,
             setValue = function(val)
                 RW.Cfg().enabled = val and true or false
@@ -740,7 +740,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             _, height = W:DualRow(hostFrame, cursorY, {
                 type = "toggle",
                 text = "Reputation to Next Standing",
-                tooltip = "The reputation gain line in chat also says how much is left to the next standing and about how many more gains like it that takes: (1,250 to Honored, about 17 more).",
+                tooltip = "The reputation gain line in chat says how much is left to the next standing and about how many more gains like it that takes, for example (1,250 to Honored, about 17 more).",
                 getValue = function() return CUI._AutoRep.Get("toNext") end,
                 setValue = function(val)
                     CUI._AutoRep.Cfg().toNext = val and true or false

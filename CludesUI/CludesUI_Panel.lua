@@ -2163,7 +2163,7 @@ local function BuildSidebar()
             CludesUIDataBars = "Info bars: clock, gold, XP",
             CludesUIQoL = "Small fixes and the cursor",
             CludesUIQuickdraw = "Hold a key for an action menu",
-            CludesUIForeverEssentials = "Market, crafting, levelling",
+            CludesUIForeverEssentials = "Market, crafting, leveling",
         }
         local listX = RAIL_W
 

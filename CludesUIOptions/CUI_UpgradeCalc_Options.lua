@@ -143,7 +143,7 @@ local function BuildUpgradeCalcPage(page, hostFrame, yOffset)
 
     -- Row 3: Slot Groups | Crest Rows
     local SLOT_GROUP_ITEMS = {
-        { key = "Armour", label = "Armour" },
+        { key = "Armour", label = "Armor" },
         { key = "Jewellery", label = "Jewelry" },
         { key = "Trinkets", label = "Trinkets" },
         { key = "Weapons", label = "Weapons" },
