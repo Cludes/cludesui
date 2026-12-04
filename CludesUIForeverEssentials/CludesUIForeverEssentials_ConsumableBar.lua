@@ -65,7 +65,9 @@ local function WantedSubs()
     return wanted
 end
 
--- The items to show: { {id, order}, ... } in bar order.
+-- The items to show: { {id, order, level}, ... } in bar order: by category,
+-- then the highest required level first (your best potion or food leads, so
+-- the icon limit drops the old ones), then by ID.
 local function Collect()
     local wanted, seen, entries = WantedSubs(), {}, {}
     for bag = 0, NUM_BAG_SLOTS or 4 do
@@ -76,13 +78,15 @@ local function Collect()
                 local _, _, _, _, _, classID, subID = C_Item.GetItemInfoInstant(ident)
                 local sequence = classID == Enum.ItemClass.Consumable and wanted[subID]
                 if sequence and (subID ~= SUB.other or C_Item.GetItemSpell(ident)) then
-                    entries[#entries + 1] = { id = ident, order = sequence }
+                    local level = select(5, C_Item.GetItemInfo(ident)) -- nil until the item has loaded
+                    entries[#entries + 1] = { id = ident, order = sequence, level = level or 0 }
                 end
             end
         end
     end
     table.sort(entries, function(lhs, rhs)
         if lhs.order ~= rhs.order then return lhs.order < rhs.order end
+        if lhs.level ~= rhs.level then return lhs.level > rhs.level end
         return lhs.id < rhs.id
     end)
     return entries
