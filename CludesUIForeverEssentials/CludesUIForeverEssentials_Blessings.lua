@@ -227,6 +227,7 @@ do
                 name
                 and not (Secret(name) or Secret(unitRealm) or Secret(class) or Secret(unitGuid))
                 and class
+                and unitGuid -- not known yet while a member loads; the next roster update adds them
             then
                 local who = name
                 if unitRealm and unitRealm ~= "" and unitRealm ~= realm then
