@@ -10,7 +10,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  has a quest, every shareable quest is offered and the game skips anyone
 --  who already has it.
 --  Share on Accept (off by default): in a party, a quest you accept that can
---  be shared is shared a moment later (after combat if you are fighting).
+--  be shared is shared a moment later (after combat if you are fighting),
+--  unless everyone in the party already has it (one they shared with you).
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -126,7 +127,9 @@ local function ShareAccepted()
     for _, questID in ipairs(pendingAccept) do
         local index = C_QuestLog.GetLogIndexForQuestID(questID)
         local pushable = C_QuestLog.IsPushableQuest and C_QuestLog.IsPushableQuest(questID)
-        if index and pushable and IsInGroup() and not IsInRaid() then
+        local lacking = index and pushable and Lacking(questID, GroupUnits())
+        local everyoneHasIt = lacking ~= nil and lacking ~= false and #lacking == 0
+        if index and pushable and IsInGroup() and not IsInRaid() and not everyoneHasIt then
             if C_QuestLog.SetSelectedQuest then C_QuestLog.SetSelectedQuest(questID) end
             if QuestLogPushQuest then QuestLogPushQuest(index) end
             local title = C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(questID)

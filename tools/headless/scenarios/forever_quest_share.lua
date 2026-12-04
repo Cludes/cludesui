@@ -72,11 +72,14 @@ end
 C_QuestLog.IsPushableQuest = function() return true end
 C_QuestLog.GetTitleForQuestID = function(id) for _, q in ipairs(log) do if q.questID == id then return q.title end end end
 grouped = true
+onQuest.party1[64], onQuest.party2[64] = nil, nil -- a quest nobody else has yet
 QS.Apply()
 Accept("accept, Share on Accept off", 64)
 QS.Cfg().autoShare = true
 QS.Apply()
 Accept("accept in a party", 64)
+-- A quest the party shared with you: everyone has it, so it is not shared back.
+Accept("accept a quest both party members already have", 155)
 grouped = false
 Accept("accept solo", 64)
 CUI.Print = oldPrint

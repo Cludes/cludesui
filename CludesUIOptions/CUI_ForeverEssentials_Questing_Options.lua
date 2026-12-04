@@ -108,7 +108,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             type = "toggle",
             text = "Share on Accept",
             disabled = qsOff,
-            tooltip = "In a party, a quest you accept that can be shared is shared with your group a moment later (after combat if you are fighting), and chat says so.",
+            tooltip = "In a party, a quest you accept that can be shared is shared with your group a moment later (after combat if you are fighting), and chat says so. A quest everyone already has is not shared back.",
             getValue = function() return QS.Get("autoShare") end,
             setValue = function(val)
                 QS.Cfg().autoShare = val and true or false
