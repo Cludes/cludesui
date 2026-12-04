@@ -1157,7 +1157,7 @@ mod._UpdateTargetBorders = function()
     end
 end
 
--- Lightweight: role icons only. Driven by combat transitions so the "Hide In Combat" cog
+-- Lightweight: role icons only. Driven by combat transitions so the "Hide in Combat" cog
 -- suppresses/restores without a full repaint. Texture Show/Hide is combat-legal.
 mod._UpdateRoleIcons = function()
     local function updateRole(unitToken, button)

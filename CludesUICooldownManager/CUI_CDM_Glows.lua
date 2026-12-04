@@ -268,7 +268,7 @@ function CUI.IsPandemicGlowSyncedToAll(payload, options)
 end
 
 -- Show Glows Only in Combat (global). Bar Glows and the Tracking Bars gate
--- their own "Only In Combat" toggles at the decision site, which works because
+-- their own "Only in Combat" toggles at the decision site, which works because
 -- a ticker re-evaluates them. This one gates the renderer: the proc glow and
 -- the CD ready flush are pure edges with no re-assert, so a suppressed request
 -- can only come back by being replayed from here.

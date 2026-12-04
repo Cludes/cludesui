@@ -897,7 +897,7 @@ CUI._WHATSNEW_PATCHES = {
             },
             {
                 module = "Raid Lead",
-                title = "Kick rotation",
+                title = "Kick Rotation",
                 desc = "Shows whose interrupt is next, from an intstart / intend block in the boss note or a Kick Order you type. It turns red with a sound when it is your turn.",
             },
             {

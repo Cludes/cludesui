@@ -747,7 +747,7 @@ CUI.AtOptionsLogin(function()
 
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
-            text = "Click-Through",
+            text = "Click Through",
             tooltip = "The frame ignores the mouse. Not available in combat.",
             getValue = function() return DB().clickThrough and true or false end,
             setValue = function(val)

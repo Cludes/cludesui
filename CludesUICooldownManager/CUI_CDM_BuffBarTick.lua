@@ -58,7 +58,7 @@ Inner.reflowDirtySetters[#Inner.reflowDirtySetters + 1] = function(val) _tbbRefl
 local _tickSm, _tickSmProf, _tickSmSp
 
 -------------------------------------------------------------------------------
---  "Only In Combat" gate
+--  "Only in Combat" gate
 --  Combat state comes from the main module's event-tracked flag (debounced combat
 --  exit, so a mob dying between pulls does not flash every bar away).
 --  InCombatLockdown() is only the fallback for a load order that has not published
@@ -271,7 +271,7 @@ function mod.UpdateTrackedBuffBarTimers()
         elseif barFrame._tbbVisCond and TBBVisibilityHides(conf) then
             HideTBBBarForCombat(barFrame)
         elseif conf.onlyInCombat and not TBBInCombat() then
-            -- "Only In Combat": out of combat the bar is gone regardless of aura/cooldown state, and regardless of Hide When Inactive.
+            -- "Only in Combat": out of combat the bar is gone regardless of aura/cooldown state, and regardless of Hide When Inactive.
             HideTBBBarForCombat(barFrame)
         elseif conf.popularKey == "bloodlust" then
             -- Self-driven 40s lust bar; no Blizzard frame to mirror.

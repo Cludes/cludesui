@@ -328,7 +328,7 @@ B.KINDS = {
     {
         key = "targetmarker",
         cmd = "/tm",
-        label = "Raid marker",
+        label = "Raid Marker",
         arg = "text",
         desc = "Puts a raid marker on your target: 1 star, 2 circle, 3 diamond, 4 triangle, 5 moon, 6 square, 7 cross, 8 skull.",
     },

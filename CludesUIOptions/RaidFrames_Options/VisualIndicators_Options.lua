@@ -588,7 +588,7 @@ local function BuildVisualIndicators(
                 },
                 {
                     type = "toggle",
-                    label = "Hide In Combat",
+                    label = "Hide in Combat",
                     tooltip = "Hide role icons while you are in combat.",
                     get = SValRow("roleIconHideInCombat", false),
                     set = function(val)

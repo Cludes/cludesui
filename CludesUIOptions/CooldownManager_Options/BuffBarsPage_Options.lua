@@ -4068,7 +4068,7 @@ local function InitBuffBarsPage(
 
         -- Visibility: one control, the shared axis list plus the TBB-only Hide When
         -- Inactive row (single-lane, so it rides in as an extraItem). No mouseover for
-        -- CDM-family bars; "Only In Combat" is the In Combat axis. Show Icon sits in
+        -- CDM-family bars; "Only in Combat" is the In Combat axis. Show Icon sits in
         -- the slot the Visibility Options dropdown left.
         local _, tbbVisH = CUI.BuildVisibilityRow(W, hostFrame, cursorY, {
             getStore = SelectedTBB,

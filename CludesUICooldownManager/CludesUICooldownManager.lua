@@ -248,7 +248,7 @@ local _bonusScanSeen = {} -- [bonus bar offset] -> true once scanned this sessio
 -- Combat state tracked via events (InCombatLockdown() can lag behind PLAYER_REGEN_DISABLED)
 local _inCombat = false
 
--- Shared read for other CDM files (Tracking Bars' "Only In Combat" gate). Buffered,
+-- Shared read for other CDM files (Tracking Bars' "Only in Combat" gate). Buffered,
 -- not raw InCombatLockdown(): debounced combat-exit so brief OOC blips don't flash a bar away.
 function mod.CDMInCombat() return _inCombat end
 

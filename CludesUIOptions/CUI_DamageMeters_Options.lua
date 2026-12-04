@@ -2541,7 +2541,7 @@ CUI.AtOptionsLogin(function()
             setValue = function(val) SpellHistoryDB().iconAnimation = val end,
         }, {
             type = "slider",
-            text = "Fade-Out Time",
+            text = "Fade Out Time",
             tooltip = "Seconds after which history icons fade out. The timer pauses during combat. 0 = never.",
             min = 0,
             max = 60,

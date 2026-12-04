@@ -484,7 +484,7 @@ end
 function mod.BarGlowCombatCfg(record, onChange)
     return {
         type = "toggle",
-        text = "Only In Combat",
+        text = "Only in Combat",
         getValue = function() return record.onlyInCombat == true end,
         setValue = function(val)
             record.onlyInCombat = val or nil
