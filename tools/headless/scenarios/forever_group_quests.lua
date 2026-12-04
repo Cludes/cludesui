@@ -41,3 +41,12 @@ done[166] = true
 GQ.Post()
 Report("all done")
 CUI.Print = oldPrint
+
+-- A log full of long group quest names: the line stays inside a chat line's
+-- 255 characters and ends "and N more".
+local long = {}
+for i = 1, 14 do
+    long[i] = { title = "The Very Long Elite Group Quest Number " .. i, level = 40 + i, size = 5 }
+end
+local text = GQ.LfmText(long)
+OUT:write(("== long log: %d characters, ends %q\n"):format(#text, text:sub(-60)))

@@ -43,16 +43,29 @@ local function Channel()
     return 1, "General"
 end
 
+-- A chat line holds 255 characters; the channel command ("/5 ") comes first.
+local LINE_ROOM = 245
+
 local function LfmText(quests)
-    local parts = {}
-    for _, quest in ipairs(quests) do
-        parts[#parts + 1] = quest.level and quest.level > 0 and ("%s (%d)"):format(quest.title, quest.level) or quest.title
-    end
     local most = 0
     for _, quest in ipairs(quests) do
         most = math.max(most, quest.size)
     end
-    return ("LFM %s, need %d more, whisper me"):format(table.concat(parts, ", "), math.max(1, most - math.max(1, GetNumGroupMembers())))
+    local tail = (", need %d more, whisper me"):format(math.max(1, most - math.max(1, GetNumGroupMembers())))
+    -- Quests as long as the line has room; the rest as "and N more".
+    local parts, length = {}, #"LFM " + #tail
+    for index, quest in ipairs(quests) do
+        local part = quest.level and quest.level > 0 and ("%s (%d)"):format(quest.title, quest.level) or quest.title
+        local left = #quests - index
+        local more = left > 0 and #(" and 99 more") or 0
+        if #parts > 0 and length + 2 + #part + more > LINE_ROOM then
+            parts[#parts] = parts[#parts] .. (" and %d more"):format(#quests - #parts)
+            break
+        end
+        parts[#parts + 1] = part
+        length = length + (#parts > 1 and 2 or 0) + #part
+    end
+    return "LFM " .. table.concat(parts, ", ") .. tail
 end
 
 local function Post()
