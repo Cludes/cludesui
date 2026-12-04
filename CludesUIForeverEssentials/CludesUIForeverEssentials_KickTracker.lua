@@ -120,9 +120,16 @@ local function KickOrder()
         if ca ~= cb then return ca < cb end
         return a.name < b.name
     end)
-    local parts = {}
+    -- A chat line holds 255 characters: a raid's long list ends "and N more".
+    local parts, length = {}, #"Kick order: "
     for i, entry in ipairs(live) do
-        parts[#parts + 1] = ("%d %s (%s)"):format(i, Ambiguate(entry.name, "short"), INTERRUPTS[entry.kick].name)
+        local part = ("%d %s (%s)"):format(i, Ambiguate(entry.name, "short"), INTERRUPTS[entry.kick].name)
+        if #parts > 0 and length + 2 + #part + #(" and 99 more") > 250 then
+            parts[#parts] = parts[#parts] .. (" and %d more"):format(#live - #parts)
+            break
+        end
+        parts[#parts + 1] = part
+        length = length + (#parts > 1 and 2 or 0) + #part
     end
     return #parts > 0 and ("Kick order: " .. table.concat(parts, ", ")) or nil
 end

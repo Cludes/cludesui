@@ -65,3 +65,15 @@ KT.CallOrder()
 gone = {}
 KT.CallOrder()
 OUT:write("== Call Order: " .. table.concat(posted, " / ") .. string.char(10))
+
+-- A 25-player raid full of interrupters: Call Order's line stays inside a
+-- chat line (255 characters) and ends "and N more".
+local CLASSES = { "ROGUE", "WARRIOR", "MAGE", "SHAMAN" }
+members = {}
+for i = 1, 25 do
+    members["raid" .. i] = { "Raider" .. i .. "longname", CLASSES[i % 4 + 1], 60, "Player-1-" .. i }
+end
+IsInRaid = function() return true end
+GetNumGroupMembers = function() return 25 end
+local order = KT.KickOrder()
+OUT:write(("== raid kick order: %d characters, ends %q\n"):format(#order, order:sub(-40)))
