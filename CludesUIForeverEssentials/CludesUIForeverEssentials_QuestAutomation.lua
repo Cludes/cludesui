@@ -14,7 +14,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --    Skip Grey       leaves quests far below your level (grey) alone.
 --    Party Progress  says your objective progress ("Kobold Vermin slain:
 --                    4/10") in party chat. Party only, never raid.
---  Hold Shift while talking to an NPC to do it all yourself.
+--  Hold Shift while talking to an NPC to do it all yourself. A hand-in that
+--  costs gold is never made for you: chat says what it costs.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -42,6 +43,17 @@ local function MostValuable(count)
     return best
 end
 local function Secret(val) return issecretvalue and issecretvalue(val) end
+
+-- The gold a quest asks for at hand-in (0 when none).
+local function HandInCost()
+    local cost = GetQuestMoneyToGet and GetQuestMoneyToGet()
+    return type(cost) == "number" and not Secret(cost) and cost or 0
+end
+
+local function Coins(copper)
+    local fn = (C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString) or GetCoinTextureString
+    return fn and fn(copper) or tostring(copper)
+end
 
 local eventFrame = CreateFrame("Frame")
 
@@ -102,7 +114,15 @@ eventFrame:SetScript("OnEvent", function(_, evt, a1, a2)
         -- An escort quest started by a group member.
         if Get("accept") then ConfirmAcceptQuest() end
     elseif evt == "QUEST_PROGRESS" then
-        if Get("turnIn") and IsQuestCompletable() then CompleteQuest() end
+        if not (Get("turnIn") and IsQuestCompletable()) then return end
+        local cost = HandInCost()
+        if cost > 0 then
+            local title = GetTitleText and GetTitleText()
+            title = type(title) == "string" and not Secret(title) and title ~= "" and title or CUI.L("This quest")
+            CUI.Print("|cff4cc9f0" .. CUI.L("Quest Automation:") .. "|r " .. CUI.Lf("%s costs %s to hand in, so it is left for you.", title, Coins(cost)))
+            return
+        end
+        CompleteQuest()
     elseif evt == "QUEST_COMPLETE" then
         if not Get("turnIn") then return end
         local count = GetNumQuestChoices()

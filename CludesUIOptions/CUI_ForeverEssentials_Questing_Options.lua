@@ -51,7 +51,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         }, {
             type = "toggle",
             text = "Auto Turn In",
-            tooltip = "Hands in finished quests as you talk to the character.",
+            tooltip = "Hands in finished quests as you talk to the character. A quest that costs gold to hand in is left for you.",
             disabled = qaOff,
             getValue = function() return QA.Get("turnIn") end,
             setValue = function(val) QASet("turnIn", val) end,
