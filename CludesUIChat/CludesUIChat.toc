@@ -4,7 +4,7 @@
 ## Group: CludesUI
 ## Notes: Modern chat enhancements with useful utilities.
 ## Author: Cludes
-## Version: 1.7.0
+## Version: 1.7.115
 ## Dependencies: CludesUI
 ## SavedVariables: CludesUIChatDB
 ## SavedVariablesPerCharacter: CludesUIChatScrollDB

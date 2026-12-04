@@ -2,7 +2,7 @@
 ## Title: |cff4cc9f0CludesUI|r
 ## Notes: Shared framework for the CludesUI addon suite
 ## Author: Cludes
-## Version: 1.7.0
+## Version: 1.7.115
 ## SavedVariables: CludesUIDB
 ## IconTexture: Interface\AddOns\CludesUI\media\HappyBufo.png
 ## AddonCompartmentFunc: CludesUI_OnAddonCompartmentClick

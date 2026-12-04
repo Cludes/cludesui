@@ -5,7 +5,7 @@
 ## Group: CludesUI
 ## Notes: Quick trinket swapping, combat queue and auto-rotation for WoW Forever.
 ## Author: Cludes
-## Version: 1.7.0
+## Version: 1.7.115
 ## Dependencies: CludesUI
 ## SavedVariables: TrinketMenuDB
 ## IconTexture: Interface\Icons\INV_Jewelry_Talisman_01
