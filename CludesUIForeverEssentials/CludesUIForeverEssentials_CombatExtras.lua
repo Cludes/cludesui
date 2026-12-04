@@ -10,7 +10,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --                     screen as you enter and leave combat, with a sound.
 --    Stealth Reminder for a rogue, or a druid in Cat Form: "Not stealthed"
 --                     while out of combat and out of stealth. Never in an inn
---                     or a city, and optionally only in a group.
+--                     or a city, mounted or on a flight, and optionally only
+--                     in a group.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -208,6 +209,7 @@ local function StealthWanted()
     if InCombatLockdown() or IsStealthed() or IsResting() or UnitIsDeadOrGhost("player") or IsMounted() then
         return false
     end
+    if UnitOnTaxi and UnitOnTaxi("player") then return false end
     if S.Get("groupOnly") and not IsInGroup() then return false end
     return true
 end
@@ -217,7 +219,7 @@ local function StealthBuild()
     stealthFrame = CreateFrame("Frame", "CludesUIStealthReminder", UIParent)
     stealthFrame:SetSize(180, 26)
     stealthText = Text(stealthFrame, 18)
-    stealthText:SetText("Not stealthed")
+    stealthText:SetText(CUI.L("Not stealthed"))
     stealthText:SetTextColor(1, 0.8, 0.2)
     stealthFrame:Hide()
     return stealthFrame
@@ -244,6 +246,8 @@ local function StealthApply()
             "PLAYER_MOUNT_DISPLAY_CHANGED",
             "PLAYER_ALIVE",
             "PLAYER_UNGHOST",
+            "PLAYER_CONTROL_LOST", -- a flight starts
+            "PLAYER_CONTROL_GAINED", -- and ends
         }) do
             stealthEv:RegisterEvent(event)
         end
