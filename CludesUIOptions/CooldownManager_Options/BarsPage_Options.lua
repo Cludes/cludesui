@@ -4480,7 +4480,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
             _, height = W:DualRow(hostFrame, cursorY, {
                 type = "slider",
                 pixel = true,
-                text = "Offset X",
+                text = "X Offset",
                 min = -500,
                 max = 500,
                 step = 1,
@@ -4494,7 +4494,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
             }, {
                 type = "slider",
                 pixel = true,
-                text = "Offset Y",
+                text = "Y Offset",
                 min = -500,
                 max = 500,
                 step = 1,

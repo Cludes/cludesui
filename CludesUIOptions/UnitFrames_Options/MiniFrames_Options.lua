@@ -2469,7 +2469,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -200,
                         max = 200,
                         step = 1,
@@ -2485,7 +2485,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -200,
                         max = 200,
                         step = 1,
@@ -2711,7 +2711,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -200,
                         max = 200,
                         step = 1,
@@ -2727,7 +2727,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -200,
                         max = 200,
                         step = 1,
@@ -2979,7 +2979,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
                     rows = {
                         {
                             type = "slider",
-                            label = "Offset X",
+                            label = "X Offset",
                             min = -200,
                             max = 200,
                             step = 1,
@@ -2988,7 +2988,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
                         },
                         {
                             type = "slider",
-                            label = "Offset Y",
+                            label = "Y Offset",
                             min = -200,
                             max = 200,
                             step = 1,
@@ -3212,7 +3212,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
                         rows = {
                             {
                                 type = "slider",
-                                label = "Offset X",
+                                label = "X Offset",
                                 min = -200,
                                 max = 200,
                                 step = 1,
@@ -3221,7 +3221,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
                             },
                             {
                                 type = "slider",
-                                label = "Offset Y",
+                                label = "Y Offset",
                                 min = -200,
                                 max = 200,
                                 step = 1,
@@ -4064,7 +4064,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -500,
                         max = 500,
                         step = 1,
@@ -4077,7 +4077,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -200,
                         max = 200,
                         step = 1,

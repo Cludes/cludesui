@@ -1430,7 +1430,7 @@ CUI.AtOptionsLogin(function()
                     },
                     {
                         type = "slider",
-                        label = "Y-Offset",
+                        label = "Y Offset",
                         min = -600,
                         max = 600,
                         step = 1,
@@ -2468,7 +2468,7 @@ CUI.AtOptionsLogin(function()
             local chCogRows = {
                 {
                     type = "slider",
-                    label = "H Length",
+                    label = "Horizontal Line Length",
                     min = 1,
                     max = 500,
                     step = 1,
@@ -2477,7 +2477,7 @@ CUI.AtOptionsLogin(function()
                 },
                 {
                     type = "slider",
-                    label = "H Width",
+                    label = "Horizontal Line Thickness",
                     min = 1,
                     max = 20,
                     step = 1,
@@ -2489,7 +2489,7 @@ CUI.AtOptionsLogin(function()
                 },
                 {
                     type = "slider",
-                    label = "V Length",
+                    label = "Vertical Line Length",
                     min = 1,
                     max = 500,
                     step = 1,
@@ -2498,7 +2498,7 @@ CUI.AtOptionsLogin(function()
                 },
                 {
                     type = "slider",
-                    label = "V Width",
+                    label = "Vertical Line Thickness",
                     min = 1,
                     max = 20,
                     step = 1,

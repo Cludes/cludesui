@@ -1490,7 +1490,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
                 },
                 {
                     type = "slider",
-                    label = "Offset X",
+                    label = "X Offset",
                     min = -200,
                     max = 200,
                     step = 1,
@@ -1502,7 +1502,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
                 },
                 {
                     type = "slider",
-                    label = "Offset Y",
+                    label = "Y Offset",
                     min = -200,
                     max = 200,
                     step = 1,

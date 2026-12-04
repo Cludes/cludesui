@@ -4170,8 +4170,8 @@ CUI_NS.unlockParts.Movers = function(LM)
                         end)
                         return checkBox
                     end
-                    local oxBox = MakeOffsetRow(CUI.L("Offset X"), "offsetX")
-                    local oyBox = MakeOffsetRow(CUI.L("Offset Y"), "offsetY")
+                    local oxBox = MakeOffsetRow(CUI.L("X Offset"), "offsetX")
+                    local oyBox = MakeOffsetRow(CUI.L("Y Offset"), "offsetY")
                     -- Arrow-key nudges move the offsets underneath: keep these boxes in
                     -- lockstep, the same way the X/Y boxes are.
                     local prevSync = handle._syncCogPos

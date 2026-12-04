@@ -430,7 +430,7 @@ local function BuildVisualIndicators(
                 ),
                 {
                     type = "slider",
-                    label = "Offset X",
+                    label = "X Offset",
                     min = -50,
                     max = 50,
                     step = 1,
@@ -439,7 +439,7 @@ local function BuildVisualIndicators(
                 },
                 {
                     type = "slider",
-                    label = "Offset Y",
+                    label = "Y Offset",
                     min = -50,
                     max = 50,
                     step = 1,
@@ -667,7 +667,7 @@ local function BuildVisualIndicators(
             rows = {
                 {
                     type = "slider",
-                    label = "Offset X",
+                    label = "X Offset",
                     min = -50,
                     max = 50,
                     step = 1,
@@ -676,7 +676,7 @@ local function BuildVisualIndicators(
                 },
                 {
                     type = "slider",
-                    label = "Offset Y",
+                    label = "Y Offset",
                     min = -50,
                     max = 50,
                     step = 1,
@@ -750,7 +750,7 @@ local function BuildVisualIndicators(
             rows = {
                 {
                     type = "slider",
-                    label = "Offset X",
+                    label = "X Offset",
                     min = -50,
                     max = 50,
                     step = 1,
@@ -759,7 +759,7 @@ local function BuildVisualIndicators(
                 },
                 {
                     type = "slider",
-                    label = "Offset Y",
+                    label = "Y Offset",
                     min = -50,
                     max = 50,
                     step = 1,
@@ -843,7 +843,7 @@ local function BuildVisualIndicators(
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -852,7 +852,7 @@ local function BuildVisualIndicators(
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -922,7 +922,7 @@ local function BuildVisualIndicators(
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -931,7 +931,7 @@ local function BuildVisualIndicators(
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -1041,7 +1041,7 @@ local function BuildVisualIndicators(
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -1050,7 +1050,7 @@ local function BuildVisualIndicators(
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -1166,7 +1166,7 @@ local function BuildVisualIndicators(
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -1175,7 +1175,7 @@ local function BuildVisualIndicators(
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -1237,7 +1237,7 @@ local function BuildVisualIndicators(
                     rows = {
                         {
                             type = "slider",
-                            label = "Offset X",
+                            label = "X Offset",
                             min = -50,
                             max = 50,
                             step = 1,
@@ -1246,7 +1246,7 @@ local function BuildVisualIndicators(
                         },
                         {
                             type = "slider",
-                            label = "Offset Y",
+                            label = "Y Offset",
                             min = -50,
                             max = 50,
                             step = 1,
@@ -1325,7 +1325,7 @@ local function BuildVisualIndicators(
                 rows = {
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -1334,7 +1334,7 @@ local function BuildVisualIndicators(
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -1539,7 +1539,7 @@ local function BuildVisualIndicators(
                 },
                 {
                     type = "slider",
-                    label = "Offset X",
+                    label = "X Offset",
                     min = -50,
                     max = 50,
                     step = 1,
@@ -1548,7 +1548,7 @@ local function BuildVisualIndicators(
                 },
                 {
                     type = "slider",
-                    label = "Offset Y",
+                    label = "Y Offset",
                     min = -50,
                     max = 50,
                     step = 1,
@@ -1785,7 +1785,7 @@ local function BuildVisualIndicators(
                     rows = {
                         {
                             type = "slider",
-                            label = "Offset X",
+                            label = "X Offset",
                             min = -50,
                             max = 50,
                             step = 1,
@@ -1794,7 +1794,7 @@ local function BuildVisualIndicators(
                         },
                         {
                             type = "slider",
-                            label = "Offset Y",
+                            label = "Y Offset",
                             min = -50,
                             max = 50,
                             step = 1,
@@ -1903,7 +1903,7 @@ local function BuildVisualIndicators(
                         },
                         {
                             type = "slider",
-                            label = "Offset X",
+                            label = "X Offset",
                             min = -50,
                             max = 50,
                             step = 1,
@@ -1912,7 +1912,7 @@ local function BuildVisualIndicators(
                         },
                         {
                             type = "slider",
-                            label = "Offset Y",
+                            label = "Y Offset",
                             min = -50,
                             max = 50,
                             step = 1,

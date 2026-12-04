@@ -760,7 +760,7 @@ CUI.AtOptionsLogin(function()
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -100,
                         max = 100,
                         step = 1,
@@ -769,7 +769,7 @@ CUI.AtOptionsLogin(function()
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -100,
                         max = 100,
                         step = 1,
@@ -1090,7 +1090,7 @@ CUI.AtOptionsLogin(function()
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -100,
                         max = 100,
                         step = 1,
@@ -1099,7 +1099,7 @@ CUI.AtOptionsLogin(function()
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -100,
                         max = 100,
                         step = 1,
@@ -5433,7 +5433,7 @@ CUI.AtOptionsLogin(function()
                             },
                             {
                                 type = "slider",
-                                label = "Offset X",
+                                label = "X Offset",
                                 min = -200,
                                 max = 200,
                                 step = 1,
@@ -5445,7 +5445,7 @@ CUI.AtOptionsLogin(function()
                             },
                             {
                                 type = "slider",
-                                label = "Offset Y",
+                                label = "Y Offset",
                                 min = -200,
                                 max = 200,
                                 step = 1,

@@ -1216,7 +1216,7 @@ local function BuildBaseDetailDM(widget, fontFile)
             rows = {
                 {
                     type = "slider",
-                    label = "Offset X",
+                    label = "X Offset",
                     min = -50,
                     max = 50,
                     step = 1,
@@ -1225,7 +1225,7 @@ local function BuildBaseDetailDM(widget, fontFile)
                 },
                 {
                     type = "slider",
-                    label = "Offset Y",
+                    label = "Y Offset",
                     min = -50,
                     max = 50,
                     step = 1,
@@ -1313,7 +1313,7 @@ local function BuildBaseDetailDM(widget, fontFile)
                 },
                 {
                     type = "slider",
-                    label = "Offset X",
+                    label = "X Offset",
                     min = -20,
                     max = 20,
                     step = 1,
@@ -1322,7 +1322,7 @@ local function BuildBaseDetailDM(widget, fontFile)
                 },
                 {
                     type = "slider",
-                    label = "Offset Y",
+                    label = "Y Offset",
                     min = -20,
                     max = 20,
                     step = 1,
@@ -1358,7 +1358,7 @@ local function BuildBaseDetailDM(widget, fontFile)
                 },
                 {
                     type = "slider",
-                    label = "Offset X",
+                    label = "X Offset",
                     min = -20,
                     max = 20,
                     step = 1,
@@ -1367,7 +1367,7 @@ local function BuildBaseDetailDM(widget, fontFile)
                 },
                 {
                     type = "slider",
-                    label = "Offset Y",
+                    label = "Y Offset",
                     min = -20,
                     max = 20,
                     step = 1,
@@ -1615,7 +1615,7 @@ local function BuildTileDetail(widget, fontFile, tbl)
                 rows = {
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -1624,7 +1624,7 @@ local function BuildTileDetail(widget, fontFile, tbl)
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -1708,7 +1708,7 @@ local function BuildTileDetail(widget, fontFile, tbl)
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -20,
                         max = 20,
                         step = 1,
@@ -1717,7 +1717,7 @@ local function BuildTileDetail(widget, fontFile, tbl)
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -20,
                         max = 20,
                         step = 1,
@@ -1753,7 +1753,7 @@ local function BuildTileDetail(widget, fontFile, tbl)
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -20,
                         max = 20,
                         step = 1,
@@ -1762,7 +1762,7 @@ local function BuildTileDetail(widget, fontFile, tbl)
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -20,
                         max = 20,
                         step = 1,
@@ -1907,7 +1907,7 @@ local function BuildTileDetail(widget, fontFile, tbl)
                 rows = {
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -1916,7 +1916,7 @@ local function BuildTileDetail(widget, fontFile, tbl)
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -50,
                         max = 50,
                         step = 1,

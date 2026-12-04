@@ -332,8 +332,8 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
                     64,
                     "0 matches the bar height. Any other size or offset detaches the icon from the bar."
                 ),
-                IconSlider("iconOffsetX", "Offset X", -100, 100),
-                IconSlider("iconOffsetY", "Offset Y", -100, 100),
+                IconSlider("iconOffsetX", "X Offset", -100, 100),
+                IconSlider("iconOffsetY", "Y Offset", -100, 100),
             },
         })
     end

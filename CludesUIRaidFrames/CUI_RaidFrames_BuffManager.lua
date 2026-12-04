@@ -4118,7 +4118,7 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                     rows = {
                         {
                             type = "slider",
-                            label = "Offset X",
+                            label = "X Offset",
                             min = -50,
                             max = 50,
                             step = 1,
@@ -4132,7 +4132,7 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                         },
                         {
                             type = "slider",
-                            label = "Offset Y",
+                            label = "Y Offset",
                             min = -50,
                             max = 50,
                             step = 1,
@@ -4290,7 +4290,7 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                         },
                         {
                             type = "slider",
-                            label = "Offset X",
+                            label = "X Offset",
                             min = -20,
                             max = 20,
                             step = 1,
@@ -4302,7 +4302,7 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                         },
                         {
                             type = "slider",
-                            label = "Offset Y",
+                            label = "Y Offset",
                             min = -20,
                             max = 20,
                             step = 1,
@@ -4347,7 +4347,7 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                         },
                         {
                             type = "slider",
-                            label = "Offset X",
+                            label = "X Offset",
                             min = -20,
                             max = 20,
                             step = 1,
@@ -4359,7 +4359,7 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                         },
                         {
                             type = "slider",
-                            label = "Offset Y",
+                            label = "Y Offset",
                             min = -20,
                             max = 20,
                             step = 1,
@@ -4666,7 +4666,7 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                         rows = {
                             {
                                 type = "slider",
-                                label = "Offset X",
+                                label = "X Offset",
                                 min = -50,
                                 max = 50,
                                 step = 1,
@@ -4678,7 +4678,7 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                             },
                             {
                                 type = "slider",
-                                label = "Offset Y",
+                                label = "Y Offset",
                                 min = -50,
                                 max = 50,
                                 step = 1,
@@ -4855,7 +4855,7 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                         rows = {
                             {
                                 type = "slider",
-                                label = "Offset X",
+                                label = "X Offset",
                                 min = -50,
                                 max = 50,
                                 step = 1,
@@ -4867,7 +4867,7 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                             },
                             {
                                 type = "slider",
-                                label = "Offset Y",
+                                label = "Y Offset",
                                 min = -50,
                                 max = 50,
                                 step = 1,

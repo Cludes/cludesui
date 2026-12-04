@@ -1908,7 +1908,7 @@ local function BuildPartyPage(page, hostFrame, yOffset)
                 rows = {
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -100,
                         max = 100,
                         step = 1,
@@ -1917,7 +1917,7 @@ local function BuildPartyPage(page, hostFrame, yOffset)
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -100,
                         max = 100,
                         step = 1,
@@ -1956,7 +1956,7 @@ local function BuildPartyPage(page, hostFrame, yOffset)
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -100,
                         max = 100,
                         step = 1,
@@ -1965,7 +1965,7 @@ local function BuildPartyPage(page, hostFrame, yOffset)
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -100,
                         max = 100,
                         step = 1,

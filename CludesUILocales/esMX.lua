@@ -74,8 +74,6 @@ L["Anchor Point"]      = "Punto de anclaje"
 -- == Offsets / directions ==================================================
 L["X Offset"]          = "Desplazamiento X"
 L["Y Offset"]          = "Desplazamiento Y"
-L["Offset X"]          = "Desplazamiento X"
-L["Offset Y"]          = "Desplazamiento Y"
 L["Shift X"]           = "Desplazamiento X"
 L["Shift Y"]           = "Desplazamiento Y"
 L["None"]              = "Ninguno"

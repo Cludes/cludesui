@@ -725,7 +725,7 @@ function mod.UFO_BuildCastBarSection(hostFrame, cursorY, context)
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -750,7 +750,7 @@ function mod.UFO_BuildCastBarSection(hostFrame, cursorY, context)
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -1373,7 +1373,7 @@ function mod.UFO_AuraPositionRows(kind, get, set)
     return {
         {
             type = "slider",
-            label = "Offset X",
+            label = "X Offset",
             min = -1500,
             max = 1500,
             step = 1,
@@ -1382,7 +1382,7 @@ function mod.UFO_AuraPositionRows(kind, get, set)
         },
         {
             type = "slider",
-            label = "Offset Y",
+            label = "Y Offset",
             min = -1500,
             max = 1500,
             step = 1,
@@ -1668,7 +1668,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
                 rows = {
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -100,
                         max = 100,
                         step = 1,
@@ -1677,7 +1677,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -100,
                         max = 100,
                         step = 1,
@@ -1734,7 +1734,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -100,
                         max = 100,
                         step = 1,
@@ -1743,7 +1743,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -100,
                         max = 100,
                         step = 1,
@@ -1914,7 +1914,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
                 rows = {
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -100,
                         max = 100,
                         step = 1,
@@ -1923,7 +1923,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -100,
                         max = 100,
                         step = 1,
@@ -1980,7 +1980,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -100,
                         max = 100,
                         step = 1,
@@ -1989,7 +1989,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -100,
                         max = 100,
                         step = 1,
@@ -3132,7 +3132,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
                     },
                     {
                         type = "slider",
-                        label = "Offset X",
+                        label = "X Offset",
                         min = -50,
                         max = 50,
                         step = 1,
@@ -3144,7 +3144,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
                     },
                     {
                         type = "slider",
-                        label = "Offset Y",
+                        label = "Y Offset",
                         min = -50,
                         max = 50,
                         step = 1,
