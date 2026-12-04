@@ -73,8 +73,10 @@ local function Paint()
         if free <= 2 and warnedAt ~= free then
             warnedAt = free
             CUI.Print(
-                free == 0 and "|cffff4040Your bags are full.|r"
-                    or ("|cffffb040Only %d bag slot%s left.|r"):format(free, free == 1 and "" or "s")
+                "|cff4cc9f0" .. CUI.L("Bag Space:") .. "|r "
+                    .. (free == 0 and ("|cffff4040" .. CUI.L("Your bags are full.") .. "|r")
+                        or free == 1 and ("|cffffb040" .. CUI.L("Only 1 bag slot left.") .. "|r")
+                        or ("|cffffb040" .. CUI.Lf("Only %d bag slots left.", free) .. "|r"))
             )
         elseif free > 2 then
             warnedAt = nil
