@@ -251,7 +251,7 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
         }, {
             type = "toggle",
             text = "Allow Friends and Guild",
-            tooltip = "Duels from your friends list and your guild still show the game's prompt.",
+            tooltip = "Duels from your friends (game or Battle.net) and your guild still show the game's prompt.",
             disabled = ddOff,
             getValue = function() return DD.Get("allowFriends") end,
             setValue = function(val) DD.Cfg().allowFriends = val and true or false end,

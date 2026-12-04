@@ -16,9 +16,23 @@ local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue
 
 local function Short(name) return (name:gsub("%-.*$", "")) end
 
--- A friend on your friends list, or someone in your guild.
+-- A Battle.net friend playing this character.
+local function BattleNetFriend(short)
+    if not (BNGetNumFriends and C_BattleNet and C_BattleNet.GetFriendAccountInfo) then return false end
+    short = short:lower()
+    for index = 1, (BNGetNumFriends()) or 0 do
+        local info = C_BattleNet.GetFriendAccountInfo(index)
+        local game = info and info.gameAccountInfo
+        local character = game and Plain(game.characterName)
+        if type(character) == "string" and character:lower() == short then return true end
+    end
+    return false
+end
+
+-- A friend on your friends list (game or Battle.net), or someone in your guild.
 local function Known(name)
-    if C_FriendList and C_FriendList.GetFriendInfo and C_FriendList.GetFriendInfo(name) then return true end
+    if C_FriendList and C_FriendList.GetFriendInfo and C_FriendList.GetFriendInfo(Short(name)) then return true end
+    if BattleNetFriend(Short(name)) then return true end
     if IsInGuild() then
         local short = Short(name)
         for i = 1, GetNumGuildMembers() do

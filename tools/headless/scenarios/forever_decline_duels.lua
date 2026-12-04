@@ -33,6 +33,11 @@ DD.Apply()
 Duel("on, stranger", "Gankmaster")
 Duel("on, friend", "Pal")
 Duel("on, guildmate", "Guildy")
+Duel("on, friend from another realm", "Pal-Nightslayer")
+BNGetNumFriends = function() return 1 end
+C_BattleNet = C_BattleNet or {}
+C_BattleNet.GetFriendAccountInfo = function() return { gameAccountInfo = { characterName = "Bestie" } } end
+Duel("on, Battle.net friend", "Bestie")
 DD.Cfg().allowFriends = false
 Duel("friends not allowed, friend", "Pal")
 HARNESS_FIRE_EVENT("ADDON_ACTION_BLOCKED", "CludesUIForeverEssentials", "CancelDuel()")
