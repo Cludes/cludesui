@@ -6,9 +6,11 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  Roll Tracker (/croll): every /roll in the group, highest first, in a small
 --  window that opens by itself when someone rolls (a switch). A second roll
 --  from the same player and a roll that is not 1-100 are shown greyed with
---  why, and never win. Announce puts the winner in group chat (ties named
---  as ties); Clear starts over, and a roll after two quiet minutes starts a
---  fresh list. Read from the game's own roll line in system chat.
+--  why, and never win. Announce puts the winner in group chat; a tie is
+--  named as a tie and starts a tie-break: a fresh list where only the tied
+--  players' new rolls count. Clear starts over, and a roll after two quiet
+--  minutes starts a fresh list. Read from the game's own roll line in system
+--  chat.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -21,6 +23,7 @@ local SHOWN = 12
 
 local rolls = {} -- { name, roll, low, high, at, why }
 local lastAt = 0
+local tieOnly -- during a tie-break: [name] = true for the tied players
 
 local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) and v or nil end
 
@@ -66,10 +69,14 @@ local window, lines, Refresh = nil, {}, nil
 
 local function Add(name, roll, low, high)
     local now = GetTime()
-    if now - lastAt > QUIET then wipe(rolls) end
+    if now - lastAt > QUIET then
+        wipe(rolls)
+        tieOnly = nil
+    end
     lastAt = now
     local why
     if low ~= 1 or high ~= 100 then why = CUI.Lf("rolled %1$d-%2$d, not 1-100", low, high) end
+    if not why and tieOnly and not tieOnly[name] then why = CUI.L("not in the tie") end
     for _, r in ipairs(rolls) do
         if r.name == name and not r.why then
             why = why or CUI.L("rolled again")
@@ -100,10 +107,21 @@ local function Announce()
         or CUI.Lf("Roll tie at %1$d between %2$s. Please roll again.", winners[1].roll, (table.concat(names, ", "):gsub(", ([^,]+)$", " and %1")))
     local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
     send(text, IsInRaid() and "RAID" or "PARTY")
+    -- A tie: the tied players roll again on a fresh list, and only they count.
+    if #winners > 1 then
+        tieOnly = {}
+        for _, name in ipairs(names) do tieOnly[name] = true end
+        wipe(rolls)
+        lastAt = GetTime()
+    else
+        tieOnly = nil
+    end
+    if Refresh then Refresh() end
 end
 
 local function Clear()
     wipe(rolls)
+    tieOnly = nil
     if Refresh then Refresh() end
 end
 
