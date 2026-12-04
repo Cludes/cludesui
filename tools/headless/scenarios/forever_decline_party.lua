@@ -34,6 +34,9 @@ Invite("Pal-Forever", FRIEND, "friend")
 Invite("Bnet-Forever", BNET, "Battle.net friend")
 Invite("Guildie-Forever", GUILD, "guildmate")
 Invite("Nobody-Forever", nil, "no GUID")
+-- You whispered an LFM poster for an invite: their invite keeps the prompt.
+HARNESS_FIRE_EVENT("CHAT_MSG_WHISPER_INFORM", "inv please", "Leader-Forever")
+Invite("Leader-Forever", "Player-1-L", "someone you whispered")
 HARNESS_FIRE_EVENT("ADDON_ACTION_BLOCKED", "CludesUIForeverEssentials", "DeclineGroup()")
 Invite("Spammer2-Forever", "Player-1-T", "blocked (on " .. tostring(DP.Get("enabled")) .. ")")
 DP.Cfg().enabled = nil

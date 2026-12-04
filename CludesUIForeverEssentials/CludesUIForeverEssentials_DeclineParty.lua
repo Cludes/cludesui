@@ -6,7 +6,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  Decline Invites from Strangers (off by default): a party invite from
 --  someone who is not on your friends list (game or Battle.net) and not in
 --  your guild is turned down for you, and chat says who asked. Friends and
---  guildmates still get the game's prompt.
+--  guildmates still get the game's prompt, and so does anyone you whispered
+--  in the last 15 minutes.
 -------------------------------------------------------------------------------
 local THIS_ADDON, module = ...
 
@@ -19,6 +20,12 @@ local function Say(text)
     CUI.Print("|cff4cc9f0" .. CUI.L("Decline Invites:") .. "|r " .. CUI.SentenceCase(text))
 end
 
+-- Players you whispered lately (an "inv please" to an LFM poster): their
+-- invite is the one you asked for, so it is never turned down.
+local WHISPER_GRACE = 15 * 60
+local whispered = {}
+local function BaseName(name) return (name:gsub("%-.*$", "")):lower() end
+
 local function Known(guid)
     if C_BattleNet and C_BattleNet.GetGameAccountInfoByGUID and C_BattleNet.GetGameAccountInfoByGUID(guid) then return true end
     if C_FriendList and C_FriendList.IsFriend and C_FriendList.IsFriend(guid) then return true end
@@ -26,8 +33,17 @@ local function Known(guid)
 end
 
 local events = CreateFrame("Frame")
-events:SetScript("OnEvent", function(_, _, name, _, _, _, _, _, guid)
+events:SetScript("OnEvent", function(_, event, name, ...)
+    if event == "CHAT_MSG_WHISPER_INFORM" then
+        local target = Plain(...)
+        if type(target) == "string" and target ~= "" then whispered[BaseName(target)] = GetTime() end
+        return
+    end
+    local guid = select(6, ...)
     name, guid = Plain(name), Plain(guid)
+    if type(name) == "string" and whispered[BaseName(name)] and GetTime() - whispered[BaseName(name)] < WHISPER_GRACE then
+        return
+    end
     -- Without a GUID the inviter cannot be checked: the game's prompt stays.
     if type(name) ~= "string" or type(guid) ~= "string" or guid == "" or Known(guid) then return end
     DeclineGroup()
@@ -51,6 +67,7 @@ function Apply()
     blockWatch:UnregisterAllEvents()
     if not Enabled() then return end
     events:RegisterEvent("PARTY_INVITE_REQUEST")
+    events:RegisterEvent("CHAT_MSG_WHISPER_INFORM")
     blockWatch:RegisterEvent("ADDON_ACTION_BLOCKED")
     blockWatch:RegisterEvent("ADDON_ACTION_FORBIDDEN")
 end
