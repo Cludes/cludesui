@@ -35,6 +35,13 @@ AS.Apply()
 Summon("on")
 fighting = true
 Summon("in combat")
+-- The fight ends with the summon still waiting: it is accepted then.
+fighting = false
+HARNESS_FIRE_EVENT("PLAYER_REGEN_ENABLED")
+for _ = 1, 20 do HARNESS_ADVANCE(0.1) end
+OUT:write(("== fight over, summon still up: accepted %d%s\n"):format(accepted, #said > 0 and (" | " .. table.concat(said, " / ")) or ""))
+accepted = 0
+wipe(said)
 fighting, timeLeft = false, 0
 Summon("summon expired")
 timeLeft = 110

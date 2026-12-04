@@ -569,7 +569,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Auto Accept Summon",
-            tooltip = "A warlock's or meeting stone summon is accepted for you after a moment, and chat says who summoned you and where to. Never in combat: then the game's own prompt stays up.",
+            tooltip = "A warlock's or meeting stone summon is accepted for you after a moment, and chat says who summoned you and where to. Never in combat: the game's own prompt stays up, and the summon is accepted once the fight ends if it is still waiting.",
             getValue = function() return AS.Get("enabled") end,
             setValue = function(val)
                 AS.Cfg().enabled = val and true or false
