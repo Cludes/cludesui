@@ -675,6 +675,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
                     {
                         type = "dropdown",
                         label = "Quest Area Color",
+                        tooltip = "The color of the quest objective areas.",
                         values = { blue = "Blue", violet = "Violet", green = "Green", gold = "Gold", red = "Red" },
                         order = { "blue", "violet", "green", "gold", "red" },
                         get = function() return QT.Get("color") end,
@@ -686,6 +687,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
                     {
                         type = "slider",
                         label = "Quest Area Opacity",
+                        tooltip = "How strongly the areas are tinted.",
                         min = 10,
                         max = 90,
                         step = 5,
@@ -816,6 +818,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "dropdown",
             text = "Profile",
+            tooltip = "The saved profile to load or delete.",
             values = values,
             order = sequence,
             getValue = function() return rowConf.selected or "" end,
@@ -898,6 +901,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "slider",
             text = "Forget After (days)",
+            tooltip = "Players you have not grouped with for this many days drop out of the history.",
             min = 7,
             max = 365,
             step = 1,

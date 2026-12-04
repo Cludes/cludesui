@@ -182,6 +182,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         }, {
             type = "slider",
             text = "Warn When Behind By",
+            tooltip = "How many points below its cap a weapon skill has to be before the warning shows.",
             min = 5,
             max = 50,
             step = 5,
@@ -288,6 +289,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         }, {
             type = "toggle",
             text = "Include Find Herbs and Minerals",
+            tooltip = "Adds Find Herbs and Find Minerals to the row for herbalists and miners.",
             disabled = trOff,
             getValue = function() return TR.Get("gathering") end,
             setValue = function(val) TRSet("gathering", val and true or false) end,
@@ -343,12 +345,14 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Off Hand Bar",
+            tooltip = "A second bar for your off-hand weapon while you dual wield.",
             disabled = stOff,
             getValue = function() return STm.Get("offHand") end,
             setValue = function(val) STSet("offHand", val and true or false) end,
         }, {
             type = "toggle",
             text = "Ranged Bar",
+            tooltip = "A bar for your ranged weapon's shots.",
             disabled = stOff,
             getValue = function() return STm.Get("ranged") end,
             setValue = function(val) STSet("ranged", val and true or false) end,
@@ -486,6 +490,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "slider",
             text = "Most Icons",
+            tooltip = "The most consumables the bar shows at once.",
             min = 1,
             max = 30,
             step = 1,
@@ -522,6 +527,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         }, {
             type = "toggle",
             text = "Fight Length in Chat",
+            tooltip = "After a fight of 3 seconds or more, a chat line says how long it took.",
             disabled = Off(CE.timer),
             getValue = function() return CE.timer.Get("chat") end,
             setValue = function(val) Set(CE.timer, "chat", val and true or false) end,
@@ -551,6 +557,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         }, {
             type = "toggle",
             text = "Only in a Group",
+            tooltip = "Only reminds you while you are in a group.",
             disabled = Off(CE.stealth),
             getValue = function() return CE.stealth.Get("groupOnly") end,
             setValue = function(val) Set(CE.stealth, "groupOnly", val and true or false) end,
@@ -802,6 +809,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         }, {
             type = "dropdown",
             text = "Show",
+            tooltip = "Which spells get the line: healing spells, damage spells or both.",
             disabled = seOff,
             values = { all = "Healing and Damage", heal = "Healing Only", damage = "Damage Only" },
             order = { "all", "heal", "damage" },
@@ -812,12 +820,14 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Per Mana",
+            tooltip = "Healing or damage for each point of mana spent.",
             disabled = seOff,
             getValue = function() return SE.Get("perMana") end,
             setValue = function(val) SESet("perMana", val and true or false) end,
         }, {
             type = "toggle",
             text = "Per Second",
+            tooltip = "Healing or damage for each second of casting.",
             disabled = seOff,
             getValue = function() return SE.Get("perSecond") end,
             setValue = function(val) SESet("perSecond", val and true or false) end,
@@ -826,6 +836,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Per Mana per Second",
+            tooltip = "Healing or damage per mana for each second of casting, which favors fast, cheap spells.",
             disabled = seOff,
             getValue = function() return SE.Get("perManaSecond") end,
             setValue = function(val) SESet("perManaSecond", val and true or false) end,
@@ -842,12 +853,14 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Count Spell Power",
+            tooltip = "Adds your spell power to the numbers. When off, they use the spell's base values.",
             disabled = seOff,
             getValue = function() return SE.Get("bonus") end,
             setValue = function(val) SESet("bonus", val and true or false) end,
         }, {
             type = "toggle",
             text = "Count Talents",
+            tooltip = "Counts talents that raise a spell's healing or damage or lower its cost.",
             disabled = seOff,
             getValue = function() return SE.Get("talents") end,
             setValue = function(val) SESet("talents", val and true or false) end,
@@ -896,6 +909,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         }, {
             type = "dropdown",
             text = "Show In",
+            tooltip = "Where the list shows: only in dungeon and raid groups, or in any group.",
             disabled = hmOff,
             values = { instance = "Dungeons & Raids", group = "Any Group" },
             order = { "instance", "group" },
@@ -906,12 +920,14 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Show Yourself",
+            tooltip = "Includes your own mana in the list.",
             disabled = hmOff,
             getValue = function() return hm.Get("showSelf") end,
             setValue = function(val) Set(hm, "showSelf", val and true or false) end,
         }, {
             type = "toggle",
             text = "Mark Drinking",
+            tooltip = "A cup beside any healer who is drinking.",
             disabled = hmOff,
             getValue = function() return hm.Get("drinking") end,
             setValue = function(val) Set(hm, "drinking", val and true or false) end,
@@ -971,6 +987,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         }, {
             type = "toggle",
             text = "Warn While Passive",
+            tooltip = "Warns while your pet is set to passive.",
             disabled = ptOff,
             getValue = function() return pt.Get("passive") end,
             setValue = function(val) Set(pt, "passive", val and true or false) end,
@@ -979,12 +996,14 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Warn on Low Pet Health",
+            tooltip = "Warns when your pet's health drops below the amount you choose.",
             disabled = ptOff,
             getValue = function() return pt.Get("lowHealth") end,
             setValue = function(val) Set(pt, "lowHealth", val and true or false) end,
         }, {
             type = "slider",
             text = "Low Health Below",
+            tooltip = "The pet health, in percent, that starts the low health warning.",
             min = 5,
             max = 90,
             step = 1,
@@ -997,12 +1016,14 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Only in Combat",
+            tooltip = "Pet warnings show only while you are in combat.",
             disabled = ptOff,
             getValue = function() return pt.Get("combatOnly") end,
             setValue = function(val) Set(pt, "combatOnly", val and true or false) end,
         }, {
             type = "toggle",
             text = "Only in Dungeons and Raids",
+            tooltip = "Pet warnings show only inside dungeons and raids.",
             disabled = ptOff,
             getValue = function() return pt.Get("instanceOnly") end,
             setValue = function(val) Set(pt, "instanceOnly", val and true or false) end,
@@ -1011,12 +1032,14 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Hide While Mounted",
+            tooltip = "No pet warnings while you are mounted.",
             disabled = ptOff,
             getValue = function() return pt.Get("hideMounted") end,
             setValue = function(val) Set(pt, "hideMounted", val and true or false) end,
         }, {
             type = "toggle",
             text = "Show Icon",
+            tooltip = "An icon beside the warning text.",
             disabled = ptOff,
             getValue = function() return pt.Get("showIcon") end,
             setValue = function(val) Set(pt, "showIcon", val and true or false) end,

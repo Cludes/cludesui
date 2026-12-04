@@ -282,6 +282,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         }, {
             type = "slider",
             text = "Warn Below (%)",
+            tooltip = "Gear below this durability is named in chat when you walk in.",
             min = 10,
             max = 90,
             step = 5,
@@ -443,12 +444,14 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Show the Counter",
+            tooltip = "A small counter on screen with how many new instances your account has entered this hour.",
             disabled = itOff,
             getValue = function() return IT.Get("hud") end,
             setValue = function(val) ITSet("hud", val and true or false) end,
         }, {
             type = "toggle",
             text = "Summary When You Leave",
+            tooltip = "Leaving a dungeon, a chat line sums up the run: time, bosses, XP, gold and the blue and purple items you looted.",
             disabled = itOff,
             getValue = function() return IT.Get("summary") end,
             setValue = function(val) ITSet("summary", val and true or false) end,
@@ -519,6 +522,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         }, {
             type = "toggle",
             text = "Only in a Group",
+            tooltip = "Shows the icons only while you are in a group.",
             disabled = rdOff,
             getValue = function() return RD.Get("groupOnly") end,
             setValue = function(val) RDSet("groupOnly", val and true or false) end,

@@ -511,6 +511,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "dropdown",
             text = "Price Position",
+            tooltip = "Where each item's price sits: below or above its icon.",
             values = { bottom = "Below Icon", top = "Above Icon" },
             order = { "bottom", "top" },
             getValue = function() return JI.Get("priceSide") end,
@@ -592,6 +593,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         }, {
             type = "toggle",
             text = "Warn When Nearly Full",
+            tooltip = "A chat line when two bag slots or fewer are left.",
             disabled = function() return not BS.Get("enabled") end,
             getValue = function() return BS.Get("warn") end,
             setValue = function(val)
@@ -665,8 +667,8 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         _, height = W:DualRow(
             hostFrame,
             cursorY,
-            Tog(rs, "reagents", "Class Reagents", nil, rsOff),
-            Tog(rs, "ammo", "Ammo (thrown, arrows, shot)", nil, rsOff)
+            Tog(rs, "reagents", "Class Reagents", "Warns when you run low on the reagents your class spells use.", rsOff),
+            Tog(rs, "ammo", "Ammo (thrown, arrows, shot)", "Warns when your arrows, shot or thrown weapons run low.", rsOff)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
@@ -680,7 +682,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             hostFrame,
             cursorY,
             Num(rs, "foodBelow", "Food & Drink Below", 1, 40, 1, rsOff),
-            Tog(rs, "vendor", "Junk & Full Bags", nil, rsOff)
+            Tog(rs, "vendor", "Junk & Full Bags", "Adds junk to sell and nearly full bags to the list.", rsOff)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
@@ -779,6 +781,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "dropdown",
             text = "Fishing Pole Shows In",
+            tooltip = "Where the fishing pole icon shows: everywhere, or only in dungeons and raids.",
             values = { always = "Everywhere", instance = "Dungeons & Raids" },
             order = { "always", "instance" },
             disabled = function() return not gr.Get("pole") end,
@@ -989,6 +992,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
                     {
                         type = "slider",
                         label = "Reach (yards)",
+                        tooltip = "How far away a node lights up.",
                         min = 5,
                         max = 15,
                         step = 1,
@@ -998,6 +1002,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
                     {
                         type = "toggle",
                         label = "Skill-up Colors",
+                        tooltip = "Herbs and ore glow in the color of your chance to raise your skill, instead of one color for each kind.",
                         get = function() return GL.Get("skillColors") == true end,
                         set = function(val) GLSet("skillColors", val) end,
                     },
@@ -1011,12 +1016,14 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
                     {
                         type = "toggle",
                         label = "Hide in Dungeons",
+                        tooltip = "No glow inside dungeons and raids.",
                         get = function() return GL.Get("hideInstance") == true end,
                         set = function(val) GLSet("hideInstance", val) end,
                     },
                     {
                         type = "toggle",
                         label = "Hide What You Cannot Gather",
+                        tooltip = "No glow on herbs and ore your skill is too low for.",
                         get = function() return GL.Get("hideLocked") == true end,
                         set = function(val) GLSet("hideLocked", val) end,
                     },

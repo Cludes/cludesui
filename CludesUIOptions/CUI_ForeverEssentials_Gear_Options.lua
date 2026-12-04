@@ -57,6 +57,7 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
         }, {
             type = "dropdown",
             text = "Number Color",
+            tooltip = "How the stat numbers are colored: green for gains and red for losses, the stat's own color, or the color of the tooltip line.",
             disabled = colorsOff,
             disabledTooltip = "Color Stats",
             values = { signed = "Green / Red", stat = "Stat Color", line = "Line Color" },
@@ -236,7 +237,8 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
             onClick = function() BI.Show() end,
         }, {
             type = "toggle",
-            text = "Alt+Shift-Click to Add",
+            text = "Best in Slot",
+            tooltip = "Alt+Shift-click any item to add it to your BiS list or take it off. When off, there are no tooltip marks or drop alerts either.",
             getValue = function() return BI.Get("enabled") end,
             setValue = function(val) BSet("enabled", val) end,
         })
@@ -244,11 +246,14 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Mark BiS on Tooltips",
+            disabled = function() return not BI.Get("enabled") end,
+            tooltip = "Items on your BiS list say so on their tooltip.",
             getValue = function() return BI.Get("tooltip") end,
             setValue = function(val) BSet("tooltip", val) end,
         }, {
             type = "toggle",
             text = "Drop Alert",
+            disabled = function() return not BI.Get("enabled") end,
             tooltip = "A warning, a sound and a chat line when a BiS item you do not have drops: in the loot window, or looted by anyone near you.",
             getValue = function() return BI.Get("alert") end,
             setValue = function(val) BSet("alert", val) end,

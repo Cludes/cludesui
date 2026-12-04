@@ -386,6 +386,7 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     textRow, height = W:DualRow(hostFrame, cursorY, {
         type = "toggle",
         text = "Show Time",
+        tooltip = "The time left on the bar.",
         disabled = off,
         disabledTooltip = "Flight Timer",
         getValue = function() return FT.Get("timeText") ~= "none" end,
@@ -415,6 +416,7 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     exitRow, height = W:DualRow(hostFrame, cursorY, {
         type = "toggle",
         text = "Show Names",
+        tooltip = "The flight's destination on the bar.",
         disabled = off,
         disabledTooltip = "Flight Timer",
         getValue = function() return FT.Get("destText") ~= "none" end,

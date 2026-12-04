@@ -44,12 +44,14 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Auto Accept",
+            tooltip = "Accepts quests as a character offers them.",
             disabled = qaOff,
             getValue = function() return QA.Get("accept") end,
             setValue = function(val) QASet("accept", val) end,
         }, {
             type = "toggle",
             text = "Auto Turn In",
+            tooltip = "Hands in finished quests as you talk to the character.",
             disabled = qaOff,
             getValue = function() return QA.Get("turnIn") end,
             setValue = function(val) QASet("turnIn", val) end,
@@ -150,6 +152,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         }, {
             type = "slider",
             text = "Warn With Slots Left",
+            tooltip = "The warning shows once this few quest log slots are left.",
             min = 0,
             max = 5,
             step = 1,
@@ -314,6 +317,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
             {
                 type = "slider",
                 text = "Alert Range (yards)",
+                tooltip = "How close a book has to be for the alert.",
                 min = 10,
                 max = 100,
                 step = 5,
@@ -438,6 +442,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "slider",
             text = "Alert Time (seconds)",
+            tooltip = "How long the rare card stays up.",
             min = 5,
             max = 60,
             step = 1,
@@ -481,6 +486,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         }, {
             type = "dropdown",
             text = "Skipping Steps",
+            tooltip = "How you skip a guide step or go to it: Shift-click, a plain click, or not at all.",
             disabled = gwOff,
             values = { shift = "Shift-click", click = "Click", off = "Off" },
             order = { "shift", "click", "off" },
@@ -501,6 +507,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         }, {
             type = "slider",
             text = "Next Steps Shown",
+            tooltip = "How many upcoming steps the window lists.",
             min = 0,
             max = 12,
             step = 1,
@@ -513,6 +520,7 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
         _, height = W:DualRow(hostFrame, cursorY, {
             type = "toggle",
             text = "Lock Window",
+            tooltip = "Stops the window from being dragged.",
             disabled = gwOff,
             getValue = function() return GUIDE.Get("lock") == true end,
             setValue = function(val) GWSet("lock", val and true or false) end,
@@ -572,13 +580,13 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
                 "XP per Hour",
                 "This session's XP per hour, the time to your next level, the session's time and how long your last levels took. Pause and reset on the card, or /cxp start, pause, reset."
             ),
-            Tog(xt, "hideResting", "Hide While Resting", nil, xOff)
+            Tog(xt, "hideResting", "Hide While Resting", "Hides the card in inns and cities.", xOff)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
             hostFrame,
             cursorY,
-            Tog(xt, "splits", "Show Level Times", nil, xOff),
+            Tog(xt, "splits", "Show Level Times", "Lists how long your last levels took on the card.", xOff),
             Num(xt, "history", "Levels Shown", 1, 10, 1, xOff)
         )
         cursorY = cursorY - height
@@ -658,13 +666,13 @@ function _G._CUI_BuildForeverQuestingPage(_, hostFrame, yOffset)
                 "Group XP",
                 "A bar per group member with their level and XP. They need CludesUI (or another addon that shares group XP)."
             ),
-            Tog(gx, "showSelf", "Show Yourself", nil, gOff)
+            Tog(gx, "showSelf", "Show Yourself", "Includes your own bar.", gOff)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
             hostFrame,
             cursorY,
-            Tog(gx, "raid", "Show in Raids", nil, gOff),
+            Tog(gx, "raid", "Show in Raids", "Keeps the bars in a raid group. When off, they show only in a party.", gOff),
             Num(gx, "width", "Width", 160, 500, 10, gOff)
         )
         cursorY = cursorY - height

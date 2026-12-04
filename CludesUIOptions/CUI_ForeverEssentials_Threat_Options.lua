@@ -578,6 +578,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
                         {
                             type = "toggle",
                             label = "Show on Focus",
+                            tooltip = "Adds the threat percentage to the focus frame.",
                             get = function() return uf.db.profile.threatPctFocus end,
                             set = function(val)
                                 uf.db.profile.threatPctFocus = val
