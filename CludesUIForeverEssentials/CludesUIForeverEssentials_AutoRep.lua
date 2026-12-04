@@ -50,14 +50,49 @@ end
 
 -- The faction's row in the reputation list: index, id, whether it is
 -- already watched, and its standing (reaction 1-8, value, next threshold).
+local function FindListed(name)
+    for i = 1, C_Reputation.GetNumFactions() do
+        local data = C_Reputation.GetFactionDataByIndex(i)
+        if data and data.name == name and not data.isHeader then
+            return i, data.factionID, data.isWatched, data.reaction, data.currentStanding, data.nextReactionThreshold
+        end
+    end
+end
+
+-- The game lists only the factions under open headers. A faction under a
+-- closed one is found by opening the closed headers, reading, and closing
+-- them again (last first, so the indexes still match): the reputation panel
+-- looks as it did. The index returned is only good while they are open, so
+-- the faction is watched by its ID.
+local function FindUnderClosedHeaders(name)
+    local expand, collapse = C_Reputation.ExpandFactionHeader, C_Reputation.CollapseFactionHeader
+    if not (expand and collapse) then return nil end
+    local opened = {}
+    local i = 1
+    while i <= C_Reputation.GetNumFactions() do
+        local data = C_Reputation.GetFactionDataByIndex(i)
+        if data and data.isHeader and data.isCollapsed then
+            expand(i)
+            opened[#opened + 1] = data.factionID
+        end
+        i = i + 1
+    end
+    if #opened == 0 then return nil end
+    local _, id, watched, reaction, value, nextAt = FindListed(name)
+    local wasOpened = {}
+    for _, header in ipairs(opened) do wasOpened[header] = true end
+    for index = C_Reputation.GetNumFactions(), 1, -1 do
+        local data = C_Reputation.GetFactionDataByIndex(index)
+        if data and data.isHeader and wasOpened[data.factionID] then collapse(index) end
+    end
+    if id then return 0, id, watched, reaction, value, nextAt end
+end
+
 local function Find(name)
     if C_Reputation and C_Reputation.GetNumFactions and C_Reputation.GetFactionDataByIndex then
-        for i = 1, C_Reputation.GetNumFactions() do
-            local data = C_Reputation.GetFactionDataByIndex(i)
-            if data and data.name == name and not data.isHeader then
-                return i, data.factionID, data.isWatched, data.reaction, data.currentStanding, data.nextReactionThreshold
-            end
-        end
+        local index, id, watched, reaction, value, nextAt = FindListed(name)
+        if index then return index, id, watched, reaction, value, nextAt end
+        return FindUnderClosedHeaders(name)
     elseif GetNumFactions and GetFactionInfo then
         for i = 1, GetNumFactions() do
             local factionName, _, standing, _, barMax, barValue, _, _, isHeader, _, _, isWatched, _, factionID = GetFactionInfo(i)
@@ -69,7 +104,11 @@ end
 local function Watch(name)
     local index, id, watched = Find(name)
     if not index or watched then return false end
-    if C_Reputation and C_Reputation.SetWatchedFactionByIndex then
+    if index == 0 and C_Reputation and C_Reputation.SetWatchedFactionByID and id then
+        C_Reputation.SetWatchedFactionByID(id) -- found under a closed header
+    elseif index == 0 then
+        return false
+    elseif C_Reputation and C_Reputation.SetWatchedFactionByIndex then
         C_Reputation.SetWatchedFactionByIndex(index)
     elseif C_Reputation and C_Reputation.SetWatchedFactionByID and id then
         C_Reputation.SetWatchedFactionByID(id)

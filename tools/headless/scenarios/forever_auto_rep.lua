@@ -54,3 +54,29 @@ Note("gain at Exalted", "Reputation with Defias Brotherhood increased by 5.")
 Note("a loss", "Reputation with Stormwind decreased by 25.")
 AR.Cfg().toNext = false
 Note("switched off", "Reputation with Stormwind increased by 250.")
+
+-- A faction under a closed header: found, watched by its ID, and the header
+-- closes again afterwards.
+local tree = {
+    { name = "Alliance", isHeader = true, factionID = 469, kids = { { name = "Stormwind", factionID = 72 } } },
+    { name = "Other", isHeader = true, factionID = 169, isCollapsed = true, kids = { { name = "Thorium Brotherhood", factionID = 59, reaction = 4, currentStanding = 100, nextReactionThreshold = 3000 } } },
+}
+local function Visible()
+    local list = {}
+    for _, h in ipairs(tree) do
+        list[#list + 1] = h
+        if not h.isCollapsed then for _, k in ipairs(h.kids) do list[#list + 1] = k end end
+    end
+    return list
+end
+C_Reputation.GetNumFactions = function() return #Visible() end
+C_Reputation.GetFactionDataByIndex = function(i) return Visible()[i] end
+C_Reputation.ExpandFactionHeader = function(i) Visible()[i].isCollapsed = false end
+C_Reputation.CollapseFactionHeader = function(i) Visible()[i].isCollapsed = true end
+C_Reputation.SetWatchedFactionByID = function(id) watched[#watched + 1] = "id " .. id end
+AR.Cfg().enabled, AR.Cfg().toNext = true, true
+AR.Apply()
+FACTION_STANDING_LABEL5 = "Friendly"
+Gain("gain under a closed header", "Reputation with Thorium Brotherhood increased by 20.")
+Note("note under a closed header", "Reputation with Thorium Brotherhood increased by 20.")
+OUT:write("== header closed again: " .. tostring(tree[2].isCollapsed) .. string.char(10))
