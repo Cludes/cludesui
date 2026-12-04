@@ -39,6 +39,7 @@ end
 BH.Apply()
 Game("Horde wins", 0)
 Game("Alliance wins", 1)
+Game("a draw (time ran out level)", 255)
 BH.Show()
 OUT:write("== /cbg: " .. table.concat(said, " / ") .. "\n")
 wipe(said)

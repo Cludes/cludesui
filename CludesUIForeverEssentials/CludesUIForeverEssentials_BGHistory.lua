@@ -63,17 +63,28 @@ local function Finish()
     if winner == nil then return end
     recorded = true
     local faction = UnitFactionGroup("player")
+    -- 0 Horde, 1 Alliance; anything else is a draw (a game that ran out of
+    -- time level), which neither record counts.
+    local draw = winner ~= 0 and winner ~= 1
     local won = (winner == 0 and faction == "Horde") or (winner == 1 and faction == "Alliance")
     local kb, hk, deaths, honor = MyScore()
     local map = mapName or GetInstanceInfo() or "?"
     local secs = startedAt and (GetTime() - startedAt) or 0
     local mine = Store()
     local rec = mine.maps[map] or { won = 0, lost = 0 }
-    if won then rec.won = rec.won + 1 else rec.lost = rec.lost + 1 end
+    if draw then
+        -- counted in neither column
+    elseif won then
+        rec.won = rec.won + 1
+    else
+        rec.lost = rec.lost + 1
+    end
     mine.maps[map] = rec
-    table.insert(mine.games, 1, { map = map, won = won, kb = kb, hk = hk, deaths = deaths, honor = honor, secs = secs, at = time() })
+    table.insert(mine.games, 1, { map = map, won = won, draw = draw or nil, kb = kb, hk = hk, deaths = deaths, honor = honor, secs = secs, at = time() })
     while #mine.games > KEEP do table.remove(mine.games) end
-    local result = won and ("|cff5ec46b" .. CUI.L("Won") .. "|r") or ("|cffff6161" .. CUI.L("Lost") .. "|r")
+    local result = draw and ("|cffffd060" .. CUI.L("Draw") .. "|r")
+        or won and ("|cff5ec46b" .. CUI.L("Won") .. "|r")
+        or ("|cffff6161" .. CUI.L("Lost") .. "|r")
     CUI.Print("|cff4cc9f0" .. map .. ":|r " .. result .. " " .. CUI.Lf("in %s", Minutes(secs)) .. ". "
         .. CUI.Lf("%1$d killing blows, %2$d honorable kills, %3$d deaths, %4$d honor.", kb, hk, deaths, honor)
         .. " " .. CUI.Lf("Your record here: %1$d-%2$d.", rec.won, rec.lost))
@@ -96,7 +107,7 @@ local function Show()
     end
     local last = mine.games[1]
     if last then
-        CUI.Print("  " .. CUI.Lf("Last game: %1$s, %2$s, %3$d killing blows, %4$d honor.", last.map, last.won and CUI.L("won") or CUI.L("lost"), last.kb, last.honor))
+        CUI.Print("  " .. CUI.Lf("Last game: %1$s, %2$s, %3$d killing blows, %4$d honor.", last.map, last.draw and CUI.L("draw") or last.won and CUI.L("won") or CUI.L("lost"), last.kb, last.honor))
     end
 end
 
