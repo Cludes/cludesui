@@ -36,7 +36,10 @@ end
 local function Finish(reason)
     if not running then return end
     running = false
-    if button then button:Enable() end
+    if button then
+        button:Enable()
+        button:SetAlpha(1)
+    end
     local gained = (GetMoney() or 0) - startMoney
     local text = CUI.Lf("Took gold and items from %d letters", letters)
     if gained > 0 then text = text .. " " .. CUI.Lf("and collected %s", Coins(gained)) end
@@ -85,24 +88,21 @@ local function Start()
     wipe(tries)
     wipe(skip)
     wipe(touched)
-    if button then button:Disable() end
+    if button then
+        button:Disable()
+        button:SetAlpha(0.5) -- the house button has no disabled look of its own
+    end
     Step()
 end
 
 local function MakeButton()
     if button or rawget(_G, "OpenAllMail") or not InboxFrame then return end
-    button = CreateFrame("Button", "CludesUIOpenAllMail", InboxFrame, "UIPanelButtonTemplate")
-    button:SetSize(100, 22)
+    -- The house button, like the mailbox's Alts and Attach buttons.
+    button = CUI.Kit.Button(InboxFrame, CUI.L("Open All"), 100, 22, Start, {
+        key = "essentials",
+        tip = CUI.L("Takes the gold and items from every letter. Cash on delivery letters are left alone."),
+    })
     button:SetPoint("BOTTOM", InboxFrame, "BOTTOM", -10, 100)
-    button:SetText(CUI.L("Open All"))
-    button:SetScript("OnClick", Start)
-    button:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(CUI.L("Open All"))
-        GameTooltip:AddLine(CUI.L("Takes the gold and items from every letter. Cash on delivery letters are left alone."), 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    button:SetScript("OnLeave", GameTooltip_Hide)
 end
 
 local events = CreateFrame("Frame")

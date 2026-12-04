@@ -49,3 +49,21 @@ Fill(); free = 10
 Run("Open All")
 Fill(); free = 0
 Run("bags full")
+
+-- The button on the inbox: the house (Kit) button, dimmed while it runs.
+InboxFrame = InboxFrame or CreateFrame("Frame", "InboxFrame", UIParent)
+HARNESS_FIRE_EVENT("MAIL_SHOW")
+local openAll
+for _, child in ipairs({ InboxFrame:GetChildren() }) do
+    if child.label and child.label:GetText() == "Open All" then openAll = child end
+end
+if not openAll then
+    OUT:write("== Open All button: not found\n")
+else
+    Fill(); free = 10
+    OM.Start()
+    local during = openAll:GetAlpha()
+    for _ = 1, 60 do HARNESS_ADVANCE(0.1) end
+    OUT:write(("== Open All button: house style %s, alpha while running %.1f, after %.1f\n"):format(
+        tostring(openAll._bg ~= nil and openAll._paint ~= nil), during, openAll:GetAlpha()))
+end
