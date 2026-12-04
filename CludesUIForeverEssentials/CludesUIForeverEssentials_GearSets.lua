@@ -8,7 +8,8 @@ if not (C_EquipmentSet and C_EquipmentSet.UseEquipmentSet) then return end
 --  manager, so the same sets the character sheet shows). Click one to wear
 --  it; the set you are wearing is lit. Optional automatic swaps: a set to
 --  wear while mounted and one while resting, with the gear you had on put
---  back when you dismount or leave the inn.
+--  back when you dismount or leave the inn: the set you were wearing, or,
+--  when your gear was not a saved set, each piece you had on.
 --
 --  The game will not change armour in combat, so a swap asked for in combat
 --  waits for the fight to end.
@@ -23,7 +24,8 @@ local GAP = 3
 local holderFrame
 local buttons = {}
 local queuedSet -- a set to wear once combat ends
-local previous -- the set worn before an automatic swap
+local previous -- before an automatic swap: the set worn, or { [slot] = item link } when no set was
+local queuedPieces -- pieces to put back once combat ends
 
 local function Font() return CUI.GetFontPath("essentials") end
 local function Say(textValue) CUI.Print("|cff4cc9f0Gear Sets:|r " .. CUI.SentenceCase(textValue)) end
@@ -60,6 +62,31 @@ local function Wear(ident)
     end
     queuedSet = nil
     C_EquipmentSet.UseEquipmentSet(ident)
+end
+
+-- What you wear, slot by slot (shirt and tabard left out): for gear that is
+-- not a saved set.
+local PIECE_SLOTS = { 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 }
+local function Snapshot()
+    local pieces = {}
+    for _, slot in ipairs(PIECE_SLOTS) do
+        pieces[slot] = GetInventoryItemLink("player", slot) or false
+    end
+    return pieces
+end
+
+-- Puts back each piece that is not on its slot now (from the bags).
+local function WearPieces(pieces)
+    if InCombatLockdown() then
+        queuedPieces = pieces
+        return
+    end
+    queuedPieces = nil
+    if not EquipItemByName then return end
+    for _, slot in ipairs(PIECE_SLOTS) do
+        local link = pieces[slot]
+        if link and GetInventoryItemLink("player", slot) ~= link then pcall(EquipItemByName, link, slot) end
+    end
 end
 
 local function Paint()
@@ -143,12 +170,16 @@ local function AutoSwap()
     if IsMounted() then wanted = SetByName(Get("mountedSet")) end
     if not wanted and IsResting() then wanted = SetByName(Get("restingSet")) end
     if wanted then
-        if not previous then previous = Wearing() or false end
+        if not previous then previous = Wearing() or Snapshot() end
         if Wearing() ~= wanted then Wear(wanted) end
     elseif previous ~= nil then
         local back = previous
         previous = nil
-        if back then Wear(back) end
+        if type(back) == "table" then
+            WearPieces(back)
+        elseif back then
+            Wear(back)
+        end
     end
 end
 
@@ -163,6 +194,7 @@ local eventFrame = CreateFrame("Frame")
 eventFrame:SetScript("OnEvent", function(_, evt)
     if evt == "PLAYER_REGEN_ENABLED" then
         if queuedSet then Wear(queuedSet) end
+        if queuedPieces then WearPieces(queuedPieces) end
         return AutoSwap()
     elseif evt == "EQUIPMENT_SETS_CHANGED" or evt == "PLAYER_ENTERING_WORLD" then
         Layout()
@@ -191,7 +223,7 @@ local function Apply()
         if not CUI._unlockActive then F.Place(holderFrame) end
     else
         eventFrame:UnregisterAllEvents()
-        previous, queuedSet = nil, nil
+        previous, queuedSet, queuedPieces = nil, nil, nil
     end
     Layout()
 end
