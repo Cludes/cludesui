@@ -70,7 +70,7 @@ local STEALTH = { [1784] = true, [1785] = true, [1786] = true, [1787] = true, [1
 local PROWL = { [5215] = true, [6783] = true, [9913] = true }
 local WATCHED = { target = true, focus = true, mouseover = true }
 
--- The CludesUI theme colour, read each time so a theme change follows.
+-- The CludesUI theme color, read each time so a theme change follows.
 local function Accent() return CUI.GetAccentColor() end
 local function AccentHex() return CUI.HexColor(Accent()) end
 local function Say(text) CUI.Print(AccentHex() .. "PvP:|r " .. CUI.SentenceCase(text)) end
@@ -181,14 +181,14 @@ local function Warn(text, red, green, blue, alarm)
     if Get("sound") then PlaySound(alarm and SOUNDKIT.RAID_WARNING or SOUNDKIT.IG_PLAYER_INVITE, "Master") end
 end
 
-local function ClassColour(class)
+local function ClassColor(class)
     local c = class and RAID_CLASS_COLORS[class]
     return c and c:GenerateHexColor() or "ffffffff"
 end
 
 local function Label(name)
     local p = Data(name)
-    return ("|c%s%s|r"):format(ClassColour(p and p.class), name:gsub("%-", " "))
+    return ("|c%s%s|r"):format(ClassColor(p and p.class), name:gsub("%-", " "))
 end
 
 -------------------------------------------------------------------------------
@@ -647,7 +647,7 @@ local function RowMenu(owner, name)
         )
         if cfg.kos[name] then
             local reasons = root:CreateButton("Kill on Sight Reasons")
-            for _, region in ipairs({
+            for _, reason in ipairs({
                 "Ganked me",
                 "Camped me",
                 "Killed a low level",
@@ -655,11 +655,11 @@ local function RowMenu(owner, name)
                 "Ninja looted",
             }) do
                 reasons:CreateCheckbox(
-                    region,
-                    function() return cfg.reasons[name] and cfg.reasons[name][region] end,
+                    reason,
+                    function() return cfg.reasons[name] and cfg.reasons[name][reason] end,
                     function()
                         cfg.reasons[name] = cfg.reasons[name] or {}
-                        cfg.reasons[name][region] = not cfg.reasons[name][region] or nil
+                        cfg.reasons[name][reason] = not cfg.reasons[name][reason] or nil
                     end
                 )
             end
@@ -683,24 +683,24 @@ local function RowMenu(owner, name)
 end
 
 local function Row(i)
-    local region = rows[i]
-    if region then return region end
-    region = CreateFrame("Button", nil, win, "SecureActionButtonTemplate")
-    region:SetSize(W - 12, ROW_H)
-    region:RegisterForClicks("AnyUp")
-    region:SetAttribute("type1", "macro")
-    region.bg = region:CreateTexture(nil, "BACKGROUND")
-    region.bg:SetAllPoints()
-    region.text = region:CreateFontString(nil, "OVERLAY")
-    CUI.Kit.Font(region.text, 12, "essentials")
-    region.text:SetPoint("LEFT", 4, 0)
-    region.text:SetWidth(W - 60)
-    region.text:SetJustifyH("LEFT")
-    region.text:SetWordWrap(false)
-    region.right = region:CreateFontString(nil, "OVERLAY")
-    CUI.Kit.Font(region.right, 11, "essentials")
-    region.right:SetPoint("RIGHT", -4, 0)
-    region:SetScript("PostClick", function(self, button)
+    local row = rows[i]
+    if row then return row end
+    row = CreateFrame("Button", nil, win, "SecureActionButtonTemplate")
+    row:SetSize(W - 12, ROW_H)
+    row:RegisterForClicks("AnyUp")
+    row:SetAttribute("type1", "macro")
+    row.bg = row:CreateTexture(nil, "BACKGROUND")
+    row.bg:SetAllPoints()
+    row.text = row:CreateFontString(nil, "OVERLAY")
+    CUI.Kit.Font(row.text, 12, "essentials")
+    row.text:SetPoint("LEFT", 4, 0)
+    row.text:SetWidth(W - 60)
+    row.text:SetJustifyH("LEFT")
+    row.text:SetWordWrap(false)
+    row.right = row:CreateFontString(nil, "OVERLAY")
+    CUI.Kit.Font(row.right, 11, "essentials")
+    row.right:SetPoint("RIGHT", -4, 0)
+    row:SetScript("PostClick", function(self, button)
         if not self.player then return end
         if button == "RightButton" then
             RowMenu(self, self.player)
@@ -710,7 +710,7 @@ local function Row(i)
             module.PvPToggleKoS(self.player)
         end
     end)
-    region:SetScript("OnEnter", function(self)
+    row:SetScript("OnEnter", function(self)
         local p = self.player and Data(self.player)
         if not p then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -739,16 +739,16 @@ local function Row(i)
             GameTooltip:AddLine("Reasons: " .. table.concat(list, ", "), 1, 0.5, 0.5, true)
         end
         GameTooltip:AddLine(
-            "Click: target   Shift: Kill on Sight   Ctrl: ignore   Right: menu",
+            "Click: Target   Shift-Click: Kill on Sight   Ctrl-Click: Ignore   Right-Click: Menu",
             0.5,
             0.5,
             0.5
         )
         GameTooltip:Show()
     end)
-    region:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    rows[i] = region
-    return region
+    row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    rows[i] = row
+    return row
 end
 
 local function Entries()
@@ -764,17 +764,17 @@ local function Entries()
                 }
             end
         end
-        table.sort(list, function(lhs, rhs)
-            if lhs.kos ~= rhs.kos then return lhs.kos > rhs.kos end
-            if lhs.act ~= rhs.act then return lhs.act > rhs.act end
-            return lhs.at > rhs.at
+        table.sort(list, function(a, b)
+            if a.kos ~= b.kos then return a.kos > b.kos end
+            if a.act ~= b.act then return a.act > b.act end
+            return a.at > b.at
         end)
     else
         local src = tab == 2 and lastHour or (tab == 3 and s.kos or s.ignore)
         for name, at in pairs(src) do
             list[#list + 1] = { name = name, at = at }
         end
-        table.sort(list, function(lhs, rhs) return lhs.at > rhs.at end)
+        table.sort(list, function(a, b) return a.at > b.at end)
     end
     return list
 end
@@ -801,26 +801,26 @@ Refresh = function()
     local cfg = Store()
     for i = 1, n do
         local e = list[i]
-        local region = Row(i)
-        region.player = e.name
-        region:SetAttribute("macrotext1", TargetMacro(e.name))
-        region:ClearAllPoints()
-        region:SetPoint("TOPLEFT", win, "TOPLEFT", 6, -26 - (i - 1) * ROW_H)
+        local row = Row(i)
+        row.player = e.name
+        row:SetAttribute("macrotext1", TargetMacro(e.name))
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", win, "TOPLEFT", 6, -26 - (i - 1) * ROW_H)
         local p = Data(e.name) or {}
-        region.text:SetText(
+        row.text:SetText(
             Label(e.name)
                 .. (p.level and ("  |cff9aa6b2" .. (p.guess and "~" or "") .. p.level .. "|r") or "")
         )
         local when = tab == 1 and (GetTime() - e.at) or (time() - e.at)
-        region.right:SetText("|cff9aa6b2" .. Ago(when) .. "|r")
+        row.right:SetText("|cff9aa6b2" .. Ago(when) .. "|r")
         if cfg.kos[e.name] then
-            region.bg:SetColorTexture(1, 0.35, 0.35, 0.22)
+            row.bg:SetColorTexture(1, 0.35, 0.35, 0.22)
         elseif tab == 1 and e.act == 1 then
-            region.bg:SetColorTexture(ar, ag, ab, 0.22)
+            row.bg:SetColorTexture(ar, ag, ab, 0.22)
         else
-            region.bg:SetColorTexture(1, 1, 1, 0.03)
+            row.bg:SetColorTexture(1, 1, 1, 0.03)
         end
-        region:Show()
+        row:Show()
     end
     for i = n + 1, #rows do
         rows[i]:Hide()
@@ -848,29 +848,29 @@ local function Build()
     CUI.Kit.Font(win.title, 13, "essentials")
     win.title:SetPoint("TOPLEFT", 8, -6)
     local function Btn(text, x, fn, tip)
-        local widget = CreateFrame("Button", nil, win)
-        widget:SetSize(18, 18)
-        widget:SetPoint("TOPRIGHT", x, -3)
-        widget.t = widget:CreateFontString(nil, "OVERLAY")
-        CUI.Kit.Font(widget.t, 13, "essentials")
-        widget.t:SetPoint("CENTER")
-        widget.t:SetText(text)
-        widget:SetScript("OnClick", fn)
-        widget.t:SetTextColor(0.8, 0.8, 0.8)
-        widget:SetScript("OnEnter", function(self)
+        local button = CreateFrame("Button", nil, win)
+        button:SetSize(18, 18)
+        button:SetPoint("TOPRIGHT", x, -3)
+        button.t = button:CreateFontString(nil, "OVERLAY")
+        CUI.Kit.Font(button.t, 13, "essentials")
+        button.t:SetPoint("CENTER")
+        button.t:SetText(text)
+        button:SetScript("OnClick", fn)
+        button.t:SetTextColor(0.8, 0.8, 0.8)
+        button:SetScript("OnEnter", function(self)
             self.t:SetTextColor(Accent())
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
             GameTooltip:SetText(tip)
             GameTooltip:Show()
         end)
-        widget:SetScript("OnLeave", function(self)
+        button:SetScript("OnLeave", function(self)
             self.t:SetTextColor(0.8, 0.8, 0.8)
             GameTooltip:Hide()
         end)
     end
     Btn("x", -2, function()
         if not InCombatLockdown() then win:Hide() end
-    end, "Close (it opens again when an enemy is seen)")
+    end, "Close. It opens again when an enemy is seen.")
     Btn(">", -22, function()
         tab = tab % #TABS + 1
         Refresh()
@@ -919,20 +919,20 @@ local function StatsRefresh()
             list[#list + 1] = { name = name, p = p }
         end
     end
-    table.sort(list, function(lhs, rhs) return (lhs.p.last or 0) > (rhs.p.last or 0) end)
+    table.sort(list, function(a, b) return (a.p.last or 0) > (b.p.last or 0) end)
     for i, entry in ipairs(list) do
-        local region = statRows[i]
-        if not region then
-            region = statContent:CreateFontString(nil, "OVERLAY")
-            CUI.Kit.Font(region, 12, "essentials")
-            region:SetJustifyH("LEFT")
-            region:SetWidth(440)
-            region:SetWordWrap(false)
-            statRows[i] = region
+        local row = statRows[i]
+        if not row then
+            row = statContent:CreateFontString(nil, "OVERLAY")
+            CUI.Kit.Font(row, 12, "essentials")
+            row:SetJustifyH("LEFT")
+            row:SetWidth(440)
+            row:SetWordWrap(false)
+            statRows[i] = row
         end
         local p = entry.p
-        region:SetPoint("TOPLEFT", 0, -(i - 1) * 16)
-        region:SetText(
+        row:SetPoint("TOPLEFT", 0, -(i - 1) * 16)
+        row:SetText(
             ("%s%s  |cff9aa6b2%s%s|r  |cff60d080W %d|r |cffff6060L %d|r  |cff9aa6b2%s ago|r"):format(
                 s.kos[entry.name] and "|cffff5959KoS|r " or "",
                 Label(entry.name),
@@ -943,13 +943,13 @@ local function StatsRefresh()
                 Ago(time() - (p.last or time()))
             )
         )
-        region:Show()
+        row:Show()
     end
     for i = #list + 1, #statRows do
         statRows[i]:Hide()
     end
     statContent:SetHeight(math.max(1, #list) * 16)
-    stats.count:SetText(#list .. " enemies")
+    stats.count:SetText(#list == 1 and "1 enemy" or (#list .. " enemies"))
 end
 
 function module.ShowPvPStats()
@@ -1039,7 +1039,7 @@ local function DecorateMinimapTip()
         if p and p.class then
             line = line
                 .. ("|r |c%s[%s%s]|r"):format(
-                    ClassColour(p.class),
+                    ClassColor(p.class),
                     p.level and (p.level .. " ") or "",
                     LOCALIZED_CLASS_NAMES_MALE[p.class] or p.class
                 )
@@ -1219,8 +1219,8 @@ local function DrawFights()
     local w, h = mapLayer:GetWidth(), mapLayer:GetHeight()
     local scale = 1 / math.max(WorldMapFrame:GetCanvasScale() or 1, 0.1)
     local count = 0
-    for _, frame in ipairs(Store().fights) do
-        if frame.map == mapID then
+    for _, fight in ipairs(Store().fights) do
+        if fight.map == mapID then
             count = count + 1
             local pin = mapPins[count]
             if not pin then
@@ -1241,15 +1241,15 @@ local function DrawFights()
                 pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
                 mapPins[count] = pin
             end
-            pin.fight = frame
+            pin.fight = fight
             pin:SetSize(16 * scale, 16 * scale)
-            if frame.result == "W" then
+            if fight.result == "W" then
                 pin.tex:SetVertexColor(0.3, 1, 0.3)
             else
                 pin.tex:SetVertexColor(1, 0.3, 0.3)
             end
             pin:ClearAllPoints()
-            pin:SetPoint("CENTER", mapLayer, "TOPLEFT", frame.x * w, -frame.y * h)
+            pin:SetPoint("CENTER", mapLayer, "TOPLEFT", fight.x * w, -fight.y * h)
             pin:Show()
         end
     end
@@ -1465,7 +1465,7 @@ SlashCmdList.CUIPVP = function(message)
         reason = reason and reason:match("^%s*(.-)%s*$") or nil
         if reason == "" then reason = nil end
         local name = typed ~= "" and (typed:gsub(" ", "-")) or PlayerName("target")
-        if not name then return Say("target a player or type /cpvp watch First Last: reason") end
+        if not name then return Say("target a player, or type /cpvp watch First Last: reason.") end
         module.PvPToggleWatch(name, reason)
     elseif cmd == "watchlist" then
         local count = 0
