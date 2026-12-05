@@ -9,7 +9,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  each slot weighted by the stats it carries; an empty slot counts 0 and a
 --  two-hander takes both hands' weight. The constants are fitted to WoW
 --  Forever's own item table (build 1.60.1).
---  Its colour: its share of a level's goal, epics five levels over it
+--  Its color: its share of a level's goal, epics five levels over it
 --  (grey, white, green, blue, purple, then orange at the goal).
 --  Shown on player tooltips (yours from your gear; others' from any inspect,
 --  and the player you hover is inspected in the background, one at a time,
@@ -34,7 +34,7 @@ local TOTAL = 0
 for _, slot in ipairs(ORDER) do
     TOTAL = TOTAL + SLOTS[slot]
 end
--- The colour ramp: { share, r, g, b }, grey -> white -> green -> blue -> purple -> orange.
+-- The color ramp: { share, r, g, b }, grey -> white -> green -> blue -> purple -> orange.
 local RAMP = {
     { 0.00, 0.62, 0.62, 0.62 }, { 0.15, 1.00, 1.00, 1.00 }, { 0.25, 0.78, 1.00, 0.70 },
     { 0.35, 0.50, 1.00, 0.40 }, { 0.45, 0.12, 1.00, 0.00 }, { 0.55, 0.20, 0.75, 1.00 },
@@ -182,7 +182,7 @@ local function ScoreLine(tooltip, unit)
         end
     end
     local r, g, b = CUI.Kit.Accent()
-    tooltip:AddDoubleLine("Gear Score", text .. "  " .. share, r, g, b, 1, 1, 1)
+    tooltip:AddDoubleLine(CUI.L("Gear Score"), text .. "  " .. share, r, g, b, 1, 1, 1)
 end
 
 local hooked = false
@@ -217,7 +217,7 @@ local function ShowOnCharacterSheet()
     sheetLine:SetShown(On())
     if not On() then return end
     local text, share = Score.Text(Score.Unit("player"), UnitLevel("player"))
-    sheetLine:SetText("Gear Score " .. text .. "  " .. share)
+    sheetLine:SetText(CUI.L("Gear Score") .. " " .. text .. "  " .. share)
 end
 
 -- The inspect sheet's line under item level (empty on Forever) asks here.
@@ -227,7 +227,7 @@ function CUI.GearScoreLine(unit)
     if not theirs then return end
     local text = Score.Text(theirs.score, theirs.level)
     local mine = Score.Text(Score.Unit("player"), UnitLevel("player"))
-    return ("Gear Score %s%s  |cffa3adb5(you %s)|r"):format(text, theirs.complete and "" or " ...", mine)
+    return ("%s %s%s  |cffa3adb5%s|r"):format(CUI.L("Gear Score"), text, theirs.complete and "" or " ...", CUI.Lf("(you %s)", mine))
 end
 
 -------------------------------------------------------------------------------

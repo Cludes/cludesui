@@ -196,10 +196,10 @@ Refresh = function()
             text = ("%s  |cff9aa6b2%d|r  %s"):format(
                 name,
                 c.level or 0,
-                c.ilvl and CUI.Lf("Item level %.1f", c.ilvl) or ("|cff9aa6b2" .. CUI.L("Item level ?") .. "|r")
+                c.ilvl and CUI.Lf("Item Level %.1f", c.ilvl) or ("|cff9aa6b2" .. CUI.L("Item Level ?") .. "|r")
             )
             if c.score then
-                text = text .. "  " .. CUI.L("Gear score") .. " " .. module.GearScore.Text(c.score, c.level)
+                text = text .. "  " .. CUI.L("Gear Score") .. " " .. module.GearScore.Text(c.score, c.level)
             end
             if #c.bare > 0 then
                 text = text .. "  |cffffb040" .. CUI.L("No enchant:") .. " " .. table.concat(c.bare, ", ") .. "|r"

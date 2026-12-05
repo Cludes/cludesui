@@ -7,8 +7,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  "Requires Herbalism" / "Requires Mining" line gains the skill the node
 --  needs ("Requires Mining (75)") and, when you can gather it, the color of
 --  your chance to raise your skill there, as recipes show it: orange, yellow,
---  green, grey. The game's red stays when you cannot.
---  minimap (off by default, in the cog): a tracked node's name on the
+--  green, gray. The game's red stays when you cannot.
+--  Minimap (in the cog, off by default): a tracked node's name on the
 --  minimap's mouseover tooltip gains its required skill in that color
 --  ("Silverleaf (1)"), red when you cannot gather it.
 --
@@ -98,35 +98,35 @@ local function Forget()
     memoN = 0
 end
 
-local function AddHerb(itemId)
-    local name = C_Item.GetItemNameByID(itemId)
+local function AddHerb(itemID)
+    local name = C_Item.GetItemNameByID(itemID)
     if not name then return false end
-    nodes[name] = { HERBALISM, HERBS[itemId] }
+    nodes[name] = { HERBALISM, HERBS[itemID] }
     return true
 end
 
 local function Build()
     nodes = {}
-    for name, lvl in pairs(ORES) do
-        nodes[CUI.L(name)] = { MINING, lvl }
-        nodes[name] = { MINING, lvl }
+    for name, need in pairs(ORES) do
+        nodes[CUI.L(name)] = { MINING, need }
+        nodes[name] = { MINING, need }
     end
-    for itemId in pairs(HERBS) do
-        if not AddHerb(itemId) then
-            missing[itemId] = true
-            C_Item.RequestLoadItemDataByID(itemId)
+    for itemID in pairs(HERBS) do
+        if not AddHerb(itemID) then
+            missing[itemID] = true
+            C_Item.RequestLoadItemDataByID(itemID)
         end
     end
     if next(missing) then events:RegisterEvent("ITEM_DATA_LOAD_RESULT") end
 end
 
-events:SetScript("OnEvent", function(self, evt, itemId, success)
+events:SetScript("OnEvent", function(self, evt, itemID, success)
     if evt == "SKILL_LINES_CHANGED" then
         Forget()
-    elseif missing[itemId] then
+    elseif missing[itemID] then
         -- A herb that failed to load stays as the game shows it.
-        if success then AddHerb(itemId) end
-        missing[itemId] = nil
+        if success then AddHerb(itemID) end
+        missing[itemID] = nil
         Forget()
         if not next(missing) then self:UnregisterEvent("ITEM_DATA_LOAD_RESULT") end
     end
@@ -136,14 +136,14 @@ end)
 local function Skill(line)
     for _, index in ipairs({ GetProfessions() }) do
         if index then
-            local _, _, rank, _, _, _, ident = GetProfessionInfo(index)
-            if ident == line then return rank end
+            local _, _, rank, _, _, _, skillLine = GetProfessionInfo(index)
+            if skillLine == line then return rank end
         end
     end
 end
 
 -- Recipe colors: orange until 25 over the need, yellow until 50, green until
--- 100, then grey.
+-- 100, then gray.
 local function OddsColor(skill, need)
     local over = skill - need
     if over < 25 then return 1, 0.5, 0.25 end
@@ -157,9 +157,9 @@ local function Hex(red, green, blue) return ("|cff%02x%02x%02x"):format(red * 25
 -- A minimap tooltip line rewritten: one name per line inside it (several
 -- nodes under the cursor stack up), each known node's name followed by its
 -- required skill. false when no name is known.
-local function MinimapLine(textValue)
+local function MinimapLine(text)
     local result, changed = {}, false
-    for part in (textValue .. "\n"):gmatch("(.-)\n") do
+    for part in (text .. "\n"):gmatch("(.-)\n") do
         local name =
             part:gsub("|T.-|t", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):match("^%s*(.-)%s*$")
         local node = nodes[name]
@@ -180,13 +180,13 @@ local function OnMinimapTooltip(tooltip)
     local changed
     for index = 1, tooltip:NumLines() do
         local fontStr = _G["GameTooltipTextLeft" .. index]
-        local textValue = fontStr and fontStr:GetText()
-        if textValue and not issecretvalue(textValue) then
-            local new = memo[textValue]
+        local text = fontStr and fontStr:GetText()
+        if text and not issecretvalue(text) then
+            local new = memo[text]
             if new == nil then
-                new = MinimapLine(textValue)
+                new = MinimapLine(text)
                 if memoN >= MEMO_MAX then Forget() end
-                memo[textValue] = new
+                memo[text] = new
                 memoN = memoN + 1
             end
             if new then
@@ -210,9 +210,9 @@ local function OnObjectTooltip(tooltip, payload)
     if not skillName then return end
     for index = 2, tooltip:NumLines() do
         local fontStr = _G["GameTooltipTextLeft" .. index]
-        local textValue = fontStr and fontStr:GetText()
-        if textValue and not issecretvalue(textValue) and textValue:find(skillName, 1, true) then
-            fontStr:SetText(("%s (%d)"):format(textValue, node[2]))
+        local text = fontStr and fontStr:GetText()
+        if text and not issecretvalue(text) and text:find(skillName, 1, true) then
+            fontStr:SetText(("%s (%d)"):format(text, node[2]))
             local skill = Skill(node[1])
             if skill and skill >= node[2] then fontStr:SetTextColor(OddsColor(skill, node[2])) end
             tooltip:Show()
@@ -236,8 +236,8 @@ local function Apply()
     end
     -- Herbs that loaded while it was off.
     if nodes and next(missing) then
-        for itemId in pairs(missing) do
-            if AddHerb(itemId) then missing[itemId] = nil end
+        for itemID in pairs(missing) do
+            if AddHerb(itemID) then missing[itemID] = nil end
         end
         if next(missing) then events:RegisterEvent("ITEM_DATA_LOAD_RESULT") end
     end
