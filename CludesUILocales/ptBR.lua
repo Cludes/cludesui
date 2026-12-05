@@ -8170,7 +8170,7 @@ L["Use a bonus roll?"] = "Usar uma rolagem bônus?"
 L["Weapon and profession skill increases."] = "Aumentos de perícia em armas e profissões."
 L["While held, left-clicking the world sends a ping that ignores units and only targets the environment.\n\nLeft-click to set a keybind.\nRight-click to unbind."] = "Enquanto pressionado, clicar com o botão esquerdo no mundo envia uma sinalização que ignora unidades e mira apenas o ambiente.\n\nClique esquerdo para definir um atalho.\nClique direito para remover."
 L["Your profiles are kept, so you can turn CludesUI back on later in the AddOns list."] = "Seus perfis são mantidos, então você pode reativar a CUI depois na Lista de Addons."
-L["ilvl: %d"] = true
+L["Item Level %d"] = true
 
 -- == XP Bar / Self Combat Text / Debuff Colors / Bags / Chat Bubbles / Stats ==
 L["%1$s Issue"] = "Problema com %1$s"
@@ -9172,7 +9172,7 @@ L["Choose which windows open in their classic version."] = "Escolha quais janela
 L["Classic Spellbook"] = "Livro de Feitiços Clássico"
 L["Classic Talents"] = "Talentos Clássicos"
 L["Crops the icon's edges."] = "Corta as bordas do ícone."
-L["Ctrl + Click to reset the session"] = "Ctrl + Clique para redefinir a sessão"
+L["Ctrl + Click to reset the session."] = "Ctrl + Clique para redefinir a sessão"
 L["Darken"] = "Escurecer"
 L["Elemental"] = true
 L["Fade Map While Moving"] = "Esmaecer o Mapa ao Mover"

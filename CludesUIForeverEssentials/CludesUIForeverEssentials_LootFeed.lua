@@ -109,7 +109,7 @@ end
 -- order: the whole line, or anywhere in it when loose. Compiled once per key;
 -- a key the client lacks never matches.
 local compiled = {}
-local function Match(key, textValue, loose)
+local function Match(key, text, loose)
     local c = compiled[key]
     if c == nil then
         local fmt = _G[key]
@@ -117,7 +117,7 @@ local function Match(key, textValue, loose)
         compiled[key] = c
     end
     if not c then return end
-    local a, b = textValue:match(c.pat)
+    local a, b = text:match(c.pat)
     if c.swap then return b, a end
     return a, b
 end
@@ -164,7 +164,7 @@ local function Accent()
     return 0.30, 0.79, 0.94
 end
 
--- Gradient end colours, refilled for each paint (SetGradient copies them).
+-- Gradient end colors, refilled for each paint (SetGradient copies them).
 local gradFrom, gradTo = CreateColor(0, 0, 0, 0), CreateColor(0, 0, 0, 0)
 
 local backgroundTextures
@@ -179,7 +179,7 @@ local function SetBackgroundTexture(texture)
     texture:SetVertexColor(1, 1, 1, 1)
 end
 
--- Solid, or a two-colour fade to transparent (BAR).
+-- Solid, or a two-color fade to transparent (BAR).
 local function PaintBackground(texture, fade)
     local red, green, blue, a = Get("bgR"), Get("bgG"), Get("bgB"), Get("bgA")
     SetBackgroundTexture(texture)
@@ -188,11 +188,11 @@ local function PaintBackground(texture, fade)
     texture:SetGradient("HORIZONTAL", gradFrom, gradTo)
 end
 
--- Item rows take their quality colour when quality colouring is on;
--- everything else the accent (BAR, the Icon Tray name row) or the border colour.
-local function RowColor(skinData, accent)
-    if skinData.border and Get("qualityBorder") then
-        return skinData.border.r, skinData.border.g, skinData.border.b
+-- Item rows take their quality color when quality coloring is on;
+-- everything else the accent (BAR, the Icon Tray name row) or the border color.
+local function RowColor(info, accent)
+    if info.border and Get("qualityBorder") then
+        return info.border.r, info.border.g, info.border.b
     end
     if accent then return Accent() end
     return Get("borderR"), Get("borderG"), Get("borderB")
@@ -205,9 +205,9 @@ local TOAST_BOTTOM = { 0.055, 0.04, 0.024 }
 
 -- TOAST: a black 1 px frame around the gold one, with a gold stud at each
 -- end. Made the first time a row is drawn as a toast.
-local function ToastChrome(region)
-    if region.outer then return region.outer end
-    local o = CreateFrame("Frame", nil, region)
+local function ToastChrome(row)
+    if row.outer then return row.outer end
+    local o = CreateFrame("Frame", nil, row)
     o:SetPoint("TOPLEFT", -1, 1)
     o:SetPoint("BOTTOMRIGHT", 1, -1)
     CUI.PP.CreateBorder(o, 0, 0, 0, 1, 1, "OVERLAY", 1)
@@ -223,14 +223,14 @@ local function ToastChrome(region)
         stud:SetRotation(math.rad(45))
         stud:SetPoint("CENTER", edge)
     end
-    region.outer = o
+    row.outer = o
     return o
 end
 
 -- The tracker row is never a tile: the Icon Tray draws it as an accent bar.
-local function RowStyle(region)
+local function RowStyle(row)
     local style = Get("style")
-    return region.pinned and style == "TRAY" and "BAR" or style
+    return row.pinned and style == "TRAY" and "BAR" or style
 end
 
 local function LayoutSeparator(sep)
@@ -246,8 +246,8 @@ local function LayoutSeparator(sep)
     )
 end
 
-local function StyleSeparator(region, style, size, texture, px)
-    local sep = region.separator
+local function StyleSeparator(row, style, size, texture, px)
+    local sep = row.separator
     local callout = style == "CALLOUT"
     if
         (style ~= "BOX" and not callout)
@@ -263,68 +263,68 @@ local function StyleSeparator(region, style, size, texture, px)
         return
     end
     if not sep then
-        sep = CreateFrame("Frame", nil, region)
+        sep = CreateFrame("Frame", nil, row)
         sep.tex = sep:CreateTexture(nil, "OVERLAY")
-        region.separator = sep
+        row.separator = sep
     end
     sep:ClearAllPoints()
-    sep:SetAllPoints(callout and region.bar or region.icon)
-    sep:SetFrameLevel(region:GetFrameLevel() + 3)
+    sep:SetAllPoints(callout and row.bar or row.icon)
+    sep:SetFrameLevel(row:GetFrameLevel() + 3)
     sep.key, sep.size, sep.px, sep.right = texture, size, px, callout
-    sep.tex:SetVertexColor(RowColor(region.data, false))
+    sep.tex:SetVertexColor(RowColor(row.data, false))
     LayoutSeparator(sep)
     sep:Show()
     CUI.RegisterPxReapply(sep, px and LayoutSeparator or nil)
 end
 
-local function StyleBorder(region, style)
+local function StyleBorder(row, style)
     local Pix = CUI.PP
-    local size, texture, owner = Get("borderSize"), Get("borderTexture"), region.lootBorder
+    local size, texture, owner = Get("borderSize"), Get("borderTexture"), row.lootBorder
     local px = texture and CUI.BorderPx(Get("borderSizePx"), size, texture)
-    -- The white Pixels artwork takes the item's quality colour without a baked-in tint.
-    if texture == "pixels-textured" and region.data.border and Get("qualityBorder") then
+    -- The white Pixels artwork takes the item's quality color without a baked-in tint.
+    if texture == "pixels-textured" and row.data.border and Get("qualityBorder") then
         texture = "pixels"
     end
-    if Get("separator") or region.separator then StyleSeparator(region, style, size, texture, px) end
+    if Get("separator") or row.separator then StyleSeparator(row, style, size, texture, px) end
     if size <= 0 or ((style == "BAR" or style == "CALLOUT") and not texture) then
-        Pix.HideBorder(region)
+        Pix.HideBorder(row)
         if owner then
             CUI.HideBorderStyle(owner)
             owner:Hide()
         end
         return
     end
-    local br, backdrop, bb
+    local red, green, blue
     if style == "TOAST" then
-        br, backdrop, bb = TOAST_GOLD[1], TOAST_GOLD[2], TOAST_GOLD[3]
+        red, green, blue = TOAST_GOLD[1], TOAST_GOLD[2], TOAST_GOLD[3]
     else
-        br, backdrop, bb = RowColor(region.data, false)
+        red, green, blue = RowColor(row.data, false)
     end
     if not texture or style == "TOAST" then
         if owner then
             CUI.HideBorderStyle(owner)
             owner:Hide()
         end
-        Pix.UpdateBorder(region, size, br, backdrop, bb, 1)
-        Pix.ShowBorder(region)
+        Pix.UpdateBorder(row, size, red, green, blue, 1)
+        Pix.ShowBorder(row)
         return
     end
-    Pix.HideBorder(region)
+    Pix.HideBorder(row)
     if not owner then
-        owner = CreateFrame("Frame", nil, region)
-        region.lootBorder = owner
+        owner = CreateFrame("Frame", nil, row)
+        row.lootBorder = owner
     end
     owner:ClearAllPoints()
-    owner:SetAllPoints(style == "BAR" and region.icon or region)
+    owner:SetAllPoints(style == "BAR" and row.icon or row)
     owner:SetFrameLevel(
-        Get("borderBehind") and math.max(0, region:GetFrameLevel() - 1) or region:GetFrameLevel() + 1
+        Get("borderBehind") and math.max(0, row:GetFrameLevel() - 1) or row:GetFrameLevel() + 1
     )
     CUI.ApplyBorderStyle(
         owner,
         size,
-        br,
-        backdrop,
-        bb,
+        red,
+        green,
+        blue,
         1,
         texture,
         Get("borderTextureOffset"),
@@ -338,65 +338,65 @@ local function StyleBorder(region, style)
     )
 end
 
-local function StyleRow(region)
-    local hgt, size, style = Get("rowHeight"), Get("textSize"), RowStyle(region)
-    local tray, barFrame, toast = style == "TRAY", style == "BAR", style == "TOAST"
-    region:SetSize(tray and hgt or Get("width"), hgt)
-    region.icon:ClearAllPoints()
-    if barFrame then
+local function StyleRow(row)
+    local hgt, size, style = Get("rowHeight"), Get("textSize"), RowStyle(row)
+    local tray, bar, toast = style == "TRAY", style == "BAR", style == "TOAST"
+    row:SetSize(tray and hgt or Get("width"), hgt)
+    row.icon:ClearAllPoints()
+    if bar then
         local bw = Get("barWidth")
-        region.bar:SetWidth(math.max(bw, 1))
-        region.bar:SetShown(bw > 0)
-        region.icon:SetSize(hgt - 8, hgt - 8)
-        region.icon:SetPoint("LEFT", bw > 0 and bw + 5 or 4, 0)
+        row.bar:SetWidth(math.max(bw, 1))
+        row.bar:SetShown(bw > 0)
+        row.icon:SetSize(hgt - 8, hgt - 8)
+        row.icon:SetPoint("LEFT", bw > 0 and bw + 5 or 4, 0)
     elseif toast then
-        region.bar:Hide()
-        region.icon:SetSize(hgt - 10, hgt - 10)
-        region.icon:SetPoint("LEFT", 6, 0)
+        row.bar:Hide()
+        row.icon:SetSize(hgt - 10, hgt - 10)
+        row.icon:SetPoint("LEFT", 6, 0)
     else
-        region.bar:Hide()
-        region.icon:SetSize(hgt, hgt)
-        region.icon:SetPoint("LEFT")
+        row.bar:Hide()
+        row.icon:SetSize(hgt, hgt)
+        row.icon:SetPoint("LEFT")
     end
-    -- Legacy BAR icon: 1 px black; TOAST: 2 px quality colour (set by Fill).
+    -- Legacy BAR icon: 1 px black; TOAST: 2 px quality color (set by Fill).
     local edge = toast and 2 or 1
-    region.iconBg:ClearAllPoints()
-    region.iconBg:SetPoint("TOPLEFT", region.icon, "TOPLEFT", -edge, edge)
-    region.iconBg:SetPoint("BOTTOMRIGHT", region.icon, "BOTTOMRIGHT", edge, -edge)
-    if barFrame then region.iconBg:SetColorTexture(0, 0, 0, 1) end
-    region.iconBg:SetShown((barFrame and not Get("borderTexture")) or toast)
+    row.iconBg:ClearAllPoints()
+    row.iconBg:SetPoint("TOPLEFT", row.icon, "TOPLEFT", -edge, edge)
+    row.iconBg:SetPoint("BOTTOMRIGHT", row.icon, "BOTTOMRIGHT", edge, -edge)
+    if bar then row.iconBg:SetColorTexture(0, 0, 0, 1) end
+    row.iconBg:SetShown((bar and not Get("borderTexture")) or toast)
     if toast then
-        ToastChrome(region):SetShown(Get("borderSize") > 0)
+        ToastChrome(row):SetShown(Get("borderSize") > 0)
         local a = Get("bgA")
-        SetBackgroundTexture(region.bg)
+        SetBackgroundTexture(row.bg)
         gradFrom:SetRGBA(TOAST_BOTTOM[1], TOAST_BOTTOM[2], TOAST_BOTTOM[3], a)
         gradTo:SetRGBA(TOAST_TOP[1], TOAST_TOP[2], TOAST_TOP[3], a)
-        region.bg:SetGradient("VERTICAL", gradFrom, gradTo)
+        row.bg:SetGradient("VERTICAL", gradFrom, gradTo)
     else
-        if region.outer then region.outer:Hide() end
-        if not tray then PaintBackground(region.bg, barFrame) end
+        if row.outer then row.outer:Hide() end
+        if not tray then PaintBackground(row.bg, bar) end
     end
-    region.bg:SetShown(not tray)
-    region.name:SetShown(not tray)
-    region.value:SetShown(not tray)
-    region.badge:SetShown(tray)
-    -- Second line: game gold on toasts, a quiet grey on bars.
+    row.bg:SetShown(not tray)
+    row.name:SetShown(not tray)
+    row.value:SetShown(not tray)
+    row.badge:SetShown(tray)
+    -- Second line: game gold on toasts, a quiet gray on bars.
     if toast then
-        region.sub:SetTextColor(1, 0.82, 0)
-    elseif barFrame then
-        region.sub:SetTextColor(0.7, 0.7, 0.7)
+        row.sub:SetTextColor(1, 0.82, 0)
+    elseif bar then
+        row.sub:SetTextColor(0.7, 0.7, 0.7)
     else
-        region.sub:SetTextColor(1, 1, 1)
+        row.sub:SetTextColor(1, 1, 1)
     end
-    StyleFont(region.name, size)
-    StyleFont(region.value, size)
-    StyleFont(region.sub, size - 2)
-    StyleFont(region.badge, size - 1)
-    region.fade.alpha:SetStartDelay(Get("duration"))
+    StyleFont(row.name, size)
+    StyleFont(row.value, size)
+    StyleFont(row.sub, size - 2)
+    StyleFont(row.badge, size - 1)
+    row.fade.alpha:SetStartDelay(Get("duration"))
 end
 
-local function Text(region)
-    local fontStr = region:CreateFontString(nil, "OVERLAY")
+local function Text(row)
+    local fontStr = row:CreateFontString(nil, "OVERLAY")
     fontStr:SetJustifyH("LEFT")
     fontStr:SetWordWrap(false)
     return fontStr
@@ -417,11 +417,11 @@ local function ShowCallout(set)
         c.value:SetJustifyH("RIGHT")
         set.callout = c
     end
-    local region = set.rows[1]
-    local skinData = region.data
+    local row = set.rows[1]
+    local info = row.data
     local hgt, bw, size = Get("rowHeight"), Get("barWidth"), Get("textSize")
     local pin = Pin()
-    c:SetParent(region)
+    c:SetParent(row)
     c:SetSize(Get("width"), hgt)
     c:ClearAllPoints()
     if Get("grow") == "UP" then
@@ -434,23 +434,23 @@ local function ShowCallout(set)
     PaintBackground(c.bg, false)
     c.bar:SetWidth(math.max(bw, 1))
     c.bar:SetShown(bw > 0)
-    c.bar:SetColorTexture(RowColor(skinData, true))
+    c.bar:SetColorTexture(RowColor(info, true))
     if Get("borderTexture") or c.lootBorder then
-        c.data = skinData
+        c.data = info
         StyleBorder(c, "CALLOUT")
     end
     StyleFont(c.name, size)
     StyleFont(c.value, size)
     StyleFont(c.sub, size - 2)
-    c.name:SetText(skinData.text)
-    c.value:SetText(skinData.value or "")
-    c.sub:SetText(skinData.sub or "")
-    c.sub:SetShown(skinData.sub ~= nil)
+    c.name:SetText(info.text)
+    c.value:SetText(info.value or "")
+    c.sub:SetText(info.sub or "")
+    c.sub:SetShown(info.sub ~= nil)
     c.name:ClearAllPoints()
     c.sub:ClearAllPoints()
     c.value:ClearAllPoints()
     local right = -(bw + 8)
-    if skinData.sub then
+    if info.sub then
         -- Name across the top, progress and value below it.
         c.name:SetPoint("BOTTOMLEFT", c, "LEFT", 8, 1)
         c.name:SetPoint("RIGHT", c, "RIGHT", right, 0)
@@ -474,19 +474,19 @@ local function Layout(set)
     local cols = TrayGrid(1)
     local below = Get("rowHeight") + CALLOUT_GAP -- grow Down: tiles start under the name row
     local pin = Pin() -- the rows start past the tracker row
-    for index, region in ipairs(set.rows) do
-        region:ClearAllPoints()
+    for index, row in ipairs(set.rows) do
+        row:ClearAllPoints()
         if tray then
-            local colour, line = (index - 1) % cols, math.floor((index - 1) / cols)
+            local col, line = (index - 1) % cols, math.floor((index - 1) / cols)
             if up then
-                region:SetPoint("BOTTOMRIGHT", widget, "BOTTOMRIGHT", -colour * step, pin + line * step)
+                row:SetPoint("BOTTOMRIGHT", widget, "BOTTOMRIGHT", -col * step, pin + line * step)
             else
-                region:SetPoint("TOPRIGHT", widget, "TOPRIGHT", -colour * step, -(pin + below + line * step))
+                row:SetPoint("TOPRIGHT", widget, "TOPRIGHT", -col * step, -(pin + below + line * step))
             end
         elseif up then
-            region:SetPoint("BOTTOMLEFT", widget, "BOTTOMLEFT", 0, pin + (index - 1) * step)
+            row:SetPoint("BOTTOMLEFT", widget, "BOTTOMLEFT", 0, pin + (index - 1) * step)
         else
-            region:SetPoint("TOPLEFT", widget, "TOPLEFT", 0, -(pin + (index - 1) * step))
+            row:SetPoint("TOPLEFT", widget, "TOPLEFT", 0, -(pin + (index - 1) * step))
         end
     end
     if tray and set.rows[1] then
@@ -496,63 +496,63 @@ local function Layout(set)
     end
 end
 
-local function Unlist(region)
+local function Unlist(row)
     for index = #isActive, 1, -1 do
-        if isActive[index] == region then table.remove(isActive, index) end
+        if isActive[index] == row then table.remove(isActive, index) end
     end
 end
 
-local function Release(region)
-    Unlist(region)
-    region.show:Stop()
-    region.fade:Stop()
-    region:Hide()
-    region.key, region.data = nil, nil
-    pool[#pool + 1] = region
+local function Release(row)
+    Unlist(row)
+    row.show:Stop()
+    row.fade:Stop()
+    row:Hide()
+    row.key, row.data = nil, nil
+    pool[#pool + 1] = row
     Layout()
 end
 
 -- Starts the wait-then-fade-out, unless the row is still fading in (its
 -- end starts it) or hovered (leaving starts it).
 -- Preview rows never fade.
-local function ArmFade(region)
-    if region.preview or region.show:IsPlaying() then return end
-    region.fade:Stop()
-    region:SetAlpha(1)
-    if not region:IsMouseOver() then region.fade:Play() end
+local function ArmFade(row)
+    if row.preview or row.show:IsPlaying() then return end
+    row.fade:Stop()
+    row:SetAlpha(1)
+    if not row:IsMouseOver() then row.fade:Play() end
 end
 
 -- Hover shows the item tooltip and holds the fade. Icon Tray tiles show no
 -- text, so for them the tooltip carries it.
-local function RowEnter(region)
-    if not region.show:IsPlaying() then
-        region.fade:Stop()
-        region:SetAlpha(1)
+local function RowEnter(row)
+    if not row.show:IsPlaying() then
+        row.fade:Stop()
+        row:SetAlpha(1)
     end
-    local skinData = region.data
-    if not skinData then return end
-    if skinData.link then
-        GameTooltip:SetOwner(region, "ANCHOR_LEFT")
-        GameTooltip:SetHyperlink(skinData.link)
+    local info = row.data
+    if not info then return end
+    if info.link then
+        GameTooltip:SetOwner(row, "ANCHOR_LEFT")
+        GameTooltip:SetHyperlink(info.link)
         GameTooltip:Show()
     elseif Get("style") == "TRAY" then
-        local textValue = skinData.text
-        if skinData.sub then
-            textValue = textValue .. "\n" .. CUI.COLOR_CODES.DIM .. skinData.sub .. "|r"
+        local text = info.text
+        if info.sub then
+            text = text .. "\n" .. CUI.COLOR_CODES.DIM .. info.sub .. "|r"
         end
-        if skinData.value then textValue = textValue .. "\n" .. skinData.value end
-        region.tip = true
-        CUI.ShowWidgetTooltip(region, textValue, { anchor = "left" })
+        if info.value then text = text .. "\n" .. info.value end
+        row.tip = true
+        CUI.ShowWidgetTooltip(row, text, { anchor = "left" })
     end
 end
 
-local function RowLeave(region)
-    if GameTooltip:IsOwned(region) then GameTooltip:Hide() end
-    if region.tip then
-        region.tip = nil
+local function RowLeave(row)
+    if GameTooltip:IsOwned(row) then GameTooltip:Hide() end
+    if row.tip then
+        row.tip = nil
         CUI.HideWidgetTooltip()
     end
-    ArmFade(region)
+    ArmFade(row)
 end
 
 local function ShowDone(g) ArmFade(g:GetParent()) end
@@ -567,87 +567,87 @@ local function Anim(g, kind, sequence, secs, smoothing)
     return a
 end
 
-local function NewRow(hostFrame)
-    local region = CreateFrame("Frame", nil, hostFrame or anchor)
-    region.bg = region:CreateTexture(nil, "BACKGROUND")
-    region.bg:SetAllPoints()
-    region.bar = region:CreateTexture(nil, "ARTWORK")
-    region.bar:SetPoint("TOPLEFT")
-    region.bar:SetPoint("BOTTOMLEFT")
-    region.icon = region:CreateTexture(nil, "ARTWORK", nil, 1)
-    region.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) -- trim the icon frame
-    region.iconBg = region:CreateTexture(nil, "ARTWORK")
-    region.badge = region:CreateFontString(nil, "OVERLAY")
-    region.badge:SetPoint("BOTTOMRIGHT", -2, 2)
-    region.name, region.sub, region.value = Text(region), Text(region), Text(region)
-    region.value:SetJustifyH("RIGHT")
-    region.value:SetPoint("RIGHT", -6, 0)
-    region.sub:SetPoint("TOPLEFT", region.icon, "RIGHT", 6, -1)
-    region.sub:SetPoint("RIGHT", region.value, "LEFT", -8, 0)
-    CUI.PP.CreateBorder(region, 0, 0, 0, 1, 1, "OVERLAY", 2)
+local function NewRow(parent)
+    local row = CreateFrame("Frame", nil, parent or anchor)
+    row.bg = row:CreateTexture(nil, "BACKGROUND")
+    row.bg:SetAllPoints()
+    row.bar = row:CreateTexture(nil, "ARTWORK")
+    row.bar:SetPoint("TOPLEFT")
+    row.bar:SetPoint("BOTTOMLEFT")
+    row.icon = row:CreateTexture(nil, "ARTWORK", nil, 1)
+    row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) -- trim the icon frame
+    row.iconBg = row:CreateTexture(nil, "ARTWORK")
+    row.badge = row:CreateFontString(nil, "OVERLAY")
+    row.badge:SetPoint("BOTTOMRIGHT", -2, 2)
+    row.name, row.sub, row.value = Text(row), Text(row), Text(row)
+    row.value:SetJustifyH("RIGHT")
+    row.value:SetPoint("RIGHT", -6, 0)
+    row.sub:SetPoint("TOPLEFT", row.icon, "RIGHT", 6, -1)
+    row.sub:SetPoint("RIGHT", row.value, "LEFT", -8, 0)
+    CUI.PP.CreateBorder(row, 0, 0, 0, 1, 1, "OVERLAY", 2)
     -- Hover only: clicks pass through.
-    region:EnableMouseMotion(true)
-    region:SetScript("OnEnter", RowEnter)
-    region:SetScript("OnLeave", RowLeave)
+    row:EnableMouseMotion(true)
+    row:SetScript("OnEnter", RowEnter)
+    row:SetScript("OnLeave", RowLeave)
     -- Fade in while gliding in: a zero-length jump left, then the way back.
-    region.show = region:CreateAnimationGroup()
-    Anim(region.show, "Translation", 1, 0):SetOffset(-SLIDE, 0)
-    Anim(region.show, "Translation", 2, FADE_IN, "OUT"):SetOffset(SLIDE, 0)
-    local appear = Anim(region.show, "Alpha", 2, FADE_IN, "OUT")
+    row.show = row:CreateAnimationGroup()
+    Anim(row.show, "Translation", 1, 0):SetOffset(-SLIDE, 0)
+    Anim(row.show, "Translation", 2, FADE_IN, "OUT"):SetOffset(SLIDE, 0)
+    local appear = Anim(row.show, "Alpha", 2, FADE_IN, "OUT")
     appear:SetFromAlpha(0)
     appear:SetToAlpha(1)
-    region.show:SetScript("OnFinished", ShowDone)
+    row.show:SetScript("OnFinished", ShowDone)
     -- Wait (the start delay, set by StyleRow), fade out, free the row.
-    region.fade = region:CreateAnimationGroup()
-    region.fade.alpha = Anim(region.fade, "Alpha", 1, FADE_OUT, "IN_OUT")
-    region.fade.alpha:SetFromAlpha(1)
-    region.fade.alpha:SetToAlpha(0)
-    region.fade:SetScript("OnFinished", FadeDone)
-    return region
+    row.fade = row:CreateAnimationGroup()
+    row.fade.alpha = Anim(row.fade, "Alpha", 1, FADE_OUT, "IN_OUT")
+    row.fade.alpha:SetFromAlpha(1)
+    row.fade.alpha:SetToAlpha(0)
+    row.fade:SetScript("OnFinished", FadeDone)
+    return row
 end
 
 -- Fills a row from its data: icon, text (first line), sub (second line,
 -- optional), value (right side, optional), badge (Icon Tray tile text),
--- border (quality colour, optional). Box rows keep their one-line form
+-- border (quality color, optional). Box rows keep their one-line form
 -- (flat) and show no quest line.
-local function Fill(region)
-    local skinData, style = region.data, RowStyle(region)
-    local textValue, sub, value = skinData.text, skinData.sub or skinData.questSub, skinData.value
+local function Fill(row)
+    local info, style = row.data, RowStyle(row)
+    local text, sub, value = info.text, info.sub or info.questSub, info.value
     if style == "BOX" then
-        sub = not skinData.flat and skinData.sub or nil
-        if skinData.flat then
-            textValue, value = skinData.flat, nil
+        sub = not info.flat and info.sub or nil
+        if info.flat then
+            text, value = info.flat, nil
         end
     elseif style == "TRAY" then
         sub = nil
     end
-    region.icon:SetTexture(skinData.icon)
-    region.name:SetText(textValue)
-    region.sub:SetText(sub or "")
-    region.sub:SetShown(sub ~= nil)
-    region.value:SetText(value or "")
-    region.badge:SetText(skinData.badge or "")
-    region.name:ClearAllPoints()
-    region.name:SetPoint("RIGHT", region.value, "LEFT", -8, 0)
+    row.icon:SetTexture(info.icon)
+    row.name:SetText(text)
+    row.sub:SetText(sub or "")
+    row.sub:SetShown(sub ~= nil)
+    row.value:SetText(value or "")
+    row.badge:SetText(info.badge or "")
+    row.name:ClearAllPoints()
+    row.name:SetPoint("RIGHT", row.value, "LEFT", -8, 0)
     if sub then
-        region.name:SetPoint("BOTTOMLEFT", region.icon, "RIGHT", 6, 1)
+        row.name:SetPoint("BOTTOMLEFT", row.icon, "RIGHT", 6, 1)
     else
-        region.name:SetPoint("LEFT", region.icon, "RIGHT", 6, 0)
+        row.name:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
     end
-    if style == "BAR" then region.bar:SetColorTexture(RowColor(skinData, true)) end
+    if style == "BAR" then row.bar:SetColorTexture(RowColor(info, true)) end
     if style == "TOAST" then
-        if skinData.border and Get("qualityBorder") then
-            region.iconBg:SetColorTexture(skinData.border.r, skinData.border.g, skinData.border.b, 1)
+        if info.border and Get("qualityBorder") then
+            row.iconBg:SetColorTexture(info.border.r, info.border.g, info.border.b, 1)
         else
-            region.iconBg:SetColorTexture(TOAST_EDGE[1], TOAST_EDGE[2], TOAST_EDGE[3], 1)
+            row.iconBg:SetColorTexture(TOAST_EDGE[1], TOAST_EDGE[2], TOAST_EDGE[3], 1)
         end
     end
-    StyleBorder(region, style)
+    StyleBorder(row, style)
 end
 
 local function FindRow(key)
-    for _, region in ipairs(isActive) do
-        if region.key == key then return region end
+    for _, row in ipairs(isActive) do
+        if row.key == key then return row end
     end
 end
 
@@ -658,44 +658,44 @@ local collect
 -- amount plus what the row showing key already adds up to.
 local function Total(key, amount)
     if collect then return amount end
-    local region = FindRow(key)
-    return amount + (region and region.data.amount or 0)
+    local row = FindRow(key)
+    return amount + (row and row.data.amount or 0)
 end
 
 -- Shows data under key: the row already showing key is refilled, moved to the
 -- front and its fade restarted; otherwise a row is taken (the oldest one when
 -- all maxRows are in use) and fades in.
-local function Push(key, payload)
-    local region = FindRow(key)
-    local fresh = not region
-    if region then
-        Unlist(region)
+local function Push(key, data)
+    local row = FindRow(key)
+    local fresh = not row
+    if row then
+        Unlist(row)
     else
         while #isActive >= Get("maxRows") do
             Release(isActive[#isActive])
         end
-        region = table.remove(pool) or NewRow()
-        StyleRow(region)
+        row = table.remove(pool) or NewRow()
+        StyleRow(row)
     end
-    table.insert(isActive, 1, region)
-    region.key, region.data = key, payload
-    Fill(region)
+    table.insert(isActive, 1, row)
+    row.key, row.data = key, data
+    Fill(row)
     Layout()
     if fresh then
-        region.fade:Stop()
-        region:SetAlpha(0)
-        region:Show()
-        region.show:Play()
+        row.fade:Stop()
+        row:SetAlpha(0)
+        row:Show()
+        row.show:Play()
     else
-        ArmFade(region)
+        ArmFade(row)
     end
 end
 
-local function Emit(key, payload)
+local function Emit(key, data)
     if collect then
-        collect[#collect + 1] = payload
+        collect[#collect + 1] = data
     else
-        Push(key, payload)
+        Push(key, data)
     end
 end
 
@@ -706,8 +706,8 @@ local function Money(copper) return C_CurrencyInfo.GetCoinTextureString(copper, 
 
 -- The largest coin only, for an Icon Tray badge.
 local function ShortMoney(copper)
-    local unitToken = copper >= 10000 and 10000 or copper >= 100 and 100 or 1
-    return Money(copper - copper % unitToken)
+    local coin = copper >= 10000 and 10000 or copper >= 100 and 100 or 1
+    return Money(copper - copper % coin)
 end
 
 -------------------------------------------------------------------------------
@@ -728,11 +728,11 @@ end
 
 -- The hourly rate leads; the session's total and length follow, dimmed.
 -- elapsed: seconds since the first loot (0 before it).
-local function PaintSummary(region, sum, elapsed)
-    local skinData = region.data
-    skinData.text = CUI.Lf("%s / hr", Money(math.floor(sum / math.max(elapsed, RATE_FLOOR) * 3600)))
-    skinData.sub = CUI.Lf("%s in %s", Money(sum), Duration(elapsed))
-    Fill(region)
+local function PaintSummary(row, sum, elapsed)
+    local info = row.data
+    info.text = CUI.Lf("%s / hr", Money(math.floor(sum / math.max(elapsed, RATE_FLOOR) * 3600)))
+    info.sub = CUI.Lf("%s in %s", Money(sum), Duration(elapsed))
+    Fill(row)
 end
 
 local function FillSummary()
@@ -773,7 +773,7 @@ local RESET_DIM = 0.7
 
 local function ResetEnter(b)
     b.tip = true
-    CUI.ShowWidgetTooltip(b, CUI.L("Ctrl + Click to reset the session"), { anchor = "left" })
+    CUI.ShowWidgetTooltip(b, CUI.L("Ctrl + Click to reset the session."), { anchor = "left" })
 end
 
 local function ResetLeave(b)
@@ -785,28 +785,28 @@ end
 -- The button takes the mouse only while Ctrl is held (and lights up), so the
 -- row never blocks a click or a camera drag. Only a change of Ctrl (not Shift
 -- or Alt) repaints it.
-local function ResetArm(widget)
+local function ResetArm(button)
     local on = IsControlKeyDown()
-    if on == widget.armed then return end
-    widget.armed = on
+    if on == button.armed then return end
+    button.armed = on
     local c = on and 1 or RESET_DIM
-    widget:EnableMouse(on)
-    widget.text:SetTextColor(c, c, c)
-    if not on then ResetLeave(widget) end
+    button:EnableMouse(on)
+    button.text:SetTextColor(c, c, c)
+    if not on then ResetLeave(button) end
 end
 
 -- The button shows and hides with the row: Ctrl is watched, and the minute
 -- clock runs, only while the row is on screen.
-local function ResetShow(widget)
-    widget:RegisterEvent("MODIFIER_STATE_CHANGED")
-    ResetArm(widget)
+local function ResetShow(button)
+    button:RegisterEvent("MODIFIER_STATE_CHANGED")
+    ResetArm(button)
     if summary and session.start then FillSummary() end
     SyncSessionClock()
 end
 
-local function ResetHide(widget)
-    widget:UnregisterEvent("MODIFIER_STATE_CHANGED")
-    ResetLeave(widget)
+local function ResetHide(button)
+    button:UnregisterEvent("MODIFIER_STATE_CHANGED")
+    ResetLeave(button)
     SyncSessionClock()
 end
 
@@ -819,20 +819,20 @@ end
 
 -- The Reset Session button ends the second line. The row takes no mouse. With
 -- a parent it is the options preview's sample, whose button never does either.
-local function NewSummary(hostFrame)
-    local region = NewRow(hostFrame)
-    region.pinned = true
-    region.data = { icon = MONEY_ICON }
-    local reset = CreateFrame("Button", nil, region)
-    reset:SetPoint("TOPRIGHT", region, "RIGHT", -6, -1)
+local function NewSummary(parent)
+    local row = NewRow(parent)
+    row.pinned = true
+    row.data = { icon = MONEY_ICON }
+    local reset = CreateFrame("Button", nil, row)
+    reset:SetPoint("TOPRIGHT", row, "RIGHT", -6, -1)
     reset.text = Text(reset)
     reset.text:SetPoint("RIGHT")
     reset.text:SetTextColor(RESET_DIM, RESET_DIM, RESET_DIM)
-    region:SetScript("OnEnter", nil)
-    region:SetScript("OnLeave", nil)
-    region:EnableMouse(false)
+    row:SetScript("OnEnter", nil)
+    row:SetScript("OnLeave", nil)
+    row:EnableMouse(false)
     reset:EnableMouse(false)
-    if not hostFrame then
+    if not parent then
         reset:SetScript("OnEnter", ResetEnter)
         reset:SetScript("OnLeave", ResetLeave)
         reset:SetScript("OnClick", ResetClick)
@@ -841,26 +841,26 @@ local function NewSummary(hostFrame)
         reset:SetScript("OnHide", ResetHide)
         ResetShow(reset)
     end
-    region.reset = reset
-    region.sub:ClearAllPoints()
-    region.sub:SetPoint("TOPLEFT", region.icon, "RIGHT", 6, -1)
-    region.sub:SetPoint("RIGHT", reset, "LEFT", -8, 0)
-    return region
+    row.reset = reset
+    row.sub:ClearAllPoints()
+    row.sub:SetPoint("TOPLEFT", row.icon, "RIGHT", 6, -1)
+    row.sub:SetPoint("RIGHT", reset, "LEFT", -8, 0)
+    return row
 end
 
 -- Styles a tracker row and pins it to the anchor end of its set.
-local function PlaceSummary(region)
-    StyleRow(region)
+local function PlaceSummary(row)
+    StyleRow(row)
     -- One text size: the second line is set apart by its tone alone.
-    local reset, size = region.reset, Get("textSize")
-    StyleFont(region.sub, size)
-    region.sub:SetTextColor(RESET_DIM, RESET_DIM, RESET_DIM)
+    local reset, size = row.reset, Get("textSize")
+    StyleFont(row.sub, size)
+    row.sub:SetTextColor(RESET_DIM, RESET_DIM, RESET_DIM)
     StyleFont(reset.text, size)
     reset.text:SetText(CUI.L("Reset Session"))
     reset:SetSize(reset.text:GetStringWidth(), reset.text:GetStringHeight())
-    region:ClearAllPoints()
-    region:SetPoint(Get("grow") == "UP" and "BOTTOMLEFT" or "TOPLEFT")
-    region:Show()
+    row:ClearAllPoints()
+    row:SetPoint(Get("grow") == "UP" and "BOTTOMLEFT" or "TOPLEFT")
+    row:Show()
 end
 
 -- Built the first time the tracker is on.
@@ -908,12 +908,12 @@ local function ShowItem(itemLink, count, retried, looted, earned)
     local key = "item:" .. itemLink
     count = Total(key, count)
     local color = ITEM_QUALITY_COLORS[quality or 1] or ITEM_QUALITY_COLORS[1]
-    local textValue = color.hex .. name .. "|r"
-    if count > 1 then textValue = count .. "x " .. textValue end
+    local text = color.hex .. name .. "|r"
+    if count > 1 then text = count .. "x " .. text end
     local sub, questSub
     if Get("showIlvl") and (classID == Enum.ItemClass.Weapon or classID == Enum.ItemClass.Armor) then
         local ilvl = C_Item.GetDetailedItemLevelInfo(itemLink) or itemLevel
-        if ilvl and ilvl > 0 then sub = CUI.Lf("ilvl: %d", ilvl) end
+        if ilvl and ilvl > 0 then sub = CUI.Lf("Item Level %d", ilvl) end
     elseif classID == Enum.ItemClass.Questitem and ITEM_BIND_QUEST then
         questSub = "|cffffd100" .. ITEM_BIND_QUEST .. "|r"
     end
@@ -931,7 +931,7 @@ local function ShowItem(itemLink, count, retried, looted, earned)
     end
     Emit(key, {
         icon = iconTex,
-        text = textValue,
+        text = text,
         sub = sub,
         questSub = questSub,
         value = value,
@@ -957,13 +957,13 @@ end
 -- (expanded) list found, so later lookups go straight to it.
 local factionIDs, skillIDs = {}, {}
 local function Lookup(ids, name, byID, count, byIndex, idKey)
-    local ident = ids[name]
-    if ident then return byID(ident) end
+    local id = ids[name]
+    if id then return byID(id) end
     for index = 1, count() do
-        local skinData = byIndex(index)
-        if skinData and skinData.name == name then
-            ids[name] = skinData[idKey]
-            return skinData
+        local info = byIndex(index)
+        if info and info.name == name then
+            ids[name] = info[idKey]
+            return info
         end
     end
 end
@@ -974,7 +974,7 @@ local function ShowReputation(faction, delta)
     delta = Total(key, delta)
     local change = (delta >= 0 and "|cff00ff00+" or "|cffff4040") .. delta .. "|r"
     local flat = change .. " " .. faction
-    local skinData = Lookup(
+    local info = Lookup(
         factionIDs,
         faction,
         C_Reputation.GetFactionDataByID,
@@ -983,11 +983,11 @@ local function ShowReputation(faction, delta)
         "factionID"
     )
     local progress
-    if skinData then
+    if info then
         progress = string.format(
             "%s / %s",
-            BreakUpLargeNumbers(skinData.currentStanding - skinData.currentReactionThreshold),
-            BreakUpLargeNumbers(skinData.nextReactionThreshold - skinData.currentReactionThreshold)
+            BreakUpLargeNumbers(info.currentStanding - info.currentReactionThreshold),
+            BreakUpLargeNumbers(info.nextReactionThreshold - info.currentReactionThreshold)
         )
         flat = flat .. " (" .. progress .. ")"
     end
@@ -1003,29 +1003,29 @@ local function ShowReputation(faction, delta)
 end
 
 -- With the total held, red at the cap.
-local function ShowCurrency(ident, change)
-    local details = C_CurrencyInfo.GetCurrencyInfo(ident)
+local function ShowCurrency(currencyID, change)
+    local details = C_CurrencyInfo.GetCurrencyInfo(currencyID)
     if not (details and details.name) then return end
-    local key = "currency:" .. ident
+    local key = "currency:" .. currencyID
     change = Total(key, change)
     local sum = BreakUpLargeNumbers(details.quantity)
     if details.maxQuantity > 0 then
         sum = sum .. " / " .. BreakUpLargeNumbers(details.maxQuantity)
         if details.quantity >= details.maxQuantity then sum = "|cffff4040" .. sum .. "|r" end
     end
-    local textValue = change .. "x " .. details.name
+    local text = change .. "x " .. details.name
     Emit(key, {
         icon = details.iconFileID,
-        text = textValue,
+        text = text,
         sub = sum,
-        flat = textValue .. " (" .. sum .. ")",
+        flat = text .. " (" .. sum .. ")",
         badge = change,
         amount = change,
     })
 end
 
 local function ShowSkill(skill, rank)
-    local skinData = Lookup(
+    local info = Lookup(
         skillIDs,
         skill,
         C_SkillInfo.GetSkillLineInfoByID,
@@ -1033,7 +1033,7 @@ local function ShowSkill(skill, rank)
         C_SkillInfo.GetSkillLineInfo,
         "skillID"
     )
-    local max = skinData and skinData.maxRank > 0 and (" / " .. skinData.maxRank) or ""
+    local max = info and info.maxRank > 0 and (" / " .. info.maxRank) or ""
     Emit("skill:" .. skill, {
         icon = SKILL_ICON,
         text = skill,
@@ -1059,18 +1059,18 @@ local ITEM_KEYS = {
 }
 
 -- Forever sends some loot lines, like fishing and crafting, with a plain [Name] instead of a link.
-local function ItemString(textValue)
-    if textValue:find("|Hitem:", 1, true) then return textValue end
-    local name = textValue:match("^%[(.-)%]$")
+local function ItemString(text)
+    if text:find("|Hitem:", 1, true) then return text end
+    local name = text:match("^%[(.-)%]$")
     if not name then return end
     if rollLinks[name] then return rollLinks[name] end
-    local ident = C_Item.GetItemInfoInstant(name)
-    return ident and "item:" .. ident
+    local itemID = C_Item.GetItemInfoInstant(name)
+    return itemID and "item:" .. itemID
 end
 
-local function OnLoot(textValue)
+local function OnLoot(text)
     for _, k in ipairs(ITEM_KEYS) do
-        local entry, count = Match(k[1], textValue)
+        local entry, count = Match(k[1], text)
         if entry then
             local itemLink = ItemString(entry)
             if itemLink then ShowItem(itemLink, tonumber(count) or 1, nil, true, k[2]) end
@@ -1092,8 +1092,8 @@ local function RollText(details)
     if not roll then return end
     local status = Plain(details.state, "number")
     for key, value in pairs(Enum.EncounterLootDropRollState or {}) do
-        local labelText = value == status and ROLL_LABELS[key]
-        if labelText then return (_G[labelText[1]] or labelText[2]) .. " " .. roll end
+        local label = value == status and ROLL_LABELS[key]
+        if label then return (_G[label[1]] or label[2]) .. " " .. roll end
     end
     return tostring(roll)
 end
@@ -1113,22 +1113,22 @@ local function ShowRoll(key, itemLink, itemName, winner, class, roll, retried)
     end
     local color = ITEM_QUALITY_COLORS[quality or 1] or ITEM_QUALITY_COLORS[1]
     local entry = color.hex .. (name or itemName or "?") .. "|r"
-    local textValue
+    local text
     if winner then
-        -- The suite's class colour (custom class colours included); an unknown class stays uncoloured.
+        -- The suite's class color (custom class colors included); an unknown class stays uncolored.
         local classColor = class and RAID_CLASS_COLORS[class] and CUI.GetClassColor(class)
         if classColor then winner = CUI.HexColor(classColor.r, classColor.g, classColor.b) .. winner .. "|r" end
-        textValue = CUI.Lf("%s won %s", winner, entry)
+        text = CUI.Lf("%s won %s", winner, entry)
     else
-        textValue = CUI.Lf("Everyone passed on %s", entry)
+        text = CUI.Lf("Everyone passed on %s", entry)
     end
     Emit(key, {
         icon = iconTex or UNKNOWN_ICON,
-        text = textValue,
+        text = text,
         sub = roll,
         border = color,
         link = itemLink,
-        flat = roll and (textValue .. " (" .. roll .. ")") or textValue,
+        flat = roll and (text .. " (" .. roll .. ")") or text,
         badge = roll and roll:match("%d+"),
     })
 end
@@ -1163,10 +1163,10 @@ end
 
 -- Money lines spell out each coin with the client's own "%d Gold" etc.
 local COIN_KEYS = { GOLD_AMOUNT = 10000, SILVER_AMOUNT = 100, COPPER_AMOUNT = 1 }
-local function OnMoney(textValue)
+local function OnMoney(text)
     local copper = 0
     for key, mult in pairs(COIN_KEYS) do
-        local num = Match(key, textValue, true)
+        local num = Match(key, text, true)
         if num then copper = copper + tonumber(num) * mult end
     end
     if copper <= 0 then return end
@@ -1174,15 +1174,15 @@ local function OnMoney(textValue)
     if Get("money") then ShowMoney(copper) end
 end
 
-local function OnFaction(textValue)
-    local faction, amount = Match("FACTION_STANDING_INCREASED", textValue)
+local function OnFaction(text)
+    local faction, amount = Match("FACTION_STANDING_INCREASED", text)
     if faction then return ShowReputation(faction, tonumber(amount)) end
-    faction, amount = Match("FACTION_STANDING_DECREASED", textValue)
+    faction, amount = Match("FACTION_STANDING_DECREASED", text)
     if faction then return ShowReputation(faction, -tonumber(amount)) end
 end
 
-local function OnSkill(textValue)
-    local skill, rank = Match("SKILL_RANK_UP", textValue)
+local function OnSkill(text)
+    local skill, rank = Match("SKILL_RANK_UP", text)
     if skill then ShowSkill(skill, tonumber(rank)) end
 end
 
@@ -1197,12 +1197,12 @@ local CHAT_EVENTS = {
 local function OnEvent(_, evt, ...)
     local chat = CHAT_EVENTS[evt]
     if chat then
-        local textValue = Plain((...), "string")
-        if textValue then chat.handler(textValue) end
+        local text = Plain((...), "string")
+        if text then chat.handler(text) end
     elseif evt == "CURRENCY_DISPLAY_UPDATE" then
-        local ident, _, change = ...
-        ident, change = Plain(ident, "number"), Plain(change, "number")
-        if ident and change and change > 0 then ShowCurrency(ident, change) end
+        local currencyID, _, change = ...
+        currencyID, change = Plain(currencyID, "number"), Plain(change, "number")
+        if currencyID and change and change > 0 then ShowCurrency(currencyID, change) end
     elseif evt == "LOOT_HISTORY_UPDATE_DROP" then
         local encounterID, lootListID = ...
         encounterID, lootListID = Plain(encounterID, "number"), Plain(lootListID, "number")
@@ -1220,9 +1220,9 @@ local function ApplyStyle()
     if not anchor then return end
     anchor:SetSize(Get("width"), AnchorHeight())
     -- Pooled rows are styled when Push takes them.
-    for _, region in ipairs(isActive) do
-        StyleRow(region)
-        Fill(region)
+    for _, row in ipairs(isActive) do
+        StyleRow(row)
+        Fill(row)
     end
     while #isActive > Get("maxRows") do
         Release(isActive[#isActive])
@@ -1311,10 +1311,10 @@ local requested = {} -- preview items asked of the client, once each
 -- load ends; the client also calls back when the load fails, so asking again
 -- from the redraw would never stop.
 local function PreviewSamples()
-    local entries, itemList = {}, Get("items")
+    local entries, showItems = {}, Get("items")
     collect = entries
     if Get("rolls") then PreviewRoll() end
-    if itemList then
+    if showItems then
         for index = 1, #PREVIEW_ITEMS, 2 do
             local itemLink = "item:" .. PREVIEW_ITEMS[index]
             if C_Item.GetItemInfo(itemLink) then ShowItem(itemLink, PREVIEW_ITEMS[index + 1]) end
@@ -1328,12 +1328,12 @@ local function PreviewSamples()
     if Get("skills") then ShowSkill(CUI.L("Swords"), 42) end
     collect = nil
     -- Asked for once the samples are in: the callback can run right away.
-    if itemList or Get("rolls") then
+    if showItems or Get("rolls") then
         for index = 1, #PREVIEW_ITEMS, 2 do
-            local ident = PREVIEW_ITEMS[index]
-            if not requested[ident] and not C_Item.GetItemInfo(ident) then
-                requested[ident] = true
-                Item:CreateFromItemID(ident):ContinueOnItemLoad(function() RefreshPreview() end)
+            local itemID = PREVIEW_ITEMS[index]
+            if not requested[itemID] and not C_Item.GetItemInfo(itemID) then
+                requested[itemID] = true
+                Item:CreateFromItemID(itemID):ContinueOnItemLoad(function() RefreshPreview() end)
             end
         end
     end
@@ -1342,82 +1342,82 @@ end
 
 -- force: draw while the header is still being built (not shown yet).
 RefreshPreview = function(force)
-    local val = preview
-    if not (val and (force or val.view:IsVisible())) then return end
+    local set = preview
+    if not (set and (force or set.view:IsVisible())) then return end
     local samples = PreviewSamples()
     local num = math.min(#samples, Get("maxRows"))
     for index = 1, num do
-        local region = val.all[index]
-        if not region then
-            region = NewRow(val.frame)
-            region.preview = true
-            val.all[index] = region
+        local row = set.all[index]
+        if not row then
+            row = NewRow(set.frame)
+            row.preview = true
+            set.all[index] = row
         end
-        region.data = samples[index]
-        StyleRow(region)
-        Fill(region)
-        region:SetAlpha(1)
-        region:Show()
-        val.rows[index] = region
+        row.data = samples[index]
+        StyleRow(row)
+        Fill(row)
+        row:SetAlpha(1)
+        row:Show()
+        set.rows[index] = row
     end
-    for index = num + 1, #val.all do
-        val.all[index]:Hide()
-        val.rows[index] = nil
+    for index = num + 1, #set.all do
+        set.all[index]:Hide()
+        set.rows[index] = nil
     end
     if Get("tracker") then
-        val.summary = val.summary or NewSummary(val.frame)
-        PlaceSummary(val.summary)
-        PaintSummary(val.summary, SAMPLE_TOTAL, SAMPLE_TIME)
-    elseif val.summary then
-        val.summary:Hide()
+        set.summary = set.summary or NewSummary(set.frame)
+        PlaceSummary(set.summary)
+        PaintSummary(set.summary, SAMPLE_TOTAL, SAMPLE_TIME)
+    elseif set.summary then
+        set.summary:Hide()
     end
     local wid = Get("width")
     local hgt = num > 0 and AnchorHeight(num) or Get("rowHeight")
-    local pw = val.view:GetParent():GetWidth()
-    local available = (pw > 0 and pw) or val.availableWidth or wid + 40
+    local pw = set.view:GetParent():GetWidth()
+    local available = (pw > 0 and pw) or set.availableWidth or wid + 40
     local scale = math.min(1, math.max(100, available - 40) / wid)
-    val.frame:SetSize(wid, hgt)
-    val.frame:SetScale(scale)
-    Layout(val)
-    val.previewHeight = hgt * scale + 30
-    val.view:SetHeight(val.previewHeight)
-    if val.onHeightChanged then val.onHeightChanged(val.previewHeight) end
+    set.frame:SetSize(wid, hgt)
+    set.frame:SetScale(scale)
+    Layout(set)
+    set.previewHeight = hgt * scale + 30
+    set.view:SetHeight(set.previewHeight)
+    if set.onHeightChanged then set.onHeightChanged(set.previewHeight) end
 end
 
 -- parent -> the dress its size hook was made for: the options page pool
 -- (CludesUI_FramePool.lua) resets a kept header root before each build,
 -- which drops the hook, so a new dress (Pool.Gen) hooks again; a plain frame
 -- (no Gen) is hooked once.
-local hookedParents = {}
-local function CreateSettingsPreview(hostFrame, availableWidth, onHeightChanged)
-    local val = preview
-    if not val then
-        val = { rows = {}, all = {} }
-        val.view = CreateFrame("Frame", nil, hostFrame)
-        val.frame = CreateFrame("Frame", nil, val.view)
-        val.frame:SetPoint("CENTER")
-        val.view:SetScript("OnShow", function() RefreshPreview() end)
-        preview = val
+local hookedParents = setmetatable({}, { __mode = "k" })
+local function CreateSettingsPreview(parent, availableWidth, onHeightChanged)
+    local set = preview
+    if not set then
+        set = { rows = {}, all = {} }
+        set.view = CreateFrame("Frame", nil, parent)
+        set.frame = CreateFrame("Frame", nil, set.view)
+        set.frame:SetPoint("CENTER")
+        set.view:SetScript("OnShow", function() RefreshPreview() end)
+        preview = set
     end
     -- Frames outlive a page rebuild, so the view is reused.
-    val.availableWidth, val.onHeightChanged = availableWidth, onHeightChanged
-    val.view:SetParent(hostFrame)
-    val.view:ClearAllPoints()
-    val.view:SetPoint("TOPLEFT")
-    val.view:SetPoint("TOPRIGHT")
-    local dress = POOL.Gen and POOL.Gen(hostFrame) or true
-    if hookedParents[hostFrame] ~= dress then
-        hookedParents[hostFrame] = dress
+    set.availableWidth, set.onHeightChanged = availableWidth, onHeightChanged
+    set.view:SetParent(parent)
+    set.view:ClearAllPoints()
+    set.view:SetPoint("TOPLEFT")
+    set.view:SetPoint("TOPRIGHT")
+    local dress = POOL.Gen and POOL.Gen(parent) or true
+    if hookedParents[parent] ~= dress then
+        hookedParents[parent] = dress
         local lastWidth
-        hostFrame:HookScript("OnSizeChanged", function(_, width)
+        parent:HookScript("OnSizeChanged", function(_, width)
             if width == lastWidth then return end
             lastWidth = width
-            if val.view:GetParent() == hostFrame then RefreshPreview() end
+            if set.view:GetParent() == parent then RefreshPreview() end
         end)
     end
-    val.view:Show()
+    set.view:Show()
     RefreshPreview(true)
-    return val
+    return set
 end
 
 -- Options-page entry points.
