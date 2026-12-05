@@ -146,3 +146,29 @@ HARNESS_FIRE_EVENT("ADDON_ACTION_BLOCKED", "CludesUIForeverEssentials", "C_LFGLi
 HARNESS_FIRE_EVENT("ADDON_ACTION_BLOCKED", "CludesUIForeverEssentials", "C_LFGList.UpdateListing()")
 CUI.Print = keepPrint
 OUT:write("== listing blocked, told " .. #told .. ": " .. table.concat(told, " / ") .. "\n")
+
+-- The Browse rows as painted (head, second line, tooltip).
+local function Rows(f, d, out)
+    if d > 8 then return out end
+    for _, ch in ipairs({ f:GetChildren() }) do
+        if ch.head and ch.sub and ch:IsShown() then
+            out[#out + 1] = ("   row: %s | %s | tip: %s"):format(tostring(ch.head:GetText()), tostring(ch.sub:GetText()),
+                table.concat(ch.tip or {}, " / "))
+        end
+        Rows(ch, d + 1, out)
+    end
+    return out
+end
+for _, line in ipairs(Rows(win, 0, {})) do OUT:write((line:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) .. "\n") end
+
+-- /clfg in combat with Looking For Group off: the window opens after combat, turned on.
+win:Hide()
+LF.Cfg().enabled = false
+LF.Apply()
+local keepLock = InCombatLockdown
+InCombatLockdown = function() return true end
+LF.Toggle()
+InCombatLockdown = keepLock
+HARNESS_FIRE_EVENT("PLAYER_REGEN_ENABLED")
+HARNESS_ADVANCE(0.5)
+OUT:write("== after combat: shown " .. tostring(win:IsShown()) .. ", on " .. tostring(LF.Get("enabled")) .. "\n")

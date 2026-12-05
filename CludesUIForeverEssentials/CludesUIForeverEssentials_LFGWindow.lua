@@ -92,6 +92,20 @@ local function QuestsText(cardRec)
     return cardRec.haveCount == 1 and "1 quest" or ("%d quests"):format(cardRec.haveCount)
 end
 
+-- "Needs 1 tank, 2 healers", only the roles still wanted.
+local function NeedsText(groupInfo)
+    local parts = {}
+    if groupInfo.tankCount > 0 then
+        parts[#parts + 1] = groupInfo.tankCount == 1 and "1 tank" or ("%d tanks"):format(groupInfo.tankCount)
+    end
+    if groupInfo.healerCount > 0 then
+        parts[#parts + 1] = groupInfo.healerCount == 1 and "1 healer" or ("%d healers"):format(groupInfo.healerCount)
+    end
+    if groupInfo.damageCount > 0 then parts[#parts + 1] = ("%d damage"):format(groupInfo.damageCount) end
+    if #parts == 0 then return "Needs no one else" end
+    return "Needs " .. table.concat(parts, ", ")
+end
+
 local function Whisper(name)
     local SendTell = (ChatFrameUtil and ChatFrameUtil.SendTell) or ChatFrame_SendTell
     if SendTell then SendTell(name, DEFAULT_CHAT_FRAME) end
@@ -193,34 +207,34 @@ end
 
 local function PaintBrowseRow(row, lst)
     local act = lst.activity and Listings.ActivityFacts(lst.activity)
-    local leadName = lst.members[1]
+    local leader = lst.members[1]
     for m = 1, lst.nMembers do
-        if lst.members[m].leader then leadName = lst.members[m] end
+        if lst.members[m].leader then leader = lst.members[m] end
     end
     local cardRec = lst.leader and Browse.KnownCard(lst.leader)
     row.leaderName, row.dungeon = lst.leader, lst.dungeon
     local head = {}
-    if leadName then
-        head[#head + 1] = ClassHex(leadName.class) .. (lst.leader or leadName.name or "?") .. "|r"
-        if leadName.level then head[#head + 1] = tostring(leadName.level) end
-        if leadName.zone then head[#head + 1] = "|cff9aa6b2" .. leadName.zone .. "|r" end
+    if leader then
+        head[#head + 1] = ClassHex(leader.class) .. (lst.leader or leader.name or "?") .. "|r"
+        if leader.level then head[#head + 1] = tostring(leader.level) end
+        if leader.zone then head[#head + 1] = "|cff9aa6b2" .. leader.zone .. "|r" end
     else
         head[#head + 1] = lst.leader or "?"
     end
     local score = cardRec and Score(cardRec.score)
-    if score then head[#head + 1] = "|cffffd100GS " .. score .. "|r" end
+    if score then head[#head + 1] = "|cffffd100Gear Score " .. score .. "|r" end
     row.head:SetText(table.concat(head, "  "))
     local sub = {}
     if act then
         sub[#sub + 1] = act.max > 0 and ("%s %d-%d"):format(act.name, act.min, act.max) or act.name
     end
-    local killList, quests = KillsText(cardRec), QuestsText(cardRec)
-    if killList then sub[#sub + 1] = killList end
+    local kills, quests = KillsText(cardRec), QuestsText(cardRec)
+    if kills then sub[#sub + 1] = kills end
     if quests then sub[#sub + 1] = quests end
     row.sub:SetText(table.concat(sub, "   "))
     local size = act and act.size or 5
-    if lst.numMembers <= 1 and leadName then
-        row.slots:SetText(RoleText(leadName.roles))
+    if lst.numMembers <= 1 and leader then
+        row.slots:SetText(RoleText(leader.roles))
     else
         row.slots:SetText(("T%d H%d D%d  %d/%d"):format(lst.tankCount, lst.healerCount, lst.damageCount, lst.numMembers, size))
     end
@@ -240,7 +254,7 @@ local function PaintBrowseRow(row, lst)
     local groupInfo = cardRec and cardRec.group
     if groupInfo then
         if groupInfo.min > 0 then tip[#tip + 1] = ("Minimum Gear Score %.1f"):format(groupInfo.min / 10) end
-        tip[#tip + 1] = ("Needs %d tank, %d healer, %d damage"):format(groupInfo.tankCount, groupInfo.healerCount, groupInfo.damageCount)
+        tip[#tip + 1] = NeedsText(groupInfo)
         if groupInfo.memo ~= "" then tip[#tip + 1] = groupInfo.memo end
     end
     for m = 1, lst.nMembers do
@@ -270,23 +284,23 @@ local function PaintBrowse()
     end
     browse.content:SetHeight(math.max(1, #order * (ROW_H + 2)))
     local state = Search.state
-    local memo
+    local notice
     if InCombatLockdown() and IsEncounterInProgress and IsEncounterInProgress() then
-        memo = "The group finder is closed during a boss fight."
+        notice = "The group finder is closed during a boss fight."
     elseif state == "searching" then
-        memo = "Searching..."
+        notice = "Searching..."
     elseif state == "failed" then
-        memo = "The search failed. Try Search again."
+        notice = "The search failed. Try Search again."
     elseif state == "unavailable" then
-        memo = "The group finder has nothing for your level yet."
+        notice = "The group finder has nothing for your level yet."
     elseif Listings.state == "locked" then
-        memo = "Listings cannot be read right now. Try again after combat."
+        notice = "Listings cannot be read right now. Try again after combat."
     elseif not Listings.searched then
-        memo = "Press Group Finder and search in Premade Groups: the groups it finds show here."
+        notice = "Press Group Finder and search in Premade Groups: the groups it finds show here."
     elseif #order == 0 then
-        memo = needle ~= "" and "No group matches your filter." or "No groups listed right now."
+        notice = needle ~= "" and "No group matches your filter." or "No groups listed right now."
     end
-    browse.memo:SetText(memo or "")
+    browse.memo:SetText(notice or "")
     browse.count:SetText(Listings.searched and (#order == 1 and "1 group" or ("%d groups"):format(#order)) or "")
     Browse.Request()
 end
@@ -439,11 +453,11 @@ local function PaintYours()
         local cardRec = app.card
         local head = { ClassHex(cardRec.class) .. app.name .. "|r", tostring(cardRec.level), RoleText(cardRec.roles) }
         local score = Score(cardRec.score)
-        if score then head[#head + 1] = "|cffffd100GS " .. score .. "|r" end
+        if score then head[#head + 1] = "|cffffd100Gear Score " .. score .. "|r" end
         row.head:SetText(table.concat(head, "  "))
         local sub = {}
-        local killList, quests = KillsText(cardRec), QuestsText(cardRec)
-        if killList then sub[#sub + 1] = killList end
+        local kills, quests = KillsText(cardRec), QuestsText(cardRec)
+        if kills then sub[#sub + 1] = kills end
         if quests then sub[#sub + 1] = quests end
         sub[#sub + 1] = Age(GetTime() - app.at)
         row.sub:SetText(table.concat(sub, "   "))
@@ -697,7 +711,10 @@ end
 
 local function Toggle()
     if InCombatLockdown() and not (window and window:IsShown()) then
-        CUI.AfterCombat(function() Build():Show() end, "Looking For Group")
+        CUI.AfterCombat(function()
+            TurnOn()
+            Build():Show()
+        end, "Looking For Group")
         return
     end
     TurnOn()

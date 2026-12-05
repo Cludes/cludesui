@@ -108,8 +108,8 @@ function Card.Blank()
 end
 local myCard = Card.Blank()
 
-function Card.RoleBits(tank, healer, damageCount)
-    return (tank and TANK or 0) + (healer and HEALER or 0) + (damageCount and DAMAGE or 0)
+function Card.RoleBits(tank, healer, damage)
+    return (tank and TANK or 0) + (healer and HEALER or 0) + (damage and DAMAGE or 0)
 end
 function Card.RoleLetters(mask) return ROLE_LETTER_FOR[mask] or DASH end
 
@@ -405,10 +405,10 @@ local function ReadCard(s, cursor, span, cardRec)
         cardRec.bisOwned, cardRec.bisSlots = nil, nil
     else
         local slash = SlashAt(s, i, j)
-        local questsHave = slash and ReadInt(s, i, slash - 1, BIS_MAX)
-        local total = questsHave and ReadInt(s, slash + 1, j, BIS_MAX)
-        if not total or total < 1 or questsHave > total then return nil end
-        cardRec.bisOwned, cardRec.bisSlots = questsHave, total
+        local owned = slash and ReadInt(s, i, slash - 1, BIS_MAX)
+        local total = owned and ReadInt(s, slash + 1, j, BIS_MAX)
+        if not total or total < 1 or owned > total then return nil end
+        cardRec.bisOwned, cardRec.bisSlots = owned, total
     end
     i, j, cursor = NextField(s, cursor, span)
     if not i then return nil end
@@ -856,9 +856,9 @@ end
 local function CanAnswer(nameKey, clock)
     if clock - answerWindowAt >= ANSWER_WINDOW then answerWindowAt, answersInWindow = clock, 0 end
     if answersInWindow >= ANSWERS_PER_WINDOW then return false end
-    local prevBit = answeredAt[nameKey]
-    if prevBit and clock - prevBit < ANSWER_SPACING then return false end
-    if not prevBit then
+    local lastAt = answeredAt[nameKey]
+    if lastAt and clock - lastAt < ANSWER_SPACING then return false end
+    if not lastAt then
         if answeredPlayers >= ANSWERED_PLAYERS_MAX then
             wipe(answeredAt)
             answeredPlayers = 0
@@ -1363,7 +1363,7 @@ local blockTold = false
 blockWatch:SetScript("OnEvent", function(_, _, addon, func)
     if blockTold or addon ~= THIS_ADDON or type(func) ~= "string" or not func:find("Listing", 1, true) then return end
     blockTold = true
-    CUI.Print("|cff4cc9f0LFG:|r " .. CUI.L("The game keeps listing a group to its own Group Finder: list, update or delist your group there (press Group Finder). CludesUI players still see your card."))
+    CUI.Print("|cff4cc9f0Looking For Group:|r " .. CUI.L("The game keeps listing a group to its own Group Finder: list, update or delist your group there (press Group Finder). CludesUI players still see your card."))
 end)
 
 local function Apply()
