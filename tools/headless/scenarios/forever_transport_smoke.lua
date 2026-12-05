@@ -22,6 +22,8 @@ local board
 for _, f in ipairs({ UIParent:GetChildren() }) do
     if f.GetName and f:GetName() == nil and f.IsShown and f:IsShown() then board = board or f end
 end
+local zone = _G.CludesUIShipTimer
+OUT:write(("== zone timer: %s | %s"):format(tostring(zone and zone.names:GetText()), tostring(zone and zone.times:GetText())):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("%d+:%d%d", "m:ss") .. "\n")
 OUT:write("== transport on, ran 6 seconds\n")
 CludesUIDB.transport.enabled = false
 TR.Apply()

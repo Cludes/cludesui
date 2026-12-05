@@ -57,8 +57,8 @@ local function SavedTimes(slot)
     cfg[slot][realm] = cfg[slot][realm] or {}
     return cfg[slot][realm]
 end
-local function RowList() return SavedTimes("sightings") end
-local function RideList() return SavedTimes("rides") end
+local function Sightings() return SavedTimes("sightings") end
+local function Rides() return SavedTimes("rides") end
 
 local function Sharpen(elapsed, loopSecs)
     local loops = math.ceil(elapsed / (loopSecs * (1 + SHARPEN_BAND)))
@@ -68,23 +68,23 @@ end
 
 function TimesFor.Prune(nowTime)
     local reset = nowTime + (C_DateAndTime.GetSecondsUntilWeeklyReset() or 0) - 7 * 86400
-    for key, row in pairs(RowList()) do
-        if row.last < reset or not Data[key] then RowList()[key] = nil end
+    for key, row in pairs(Sightings()) do
+        if row.last < reset or not Data[key] then Sightings()[key] = nil end
     end
-    for name in pairs(RideList()) do
-        if not RouteList[name] then RideList()[name] = nil end
+    for name in pairs(Rides()) do
+        if not RouteList[name] then Rides()[name] = nil end
     end
 end
 
 function TimesFor.RouteAt(key)
-    local skinData = docks[key]
-    if skinData then return skinData.name, skinData.index end
+    local dock = docks[key]
+    if dock then return dock.name, dock.index end
 end
 
 local function WithinBand(loopSecs, route) return math.abs(loopSecs - route.period) <= BOARD_BAND * route.period end
 
 local function Save(name, route, since, loopSecs, shared)
-    local rides = RideList()
+    local rides = Rides()
     local row = rides[name]
     if row and since == row.at then return false end
     if row then
@@ -112,19 +112,19 @@ function TimesFor.Shared(name, at, loopSecs, nowTime)
     local route = RouteList[name]
     if not route or at > nowTime + BOARD_MISS then return false end
     if loopSecs and not WithinBand(loopSecs, route) then return false end
-    local row = RideList()[name]
+    local row = Rides()[name]
     if row and row.at >= at then return false end
     return Save(name, route, at, loopSecs, true)
 end
 
 function TimesFor.Latest(name)
-    local row = RideList()[name]
+    local row = Rides()[name]
     if row and not row.shared then return row.at, row.period end
 end
 
 function TimesFor.Dock(name, index, nowTime)
     local route = RouteList[name]
-    local ride = route and RideList()[name]
+    local ride = route and Rides()[name]
     local row = ride or (route and Timetable[name])
     if not row then return nil, "new" end
     if nowTime < row.at then return nil, "stale" end
@@ -144,14 +144,14 @@ function TimesFor.Record(key, kind, nowTime)
         local dock = RouteList[name].docks[index]
         return TimesFor.Ride(name, nowTime - (kind == ARRIVE_EVENT and dock.arrive or dock.leave))
     end
-    local rowList = RowList()
-    local row = rowList[key]
+    local sightings = Sightings()
+    local row = sightings[key]
     if row and nowTime == row.last then return false end
     local loopSecs = row and row.period
     if row and row.kind == kind and nowTime > row.last then
         loopSecs = Sharpen(nowTime - row.last, timing.period) or loopSecs
     end
-    rowList[key] = {
+    sightings[key] = {
         arrival = kind == ARRIVE_EVENT and nowTime or nowTime - timing.dwell,
         last = nowTime,
         kind = kind,
@@ -164,7 +164,7 @@ function TimesFor.Next(key, nowTime)
     local name, index = TimesFor.RouteAt(key)
     if name then return TimesFor.Dock(name, index, nowTime) end
     local timing = Data[key]
-    local row = timing and RowList()[key]
+    local row = timing and Sightings()[key]
     if not row then return nil, "new" end
     if nowTime < row.last then return nil, "stale" end
     local loopSecs = row.period or timing.period
@@ -263,9 +263,9 @@ local function WatchCalls(map)
     if wanted and not callFrame then
         callFrame = CreateFrame("Frame")
         callFrame:SetScript("OnEvent", function(_, _, ...)
-            local unitGuid = select(12, ...)
-            if not unitGuid or Secret(unitGuid) then return end
-            local stop = CALL_SOURCES[tonumber(unitGuid:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"))]
+            local guid = select(12, ...)
+            if not guid or Secret(guid) then return end
+            local stop = CALL_SOURCES[tonumber(guid:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"))]
             if not stop or (silentUntil[stop] and GetTime() < silentUntil[stop]) then return end
             local name, index = TimesFor.RouteAt(stop)
             local dock = RouteList[name].docks[index]
@@ -320,44 +320,44 @@ for index = 1, base do
     digit[NT_DIGITS:byte(index)] = index - 1
 end
 
-local function Unpack(textValue)
-    if not textValue or #textValue > 8 then return nil end
+local function Unpack(text)
+    if not text or #text > 8 then return nil end
     local number, place = 0, 1
-    for index = 1, #textValue do
-        local value = digit[textValue:byte(index)]
+    for index = 1, #text do
+        local value = digit[text:byte(index)]
         if not value then return nil end
         number, place = number + value * place, place * base
     end
     return number
 end
 local function Pack(number)
-    local textValue = ""
+    local text = ""
     repeat
         local remain = number % base
-        textValue = textValue .. NT_DIGITS:sub(remain + 1, remain + 1)
+        text = text .. NT_DIGITS:sub(remain + 1, remain + 1)
         number = (number - remain) / base
     until number == 0
-    return textValue
+    return text
 end
-local function Checksum(textValue)
-    local counter, length = 1, #textValue
+local function Checksum(text)
+    local counter, length = 1, #text
     for index = 1, length, 3 do
         counter = (counter * 8161) % 4294967279
-            + textValue:byte(index) * 16776193
-            + (textValue:byte(index + 1) or length - index + 256) * 8372226
-            + (textValue:byte(index + 2) or length - index + 256) * 3932164
+            + text:byte(index) * 16776193
+            + (text:byte(index + 1) or length - index + 256) * 8372226
+            + (text:byte(index + 2) or length - index + 256) * 3932164
     end
     return counter % 4294967291
 end
 local ntAsk
 do
     local ids = {}
-    for ident in pairs(named) do
-        if ident ~= OLD_SHIP_ALIAS then ids[#ids + 1] = ident end
+    for id in pairs(named) do
+        if id ~= OLD_SHIP_ALIAS then ids[#ids + 1] = id end
     end
     table.sort(ids)
-    for index, ident in ipairs(ids) do
-        ids[index] = Pack(ident)
+    for index, id in ipairs(ids) do
+        ids[index] = Pack(id)
     end
     local entries = table.concat(ids, ",")
     ntAsk = NT_HEAD .. entries .. " " .. Pack(Checksum(entries))
@@ -380,8 +380,8 @@ end
 
 TimesFor.OnTimed = function(name)
     if not SharingOn() then return end
-    local set = PartyChannel()
-    if set then Broadcast(name, set) end
+    local party = PartyChannel()
+    if party then Broadcast(name, party) end
     if IsInGuild() then Broadcast(name, "GUILD") end
 end
 
@@ -391,15 +391,15 @@ local function ReplyShortly(channel)
         if guildAnsweredAt and GetTime() - guildAnsweredAt < 30 then return end
         guildAnsweredAt = GetTime()
     end
-    local nameList
+    local names
     for name in pairs(RouteList) do
         if TimesFor.Latest(name) then
-            nameList = nameList or {}
-            nameList[name] = true
+            names = names or {}
+            names[name] = true
         end
     end
-    if not nameList then return end
-    pending[channel] = nameList
+    if not names then return end
+    pending[channel] = names
     C_Timer.After(math.random(1, 30) / 10, function()
         local entries = pending[channel]
         pending[channel] = nil
@@ -412,9 +412,9 @@ local function ReplyShortly(channel)
 end
 
 -- The sender must be the group or guild member whose GUID the message carries.
-local function FromSender(sender, unitGuid)
-    local success, _, _, _, _, _, name = pcall(GetPlayerInfoByGUID, unitGuid)
-    if not success or type(name) ~= "string" or Secret(name) then return false end
+local function FromSender(sender, guid)
+    local ok, _, _, _, _, _, name = pcall(GetPlayerInfoByGUID, guid)
+    if not ok or type(name) ~= "string" or Secret(name) then return false end
     local short = Ambiguate(sender, "none")
     return short == name or short:find("^" .. name) ~= nil
 end
@@ -438,15 +438,15 @@ shareFrame:SetScript("OnEvent", function(_, evt, prefixValue, message, channel, 
         local nowTime = GetServerTime()
         if prefixValue == PREFIX and SHARE_TO[channel] then
             if message == ASK_TAG then return ReplyShortly(channel) end
-            local unitGuid, at, loopSecs, name = message:match(TIMES_PATTERN)
+            local guid, at, loopSecs, name = message:match(TIMES_PATTERN)
             at, loopSecs = tonumber(at), tonumber(loopSecs)
             if
-                not unitGuid
+                not guid
                 or not own
-                or unitGuid == own
+                or guid == own
                 or not at
                 or not RouteList[name]
-                or not FromSender(sender, unitGuid)
+                or not FromSender(sender, guid)
             then
                 return
             end
@@ -456,8 +456,8 @@ shareFrame:SetScript("OnEvent", function(_, evt, prefixValue, message, channel, 
                 if entries[name] and (not ours or ours <= at) then entries[name] = nil end
             end
         elseif PEER_FRESH[channel] and prefixValue == PEER_PREFIX then
-            local ident, index, arrival, seenAt = message:match(PEER_TIMING)
-            local name = named[tonumber(ident)]
+            local id, index, arrival, seenAt = message:match(PEER_TIMING)
+            local name = named[tonumber(id)]
             local dock = name and RouteList[name].docks[tonumber(index)]
             if dock then
                 TimesFor.Shared(
@@ -472,9 +472,9 @@ shareFrame:SetScript("OnEvent", function(_, evt, prefixValue, message, channel, 
             if not entries or Unpack(hash) ~= Checksum(entries) then return end
             local _, _, lag = GetNetStats()
             for record in entries:gmatch("[^,]+") do
-                local ident, since = record:match("^([^:]+):([^:]+)")
-                ident, since = Unpack(ident), Unpack(since)
-                local name = ident ~= OLD_SHIP_ALIAS and named[ident]
+                local id, since = record:match("^([^:]+):([^:]+)")
+                id, since = Unpack(id), Unpack(since)
+                local name = id ~= OLD_SHIP_ALIAS and named[id]
                 if name and since and since <= 3.2e10 then
                     TimesFor.Shared(
                         name,
@@ -488,14 +488,14 @@ shareFrame:SetScript("OnEvent", function(_, evt, prefixValue, message, channel, 
         return
     end
     own = own or UnitGUID("player")
-    local set = PartyChannel()
-    if set and not inGroup then
-        C_ChatInfo.SendAddonMessage(PREFIX, ASK_TAG, set)
+    local party = PartyChannel()
+    if party and not inGroup then
+        C_ChatInfo.SendAddonMessage(PREFIX, ASK_TAG, party)
         for name in pairs(RouteList) do
-            Broadcast(name, set)
+            Broadcast(name, party)
         end
     end
-    inGroup = set ~= nil
+    inGroup = party ~= nil
     if not guildAskedAt and IsInGuild() then
         guildAskedAt = true
         C_ChatInfo.SendAddonMessage(PREFIX, ASK_TAG, "GUILD")
@@ -541,18 +541,18 @@ Layer.__index = Layer
 local function FitPhase(self, mapID)
     local cont, o = C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(0, 0))
     local _, u = C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(1, 0))
-    local _, val = C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(0, 1))
-    if not (o and u and val) then return false end
+    local _, v = C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(0, 1))
+    if not (o and u and v) then return false end
     self.cont, self.ox, self.oy = cont, o:GetXY()
     local ux, uy = u:GetXY()
-    local vx, vy = val:GetXY()
+    local vx, vy = v:GetXY()
     self.ux, self.uy, self.vx, self.vy = ux - self.ox, uy - self.oy, vx - self.ox, vy - self.oy
     self.det = self.ux * self.vy - self.uy * self.vx
     self.width, self.height = C_Map.GetMapWorldSize(mapID)
     return self.det ~= 0
 end
 
-local function HideSource(self, first)
+local function HidePins(self, first)
     for index = first, #self.pins do
         self.pins[index]:Hide()
         self.pins[index].spot = nil
@@ -561,7 +561,7 @@ end
 
 function Layer:Place()
     local wx, wy, _, cont = UnitPosition("player")
-    if not wx or Secret(wx) or cont ~= self.cont then return HideSource(self, 1) end
+    if not wx or Secret(wx) or cont ~= self.cont then return HidePins(self, 1) end
     local rx, ry = wx - self.ox, wy - self.oy
     local px, py = (rx * self.vy - ry * self.vx) / self.det, (self.ux * ry - self.uy * rx) / self.det
     local radius = C_Minimap.GetViewRadius()
@@ -599,7 +599,7 @@ function Layer:Place()
             pin:Show()
         end
     end
-    HideSource(self, num + 1)
+    HidePins(self, num + 1)
 end
 
 local function AddLayer(options)
@@ -642,7 +642,7 @@ function Layer:Set(mapID, spots, total)
         self.moving = IsPlayerMoving()
         self:Place()
     else
-        HideSource(self, 1)
+        HidePins(self, 1)
     end
     self.Live()
 end
@@ -662,26 +662,23 @@ local function TintFor(kind, seconds)
     return seconds > DEPARTING_SOON and AT_DOCK or DEPARTING
 end
 local function MS(seconds)
-    local region = math.ceil(seconds)
-    return math.floor(region / 60), region % 60
+    local whole = math.ceil(seconds)
+    return math.floor(whole / 60), whole % 60
 end
 local function CountdownText(seconds, kind)
     return ((kind == ARRIVE_EVENT) and "Arrives in %d:%02d" or "Departs in %d:%02d"):format(MS(seconds))
 end
-local function TintedText(textValue, cfg)
-    return ("|cff%02x%02x%02x%s|r"):format(cfg[1] * 255, cfg[2] * 255, cfg[3] * 255, textValue)
+local function TintedText(text, color)
+    return ("|cff%02x%02x%02x%s|r"):format(color[1] * 255, color[2] * 255, color[3] * 255, text)
 end
 
 local function ClockText(key, nowTime)
     local seconds, kind = TimesFor.Next(key, nowTime)
     if seconds then return CountdownText(seconds, kind), TintFor(kind, seconds) end
-    local named = TimesFor.RouteAt(key) ~= nil
-    local textValue = kind == "stale" and "Server clock changed; time it again."
+    local text = kind == "stale" and "Server clock changed: time it again"
         or kind == "expired" and "Estimate out of date"
         or "Not timed yet"
-    return textValue,
-        { 0.6, 0.6, 0.6 },
-        named and "Ride it once to time it." or "Time it from its minimap pin at the dock."
+    return text, { 0.6, 0.6, 0.6 }
 end
 
 local function ShowTimesTip(pin)
@@ -710,7 +707,7 @@ local function ShowTimesTip(pin)
                 )
             else
                 GameTooltip:AddLine(
-                    kind == "stale" and "Server clock changed; time it again." or "Not timed yet",
+                    kind == "stale" and "Server clock changed: time it again" or "Not timed yet",
                     0.6,
                     0.6,
                     0.6
@@ -724,8 +721,8 @@ local function ShowTimesTip(pin)
         for index = 2, #routes do
             GameTooltip:AddLine(routes[index], 1, 1, 1)
         end
-        local textValue, c = ClockText(pin.key, nowTime)
-        GameTooltip:AddLine(textValue, c[1], c[2], c[3])
+        local text, c = ClockText(pin.key, nowTime)
+        GameTooltip:AddLine(text, c[1], c[2], c[3])
     end
     GameTooltip:AddLine("Left-click when it arrives, right-click when it leaves.", 0.6, 0.6, 0.6)
     GameTooltip:Show()
@@ -740,18 +737,18 @@ local function MakePin()
     pin.icon = pin:CreateTexture(nil, "ARTWORK")
     pin.icon:SetAllPoints()
     pin:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    pin:SetScript("OnClick", function(self, btnFrame)
-        TimesFor.Record(self.key, btnFrame == "LeftButton" and ARRIVE_EVENT or DEPART_EVENT, GetServerTime())
+    pin:SetScript("OnClick", function(self, button)
+        TimesFor.Record(self.key, button == "LeftButton" and ARRIVE_EVENT or DEPART_EVENT, GetServerTime())
         ShowTimesTip(self)
     end)
     pin:SetScript("OnEnter", function(self)
         ShowTimesTip(self)
         self.since = 0
-        self:SetScript("OnUpdate", function(cfg, e)
-            cfg.since = cfg.since + e
-            if cfg.since >= 1 then
-                cfg.since = 0
-                ShowTimesTip(cfg)
+        self:SetScript("OnUpdate", function(button, e)
+            button.since = button.since + e
+            if button.since >= 1 then
+                button.since = 0
+                ShowTimesTip(button)
             end
         end)
     end)
@@ -798,19 +795,19 @@ function module.TransportDrawZone()
         board:Hide()
         return
     end
-    local nameList, times, nowTime = {}, {}, GetServerTime()
+    local names, times, nowTime = {}, {}, GetServerTime()
     for index, key in ipairs(zoneDocks) do
-        nameList[index] = table.concat(Data[key].routes, " / ")
-        local textValue, c = ClockText(key, nowTime)
-        times[index] = TintedText(textValue, c)
+        names[index] = table.concat(Data[key].routes, " / ")
+        local text, c = ClockText(key, nowTime)
+        times[index] = TintedText(text, c)
     end
-    if #nameList == 0 then
-        nameList[1], times[1] = "Boat to Booty Bay", TintedText("Departs in 0:42", AT_DOCK)
+    if #names == 0 then
+        names[1], times[1] = "Boat to Booty Bay", TintedText("Departs in 0:42", AT_DOCK)
     end
     local size = Get("size")
     CUI.Kit.Font(board.names, size, "essentials")
     CUI.Kit.Font(board.times, size, "essentials")
-    board.names:SetText(table.concat(nameList, "\n"))
+    board.names:SetText(table.concat(names, "\n"))
     board.times:SetText(table.concat(times, "\n"))
     board:SetSize(
         board.names:GetStringWidth() + 12 + board.times:GetStringWidth() + 16,
@@ -861,9 +858,6 @@ eventFrame:SetScript("OnEvent", function(_, evt)
     if evt == "PLAYER_ENTERING_WORLD" then TimesFor.Prune(GetServerTime()) end
     Redraw()
 end)
-
---- For other maps (the world map's docks): "Departs in 1:20" and its colour for a stop key.
-function module.TransportTimeText(key) return ClockText(key, GetServerTime()) end
 
 local function Apply()
     eventFrame:UnregisterAllEvents()
