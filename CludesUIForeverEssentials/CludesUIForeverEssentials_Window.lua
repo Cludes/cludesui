@@ -13,7 +13,7 @@ if not (CludesUI and CludesUI.IS_FOREVER) then return end
 --  ns.Look holds the painters for every region a stock look (Global Settings
 --  > Style) draws differently: window and header backgrounds, the header
 --  line, the header glyphs and their hover, the lock art, the bar fill's
---  seat and background, a per-row restyle hook, the title's accent colour
+--  seat and background, a per-row restyle hook, the title's accent color
 --  and the menus' look. The CUI look, the two stock looks and Blizzard
 --  Style's WoW Forever variant are set here; ns.UseLook copies a stock
 --  look's entries in (never replacing the table) before the first surface
@@ -44,9 +44,9 @@ end
 
 -- Top-left corner of a frame, nil when it has no plain geometry.
 local function Corner(frame)
-    local leftX, topY = frame:GetLeft(), frame:GetTop()
-    if issecretvalue(leftX) or issecretvalue(topY) then return nil end
-    if leftX and topY then return leftX, topY end
+    local left, top = frame:GetLeft(), frame:GetTop()
+    if issecretvalue(left) or issecretvalue(top) then return nil end
+    if left and top then return left, top end
 end
 mod.WindowCorner = Corner
 
@@ -60,10 +60,10 @@ mod.WindowCorner = Corner
 --                configurable header line
 --    IconSize(size)                 header button size for a configured size
 --    WindowBg(tex, r, g, b, a)
---    HeaderBg(tex, r, g, b, a, winR, winG, winB)   the window colour trails
+--    HeaderBg(tex, r, g, b, a, winR, winG, winB)   the window color trails
 --    HeaderRail(h)                  extra height the look's header band adds
 --                                   under a header h tall (the title and
---                                   buttons stay centred on the h above it)
+--                                   buttons stay centered on the h above it)
 --    HeaderLine(tex)                true when it painted the header line
 --    HeaderIcon(btn)                paints btn.icon for btn.key / btn.file
 --    SeatHeaderIcon(btn, size)      after a header button is resized
@@ -71,9 +71,9 @@ mod.WindowCorner = Corner
 --    LockIcon(btn, locked)          may resize the button for other art
 --    SeatFill(row, iconWidth, dm)   anchors the bar fill in its row past the
 --                                   icons; returns its left and right insets
---    RowBg(tex, r, g, b, a)         a bar's background colour
+--    RowBg(tex, r, g, b, a)         a bar's background color
 --    RowStyled(row, dm)             after a bar's fonts, texture and border
---    titleColor  the title's colour in place of the accent (nil: the accent)
+--    titleColor  the title's color in place of the accent (nil: the accent)
 --    menuLook    the header menus' look (CludesUI.ShowContextMenu)
 -------------------------------------------------------------------------------
 local Look = { inset = 0, iconPad = -2, stock = false, menuLook = "meter" }
@@ -97,11 +97,11 @@ end
 function Look.LockIcon(button, isLocked)
     button.icon:SetTexture(MEDIA .. (isLocked and "dm_locked.png" or "dm_unlocked.png"))
 end
-function Look.SeatFill(line, iconWidth)
-    local fillTex = line.fill
-    fillTex:ClearAllPoints()
-    fillTex:SetPoint("TOPLEFT", line, "TOPLEFT", iconWidth, 0)
-    fillTex:SetPoint("BOTTOMRIGHT", line, "BOTTOMRIGHT", 0, 0)
+function Look.SeatFill(row, iconWidth)
+    local fill = row.fill
+    fill:ClearAllPoints()
+    fill:SetPoint("TOPLEFT", row, "TOPLEFT", iconWidth, 0)
+    fill:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 0, 0)
     return iconWidth, 0
 end
 function Look.RowBg(texture, red, green, blue, a) texture:SetColorTexture(red, green, blue, a) end
@@ -113,7 +113,7 @@ local GlyphIcon, GlyphHover = Look.HeaderIcon, Look.HeaderHover
 --  Blizzard Style: the stock meter's header and bar art over a flat black
 --  body with a softer top band, the CUI glyphs kept. Classic WoW UI: the
 --  tiled tooltip background inside the vanilla chat tab's border, a lighter
---  band of the same tile under a rim-grey hairline as the header, vanilla
+--  band of the same tile under a rim-gray hairline as the header, vanilla
 --  art on the cog and lock, smaller header buttons with a gap between them.
 --  Neither draws the CUI window or bar borders. ns.UseLook installs one
 --  before the first surface is built; each region's art is made once.
@@ -128,12 +128,12 @@ local tiled = setmetatable({}, { __mode = "k" }) -- textures already set to tile
 -- falls back to the CUI paint (header, bar track) or is left out (edge).
 local atlasOK = {}
 local function AtlasExists(name)
-    local success = atlasOK[name]
-    if success == nil then
-        success = C_Texture.GetAtlasInfo(name) ~= nil
-        atlasOK[name] = success
+    local ok = atlasOK[name]
+    if ok == nil then
+        ok = C_Texture.GetAtlasInfo(name) ~= nil
+        atlasOK[name] = ok
     end
-    return success
+    return ok
 end
 
 -- A white base for a gradient, off the pixel grid so a thin band stays smooth.
@@ -146,21 +146,21 @@ end
 local BLIZZ_HEADER = "ui-damagemeters-header-bar"
 local BLIZZ_TRACK = "ui-damagemeters-bar-shadowbg"
 local BLIZZ_EDGE = "ui-damagemeters-bar-shadowedge"
-local shadeTex -- gradient colours, made when the look is installed
+local shadeTex -- gradient colors, made when the look is installed
 
 local Blizzard = { stock = true }
 
 -- A 20px top band from half the body's strength up to it, over a flat black
 -- body, both hung off the bg texture's rect (which paints nothing). The
--- configured colour is not used; its opacity is.
+-- configured color is not used; its opacity is.
 function Blizzard.WindowBg(texture, _, _, _, a)
     local parts = windowArt[texture]
     if not parts then
-        local hostFrame = texture:GetParent()
+        local parent = texture:GetParent()
         local layer, sub = texture:GetDrawLayer()
         parts = {}
         for index = 1, 2 do
-            parts[index] = hostFrame:CreateTexture(nil, layer, nil, sub)
+            parts[index] = parent:CreateTexture(nil, layer, nil, sub)
             GradientBase(parts[index])
         end
         parts[1]:SetPoint("TOPLEFT", texture, "TOPLEFT", 0, 0)
@@ -179,7 +179,7 @@ function Blizzard.WindowBg(texture, _, _, _, a)
     parts[2]:SetGradient("VERTICAL", shadeTex.lo, shadeTex.lo)
 end
 
--- The header colour is not used; its opacity is.
+-- The header color is not used; its opacity is.
 function Blizzard.HeaderBg(texture, red, green, blue, a)
     if AtlasExists(BLIZZ_HEADER) then
         texture:SetAtlas(BLIZZ_HEADER)
@@ -189,7 +189,7 @@ function Blizzard.HeaderBg(texture, red, green, blue, a)
     end
 end
 
--- The stock track (set up with the row's art) takes no colour.
+-- The stock track (set up with the row's art) takes no color.
 function Blizzard.RowBg(texture, red, green, blue, a)
     if AtlasExists(BLIZZ_TRACK) then return end
     texture:SetColorTexture(red, green, blue, a)
@@ -197,38 +197,38 @@ end
 
 -- The stock track 2px outside the fill and its edge highlight over it, set
 -- up once per row (WoW Forever wears it too: a bar texture, not frame art).
-local function BlizzTrack(line, artTex)
-    local fillTex = line.fill
+local function BlizzTrack(row, artTex)
+    local fill = row.fill
     if AtlasExists(BLIZZ_TRACK) then
-        local backdrop = line.bg
+        local backdrop = row.bg
         backdrop:SetAtlas(BLIZZ_TRACK)
         backdrop:SetVertexColor(1, 1, 1, 1)
         backdrop:ClearAllPoints()
-        backdrop:SetPoint("TOPLEFT", fillTex, "TOPLEFT", -2, 2)
-        backdrop:SetPoint("BOTTOMRIGHT", fillTex, "BOTTOMRIGHT", 2, -2)
+        backdrop:SetPoint("TOPLEFT", fill, "TOPLEFT", -2, 2)
+        backdrop:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", 2, -2)
     end
     if AtlasExists(BLIZZ_EDGE) then
-        local edge = fillTex:CreateTexture(nil, "OVERLAY", nil, 6)
+        local edge = fill:CreateTexture(nil, "OVERLAY", nil, 6)
         edge:SetAtlas(BLIZZ_EDGE)
-        edge:SetPoint("TOPLEFT", fillTex, "TOPLEFT", -2, 2)
-        edge:SetPoint("BOTTOMRIGHT", fillTex, "BOTTOMRIGHT", 2, -2)
+        edge:SetPoint("TOPLEFT", fill, "TOPLEFT", -2, 2)
+        edge:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", 2, -2)
         artTex.edge = edge
     end
 end
 
--- The user's bar texture keeps its colour; the bevel the stock fill bakes in
+-- The user's bar texture keeps its color; the bevel the stock fill bakes in
 -- is drawn over the filled part (four gradient strips on the fill texture,
 -- so they follow the value), with the track under the fill. The strips are
 -- sized from the fill's height and re-anchor only when the fill texture
 -- object (a path change can make a new one) or that height changes. The fill
--- fades by its colour's alpha, so its art fades with it.
-function Blizzard.RowStyled(line, dragMove)
-    local fillTex = line.fill
-    local artTex = rowArt[line]
+-- fades by its color's alpha, so its art fades with it.
+function Blizzard.RowStyled(row, dm)
+    local fill = row.fill
+    local artTex = rowArt[row]
     if not artTex then
         artTex = {}
         for index = 1, 4 do
-            artTex[index] = fillTex:CreateTexture(nil, "OVERLAY", nil, -3)
+            artTex[index] = fill:CreateTexture(nil, "OVERLAY", nil, -3)
             GradientBase(artTex[index])
         end
         -- VERTICAL runs bottom to top, HORIZONTAL left to right.
@@ -236,37 +236,37 @@ function Blizzard.RowStyled(line, dragMove)
         artTex[2]:SetGradient("VERTICAL", shadeTex.bottom, shadeTex.clear)
         artTex[3]:SetGradient("HORIZONTAL", shadeTex.ends, shadeTex.clear)
         artTex[4]:SetGradient("HORIZONTAL", shadeTex.clear, shadeTex.ends)
-        BlizzTrack(line, artTex)
-        rowArt[line] = artTex
+        BlizzTrack(row, artTex)
+        rowArt[row] = artTex
     end
-    local fadeTicker, hgt = fillTex:GetStatusBarTexture(), dragMove.barHeight
-    if fadeTicker and (artTex.tex ~= fadeTicker or artTex.h ~= hgt) then
-        artTex.tex, artTex.h = fadeTicker, hgt
-        local topY = math.max(2, math.floor(hgt * 0.2))
+    local barTex, hgt = fill:GetStatusBarTexture(), dm.barHeight
+    if barTex and (artTex.tex ~= barTex or artTex.h ~= hgt) then
+        artTex.tex, artTex.h = barTex, hgt
+        local top = math.max(2, math.floor(hgt * 0.2))
         local bottom = math.max(1, math.floor(hgt * 0.1))
         local ends = math.max(2, math.floor(hgt * 0.15))
         local s = artTex[1]
         s:ClearAllPoints()
-        s:SetPoint("TOPLEFT", fadeTicker, "TOPLEFT", 0, 0)
-        s:SetPoint("TOPRIGHT", fadeTicker, "TOPRIGHT", 0, 0)
-        s:SetHeight(topY)
+        s:SetPoint("TOPLEFT", barTex, "TOPLEFT", 0, 0)
+        s:SetPoint("TOPRIGHT", barTex, "TOPRIGHT", 0, 0)
+        s:SetHeight(top)
         s = artTex[2]
         s:ClearAllPoints()
-        s:SetPoint("BOTTOMLEFT", fadeTicker, "BOTTOMLEFT", 0, 0)
-        s:SetPoint("BOTTOMRIGHT", fadeTicker, "BOTTOMRIGHT", 0, 0)
+        s:SetPoint("BOTTOMLEFT", barTex, "BOTTOMLEFT", 0, 0)
+        s:SetPoint("BOTTOMRIGHT", barTex, "BOTTOMRIGHT", 0, 0)
         s:SetHeight(bottom)
         s = artTex[3]
         s:ClearAllPoints()
-        s:SetPoint("TOPLEFT", fadeTicker, "TOPLEFT", 0, 0)
-        s:SetPoint("BOTTOMLEFT", fadeTicker, "BOTTOMLEFT", 0, 0)
+        s:SetPoint("TOPLEFT", barTex, "TOPLEFT", 0, 0)
+        s:SetPoint("BOTTOMLEFT", barTex, "BOTTOMLEFT", 0, 0)
         s:SetWidth(ends)
         s = artTex[4]
         s:ClearAllPoints()
-        s:SetPoint("TOPRIGHT", fadeTicker, "TOPRIGHT", 0, 0)
-        s:SetPoint("BOTTOMRIGHT", fadeTicker, "BOTTOMRIGHT", 0, 0)
+        s:SetPoint("TOPRIGHT", barTex, "TOPRIGHT", 0, 0)
+        s:SetPoint("BOTTOMRIGHT", barTex, "BOTTOMRIGHT", 0, 0)
         s:SetWidth(ends)
     end
-    local a = dragMove.barFillAlpha
+    local a = dm.barFillAlpha
     for index = 1, 4 do
         artTex[index]:SetAlpha(a)
     end
@@ -372,7 +372,7 @@ function Classic.WindowBg(texture, red, green, blue, a)
     Tile(tile, red, green, blue, a)
 end
 
--- A lighter band of the window's tile (the header colour is not used; its
+-- A lighter band of the window's tile (the header color is not used; its
 -- opacity is), lifted so a black window still gets a visible band.
 function Classic.HeaderBg(texture, _, _, _, a, winR, winG, winB)
     Tile(
@@ -384,7 +384,7 @@ function Classic.HeaderBg(texture, _, _, _, a, winR, winG, winB)
     )
 end
 
--- One physical pixel in the rim's grey, whatever the header line settings say.
+-- One physical pixel in the rim's gray, whatever the header line settings say.
 function Classic.HeaderLine(texture)
     local Pix = CUI.PP
     texture:SetHeight(Pix.Scale(Pix.mult))
@@ -549,7 +549,7 @@ end
 
 -- The window wears its frame over a flat black body spanning it (from the
 -- line's inner edge; Heavy Bronze: tucked under the band) at Blizzard
--- Style's strength times the opacity (the configured colour is not used),
+-- Style's strength times the opacity (the configured color is not used),
 -- both made once per window; the bg texture itself paints nothing.
 local function FvWindowBg(texture, _, _, _, a)
     local body = windowArt[texture]
@@ -566,7 +566,7 @@ local function FvWindowBg(texture, _, _, _, a)
     body:SetColorTexture(0, 0, 0, 245 / 255 * a)
 end
 
--- The header band (the header colour is not used; its opacity is). An atlas
+-- The header band (the header color is not used; its opacity is). An atlas
 -- cannot be cropped, so the cut is drawn from the atlas's sheet file at its
 -- coords; set up once per texture, every later call sets the opacity only.
 local function FvHeaderBg(texture, _, _, _, a)
@@ -598,13 +598,13 @@ local function UseForever()
         Look[key] = value
     end
     if CUI.ForeverBorderOK() then
-        local dragMove = CUI._ModuleNS[DM_ADDON]
-        frameKind = dragMove and dragMove.DMFvKindShared and dragMove.DMFvKindShared() or nil
+        local dmNS = CUI._ModuleNS[DM_ADDON]
+        frameKind = dmNS and dmNS.DMFvKindShared and dmNS.DMFvKindShared() or nil
         -- Heavy Bronze takes the Damage Meters windows' own insets (only they
         -- offer it, so their table is there whenever it is picked) and clips
         -- the rows inside them, as their viewport clips theirs.
         if frameKind == "heavy" then
-            FV.heavyInset, FV.heavyBodyInset = dragMove.DM_FV.heavyInset, dragMove.DM_FV.heavyBodyInset
+            FV.heavyInset, FV.heavyBodyInset = dmNS.DM_FV.heavyInset, dmNS.DM_FV.heavyBodyInset
             Look.clipRows = true
         end
         Look.inset = frameKind == "heavy" and FV.heavyInset or FV.inset
@@ -713,13 +713,13 @@ function mod.LayoutHeaderButtons(surface, px, lift)
         local button = entries[index]
         if button:IsShown() then
             num = num + 1
-            local winWidth = px
-            if button.isText then winWidth = math.ceil(button.label:GetStringWidth() or 0) + 12 end
-            button:SetSize(winWidth, px)
+            local width = px
+            if button.isText then width = math.ceil(button.label:GetStringWidth() or 0) + 12 end
+            button:SetSize(width, px)
             if not button.isText then Look.SeatHeaderIcon(button, px) end
             button:ClearAllPoints()
             button:SetPoint("RIGHT", header, "RIGHT", -(used + pad * num + 2), lift or 0)
-            used = used + winWidth
+            used = used + width
             leftmost = button
         end
     end
@@ -737,12 +737,12 @@ local nearL, nearR, nearT, nearB
 
 local function GatherTargets(self)
     wipe(targets)
-    local dragMove = CUI._ModuleNS[DM_ADDON]
-    local windows = dragMove and dragMove._windows
+    local dmNS = CUI._ModuleNS[DM_ADDON]
+    local windows = dmNS and dmNS._windows
     if type(windows) == "table" then
         for index = 1, #windows do
-            local wid = windows[index]
-            local frame = type(wid) == "table" and wid.frame
+            local entry = windows[index]
+            local frame = type(entry) == "table" and entry.frame
             if frame and frame ~= self then targets[#targets + 1] = frame end
         end
     else
@@ -759,29 +759,29 @@ local function Plain(val) return not issecretvalue(val) and val ~= nil end
 
 -- The shown target nearest the rect: the smallest edge-to-edge gap (0 when
 -- they overlap), the first in list order on a tie. Its edges land in near*.
-local function Closest(leftX, topY, winWidth, winHeight)
-    local right, bottom = leftX + winWidth, topY - winHeight
+local function Closest(left, top, winWidth, winHeight)
+    local right, bottom = left + winWidth, top - winHeight
     local best, bestDist
     for index = 1, #targets do
         local frame = targets[index]
         if frame:GetParent() == UIParent and frame:IsShown() then
-            local left, region, top, b = frame:GetLeft(), frame:GetRight(), frame:GetTop(), frame:GetBottom()
-            if Plain(left) and Plain(region) and Plain(top) and Plain(b) then
+            local l, r, t, b = frame:GetLeft(), frame:GetRight(), frame:GetTop(), frame:GetBottom()
+            if Plain(l) and Plain(r) and Plain(t) and Plain(b) then
                 local gx, gy = 0, 0
-                if right < left then
-                    gx = left - right
-                elseif leftX > region then
-                    gx = leftX - region
+                if right < l then
+                    gx = l - right
+                elseif left > r then
+                    gx = left - r
                 end
-                if bottom > top then
-                    gy = bottom - top
-                elseif topY < b then
-                    gy = b - topY
+                if bottom > t then
+                    gy = bottom - t
+                elseif top < b then
+                    gy = b - top
                 end
                 local dist = gx * gx + gy * gy
                 if not bestDist or dist < bestDist then
                     best, bestDist = frame, dist
-                    nearL, nearR, nearT, nearB = left, region, top, b
+                    nearL, nearR, nearT, nearB = l, r, t, b
                 end
             end
         end
@@ -792,52 +792,52 @@ end
 -- Edge snap for a drag: per axis the closest of left-to-left, right-to-right,
 -- beside it on the right, beside it on the left (top-to-top, bottom-to-bottom,
 -- stacked below, stacked above), taken within SNAP_DIST.
-local function SnapMove(self, leftX, topY)
+local function SnapMove(self, left, top)
     local winWidth, winHeight = self:GetWidth(), self:GetHeight()
-    if not Closest(leftX, topY, winWidth, winHeight) then return leftX, topY end
-    local best, snapped = SNAP_DIST + 1, leftX
-    local skinData = math.abs(leftX - nearL)
-    if skinData < best then
-        best, snapped = skinData, nearL
+    if not Closest(left, top, winWidth, winHeight) then return left, top end
+    local best, snapped = SNAP_DIST + 1, left
+    local gap = math.abs(left - nearL)
+    if gap < best then
+        best, snapped = gap, nearL
     end
-    skinData = math.abs(leftX + winWidth - nearR)
-    if skinData < best then
-        best, snapped = skinData, nearR - winWidth
+    gap = math.abs(left + winWidth - nearR)
+    if gap < best then
+        best, snapped = gap, nearR - winWidth
     end
-    skinData = math.abs(leftX - nearR)
-    if skinData < best then
-        best, snapped = skinData, nearR
+    gap = math.abs(left - nearR)
+    if gap < best then
+        best, snapped = gap, nearR
     end
-    skinData = math.abs(leftX + winWidth - nearL)
-    if skinData < best then
-        best, snapped = skinData, nearL - winWidth
+    gap = math.abs(left + winWidth - nearL)
+    if gap < best then
+        best, snapped = gap, nearL - winWidth
     end
-    if best <= SNAP_DIST then leftX = snapped end
-    best, snapped = SNAP_DIST + 1, topY
-    skinData = math.abs(topY - nearT)
-    if skinData < best then
-        best, snapped = skinData, nearT
+    if best <= SNAP_DIST then left = snapped end
+    best, snapped = SNAP_DIST + 1, top
+    gap = math.abs(top - nearT)
+    if gap < best then
+        best, snapped = gap, nearT
     end
-    skinData = math.abs(topY - winHeight - nearB)
-    if skinData < best then
-        best, snapped = skinData, nearB + winHeight
+    gap = math.abs(top - winHeight - nearB)
+    if gap < best then
+        best, snapped = gap, nearB + winHeight
     end
-    skinData = math.abs(topY - nearB)
-    if skinData < best then
-        best, snapped = skinData, nearB
+    gap = math.abs(top - nearB)
+    if gap < best then
+        best, snapped = gap, nearB
     end
-    skinData = math.abs(topY - winHeight - nearT)
-    if skinData < best then
-        best, snapped = skinData, nearT + winHeight
+    gap = math.abs(top - winHeight - nearT)
+    if gap < best then
+        best, snapped = gap, nearT + winHeight
     end
-    if best <= SNAP_DIST then topY = snapped end
-    return leftX, topY
+    if best <= SNAP_DIST then top = snapped end
+    return left, top
 end
 
 -- Size snap for a resize: each dimension takes the nearest window's within
 -- SNAP_DIST.
-local function SnapSize(self, leftX, topY, winWidth, winHeight)
-    local near = Closest(leftX, topY, self:GetWidth(), self:GetHeight())
+local function SnapSize(self, left, top, winWidth, winHeight)
+    local near = Closest(left, top, self:GetWidth(), self:GetHeight())
     if not near then return winWidth, winHeight end
     local wid, hgt = near:GetWidth(), near:GetHeight()
     if Plain(wid) and math.abs(winWidth - wid) <= SNAP_DIST then winWidth = wid end
@@ -989,8 +989,8 @@ function mod.AttachChrome(widget, owner)
         gripBtn:SetAlpha(0)
         lockBtn:SetAlpha(0)
         -- A menu opened from this window's header closes with it.
-        local ownerFrame = CUI.ContextMenuOwner()
-        if ownerFrame and ownerFrame:GetParent() == header then CUI.CloseContextMenu() end
+        local menuOwner = CUI.ContextMenuOwner()
+        if menuOwner and menuOwner:GetParent() == header then CUI.CloseContextMenu() end
     end)
 
     local function Cursor()
@@ -1018,12 +1018,12 @@ function mod.AttachChrome(widget, owner)
         dragger:Hide()
         wipe(targets)
         if not moved then return end
-        local leftX, topY = Corner(widget)
-        if not leftX then return end
-        leftX, topY = Pix.Snap(leftX), Pix.Snap(topY)
+        local left, top = Corner(widget)
+        if not left then return end
+        left, top = Pix.Snap(left), Pix.Snap(top)
         widget:ClearAllPoints()
-        widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
-        owner.SaveMove(leftX, topY)
+        widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+        owner.SaveMove(left, top)
     end
     dragger:SetScript("OnUpdate", function()
         if not IsMouseButtonDown("LeftButton") then
@@ -1035,29 +1035,29 @@ function mod.AttachChrome(widget, owner)
             if math.abs(posX - cursorX) + math.abs(posY - cursorY) <= DRAG_START then return end
             moved = true
         end
-        local leftX, topY = startL + (posX - cursorX), startT + (posY - cursorY)
+        local left, top = startL + (posX - cursorX), startT + (posY - cursorY)
         if not snapOff then
-            leftX, topY = SnapMove(widget, leftX, topY)
+            left, top = SnapMove(widget, left, top)
         end
-        leftX, topY = Pix.Snap(leftX), Pix.Snap(topY)
-        if leftX == lastL and topY == lastT then return end
-        lastL, lastT = leftX, topY
+        left, top = Pix.Snap(left), Pix.Snap(top)
+        if left == lastL and top == lastT then return end
+        lastL, lastT = left, top
         widget:ClearAllPoints()
-        widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
+        widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
     end)
-    header:SetScript("OnMouseDown", function(_, btnFrame)
-        if btnFrame ~= "LeftButton" or not CanStart() then return end
-        local leftX, topY = Corner(widget)
-        if not leftX then return end
+    header:SetScript("OnMouseDown", function(_, button)
+        if button ~= "LeftButton" or not CanStart() then return end
+        local left, top = Corner(widget)
+        if not left then return end
         cursorX, cursorY = Cursor()
-        startL, startT = leftX, topY
+        startL, startT = left, top
         moved, lastL, lastT = false, nil, nil
         snapOff = owner.SnapDisabled()
         GatherTargets(widget)
         dragger:Show()
     end)
-    header:SetScript("OnMouseUp", function(_, btnFrame)
-        if btnFrame == "LeftButton" and dragger:IsShown() then EndDrag() end
+    header:SetScript("OnMouseUp", function(_, button)
+        if button == "LeftButton" and dragger:IsShown() then EndDrag() end
     end)
 
     -- Grip resize from the pinned top-left corner, never past the screen's
@@ -1106,14 +1106,14 @@ function mod.AttachChrome(widget, owner)
         widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", pinL, pinT)
         widget:SetSize(winWidth, winHeight)
     end)
-    gripBtn:SetScript("OnMouseDown", function(_, btnFrame)
-        if btnFrame ~= "LeftButton" or not CanStart() then return end
-        local leftX, topY = Corner(widget)
-        if not leftX then return end
+    gripBtn:SetScript("OnMouseDown", function(_, button)
+        if button ~= "LeftButton" or not CanStart() then return end
+        local left, top = Corner(widget)
+        if not left then return end
         widget:ClearAllPoints()
-        widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
-        owner.PinPosition(leftX, topY)
-        pinL, pinT = leftX, topY
+        widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+        owner.PinPosition(left, top)
+        pinL, pinT = left, top
         cursorX, cursorY = Cursor()
         startW, startH = widget:GetWidth(), widget:GetHeight()
         axis, shiftWas = nil, false
@@ -1123,8 +1123,8 @@ function mod.AttachChrome(widget, owner)
         chrome.resizing = true
         sizer:Show()
     end)
-    gripBtn:SetScript("OnMouseUp", function(_, btnFrame)
-        if btnFrame == "LeftButton" and sizer:IsShown() then EndResize() end
+    gripBtn:SetScript("OnMouseUp", function(_, button)
+        if button == "LeftButton" and sizer:IsShown() then EndResize() end
     end)
 
     UpdateLockIcon()

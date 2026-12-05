@@ -159,7 +159,7 @@ do
         end
     end
 
-    local flightMemo = { key = nil, from = {}, cameFrom = {} }
+    local flightMemo = { key = nil, from = {}, prev = {} }
     local function FlightTable(ctx, net, masters, from)
         local key = ctx.faction .. ":" .. ctx.knownVersion
         if flightMemo.key ~= key then
