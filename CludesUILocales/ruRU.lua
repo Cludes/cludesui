@@ -6336,7 +6336,7 @@ L["FPS/MS Scale"] = "Масштаб FPS/MS"
 -- == ForeverEssentials module (v9.7.8 update) ================================
 L["Active Stance"] = "Активная стойка"
 L["Bobber not found: keep it on screen, cast again, or right-click it to reel in."] = "Поплавок не найден: держите его на экране, забросьте снова или щелкните по нему правой кнопкой, чтобы подсечь."
-L["Land at the next flight point"] = "Приземлиться в следующей точке полета"
+L["Land at the next flight point."] = "Приземлиться в следующей точке полета"
 L["Delete Junk Item"] = "Удалить хлам"
 L["Then Ctrl + Left Click the item again to delete it."] = "Затем снова Ctrl + левый клик по предмету, чтобы удалить его."
 L["Ctrl + Left Click: delete"] = "Ctrl + левый клик: удалить"

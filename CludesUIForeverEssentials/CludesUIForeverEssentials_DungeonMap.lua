@@ -133,7 +133,7 @@ local function PinEnter(pin)
     if entry.tag then GameTooltip:AddLine(CUI.L(({ rare = "Rare", optional = "Optional", quest = "Quest boss", chest = "Chest" })[entry.tag]), Pal.muted[1], Pal.muted[2], Pal.muted[3]) end
     if killed[entry.boss.npc] then GameTooltip:AddLine(CUI.L("Killed this run"), Pal.green[1], Pal.green[2], Pal.green[3]) end
     if module.BossKills then module.BossKills.AddToTooltip(GameTooltip, entry.boss) end
-    GameTooltip:AddLine(CUI.L(killed[entry.boss.npc] and "Click: mark not killed" or "Click: mark killed"), Pal.muted[1], Pal.muted[2], Pal.muted[3])
+    GameTooltip:AddLine(CUI.L(killed[entry.boss.npc] and "Click: Mark as not killed" or "Click: Mark as killed"), Pal.muted[1], Pal.muted[2], Pal.muted[3])
     GameTooltip:Show()
 end
 
@@ -258,7 +258,6 @@ end
 -------------------------------------------------------------------------------
 local function Secret(v) return v ~= nil and issecretvalue and issecretvalue(v) end
 
--- Your position in the dungeon (world yards, x north, y west), or nil.
 -- Where you are: world yards (x north, y west) and source "", or, where the
 -- game hides those, your place on its dungeon map (x east, y south, 0 to 1)
 -- and source "#<map id>". nil when both are hidden.
@@ -389,7 +388,7 @@ function DrawYou()
         -- While the map learns how it lines up (it needs the entrance and a
         -- kill) the footer says so. Where the game hides your position, as
         -- in every Forever dungeon, it says nothing: there is nothing to wait for.
-        yardsText:SetText((dungeon and x) and CUI.L("learning map") or "")
+        yardsText:SetText((dungeon and x) and CUI.L("Learning map") or "")
         return
     end
     local u, v = ToPicture(fit, x, y)

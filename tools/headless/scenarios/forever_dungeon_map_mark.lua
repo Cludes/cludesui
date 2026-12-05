@@ -43,3 +43,20 @@ OUT:write("== clicked again: next " .. back.boss.name .. "; " .. Footer() .. "\n
 pin:GetScript("OnMouseUp")(pin, "RightButton")
 local _, _, same = DM.State()
 OUT:write("== right-click does nothing: next " .. same.boss.name .. "\n")
+
+-- The pin's tooltip, before and after a hand mark, and the footer's corner
+-- (the map learning its line-up while the game gives a position).
+local tip = {}
+GameTooltip.AddLine = function(_, text) tip[#tip + 1] = tostring(text) end
+local function Tip()
+    wipe(tip)
+    pin:GetScript("OnEnter")(pin)
+    return table.concat(tip, " / ")
+end
+OUT:write("== pin tooltip: " .. Tip() .. "\n")
+pin:GetScript("OnMouseUp")(pin, "LeftButton")
+OUT:write("== pin tooltip, marked: " .. Tip() .. "\n")
+UnitPosition = function() return 100, 200, 0, 36 end
+DM.DrawYou()
+local _, _, _, yards = DM.You()
+OUT:write("== footer corner with a position: " .. tostring(yards:GetText()) .. "\n")

@@ -97,7 +97,7 @@ local flight -- the flight in progress
 local F = module.Feature("flightTimer", DEFAULTS, { point = "CENTER", relPoint = "CENTER", x = 0, y = 250 })
 local Get, Cfg, Read, Enabled = F.Get, F.Cfg, F.Read, F.Enabled
 
--- The display's full height, centred on the track: end names above it, stop
+-- The display's full height, centered on the track: end names above it, stop
 -- icons and names below (the same room the stop strip clips to).
 local function BoxHeight()
     local separator = Get("showSeparator") and Get("separatorHeight") or 0
@@ -128,8 +128,8 @@ end
 -- The time text of flight fl at elapsed seconds: the time left, plus the
 -- full time with Show Total Time.
 local function TimeLeft(fl, elapsed)
-    local leftX = FormatTime(fl.eta - elapsed)
-    return Get("showTotal") and (leftX .. " / " .. FormatTime(fl.eta)) or leftX
+    local text = FormatTime(fl.eta - elapsed)
+    return Get("showTotal") and (text .. " / " .. FormatTime(fl.eta)) or text
 end
 
 local function FillColor()
@@ -175,9 +175,9 @@ end
 local function StyleFont(fontStr, size) CUI.ApplyModuleFont(fontStr, nil, size, "essentials") end
 
 -- A mark on the route (an end, a stop, "you"): an icon with a label.
-local function NewMark(hostFrame, texture, wid, hgt)
+local function NewMark(parent, texture, wid, hgt)
     local m =
-        { icon = hostFrame:CreateTexture(nil, "OVERLAY"), label = hostFrame:CreateFontString(nil, "OVERLAY") }
+        { icon = parent:CreateTexture(nil, "OVERLAY"), label = parent:CreateFontString(nil, "OVERLAY") }
     m.icon:SetTexture(texture)
     m.icon:SetSize(wid, hgt or wid)
     m.label:SetWordWrap(false)
@@ -185,21 +185,21 @@ local function NewMark(hostFrame, texture, wid, hgt)
 end
 
 -- text: a string shows icon and label, nil the icon alone, false neither.
-local function ShowMark(m, textValue)
-    m.icon:SetShown(textValue ~= false)
+local function ShowMark(m, text)
+    m.icon:SetShown(text ~= false)
     m.icon:SetAlpha(1)
-    m.label:SetShown(textValue and true or false)
+    m.label:SetShown(text and true or false)
     m.label:SetAlpha(1)
-    if textValue then
+    if text then
         StyleFont(m.label, Get("destSize"))
-        m.label:SetText(textValue)
+        m.label:SetText(text)
     end
 end
 
 -- ShowMark's text for a mark shown only when show; with names off, icon only.
-local function MarkText(show, name, nameList)
+local function MarkText(show, name, showNames)
     if not show then return false end
-    return nameList and (name or "") or nil
+    return showNames and (name or "") or nil
 end
 
 -- Every function below draws into a display b (the bar on screen, or the
@@ -224,8 +224,8 @@ local function ScrollStrip(b, fl, elapsed)
     end
     local flown = elapsed / fl.eta * fl.yards
     for k = 1, #fl.points - 2 do
-        local posY = fl.points[k + 1].yards
-        if posY and posY <= flown then
+        local stopYards = fl.points[k + 1].yards
+        if stopYards and stopYards <= flown then
             b.stops[k].icon:SetAlpha(0.4)
             b.stops[k].label:SetAlpha(0.4)
         end
@@ -233,23 +233,23 @@ local function ScrollStrip(b, fl, elapsed)
 end
 
 -- A side-scroller: the two ends hold still at the track's ends and "you" at
--- its centre. Stops scroll in from the right as they near, cross "you" the
+-- its center. Stops scroll in from the right as they near, cross "you" the
 -- moment they are reached, and run out to the left.
 local function LayoutRoute(b, fl)
     local points = fl and fl.points
     local num = points and #points or 0
-    local nameList = Get("destText") ~= "none"
+    local showNames = Get("destText") ~= "none"
     local dx, dy = Get("destX"), Get("destY")
     local level = b.track:GetFrameLevel() + 3
     b.over:SetFrameLevel(level)
     b.clip:SetFrameLevel(level)
 
-    -- The ends: a dot in the fill colour (Show End Caps) with the node's name
+    -- The ends: a dot in the fill color (Show End Caps) with the node's name
     -- above it; a hidden dot still places its name.
     local caps = Get("showEndCaps")
     for index = 1, 2 do
         local m, side = b.ends[index], index == 1 and "LEFT" or "RIGHT"
-        ShowMark(m, MarkText(num > 0, num > 0 and points[index == 1 and 1 or num].name, nameList))
+        ShowMark(m, MarkText(num > 0, num > 0 and points[index == 1 and 1 or num].name, showNames))
         if not caps then m.icon:Hide() end
         m.icon:SetVertexColor(FillColor())
         m.label:ClearAllPoints()
@@ -286,27 +286,27 @@ local function LayoutRoute(b, fl)
     -- b.stops[k] is the stop at points[k + 1]; leftovers from a longer
     -- route are hidden.
     for k = 1, math.max(num - 2, #b.stops) do
-        local posY = scroll and k <= num - 2 and points[k + 1].yards
+        local stopYards = scroll and k <= num - 2 and points[k + 1].yards
         local m = b.stops[k]
-        if posY and not m then
+        if stopYards and not m then
             m = NewMark(clip.strip, STOP_ICON, PIN_SIZE)
             b.stops[k] = m
         end
         if m then
-            ShowMark(m, MarkText(posY, posY and points[k + 1].name, nameList))
+            ShowMark(m, MarkText(stopYards, stopYards and points[k + 1].name, showNames))
             m.label:ClearAllPoints()
             m.label:SetPoint("TOP", m.icon, "BOTTOM", 0, -4 - Rise(PIN_SIZE))
-            if posY then
+            if stopYards then
                 m.icon:ClearAllPoints()
-                m.icon:SetPoint("CENTER", clip.strip, "CENTER", posY / fl.yards * fl.eta * clip.pps, 0)
+                m.icon:SetPoint("CENTER", clip.strip, "CENTER", stopYards / fl.yards * fl.eta * clip.pps, 0)
             end
         end
     end
     if scroll then ScrollStrip(b, fl, math.max(0, math.min(GetTime() - fl.start, fl.eta))) end
 
-    -- "You are here": a white post at the centre, where each stop is reached;
+    -- "You are here": a white post at the center, where each stop is reached;
     -- a direct flight has no stops to reach, so none.
-    ShowMark(b.you, MarkText(scroll, CUI.L("You"), nameList))
+    ShowMark(b.you, MarkText(scroll, CUI.L("You"), showNames))
     local iconTex = b.you.icon
     local height = Get("separatorHeight")
     local texture, size = Get("borderTexture"), Get("borderSize")
@@ -349,11 +349,11 @@ end
 local RequestLanding -- the early exit button's click; defined with the flight code
 
 -- Separate hosts let size 0 hide the border without hiding the track or button.
-local function StyleBorder(ownerFrame, isExit)
+local function StyleBorder(host, isExit)
     local Pix = CUI.PP
-    local owner = ownerFrame.travelBorder
+    local owner = host.travelBorder
     if isExit and not Get("exitBorder") then
-        Pix.HideBorder(ownerFrame)
+        Pix.HideBorder(host)
         if owner then
             CUI.HideBorderStyle(owner)
             owner:Hide()
@@ -378,29 +378,29 @@ local function StyleBorder(ownerFrame, isExit)
             size = math.max(0, math.min(Get("borderSize"), cap))
             red, green, blue = Get("borderR"), Get("borderG"), Get("borderB")
         end
-        if Pix.GetBorders(ownerFrame) then
-            Pix.UpdateBorder(ownerFrame, size, red, green, blue, 1)
+        if Pix.GetBorders(host) then
+            Pix.UpdateBorder(host, size, red, green, blue, 1)
         else
-            Pix.CreateBorder(ownerFrame, red, green, blue, 1, size, "OVERLAY", 2)
+            Pix.CreateBorder(host, red, green, blue, 1, size, "OVERLAY", 2)
         end
         if size > 0 then
-            Pix.ShowBorder(ownerFrame)
+            Pix.ShowBorder(host)
         else
-            Pix.HideBorder(ownerFrame)
+            Pix.HideBorder(host)
         end
         return
     end
-    Pix.HideBorder(ownerFrame)
+    Pix.HideBorder(host)
     if not owner then
-        owner = CreateFrame("Frame", nil, ownerFrame)
-        owner:SetAllPoints(ownerFrame)
-        ownerFrame.travelBorder = owner
+        owner = CreateFrame("Frame", nil, host)
+        owner:SetAllPoints(host)
+        host.travelBorder = owner
     end
     owner:SetFrameLevel(
-        Get("borderBehind") and math.max(0, ownerFrame:GetFrameLevel() - 1) or ownerFrame:GetFrameLevel() + 1
+        Get("borderBehind") and math.max(0, host:GetFrameLevel() - 1) or host:GetFrameLevel() + 1
     )
     local size, texture = Get("borderSize"), Get("borderTexture")
-    local prefixText = isExit and "exitBorder" or "borderTexture"
+    local keyPrefix = isExit and "exitBorder" or "borderTexture"
     CUI.ApplyBorderStyle(
         owner,
         size,
@@ -409,8 +409,8 @@ local function StyleBorder(ownerFrame, isExit)
         Get("borderB"),
         1,
         texture,
-        Get(prefixText .. "Offset"),
-        Get(prefixText .. "OffsetY"),
+        Get(keyPrefix .. "Offset"),
+        Get(keyPrefix .. "OffsetY"),
         Get("borderTextureShiftX"),
         Get("borderTextureShiftY"),
         nil,
@@ -420,7 +420,7 @@ local function StyleBorder(ownerFrame, isExit)
     )
 end
 
--- Early exit button right of the bar, built on first enable. Greyed out once a
+-- Early exit button right of the bar, built on first enable. Grayed out once a
 -- landing is requested, as Blizzard's leave button does.
 local function StyleExit(b, fl)
     local button = b.exit
@@ -438,7 +438,7 @@ local function StyleExit(b, fl)
         button:SetScript("OnClick", function() RequestLanding(b) end)
         button:SetScript(
             "OnEnter",
-            function(self) CUI.ShowWidgetTooltip(self, CUI.L("Land at the next flight point")) end
+            function(self) CUI.ShowWidgetTooltip(self, CUI.L("Land at the next flight point.")) end
         )
         button:SetScript("OnLeave", function() CUI.HideWidgetTooltip() end)
         b.exit = button
@@ -450,33 +450,33 @@ local function StyleExit(b, fl)
     button:Show()
 end
 
-local function StyleBar(widget, fl)
-    local track = widget.track
-    widget:SetSize(Get("width"), BoxHeight())
+local function StyleBar(bar, fl)
+    local track = bar.track
+    bar:SetSize(Get("width"), BoxHeight())
     track:SetHeight(Get("trackHeight"))
     track:SetStatusBarTexture(CUI.ResolveTexturePath(BAR_TEXTURES, Get("texture"), WHITE))
-    -- The fill's one alpha owner: a texture's SetAlpha and its colour alpha
+    -- The fill's one alpha owner: a texture's SetAlpha and its color alpha
     -- are the same channel. A plain SetValue does not reliably take the fill
     -- back from an armed SetTimerDuration, so an elapsed-only flight hides it.
-    local cr, cg, callback = FillColor()
-    track:SetStatusBarColor(cr, cg, callback, (fl and not fl.eta) and 0 or Get("fillOpacity") / 100)
+    local red, green, blue = FillColor()
+    track:SetStatusBarColor(red, green, blue, (fl and not fl.eta) and 0 or Get("fillOpacity") / 100)
     track.bg:SetTexture(CUI.ResolveTexturePath(BAR_TEXTURES, Get("bgTexture"), WHITE))
     track.bg:SetVertexColor(Get("bgR"), Get("bgG"), Get("bgB"), Get("bgA"))
     StyleBorder(track)
     -- The time sits left of the track, mirroring the early exit button on the
     -- right; under the track is the stop names' lane.
-    widget.time:SetShown(Get("timeText") ~= "none")
-    StyleFont(widget.time, Get("timeSize"))
-    widget.time:ClearAllPoints()
-    widget.time:SetPoint("RIGHT", widget, "LEFT", -PIN_SIZE / 2 - 6 + Get("timeX"), Get("timeY"))
-    LayoutRoute(widget, fl)
-    local spark = widget.spark
+    bar.time:SetShown(Get("timeText") ~= "none")
+    StyleFont(bar.time, Get("timeSize"))
+    bar.time:ClearAllPoints()
+    bar.time:SetPoint("RIGHT", bar, "LEFT", -PIN_SIZE / 2 - 6 + Get("timeX"), Get("timeY"))
+    LayoutRoute(bar, fl)
+    local spark = bar.spark
     if Get("showSpark") and fl and fl.eta and Get("fillOpacity") > 0 then
         if not spark then
             spark = track:CreateTexture(nil, "OVERLAY")
             spark:SetTexture("Interface\\AddOns\\CludesUI\\media\\textures\\shields\\pixels-glowline.tga")
             spark:SetBlendMode("ADD")
-            widget.spark = spark
+            bar.spark = spark
         end
         -- The fill texture's edge moves with the native timer, without polling.
         spark:ClearAllPoints()
@@ -487,43 +487,43 @@ local function StyleBar(widget, fl)
     elseif spark then
         spark:Hide()
     end
-    StyleExit(widget, fl)
+    StyleExit(bar, fl)
 end
 
 -- An invisible box around the whole display, sized by StyleBar: the unlock
 -- mover takes the frame's own size, so this gives it a grabbable area. The
 -- track is the thin line through its middle.
-local function BuildBar(hostFrame)
-    local widget = CreateFrame("Frame", nil, hostFrame)
-    local track = CreateFrame("StatusBar", nil, widget)
+local function BuildBar(parent)
+    local bar = CreateFrame("Frame", nil, parent)
+    local track = CreateFrame("StatusBar", nil, bar)
     track:SetPoint("LEFT")
     track:SetPoint("RIGHT")
     track:SetMinMaxValues(0, 1)
     track:SetValue(0)
     track.bg = track:CreateTexture(nil, "BACKGROUND")
     track.bg:SetAllPoints()
-    widget.track = track
-    widget.time = widget:CreateFontString(nil, "OVERLAY")
-    widget.time:SetJustifyH("RIGHT")
+    bar.track = track
+    bar.time = bar:CreateFontString(nil, "OVERLAY")
+    bar.time:SetJustifyH("RIGHT")
     -- Border hosts and their PP children sit above the track; marks stay on top.
-    widget.over = CreateFrame("Frame", nil, widget)
-    widget.over:SetAllPoints()
-    widget.ends = { NewMark(widget.over, WHITE, PIN_SIZE / 2), NewMark(widget.over, WHITE, PIN_SIZE / 2) }
-    widget.ends[1].icon:SetPoint("CENTER", widget, "LEFT")
-    widget.ends[2].icon:SetPoint("CENTER", widget, "RIGHT")
-    widget.you = NewMark(widget.over, WHITE, 2, PIN_SIZE + 4)
-    widget.you.icon:SetPoint("CENTER", widget, "CENTER")
+    bar.over = CreateFrame("Frame", nil, bar)
+    bar.over:SetAllPoints()
+    bar.ends = { NewMark(bar.over, WHITE, PIN_SIZE / 2), NewMark(bar.over, WHITE, PIN_SIZE / 2) }
+    bar.ends[1].icon:SetPoint("CENTER", bar, "LEFT")
+    bar.ends[2].icon:SetPoint("CENTER", bar, "RIGHT")
+    bar.you = NewMark(bar.over, WHITE, 2, PIN_SIZE + 4)
+    bar.you.icon:SetPoint("CENTER", bar, "CENTER")
     -- The stops ride a strip inside a clipping frame (see ScrollStrip).
-    widget.clip = CreateFrame("Frame", nil, widget)
-    widget.clip:SetClipsChildren(true)
-    widget.clip.strip = CreateFrame("Frame", nil, widget.clip)
-    widget.clip.strip:SetSize(1, 1)
-    widget.clip.glide = widget.clip.strip:CreateAnimationGroup()
-    widget.clip.glide.move = widget.clip.glide:CreateAnimation("Translation")
-    widget.clip.glide.move:SetSmoothing("NONE")
-    widget.clip.glide.move:SetDuration(SLIDE)
-    widget.stops = {}
-    return widget
+    bar.clip = CreateFrame("Frame", nil, bar)
+    bar.clip:SetClipsChildren(true)
+    bar.clip.strip = CreateFrame("Frame", nil, bar.clip)
+    bar.clip.strip:SetSize(1, 1)
+    bar.clip.glide = bar.clip.strip:CreateAnimationGroup()
+    bar.clip.glide.move = bar.clip.glide:CreateAnimation("Translation")
+    bar.clip.glide.move:SetSmoothing("NONE")
+    bar.clip.glide.move:SetDuration(SLIDE)
+    bar.stops = {}
+    return bar
 end
 
 local function CreateBar()
@@ -719,30 +719,30 @@ local preview -- view, bar, the sample route and the flight drawn from it
 local StartPreviewFlight
 
 local function PreviewTick()
-    local val, fl = preview, preview.flight
+    local pv, fl = preview, preview.flight
     local elapsed = GetTime() - fl.start
     -- The finished flight holds a moment, then the next one starts.
     if elapsed >= fl.eta + PREVIEW_HOLD then return StartPreviewFlight() end
     elapsed = math.min(elapsed, fl.eta)
-    val.bar.time:SetText(TimeLeft(fl, elapsed))
-    ScrollStrip(val.bar, fl, elapsed)
+    pv.bar.time:SetText(TimeLeft(fl, elapsed))
+    ScrollStrip(pv.bar, fl, elapsed)
 end
 
 StartPreviewFlight = function()
-    local val = preview
-    local fl, points = val.flight, val.points
+    local pv = preview
+    local fl, points = pv.flight, pv.points
     -- An early landing cuts the route short: refill it from the full one.
-    for index, p in ipairs(val.route) do
+    for index, p in ipairs(pv.route) do
         points[index] = p
     end
-    for index = #val.route + 1, #points do
+    for index = #pv.route + 1, #points do
         points[index] = nil
     end
-    fl.points, fl.yards, fl.start, fl.early = points, val.yards, GetTime(), nil
+    fl.points, fl.yards, fl.start, fl.early = points, pv.yards, GetTime(), nil
     fl.eta = PREVIEW_SECONDS
-    fl.lookahead = LOOKAHEAD * PREVIEW_SECONDS / (val.yards / Speed())
-    ArmTimer(val.bar, fl)
-    StyleBar(val.bar, fl)
+    fl.lookahead = LOOKAHEAD * PREVIEW_SECONDS / (pv.yards / Speed())
+    ArmTimer(pv.bar, fl)
+    StyleBar(pv.bar, fl)
     PreviewTick()
 end
 
@@ -783,69 +783,69 @@ end
 
 -- force: draw while the header is still being built (not shown yet).
 RefreshPreview = function(force)
-    local val = preview
-    if not (val and (force or val.view:IsVisible())) then return end
+    local pv = preview
+    if not (pv and (force or pv.view:IsVisible())) then return end
     RefreshPreviewNow()
 end
 
 RefreshPreviewNow = function()
-    local val = preview
+    local pv = preview
     -- Scaled down when the bar, the time on its left and the early exit
     -- button on its right are wider than the header.
     local wid = Get("width") + 2 * (PIN_SIZE / 2 + 6 + EXIT_SIZE)
-    local pw = val.view:GetParent():GetWidth()
-    local available = (pw > 0 and pw) or val.availableWidth or wid + 40
+    local pw = pv.view:GetParent():GetWidth()
+    local available = (pw > 0 and pw) or pv.availableWidth or wid + 40
     local scale = math.min(1, math.max(100, available - 40) / wid)
-    val.bar:SetScale(scale)
-    StyleBar(val.bar, val.flight)
-    val.previewHeight = BoxHeight() * scale + 30
-    val.view:SetHeight(val.previewHeight)
-    if val.onHeightChanged then val.onHeightChanged(val.previewHeight) end
+    pv.bar:SetScale(scale)
+    StyleBar(pv.bar, pv.flight)
+    pv.previewHeight = BoxHeight() * scale + 30
+    pv.view:SetHeight(pv.previewHeight)
+    if pv.onHeightChanged then pv.onHeightChanged(pv.previewHeight) end
 end
 
 -- parent -> the dress its size hook was made for: the options page pool
 -- (CludesUI_FramePool.lua) resets a kept header root before each build,
 -- which drops the hook, so a new dress (Pool.Gen) hooks again; a plain frame
 -- (no Gen) is hooked once.
-local hookedParents = {}
-local function CreateSettingsPreview(hostFrame, availableWidth, onHeightChanged)
-    local val = preview
-    if not val then
+local hookedParents = setmetatable({}, { __mode = "k" })
+local function CreateSettingsPreview(parent, availableWidth, onHeightChanged)
+    local pv = preview
+    if not pv then
         local route = PREVIEW_ROUTES[UnitFactionGroup("player")] or PREVIEW_ROUTES.Alliance
-        val = { route = {}, points = {}, flight = {}, yards = 0 }
+        pv = { route = {}, points = {}, flight = {}, yards = 0 }
         for index = 1, #route, 2 do
-            if index > 1 then val.yards = val.yards + routes[route[index - 2] * 10000 + route[index]] end
-            val.route[#val.route + 1] = { name = route[index + 1], yards = val.yards }
+            if index > 1 then pv.yards = pv.yards + routes[route[index - 2] * 10000 + route[index]] end
+            pv.route[#pv.route + 1] = { name = route[index + 1], yards = pv.yards }
         end
-        val.view = CreateFrame("Frame", nil, hostFrame)
-        val.bar = BuildBar(val.view)
-        val.bar:SetPoint("CENTER")
-        val.view:SetScript("OnShow", PreviewShow)
-        val.view:SetScript("OnHide", PreviewHide)
-        preview = val
+        pv.view = CreateFrame("Frame", nil, parent)
+        pv.bar = BuildBar(pv.view)
+        pv.bar:SetPoint("CENTER")
+        pv.view:SetScript("OnShow", PreviewShow)
+        pv.view:SetScript("OnHide", PreviewHide)
+        preview = pv
         StartPreviewFlight()
     end
     -- Frames outlive a page rebuild, so the view is reused.
-    val.availableWidth, val.onHeightChanged = availableWidth, onHeightChanged
-    val.view:SetParent(hostFrame)
-    val.view:ClearAllPoints()
-    val.view:SetPoint("TOPLEFT")
-    val.view:SetPoint("TOPRIGHT")
-    local dress = POOL.Gen and POOL.Gen(hostFrame) or true
-    if hookedParents[hostFrame] ~= dress then
-        hookedParents[hostFrame] = dress
+    pv.availableWidth, pv.onHeightChanged = availableWidth, onHeightChanged
+    pv.view:SetParent(parent)
+    pv.view:ClearAllPoints()
+    pv.view:SetPoint("TOPLEFT")
+    pv.view:SetPoint("TOPRIGHT")
+    local dress = POOL.Gen and POOL.Gen(parent) or true
+    if hookedParents[parent] ~= dress then
+        hookedParents[parent] = dress
         local lastWidth
-        hostFrame:HookScript("OnSizeChanged", function(_, width)
+        parent:HookScript("OnSizeChanged", function(_, width)
             if width == lastWidth then return end
             lastWidth = width
-            if val.view:GetParent() == hostFrame then RefreshPreview() end
+            if pv.view:GetParent() == parent then RefreshPreview() end
         end)
     end
-    val.view:Show()
+    pv.view:Show()
     RefreshPreview(true)
     -- A new frame starts shown, so no OnShow fires for the first open.
-    if val.view:IsVisible() then PreviewShow() end
-    return val
+    if pv.view:IsVisible() then PreviewShow() end
+    return pv
 end
 
 -- Options-page entry points.
