@@ -56,6 +56,19 @@ HARNESS_FIRE_EVENT("PLAYER_SOFT_INTERACT_CHANGED")
 HARNESS_FIRE_EVENT("PLAYER_REGEN_DISABLED")
 FxState("combat")
 
+-- The fake client has no world map canvas: the few calls the pin layer makes.
+WorldMapFrame.GetMapID = function() return 1411 end
+WorldMapFrame.GetPinFrameLevelsManager = function() return { GetValidFrameLevel = function() return 10 end } end
+WorldMapFrame.AddDataProvider = function() end
+WorldMapFrame.RemoveDataProvider = function() end
+MapCanvasDataProviderMixin = MapCanvasDataProviderMixin or {}
+local canvas = CreateFrame("Frame", nil, UIParent)
+canvas:SetSize(1000, 700)
+WorldMapFrame.ScrollContainer = { Child = canvas }
+local addonLoaded = C_AddOns.IsAddOnLoaded
+C_AddOns.IsAddOnLoaded = function(name) return name == "Blizzard_WorldMap" or addonLoaded(name) end
+WorldMapFrame:Show()
+
 -- Gathering: a loot window from the Silverleaf node.
 GL.Cfg().gatheredPins = true
 GL.Apply()
@@ -70,6 +83,17 @@ for _, e in pairs(GL.Gathered(1411) or {}) do
 end
 OUT:write(("== gathered: %d entry id=%s x=%s y=%s count=%s\n"):format(n, tostring(entry and entry.id), tostring(entry and entry.x),
     tostring(entry and entry.y), tostring(entry and entry.count)))
+
+-- Its pin on the world map, and the pin's tooltip (gathered once).
+local tipLines = {}
+GameTooltip.AddLine = function(_, text) tipLines[#tipLines + 1] = tostring(text) end
+GameTooltip.SetText = function(_, text) tipLines[#tipLines + 1] = tostring(text) end
+for _, child in ipairs({ canvas:GetChildren() }) do
+    for _, pin in ipairs({ child:GetChildren() }) do
+        if pin.entry and pin:IsShown() then pin:GetScript("OnEnter")(pin) end
+    end
+end
+OUT:write("== gathered pin tooltip: " .. table.concat(tipLines, " / ") .. "\n")
 
 GL.Cfg().enabled = false
 GL.Apply()

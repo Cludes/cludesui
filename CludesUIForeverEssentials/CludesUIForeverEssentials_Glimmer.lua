@@ -7,11 +7,11 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --    Object Highlights  herbs, ore, chests, quest objects, quest givers, your
 --                       fishing bobber and lootable corpses light up as you
 --                       walk up to them (glow, sparkles, ring, beam or
---                       brackets), in their skill-up colour for herbs and
+--                       brackets), in their skill-up color for herbs and
 --                       ore, with a line under it ("Skill-up likely",
 --                       "Requires Mining 65", the quest objective).
 --    Minimap Spots      every spot herbs and ore grow near you, on the
---                       minimap, ringed in its skill-up colour.
+--                       minimap, ringed in its skill-up color.
 --    Gathered on Map    each herb and vein you gather, on the world map.
 --  (Loot sparkles are Loot Sparkles; node skill in tooltips is Gathering
 --  Skill in Tooltips.)
@@ -76,7 +76,7 @@ local SNAP_YARDS = 15
 local GATHER_LOG_MAX = 400
 local MINIMAP_PIN_MAX = 40
 local ART_DIR = "Interface\\AddOns\\CludesUI\\media\\glimmer\\"
-local TIER_COLOURS = {
+local TIER_COLORS = {
     orange = { r = 1, g = 0.5, b = 0.25 },
     yellow = { r = 1, g = 1, b = 0 },
     green = { r = 0.25, g = 0.75, b = 0.25 },
@@ -94,7 +94,7 @@ local INTERACT_CVARS = {
 }
 local PLATE_SETTING = "SoftTargetNameplateInteract"
 
-local function Simplified(v) return not (issecretvalue and issecretvalue(v)) end
+local function Readable(v) return not (issecretvalue and issecretvalue(v)) end
 
 -------------------------------------------------------------------------------
 --  Game settings held while on
@@ -103,7 +103,7 @@ local function Simplified(v) return not (issecretvalue and issecretvalue(v)) end
 local cvarRetry = CreateFrame("Frame")
 local plateShown
 
-local function Pause()
+local function Hold()
     local c = F.Cfg()
     c.held = c.held or {}
     for name, value in pairs(INTERACT_CVARS) do
@@ -135,7 +135,7 @@ local function HoldInteractCVars()
     end
     cvarRetry:UnregisterEvent("PLAYER_REGEN_ENABLED")
     if Enabled() then
-        Pause()
+        Hold()
     else
         LetGo()
     end
@@ -165,15 +165,15 @@ local function CursorArtIds()
     cursorArtIds = {}
     if not GetFileIDFromPath then return end
     for file, category in pairs(CURSOR_ART) do
-        local ident = GetFileIDFromPath("Interface\\Cursor\\" .. file)
-        if ident then cursorArtIds[ident] = { category, false } end
-        ident = GetFileIDFromPath("Interface\\Cursor\\Unable" .. file)
-        if ident then cursorArtIds[ident] = { category, true } end
+        local objectID = GetFileIDFromPath("Interface\\Cursor\\" .. file)
+        if objectID then cursorArtIds[objectID] = { category, false } end
+        objectID = GetFileIDFromPath("Interface\\Cursor\\Unable" .. file)
+        if objectID then cursorArtIds[objectID] = { category, true } end
     end
 end
 
 local function KindFromName(name)
-    if type(name) ~= "string" or not Simplified(name) then return end
+    if type(name) ~= "string" or not Readable(name) then return end
     name = name:lower()
     local unable = name:find("unable", 1, true) ~= nil
     for word, category in pairs(CURSOR_KINDS) do
@@ -190,7 +190,7 @@ local function Cursor(unit, deferrable)
     probe = probe or CreateFrame("Frame"):CreateTexture()
     if not SetUnitCursorTexture(probe, unit, nil, deferrable) then return end
     local texture = probe:GetTexture()
-    if not Simplified(texture) then return end
+    if not Readable(texture) then return end
     local known = cursorArtIds[texture]
     if known then return known[1], known[2] end
     return KindFromName(texture)
@@ -198,16 +198,16 @@ end
 
 local function ObjectIdOf(unit)
     local guid = UnitGUID(unit)
-    if not (guid and Simplified(guid)) then return end
+    if not (guid and Readable(guid)) then return end
     return tonumber(guid:match(OBJECT_GUID_KIND))
 end
 
 local function QuestText(unit)
     local data = C_TooltipInfo and C_TooltipInfo.GetUnit and C_TooltipInfo.GetUnit(unit)
-    if not (data and Simplified(data) and data.lines) then return end
+    if not (data and Readable(data) and data.lines) then return end
     local questText = Enum.TooltipDataLineType and Enum.TooltipDataLineType.QuestObjective
     for _, line in ipairs(data.lines) do
-        if line.type == questText and Simplified(line.leftText) then return line.leftText end
+        if line.type == questText and Readable(line.leftText) then return line.leftText end
     end
 end
 
@@ -249,7 +249,7 @@ end
 local function Reach(unit)
     if not UnitIsInInteractRange then return true end
     local near = UnitIsInInteractRange(unit)
-    if not Simplified(near) then return false end
+    if not Readable(near) then return false end
     return near and true or false
 end
 
@@ -257,11 +257,11 @@ local read = {}
 local function IsSkinnable(unit)
     if not Get("corpse") then return end
     local dead = UnitIsDead(unit)
-    if not (Simplified(dead) and dead) then return end
+    if not (Readable(dead) and dead) then return end
     local guid = UnitGUID(unit)
-    if not (guid and Simplified(guid)) then return end
+    if not (guid and Readable(guid)) then return end
     local holdsLoot, lootable = CanLootUnit(guid)
-    if not (Simplified(holdsLoot) and Simplified(lootable) and holdsLoot and lootable) then return end
+    if not (Readable(holdsLoot) and Readable(lootable) and holdsLoot and lootable) then return end
     wipe(read)
     read.category, read.unable, read.locked, read.ready = "corpse", false, false, Reach(unit)
     return read
@@ -278,14 +278,14 @@ end
 
 local function ReadSoftTarget(unit)
     local object = UnitIsGameObject and UnitIsGameObject(unit)
-    if not Simplified(object) then return end
+    if not Readable(object) then return end
     if not object then return IsSkinnable(unit) or IsQuestGiver(unit) end
     wipe(read)
-    local ident = ObjectIdOf(unit)
-    local node = ident and NODE_INFO[ident]
+    local objectID = ObjectIdOf(unit)
+    local node = objectID and NODE_INFO[objectID]
     local cursorKind, unable = Cursor(unit)
-    local category = node and node[1] or (ident == BOBBER_ID and "bobber") or cursorKind
-    read.id, read.unable = ident, unable or false
+    local category = node and node[1] or (objectID == BOBBER_ID and "bobber") or cursorKind
+    read.id, read.unable = objectID, unable or false
     if category == "ore" or category == "herb" then
         read.skill = SkillRank(category)
         read.need = node and node[2]
@@ -294,7 +294,7 @@ local function ReadSoftTarget(unit)
     else
         local line = QuestText(unit)
         local related = C_QuestLog.UnitIsRelatedToActiveQuest and C_QuestLog.UnitIsRelatedToActiveQuest(unit)
-        if line or (Simplified(related) and related) then
+        if line or (Readable(related) and related) then
             category = "quest"
             read.line = line
         end
@@ -314,7 +314,7 @@ local function Color(category) return { r = Get(category .. "R"), g = Get(catego
 local sin, cos, sqrt, random, min, max, pi = math.sin, math.cos, math.sqrt, math.random, math.min, math.max, math.pi
 local FULL_TURN = pi * 2
 local BASE, DISTANT_ALPHA, BLOCKED_ALPHA, BLOCKED_SPEED = 48, 0.5, 0.55, 0.5
-local FADE_SECONDS, BLEND_MODE, FLASH_SECONDS, STEP_CAP = 0.3, 0.25, 0.5, 0.1
+local FADE_SECONDS, LOCK_SECONDS, FLASH_SECONDS, STEP_CAP = 0.3, 0.25, 0.5, 0.1
 local SPARKLE_COUNT, TRAIL_COUNT, TRAIL_LENGTH, RISE_COUNT = 14, 2, 6, 5
 local CORNER_SET = { { -1, 1, 0, 1, 0, 1 }, { 1, 1, 1, 0, 0, 1 }, { 1, -1, 1, 0, 1, 0 }, { -1, -1, 0, 1, 1, 0 } }
 
@@ -326,14 +326,14 @@ local function TextureFor(fx, file, layer)
     return t
 end
 
-local function RespawnInfo(sparkleRef, now)
+local function Respawn(glint, now)
     local angle, reach = random() * FULL_TURN, sqrt(random())
-    sparkleRef.x, sparkleRef.y = cos(angle) * reach * 0.9, sin(angle) * reach * 0.7
-    sparkleRef.life = 0.6 + 0.8 * random()
-    sparkleRef.scale = 0.5 + 0.7 * random()
-    sparkleRef.angle = random() * FULL_TURN
-    sparkleRef.spin = (random() - 0.5) * 2
-    sparkleRef.age = now and 0 or -0.6 * random()
+    glint.x, glint.y = cos(angle) * reach * 0.9, sin(angle) * reach * 0.7
+    glint.life = 0.6 + 0.8 * random()
+    glint.scale = 0.5 + 0.7 * random()
+    glint.angle = random() * FULL_TURN
+    glint.spin = (random() - 0.5) * 2
+    glint.age = now and 0 or -0.6 * random()
 end
 
 local function EaseTo(v, target, step)
@@ -341,7 +341,7 @@ local function EaseTo(v, target, step)
     return max(v - step, target)
 end
 
-local function Redraw(t, fx, alpha) t:SetVertexColor(fx.r, fx.g, fx.b, max(0, min(1, alpha))) end
+local function Tint(t, fx, alpha) t:SetVertexColor(fx.r, fx.g, fx.b, max(0, min(1, alpha))) end
 
 local function Position(t, fx, x, y, w, h)
     t:ClearAllPoints()
@@ -352,34 +352,34 @@ end
 local DRAW_LAYER = {}
 function DRAW_LAYER.glow(fx, a, B)
     Position(fx.glow, fx, 0, 0, B * 2.6 * (1 + 0.08 * sin(fx.time * 3)))
-    Redraw(fx.glow, fx, a * 0.7)
+    Tint(fx.glow, fx, a * 0.7)
     Position(fx.core, fx, 0, 0, B * 1.1)
     fx.core:SetVertexColor(1, 1, 1, a * 0.35 * (0.5 + 0.5 * fx.lock))
 end
 function DRAW_LAYER.sparkles(fx, a, B, step)
     Position(fx.glow, fx, 0, 0, B * 2.2)
-    Redraw(fx.glow, fx, a * 0.25)
-    for _, sparkleRef in ipairs(fx.glints) do
-        sparkleRef.age = sparkleRef.age + step
-        if sparkleRef.age >= sparkleRef.life then RespawnInfo(sparkleRef) end
-        local age = max(sparkleRef.age, 0)
-        local shine = sparkleRef.age > 0 and sin(pi * sparkleRef.age / sparkleRef.life) or 0
-        Position(sparkleRef.tex, fx, sparkleRef.x * B, sparkleRef.y * B + 10 * age, B * 0.75 * sparkleRef.scale * (0.35 + 0.65 * shine))
-        sparkleRef.tex:SetRotation(sparkleRef.angle + sparkleRef.spin * age)
-        Redraw(sparkleRef.tex, fx, a * shine)
+    Tint(fx.glow, fx, a * 0.25)
+    for _, glint in ipairs(fx.glints) do
+        glint.age = glint.age + step
+        if glint.age >= glint.life then Respawn(glint) end
+        local age = max(glint.age, 0)
+        local shine = glint.age > 0 and sin(pi * glint.age / glint.life) or 0
+        Position(glint.tex, fx, glint.x * B, glint.y * B + 10 * age, B * 0.75 * glint.scale * (0.35 + 0.65 * shine))
+        glint.tex:SetRotation(glint.angle + glint.spin * age)
+        Tint(glint.tex, fx, a * shine)
     end
 end
 function DRAW_LAYER.ring(fx, a, B)
     local gy = B * -0.35
     Position(fx.ring, fx, 0, gy, B * 2.6, B * 0.95)
-    Redraw(fx.ring, fx, a)
+    Tint(fx.ring, fx, a)
     local rx, ry = B * 1.3, B * 0.475
     for c, tail in ipairs(fx.comets) do
         local head = fx.time * 1.6 + (c - 1) * FULL_TURN / #fx.comets
         for j, t in ipairs(tail) do
             local an, fade = head - (j - 1) * 0.09, 1 - (j - 1) / #tail
             Position(t, fx, cos(an) * rx, gy + sin(an) * ry, B * 0.42 * fade * 1.8)
-            Redraw(t, fx, a * fade)
+            Tint(t, fx, a * fade)
         end
     end
 end
@@ -388,7 +388,7 @@ function DRAW_LAYER.beam(fx, a, B)
     fx.beam:ClearAllPoints()
     fx.beam:SetPoint("BOTTOM", fx, "CENTER", 0, base)
     fx.beam:SetSize(B * 0.9, B * 3.6)
-    Redraw(fx.beam, fx, a * 0.9)
+    Tint(fx.beam, fx, a * 0.9)
     for i, t in ipairs(fx.risers) do
         local phase = (fx.time * 0.45 + i / #fx.risers) % 1
         Position(t, fx, (t.lane - 0.5) * B * 0.5, base + phase * B * 3.2, B * 0.35 * sin(pi * phase))
@@ -402,7 +402,7 @@ function DRAW_LAYER.brackets(fx, a, B)
         local c = CORNER_SET[i]
         Position(t, fx, c[1] * h, c[2] * h * 0.85, B * 0.8)
         t:SetTexCoord(c[3], c[4], c[5], c[6])
-        Redraw(t, fx, a)
+        Tint(t, fx, a)
     end
 end
 
@@ -419,7 +419,7 @@ local function Advance(fx, elapsed)
     local slow = fx.locked and BLOCKED_SPEED or 1
     fx.time = fx.time + elapsed * slow
     fx.appear = EaseTo(fx.appear, 1, elapsed / FADE_SECONDS)
-    fx.lock = EaseTo(fx.lock, fx.ready and 1 or 0, elapsed / BLEND_MODE)
+    fx.lock = EaseTo(fx.lock, fx.ready and 1 or 0, elapsed / LOCK_SECONDS)
     local a = fx.appear * fx.alpha * (DISTANT_ALPHA + (1 - DISTANT_ALPHA) * fx.lock)
     if fx.locked then a = a * BLOCKED_ALPHA end
     local B = BASE * fx.size
@@ -452,7 +452,7 @@ local function NewSparkle(parent)
     local sparkleTextures, trailTextures = {}, {}
     for i = 1, SPARKLE_COUNT do
         local g = { tex = TextureFor(fx, "flare", "OVERLAY") }
-        RespawnInfo(g)
+        Respawn(g)
         fx.glints[i], sparkleTextures[i] = g, g.tex
     end
     for c = 1, TRAIL_COUNT do
@@ -505,8 +505,8 @@ local function UseSparkle(fx, style, color, alpha, size, ready, locked)
     fx.alpha, fx.size = alpha, size
     if ready and fx.ready == false and not locked then
         fx.burstAge = 0
-        for _, sparkleRef in ipairs(fx.glints) do
-            RespawnInfo(sparkleRef, true)
+        for _, glint in ipairs(fx.glints) do
+            Respawn(glint, true)
         end
     end
     fx.ready, fx.locked = ready and true or false, locked and true or false
@@ -516,8 +516,8 @@ local function BeginSparkle(fx)
     fx.appear, fx.burstAge = 0, nil
     fx.lock = fx.ready and 1 or 0
     fx.burst:Hide()
-    for _, sparkleRef in ipairs(fx.glints) do
-        RespawnInfo(sparkleRef)
+    for _, glint in ipairs(fx.glints) do
+        Respawn(glint)
     end
 end
 
@@ -530,7 +530,7 @@ local CARD_PIECES = { "HealthBarsContainer", "LevelFrame", "PlayerLevelDiffFrame
 local fx, line, watch, plate, shown, cardHost
 local highlightFrame = CreateFrame("Frame")
 
-local function IsHeld()
+local function Paused()
     if InCombatLockdown() then return true end
     return Get("hideInstance") and IsInInstance() and true or false
 end
@@ -578,11 +578,11 @@ end
 local function CardLine(info)
     if info.category == "quest" then return info.line, QUEST_RGB end
     if not info.tier then return end
-    return TierLabel(info.category, info.need, info.tier), TIER_COLOURS[info.tier]
+    return TierLabel(info.category, info.need, info.tier), TIER_COLORS[info.tier]
 end
 
 local function DrawSparkle(info)
-    local color = (info.tier and Get("skillColors")) and TIER_COLOURS[info.tier] or Color(info.category)
+    local color = (info.tier and Get("skillColors")) and TIER_COLORS[info.tier] or Color(info.category)
     UseSparkle(fx, Get("style"), color, Get("brightness"), Get("size"), info.ready, info.locked)
     local text, c = CardLine(info)
     if text and Get("showLine") then
@@ -597,7 +597,7 @@ end
 local function FixToPlate(to, info)
     fx:SetParent(to)
     local level = to:GetFrameLevel()
-    if Simplified(level) then fx:SetFrameLevel(math.max(level - 1, 0)) end
+    if Readable(level) then fx:SetFrameLevel(math.max(level - 1, 0)) end
     if fx.SetIgnoreParentAlpha then fx:SetIgnoreParentAlpha(true) end
     fx:ClearAllPoints()
     fx:SetPoint("CENTER", to, "CENTER", 0, PLATE_OFFSET_Y)
@@ -618,7 +618,7 @@ local function WantedNow(category) return category ~= nil and Get(category) and 
 
 local function Assess()
     if not Enabled() then return StopSparkle() end
-    if IsHeld() then
+    if Paused() then
         ShowOnPlate(false)
         return StopSparkle()
     end
@@ -629,7 +629,7 @@ local function Assess()
     end
     ShowOnPlate(true)
     local to = C_NamePlate.GetNamePlateForUnit(SOFT_UNIT)
-    if not (to and Simplified(to)) then return StopSparkle() end
+    if not (to and Readable(to)) then return StopSparkle() end
     if to ~= plate then
         StopSparkle()
         FixToPlate(to, info)
@@ -671,7 +671,7 @@ highlightFrame:SetScript("OnEvent", function(_, evt, unit)
         StopSparkle()
     elseif evt == "NAME_PLATE_UNIT_ADDED" then
         local soft = UnitIsUnit(unit, SOFT_UNIT)
-        if not plate and not (Simplified(soft) and not soft) then Assess() end
+        if not plate and not (Readable(soft) and not soft) then Assess() end
     elseif evt == "NAME_PLATE_UNIT_REMOVED" then
         if plate and C_NamePlate.GetNamePlateForUnit(unit) == plate then StopSparkle() end
     elseif evt == "PLAYER_SOFT_INTERACT_CHANGED" then
@@ -722,10 +722,10 @@ local function UnpackSpots()
     if not (packed and u and u.DecodeBase64 and u.DecompressString and u.DeserializeCBOR) or InCombatLockdown() then
         return false
     end
-    local success, flat = pcall(function()
+    local ok, flat = pcall(function()
         return u.DeserializeCBOR(u.DecompressString(u.DecodeBase64(packed), Enum.CompressionMethod.Deflate))
     end)
-    if not success or type(flat) ~= "table" then return false end
+    if not ok or type(flat) ~= "table" then return false end
     local all = {}
     for i = 1, #flat, 2 do
         all[flat[i]] = flat[i + 1]
@@ -756,27 +756,27 @@ local function MapSpots(mapID, out)
     return n / 3
 end
 
-local function NodeSkillTier(ident)
-    local node = NODE_INFO[ident]
+local function NodeSkillTier(objectID)
+    local node = NODE_INFO[objectID]
     if not node then return end
     return TierOf(SkillRank(node[1]), node[2])
 end
 
-local function NodeRGB(ident)
-    local node = NODE_INFO[ident]
-    local tier = Get("skillColors") and NodeSkillTier(ident)
-    return tier and TIER_COLOURS[tier] or Color(node[1])
+local function NodeRGB(objectID)
+    local node = NODE_INFO[objectID]
+    local tier = Get("skillColors") and NodeSkillTier(objectID)
+    return tier and TIER_COLORS[tier] or Color(node[1])
 end
 
-local function NoteGathered(mapID)
+local function GatheredOn(mapID)
     local all = F.Read().gathered
     return all and all[mapID]
 end
 
-local function SnapToGrid(mapID, gatheredLog, ident, x, y)
+local function SnapToSpot(mapID, gatheredLog, objectID, x, y)
     local bestX, bestY, best = x, y, SNAP_YARDS * SNAP_YARDS
     for _, e in pairs(gatheredLog) do
-        if e.id == ident then
+        if e.id == objectID then
             local d = (e.x - x) ^ 2 + (e.y - y) ^ 2
             if d <= best then bestX, bestY, best = e.x, e.y, d end
         end
@@ -784,7 +784,7 @@ local function SnapToGrid(mapID, gatheredLog, ident, x, y)
     if best < SNAP_YARDS * SNAP_YARDS then return bestX, bestY end
     local all = SPOT_TABLE and SPOT_TABLE[mapID]
     for i = 1, all and #all or 0, 3 do
-        if all[i] == ident then
+        if all[i] == objectID then
             local d = (all[i + 1] - x) ^ 2 + (all[i + 2] - y) ^ 2
             if d <= best then bestX, bestY, best = all[i + 1], all[i + 2], d end
         end
@@ -792,18 +792,18 @@ local function SnapToGrid(mapID, gatheredLog, ident, x, y)
     return bestX, bestY
 end
 
-local function Remember(ident)
+local function Remember(objectID)
     local mapID = C_Map.GetBestMapForUnit("player")
     local pos = mapID and C_Map.GetPlayerMapPosition(mapID, "player")
     if not pos then return end
     local px, py = pos:GetXY()
-    if not (Simplified(px) and Simplified(py)) then return end
+    if not (Readable(px) and Readable(py)) then return end
     local c = F.Cfg()
     c.gathered = c.gathered or {}
     local map = c.gathered[mapID] or {}
     c.gathered[mapID] = map
-    local x, y = SnapToGrid(mapID, map, ident, math.floor(px * SPOT_UNIT + 0.5), math.floor(py * SPOT_UNIT + 0.5))
-    local key = ("%d:%d:%d"):format(ident, x, y)
+    local x, y = SnapToSpot(mapID, map, objectID, math.floor(px * SPOT_UNIT + 0.5), math.floor(py * SPOT_UNIT + 0.5))
+    local key = ("%d:%d:%d"):format(objectID, x, y)
     local entry = map[key]
     if not entry then
         local count, oldest, oldestKey = 0, nil, nil
@@ -812,7 +812,7 @@ local function Remember(ident)
             if not oldest or e.last < oldest then oldest, oldestKey = e.last, k end
         end
         if count >= GATHER_LOG_MAX then map[oldestKey] = nil end
-        entry = { id = ident, x = x, y = y, count = 0 }
+        entry = { id = objectID, x = x, y = y, count = 0 }
         map[key] = entry
     end
     entry.count, entry.last = entry.count + 1, time()
@@ -827,13 +827,13 @@ local mini
 local spots, tracked = {}, {}
 local minimapFrame = CreateFrame("Frame")
 
-local function NodeTooltip(owner, ident, extra)
-    local node = NODE_INFO[ident]
+local function NodeTooltip(owner, objectID, extra)
+    local node = NODE_INFO[objectID]
     GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
     GameTooltip:SetText(("%s (%d)"):format(CUI.L(node[3]), node[2]), 1, 1, 1)
-    local tier = NodeSkillTier(ident)
+    local tier = NodeSkillTier(objectID)
     if tier then
-        local c = TIER_COLOURS[tier]
+        local c = TIER_COLORS[tier]
         GameTooltip:AddLine(TierLabel(node[1], node[2], tier), c.r, c.g, c.b)
     end
     if extra then
@@ -860,10 +860,10 @@ end
 -- With Find Herbs / Find Minerals tracking, the icon moves to the ring's
 -- corner so the game's own dot shows inside it when the node is up.
 local function DrawMinimapPin(pin, list, i)
-    local ident = list[i * 3 - 2]
-    local node = NODE_INFO[ident]
+    local objectID = list[i * 3 - 2]
+    local node = NODE_INFO[objectID]
     local size = Get("minimapSize")
-    pin.id = ident
+    pin.id = objectID
     pin:SetSize(size, size)
     pin.ring:SetSize(size * 1.6, size * 1.6)
     pin.icon:ClearAllPoints()
@@ -875,11 +875,11 @@ local function DrawMinimapPin(pin, list, i)
         pin.icon:SetSize(size * 0.7, size * 0.7)
     end
     pin.icon:SetTexture(C_Spell.GetSpellTexture(ICON_FOR_SPELL[node[1]]))
-    local c = NodeRGB(ident)
+    local c = NodeRGB(objectID)
     pin.ring:SetVertexColor(c.r, c.g, c.b)
 end
 
-local function Follow()
+local function ReadTracking()
     wipe(tracked)
     if not (C_Minimap and C_Minimap.GetNumTrackingTypes) then return end
     for i = 1, C_Minimap.GetNumTrackingTypes() do
@@ -898,7 +898,7 @@ local function RefreshMinimapPins()
         if mini then mini:Set(nil) end
         return
     end
-    Follow()
+    ReadTracking()
     mini = mini or module.MinimapLayer({
         max = MINIMAP_PIN_MAX,
         new = NewMinimapPin,
@@ -943,7 +943,7 @@ local function ClearMapPins()
     mapPinsUsed = 0
 end
 
-local function MapLayer(p)
+local function PlacePin(p)
     local canvas = layer:GetParent()
     local wid, hgt = canvas:GetSize()
     local cs = canvas:GetScale()
@@ -965,7 +965,8 @@ local function MapPinAt(i)
     p.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     p:EnableMouse(true)
     p:SetScript("OnEnter", function(self)
-        NodeTooltip(self, self.entry.id, CUI.Lf("Gathered %1$d times.", self.entry.count))
+        local count = self.entry.count
+        NodeTooltip(self, self.entry.id, count == 1 and CUI.L("Gathered once.") or CUI.Lf("Gathered %1$d times.", count))
     end)
     p:SetScript("OnLeave", function() GameTooltip:Hide() end)
     mapPinPool[i] = p
@@ -976,7 +977,7 @@ local function DrawMapPins()
     ClearMapPins()
     if not (Enabled() and Get("gatheredPins")) then return end
     local mapID = WorldMapFrame:GetMapID()
-    for _, entry in pairs(mapID and NoteGathered(mapID) or {}) do
+    for _, entry in pairs(mapID and GatheredOn(mapID) or {}) do
         local node = NODE_INFO[entry.id]
         if node and Get(node[1]) then
             mapPinsUsed = mapPinsUsed + 1
@@ -987,7 +988,7 @@ local function DrawMapPins()
             p.icon:SetTexture(C_Spell.GetSpellTexture(ICON_FOR_SPELL[node[1]]))
             local c = NodeRGB(entry.id)
             p.ring:SetVertexColor(c.r, c.g, c.b)
-            MapLayer(p)
+            PlacePin(p)
             p:Show()
         end
     end
@@ -1003,7 +1004,7 @@ local function MakeMapLayer()
     provider.RemoveAllData = ClearMapPins
     provider.OnCanvasScaleChanged = function()
         for i = 1, mapPinsUsed do
-            MapLayer(mapPinPool[i])
+            PlacePin(mapPinPool[i])
         end
     end
     provider.OnGlobalAlphaChanged = function(self) layer:SetAlpha(self:GetMap():GetGlobalAlpha()) end
@@ -1015,13 +1016,13 @@ local function OnLooted()
         local sources = { GetLootSourceInfo(slot) }
         for i = 1, #sources, 2 do
             local guid = sources[i]
-            if Simplified(guid) and type(guid) == "string" then
-                local ident = tonumber(guid:match(OBJECT_GUID_KIND))
-                local node = ident and NODE_INFO[ident]
+            if Readable(guid) and type(guid) == "string" then
+                local objectID = tonumber(guid:match(OBJECT_GUID_KIND))
+                local node = objectID and NODE_INFO[objectID]
                 if node and (node[1] == "ore" or node[1] == "herb") then
                     if guid ~= lastSoft then
                         lastSoft = guid
-                        if Remember(ident) and WorldMapFrame and WorldMapFrame:IsShown() then DrawMapPins() end
+                        if Remember(objectID) and WorldMapFrame and WorldMapFrame:IsShown() then DrawMapPins() end
                     end
                     return
                 end
@@ -1084,7 +1085,7 @@ CUI._Glimmer = {
     Categories = KIND_LIST,
     Read = ReadSoftTarget,
     Record = Remember,
-    Gathered = NoteGathered,
+    Gathered = GatheredOn,
     -- The effect frame and its line (tests).
     Fx = function() return fx, line end,
     -- For Zone Info: the herbs and ore that grow in a zone, each once, by
