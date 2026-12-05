@@ -1,6 +1,7 @@
 -- Kill XP on Tooltips (CludesUIForeverEssentials_KillXP.lua, Forever): a
--- Defias Thug kill line (with a rested bonus) teaches its XP; the thug's
--- line then reads "Kill XP: 120 (~34 to level)", an unknown mob has none, a
+-- Defias Thug kill line (120 with a 60 rested bonus) teaches its XP without
+-- the bonus; the thug's line then reads "Kill XP: 60 (~67 to level)", a kill
+-- with no bonus is kept whole, an unknown mob has none, a
 -- new level forgets it, switched off nothing is learned.
 local CUI = rawget(_G, "CludesUI")
 local KX = CUI._KillXP
@@ -9,6 +10,7 @@ if not KX then
     return
 end
 COMBATLOG_XPGAIN_FIRSTPERSON = "%s dies, you gain %d experience."
+COMBATLOG_XPGAIN_EXHAUSTION1 = "%s dies, you gain %d experience. (%s exp %s bonus)"
 local level = 20
 UnitLevel = function() return level end
 UnitXP = function() return 1000 end
@@ -17,6 +19,8 @@ CludesUIDB.killXP = nil
 KX.Apply()
 HARNESS_FIRE_EVENT("CHAT_MSG_COMBAT_XP_GAIN", "Defias Thug dies, you gain 120 experience. (+60 exp Rested bonus)")
 OUT:write("== Defias Thug: " .. tostring(KX.Line("Defias Thug")) .. "\n")
+HARNESS_FIRE_EVENT("CHAT_MSG_COMBAT_XP_GAIN", "Riverpaw Gnoll dies, you gain 95 experience.")
+OUT:write("== Riverpaw Gnoll: " .. tostring(KX.Line("Riverpaw Gnoll")) .. "\n")
 OUT:write("== Kobold Miner: " .. tostring(KX.Line("Kobold Miner")) .. "\n")
 level = 21
 OUT:write("== after a new level: " .. tostring(KX.Line("Defias Thug")) .. "\n")

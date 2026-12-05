@@ -77,9 +77,8 @@ local function Apply()
             wasOn = false
             F.Cfg().switchedOff = nil
             if not InCombatLockdown() then Write("0") end
-            CUI.Print(
-                "|cff4cc9f0Loot Sparkles:|r off. Sparkles already showing stay until you restart the game; /reload is not enough."
-            )
+            CUI.Print("|cff4cc9f0" .. CUI.L("Loot Sparkles:") .. "|r "
+                .. CUI.L("Turned off. Sparkles already showing stay until you restart the game; /reload is not enough."))
         end
     end
 end

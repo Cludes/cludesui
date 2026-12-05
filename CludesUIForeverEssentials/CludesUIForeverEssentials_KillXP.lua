@@ -40,12 +40,25 @@ local function Mine()
     return entry
 end
 
+-- The rested part of the line, "(+45 exp Rested bonus)": the word between the
+-- two %s of the game's own format, " exp " in English.
+local restedPattern
+local function RestedPattern()
+    if restedPattern then return restedPattern end
+    local fmt = COMBATLOG_XPGAIN_EXHAUSTION1
+    local word = type(fmt) == "string" and fmt:match("%(%%s(.-)%%s") or " exp "
+    restedPattern = "%(%+(%d+)" .. word:gsub("[%(%)%.%+%-%*%?%[%]%^%$]", "%%%0")
+    return restedPattern
+end
+
 local function Note(message)
     message = Plain(message)
     if type(message) ~= "string" then return end
     local name, xp = message:match(Pattern())
     xp = tonumber(xp)
-    if name and xp and xp > 0 then Mine().mobs[name] = xp end
+    if not (name and xp) then return end
+    xp = xp - (tonumber(message:match(RestedPattern())) or 0)
+    if xp > 0 then Mine().mobs[name] = xp end
 end
 
 -- The tooltip line for a creature by name, or nil.
