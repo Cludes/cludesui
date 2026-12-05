@@ -28,7 +28,7 @@ local ENCHANT_SLOTS = {
 
 local cache = {} -- guid -> { name, class, level, ilvl, bare = {...}, when }
 local queue, asking = {}, nil
-local window, rowList = nil, {}
+local window, rows = nil, {}
 
 local function Secret(val) return issecretvalue and issecretvalue(val) end
 
@@ -47,13 +47,24 @@ local function Members()
     return result
 end
 
+local OFF_HAND, ARMOR, SHIELD = 17, 4, 6 -- an off-hand shield takes an enchant too
+
 local function BareSlots(unitToken)
     local bare = {}
-    for slot, name in pairs(ENCHANT_SLOTS) do
+    local slots = ENCHANT_SLOTS
+    local offHand = GetInventoryItemLink(unitToken, OFF_HAND)
+    if offHand and not Secret(offHand) then
+        local _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(offHand)
+        if classID == ARMOR and subclassID == SHIELD then
+            slots = CopyTable(ENCHANT_SLOTS)
+            slots[OFF_HAND] = "Shield"
+        end
+    end
+    for slot, name in pairs(slots) do
         local itemLink = GetInventoryItemLink(unitToken, slot)
         if itemLink and not Secret(itemLink) then
             local enchant = itemLink:match("item:%d+:(%d*)")
-            if enchant == nil or enchant == "" or enchant == "0" then bare[#bare + 1] = name end
+            if enchant == nil or enchant == "" or enchant == "0" then bare[#bare + 1] = CUI.L(name) end
         end
     end
     table.sort(bare)
@@ -139,29 +150,12 @@ local ROW_H = 18
 
 local function Build()
     if window then return end
-    window = CreateFrame("Frame", "CludesUIGroupInspect", UIParent)
-    window:SetSize(460, 60)
-    window:SetPoint("CENTER", 0, 120)
-    CUI.Kit.Panel(window, 0.94)
-    window:SetMovable(true)
-    window:EnableMouse(true)
-    window:RegisterForDrag("LeftButton")
-    window:SetScript("OnDragStart", window.StartMoving)
-    window:SetScript("OnDragStop", window.StopMovingOrSizing)
-    window:SetFrameStrata("HIGH")
-    local title = window:CreateFontString(nil, "OVERLAY")
-    CUI.Kit.Font(title, 15, "essentials")
-    title:SetPoint("TOPLEFT", 10, -8)
-    title:SetText("Group Inspect")
-    CUI.Kit.AccentText(title)
-    local close = CUI.Kit.Glyph(window, "x", function() window:Hide() end, nil, "essentials")
-    close:SetPoint("TOPRIGHT", -5, -5)
+    window = CUI.Kit.Window("CludesUIGroupInspect", 460, 60, CUI.L("Group Inspect"), { key = "essentials" })
     window:Hide()
-    tinsert(UISpecialFrames, "CludesUIGroupInspect")
 end
 
 local function Row(index)
-    local row = rowList[index]
+    local row = rows[index]
     if not row then
         row = CreateFrame("Button", nil, window)
         row:SetSize(440, ROW_H)
@@ -179,10 +173,10 @@ local function Row(index)
                 InspectUnit(self.unit)
             end
         end)
-        rowList[index] = row
+        rows[index] = row
     end
     row:ClearAllPoints()
-    row:SetPoint("TOPLEFT", window, "TOPLEFT", 10, -30 - (index - 1) * ROW_H)
+    row:SetPoint("TOPLEFT", window, "TOPLEFT", 10, -(CUI.Kit.HEADER_H + 6) - (index - 1) * ROW_H)
     row:Show()
     return row
 end
@@ -194,37 +188,37 @@ Refresh = function()
         local unitGuid = UnitGUID(unitToken)
         local c = unitGuid and not Secret(unitGuid) and cache[unitGuid]
         local _, class = UnitClass(unitToken)
-        local colour = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+        local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
         local name = UnitName(unitToken) or "?"
-        if colour then name = colour:WrapTextInColorCode(name) end
-        local textValue
+        if color then name = color:WrapTextInColorCode(name) end
+        local text
         if c then
-            textValue = ("%s  |cff9aa6b2%d|r  %s"):format(
+            text = ("%s  |cff9aa6b2%d|r  %s"):format(
                 name,
                 c.level or 0,
-                c.ilvl and ("ilvl %.1f"):format(c.ilvl) or "|cff9aa6b2ilvl ?|r"
+                c.ilvl and CUI.Lf("Item level %.1f", c.ilvl) or ("|cff9aa6b2" .. CUI.L("Item level ?") .. "|r")
             )
             if c.score then
-                textValue = textValue .. "  score " .. (module.GearScore.Text(c.score, c.level))
+                text = text .. "  " .. CUI.L("Gear score") .. " " .. module.GearScore.Text(c.score, c.level)
             end
             if #c.bare > 0 then
-                textValue = textValue .. "  |cffffb040no enchant: " .. table.concat(c.bare, ", ") .. "|r"
+                text = text .. "  |cffffb040" .. CUI.L("No enchant:") .. " " .. table.concat(c.bare, ", ") .. "|r"
             end
         else
-            textValue = name .. "  |cff9aa6b2out of range or not yet asked|r"
+            text = name .. "  |cff9aa6b2" .. CUI.L("Out of range, or not asked yet") .. "|r"
         end
-        entries[#entries + 1] = { unit = unitToken, text = textValue, ilvl = c and c.ilvl or -1 }
+        entries[#entries + 1] = { unit = unitToken, text = text, ilvl = c and c.ilvl or -1 }
     end
-    table.sort(entries, function(lhs, rhs) return lhs.ilvl > rhs.ilvl end)
-    for index, l in ipairs(entries) do
-        local region = Row(index)
-        region.unit = l.unit
-        region.text:SetText(l.text)
+    table.sort(entries, function(a, b) return a.ilvl > b.ilvl end)
+    for index, entry in ipairs(entries) do
+        local row = Row(index)
+        row.unit = entry.unit
+        row.text:SetText(entry.text)
     end
-    for index = #entries + 1, #rowList do
-        rowList[index]:Hide()
+    for index = #entries + 1, #rows do
+        rows[index]:Hide()
     end
-    window:SetHeight(40 + #entries * ROW_H)
+    window:SetHeight(CUI.Kit.HEADER_H + 14 + #entries * ROW_H)
 end
 
 function module.ShowGroupInspect()
