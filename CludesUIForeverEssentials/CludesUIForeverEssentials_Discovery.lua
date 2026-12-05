@@ -44,7 +44,7 @@ local MUTED = { 0.6, 0.65, 0.7 }
 local GOLD = { 1, 0.82, 0 }
 local READY = { 0.38, 0.85, 0.5 }
 local function Print(message) CUI.Print("|cff4cc9f0Discovery:|r " .. CUI.SentenceCase(message)) end
-local function Muted(textValue) return "|cff9aa6b2" .. textValue .. "|r" end
+local function Muted(text) return "|cff9aa6b2" .. text .. "|r" end
 
 local D
 local function Data()
@@ -90,8 +90,8 @@ local function ZoneName(mapID)
 end
 
 local function PlayerZone()
-    local ident = C_Map.GetBestMapForUnit("player")
-    local details = ident and C_Map.GetMapInfo(ident)
+    local mapID = C_Map.GetBestMapForUnit("player")
+    local details = mapID and C_Map.GetMapInfo(mapID)
     while
         details
         and details.mapType
@@ -99,10 +99,10 @@ local function PlayerZone()
         and details.parentMapID
         and details.parentMapID ~= 0
     do
-        ident = details.parentMapID
-        details = C_Map.GetMapInfo(ident)
+        mapID = details.parentMapID
+        details = C_Map.GetMapInfo(mapID)
     end
-    return ident
+    return mapID
 end
 
 local function Side() return UnitFactionGroup("player") == "Horde" and "H" or "A" end
@@ -256,8 +256,8 @@ local function Lookup()
 end
 
 local function FieldStore(create)
-    local unitGuid = UnitGUID("player")
-    if not unitGuid then return end
+    local guid = UnitGUID("player")
+    if not guid then return end
     local conf = create and F.Cfg() or F.Read()
     local all = conf.field
     if not all then
@@ -265,10 +265,10 @@ local function FieldStore(create)
         all = {}
         conf.field = all
     end
-    local mine = all[unitGuid]
+    local mine = all[guid]
     if not mine and create then
         mine = {}
-        all[unitGuid] = mine
+        all[guid] = mine
     end
     if mine and create then
         for _, page in ipairs(PAGES) do
@@ -278,10 +278,10 @@ local function FieldStore(create)
     return mine
 end
 
-local function FieldAdd(page, ident, num)
+local function FieldAdd(page, key, num)
     local mine = FieldStore(true)
     if not mine then return end
-    mine[page][ident] = (mine[page][ident] or 0) + num
+    mine[page][key] = (mine[page][key] or 0) + num
     if OnFieldChange then OnFieldChange(page) end
 end
 
@@ -325,7 +325,7 @@ function Field.Rank(skill)
 end
 
 local function FieldZones(record, withChance)
-    local nameList = {}
+    local names = {}
     local zones = record.zones or {}
     local stride = withChance and 2 or 1
     for index = 1, #zones, stride do
@@ -333,9 +333,9 @@ local function FieldZones(record, withChance)
         if withChance then
             name = ("%s %d%%"):format(name, math.max(1, math.floor(zones[index + 1] + 0.5)))
         end
-        nameList[#nameList + 1] = name
+        names[#names + 1] = name
     end
-    return table.concat(nameList, ", ")
+    return table.concat(names, ", ")
 end
 
 function Field.Source(record) return record[Side()] or record.B end
@@ -365,9 +365,9 @@ function Field.Link(record)
     if from and from[2] then Link(from[5] or from[1], from[2], from[3], from[4]) end
 end
 
-local function FromNode(unitGuid)
-    if type(unitGuid) ~= "string" or not Plain(unitGuid) then return false end
-    return Lookup().nodes[tonumber(unitGuid:match(GUID_OBJECT) or "")] == true
+local function FromNode(guid)
+    if type(guid) ~= "string" or not Plain(guid) then return false end
+    return Lookup().nodes[tonumber(guid:match(GUID_OBJECT) or "")] == true
 end
 
 local function LootForget()
@@ -382,16 +382,16 @@ local function LootOpened()
     local known = Lookup()
     for slot = 1, GetNumLootItems() do
         local itemLink = GetLootSlotLink(slot)
-        local entry = itemLink and Plain(itemLink) and C_Item.GetItemInfoInstant(itemLink) or nil
+        local itemID = itemLink and Plain(itemLink) and C_Item.GetItemInfoInstant(itemLink) or nil
         local page
-        if entry and fishing and known.fish[entry] then
+        if itemID and fishing and known.fish[itemID] then
             page = "fish"
-        elseif entry and not fishing and known.herbs[entry] and FromNode(GetLootSourceInfo(slot)) then
+        elseif itemID and not fishing and known.herbs[itemID] and FromNode(GetLootSourceInfo(slot)) then
             page = "herbs"
         end
         local _, _, quantity = GetLootSlotInfo(slot)
         if page and Plain(quantity) and quantity and quantity > 0 then
-            lootPage[slot], lootItem[slot], lootQty[slot] = page, entry, quantity
+            lootPage[slot], lootItem[slot], lootQty[slot] = page, itemID, quantity
         end
     end
 end
@@ -404,7 +404,7 @@ local function FieldApply()
     end
     if not fieldEvents then
         fieldEvents = CreateFrame("Frame")
-        fieldEvents:SetScript("OnEvent", function(self, evt, a, _, spellId)
+        fieldEvents:SetScript("OnEvent", function(self, evt, a, _, spellID)
             if evt == "LOOT_OPENED" then
                 LootOpened()
             elseif evt == "LOOT_SLOT_CLEARED" then
@@ -419,8 +419,8 @@ local function FieldApply()
                 self:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
             elseif evt == "TRADE_SKILL_CLOSE" then
                 self:UnregisterEvent("UNIT_SPELLCAST_SUCCEEDED")
-            elseif evt == "UNIT_SPELLCAST_SUCCEEDED" and Plain(spellId) and Lookup().dishes[spellId] then
-                FieldAdd("dishes", spellId, 1)
+            elseif evt == "UNIT_SPELLCAST_SUCCEEDED" and Plain(spellID) and Lookup().dishes[spellID] then
+                FieldAdd("dishes", spellID, 1)
             end
         end)
     end
@@ -465,10 +465,10 @@ local function NearCheck()
             if Get("nearbyChat") then
                 local place = target[2][SPOT_PLACE]
                 Print(
-                    ("library book nearby: %s, %d yards%s"):format(
+                    ("library book nearby: %s, %d yards away%s."):format(
                         target[1].name,
                         math.floor(dist),
-                        place and (" - " .. place) or ""
+                        place and (" (" .. place .. ")") or ""
                     )
                 )
             end
@@ -490,15 +490,15 @@ end
 
 local function NearRefresh()
     if not (On() and Get("nearby")) or IsInInstance() then return NearStop() end
-    local ident = PlayerZone()
+    local mapID = PlayerZone()
     local entries = {}
-    for _, entry in ipairs(Library.Spots(ident, "find")) do
+    for _, entry in ipairs(Library.Spots(mapID, "find")) do
         local spot = entry[2]
-        local position = WorldPos(ident, spot[SPOT_X] / 100, spot[SPOT_Y] / 100)
+        local position = WorldPos(mapID, spot[SPOT_X] / 100, spot[SPOT_Y] / 100)
         if position then entries[#entries + 1] = { entry[1], spot, position } end
     end
     if #entries == 0 then return NearStop() end
-    nearZone, nearTargets = ident, entries
+    nearZone, nearTargets = mapID, entries
     nearEvents:RegisterEvent("PLAYER_STARTED_MOVING")
     nearEvents:RegisterEvent("PLAYER_STOPPED_MOVING")
     NearCheck()
@@ -532,44 +532,44 @@ local function NewRows(contentFrame)
 
     local function Acquire()
         R.used = R.used + 1
-        local region = R.pool[R.used]
-        if not region then
-            region = CreateFrame("Button", nil, contentFrame)
-            region:RegisterForClicks("AnyUp")
-            region.icon = region:CreateTexture(nil, "ARTWORK")
-            region.icon:SetSize(18, 18)
-            region.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-            region.text = region:CreateFontString(nil, "OVERLAY")
-            region.text:SetJustifyH("LEFT")
-            region.text:SetWordWrap(true)
-            region.right = region:CreateFontString(nil, "OVERLAY")
-            region.right:SetJustifyH("RIGHT")
+        local row = R.pool[R.used]
+        if not row then
+            row = CreateFrame("Button", nil, contentFrame)
+            row:RegisterForClicks("AnyUp")
+            row.icon = row:CreateTexture(nil, "ARTWORK")
+            row.icon:SetSize(18, 18)
+            row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            row.text = row:CreateFontString(nil, "OVERLAY")
+            row.text:SetJustifyH("LEFT")
+            row.text:SetWordWrap(true)
+            row.right = row:CreateFontString(nil, "OVERLAY")
+            row.right:SetJustifyH("RIGHT")
             -- Fonts now: Acquire clears the right text before Line sizes it,
             -- and the client refuses text on a FontString without a font.
-            CUI.Kit.Font(region.text, 12, "essentials")
-            CUI.Kit.Font(region.right, 11, "essentials")
-            region.hl = region:CreateTexture(nil, "HIGHLIGHT")
-            region.hl:SetAllPoints()
-            region.hl:SetColorTexture(1, 1, 1, 0.05)
-            region:SetScript("OnEnter", function(self)
+            CUI.Kit.Font(row.text, 12, "essentials")
+            CUI.Kit.Font(row.right, 11, "essentials")
+            row.hl = row:CreateTexture(nil, "HIGHLIGHT")
+            row.hl:SetAllPoints()
+            row.hl:SetColorTexture(1, 1, 1, 0.05)
+            row:SetScript("OnEnter", function(self)
                 if not self.tip then return end
                 GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                 self.tip(GameTooltip)
                 GameTooltip:Show()
             end)
-            region:SetScript("OnLeave", function() GameTooltip:Hide() end)
-            region:SetScript("OnClick", function(self, btnFrame)
-                if self.onClick then self.onClick(btnFrame) end
+            row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            row:SetScript("OnClick", function(self, button)
+                if self.onClick then self.onClick(button) end
             end)
-            R.pool[R.used] = region
+            R.pool[R.used] = row
         end
-        region.tip, region.onClick = nil, nil
-        region:ClearAllPoints()
-        region.icon:Hide()
-        region.text:ClearAllPoints()
-        region.right:SetText("")
-        region:Show()
-        return region
+        row.tip, row.onClick = nil, nil
+        row:ClearAllPoints()
+        row.icon:Hide()
+        row.text:ClearAllPoints()
+        row.right:SetText("")
+        row:Show()
+        return row
     end
 
     function R:Reset()
@@ -579,42 +579,42 @@ local function NewRows(contentFrame)
         self.used, self.y = 0, 0
     end
 
-    -- A line of text; opts: size, colour, indent, icon, right, onClick, tip.
-    function R:Line(textValue, options)
+    -- A line of text; options: size, colour, indent, icon, right, onClick, tip.
+    function R:Line(text, options)
         options = options or {}
-        local region = Acquire()
+        local row = Acquire()
         local width = contentFrame:GetWidth()
         local indent = options.indent or 0
         local size = options.size or 12
-        CUI.Kit.Font(region.text, size, "essentials")
-        region.text:SetTextColor(unpack(options.colour or { 1, 1, 1 }))
-        local leftX = indent
+        CUI.Kit.Font(row.text, size, "essentials")
+        row.text:SetTextColor(unpack(options.colour or { 1, 1, 1 }))
+        local left = indent
         if options.icon then
-            region.icon:SetTexture(options.icon)
-            region.icon:ClearAllPoints()
-            region.icon:SetPoint("TOPLEFT", region, "TOPLEFT", indent, -1)
-            region.icon:Show()
-            leftX = indent + 24
+            row.icon:SetTexture(options.icon)
+            row.icon:ClearAllPoints()
+            row.icon:SetPoint("TOPLEFT", row, "TOPLEFT", indent, -1)
+            row.icon:Show()
+            left = indent + 24
         end
-        region.text:SetPoint("TOPLEFT", region, "TOPLEFT", leftX, -2)
+        row.text:SetPoint("TOPLEFT", row, "TOPLEFT", left, -2)
         local rightW = 0
         if options.right then
-            CUI.Kit.Font(region.right, 11, "essentials")
-            region.right:SetTextColor(unpack(options.rightColour or MUTED))
-            region.right:SetText(options.right)
-            region.right:ClearAllPoints()
-            region.right:SetPoint("TOPRIGHT", region, "TOPRIGHT", -4, -3)
-            rightW = region.right:GetStringWidth() + 10
+            CUI.Kit.Font(row.right, 11, "essentials")
+            row.right:SetTextColor(unpack(options.rightColour or MUTED))
+            row.right:SetText(options.right)
+            row.right:ClearAllPoints()
+            row.right:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -3)
+            rightW = row.right:GetStringWidth() + 10
         end
-        region.text:SetWidth(math.max(40, width - leftX - rightW - 6))
-        region.text:SetText(textValue)
-        local hgt = math.max(options.icon and 22 or 16, region.text:GetStringHeight() + 5)
-        region:SetSize(width, hgt)
-        region:SetPoint("TOPLEFT", contentFrame, "TOPLEFT", 0, -self.y)
-        region.tip, region.onClick = options.tip, options.onClick
-        region:EnableMouse(options.tip ~= nil or options.onClick ~= nil)
+        row.text:SetWidth(math.max(40, width - left - rightW - 6))
+        row.text:SetText(text)
+        local hgt = math.max(options.icon and 22 or 16, row.text:GetStringHeight() + 5)
+        row:SetSize(width, hgt)
+        row:SetPoint("TOPLEFT", contentFrame, "TOPLEFT", 0, -self.y)
+        row.tip, row.onClick = options.tip, options.onClick
+        row:EnableMouse(options.tip ~= nil or options.onClick ~= nil)
         self.y = self.y + hgt
-        return region
+        return row
     end
 
     function R:Gap(num) self.y = self.y + (num or 6) end
@@ -626,7 +626,7 @@ end
 --  Window
 -------------------------------------------------------------------------------
 local WIN_W, WIN_H = 620, 540
-local window, scroll, contentFrame, rowList
+local window, scroll, contentFrame, rows
 local tabs, tabButtons = {}, {}
 local currentTab
 local fieldPage = "fish"
@@ -634,10 +634,10 @@ local Redraw
 
 local function TabOrder()
     local entries = {}
-    for key, tab in pairs(tabs) do
+    for _, tab in pairs(tabs) do
         entries[#entries + 1] = tab
     end
-    table.sort(entries, function(lhs, rhs) return lhs.order < rhs.order end)
+    table.sort(entries, function(a, b) return a.order < b.order end)
     return entries
 end
 
@@ -666,7 +666,7 @@ local function BuildWindow()
     contentFrame = CreateFrame("Frame", nil, scroll)
     contentFrame:SetSize(WIN_W - 44, 10)
     scroll:SetScrollChild(contentFrame)
-    rowList = NewRows(contentFrame)
+    rows = NewRows(contentFrame)
     window:Hide()
     tinsert(UISpecialFrames, "CludesUIDiscovery")
 end
@@ -674,27 +674,27 @@ end
 local function PaintTabs()
     local posX = 0
     for index, tab in ipairs(TabOrder()) do
-        local widget = tabButtons[index]
-        if not widget then
-            widget = CUI.Kit.Button(window.tabBar, "", 90, 22, nil, { key = "essentials" })
-            widget:SetHeight(22)
-            tabButtons[index] = widget
+        local button = tabButtons[index]
+        if not button then
+            button = CUI.Kit.Button(window.tabBar, "", 90, 22, nil, { key = "essentials" })
+            button:SetHeight(22)
+            tabButtons[index] = button
         end
-        widget:SetText(tab.label)
-        widget:SetWidth(math.max(80, widget:GetTextWidth() + 24))
-        widget:ClearAllPoints()
-        widget:SetPoint("LEFT", window.tabBar, "LEFT", posX, 0)
-        widget:SetScript("OnClick", function()
+        button:SetText(tab.label)
+        button:SetWidth(math.max(80, button:GetTextWidth() + 24))
+        button:ClearAllPoints()
+        button:SetPoint("LEFT", window.tabBar, "LEFT", posX, 0)
+        button:SetScript("OnClick", function()
             currentTab = tab.key
             Redraw()
         end)
         if tab.key == currentTab then
-            widget:SetActive(true)
+            button:SetActive(true)
         else
-            widget:SetActive(false)
+            button:SetActive(false)
         end
-        widget:Show()
-        posX = posX + widget:GetWidth() + 4
+        button:Show()
+        posX = posX + button:GetWidth() + 4
     end
 end
 
@@ -702,14 +702,14 @@ function Redraw()
     if not (window and window:IsShown()) then return end
     CUI.Kit.SyncAccent(ACCENT)
     PaintTabs()
-    rowList:Reset()
+    rows:Reset()
     for _, childFrame in ipairs({ window.tools:GetChildren() }) do
         childFrame:Hide()
     end
     local tab = tabs[currentTab] or TabOrder()[1]
     currentTab = tab.key
-    tab.draw(rowList, window.tools)
-    contentFrame:SetHeight(rowList:Height() + 10)
+    tab.draw(rows, window.tools)
+    contentFrame:SetHeight(rows:Height() + 10)
 end
 
 local redrawQueued
@@ -743,41 +743,41 @@ module.DiscoveryPlayerZone = PlayerZone
 -------------------------------------------------------------------------------
 local function GoalLine(goal, done)
     local status = Library.GoalState(goal, done)
-    local words, colour
+    local words, color
     if status == "claimed" then
-        words, colour = "Claimed", MUTED
+        words, color = "Claimed", MUTED
     elseif status == "ready" then
-        words, colour = "Ready to hand in", READY
+        words, color = "Ready to hand in", READY
     elseif status == "level" then
-        words, colour = ("At level %d"):format(goal.level), GOLD
+        words, color = ("At level %d"):format(goal.level), GOLD
     else
-        words, colour = ("%d to go"):format(goal.books - done), { 1, 1, 1 }
+        words, color = ("%d to go"):format(goal.books - done), { 1, 1, 1 }
     end
-    local nameList = {}
+    local names = {}
     for _, reward in ipairs(goal.rewards) do
-        nameList[#nameList + 1] = C_Item.GetItemNameByID(reward[1]) or reward[2]
+        names[#names + 1] = C_Item.GetItemNameByID(reward[1]) or reward[2]
     end
-    return ("%s (%d)"):format(goal.name, goal.books), words, colour, table.concat(nameList, " or ")
+    return ("%s (%d)"):format(goal.name, goal.books), words, color, table.concat(names, " or ")
 end
 
 local function BookTip(book, spot)
-    return function(tipText)
-        tipText:SetText(book.name, 1, 1, 1)
+    return function(tooltip)
+        tooltip:SetText(book.name, 1, 1, 1)
         local color = GetQuestDifficultyColor(book.tier)
-        tipText:AddLine(("Level %d"):format(book.tier), color.r, color.g, color.b)
+        tooltip:AddLine(("Level %d"):format(book.tier), color.r, color.g, color.b)
         if spot then
-            tipText:AddLine(ZoneName(spot[SPOT_MAP]) .. ", " .. Library.Where(spot), unpack(MUTED))
-            if spot[SPOT_NOTE] then tipText:AddLine(spot[SPOT_NOTE], 1, 1, 1, true) end
+            tooltip:AddLine(ZoneName(spot[SPOT_MAP]) .. ", " .. Library.Where(spot), unpack(MUTED))
+            if spot[SPOT_NOTE] then tooltip:AddLine(spot[SPOT_NOTE], 1, 1, 1, true) end
         end
         local npc = Library.TurnIn(book)
-        tipText:AddLine(
+        tooltip:AddLine(
             ("Hand in to %s, %s"):format(npc.name, npc.place),
             ACCENT[1],
             ACCENT[2],
             ACCENT[3],
             true
         )
-        if spot then tipText:AddLine("Click to link its map pin in chat.", unpack(MUTED)) end
+        if spot then tooltip:AddLine("Click to link its map pin in chat.", unpack(MUTED)) end
     end
 end
 
@@ -785,18 +785,18 @@ local function DrawBooks(R)
     local done, sum = Library.Progress()
     R:Line(
         ("Library Books  %s"):format(Muted(("%d of %d handed in"):format(done, sum))),
-        { size = 16, colour = ACCENT }
+        { size = 16, color = ACCENT }
     )
     local librarian = Library.Librarian()
     R:Line(("Hand them in to %s, %s."):format(librarian.name, librarian.place), {
-        colour = MUTED,
+        color = MUTED,
         onClick = function() Link(librarian.name, librarian.map, librarian.x, librarian.y) end,
     })
     R:Gap(4)
     for _, goal in ipairs(Data().LibraryGoals) do
-        local name, words, colour, rewards = GoalLine(goal, done)
-        R:Line(name, { size = 13, colour = GOLD, right = words, rightColour = colour })
-        R:Line(rewards, { indent = 14, colour = MUTED })
+        local name, words, color, rewards = GoalLine(goal, done)
+        R:Line(name, { size = 13, color = GOLD, right = words, rightColour = color })
+        R:Line(rewards, { indent = 14, color = MUTED })
     end
     local tiers, sequence = {}, {}
     for _, book in ipairs(Data().LibraryBooks) do
@@ -811,12 +811,12 @@ local function DrawBooks(R)
     table.sort(sequence)
     for _, tier in ipairs(sequence) do
         R:Gap(6)
-        R:Line(("Level %d books"):format(tier), { size = 14, colour = GOLD })
+        R:Line(("Level %d books"):format(tier), { size = 14, color = GOLD })
         for _, book in ipairs(tiers[tier]) do
             local stored = Library.Stored(book)
-            local right = Library.Done(book) and "handed in"
-                or stored == "bags" and "in your bags"
-                or stored == "bank" and "in your bank"
+            local right = Library.Done(book) and "Handed in"
+                or stored == "bags" and "In your bags"
+                or stored == "bank" and "In your bank"
                 or nil
             local spot = book.spots[1]
             local iconTex = C_Item.GetItemIconByID(book.item) or 134400
@@ -826,7 +826,7 @@ local function DrawBooks(R)
             R:Line(Library.Title(book) .. "\n" .. Muted(where), {
                 icon = iconTex,
                 right = right,
-                rightColour = right == "handed in" and MUTED or GOLD,
+                rightColour = right == "Handed in" and MUTED or GOLD,
                 tip = BookTip(book, spot),
                 onClick = spot and function() Library.LinkBook(book, spot) end,
             })
@@ -859,20 +859,20 @@ local function DrawBag(R)
     R:Gap(4)
     for index, step in ipairs(Bag.Steps()) do
         local done = Bag.StepDone(step)
-        local nowTime = step == current
+        local isCurrent = step == current
         local name = (done and (CHECK .. " ") or (index .. ". ")) .. Bag.Name(step)
         R:Line(done and Muted(name) or name, {
             size = 13,
-            colour = nowTime and GOLD or { 1, 1, 1 },
+            colour = isCurrent and GOLD or { 1, 1, 1 },
             onClick = function() Bag.Link(step) end,
-            tip = function(tipText)
-                tipText:SetText(Bag.Name(step), 1, 1, 1)
-                tipText:AddLine(Bag.Where(step), unpack(MUTED))
-                if step.tip then tipText:AddLine(step.tip, 1, 1, 1, true) end
+            tip = function(tooltip)
+                tooltip:SetText(Bag.Name(step), 1, 1, 1)
+                tooltip:AddLine(Bag.Where(step), unpack(MUTED))
+                if step.tip then tooltip:AddLine(step.tip, 1, 1, 1, true) end
             end,
         })
         R:Line(Bag.Where(step), { indent = 18, colour = MUTED })
-        if nowTime and step.tip then R:Line(step.tip, { indent = 18, colour = ACCENT }) end
+        if isCurrent and step.tip then R:Line(step.tip, { indent = 18, colour = ACCENT }) end
     end
     local opt = SB.optional
     if opt then
@@ -895,15 +895,15 @@ local function DrawField(R, tools)
         fieldSwitch = {}
         local posX = 0
         for _, page in ipairs(PAGES) do
-            local widget = CUI.Kit.Button(tools, "", 90, 22, nil, { key = "essentials" })
-            widget:SetSize(90, 22)
-            widget:SetPoint("LEFT", tools, "LEFT", posX, 0)
-            widget:SetText(PAGE_NAMES[page])
-            widget:SetScript("OnClick", function()
+            local button = CUI.Kit.Button(tools, "", 90, 22, nil, { key = "essentials" })
+            button:SetSize(90, 22)
+            button:SetPoint("LEFT", tools, "LEFT", posX, 0)
+            button:SetText(PAGE_NAMES[page])
+            button:SetScript("OnClick", function()
                 fieldPage = page
                 Redraw()
             end)
-            fieldSwitch[page] = widget
+            fieldSwitch[page] = button
             posX = posX + 94
         end
     end
@@ -946,10 +946,10 @@ local function DrawField(R, tools)
                     icon = C_Item.GetItemIconByID(record.item) or 134400,
                     right = (record.skill and (record.skill .. "  ") or "")
                         .. (count and count > 0 and ("x" .. count) or ""),
-                    tip = function(tipText)
-                        tipText:SetItemByID(record.item)
+                    tip = function(tooltip)
+                        tooltip:SetItemByID(record.item)
                         if Field.Source(record) and Field.Source(record)[2] then
-                            tipText:AddLine("Click to link where to get it.", unpack(MUTED))
+                            tooltip:AddLine("Click to link where to get it.", unpack(MUTED))
                         end
                     end,
                     onClick = function()
@@ -978,7 +978,7 @@ local function DrawField(R, tools)
                 {
                     icon = C_Item.GetItemIconByID(record.item) or 134400,
                     right = count and count > 0 and ("x" .. count) or nil,
-                    tip = function(tipText) tipText:SetItemByID(record.item) end,
+                    tip = function(tooltip) tooltip:SetItemByID(record.item) end,
                     onClick = function()
                         if IsShiftKeyDown() then
                             Field.SetHad(page, record, Field.Count(page, record) == nil)
@@ -1051,8 +1051,8 @@ local function FillTracker(zone)
                 R:Line(("%d in your bags or bank"):format(carried), {
                     indent = 6,
                     colour = GOLD,
-                    tip = function(tipText)
-                        tipText:SetText(("Hand in to %s, %s"):format(npc.name, npc.place), 1, 1, 1, 1, true)
+                    tip = function(tooltip)
+                        tooltip:SetText(("Hand in to %s, %s"):format(npc.name, npc.place), 1, 1, 1, 1, true)
                     end,
                     onClick = function() Link(npc.name, npc.map, npc.x, npc.y) end,
                 })
@@ -1084,9 +1084,9 @@ local function FillTracker(zone)
             R:Line(Bag.Name(step) .. "\n" .. Muted(Bag.Where(step)), {
                 indent = 6,
                 onClick = function() Bag.Link(step) end,
-                tip = function(tipText)
-                    tipText:SetText(Bag.Name(step), 1, 1, 1)
-                    if step.tip then tipText:AddLine(step.tip, 1, 1, 1, true) end
+                tip = function(tooltip)
+                    tooltip:SetText(Bag.Name(step), 1, 1, 1)
+                    if step.tip then tooltip:AddLine(step.tip, 1, 1, 1, true) end
                 end,
             })
         end
@@ -1149,7 +1149,7 @@ local function ClearPins()
     pinsUsed = 0
 end
 
-local function Pin(posX, posY, iconTex, tipText, onClick)
+local function Pin(posX, posY, iconTex, fillTip, onClick)
     pinsUsed = pinsUsed + 1
     local p = pins[pinsUsed]
     if not p then
@@ -1179,7 +1179,7 @@ local function Pin(posX, posY, iconTex, tipText, onClick)
     p:SetSize(size, size)
     p.x, p.y = posX / 100, posY / 100
     p.icon:SetTexture(iconTex)
-    p.tip, p.onClick = tipText, onClick
+    p.tip, p.onClick = fillTip, onClick
     Anchor(p)
     p:Show()
 end
@@ -1211,9 +1211,9 @@ local function DrawPins()
             for kind, num in pairs(counts) do
                 local npc = Data().LibraryTurnIns[kind][Side()]
                 if npc.map == mapID then
-                    Pin(npc.x, npc.y, "Interface\\Icons\\INV_Misc_Book_07", function(tipText)
-                        tipText:SetText(npc.name, 1, 1, 1)
-                        tipText:AddLine(
+                    Pin(npc.x, npc.y, "Interface\\Icons\\INV_Misc_Book_07", function(tooltip)
+                        tooltip:SetText(npc.name, 1, 1, 1)
+                        tooltip:AddLine(
                             num == 1 and "Takes the book you carry."
                                 or ("Takes the %d books you carry."):format(num),
                             unpack(GOLD)
@@ -1226,11 +1226,11 @@ local function DrawPins()
     if Get("bagMapPins") and Bag.Level() and not Bag.Owned() then
         local step = Bag.Current()
         if step and step.map == mapID then
-            Pin(step.x, step.y, "Interface\\Icons\\INV_Misc_Bag_08", function(tipText)
-                tipText:SetText(Bag.Name(step), 1, 1, 1)
-                tipText:AddLine("Cozy Sleeping Bag, next step", unpack(GOLD))
-                tipText:AddLine(Bag.Where(step), unpack(MUTED))
-                if step.tip then tipText:AddLine(step.tip, 1, 1, 1, true) end
+            Pin(step.x, step.y, "Interface\\Icons\\INV_Misc_Bag_08", function(tooltip)
+                tooltip:SetText(Bag.Name(step), 1, 1, 1)
+                tooltip:AddLine("Cozy Sleeping Bag, next step", unpack(GOLD))
+                tooltip:AddLine(Bag.Where(step), unpack(MUTED))
+                if step.tip then tooltip:AddLine(step.tip, 1, 1, 1, true) end
             end, function() Bag.Link(step) end)
         end
     end
