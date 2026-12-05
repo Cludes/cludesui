@@ -176,8 +176,8 @@ local LEGACY = {
         local num = cfg.maxBars
         if type(num) ~= "number" then return nil end
         local gap = Get("barSpacing")
-        local headerFrame = Get("showHeader") and mod.GetStyleValue("header", "hdrHeight") or 0
-        return headerFrame + num * (Get("barHeight") + gap) - gap
+        local headerH = Get("showHeader") and mod.GetStyleValue("header", "hdrHeight") or 0
+        return headerH + num * (Get("barHeight") + gap) - gap
     end,
 }
 local LEGACY_STYLE = {
@@ -322,13 +322,13 @@ function module.TM_SeedStock(cfg, key, isForever)
         colors.bgAlpha = isForever and 0.65 or 0.4
         return
     end
-    local barList = ap.bars
-    if type(barList) ~= "table" then
-        barList = {}
-        ap.bars = barList
+    local bars = ap.bars
+    if type(bars) ~= "table" then
+        bars = {}
+        ap.bars = bars
     end
     colors.bgR, colors.bgG, colors.bgB = 16 / 255, 16 / 255, 16 / 255
-    barList.barTexture = "blizzard"
+    bars.barTexture = "blizzard"
     colors.barBgR, colors.barBgG, colors.barBgB, colors.barBgAlpha = 0, 0, 0, 0.25
     colors.barBgUseClassColor = false
 end
@@ -394,14 +394,14 @@ local function ClampH(hgt) return math.max(MIN_H, hgt) end
 local textures
 function mod.BarTextures()
     if not textures then
-        local nameList, sequence
-        textures, nameList, sequence = CUI.BuildBarTextureTables(true)
+        local names, sequence
+        textures, names, sequence = CUI.BuildBarTextureTables(true)
         -- The game's own bar fill, second in the list (Classic WoW UI seeds it).
         textures.blizzard = "Interface\\TargetingFrame\\UI-StatusBar"
-        nameList.blizzard = "Blizzard"
+        names.blizzard = "Blizzard"
         table.insert(sequence, 2, "blizzard")
-        CUI.AppendSharedMediaTextures(nameList, sequence, nil, textures)
-        mod.BarTextureNames, mod.BarTextureOrder = nameList, sequence
+        CUI.AppendSharedMediaTextures(names, sequence, nil, textures)
+        mod.BarTextureNames, mod.BarTextureOrder = names, sequence
     end
     return textures
 end
@@ -419,8 +419,8 @@ function mod.PlaySoundKey(key) CUI.PlaySoundPath(mod.Sounds()[key]) end
 
 -------------------------------------------------------------------------------
 --  Style memo: every setting the paint reads, resolved once. A settings write
---  clears it (ApplyStyle); a global font, outline, accent or colour-palette
---  (class colours) change rebuilds it.
+--  clears it (ApplyStyle); a global font, outline, accent or color-palette
+--  (class colors) change rebuilds it.
 --  Frames and rows stamp the table they were painted with, so a new table
 --  restyles each of them once.
 -------------------------------------------------------------------------------
@@ -454,7 +454,7 @@ local function Style()
     dm.showHeader, dm.growUp = Get("showHeader"), Get("growUp")
     -- The look is latched for the session before the window is built. A
     -- look's header band may add a rail under the configured height; the
-    -- title and buttons rise by half of it to stay centred above it.
+    -- title and buttons rise by half of it to stay centered above it.
     local rail = dm.showHeader and Look.HeaderRail(dm.hdrHeight) or 0
     dm.headerHeight = dm.showHeader and dm.hdrHeight + rail or 0
     dm.hdrLift = rail / 2
@@ -522,7 +522,7 @@ local function PaintText(fontStr, color) fontStr:SetTextColor(color.r, color.g, 
 
 -- The window border takes the plain border defaults (as the Damage Meters
 -- window does), the bars this meter's own. A stock look draws neither.
-local function Border(targetUnit, dm, window)
+local function Border(frame, dm, window)
     local dim, texture, exact, red, green, blue, a
     if window then
         local color = dm.windowBorderColor
@@ -536,7 +536,7 @@ local function Border(targetUnit, dm, window)
     local px = dim > 0 and CUI.BorderPx(exact, dim, texture) or nil
     if window then
         CUI.ApplyBorderStyle(
-            targetUnit,
+            frame,
             dim,
             red,
             green,
@@ -555,7 +555,7 @@ local function Border(targetUnit, dm, window)
         return
     end
     CUI.ApplyBorderStyle(
-        targetUnit,
+        frame,
         dim,
         red,
         green,
@@ -580,9 +580,9 @@ local function PhysicalPixels(val)
 end
 
 -- Separator art draws above the window border, clipped inside the window.
-local function PlaceSeparators(hostRegion)
-    local s, dm = hostRegion.surface, hostRegion.style
-    local Pix, es = CUI.PP, hostRegion:GetEffectiveScale()
+local function PlaceSeparators(seps)
+    local s, dm = seps.surface, seps.style
+    local Pix, es = CUI.PP, seps:GetEffectiveScale()
     local function Place(texture, key, dim, exact, posY, red, green, blue, a)
         local px = CUI.BorderPx(exact, dim, key)
         local thick = CUI.BorderCompanionThickness(key, dim, px, es)
@@ -602,13 +602,13 @@ local function PlaceSeparators(hostRegion)
         texture:Show()
     end
     if dm.headerSeparatorOn then
-        if not hostRegion.headerLine then
-            hostRegion.headerLine = hostRegion.art:CreateTexture(nil, "OVERLAY")
-            Pix.DisablePixelSnap(hostRegion.headerLine)
+        if not seps.headerLine then
+            seps.headerLine = seps.art:CreateTexture(nil, "OVERLAY")
+            Pix.DisablePixelSnap(seps.headerLine)
         end
         local color = dm.windowBorderColor
         Place(
-            hostRegion.headerLine,
+            seps.headerLine,
             dm.windowBorderTexture,
             dm.windowBorderSize,
             dm.windowBorderSizePx,
@@ -618,16 +618,16 @@ local function PlaceSeparators(hostRegion)
             color.b or 0,
             color.a or 1
         )
-    elseif hostRegion.headerLine then
-        hostRegion.headerLine:Hide()
+    elseif seps.headerLine then
+        seps.headerLine:Hide()
     end
-    local num = dm.barSeparatorsOn and hostRegion.count or 0
+    local num = dm.barSeparatorsOn and seps.count or 0
     for index = 1, num do
-        local texture = hostRegion.lines[index]
+        local texture = seps.lines[index]
         if not texture then
-            texture = hostRegion.art:CreateTexture(nil, "OVERLAY")
+            texture = seps.art:CreateTexture(nil, "OVERLAY")
             Pix.DisablePixelSnap(texture)
-            hostRegion.lines[index] = texture
+            seps.lines[index] = texture
         end
         local posY = -dm.inset - dm.headerHeight - index * (dm.barHeight + dm.barSpacing) + dm.barSpacing / 2
         Place(
@@ -642,21 +642,21 @@ local function PlaceSeparators(hostRegion)
             dm.borderA
         )
     end
-    for index = num + 1, #hostRegion.lines do
-        hostRegion.lines[index]:Hide()
+    for index = num + 1, #seps.lines do
+        seps.lines[index]:Hide()
     end
-    num = dm.iconSeparatorOn and hostRegion.count or 0
+    num = dm.iconSeparatorOn and seps.count or 0
     for index = 1, num do
-        local rowFrame, texture = s.rows[index], hostRegion.iconLines[index]
+        local row, texture = s.rows[index], seps.iconLines[index]
         if not texture then
-            texture = hostRegion.art:CreateTexture(nil, "OVERLAY", nil, 1)
+            texture = seps.art:CreateTexture(nil, "OVERLAY", nil, 1)
             Pix.DisablePixelSnap(texture)
-            hostRegion.iconLines[index] = texture
+            seps.iconLines[index] = texture
         end
-        if rowFrame._iconWidth and rowFrame._iconWidth > 0 then
+        if row._iconWidth and row._iconWidth > 0 then
             CUI.PlaceBorderDividerV(
                 texture,
-                rowFrame.fill,
+                row.fill,
                 false,
                 false,
                 dm.borderTexture,
@@ -664,9 +664,9 @@ local function PlaceSeparators(hostRegion)
                 CUI.BorderPx(dm.borderSizePx, dm.borderSize, dm.borderTexture),
                 es
             )
-            local slotIndex = dm.growUp and (hostRegion.count - index + 1) or index
-            local above = slotIndex == 1 and hostRegion.headerLine or hostRegion.lines[slotIndex - 1]
-            local below = hostRegion.lines[slotIndex]
+            local slotIndex = dm.growUp and (seps.count - index + 1) or index
+            local above = slotIndex == 1 and seps.headerLine or seps.lines[slotIndex - 1]
+            local below = seps.lines[slotIndex]
             local topY, bottom = 0, 0
             -- The flipped horizontal strip's solid stroke spans texels 3-7 of 32.
             if above and above:IsShown() then
@@ -686,62 +686,62 @@ local function PlaceSeparators(hostRegion)
                     texture:GetWidth() * 2 / CUI.GetBorderCompanion(dm.borderTexture, "sepSize"),
                     es
                 )
-                texture:SetPoint("TOPLEFT", rowFrame.fill, "TOPLEFT", -lead, -topY)
-                texture:SetPoint("BOTTOMLEFT", rowFrame.fill, "BOTTOMLEFT", -lead, bottom)
+                texture:SetPoint("TOPLEFT", row.fill, "TOPLEFT", -lead, -topY)
+                texture:SetPoint("BOTTOMLEFT", row.fill, "BOTTOMLEFT", -lead, bottom)
             end
             texture:SetVertexColor(dm.borderR, dm.borderG, dm.borderB, dm.borderA)
         else
             texture:Hide()
         end
     end
-    for index = num + 1, #hostRegion.iconLines do
-        hostRegion.iconLines[index]:Hide()
+    for index = num + 1, #seps.iconLines do
+        seps.iconLines[index]:Hide()
     end
 end
 
 local function SyncSeparators(s, dm, total, iconsChanged)
-    local hostRegion = s.separators
+    local seps = s.separators
     if not dm.headerSeparatorOn and not dm.barSeparatorsOn and not dm.iconSeparatorOn then
-        if hostRegion and hostRegion.style then
-            hostRegion:Hide()
-            hostRegion.style = nil
-            CUI.RegisterPxReapply(hostRegion, nil)
+        if seps and seps.style then
+            seps:Hide()
+            seps.style = nil
+            CUI.RegisterPxReapply(seps, nil)
         end
         return
     end
-    if not hostRegion then
-        hostRegion = CreateFrame("Frame", nil, s)
-        hostRegion:SetAllPoints()
-        hostRegion:SetClipsChildren(true)
-        hostRegion:EnableMouse(false)
-        hostRegion.art = CreateFrame("Frame", nil, hostRegion)
-        hostRegion.art:SetAllPoints()
-        hostRegion.art:EnableMouse(false)
-        hostRegion.surface, hostRegion.lines, hostRegion.iconLines = s, {}, {}
-        s.separators = hostRegion
+    if not seps then
+        seps = CreateFrame("Frame", nil, s)
+        seps:SetAllPoints()
+        seps:SetClipsChildren(true)
+        seps:EnableMouse(false)
+        seps.art = CreateFrame("Frame", nil, seps)
+        seps.art:SetAllPoints()
+        seps.art:EnableMouse(false)
+        seps.surface, seps.lines, seps.iconLines = s, {}, {}
+        s.separators = seps
     end
-    local scale, height = hostRegion:GetEffectiveScale(), s:GetHeight()
+    local scale, height = seps:GetEffectiveScale(), s:GetHeight()
     local strata, level = s:GetFrameStrata(), s.border:GetFrameLevel() + 2
     if
-        hostRegion.style == dm
-        and hostRegion.count == total
-        and hostRegion.scale == scale
-        and hostRegion.height == height
-        and hostRegion.strata == strata
-        and hostRegion.level == level
+        seps.style == dm
+        and seps.count == total
+        and seps.scale == scale
+        and seps.height == height
+        and seps.strata == strata
+        and seps.level == level
         and not iconsChanged
     then
         return
     end
-    hostRegion.style, hostRegion.count, hostRegion.scale, hostRegion.height = dm, total, scale, height
-    hostRegion.strata, hostRegion.level = strata, level
-    hostRegion:SetFrameStrata(strata)
-    hostRegion:SetFrameLevel(level)
-    hostRegion.art:SetFrameLevel(level + 1)
-    hostRegion:Show()
-    PlaceSeparators(hostRegion)
+    seps.style, seps.count, seps.scale, seps.height = dm, total, scale, height
+    seps.strata, seps.level = strata, level
+    seps:SetFrameStrata(strata)
+    seps:SetFrameLevel(level)
+    seps.art:SetFrameLevel(level + 1)
+    seps:Show()
+    PlaceSeparators(seps)
     CUI.RegisterPxReapply(
-        hostRegion,
+        seps,
         (
             (dm.headerSeparatorOn and dm.windowBorderSizePx)
             or (dm.barSeparatorsOn and dm.borderSizePx)
@@ -763,73 +763,73 @@ end
 -- header. A look that clips the rows gets their clip fitted below the header
 -- inside the inset. The live window reports the border's reach to size
 -- matching.
-local function ApplyChrome(dm, cfg)
-    if cfg._style == dm then return end
-    cfg._style = dm
-    local headerFrame, inset = cfg.header, dm.inset
-    headerFrame:ClearAllPoints()
-    headerFrame:SetPoint("TOPLEFT", cfg, "TOPLEFT", inset, -inset)
-    headerFrame:SetPoint("TOPRIGHT", cfg, "TOPRIGHT", -inset, -inset)
-    headerFrame:SetHeight(dm.showHeader and dm.headerHeight or 0.001)
-    headerFrame:SetShown(dm.showHeader)
-    local area = cfg.rowArea
+local function ApplyChrome(dm, surface)
+    if surface._style == dm then return end
+    surface._style = dm
+    local header, inset = surface.header, dm.inset
+    header:ClearAllPoints()
+    header:SetPoint("TOPLEFT", surface, "TOPLEFT", inset, -inset)
+    header:SetPoint("TOPRIGHT", surface, "TOPRIGHT", -inset, -inset)
+    header:SetHeight(dm.showHeader and dm.headerHeight or 0.001)
+    header:SetShown(dm.showHeader)
+    local area = surface.rowArea
     if area then
         area:ClearAllPoints()
-        area:SetPoint("TOPLEFT", cfg, "TOPLEFT", inset, -inset - dm.headerHeight)
-        area:SetPoint("BOTTOMRIGHT", cfg, "BOTTOMRIGHT", -inset, inset)
+        area:SetPoint("TOPLEFT", surface, "TOPLEFT", inset, -inset - dm.headerHeight)
+        area:SetPoint("BOTTOMRIGHT", surface, "BOTTOMRIGHT", -inset, inset)
     end
     local backdrop = dm.hdrBgColor
-    Look.HeaderBg(headerFrame.bg, backdrop.r, backdrop.g, backdrop.b, dm.hdrBgAlpha, dm.bgR, dm.bgG, dm.bgB)
-    if not Look.HeaderLine(headerFrame.line) then
-        local dim, lineTex = dm.hdrBottomBorderSize or 0, dm.hdrBottomBorderColor
-        headerFrame.line:SetHeight(PhysicalPixels(dim))
-        headerFrame.line:SetColorTexture(lineTex.r or 0, lineTex.g or 0, lineTex.b or 0, lineTex.a or 1)
-        headerFrame.line:SetShown(dim > 0 and not Look.stock and not dm.headerSeparatorOn)
+    Look.HeaderBg(header.bg, backdrop.r, backdrop.g, backdrop.b, dm.hdrBgAlpha, dm.bgR, dm.bgG, dm.bgB)
+    if not Look.HeaderLine(header.line) then
+        local dim, lineColor = dm.hdrBottomBorderSize or 0, dm.hdrBottomBorderColor
+        header.line:SetHeight(PhysicalPixels(dim))
+        header.line:SetColorTexture(lineColor.r or 0, lineColor.g or 0, lineColor.b or 0, lineColor.a or 1)
+        header.line:SetShown(dim > 0 and not Look.stock and not dm.headerSeparatorOn)
     end
-    Font(cfg.title, dm.hdrFontSize, dm)
-    -- A look may colour the accented title its own way (WoW Forever's gold).
-    PaintText(cfg.title, dm.hdrTextUseAccent ~= false and (Look.titleColor or dm.accent) or dm.hdrTextColor)
-    local source = cfg.sourceBtn
+    Font(surface.title, dm.hdrFontSize, dm)
+    -- A look may color the accented title its own way (WoW Forever's gold).
+    PaintText(surface.title, dm.hdrTextUseAccent ~= false and (Look.titleColor or dm.accent) or dm.hdrTextColor)
+    local source = surface.sourceBtn
     Font(source.label, dm.hdrFontSize, dm)
     source.label:SetText(dm.tracked == "focus" and CludesUI.L("Focus") or CludesUI.L("Target"))
     source:SetShown(dm.focusEnabled)
-    local leftmost = mod.LayoutHeaderButtons(cfg, dm.iconSize, dm.hdrLift)
+    local leftmost = mod.LayoutHeaderButtons(surface, dm.iconSize, dm.hdrLift)
     local ty = dm.hdrTextOffY + dm.hdrLift
-    cfg.title:ClearAllPoints()
-    cfg.title:SetPoint("LEFT", headerFrame, "LEFT", 6 + dm.hdrTextOffX, ty)
+    surface.title:ClearAllPoints()
+    surface.title:SetPoint("LEFT", header, "LEFT", 6 + dm.hdrTextOffX, ty)
     if leftmost then
-        cfg.title:SetPoint("RIGHT", leftmost, "LEFT", -6, dm.hdrTextOffY)
+        surface.title:SetPoint("RIGHT", leftmost, "LEFT", -6, dm.hdrTextOffY)
     else
-        cfg.title:SetPoint("RIGHT", headerFrame, "RIGHT", -6, ty)
+        surface.title:SetPoint("RIGHT", header, "RIGHT", -6, ty)
     end
-    cfg.bg:ClearAllPoints()
-    cfg.bg:SetPoint("TOPLEFT", cfg, "TOPLEFT", 0, -dm.headerHeight)
-    cfg.bg:SetPoint("BOTTOMRIGHT", cfg, "BOTTOMRIGHT", 0, 0)
-    cfg.bg:SetVertexColor(1, 1, 1, 1)
+    surface.bg:ClearAllPoints()
+    surface.bg:SetPoint("TOPLEFT", surface, "TOPLEFT", 0, -dm.headerHeight)
+    surface.bg:SetPoint("BOTTOMRIGHT", surface, "BOTTOMRIGHT", 0, 0)
+    surface.bg:SetVertexColor(1, 1, 1, 1)
     if dm.bgTexturePath then
-        cfg.bg:SetTexture(dm.bgTexturePath)
-        cfg.bg:SetVertexColor(dm.bgR, dm.bgG, dm.bgB, dm.bgAlpha)
+        surface.bg:SetTexture(dm.bgTexturePath)
+        surface.bg:SetVertexColor(dm.bgR, dm.bgG, dm.bgB, dm.bgAlpha)
     else
-        Look.WindowBg(cfg.bg, dm.bgR, dm.bgG, dm.bgB, dm.bgAlpha)
+        Look.WindowBg(surface.bg, dm.bgR, dm.bgG, dm.bgB, dm.bgAlpha)
     end
-    local border = cfg.border
+    local border = surface.border
     border:ClearAllPoints()
     if dm.windowBorderIncludeHeader == false then
-        border:SetPoint("TOPLEFT", headerFrame, "BOTTOMLEFT", 0, 0)
+        border:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, 0)
     else
-        border:SetPoint("TOPLEFT", cfg, "TOPLEFT", 0, 0)
+        border:SetPoint("TOPLEFT", surface, "TOPLEFT", 0, 0)
     end
-    border:SetPoint("BOTTOMRIGHT", cfg, "BOTTOMRIGHT", 0, 0)
-    border:SetFrameLevel(headerFrame:GetFrameLevel() + 4)
+    border:SetPoint("BOTTOMRIGHT", surface, "BOTTOMRIGHT", 0, 0)
+    border:SetFrameLevel(header:GetFrameLevel() + 4)
     Border(border, dm, true)
-    if cfg.unlockKey then CUI.MatchPadChanged(cfg.unlockKey) end
+    if surface.unlockKey then CUI.MatchPadChanged(surface.unlockKey) end
 end
 
 -- live: the meter window (header buttons take the mouse and show tooltips);
 -- otherwise the settings preview, whose header only shows them.
-local function CreateSurface(hostFrame, name, live)
+local function CreateSurface(parent, name, live)
     EnsureLook()
-    local surface = CreateFrame("Frame", name, hostFrame)
+    local surface = CreateFrame("Frame", name, parent)
     surface.rows = {}
     surface.hdrBtns = {}
     surface.bg = surface:CreateTexture(nil, "BACKGROUND")
@@ -841,15 +841,15 @@ local function CreateSurface(hostFrame, name, live)
         surface.rowArea = CreateFrame("Frame", nil, surface)
         surface.rowArea:SetClipsChildren(true)
     end
-    local headerFrame = CreateFrame("Frame", nil, surface)
-    surface.header = headerFrame
-    headerFrame:SetFrameLevel(surface:GetFrameLevel() + 5)
-    headerFrame.bg = headerFrame:CreateTexture(nil, "BACKGROUND")
-    headerFrame.bg:SetAllPoints()
-    headerFrame.line = headerFrame:CreateTexture(nil, "OVERLAY", nil, 7)
-    headerFrame.line:SetPoint("BOTTOMLEFT")
-    headerFrame.line:SetPoint("BOTTOMRIGHT")
-    surface.title = headerFrame:CreateFontString(nil, "OVERLAY")
+    local header = CreateFrame("Frame", nil, surface)
+    surface.header = header
+    header:SetFrameLevel(surface:GetFrameLevel() + 5)
+    header.bg = header:CreateTexture(nil, "BACKGROUND")
+    header.bg:SetAllPoints()
+    header.line = header:CreateTexture(nil, "OVERLAY", nil, 7)
+    header.line:SetPoint("BOTTOMLEFT")
+    header.line:SetPoint("BOTTOMRIGHT")
+    surface.title = header:CreateFontString(nil, "OVERLAY")
     surface.title:SetJustifyH("LEFT")
     surface.title:SetWordWrap(false)
     -- Rightmost first.
@@ -866,52 +866,52 @@ local function CreateSurface(hostFrame, name, live)
     return surface
 end
 
-local function MakeRow(index, surface, rowList)
+local function MakeRow(index, surface, rows)
     -- Inside the look's row clip when it has one (placed on the surface all
     -- the same).
-    local rowFrame = CreateFrame("Frame", nil, surface.rowArea or surface)
-    rowFrame.fill = CreateFrame("StatusBar", nil, rowFrame)
-    rowFrame.fill:SetAllPoints()
-    rowFrame.fill:SetMinMaxValues(0, 100)
-    rowFrame.border = CreateFrame("Frame", nil, rowFrame)
-    rowFrame.border:SetAllPoints()
-    rowFrame.border:SetFrameLevel(rowFrame.fill:GetFrameLevel() + 1)
+    local row = CreateFrame("Frame", nil, surface.rowArea or surface)
+    row.fill = CreateFrame("StatusBar", nil, row)
+    row.fill:SetAllPoints()
+    row.fill:SetMinMaxValues(0, 100)
+    row.border = CreateFrame("Frame", nil, row)
+    row.border:SetAllPoints()
+    row.border:SetFrameLevel(row.fill:GetFrameLevel() + 1)
     -- Border styling hides its frame when the border size is zero, so the text
     -- gets its own always-visible parent above that frame.
-    rowFrame.text = CreateFrame("Frame", nil, rowFrame)
-    rowFrame.text:SetAllPoints()
-    rowFrame.text:SetFrameLevel(rowFrame.border:GetFrameLevel() + 1)
-    rowFrame.classIcon = rowFrame.text:CreateTexture(nil, "ARTWORK")
-    rowFrame.petIcon = rowFrame.text:CreateTexture(nil, "ARTWORK")
-    rowFrame.bg = rowFrame:CreateTexture(nil, "BACKGROUND")
-    rowFrame.bg:SetAllPoints()
-    rowFrame.label = rowFrame.text:CreateFontString(nil, "OVERLAY")
-    rowFrame.label:SetJustifyH("LEFT")
-    rowFrame.label:SetWordWrap(false)
-    rowFrame.value = rowFrame.text:CreateFontString(nil, "OVERLAY")
-    rowFrame.value:SetJustifyH("RIGHT")
+    row.text = CreateFrame("Frame", nil, row)
+    row.text:SetAllPoints()
+    row.text:SetFrameLevel(row.border:GetFrameLevel() + 1)
+    row.classIcon = row.text:CreateTexture(nil, "ARTWORK")
+    row.petIcon = row.text:CreateTexture(nil, "ARTWORK")
+    row.bg = row:CreateTexture(nil, "BACKGROUND")
+    row.bg:SetAllPoints()
+    row.label = row.text:CreateFontString(nil, "OVERLAY")
+    row.label:SetJustifyH("LEFT")
+    row.label:SetWordWrap(false)
+    row.value = row.text:CreateFontString(nil, "OVERLAY")
+    row.value:SetJustifyH("RIGHT")
     -- Your own row: a thin white stripe on the bar's left edge.
-    rowFrame.self = rowFrame.fill:CreateTexture(nil, "OVERLAY")
-    rowFrame.self:SetPoint("TOPLEFT")
-    rowFrame.self:SetPoint("BOTTOMLEFT")
-    rowFrame.self:SetWidth(2)
-    rowFrame.self:SetColorTexture(1, 1, 1, 0.95)
-    rowList[index] = rowFrame
-    return rowFrame
+    row.self = row.fill:CreateTexture(nil, "OVERLAY")
+    row.self:SetPoint("TOPLEFT")
+    row.self:SetPoint("BOTTOMLEFT")
+    row.self:SetWidth(2)
+    row.self:SetColorTexture(1, 1, 1, 0.95)
+    rows[index] = row
+    return row
 end
 
 local BLIZZARD_CLASS_ICONS = "Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES"
 local PET_ICON = CUI.ClientIcon(132161)
 
-local function IconCoords(glyph, leftX, right, topY, bottom, zoom)
-    local dx, dy = (right - leftX) * zoom, (bottom - topY) * zoom
-    glyph:SetTexCoord(leftX + dx, right - dx, topY + dy, bottom - dy)
+local function IconCoords(glyph, left, right, top, bottom, zoom)
+    local dx, dy = (right - left) * zoom, (bottom - top) * zoom
+    glyph:SetTexCoord(left + dx, right - dx, top + dy, bottom - dy)
 end
 
 -- Class icon (none for a pet) plus the pet icon; returns the width they take.
-local function RowIcons(rowFrame, classFile, isPet, dm)
-    rowFrame.classIcon:Hide()
-    rowFrame.petIcon:Hide()
+local function RowIcons(row, classFile, isPet, dm)
+    row.classIcon:Hide()
+    row.petIcon:Hide()
     local style = dm.iconStyle
     if style == "none" then return 0 end
     if isPet then classFile = nil end
@@ -921,31 +921,31 @@ local function RowIcons(rowFrame, classFile, isPet, dm)
         -- Threat units give no reliable specialization, so this is the class art.
         coords = classFile and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[classFile]
         if coords then
-            rowFrame.classIcon:SetTexture(BLIZZARD_CLASS_ICONS)
+            row.classIcon:SetTexture(BLIZZARD_CLASS_ICONS)
             local zoom = dm.classIconZoom + (1 - 2 * dm.classIconZoom) * dm.iconZoom
-            IconCoords(rowFrame.classIcon, coords[1], coords[2], coords[3], coords[4], zoom)
+            IconCoords(row.classIcon, coords[1], coords[2], coords[3], coords[4], zoom)
         end
     else
         coords = classFile and CUI.CLASS_ICON_SPRITE_COORDS[classFile]
         if coords then
-            rowFrame.classIcon:SetTexture(dm.iconPath)
-            IconCoords(rowFrame.classIcon, coords[1], coords[2], coords[3], coords[4], dm.iconZoom)
+            row.classIcon:SetTexture(dm.iconPath)
+            IconCoords(row.classIcon, coords[1], coords[2], coords[3], coords[4], dm.iconZoom)
         end
     end
     if coords then
-        rowFrame.classIcon:SetSize(dim, dim)
-        rowFrame.classIcon:ClearAllPoints()
-        rowFrame.classIcon:SetPoint("LEFT", rowFrame, "LEFT", posX, 0)
-        rowFrame.classIcon:Show()
+        row.classIcon:SetSize(dim, dim)
+        row.classIcon:ClearAllPoints()
+        row.classIcon:SetPoint("LEFT", row, "LEFT", posX, 0)
+        row.classIcon:Show()
         posX = posX + dim + 2
     end
     if isPet then
-        rowFrame.petIcon:SetTexture(PET_ICON)
-        IconCoords(rowFrame.petIcon, 0.06, 0.94, 0.06, 0.94, dm.iconZoom)
-        rowFrame.petIcon:SetSize(dim, dim)
-        rowFrame.petIcon:ClearAllPoints()
-        rowFrame.petIcon:SetPoint("LEFT", rowFrame, "LEFT", posX, 0)
-        rowFrame.petIcon:Show()
+        row.petIcon:SetTexture(PET_ICON)
+        IconCoords(row.petIcon, 0.06, 0.94, 0.06, 0.94, dm.iconZoom)
+        row.petIcon:SetSize(dim, dim)
+        row.petIcon:ClearAllPoints()
+        row.petIcon:SetPoint("LEFT", row, "LEFT", posX, 0)
+        row.petIcon:Show()
         posX = posX + dim + 2
     end
     return posX
@@ -953,52 +953,52 @@ end
 
 -- Paints one row, touching only what changed since its last paint: the style
 -- (fonts, texture, borders), the entry's identity (unit or sample, roster
--- generation: class, icons, own stripe, name), who holds aggro (colours), and
+-- generation: class, icons, own stripe, name), who holds aggro (colors), and
 -- the numbers (fill and value text).
-local function PaintRow(rowFrame, e, dm, topY, gen)
-    local restyle = rowFrame._style ~= dm
+local function PaintRow(row, e, dm, topRaw, gen)
+    local restyle = row._style ~= dm
     if restyle then
-        Font(rowFrame.label, dm.fontSize, dm)
-        Font(rowFrame.value, dm.fontSize, dm)
-        rowFrame.fill:SetStatusBarTexture(dm.texturePath)
-        Border(rowFrame.border, dm, false)
+        Font(row.label, dm.fontSize, dm)
+        Font(row.value, dm.fontSize, dm)
+        row.fill:SetStatusBarTexture(dm.texturePath)
+        Border(row.border, dm, false)
         if not dm.valueWidth then
             local wid = 0
             if dm.valueSample then
-                rowFrame.value:SetText(dm.valueSample)
-                wid = math.ceil(rowFrame.value:GetUnboundedStringWidth()) + 2
+                row.value:SetText(dm.valueSample)
+                wid = math.ceil(row.value:GetUnboundedStringWidth()) + 2
             end
             dm.valueWidth = wid
         end
-        rowFrame.value:SetWidth(dm.valueWidth)
-        Look.RowStyled(rowFrame, dm)
-        rowFrame._style = dm
+        row.value:SetWidth(dm.valueWidth)
+        Look.RowStyled(row, dm)
+        row._style = dm
     end
-    if restyle or rowFrame._key ~= e.key or rowFrame._gen ~= gen then
-        rowFrame._key, rowFrame._gen = e.key, gen
+    if restyle or row._key ~= e.key or row._gen ~= gen then
+        row._key, row._gen = e.key, gen
         local classFile = e.class
         if e.unit then classFile = mod.ClassOf(e.unit) end
         local isPet = e.isPet == true
-        if restyle or rowFrame._class ~= classFile or rowFrame._isPet ~= isPet then
+        if restyle or row._class ~= classFile or row._isPet ~= isPet then
             -- The texts sit inside the fill wherever the look seats it.
-            rowFrame._iconWidth = RowIcons(rowFrame, classFile, isPet, dm)
-            local leftX, right = Look.SeatFill(rowFrame, rowFrame._iconWidth, dm)
-            rowFrame.value:ClearAllPoints()
-            rowFrame.value:SetPoint("RIGHT", -5 - right + dm.rightTextOffsetX, dm.rightTextOffsetY)
-            rowFrame.label:ClearAllPoints()
-            rowFrame.label:SetPoint("LEFT", leftX + 5 + dm.leftTextOffsetX, dm.leftTextOffsetY)
-            rowFrame.label:SetPoint("RIGHT", rowFrame.value, "LEFT", -5, 0)
-            rowFrame._class, rowFrame._isPet = classFile, isPet
+            row._iconWidth = RowIcons(row, classFile, isPet, dm)
+            local left, right = Look.SeatFill(row, row._iconWidth, dm)
+            row.value:ClearAllPoints()
+            row.value:SetPoint("RIGHT", -5 - right + dm.rightTextOffsetX, dm.rightTextOffsetY)
+            row.label:ClearAllPoints()
+            row.label:SetPoint("LEFT", left + 5 + dm.leftTextOffsetX, dm.leftTextOffsetY)
+            row.label:SetPoint("RIGHT", row.value, "LEFT", -5, 0)
+            row._class, row._isPet = classFile, isPet
         end
-        rowFrame._own = e.own == true
-        rowFrame.self:SetShown(rowFrame._own and dm.showPlayerMarker)
-        rowFrame._aggro, rowFrame._name = nil, nil
-        rowFrame._valueThreat = nil
+        row._own = e.own == true
+        row.self:SetShown(row._own and dm.showPlayerMarker)
+        row._aggro, row._name = nil, nil
+        row._valueThreat = nil
         if not e.unit then
             -- A preview row: the Name Format reaches your own sample name.
             local name = e.pull and CludesUI.L("Pull Aggro") or e.name
             if e.own and dm.nameFormat then name = CUI.ShortName(name, dm.nameFormat) end
-            rowFrame.label:SetText(name)
+            row.label:SetText(name)
         end
     end
     -- A live name is re-read (it can arrive after the roster does). A secret
@@ -1009,59 +1009,59 @@ local function PaintRow(rowFrame, e, dm, topY, gen)
         local name = CUI.WithSurname(UnitName(e.unit))
         if dm.nameFormat and not e.isPet then name = CUI.ShortName(name, dm.nameFormat) end
         if issecretvalue(name) then
-            rowFrame.label:SetText(name)
-            rowFrame._name = nil
-        elseif name ~= rowFrame._name then
-            rowFrame.label:SetText(name or e.unit)
-            rowFrame._name = name
+            row.label:SetText(name)
+            row._name = nil
+        elseif name ~= row._name then
+            row.label:SetText(name or e.unit)
+            row._name = name
         end
     end
     local aggro = e.tanking == true
-    if rowFrame._aggro ~= aggro then
-        rowFrame._aggro = aggro
-        local classFile = rowFrame._class
+    if row._aggro ~= aggro then
+        row._aggro = aggro
+        local classFile = row._class
         local color = classFile and RAID_CLASS_COLORS[classFile] and CUI.GetClassColor(classFile)
-        local fillTex
+        local tint
         if e.pull then
-            fillTex = dm.pullColor
-        elseif rowFrame._own and dm.playerColorOn then
-            fillTex = dm.playerColor
+            tint = dm.pullColor
+        elseif row._own and dm.playerColorOn then
+            tint = dm.playerColor
         elseif aggro and dm.tankColorOn then
-            fillTex = dm.tankColor
+            tint = dm.tankColor
         elseif dm.showClassColor ~= false and color then
-            fillTex = color
+            tint = color
         elseif dm.barColorUseAccent ~= false then
-            fillTex = dm.accent
+            tint = dm.accent
         else
-            fillTex = dm.barColor
+            tint = dm.barColor
         end
-        rowFrame.fill:SetStatusBarColor(fillTex.r, fillTex.g, fillTex.b, dm.barFillAlpha)
+        row.fill:SetStatusBarColor(tint.r, tint.g, tint.b, dm.barFillAlpha)
         local backdrop = dm.barBgUseClassColor and color
         Look.RowBg(
-            rowFrame.bg,
+            row.bg,
             backdrop and backdrop.r or dm.barBgR,
             backdrop and backdrop.g or dm.barBgG,
             backdrop and backdrop.b or dm.barBgB,
             dm.barBgAlpha
         )
-        PaintText(rowFrame.label, dm.leftTextUseClassColor and color or dm.leftTextColor)
+        PaintText(row.label, dm.leftTextUseClassColor and color or dm.leftTextColor)
         if not dm.rightTextUseThreatGradient then
-            PaintText(rowFrame.value, dm.rightTextUseClassColor and color or dm.rightTextColor)
+            PaintText(row.value, dm.rightTextUseClassColor and color or dm.rightTextColor)
         end
     end
     if dm.rightTextUseThreatGradient and (dm.showValue or dm.showPercent) then
         local pct = math.max(0, math.min(100, e.scaled or 0))
-        if rowFrame._valueThreat ~= pct then
-            rowFrame._valueThreat = pct
+        if row._valueThreat ~= pct then
+            row._valueThreat = pct
             local t = pct / 50
-            rowFrame.value:SetTextColor(math.min(1, t), math.min(1, 2 - t), 0)
+            row.value:SetTextColor(math.min(1, t), math.min(1, 2 - t), 0)
         end
     end
     -- Every bar shares one scale: raw threat against the top of the whole list.
-    local fillValue = topY > 0 and e.raw * 100 / topY or 0
-    if rowFrame._fill ~= fillValue then
-        rowFrame._fill = fillValue
-        rowFrame.fill:SetValue(fillValue)
+    local fillValue = topRaw > 0 and e.raw * 100 / topRaw or 0
+    if row._fill ~= fillValue then
+        row._fill = fillValue
+        row.fill:SetValue(fillValue)
     end
     -- The pull line shows its threat value; alone, its percent (Pull %: 100,
     -- Tank %: where the line sits against the tank's threat).
@@ -1074,50 +1074,50 @@ local function PaintRow(rowFrame, e, dm, topY, gen)
             pct = e.rawPct
         end
     end
-    if restyle or rowFrame._vRaw ~= raw or rowFrame._vPct ~= pct then
-        rowFrame._vRaw, rowFrame._vPct = raw, pct
+    if restyle or row._vRaw ~= raw or row._vPct ~= pct then
+        row._vRaw, row._vPct = raw, pct
         if raw and pct then
-            rowFrame.value:SetFormattedText("%s  %.0f%%", CUI.AbbreviateNumber(raw), pct)
+            row.value:SetFormattedText("%s  %.0f%%", CUI.AbbreviateNumber(raw), pct)
         elseif raw then
-            rowFrame.value:SetText(CUI.AbbreviateNumber(raw))
+            row.value:SetText(CUI.AbbreviateNumber(raw))
         elseif pct then
-            rowFrame.value:SetFormattedText("%.0f%%", pct)
+            row.value:SetFormattedText("%.0f%%", pct)
         else
-            rowFrame.value:SetText("")
+            row.value:SetText("")
         end
     end
 end
 
-local function RenderRows(cfg, entries, first, total, dm, topY)
-    local rowList, gen = cfg.rows, mod.rosterGen
+local function RenderRows(surface, entries, first, total, dm, topRaw)
+    local rows, gen = surface.rows, mod.rosterGen
     local step, inset = dm.barHeight + dm.barSpacing, dm.inset
     local iconsChanged
     for index = 1, total do
-        local rowFrame = rowList[index] or MakeRow(index, cfg, rowList)
+        local row = rows[index] or MakeRow(index, surface, rows)
         local slotPos = dm.growUp and (total - index) or (index - 1)
         local posY = -inset - dm.headerHeight - slotPos * step
-        if rowFrame._y ~= posY or rowFrame._style ~= dm then
-            -- Both anchors share the top edge: a vertical-centre anchor to the
+        if row._y ~= posY or row._style ~= dm then
+            -- Both anchors share the top edge: a vertical-center anchor to the
             -- window would overconstrain the height.
-            rowFrame:ClearAllPoints()
-            rowFrame:SetPoint("TOPLEFT", cfg, "TOPLEFT", inset, posY)
-            rowFrame:SetPoint("TOPRIGHT", cfg, "TOPRIGHT", -inset, posY)
-            rowFrame:SetHeight(dm.barHeight)
-            rowFrame._y = posY
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", surface, "TOPLEFT", inset, posY)
+            row:SetPoint("TOPRIGHT", surface, "TOPRIGHT", -inset, posY)
+            row:SetHeight(dm.barHeight)
+            row._y = posY
         end
-        local iconWidth = rowFrame._iconWidth
-        PaintRow(rowFrame, entries[index + first], dm, topY, gen)
-        if iconWidth ~= rowFrame._iconWidth then iconsChanged = true end
+        local iconWidth = row._iconWidth
+        PaintRow(row, entries[index + first], dm, topRaw, gen)
+        if iconWidth ~= row._iconWidth then iconsChanged = true end
     end
-    local isShown = cfg._count or #rowList
-    for index = total + 1, isShown do
-        rowList[index]:Hide()
+    local shownCount = surface._count or #rows
+    for index = total + 1, shownCount do
+        rows[index]:Hide()
     end
-    for index = isShown + 1, total do
-        rowList[index]:Show()
+    for index = shownCount + 1, total do
+        rows[index]:Show()
     end
-    cfg._count = total
-    SyncSeparators(cfg, dm, total, iconsChanged)
+    surface._count = total
+    SyncSeparators(surface, dm, total, iconsChanged)
 end
 
 -------------------------------------------------------------------------------
@@ -1138,28 +1138,28 @@ local DEMO = {
 local demoList, demoEntries, demoPull = {}, {}, {}
 local demoPets, demoPullBar
 
-local function DemoEntry(index, cfg)
+local function DemoEntry(index, spec)
     local e = {
-        key = cfg,
-        raw = cfg.raw,
+        key = spec,
+        raw = spec.raw,
         order = index,
         pull = false,
-        isPet = cfg.isPet == true,
-        own = cfg.own == true,
-        tanking = cfg.tank == true,
+        isPet = spec.isPet == true,
+        own = spec.own == true,
+        tanking = spec.tank == true,
     }
-    e.scaled = cfg.tank and 100 or cfg.raw * 100 / (DEMO_TANK * cfg.reach)
-    e.rawPct = cfg.raw * 100 / DEMO_TANK
-    if cfg.own then
+    e.scaled = spec.tank and 100 or spec.raw * 100 / (DEMO_TANK * spec.reach)
+    e.rawPct = spec.raw * 100 / DEMO_TANK
+    if spec.own then
         local _, classFile = UnitClass("player")
         e.class, e.name = classFile, CUI.WithSurname(UnitName("player"))
-    elseif cfg.tank then
-        e.class, e.name = cfg.class, CludesUI.L("Tank")
-    elseif cfg.isPet then
-        e.class, e.name = cfg.class, CludesUI.L("Pet")
+    elseif spec.tank then
+        e.class, e.name = spec.class, CludesUI.L("Tank")
+    elseif spec.isPet then
+        e.class, e.name = spec.class, CludesUI.L("Pet")
     else
-        e.class = cfg.class
-        e.name = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[cfg.class]) or cfg.class
+        e.class = spec.class
+        e.name = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[spec.class]) or spec.class
     end
     return e
 end
@@ -1198,19 +1198,19 @@ local settingsPreview
 local hookedParents = setmetatable({}, { __mode = "k" })
 
 local function RefreshPreview(self)
-    local hostFrame = self:GetParent()
-    if not hostFrame then return end
+    local parent = self:GetParent()
+    if not parent then return end
     local dm = Style()
     local entries = DemoList()
     local num = #entries
     local width = ClampW(Get("width"))
     local height = 2 * dm.inset + dm.headerHeight + num * dm.barHeight + math.max(0, num - 1) * dm.barSpacing
     self:SetSize(width, height)
-    local pw = hostFrame:GetWidth()
+    local pw = parent:GetWidth()
     local available = (pw > 0 and pw) or self.availableWidth or width + 40
     self:SetScale(math.min(1, math.max(100, available - 40) / width))
     self:ClearAllPoints()
-    self:SetPoint("CENTER", hostFrame, "CENTER", 0, 0)
+    self:SetPoint("CENTER", parent, "CENTER", 0, 0)
     ApplyChrome(dm, self)
     RenderRows(self, entries, 0, num, dm, entries[1].raw)
     self.previewHeight = height * self:GetScale() + 30
@@ -1221,10 +1221,10 @@ local function RefreshSettingsPreview()
     if settingsPreview and settingsPreview:IsVisible() then RefreshPreview(settingsPreview) end
 end
 
-function mod.CreateSettingsPreview(hostFrame, availableWidth, onHeightChanged)
+function mod.CreateSettingsPreview(parent, availableWidth, onHeightChanged)
     local view = settingsPreview
     if not view then
-        view = CreateSurface(hostFrame)
+        view = CreateSurface(parent)
         settingsPreview = view
         view.title:SetFormattedText(CludesUI.L("Threat - %s"), CludesUI.L("Training Dummy"))
         view.Refresh = RefreshPreview
@@ -1232,15 +1232,15 @@ function mod.CreateSettingsPreview(hostFrame, availableWidth, onHeightChanged)
     end
     -- Frames outlive a page rebuild, so the surface is reused.
     view.availableWidth, view.onHeightChanged = availableWidth, onHeightChanged
-    view:SetParent(hostFrame)
-    local dress = POOL.Gen and POOL.Gen(hostFrame) or true
-    if hookedParents[hostFrame] ~= dress then
-        hookedParents[hostFrame] = dress
+    view:SetParent(parent)
+    local dress = POOL.Gen and POOL.Gen(parent) or true
+    if hookedParents[parent] ~= dress then
+        hookedParents[parent] = dress
         local lastWidth
-        hostFrame:HookScript("OnSizeChanged", function(_, width)
+        parent:HookScript("OnSizeChanged", function(_, width)
             if width == lastWidth then return end
             lastWidth = width
-            if settingsPreview:GetParent() == hostFrame and settingsPreview:IsVisible() then
+            if settingsPreview:GetParent() == parent and settingsPreview:IsVisible() then
                 RefreshPreview(settingsPreview)
             end
         end)
@@ -1275,13 +1275,13 @@ end
 
 -- Plays once when your pull percent reaches the threshold on a mob; re-arms
 -- when it drops back below, and for each new mob.
-local function CheckWarning(me, unitGuid)
+local function CheckWarning(me, guid)
     if not Get("warnSound") then
         warned, warnedMob = false, nil
         return
     end
-    if unitGuid ~= warnedMob then
-        warned, warnedMob = false, unitGuid
+    if guid ~= warnedMob then
+        warned, warnedMob = false, guid
     end
     local over = me
         and not me.tanking
@@ -1442,16 +1442,16 @@ local function Update()
         Empty()
         return
     end
-    local unitGuid = UnitGUID(mob)
-    if issecretvalue(unitGuid) then unitGuid = nil end
+    local guid = UnitGUID(mob)
+    if issecretvalue(guid) then guid = nil end
     if #entries == 0 then
-        ShowEmpty(dm, unitGuid, mob)
+        ShowEmpty(dm, guid, mob)
         return
     end
-    CheckWarning(me, unitGuid)
+    CheckWarning(me, guid)
     if Get("pullBar") then mod.AddPullEntry(me, tankRaw) end
     mod.Sort()
-    Show(entries, dm, unitGuid, mob)
+    Show(entries, dm, guid, mob)
 end
 
 -- Threat updates arrive per unit, so a raid pull is a burst; one redraw per
@@ -1468,7 +1468,7 @@ end
 -- for a unit the meter lists, a target or flags change only for the tracked
 -- unit (or the pet). Combat, zone and roster edges also reach the meter through
 -- the shared visibility dispatcher.
-local function OnEvent(_, evt, unitToken)
+local function OnEvent(_, evt, unit)
     if evt == "GROUP_ROSTER_UPDATE" then
         mod.RosterChanged()
     elseif evt == "PLAYER_TARGET_CHANGED" or evt == "PLAYER_FOCUS_CHANGED" then
@@ -1480,18 +1480,18 @@ local function OnEvent(_, evt, unitToken)
     if evt == "UNIT_THREAT_LIST_UPDATE" then
         local mob = mobUnit
         if not mob then return end
-        if unitToken ~= mob then
-            local same = UnitIsUnit(unitToken, mob)
+        if unit ~= mob then
+            local same = UnitIsUnit(unit, mob)
             if not issecretvalue(same) and not same then return end
         end
     elseif evt == "UNIT_THREAT_SITUATION_UPDATE" then
-        if not (mod.MEMBER_UNITS[unitToken] or (mod.PET_UNITS[unitToken] and Get("pets"))) then return end
+        if not (mod.MEMBER_UNITS[unit] or (mod.PET_UNITS[unit] and Get("pets"))) then return end
     elseif evt == "UNIT_PET" then
-        if not (mod.MEMBER_UNITS[unitToken] and Get("pets")) then return end
+        if not (mod.MEMBER_UNITS[unit] and Get("pets")) then return end
     elseif evt == "UNIT_TARGET" or evt == "UNIT_FLAGS" then
-        if unitToken == "pet" then
+        if unit == "pet" then
             if not Get("pets") then return end
-        elseif unitToken ~= TrackedUnit() then
+        elseif unit ~= TrackedUnit() then
             return
         end
     end
@@ -1522,16 +1522,16 @@ end
 
 -- A resize keeps the top-left corner. A saved point-format spot (unlock
 -- mode's, or the default) is rewritten as that corner first: a size change
--- re-applies a saved centre, which would pull the window back mid-drag.
-local function PinPosition(leftX, topY)
+-- re-applies a saved center, which would pull the window back mid-drag.
+local function PinPosition(left, topY)
     local p = Get("position")
-    if leftX and topY and type(p) == "table" and p.point then Cfg().position = { x = leftX, y = topY } end
+    if left and topY and type(p) == "table" and p.point then Cfg().position = { x = left, y = topY } end
 end
 
 -- A header drag: the corner is the saved spot, and it replaces any unlock-mode
 -- anchor on the meter (elements anchored to the meter follow it).
-local function SaveMove(leftX, topY)
-    Cfg().position = { x = leftX, y = topY }
+local function SaveMove(left, topY)
+    Cfg().position = { x = left, y = topY }
     local anchors = CludesUIDB and CludesUIDB.unlockAnchors
     if anchors then anchors[UNLOCK_KEY] = nil end
     CUI.ScheduleSettleReapply()
@@ -1614,8 +1614,8 @@ local function Changed()
     CUI:RefreshPage()
 end
 
-local function SetSource(unitToken)
-    Cfg().source = unitToken
+local function SetSource(unit)
+    Cfg().source = unit
     offset = 0
     Changed()
 end
@@ -1638,12 +1638,12 @@ end
 
 -- The menu's Width and Height boxes keep the top-left corner, as the grip does.
 local function ResizeTo(width, height, key)
-    local leftX, topY = mod.WindowCorner(widget)
-    PinPosition(leftX, topY)
+    local left, topY = mod.WindowCorner(widget)
+    PinPosition(left, topY)
     widget:SetSize(width, height)
-    if leftX then
+    if left then
         widget:ClearAllPoints()
-        widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
+        widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, topY)
     end
     local dim = key == "width" and widget:GetWidth() or widget:GetHeight()
     Cfg()[key] = math.floor(dim + 0.5)
@@ -1651,25 +1651,25 @@ end
 
 -- What the list shows (tracked unit, displayed value, pets), appended to
 -- `items`. Also the head of a Damage Meters Threat window's settings menu.
-local function DataItems(itemList)
+local function DataItems(items)
     if Get("focusEnabled") then
-        itemList[#itemList + 1] = { text = CludesUI.L("Tracked Unit"), children = SourceItems() }
+        items[#items + 1] = { text = CludesUI.L("Tracked Unit"), children = SourceItems() }
     end
-    local isShown, values = mod.GetDisplayedValue(), {}
+    local current, values = mod.GetDisplayedValue(), {}
     for _, key in ipairs(mod.DisplayOrder) do
         local value = key
         values[#values + 1] = {
             text = CludesUI.L(mod.DisplayValues[value]),
-            isActive = isShown == value,
+            isActive = current == value,
             onClick = function()
                 mod.SetDisplayedValue(value)
                 Changed()
             end,
         }
     end
-    itemList[#itemList + 1] = { text = CludesUI.L("Displayed Value"), children = values }
+    items[#items + 1] = { text = CludesUI.L("Displayed Value"), children = values }
     -- The options page's label: checked while pets are left out.
-    itemList[#itemList + 1] = {
+    items[#items + 1] = {
         text = CludesUI.L("Ignore Pets"),
         isActive = not Get("pets"),
         onClick = function()
@@ -1677,13 +1677,13 @@ local function DataItems(itemList)
             Changed()
         end,
     }
-    return itemList
+    return items
 end
 mod.DataMenuItems = DataItems
 
-local function ShowQuickMenu(anchorFrame)
-    local itemList = DataItems({})
-    itemList[#itemList + 1] = {
+local function ShowQuickMenu(anchor)
+    local items = DataItems({})
+    items[#items + 1] = {
         text = CludesUI.L("Warning Sound"),
         isActive = Get("warnSound") == true,
         onClick = function()
@@ -1691,15 +1691,15 @@ local function ShowQuickMenu(anchorFrame)
             Changed()
         end,
     }
-    itemList[#itemList + 1] = "---"
-    itemList[#itemList + 1] = {
+    items[#items + 1] = "---"
+    items[#items + 1] = {
         text = CludesUI.L("Width"),
         isInput = true,
         min = MIN_W,
         getValue = function() return math.floor(widget:GetWidth() + 0.5) end,
         setValue = function(val) ResizeTo(math.max(MIN_W, val), widget:GetHeight(), "width") end,
     }
-    itemList[#itemList + 1] = {
+    items[#items + 1] = {
         text = CludesUI.L("Height"),
         isInput = true,
         min = MIN_H,
@@ -1707,16 +1707,16 @@ local function ShowQuickMenu(anchorFrame)
         setValue = function(val) ResizeTo(widget:GetWidth(), math.max(MIN_H, val), "height") end,
     }
     local snapOff = Get("snapDisabled") == true
-    itemList[#itemList + 1] = {
+    items[#items + 1] = {
         text = snapOff and CludesUI.L("Enable Snapping") or CludesUI.L("Disable Snapping"),
         onClick = function() Cfg().snapDisabled = (not snapOff) or nil end,
     }
-    itemList[#itemList + 1] =
+    items[#items + 1] =
         { text = CludesUI.L("Settings"), isDisabled = InCombatLockdown, onClick = OpenSettings }
-    CUI.ShowContextMenu(anchorFrame, itemList, MENU_OPTS)
+    CUI.ShowContextMenu(anchor, items, MENU_OPTS)
 end
 
-local function ShowSourceMenu(anchorFrame) CUI.ShowContextMenu(anchorFrame, SourceItems(), MENU_OPTS) end
+local function ShowSourceMenu(anchor) CUI.ShowContextMenu(anchor, SourceItems(), MENU_OPTS) end
 
 -------------------------------------------------------------------------------
 --  Window: the Damage Meters window's controls (Window file): header drag,
@@ -1758,7 +1758,7 @@ CreateWindow = function()
         lastHeight = height
         Repaint()
     end)
-    -- An accent change repaints the title and accent-coloured bars.
+    -- An accent change repaints the title and accent-colored bars.
     CUI.RegAccent({
         type = "callback",
         fn = function()
@@ -1844,7 +1844,7 @@ local function RegisterUnlock()
                 if widget and not CUI._unlockActive then SetSavedPoint() end
             end,
             -- A copy; a dragged corner reads as TOPLEFT of the screen's
-            -- BOTTOMLEFT (never re-applied on a size change, unlike a centre).
+            -- BOTTOMLEFT (never re-applied on a size change, unlike a center).
             loadPos = function()
                 local p = Get("position")
                 if type(p) ~= "table" then return nil end
@@ -1909,16 +1909,20 @@ end)
 -- Chat feedback; nothing prints in combat.
 local function Say(message)
     if InCombatLockdown() then return end
-    CUI.Print(CUI.COLOR_CODES.BRAND .. "CludesUI:|r " .. CUI.SentenceCase(message))
+    CUI.Print(CUI.COLOR_CODES.BRAND .. CludesUI.L("Threat Meter:") .. "|r " .. CUI.SentenceCase(message))
 end
 
 SLASH_CLUDESUITHREAT1 = "/cuitm"
 SlashCmdList.CLUDESUITHREAT = function(input)
     local cmd = (input or ""):lower():match("^%s*(.-)%s*$")
     if cmd == "test" then
-        if not mod.Preview() then Say(CludesUI.L("Enable the threat meter first.")) end
+        if not mod.Preview() then Say(CludesUI.L("Turn it on in Forever Tools first.")) end
     elseif cmd == "target" or cmd == "focus" then
-        Cfg().source = Get("focusEnabled") and cmd or "target"
+        if cmd == "focus" and not Get("focusEnabled") then
+            Say(CludesUI.L("Focus tracking is off. Turn it on in the Threat settings first."))
+            return
+        end
+        Cfg().source = cmd
         offset = 0
         mod.ApplyStyle()
         CUI:RefreshPage()
@@ -1931,7 +1935,7 @@ SlashCmdList.CLUDESUITHREAT = function(input)
         Cfg().pets = pets
         mod.ApplyStyle()
         CUI:RefreshPage()
-        Say(pets and CludesUI.L("Pets shown") or CludesUI.L("Pets hidden"))
+        Say(pets and CludesUI.L("Pets are listed.") or CludesUI.L("Pets are left out."))
     elseif cmd == "reset" then
         -- The older keys too: a saved bar count would otherwise size the window.
         local c = Read()
@@ -1939,7 +1943,8 @@ SlashCmdList.CLUDESUITHREAT = function(input)
             c.position, c.pos, c.width, c.height, c.maxBars = nil, nil, nil, nil, nil
         end
         mod.Apply()
+        Say(CludesUI.L("Position and size are back to the defaults."))
     else
-        Say("/cuitm test, target, focus, show, hide, pets, reset")
+        Say(CludesUI.L("Commands: /cuitm test, target, focus, show, hide, pets or reset."))
     end
 end
