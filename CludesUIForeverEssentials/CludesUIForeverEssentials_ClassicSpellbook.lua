@@ -27,8 +27,8 @@ local ESCAPE_NAME = "CUI_ClassicSpellbookEscape"
 -- Settings live in CludesUIDB.classicSpellbook; unset keys read these.
 local F = module.Feature("classicSpellbook", { enabled = false })
 
-local bookFrame, toggle, eventList
-local lineList = {} -- shown skill lines: { name, icon, slots = { spellbook slot, ... } }
+local bookFrame, toggle, events
+local skillLines = {} -- shown skill lines: { name, icon, slots = { spellbook slot, ... } }
 local line = 1 -- the selected skill line
 local pages = {} -- page per skill line (0: the search results), as the snippets last reported
 local newSearch -- the search text changed: its results open on page 1
@@ -42,47 +42,47 @@ local pushed -- the snippet text the snippets last ran
 --  Spell data
 -------------------------------------------------------------------------------
 -- A search matches a spell's name, rank text or description.
-local function Matches(slotBtn)
-    local spellInfo = C_SpellBook.GetSpellBookItemInfo(slotBtn, BANK)
+local function Matches(slot)
+    local spellInfo = C_SpellBook.GetSpellBookItemInfo(slot, BANK)
     if not spellInfo then return false end
     if spellInfo.name:lower():find(searchText, 1, true) then return true end
     if spellInfo.subName and spellInfo.subName:lower():find(searchText, 1, true) then return true end
-    local label = C_SpellBook.GetSpellBookItemDescription(slotBtn, BANK)
-    return label ~= nil and label:lower():find(searchText, 1, true) ~= nil
+    local desc = C_SpellBook.GetSpellBookItemDescription(slot, BANK)
+    return desc ~= nil and desc:lower():find(searchText, 1, true) ~= nil
 end
 
 -- Every learned spell of the player's own skill lines. The game's spellbook
 -- options (Hide Passives, Show All Spell Ranks) apply, except to a search,
 -- which looks through every spell as the game's own does.
 local function ReadLines()
-    wipe(lineList)
+    wipe(skillLines)
     wipe(found.slots)
     local allRanks = searchText or GetCVarBool("ShowAllSpellRanks")
     local passives = searchText or not GetCVarBool("spellBookHidePassives")
     for i = 1, C_SpellBook.GetNumSpellBookSkillLines() do
-        local spellInfo = C_SpellBook.GetSpellBookSkillLineInfo(i)
-        if spellInfo and not spellInfo.shouldHide and not spellInfo.offSpecID then
-            local slotList = {}
-            for slotBtn = spellInfo.itemIndexOffset + 1, spellInfo.itemIndexOffset + spellInfo.numSpellBookItems do
+        local lineInfo = C_SpellBook.GetSpellBookSkillLineInfo(i)
+        if lineInfo and not lineInfo.shouldHide and not lineInfo.offSpecID then
+            local slots = {}
+            for slot = lineInfo.itemIndexOffset + 1, lineInfo.itemIndexOffset + lineInfo.numSpellBookItems do
                 if
-                    C_SpellBook.GetSpellBookItemType(slotBtn, BANK) == Enum.SpellBookItemType.Spell
-                    and (allRanks or not C_SpellBook.IsSpellBookItemLowRank(slotBtn, BANK))
-                    and (passives or not C_SpellBook.IsSpellBookItemPassive(slotBtn, BANK))
+                    C_SpellBook.GetSpellBookItemType(slot, BANK) == Enum.SpellBookItemType.Spell
+                    and (allRanks or not C_SpellBook.IsSpellBookItemLowRank(slot, BANK))
+                    and (passives or not C_SpellBook.IsSpellBookItemPassive(slot, BANK))
                 then
-                    slotList[#slotList + 1] = slotBtn
-                    if searchText and Matches(slotBtn) then found.slots[#found.slots + 1] = slotBtn end
+                    slots[#slots + 1] = slot
+                    if searchText and Matches(slot) then found.slots[#found.slots + 1] = slot end
                 end
             end
-            lineList[#lineList + 1] = { name = spellInfo.name, icon = spellInfo.iconID, slots = slotList }
+            skillLines[#skillLines + 1] = { name = lineInfo.name, icon = lineInfo.iconID, slots = slots }
         end
     end
-    if line > #lineList then line = 1 end
+    if line > #skillLines then line = 1 end
 end
 
 -- The line on show: the search results while searching.
 local function Shown()
     if searchText then return found, 0 end
-    return lineList[line], line
+    return skillLines[line], line
 end
 
 local function PageCount()
@@ -107,53 +107,53 @@ local function SpellDrag(b)
 end
 
 local function NewSpellButton(i)
-    local widget = CreateFrame("Button", nil, bookFrame, "SecureActionButtonTemplate")
-    widget:SetSize(37, 37)
+    local button = CreateFrame("Button", nil, bookFrame, "SecureActionButtonTemplate")
+    button:SetSize(37, 37)
     -- Down the left column, then down the right one.
-    local colour, row = math.floor((i - 1) / ROWS), (i - 1) % ROWS
-    widget:SetPoint("TOPLEFT", bookFrame, "TOPLEFT", 34 + colour * 157, -85 - row * 51)
-    widget:RegisterForClicks("AnyUp", "AnyDown") -- the action fires on whichever the client's key-down setting picks
-    widget:RegisterForDrag("LeftButton")
+    local col, row = math.floor((i - 1) / ROWS), (i - 1) % ROWS
+    button:SetPoint("TOPLEFT", bookFrame, "TOPLEFT", 34 + col * 157, -85 - row * 51)
+    button:RegisterForClicks("AnyUp", "AnyDown") -- the action fires on whichever the client's key-down setting picks
+    button:RegisterForDrag("LeftButton")
 
-    local empty = widget:CreateTexture(nil, "BACKGROUND")
+    local empty = button:CreateTexture(nil, "BACKGROUND")
     empty:SetTexture(ART .. "UI-Spellbook-SpellBackground")
     empty:SetSize(64, 64)
     empty:SetPoint("TOPLEFT", -3, 3)
 
-    widget.icon = widget:CreateTexture(nil, "BORDER")
-    widget.icon:SetAllPoints()
-    widget.cooldown = CreateFrame("Cooldown", nil, widget, "CooldownFrameTemplate")
-    widget.cooldown:SetAllPoints()
+    button.icon = button:CreateTexture(nil, "BORDER")
+    button.icon:SetAllPoints()
+    button.cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
+    button.cooldown:SetAllPoints()
 
-    widget.name = widget:CreateFontString(nil, "BORDER", "GameFontNormal")
-    widget.name:SetJustifyH("LEFT")
-    widget.name:SetWidth(103)
-    widget.name:SetMaxLines(3)
-    widget.name:SetPoint("LEFT", widget, "RIGHT", 5, 3)
+    button.name = button:CreateFontString(nil, "BORDER", "GameFontNormal")
+    button.name:SetJustifyH("LEFT")
+    button.name:SetWidth(103)
+    button.name:SetMaxLines(3)
+    button.name:SetPoint("LEFT", button, "RIGHT", 5, 3)
 
-    widget.sub =
-        widget:CreateFontString(nil, "BORDER", SubSpellFont and "SubSpellFont" or "GameFontHighlightSmall")
-    widget.sub:SetJustifyH("LEFT")
-    widget.sub:SetPoint("TOPLEFT", widget.name, "BOTTOMLEFT", 0, -2)
+    button.sub =
+        button:CreateFontString(nil, "BORDER", SubSpellFont and "SubSpellFont" or "GameFontHighlightSmall")
+    button.sub:SetJustifyH("LEFT")
+    button.sub:SetPoint("TOPLEFT", button.name, "BOTTOMLEFT", 0, -2)
 
-    widget:SetNormalTexture("Interface\\Buttons\\UI-Quickslot2")
-    local normal = widget:GetNormalTexture()
+    button:SetNormalTexture("Interface\\Buttons\\UI-Quickslot2")
+    local normal = button:GetNormalTexture()
     normal:ClearAllPoints()
     normal:SetSize(64, 64)
     normal:SetPoint("CENTER")
-    widget.border = normal
-    widget:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
-    widget:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    button.border = normal
+    button:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
+    button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
 
-    widget:SetScript("OnEnter", SpellEnter)
-    widget:SetScript("OnLeave", SpellLeave)
-    widget:SetScript("OnDragStart", SpellDrag)
-    return widget
+    button:SetScript("OnEnter", SpellEnter)
+    button:SetScript("OnLeave", SpellLeave)
+    button:SetScript("OnDragStart", SpellDrag)
+    return button
 end
 
 -- What the button shows. What it casts is set by the AIM snippet.
-local function FillSpellButton(b, slotBtn)
-    local spellInfo = slotBtn and C_SpellBook.GetSpellBookItemInfo(slotBtn, BANK)
+local function FillSpellButton(b, slot)
+    local spellInfo = slot and C_SpellBook.GetSpellBookItemInfo(slot, BANK)
     local spellID = spellInfo and spellInfo.spellID
     if not spellID then
         b.slot, b.spellID, b.passive = nil, nil, nil
@@ -163,7 +163,7 @@ local function FillSpellButton(b, slotBtn)
         b.border:SetVertexColor(1, 1, 1)
         return
     end
-    b.slot, b.spellID, b.passive = slotBtn, spellID, spellInfo.isPassive
+    b.slot, b.spellID, b.passive = slot, spellID, spellInfo.isPassive
     b.icon:SetTexture(spellInfo.iconID)
     b.icon:Show()
     b.name:SetText(spellInfo.name)
@@ -254,18 +254,18 @@ end
 
 -- A click turns step pages; AIM keeps the page inside the line.
 local function NewArrow(direction, x, step)
-    local widget = CreateFrame("Button", nil, bookFrame, "SecureFrameTemplate")
-    widget:SetSize(32, 32)
-    widget:SetPoint("CENTER", bookFrame, "BOTTOMLEFT", x, 105)
+    local button = CreateFrame("Button", nil, bookFrame, "SecureFrameTemplate")
+    button:SetSize(32, 32)
+    button:SetPoint("CENTER", bookFrame, "BOTTOMLEFT", x, 105)
     local texture = "Interface\\Buttons\\UI-SpellbookIcon-" .. direction .. "Page-"
-    widget.art = texture
-    widget:SetNormalTexture(texture .. "Up")
-    widget:SetPushedTexture(texture .. "Down")
-    widget:SetDisabledTexture(texture .. "Disabled")
-    widget:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
-    widget:SetScript("PostClick", TurnSound)
-    bookFrame:WrapScript(widget, "OnClick", ("PAGES[LINE] = (PAGES[LINE] or 1) + (%d)\n"):format(step) .. AIM)
-    return widget
+    button.art = texture
+    button:SetNormalTexture(texture .. "Up")
+    button:SetPushedTexture(texture .. "Down")
+    button:SetDisabledTexture(texture .. "Disabled")
+    button:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+    button:SetScript("PostClick", TurnSound)
+    bookFrame:WrapScript(button, "OnClick", ("PAGES[LINE] = (PAGES[LINE] or 1) + (%d)\n"):format(step) .. AIM)
+    return button
 end
 
 -- An arrow with nowhere to go shows its disabled art and cannot be clicked. The arrows are
@@ -279,8 +279,8 @@ local function ArrowsFor(pageNum)
     end
     if InCombatLockdown() then
         CUI.CombatQueue.Defer(QUEUE_KEY .. "Arrows", function()
-            local _, spellKey = Shown()
-            ArrowsFor(pages[spellKey] or 1)
+            local _, lineIndex = Shown()
+            ArrowsFor(pages[lineIndex] or 1)
         end)
         return
     end
@@ -290,8 +290,8 @@ end
 
 -- Draws the page on show. No protected call: it also runs in combat.
 local function Paint()
-    local l, spellKey = Shown()
-    local pageNum = pages[spellKey] or 1
+    local l, lineIndex = Shown()
+    local pageNum = pages[lineIndex] or 1
     for i, b in ipairs(bookFrame.spells) do
         FillSpellButton(b, l and l.slots[(pageNum - 1) * PER_PAGE + i])
     end
@@ -317,14 +317,14 @@ local function Painted(_, shown, pageNum)
 end
 
 -- One line of the LINES table, as snippet text.
-local function LineText(result, spellKey, slotList)
+local function LineText(result, lineIndex, slots)
     result[#result + 1] = ("local t = newtable() LINES[%d] = t COUNTS[%d] = %d"):format(
-        spellKey,
-        spellKey,
-        #slotList
+        lineIndex,
+        lineIndex,
+        #slots
     )
-    for i, slotBtn in ipairs(slotList) do
-        local spellInfo = C_SpellBook.GetSpellBookItemInfo(slotBtn, BANK)
+    for i, slot in ipairs(slots) do
+        local spellInfo = C_SpellBook.GetSpellBookItemInfo(slot, BANK)
         local id = spellInfo and not spellInfo.isPassive and spellInfo.spellID or 0
         result[#result + 1] = ("t[%d] = %d"):format(i, id)
     end
@@ -332,7 +332,7 @@ end
 
 -- Out of combat only: hands the snippets the spell lists and has them aim.
 local function Push()
-    for i, data in ipairs(lineList) do
+    for i, data in ipairs(skillLines) do
         local tabBtn = bookFrame.tabs[i]
         if not tabBtn then
             tabBtn = NewTab(i)
@@ -342,12 +342,12 @@ local function Push()
         tabBtn.tooltip = data.name
         tabBtn:Show()
     end
-    for i = #lineList + 1, #bookFrame.tabs do
+    for i = #skillLines + 1, #bookFrame.tabs do
         bookFrame.tabs[i]:Hide()
     end
 
     local result = { "LINES = newtable() COUNTS = newtable()" }
-    for i, data in ipairs(lineList) do
+    for i, data in ipairs(skillLines) do
         LineText(result, i, data.slots)
     end
     if searchText then LineText(result, 0, found.slots) end
@@ -358,13 +358,13 @@ local function Push()
     result[#result + 1] = AIM
     -- The snippets already hold these lists (a refresh that found no change,
     -- as most of the ones a pull starts do): only the page is drawn again.
-    local label = table.concat(result, "\n")
-    if label == pushed and not reset then
+    local snippet = table.concat(result, "\n")
+    if snippet == pushed and not reset then
         Paint()
         return
     end
-    pushed = label
-    bookFrame:Execute(label)
+    pushed = snippet
+    bookFrame:Execute(snippet)
 end
 
 -- Rereads the spellbook and repaints; waits out combat.
@@ -389,7 +389,7 @@ end
 -- Cooldowns are followed only while the book is open.
 local function BookShown()
     PlaySound(SOUNDKIT.IG_SPELLBOOK_OPEN)
-    eventList:RegisterEvent("SPELL_UPDATE_COOLDOWN")
+    events:RegisterEvent("SPELL_UPDATE_COOLDOWN")
     PaintCooldowns()
     PlaceTalents()
     Refresh() -- also picks up a spellbook option changed in the game's own book
@@ -397,7 +397,7 @@ end
 
 local function BookHidden()
     PlaySound(SOUNDKIT.IG_SPELLBOOK_CLOSE)
-    eventList:UnregisterEvent("SPELL_UPDATE_COOLDOWN")
+    events:UnregisterEvent("SPELL_UPDATE_COOLDOWN")
     PlaceTalents()
 end
 
@@ -408,10 +408,10 @@ local function Changed()
 end
 
 local function SearchChanged(box)
-    local label = strtrim(box:GetText()):lower()
-    label = label ~= "" and label or nil
-    if label == searchText then return end
-    searchText, newSearch = label, true
+    local text = strtrim(box:GetText()):lower()
+    text = text ~= "" and text or nil
+    if text == searchText then return end
+    searchText, newSearch = text, true
     Changed()
 end
 
@@ -579,8 +579,8 @@ local function Bind()
     if keys == boundKeys then return end
     boundKeys = keys
     ClearOverrideBindings(toggle)
-    for spellKey in keys:gmatch("%S+") do
-        SetOverrideBindingClick(toggle, true, spellKey, TOGGLE_NAME)
+    for key in keys:gmatch("%S+") do
+        SetOverrideBindingClick(toggle, true, key, TOGGLE_NAME)
     end
 end
 
@@ -615,7 +615,7 @@ local function Apply()
         CUI.CombatQueue.Defer(QUEUE_KEY .. "Apply", Apply)
         return
     end
-    if eventList then eventList:UnregisterAllEvents() end
+    if events then events:UnregisterAllEvents() end
     if not F.Enabled() then
         if microButtons then microButtons:Hide() end
         AimRoute(false)
@@ -623,9 +623,9 @@ local function Apply()
         Bind()
         return
     end
-    if not eventList then
-        eventList = CreateFrame("Frame")
-        eventList:SetScript("OnEvent", OnEvent)
+    if not events then
+        events = CreateFrame("Frame")
+        events:SetScript("OnEvent", OnEvent)
     end
     Build()
     AimRoute(true)
@@ -634,11 +634,11 @@ local function Apply()
         microButtons:SetMouseClickEnabled(true)
         microButtons:Show()
     end
-    eventList:RegisterEvent("SPELLS_CHANGED")
-    eventList:RegisterEvent("LEARNED_SPELL_IN_SKILL_LINE")
-    eventList:RegisterEvent("UPDATE_BINDINGS")
-    eventList:RegisterEvent("PLAYER_REGEN_DISABLED")
-    if bookFrame:IsShown() then eventList:RegisterEvent("SPELL_UPDATE_COOLDOWN") end
+    events:RegisterEvent("SPELLS_CHANGED")
+    events:RegisterEvent("LEARNED_SPELL_IN_SKILL_LINE")
+    events:RegisterEvent("UPDATE_BINDINGS")
+    events:RegisterEvent("PLAYER_REGEN_DISABLED")
+    if bookFrame:IsShown() then events:RegisterEvent("SPELL_UPDATE_COOLDOWN") end
     Bind()
     Refresh()
 end

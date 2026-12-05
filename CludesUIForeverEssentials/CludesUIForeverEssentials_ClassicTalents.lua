@@ -108,10 +108,10 @@ end
 local function TalentLeave() GameTooltip:Hide() end
 
 -- Left click stages a point; right click takes back one staged here.
-local function TalentClick(b, btnFrame)
+local function TalentClick(b, button)
     local nodeID = b.nodeID
     if not nodeID then return end
-    if btnFrame == "RightButton" then
+    if button == "RightButton" then
         if (staged[nodeID] or 0) > 0 and C_Traits.RefundRank(configID, nodeID) then
             staged[nodeID] = staged[nodeID] - 1
         end
@@ -121,73 +121,73 @@ local function TalentClick(b, btnFrame)
     QueuePaint()
 end
 
-local function NewTalent(hostFrame)
-    local widget = CreateFrame("Button", nil, hostFrame)
-    widget:SetSize(SIZE, SIZE)
-    widget:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    widget.icon = widget:CreateTexture(nil, "ARTWORK")
-    widget.icon:SetAllPoints()
-    widget.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) -- trim the icon's own frame
-    widget.slot = widget:CreateTexture(nil, "BACKGROUND")
-    widget.slot:SetTexture("Interface\\Buttons\\UI-EmptySlot-White")
-    widget.slot:SetSize(64, 64)
-    widget.slot:SetPoint("CENTER")
-    widget.rankBorder = widget:CreateTexture(nil, "OVERLAY")
-    widget.rankBorder:SetTexture(ART .. "TalentFrame-RankBorder")
-    widget.rankBorder:SetSize(32, 32)
-    widget.rankBorder:SetPoint("CENTER", widget, "BOTTOMRIGHT")
-    widget.rank = widget:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    widget.rank:SetPoint("CENTER", widget.rankBorder)
-    widget:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-    widget:SetScript("OnEnter", TalentEnter)
-    widget:SetScript("OnLeave", TalentLeave)
-    widget:SetScript("OnClick", TalentClick)
-    return widget
+local function NewTalent(parent)
+    local button = CreateFrame("Button", nil, parent)
+    button:SetSize(SIZE, SIZE)
+    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    button.icon = button:CreateTexture(nil, "ARTWORK")
+    button.icon:SetAllPoints()
+    button.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) -- trim the icon's own frame
+    button.slot = button:CreateTexture(nil, "BACKGROUND")
+    button.slot:SetTexture("Interface\\Buttons\\UI-EmptySlot-White")
+    button.slot:SetSize(64, 64)
+    button.slot:SetPoint("CENTER")
+    button.rankBorder = button:CreateTexture(nil, "OVERLAY")
+    button.rankBorder:SetTexture(ART .. "TalentFrame-RankBorder")
+    button.rankBorder:SetSize(32, 32)
+    button.rankBorder:SetPoint("CENTER", button, "BOTTOMRIGHT")
+    button.rank = button:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    button.rank:SetPoint("CENTER", button.rankBorder)
+    button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    button:SetScript("OnEnter", TalentEnter)
+    button:SetScript("OnLeave", TalentLeave)
+    button:SetScript("OnClick", TalentClick)
+    return button
 end
 
 -- Gold when full, green while it holds points or can take the first one, else
--- grey with no rank.
-local function FillTalent(widget, nodeID, cell)
+-- gray with no rank.
+local function FillTalent(button, nodeID, cell)
     local details = cell.info
-    local spellId, iconTex = SpellOf(details)
-    widget.nodeID, widget.spellID = nodeID, spellId
-    widget:ClearAllPoints()
-    widget:SetPoint("TOPLEFT", LEFT + cell.col * STEP, -(TOP + cell.row * STEP))
-    widget.icon:SetTexture(iconTex)
+    local spellID, iconTex = SpellOf(details)
+    button.nodeID, button.spellID = nodeID, spellID
+    button:ClearAllPoints()
+    button:SetPoint("TOPLEFT", LEFT + cell.col * STEP, -(TOP + cell.row * STEP))
+    button.icon:SetTexture(iconTex)
     local rank = details.activeRank
     local open = rank > 0 or (unspent > 0 and details.canPurchaseRank)
-    widget.icon:SetDesaturated(not open)
+    button.icon:SetDesaturated(not open)
     if rank >= details.maxRanks then
-        widget.slot:SetVertexColor(1, 0.82, 0)
-        widget.rank:SetTextColor(1, 0.82, 0)
+        button.slot:SetVertexColor(1, 0.82, 0)
+        button.rank:SetTextColor(1, 0.82, 0)
     elseif open then
-        widget.slot:SetVertexColor(0.1, 1, 0.1)
-        widget.rank:SetTextColor(0.1, 1, 0.1)
+        button.slot:SetVertexColor(0.1, 1, 0.1)
+        button.rank:SetTextColor(0.1, 1, 0.1)
     else
-        widget.slot:SetVertexColor(0.5, 0.5, 0.5)
+        button.slot:SetVertexColor(0.5, 0.5, 0.5)
     end
-    widget.rank:SetText(rank)
-    widget.rank:SetShown(open)
-    widget.rankBorder:SetShown(open)
+    button.rank:SetText(rank)
+    button.rank:SetShown(open)
+    button.rankBorder:SetShown(open)
     -- The followed talent build's next talent (CludesUIForeverEssentials_TalentBuilds.lua).
     local builds = CUI._TalentBuilds
     local isNext = builds and builds.Builds.FollowNext() == nodeID
-    if isNext and not widget.buildNext then
-        widget.buildNext = widget:CreateTexture(nil, "OVERLAY", nil, 7)
-        widget.buildNext:SetPoint("TOPLEFT", -3, 3)
-        widget.buildNext:SetPoint("BOTTOMRIGHT", 3, -3)
-        widget.buildNext:SetTexture("Interface\\Buttons\\CheckButtonHilight")
-        widget.buildNext:SetBlendMode("ADD")
+    if isNext and not button.buildNext then
+        button.buildNext = button:CreateTexture(nil, "OVERLAY", nil, 7)
+        button.buildNext:SetPoint("TOPLEFT", -3, 3)
+        button.buildNext:SetPoint("BOTTOMRIGHT", 3, -3)
+        button.buildNext:SetTexture("Interface\\Buttons\\CheckButtonHilight")
+        button.buildNext:SetBlendMode("ADD")
     end
-    if widget.buildNext then widget.buildNext:SetShown(isNext == true) end
-    widget:Show()
+    if button.buildNext then button.buildNext:SetShown(isNext == true) end
+    button:Show()
 end
 
 -- One piece of a sheet: its lit row, or the unlit one half a sheet lower.
-local function Piece(pool, num, hostFrame, sheet, coords, lit)
+local function Piece(pool, num, parent, sheet, coords, lit)
     local texture = pool[num]
     if not texture then
-        texture = hostFrame:CreateTexture(nil, "ARTWORK")
+        texture = parent:CreateTexture(nil, "ARTWORK")
         texture:SetTexture(ART .. sheet)
         pool[num] = texture
     end
@@ -245,10 +245,10 @@ local function PaintBackground()
 end
 
 Paint = function()
-    local tbl = trees[tree]
+    local current = trees[tree]
     local currency = treeID and C_Traits.GetTreeCurrencyInfo(configID, treeID, false)[1]
     unspent = currency and currency.quantity or 0
-    local cells, rowList = Grid(tbl and tbl.nodes or {})
+    local cells, rowCount = Grid(current and current.nodes or {})
     local used = 0
     for nodeID, cell in pairs(cells) do
         used = used + 1
@@ -276,13 +276,13 @@ Paint = function()
     for index = links + 1, #window.arrows do
         window.arrows[index]:Hide()
     end
-    window.canvas:SetSize(VIEW_W, math.max(VIEW_H, TOP * 2 + (rowList - 1) * STEP + SIZE))
+    window.canvas:SetSize(VIEW_W, math.max(VIEW_H, TOP * 2 + (rowCount - 1) * STEP + SIZE))
 
     for index, tab in ipairs(window.tabs) do
-        local payload = trees[index]
-        tab:SetShown(payload ~= nil)
-        if payload then
-            tab.text:SetText(payload.name)
+        local info = trees[index]
+        tab:SetShown(info ~= nil)
+        if info then
+            tab.text:SetText(info.name)
             local on = index == tree
             for _, texture in ipairs(tab.active) do
                 texture:SetShown(on)
@@ -295,15 +295,15 @@ Paint = function()
             tab.text:SetPoint("CENTER", 0, on and 4 or 2)
         end
     end
-    local set = tbl and C_Traits.GetGroupCurrencyInfo(configID, { tbl.groupID })[1]
-    local spent = set and set.currencyInfos[1] and set.currencyInfos[1].spent or 0
+    local groupCurrency = current and C_Traits.GetGroupCurrencyInfo(configID, { current.groupID })[1]
+    local spent = groupCurrency and groupCurrency.currencyInfos[1] and groupCurrency.currencyInfos[1].spent or 0
     -- The numbers are white beside their gold labels.
     local white = HIGHLIGHT_FONT_COLOR
     window.spent:SetText(
-        tbl
+        current
                 and CUI.Lf(
                     "Points spent in %1$s Talents: %2$s",
-                    tbl.name,
+                    current.name,
                     white:WrapTextInColorCode(spent)
                 )
             or ""
@@ -341,8 +341,8 @@ end
 -- loadout, so the save half of the commit failed with an error while the
 -- points were kept.
 local function SavedConfigID()
-    local specInfo = C_SpecializationInfo.GetSpecialization()
-    local specID = specInfo and C_SpecializationInfo.GetSpecializationInfo(specInfo)
+    local specIndex = C_SpecializationInfo.GetSpecialization()
+    local specID = specIndex and C_SpecializationInfo.GetSpecializationInfo(specIndex)
     if not specID then return nil end
     local saved = C_ClassTalents.GetLastSelectedSavedConfigID(specID)
     local consts = Constants and Constants.TraitConsts
@@ -383,11 +383,11 @@ end
 -- tab's art is 3 px taller and starts 5 px higher, so it joins the window.
 local TAB_ENDS = 0.15625
 local function TabArt(tab, file, height, rise, bottom)
-    local leftX = tab:CreateTexture(nil, "BACKGROUND")
-    leftX:SetTexture("Interface\\PaperDollInfoFrame\\" .. file)
-    leftX:SetTexCoord(0, TAB_ENDS, 0, bottom)
-    leftX:SetSize(20, height)
-    leftX:SetPoint("TOPLEFT", 0, rise)
+    local left = tab:CreateTexture(nil, "BACKGROUND")
+    left:SetTexture("Interface\\PaperDollInfoFrame\\" .. file)
+    left:SetTexCoord(0, TAB_ENDS, 0, bottom)
+    left:SetSize(20, height)
+    left:SetPoint("TOPLEFT", 0, rise)
     local right = tab:CreateTexture(nil, "BACKGROUND")
     right:SetTexture("Interface\\PaperDollInfoFrame\\" .. file)
     right:SetTexCoord(1 - TAB_ENDS, 1, 0, bottom)
@@ -396,9 +396,9 @@ local function TabArt(tab, file, height, rise, bottom)
     local middle = tab:CreateTexture(nil, "BACKGROUND")
     middle:SetTexture("Interface\\PaperDollInfoFrame\\" .. file)
     middle:SetTexCoord(TAB_ENDS, 1 - TAB_ENDS, 0, bottom)
-    middle:SetPoint("TOPLEFT", leftX, "TOPRIGHT")
+    middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
     middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
-    return { leftX, middle, right }
+    return { left, middle, right }
 end
 
 local function NewTab(index)
@@ -482,20 +482,20 @@ local function Build()
 
     -- The bordered bar the points-spent line sits in: the input box border,
     -- two 8 px ends and a stretched middle.
-    local barFrame = {}
+    local bar = {}
     for index, part in ipairs({ { 0, 0.0625 }, { 0.0625, 0.9375 }, { 0.9375, 1 } }) do
-        barFrame[index] = window:CreateTexture(nil, "ARTWORK", nil, 2)
-        barFrame[index]:SetTexture("Interface\\Common\\Common-Input-Border")
-        barFrame[index]:SetTexCoord(part[1], part[2], 0, 0.625)
+        bar[index] = window:CreateTexture(nil, "ARTWORK", nil, 2)
+        bar[index]:SetTexture("Interface\\Common\\Common-Input-Border")
+        bar[index]:SetTexCoord(part[1], part[2], 0, 0.625)
     end
-    barFrame[1]:SetSize(8, 20)
-    barFrame[1]:SetPoint("TOPLEFT", window, "TOP", -117, -48)
-    barFrame[3]:SetSize(8, 20)
-    barFrame[3]:SetPoint("TOPRIGHT", window, "TOP", 129, -48)
-    barFrame[2]:SetPoint("TOPLEFT", barFrame[1], "TOPRIGHT")
-    barFrame[2]:SetPoint("BOTTOMRIGHT", barFrame[3], "BOTTOMLEFT")
+    bar[1]:SetSize(8, 20)
+    bar[1]:SetPoint("TOPLEFT", window, "TOP", -117, -48)
+    bar[3]:SetSize(8, 20)
+    bar[3]:SetPoint("TOPRIGHT", window, "TOP", 129, -48)
+    bar[2]:SetPoint("TOPLEFT", bar[1], "TOPRIGHT")
+    bar[2]:SetPoint("BOTTOMRIGHT", bar[3], "BOTTOMLEFT")
     window.spent = window:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    window.spent:SetPoint("CENTER", barFrame[2])
+    window.spent:SetPoint("CENTER", bar[2])
     window.points = window:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     window.learn = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
     window.learn:SetSize(86, 20)
