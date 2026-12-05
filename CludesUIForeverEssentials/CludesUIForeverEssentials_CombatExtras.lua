@@ -15,7 +15,6 @@ if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 local _, module = ...
 
-local function Font() return CUI.GetFontPath("essentials") end
 
 local function Text(hostFrame, size)
     local fontStr = hostFrame:CreateFontString(nil, "OVERLAY")

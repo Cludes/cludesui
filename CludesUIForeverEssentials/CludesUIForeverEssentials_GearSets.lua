@@ -27,7 +27,6 @@ local queuedSet -- a set to wear once combat ends
 local previous -- before an automatic swap: the set worn, or { [slot] = item link } when no set was
 local queuedPieces -- pieces to put back once combat ends
 
-local function Font() return CUI.GetFontPath("essentials") end
 local function Say(textValue) CUI.Print("|cff4cc9f0Gear Sets:|r " .. CUI.SentenceCase(textValue)) end
 
 --- { {id, name, icon, equipped}, ... } sorted by name.

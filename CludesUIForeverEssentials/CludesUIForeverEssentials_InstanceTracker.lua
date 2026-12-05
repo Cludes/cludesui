@@ -31,7 +31,6 @@ local HOUR = 3600
 local KEEP_RUNS = 20
 
 local function Say(textValue) CUI.Print("|cff4cc9f0Instances:|r " .. CUI.SentenceCase(textValue)) end
-local function Font() return CUI.GetFontPath("essentials") end
 local function Secret(val) return issecretvalue and issecretvalue(val) end
 
 -- Account store: entries = { {t, map, copy}, ... } for the last hour;

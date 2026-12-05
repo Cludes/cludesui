@@ -41,7 +41,6 @@ end
 local QUEST_ID, QUEST_NAME, QUEST_LEVEL, QUEST_SIDE, QUEST_SHARE, QUEST_WHERE = 1, 2, 3, 4, 5, 6
 local NOTYET_NAME, NOTYET_ICON = 7, 6
 
-local function Font() return CUI.GetFontPath("essentials") end
 
 -- Quest lists and levels, matched to dungeons by instance map or name.
 local prepared

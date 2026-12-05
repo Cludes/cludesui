@@ -42,9 +42,9 @@ local Refresh
 local function Note(message, looter)
     message, looter = Plain(message), Plain(looter)
     if type(message) ~= "string" or not IsInGroup() then return end
-    local colour, link = message:match("|c%x%x(%x%x%x%x%x%x)(|Hitem:.-|h.-|h)|r")
+    local color, link = message:match("|c%x%x(%x%x%x%x%x%x)(|Hitem:.-|h.-|h)|r")
     if not link then return end
-    local quality = QUALITY[colour:lower()]
+    local quality = QUALITY[color:lower()]
     if not quality then return end
     local who
     if IsMine(message) then
@@ -69,7 +69,7 @@ local WIN_W = 380
 local window
 local lines = {}
 
-local function ClassColour(name)
+local function ClassColor(name)
     local _, class = UnitClass(name)
     local cc = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
     if cc then return cc.r, cc.g, cc.b end
@@ -128,7 +128,7 @@ function Refresh()
         line.at:SetText(date("%H:%M", entry.at))
         line.at:SetTextColor(P.muted[1], P.muted[2], P.muted[3])
         line.who:SetText(entry.who)
-        line.who:SetTextColor(ClassColour(entry.who))
+        line.who:SetTextColor(ClassColor(entry.who))
         line.item:SetText(entry.link .. (entry.count > 1 and (" x" .. entry.count) or ""))
         line:Show()
     end

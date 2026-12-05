@@ -47,9 +47,9 @@ local holderFrame
 local buttons = {}
 local dirty = true
 
-local function Known(ident)
-    if C_SpellBook and C_SpellBook.IsSpellKnown then return C_SpellBook.IsSpellKnown(ident) end
-    return IsSpellKnown and IsSpellKnown(ident) or false
+local function Known(spellID)
+    if C_SpellBook and C_SpellBook.IsSpellKnown then return C_SpellBook.IsSpellKnown(spellID) end
+    return IsSpellKnown and IsSpellKnown(spellID) or false
 end
 
 -- [spellID] = true for each tracking that is on, and whether the list was read.
@@ -57,43 +57,44 @@ local function ActiveTracking()
     local on, listed = {}, {}
     local num = C_Minimap and C_Minimap.GetNumTrackingTypes and C_Minimap.GetNumTrackingTypes() or 0
     for index = 1, num do
-        local a, _, c, _, _, frame = C_Minimap.GetTrackingInfo(index)
-        local spellId, isActive
-        if type(a) == "table" then
-            spellId, isActive = a.spellID, a.active
+        -- A table on newer clients; name, texture, active, category, nested, spellID on older ones.
+        local info, _, active, _, _, legacyID = C_Minimap.GetTrackingInfo(index)
+        local spellID, isActive
+        if type(info) == "table" then
+            spellID, isActive = info.spellID, info.active
         else
-            spellId, isActive = frame, c
+            spellID, isActive = legacyID, active
         end
-        if spellId then
-            listed[spellId] = true
-            if isActive then on[spellId] = true end
+        if spellID then
+            listed[spellID] = true
+            if isActive then on[spellID] = true end
         end
     end
     return on, listed
 end
 
-local function HasBuff(ident)
-    local success, aura = pcall(C_UnitAuras.GetPlayerAuraBySpellID, ident)
-    return success and aura ~= nil
+local function HasBuff(spellID)
+    local ok, aura = pcall(C_UnitAuras.GetPlayerAuraBySpellID, spellID)
+    return ok and aura ~= nil
 end
 
 -- The spells to remind about now, in list order.
 local function Missing()
     local on, listed = ActiveTracking()
-    local category = GetShapeshiftFormID and GetShapeshiftFormID() == CAT_FORM
+    local inCat = GetShapeshiftFormID and GetShapeshiftFormID() == CAT_FORM
     local result = {}
-    local function Consider(ident)
-        if not Known(ident) or on[ident] then return end
-        if CAT_ONLY[ident] and not category then return end
-        if not listed[ident] and HasBuff(ident) then return end
-        result[#result + 1] = ident
+    local function Consider(spellID)
+        if not Known(spellID) or on[spellID] then return end
+        if CAT_ONLY[spellID] and not inCat then return end
+        if not listed[spellID] and HasBuff(spellID) then return end
+        result[#result + 1] = spellID
     end
-    for _, ident in ipairs(SPELLS) do
-        Consider(ident)
+    for _, spellID in ipairs(SPELLS) do
+        Consider(spellID)
     end
     if Get("gathering") then
-        for _, ident in ipairs(GATHERING) do
-            Consider(ident)
+        for _, spellID in ipairs(GATHERING) do
+            Consider(spellID)
         end
     end
     return result
@@ -142,11 +143,11 @@ local function Refresh()
     dirty = false
     local size = Get("iconSize")
     local entries = Enabled() and Missing() or {}
-    for index, ident in ipairs(entries) do
+    for index, spellID in ipairs(entries) do
         local widget = Button(index)
-        widget.spellID = ident
-        widget:SetAttribute("spell", ident)
-        widget.icon:SetTexture(C_Spell.GetSpellTexture(ident))
+        widget.spellID = spellID
+        widget:SetAttribute("spell", spellID)
+        widget.icon:SetTexture(C_Spell.GetSpellTexture(spellID))
         widget:SetSize(size, size)
         widget:ClearAllPoints()
         widget:SetPoint("LEFT", holderFrame, "LEFT", (index - 1) * (size + GAP), 0)

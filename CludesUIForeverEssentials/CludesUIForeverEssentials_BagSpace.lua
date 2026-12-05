@@ -23,7 +23,6 @@ local CHEAPEST = 6
 local widget, textValue
 local warnedAt
 
-local function Font() return CUI.GetFontPath("essentials") end
 
 --- free, total for general bags.
 local function Space()

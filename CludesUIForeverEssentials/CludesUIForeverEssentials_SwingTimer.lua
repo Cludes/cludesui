@@ -38,7 +38,6 @@ local IDLE_AFTER = 0.4 -- seconds past a swing's end before its bar counts as id
 local holderFrame
 local barList = {} -- [swingType] = StatusBar with .started, .duration
 
-local function Font() return CUI.GetFontPath("essentials") end
 
 -- Whether the player has a weapon for this swing type right now.
 local function HasWeapon(t)
@@ -54,14 +53,14 @@ local function HasWeapon(t)
 end
 
 local function OnUpdate(barFrame)
-    local leftX = barFrame.started + barFrame.duration - GetTime()
-    if leftX > 0 then
-        barFrame:SetValue(barFrame.duration - leftX)
-        barFrame.text:SetText(("%.1f"):format(leftX))
+    local left = barFrame.started + barFrame.duration - GetTime()
+    if left > 0 then
+        barFrame:SetValue(barFrame.duration - left)
+        barFrame.text:SetText(("%.1f"):format(left))
     else
         barFrame:SetValue(barFrame.duration)
         barFrame.text:SetText("")
-        if leftX < -IDLE_AFTER then
+        if left < -IDLE_AFTER then
             barFrame.started = nil
             barFrame:SetScript("OnUpdate", nil)
             module.SwingLayout()
@@ -106,7 +105,7 @@ function module.SwingLayout()
     if not holderFrame then return end
     local wid, hgt = Get("width"), Get("height")
     local preview = CUI._unlockActive
-    local posY, isShown = 0, 0
+    local posY, count = 0, 0
     for _, t in ipairs(ORDER) do
         local widget = barList[t]
         local on = Enabled() and HasWeapon(t) and (widget.started or not Get("hideIdle") or preview)
@@ -115,13 +114,13 @@ function module.SwingLayout()
             widget:ClearAllPoints()
             widget:SetPoint("TOP", holderFrame, "TOP", 0, posY)
             posY = posY - hgt - GAP
-            isShown = isShown + 1
+            count = count + 1
             widget:Show()
         else
             widget:Hide()
         end
     end
-    holderFrame:SetSize(wid, math.max(1, isShown) * (hgt + GAP) - GAP)
+    holderFrame:SetSize(wid, math.max(1, count) * (hgt + GAP) - GAP)
 end
 
 local eventFrame = CreateFrame("Frame")

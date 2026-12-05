@@ -25,7 +25,6 @@ local F = module.Feature("bis", { enabled = true, tooltip = true, alert = true }
 local Get = F.Get
 
 local function Say(textValue) CUI.Print("|cff4cc9f0BiS:|r " .. CUI.SentenceCase(textValue)) end
-local function Font() return CUI.GetFontPath("essentials") end
 local function Secret(val) return issecretvalue and issecretvalue(val) end
 
 local SLOTS = { -- inventory slot, name, in window order

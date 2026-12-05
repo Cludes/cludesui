@@ -50,7 +50,6 @@ local holderFrame
 local buttons = {}
 local dirty = true
 
-local function Font() return CUI.GetFontPath("essentials") end
 
 -- subclass -> category order index, for the categories turned on.
 local function WantedSubs()

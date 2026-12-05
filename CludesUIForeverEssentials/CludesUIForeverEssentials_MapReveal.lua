@@ -26,8 +26,8 @@ local textures, used = {}, 0
 local explored = {}
 
 local function Clear()
-    for index = 1, used do
-        textures[index]:Hide()
+    for i = 1, used do
+        textures[i]:Hide()
     end
     used = 0
 end
@@ -43,9 +43,9 @@ end
 
 local function Refresh()
     Clear()
-    local payload = module.MapRevealData
+    local data = module.MapRevealData
     local mapID = WorldMapFrame:GetMapID()
-    local overlays = payload and mapID and payload[C_Map.GetMapArtID(mapID)]
+    local overlays = data and mapID and data[C_Map.GetMapArtID(mapID)]
     if not overlays then return end
     local layers = C_Map.GetMapArtLayers(mapID)
     local art = layers and layers[1]
@@ -55,22 +55,22 @@ local function Refresh()
     wipe(explored)
     local known = C_MapExplorationInfo.GetExploredMapTextures(mapID)
     if known then
-        for index = 1, #known do
-            local ident = known[index].fileDataIDs[1]
-            if ident then explored[ident] = true end
+        for i = 1, #known do
+            local fileID = known[i].fileDataIDs[1]
+            if fileID then explored[fileID] = true end
         end
     end
 
-    local colour = F.Get("color")
-    local cr, cg, callback, ca = colour.r, colour.g, colour.b, colour.a or 1
-    for index = 1, #overlays do
-        local o = overlays[index]
+    local color = F.Get("color")
+    local red, green, blue, alpha = color.r, color.g, color.b, color.a or 1
+    for i = 1, #overlays do
+        local o = overlays[i]
         if not explored[o[5]] then
             local wid, hgt, posX, posY = o[1], o[2], o[3], o[4]
-            local cols, rowList = math.ceil(wid / tw), math.ceil(hgt / th)
-            for region = 1, rowList do
-                local ph = region < rowList and th or hgt - th * (rowList - 1)
-                local fh = region < rowList and th or FileSize(ph)
+            local cols, rows = math.ceil(wid / tw), math.ceil(hgt / th)
+            for row = 1, rows do
+                local ph = row < rows and th or hgt - th * (rows - 1)
+                local fh = row < rows and th or FileSize(ph)
                 for c = 1, cols do
                     local pw = c < cols and tw or wid - tw * (cols - 1)
                     local fw = c < cols and tw or FileSize(pw)
@@ -83,9 +83,9 @@ local function Refresh()
                     t:SetSize(pw, ph)
                     t:SetTexCoord(0, pw / fw, 0, ph / fh)
                     t:ClearAllPoints()
-                    t:SetPoint("TOPLEFT", posX + tw * (c - 1), -(posY + th * (region - 1)))
-                    t:SetTexture(o[4 + (region - 1) * cols + c], nil, nil, "TRILINEAR")
-                    t:SetVertexColor(cr, cg, callback, ca)
+                    t:SetPoint("TOPLEFT", posX + tw * (c - 1), -(posY + th * (row - 1)))
+                    t:SetTexture(o[4 + (row - 1) * cols + c], nil, nil, "TRILINEAR")
+                    t:SetVertexColor(red, green, blue, alpha)
                     t:Show()
                 end
             end

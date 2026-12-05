@@ -19,10 +19,9 @@ local MANA = Enum.PowerType.Mana
 local RULE = 5
 local LINE_H = 3
 
-local holderFrame, barFrame, line, textValue
+local holderFrame, barFrame, line, label
 local lastMana, ruleEnds
 
-local function Font() return CUI.GetFontPath("essentials") end
 local function Secret(val) return issecretvalue and issecretvalue(val) end
 
 local function UsesMana()
@@ -48,9 +47,9 @@ local function Build()
     local color = PowerBarColor and PowerBarColor.MANA or { r = 0, g = 0.55, b = 1 }
     barFrame:GetStatusBarTexture():SetVertexColor(color.r, color.g, color.b)
     CUI.Kit.Panel(barFrame, 0.85)
-    textValue = barFrame:CreateFontString(nil, "OVERLAY")
-    CUI.Kit.Font(textValue, 10, "essentials")
-    textValue:SetPoint("CENTER")
+    label = barFrame:CreateFontString(nil, "OVERLAY")
+    CUI.Kit.Font(label, 10, "essentials")
+    label:SetPoint("CENTER")
     line = CreateFrame("StatusBar", nil, holderFrame)
     line:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
     line:GetStatusBarTexture():SetVertexColor(1, 1, 1, 0.9)
@@ -79,11 +78,11 @@ local function UpdateMana()
     barFrame:SetMinMaxValues(0, max)
     barFrame:SetValue(current)
     if Secret(current) or Secret(max) then
-        textValue:SetText("")
+        label:SetText("")
         lastMana = nil
         return
     end
-    textValue:SetText(("%d / %d"):format(current, max))
+    label:SetText(("%d / %d"):format(current, max))
     if Get("fiveSecond") and lastMana and current < lastMana then
         ruleEnds = GetTime() + RULE
         line:Show()
@@ -93,13 +92,13 @@ end
 
 local function Tick()
     if not (ruleEnds and line) then return end
-    local leftX = ruleEnds - GetTime()
-    if leftX <= 0 or not Get("fiveSecond") then
+    local left = ruleEnds - GetTime()
+    if left <= 0 or not Get("fiveSecond") then
         ruleEnds = nil
         line:Hide()
         return
     end
-    line:SetValue(leftX)
+    line:SetValue(left)
 end
 
 local eventFrame = CreateFrame("Frame")

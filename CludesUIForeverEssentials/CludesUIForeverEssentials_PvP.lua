@@ -74,7 +74,6 @@ local WATCHED = { target = true, focus = true, mouseover = true }
 local function Accent() return CUI.GetAccentColor() end
 local function AccentHex() return CUI.HexColor(Accent()) end
 local function Say(text) CUI.Print(AccentHex() .. "PvP:|r " .. CUI.SentenceCase(text)) end
-local function Font() return CUI.GetFontPath("essentials") end
 local function Secret(v) return issecretvalue and issecretvalue(v) end
 local function R(v)
     if v == nil or Secret(v) then return nil end

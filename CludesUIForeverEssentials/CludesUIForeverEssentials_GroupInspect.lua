@@ -30,7 +30,6 @@ local cache = {} -- guid -> { name, class, level, ilvl, bare = {...}, when }
 local queue, asking = {}, nil
 local window, rowList = nil, {}
 
-local function Font() return CUI.GetFontPath("essentials") end
 local function Secret(val) return issecretvalue and issecretvalue(val) end
 
 local function Members()

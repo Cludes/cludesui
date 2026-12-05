@@ -35,7 +35,6 @@ local ARRIVE_EVENT, DEPART_EVENT = "arrival", "departure"
 local MAP_ALIAS = { [2665] = 2521 }
 local function AliasMap(map) return MAP_ALIAS[map] or map end
 local function Secret(val) return issecretvalue and issecretvalue(val) end
-local function Font() return CUI.GetFontPath("essentials") end
 
 -------------------------------------------------------------------------------
 --  Times (server clock, per realm)

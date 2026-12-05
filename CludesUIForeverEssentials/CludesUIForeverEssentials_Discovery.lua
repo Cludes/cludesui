@@ -43,7 +43,6 @@ local ACCENT = CUI.Kit.SyncAccent({}) -- refreshed on each draw
 local MUTED = { 0.6, 0.65, 0.7 }
 local GOLD = { 1, 0.82, 0 }
 local READY = { 0.38, 0.85, 0.5 }
-local function Font() return CUI.GetFontPath("essentials") end
 local function Print(message) CUI.Print("|cff4cc9f0Discovery:|r " .. CUI.SentenceCase(message)) end
 local function Muted(textValue) return "|cff9aa6b2" .. textValue .. "|r" end
 

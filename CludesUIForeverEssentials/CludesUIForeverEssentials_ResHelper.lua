@@ -9,7 +9,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  resurrection: Resurrection (Priest), Redemption (Paladin), Ancestral
 --  Spirit (Shaman) or Rebirth (Druid). A player already being resurrected is
 --  marked, and casting one says "Resurrecting <name>" in group chat so two
---  healers do not pick the same body. Move it in Edit Layout.
+--  healers do not pick the same body. Move it in Layout Mode.
 --  The buttons are secure (they cast), so they are set up out of combat;
 --  in combat the list stays as it was (a druid's Rebirth still works from it).
 -------------------------------------------------------------------------------
@@ -128,7 +128,7 @@ local function Refresh()
         return
     end
     Build()
-    title:SetText(("%s (%d)"):format(spellName or "Resurrect", #dead))
+    title:SetText(("%s (%d)"):format(spellName or CUI.L("Resurrect"), #dead))
     local shown = math.min(#dead, MAX_ROWS)
     for i = 1, shown do
         local d = dead[i]
@@ -136,7 +136,8 @@ local function Refresh()
         row:SetAttribute("spell", spellName)
         row:SetAttribute("unit", d.unit)
         row.who = d.name
-        local note = d.incoming and "  |cff60d080being resurrected|r" or d.ghost and "  |cffa3adb5released|r" or ""
+        local note = d.incoming and ("  |cff60d080" .. CUI.L("being resurrected") .. "|r")
+            or d.ghost and ("  |cffa3adb5" .. CUI.L("released") .. "|r") or ""
         row:SetText(ClassHex(d.class) .. d.name .. "|r" .. note)
         row:SetAlpha(d.incoming and 0.55 or 1)
         row:Show()
