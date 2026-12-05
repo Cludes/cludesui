@@ -13,7 +13,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --                       items have a star; ones you own say so.
 --    A quest            ticked when handed in, marked while in your log; only
 --                       your side's quests are listed.
---    The map          each floor's art with a pin per boss (hover for it)
+--    The map            each floor's art with a pin per boss (hover for it)
 --                       and the entrance.
 --  The data (bosses, loot, chances, tips, quests) is in JournalData.lua;
 --  this file is the window around it.
@@ -23,19 +23,19 @@ local _, module = ...
 local J = { dungeons = {}, byKey = {} }
 module.Journal = J
 
---- Called by JournalData.lua for each dungeon.
 J.factions = {}
 
 --- Called by JournalData.lua for each faction (reputation and PvP).
-function J.AddFaction(key, frame)
-    frame.key, frame.faction = key, true
-    J.factions[#J.factions + 1] = frame
+function J.AddFaction(key, faction)
+    faction.key, faction.faction = key, true
+    J.factions[#J.factions + 1] = faction
 end
 
-function J.AddDungeon(key, skinData)
-    skinData.key = key
-    J.dungeons[#J.dungeons + 1] = skinData
-    J.byKey[key] = skinData
+--- Called by JournalData.lua for each dungeon.
+function J.AddDungeon(key, dungeon)
+    dungeon.key = key
+    J.dungeons[#J.dungeons + 1] = dungeon
+    J.byKey[key] = dungeon
 end
 
 local QUEST_ID, QUEST_NAME, QUEST_LEVEL, QUEST_SIDE, QUEST_SHARE, QUEST_WHERE = 1, 2, 3, 4, 5, 6
@@ -52,20 +52,20 @@ local function Prepare()
         if q.map then byMap[q.map] = q end
         byName[q.name] = q
     end
-    for _, skinData in ipairs(J.dungeons) do
-        skinData.questInfo = (skinData.instance and byMap[skinData.instance]) or byName[skinData.name]
-        skinData.levels = skinData.questInfo and skinData.questInfo.levels
+    for _, dungeon in ipairs(J.dungeons) do
+        dungeon.questInfo = (dungeon.instance and byMap[dungeon.instance]) or byName[dungeon.name]
+        dungeon.levels = dungeon.questInfo and dungeon.questInfo.levels
     end
-    table.sort(J.dungeons, function(lhs, rhs)
-        local la, lb = lhs.levels and lhs.levels[1] or 99, rhs.levels and rhs.levels[1] or 99
+    table.sort(J.dungeons, function(a, b)
+        local la, lb = a.levels and a.levels[1] or 99, b.levels and b.levels[1] or 99
         if la ~= lb then return la < lb end
-        return lhs.name < rhs.name
+        return a.name < b.name
     end)
 end
 J.Prepare = Prepare
 
-local function LevelText(skinData)
-    local lv = skinData.levels
+local function LevelText(dungeon)
+    local lv = dungeon.levels
     if not lv then return "" end
     local range = lv[1] == lv[2] and tostring(lv[1]) or (lv[1] .. "-" .. lv[2])
     local mine = UnitLevel("player")
@@ -83,14 +83,14 @@ local function Suggested()
     local inside, kind = IsInInstance()
     if inside and (kind == "party" or kind == "raid") then
         local name, _, _, _, _, _, _, id = GetInstanceInfo()
-        for _, skinData in ipairs(J.dungeons) do
-            if skinData.instance == id or skinData.name == name then return skinData end
+        for _, dungeon in ipairs(J.dungeons) do
+            if dungeon.instance == id or dungeon.name == name then return dungeon end
         end
     end
     local level = UnitLevel("player")
-    for _, skinData in ipairs(J.dungeons) do
-        if skinData.levels and level >= skinData.levels[1] and level <= skinData.levels[2] then
-            return skinData
+    for _, dungeon in ipairs(J.dungeons) do
+        if dungeon.levels and level >= dungeon.levels[1] and level <= dungeon.levels[2] then
+            return dungeon
         end
     end
     return J.dungeons[1]
@@ -105,11 +105,11 @@ local listButtons, pool, used = {}, {}, 0
 local current
 local Show
 
-local function Text(parent, size, colour)
+local function Text(parent, size, color)
     local fontString = parent:CreateFontString(nil, "OVERLAY")
     CUI.Kit.Font(fontString, size, "essentials")
     fontString:SetJustifyH("LEFT")
-    if colour then fontString:SetTextColor(unpack(colour)) end
+    if color then fontString:SetTextColor(unpack(color)) end
     return fontString
 end
 
@@ -125,6 +125,7 @@ local function Build()
     win:SetScript("OnDragStart", win.StartMoving)
     win:SetScript("OnDragStop", win.StopMovingOrSizing)
     win:SetFrameStrata("HIGH")
+    win:SetClampedToScreen(true)
     CUI.Kit.Header(win, CUI.L("Dungeon Journal"), function() win:Hide() end, { key = "essentials" })
 
     -- Dungeon list
@@ -153,57 +154,57 @@ local function FillList()
     local y = 0
     -- Dungeons, then a Reputation heading and the factions (sorted by name).
     local entries = {}
-    for _, skinData in ipairs(J.dungeons) do
-        entries[#entries + 1] = skinData
+    for _, entry in ipairs(J.dungeons) do
+        entries[#entries + 1] = entry
     end
     if #J.factions > 0 then
-        table.sort(J.factions, function(lhs, rhs) return lhs.name < rhs.name end)
+        table.sort(J.factions, function(a, b) return a.name < b.name end)
         entries[#entries + 1] = { heading = "Reputation" }
-        for _, frame in ipairs(J.factions) do
-            entries[#entries + 1] = frame
+        for _, faction in ipairs(J.factions) do
+            entries[#entries + 1] = faction
         end
     end
-    for i, skinData in ipairs(entries) do
-        local widget = listButtons[i]
-        if not widget then
-            widget = CreateFrame("Button", nil, list.child)
-            widget:SetSize(LIST_W - 30, 20)
-            widget.text = Text(widget, 12)
-            widget.text:SetPoint("LEFT", 4, 0)
-            widget.text:SetWidth(LIST_W - 70)
-            widget.text:SetWordWrap(false)
-            widget.lv = Text(widget, 11)
-            widget.lv:SetPoint("RIGHT", -2, 0)
-            widget.sel = widget:CreateTexture(nil, "BACKGROUND")
-            widget.sel:SetAllPoints()
+    for i, entry in ipairs(entries) do
+        local button = listButtons[i]
+        if not button then
+            button = CreateFrame("Button", nil, list.child)
+            button:SetSize(LIST_W - 30, 20)
+            button.text = Text(button, 12)
+            button.text:SetPoint("LEFT", 4, 0)
+            button.text:SetWidth(LIST_W - 70)
+            button.text:SetWordWrap(false)
+            button.lv = Text(button, 11)
+            button.lv:SetPoint("RIGHT", -2, 0)
+            button.sel = button:CreateTexture(nil, "BACKGROUND")
+            button.sel:SetAllPoints()
             local ar, ag, ab = CUI.Kit.Accent()
-            widget.sel:SetColorTexture(ar, ag, ab, 0.18)
-            local highlight = widget:CreateTexture(nil, "HIGHLIGHT")
+            button.sel:SetColorTexture(ar, ag, ab, 0.18)
+            local highlight = button:CreateTexture(nil, "HIGHLIGHT")
             highlight:SetAllPoints()
             highlight:SetColorTexture(1, 1, 1, 0.06)
-            widget:SetScript("OnClick", function(self) Show(self.dungeon) end)
-            listButtons[i] = widget
+            button:SetScript("OnClick", function(self) Show(self.dungeon) end)
+            listButtons[i] = button
         end
-        widget.dungeon = not skinData.heading and skinData or nil
-        widget:EnableMouse(not skinData.heading)
-        if skinData.heading then
-            widget.text:SetText(CUI.Kit.AccentHex() .. skinData.heading .. "|r")
-            widget.lv:SetText("")
-        elseif skinData.faction then
-            widget.text:SetText(skinData.name .. (skinData.tab == "pvp" and " |cff9aa6b2(PvP)|r" or ""))
-            widget.lv:SetText("")
+        button.dungeon = not entry.heading and entry or nil
+        button:EnableMouse(not entry.heading)
+        if entry.heading then
+            button.text:SetText(CUI.Kit.AccentHex() .. entry.heading .. "|r")
+            button.lv:SetText("")
+        elseif entry.faction then
+            button.text:SetText(entry.name .. (entry.tab == "pvp" and " |cff9aa6b2(PvP)|r" or ""))
+            button.lv:SetText("")
         else
-            widget.text:SetText(
-                (skinData.raid and "|cffffb040" or "")
-                    .. skinData.name
-                    .. (skinData.raid and "|r" or "")
-                    .. (skinData.closed and " |cff9aa6b2(closed)|r" or "")
+            button.text:SetText(
+                (entry.raid and "|cffffb040" or "")
+                    .. entry.name
+                    .. (entry.raid and "|r" or "")
+                    .. (entry.closed and " |cff9aa6b2(closed)|r" or "")
             )
-            widget.lv:SetText(LevelText(skinData))
+            button.lv:SetText(LevelText(entry))
         end
-        widget:SetPoint("TOPLEFT", 0, -y)
-        widget.sel:SetShown(skinData == current)
-        widget:Show()
+        button:SetPoint("TOPLEFT", 0, -y)
+        button.sel:SetShown(entry == current)
+        button:Show()
         y = y + 20
     end
     list.child:SetHeight(y)
@@ -212,24 +213,24 @@ end
 -- Pooled row frames for the detail pane.
 local function Acquire()
     used = used + 1
-    local region = pool[used]
-    if not region then
-        region = CreateFrame("Button", nil, content)
-        region.icon = region:CreateTexture(nil, "ARTWORK")
-        region.icon:SetSize(18, 18)
-        region.icon:SetPoint("LEFT", 14, 0)
-        region.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-        region.text = Text(region, 12)
-        region.text:SetWordWrap(true)
-        region:RegisterForClicks("AnyUp")
-        region:SetScript("OnEnter", function(self)
+    local row = pool[used]
+    if not row then
+        row = CreateFrame("Button", nil, content)
+        row.icon = row:CreateTexture(nil, "ARTWORK")
+        row.icon:SetSize(18, 18)
+        row.icon:SetPoint("LEFT", 14, 0)
+        row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        row.text = Text(row, 12)
+        row.text:SetWordWrap(true)
+        row:RegisterForClicks("AnyUp")
+        row:SetScript("OnEnter", function(self)
             if not self.itemID then return end
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetItemByID(self.itemID)
             GameTooltip:Show()
         end)
-        region:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        region:SetScript("OnClick", function(self)
+        row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        row:SetScript("OnClick", function(self)
             if not self.itemID then return end
             if IsAltKeyDown() and IsShiftKeyDown() then
                 if module.ToggleBis then module.ToggleBis(self.itemID) end
@@ -239,40 +240,40 @@ local function Acquire()
                 if link then ChatEdit_InsertLink(link) end
             end
         end)
-        pool[used] = region
+        pool[used] = row
     end
-    region.itemID = nil
-    region:ClearAllPoints()
-    region.icon:Hide()
-    region.text:ClearAllPoints()
-    region:Show()
-    return region
+    row.itemID = nil
+    row:ClearAllPoints()
+    row.icon:Hide()
+    row.text:ClearAllPoints()
+    row:Show()
+    return row
 end
 
 local y
-local function Line(text, size, indent, colour)
-    local region = Acquire()
-    CUI.Kit.Font(region.text, size or 12, "essentials")
-    region.text:SetTextColor(unpack(colour or { 1, 1, 1 }))
-    region.text:SetPoint("TOPLEFT", region, "TOPLEFT", indent or 0, 0)
-    region.text:SetWidth(content:GetWidth() - (indent or 0) - 8)
-    region.text:SetText(text)
-    local h = math.max(16, region.text:GetStringHeight() + 4)
-    region:SetSize(content:GetWidth(), h)
-    region:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -y)
+local function Line(text, size, indent, color)
+    local row = Acquire()
+    CUI.Kit.Font(row.text, size or 12, "essentials")
+    row.text:SetTextColor(unpack(color or { 1, 1, 1 }))
+    row.text:SetPoint("TOPLEFT", row, "TOPLEFT", indent or 0, 0)
+    row.text:SetWidth(content:GetWidth() - (indent or 0) - 8)
+    row.text:SetText(text)
+    local h = math.max(16, row.text:GetStringHeight() + 4)
+    row:SetSize(content:GetWidth(), h)
+    row:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -y)
     y = y + h
-    return region
+    return row
 end
 
 local function ItemLine(id, chance)
-    local region = Acquire()
-    region.itemID = id
+    local row = Acquire()
+    row.itemID = id
     local name, link, quality = C_Item.GetItemInfo(id)
     local notYet = J.NotYet and J.NotYet[id]
     if not name and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(id) end
     local iconTex = C_Item.GetItemIconByID(id) or (notYet and notYet[NOTYET_ICON])
-    region.icon:SetTexture(iconTex)
-    region.icon:Show()
+    row.icon:SetTexture(iconTex)
+    row.icon:Show()
     local label = link
         or (notYet and ("|cff9aa6b2" .. notYet[NOTYET_NAME] .. " (not in the game yet)|r"))
         or ("item " .. id)
@@ -286,13 +287,13 @@ local function ItemLine(id, chance)
         extra[#extra + 1] = (module.Owned and module.Owned(id)) and "|cffff9933*|r |cff60d080BiS, yours|r"
             or "|cffff9933* BiS|r"
     end
-    CUI.Kit.Font(region.text, 12, "essentials")
-    region.text:SetTextColor(1, 1, 1)
-    region.text:SetPoint("LEFT", region.icon, "RIGHT", 6, 0)
-    region.text:SetWidth(content:GetWidth() - 50)
-    region.text:SetText(label .. "  " .. table.concat(extra, "  "))
-    region:SetSize(content:GetWidth(), 20)
-    region:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -y)
+    CUI.Kit.Font(row.text, 12, "essentials")
+    row.text:SetTextColor(1, 1, 1)
+    row.text:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
+    row.text:SetWidth(content:GetWidth() - 50)
+    row.text:SetText(label .. "  " .. table.concat(extra, "  "))
+    row:SetSize(content:GetWidth(), 20)
+    row:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -y)
     y = y + 20
 end
 
@@ -319,8 +320,8 @@ end
 local function BossKey(boss) return boss.npc or (boss.chest and -boss.chest) or nil end
 
 local function Walked(map, n)
-    for i, frame in ipairs(map.order or {}) do
-        if frame == n then return i end
+    for i, floor in ipairs(map.order or {}) do
+        if floor == n then return i end
     end
     return n
 end
@@ -376,8 +377,8 @@ local function MapBuild()
     v.bar:SetSize(width, 22)
     local function Step(by)
         local at = 1
-        for i, frame in ipairs(v.floors) do
-            if frame == v.floor then at = i end
+        for i, floor in ipairs(v.floors) do
+            if floor == v.floor then at = i end
         end
         v.floor = v.floors[(at - 1 + by) % #v.floors + 1]
         v:Draw()
@@ -475,7 +476,7 @@ local function MapBuild()
                 Offer(key and map.pins[key])
             end
         end
-        table.sort(self.floors, function(lhs, rhs) return Walked(map, lhs) < Walked(map, rhs) end)
+        table.sort(self.floors, function(a, b) return Walked(map, a) < Walked(map, b) end)
         if #self.floors == 0 then
             for n = 1, map.order and #map.order or map.floors do
                 self.floors[n] = map.order and map.order[n] or n
@@ -496,13 +497,13 @@ local function MapHide()
 end
 
 -- The map at y in the detail pane; returns the new y.
-local function MapShow(skinData, at)
-    if not (J.Maps and J.Maps[skinData.key]) then
+local function MapShow(dungeon, at)
+    if not (J.Maps and J.Maps[dungeon.key]) then
         MapHide()
         return at
     end
     local v = MapBuild()
-    if v.dungeon ~= skinData then v:Open(skinData) end
+    if v.dungeon ~= dungeon then v:Open(dungeon) end
     v:Draw()
     if v.bar:IsShown() then
         v.bar:ClearAllPoints()
@@ -517,10 +518,10 @@ end
 
 local SIDE = { Alliance = "A", Horde = "H" }
 
-Show = function(skinData)
+Show = function(dungeon)
     Build()
     Prepare()
-    current = skinData or current or Suggested()
+    current = dungeon or current or Suggested()
     win:Show()
     FillList()
     for i = 1, used do
@@ -528,26 +529,26 @@ Show = function(skinData)
     end
     used, y = 0, 0
     MapHide()
-    local dd = current
-    if not dd then return end
+    local shown = current
+    if not shown then return end
 
-    if dd.faction then
+    if shown.faction then
         -- Your standing now, when the game will say.
         local standing
         if C_Reputation and C_Reputation.GetFactionDataByID then
-            local ok, data = pcall(C_Reputation.GetFactionDataByID, dd.id)
+            local ok, data = pcall(C_Reputation.GetFactionDataByID, shown.id)
             if ok and type(data) == "table" then standing = data.reaction end
         elseif GetFactionInfoByID then
-            standing = select(3, GetFactionInfoByID(dd.id))
+            standing = select(3, GetFactionInfoByID(shown.id))
         end
-        Line(dd.name .. (dd.tab == "pvp" and "  |cffff6060PvP|r" or ""), 16, 0, CUI.Kit.SyncAccent({}))
+        Line(shown.name .. (shown.tab == "pvp" and "  |cffff6060PvP|r" or ""), 16, 0, CUI.Kit.SyncAccent({}))
         local facts = {}
-        if dd.zone then facts[#facts + 1] = dd.zone end
+        if shown.zone then facts[#facts + 1] = shown.zone end
         if standing then
             facts[#facts + 1] = "You: " .. (_G["FACTION_STANDING_LABEL" .. standing] or standing)
         end
         Line(table.concat(facts, "   "), 12, 0, { 0.6, 0.65, 0.7 })
-        local qm = dd.quartermaster
+        local qm = shown.quartermaster
         if qm then
             local mapInfo = qm.map and C_Map.GetMapInfo(qm.map)
             Line(
@@ -559,14 +560,14 @@ Show = function(skinData)
                 0
             )
         end
-        if dd.dungeons and #dd.dungeons > 0 then
-            Line("Reputation from: " .. table.concat(dd.dungeons, ", "), 12, 0)
+        if shown.dungeons and #shown.dungeons > 0 then
+            Line("Reputation from: " .. table.concat(shown.dungeons, ", "), 12, 0)
         end
         local mySide = SIDE[UnitFactionGroup("player") or ""]
-        if dd.turnins and #dd.turnins > 0 then
+        if shown.turnins and #shown.turnins > 0 then
             y = y + 4
             Line("Turn-ins", 14, 0, { 1, 0.82, 0 })
-            for _, t in ipairs(dd.turnins) do
+            for _, t in ipairs(shown.turnins) do
                 local takes = t.takes and t.takes[1]
                 local itemName = takes and (select(1, C_Item.GetItemInfo(takes)) or ("item " .. takes))
                 Line(
@@ -600,7 +601,7 @@ Show = function(skinData)
                 end
             end
         end
-        for _, tier in ipairs(dd.tiers or {}) do
+        for _, tier in ipairs(shown.tiers or {}) do
             y = y + 4
             local label = _G["FACTION_STANDING_LABEL" .. tier.standing] or ("Standing " .. tier.standing)
             local reached = standing and standing >= tier.standing
@@ -613,19 +614,19 @@ Show = function(skinData)
         return
     end
 
-    Line(dd.name .. (dd.raid and "  |cffffb040Raid|r" or ""), 16, 0, CUI.Kit.SyncAccent({}))
+    Line(shown.name .. (shown.raid and "  |cffffb040Raid|r" or ""), 16, 0, CUI.Kit.SyncAccent({}))
     local facts = {}
-    if dd.levels then facts[#facts + 1] = "Levels " .. LevelText(dd) end
-    if dd.zone then facts[#facts + 1] = dd.zone end
-    if dd.territory then facts[#facts + 1] = dd.territory end
-    if dd.entrance then facts[#facts + 1] = ("entrance %.1f, %.1f"):format(dd.entrance.x, dd.entrance.y) end
+    if shown.levels then facts[#facts + 1] = "Levels " .. LevelText(shown) end
+    if shown.zone then facts[#facts + 1] = shown.zone end
+    if shown.territory then facts[#facts + 1] = shown.territory end
+    if shown.entrance then facts[#facts + 1] = ("Entrance %.1f, %.1f"):format(shown.entrance.x, shown.entrance.y) end
     Line(table.concat(facts, "   "), 12, 0, { 0.6, 0.65, 0.7 })
-    if dd.note then Line(dd.note, 12, 0, { 1, 0.8, 0.3 }) end
+    if shown.note then Line(shown.note, 12, 0, { 1, 0.8, 0.3 }) end
     y = y + 6
-    y = MapShow(dd, y)
+    y = MapShow(shown, y)
 
     local count = 0
-    for _, wing in ipairs(dd.wings or {}) do
+    for _, wing in ipairs(shown.wings or {}) do
         if wing.name then Line(wing.name, 14, 0, { 1, 0.82, 0 }) end
         for _, boss in ipairs(wing.bosses or {}) do
             local tag = boss.rare and " |cffb070ffrare|r"
@@ -647,7 +648,7 @@ Show = function(skinData)
         end
     end
 
-    local quests = dd.questInfo and dd.questInfo.quests
+    local quests = shown.questInfo and shown.questInfo.quests
     if quests and #quests > 0 then
         y = y + 4
         Line("Quests", 14, 0, { 1, 0.82, 0 })
@@ -671,12 +672,12 @@ Show = function(skinData)
     content:SetHeight(y + 10)
 end
 
-function module.ShowJournal(skinData)
-    if win and win:IsShown() and not skinData then
+function module.ShowJournal(dungeon)
+    if win and win:IsShown() and not dungeon then
         win:Hide()
         return
     end
-    Show(skinData)
+    Show(dungeon)
 end
 
 -- Item names arrive after the window asks for them: repaint once they settle.

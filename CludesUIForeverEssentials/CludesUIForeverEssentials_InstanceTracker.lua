@@ -30,8 +30,8 @@ local Get, Enabled = F.Get, F.Enabled
 local HOUR = 3600
 local KEEP_RUNS = 20
 
-local function Say(textValue) CUI.Print("|cff4cc9f0Instances:|r " .. CUI.SentenceCase(textValue)) end
-local function Secret(val) return issecretvalue and issecretvalue(val) end
+local function Say(text) CUI.Print("|cff4cc9f0Instances:|r " .. CUI.SentenceCase(text)) end
+local function Secret(run) return issecretvalue and issecretvalue(run) end
 
 -- Account store: entries = { {t, map, copy}, ... } for the last hour;
 -- runs[guid] = { {name, start, seconds, deaths, xp, items, bosses, money}, ... } newest first.
@@ -70,29 +70,29 @@ local function InGroupInstance()
 end
 
 -- The copy (zone UID) a creature GUID names: Creature-0-server-instance-zoneUID-id-spawn.
-local function CopyFrom(unitToken)
-    local unitGuid = UnitGUID(unitToken)
-    if not unitGuid or Secret(unitGuid) then return nil end
-    local kind, _, _, _, zoneUID = strsplit("-", unitGuid)
+local function CopyFrom(unit)
+    local guid = UnitGUID(unit)
+    if not guid or Secret(guid) then return nil end
+    local kind, _, _, _, zoneUID = strsplit("-", guid)
     if kind == "Creature" or kind == "Vehicle" or kind == "GameObject" then
         return zoneUID ~= "0" and zoneUID or nil
     end
 end
 
 local copyEvents = CreateFrame("Frame")
-local function ReadCopy(unitToken)
+local function ReadCopy(unit)
     if not visit or visit.copy then return end
-    local copy = CopyFrom(unitToken)
+    local copy = CopyFrom(unit)
     if not copy then return end
     visit.copy = copy
     copyEvents:UnregisterAllEvents()
     local record = visit.entry
     if record then record.copy = copy end
     -- The same copy earlier this hour: this visit is not a new instance.
-    for index, entry in ipairs(Store().entries) do
+    for _, entry in ipairs(Store().entries) do
         if entry ~= record and entry.map == visit.map and entry.copy == copy then
-            for jdx, posX in ipairs(Store().entries) do
-                if posX == record then
+            for jdx, other in ipairs(Store().entries) do
+                if other == record then
                     table.remove(Store().entries, jdx)
                     break
                 end
@@ -102,14 +102,14 @@ local function ReadCopy(unitToken)
         end
     end
 end
-copyEvents:SetScript("OnEvent", function(_, evt, unitToken)
+copyEvents:SetScript("OnEvent", function(_, evt, unit)
     if evt == "UPDATE_MOUSEOVER_UNIT" then
         ReadCopy("mouseover")
     elseif evt == "PLAYER_TARGET_CHANGED" then
         ReadCopy("target")
     elseif evt == "NAME_PLATE_UNIT_ADDED" then
         -- A secret token (the game hides the unit): Unit* refuse it.
-        if not Secret(unitToken) then ReadCopy(unitToken) end
+        if not Secret(unit) then ReadCopy(unit) end
     end
 end)
 
@@ -163,7 +163,7 @@ function PastRuns(name)
     if count == 1 then return ("Your last run of %s took %s."):format(name, M(best)) end
     return ("Your best run of %s took %s, and %s on average over %d runs."):format(name, M(best), M(total / count), count)
 end
--- Item link colours worth naming in a run's summary: rare, epic, legendary.
+-- Item link colors worth naming in a run's summary: rare, epic, legendary.
 local NOTABLE = { ["0070dd"] = true, ["a335ee"] = true, ["ff8000"] = true }
 local MAX_LOOT = 6
 
@@ -202,32 +202,32 @@ end
 
 local function EndVisit()
     if not visit then return end
-    local val = visit
+    local run = visit
     visit = nil
     copyEvents:UnregisterAllEvents()
-    local seconds = time() - val.start
-    local unitGuid = UnitGUID("player")
+    local seconds = time() - run.start
+    local guid = UnitGUID("player")
     local runs = Store().runs
-    runs[unitGuid] = runs[unitGuid] or {}
-    table.insert(runs[unitGuid], 1, {
-        name = val.name,
-        start = val.start,
+    runs[guid] = runs[guid] or {}
+    table.insert(runs[guid], 1, {
+        name = run.name,
+        start = run.start,
         seconds = seconds,
-        deaths = val.deaths,
-        xp = val.xp,
-        items = val.items,
-        bosses = val.bosses,
-        money = math.max(0, GetMoney() - (val.money or GetMoney())),
-        loot = val.loot,
-        vendor = val.vendor,
+        deaths = run.deaths,
+        xp = run.xp,
+        items = run.items,
+        bosses = run.bosses,
+        money = math.max(0, GetMoney() - (run.money or GetMoney())),
+        loot = run.loot,
+        vendor = run.vendor,
     })
-    while #runs[unitGuid] > KEEP_RUNS do
-        table.remove(runs[unitGuid])
+    while #runs[guid] > KEEP_RUNS do
+        table.remove(runs[guid])
     end
     if Get("summary") then
         local num, frees = module.InstanceCount()
         Say(("%s. %d of %d this hour%s."):format(
-            module.RunSummaryText(val.name, seconds, val),
+            module.RunSummaryText(run.name, seconds, run),
             num,
             Get("cap"),
             frees and (", next frees in " .. math.ceil(frees / 60) .. " min") or ""
@@ -263,9 +263,9 @@ local function PaintHud()
     hud:SetShown(show and true or false)
     if not show then return end
     local cap = Get("cap")
-    local colour = num >= cap and "|cffff6040"
+    local color = num >= cap and "|cffff6040"
         or (num >= cap - 2 and "|cffffb040" or CUI.Kit.AccentHex())
-    local line = ("%sInstances %d/%d|r"):format(colour, num, cap)
+    local line = ("%sInstances %d/%d|r"):format(color, num, cap)
     if frees and num > 0 then line = line .. ("  |cff9aa6b2next in %dm|r"):format(math.ceil(frees / 60)) end
     if visit then
         local s = time() - visit.start
@@ -313,9 +313,9 @@ eventFrame:SetScript("OnEvent", function(_, evt, a1, a2, _, _, a5)
     elseif evt == "PLAYER_XP_UPDATE" then
         local xp, max = UnitXP("player"), UnitXPMax("player")
         if lastXP then
-            local skinData = xp - lastXP
-            if skinData < 0 then skinData = (lastMax - lastXP) + xp end -- a level-up in between
-            if skinData > 0 then visit.xp = visit.xp + skinData end
+            local gained = xp - lastXP
+            if gained < 0 then gained = (lastMax - lastXP) + xp end -- a level-up in between
+            if gained > 0 then visit.xp = visit.xp + gained end
         end
         lastXP, lastMax = xp, max
     elseif evt == "CHAT_MSG_LOOT" and type(a1) == "string" and not Secret(a1) then
@@ -323,11 +323,11 @@ eventFrame:SetScript("OnEvent", function(_, evt, a1, a2, _, _, a5)
         local mine = (single and a1:sub(1, #single) == single) or (multi and a1:sub(1, #multi) == multi)
         if mine then
             visit.items = visit.items + 1
-            -- Rare and better (blue, purple, orange by the link's own colour,
+            -- Rare and better (blue, purple, orange by the link's own color,
             -- read before the item is cached): kept for the summary.
-            local colour = a1:match("|c%x%x(%x%x%x%x%x%x)|Hitem:")
+            local hex = a1:match("|c%x%x(%x%x%x%x%x%x)|Hitem:")
             local link = a1:match("|c%x+|Hitem:.-|h.-|h|r")
-            if colour and link and NOTABLE[colour:lower()] and #visit.loot < MAX_LOOT then
+            if hex and link and NOTABLE[hex:lower()] and #visit.loot < MAX_LOOT then
                 visit.loot[#visit.loot + 1] = link
             end
             -- What it sells for at a vendor, times the stack ("[Linen Cloth]x3").

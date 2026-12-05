@@ -9,6 +9,15 @@ if not (CUI and CUI.IS_FOREVER) then
 end
 -- The fake client has no quest difficulty colors; the game always returns one.
 GetQuestDifficultyColor = function() return { r = 1, g = 0.82, b = 0 } end
+-- The fake client's IsClampedToScreen always says no: remember SetClampedToScreen.
+local frameMethods = getmetatable(CreateFrame("Frame")).__index
+local clamped = setmetatable({}, { __mode = "k" })
+local setClamped = frameMethods.SetClampedToScreen
+frameMethods.SetClampedToScreen = function(self, on, ...)
+    clamped[self] = on and true or nil
+    if setClamped then return setClamped(self, on, ...) end
+end
+frameMethods.IsClampedToScreen = function(self) return clamped[self] == true end
 for _, api in ipairs({ CUI._Discovery, CUI._Professions }) do
     if api and api.Cfg then
         api.Cfg().enabled = true
