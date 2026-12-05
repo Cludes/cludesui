@@ -45,7 +45,7 @@ local MUTED = { 0.6, 0.65, 0.7 }
 local GOLD = { 1, 0.82, 0 }
 local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:0|t"
 local NONE = {}
-local function Grey(textValue) return "|cff9aa6b2" .. textValue .. "|r" end
+local function Grey(text) return "|cff9aa6b2" .. text .. "|r" end
 local function Secret(val) return issecretvalue ~= nil and issecretvalue(val) end
 local function ListFont() return CUI.GetFontPath("essentials") end
 local SAME_MAPS = { [2665] = 2521 }
@@ -116,8 +116,8 @@ do
         local own = {}
         for _, step in ipairs(steps) do
             local ids = {}
-            for _, ident in ipairs(step) do
-                if mine[ident] then ids[#ids + 1] = ident end
+            for _, questID in ipairs(step) do
+                if mine[questID] then ids[#ids + 1] = questID end
             end
             ids.any = step.any
             if #ids > 0 then own[#own + 1] = ids end
@@ -130,18 +130,18 @@ do
         local chain = { steps = own, name = first[NAME], level = first[LEVEL], id = #chains + 1 }
         chains[#chains + 1] = chain
         for _, ids in ipairs(own) do
-            for _, ident in ipairs(ids) do
-                chainOf[ident] = chain
+            for _, questID in ipairs(ids) do
+                chainOf[questID] = chain
             end
         end
     end
 
-    local function RecordCloser(ident, other)
-        if not mine[ident] then return end
-        local entries = closers[ident]
+    local function RecordCloser(questID, other)
+        if not mine[questID] then return end
+        local entries = closers[questID]
         if not entries then
             entries = {}
-            closers[ident] = entries
+            closers[questID] = entries
         end
         entries[#entries + 1] = other
     end
@@ -153,33 +153,33 @@ do
         maxLevels, minReps, maxReps = D.MaxLevel or NONE, D.MinReputation or NONE, D.MaxReputation or NONE
         local groupOf = {}
         for _, set in ipairs(D.Exclusive or NONE) do
-            for _, ident in ipairs(set) do
-                groupOf[ident] = set
+            for _, questID in ipairs(set) do
+                groupOf[questID] = set
                 for _, other in ipairs(set) do
-                    if other ~= ident then RecordCloser(ident, other) end
+                    if other ~= questID then RecordCloser(questID, other) end
                 end
             end
         end
-        for ident, target in pairs(D.Breadcrumb or NONE) do
-            RecordCloser(ident, target)
+        for questID, target in pairs(D.Breadcrumb or NONE) do
+            RecordCloser(questID, target)
             for _, other in ipairs(groupOf[target] or NONE) do
-                if other ~= target then RecordCloser(ident, other) end
+                if other ~= target then RecordCloser(questID, other) end
             end
         end
-        for ident, elements in pairs(D.Requires) do
+        for questID, elements in pairs(D.Requires) do
             for _, element in ipairs(elements) do
                 if type(element) == "table" then
                     for _, before in ipairs(element) do
-                        RecordCloser(before, ident)
+                        RecordCloser(before, questID)
                     end
                 else
-                    RecordCloser(element, ident)
+                    RecordCloser(element, questID)
                 end
             end
         end
-        for ident, others in pairs(D.ClosedBy or NONE) do
+        for questID, others in pairs(D.ClosedBy or NONE) do
             for _, other in ipairs(others) do
-                RecordCloser(ident, other)
+                RecordCloser(questID, other)
             end
         end
         for _, spell in pairs(teaches) do
@@ -201,15 +201,15 @@ do
         local raceBit = RACE_BITS[select(3, UnitRace("player"))]
         local classID = select(3, UnitClass("player"))
         local classBit = classID and classID - 1
-        for ident, quest in pairs(D.Quests) do
-            if ForMe(quest, side, raceBit, classBit) then mine[ident] = true end
+        for questID, quest in pairs(D.Quests) do
+            if ForMe(quest, side, raceBit, classBit) then mine[questID] = true end
         end
-        for ident in pairs(CharacterStore("mine")) do
-            if D.Quests[ident] then mine[ident] = true end
+        for questID in pairs(CharacterStore("mine")) do
+            if D.Quests[questID] then mine[questID] = true end
         end
         for _, zone in ipairs(D.Zones) do
-            for _, ident in ipairs(zone.quests) do
-                zoneOf[ident] = zone
+            for _, questID in ipairs(zone.quests) do
+                zoneOf[questID] = zone
             end
         end
         for _, steps in ipairs(D.Chains) do
@@ -221,8 +221,8 @@ do
     Q.Prepare = Prepare
 
     local function NoteSkills(...)
-        for index = 1, select("#", ...) do
-            local index = select(index, ...)
+        for i = 1, select("#", ...) do
+            local index = select(i, ...)
             if index then
                 local rank, _, _, _, line = select(3, GetProfessionInfo(index))
                 if line then skills[line] = rank end
@@ -239,38 +239,38 @@ do
         end
         wipe(standings)
         for faction in pairs(factions) do
-            local payload = C_Reputation.GetFactionDataByID(faction)
-            standings[faction] = payload and payload.currentStanding
+            local info = C_Reputation.GetFactionDataByID(faction)
+            standings[faction] = info and info.currentStanding
         end
         wipe(logged)
         for index = 1, C_QuestLog.GetNumQuestLogEntries() do
-            local ident = C_QuestLog.GetQuestIDForLogIndex(index)
-            if ident then logged[ident] = true end
+            local questID = C_QuestLog.GetQuestIDForLogIndex(index)
+            if questID then logged[questID] = true end
         end
     end
 
-    local function Outlevelled(ident)
-        local level, rep = maxLevels[ident], maxReps[ident]
+    local function Outlevelled(questID)
+        local level, rep = maxLevels[questID], maxReps[questID]
         if level and UnitLevel("player") > level then return true end
         local standing = rep and standings[rep[1]]
         return standing ~= nil and standing >= rep[2]
     end
 
-    local function LacksReputation(ident)
-        local rep = minReps[ident]
+    local function LacksReputation(questID)
+        local rep = minReps[questID]
         local standing = rep and standings[rep[1]]
         return standing ~= nil and standing < rep[2]
     end
 
-    local function IsClosed(ident)
+    local function IsClosed(questID)
         local status
-        local skill = needs[ident]
-        if skill and (skills[skill] or 0) < (ranks[ident] or 1) then
+        local skill = needs[questID]
+        if skill and (skills[skill] or 0) < (ranks[questID] or 1) then
             status = "skill"
-        elseif known[teaches[ident]] or done[untils[ident]] or Outlevelled(ident) then
+        elseif known[teaches[questID]] or done[untils[questID]] or Outlevelled(questID) then
             status = "closed"
         else
-            local entries = closers[ident] or NONE
+            local entries = closers[questID] or NONE
             for index = 1, #entries do
                 if done[entries[index]] or logged[entries[index]] then
                     status = "closed"
@@ -278,16 +278,16 @@ do
                 end
             end
         end
-        if not status and LacksReputation(ident) then status = "rep" end
-        if status and not reopened[ident] then return status end
+        if not status and LacksReputation(questID) then status = "rep" end
+        if status and not reopened[questID] then return status end
     end
 
-    local function ZoneTurnIns(ident)
-        local zone = zoneOf and zoneOf[ident]
+    local function ZoneTurnIns(questID)
+        local zone = zoneOf and zoneOf[questID]
         return zone and CharacterStore("turnIns")[zone.map] or 0
     end
 
-    local function QuestLevel(ident) return D.Quests[ident][LEVEL] end
+    local function QuestLevel(questID) return D.Quests[questID][LEVEL] end
 
     local function LevelAndName(entry)
         if type(entry) == "table" then return entry.level, entry.name end
@@ -302,34 +302,34 @@ do
         return na < nb
     end
 
-    local function ChainSortKey(ident)
-        local chain = chainOf[ident]
-        if not chain then return QuestLevel(ident), 0, 0 end
-        return chain.level, chain.id, (Q.ChainStep(ident))
+    local function ChainSortKey(questID)
+        local chain = chainOf[questID]
+        if not chain then return QuestLevel(questID), 0, 0 end
+        return chain.level, chain.id, (Q.ChainStep(questID))
     end
 
     local function ByChainOrder(a, b)
         local la, ca, sa = ChainSortKey(a)
-        local lb, callback, scrollBar = ChainSortKey(b)
+        local lb, cb, sb = ChainSortKey(b)
         if la ~= lb then return la < lb end
-        if ca ~= callback then return ca < callback end
-        if sa ~= scrollBar then return sa < scrollBar end
+        if ca ~= cb then return ca < cb end
+        if sa ~= sb then return sa < sb end
         return D.Quests[a][NAME] < D.Quests[b][NAME]
     end
 
-    local function MatchesSearch(quest, textValue)
-        if quest[NAME]:lower():find(textValue, 1, true) then return true end
-        return quest[GIVER] ~= nil and quest[GIVER]:lower():find(textValue, 1, true) ~= nil
+    local function MatchesSearch(quest, text)
+        if quest[NAME]:lower():find(text, 1, true) then return true end
+        return quest[GIVER] ~= nil and quest[GIVER]:lower():find(text, 1, true) ~= nil
     end
 
     local function IndexQuests()
         if byMap then return end
         byMap = {}
-        for ident, quest in pairs(D.Quests) do
+        for questID, quest in pairs(D.Quests) do
             local map = quest[MAP]
-            if map and mine[ident] then
+            if map and mine[questID] then
                 byMap[map] = byMap[map] or {}
-                table.insert(byMap[map], ident)
+                table.insert(byMap[map], questID)
             end
         end
     end
@@ -355,10 +355,10 @@ do
         return entry
     end
 
-    local function ListQuest(ident)
-        local chain = chainOf[ident]
+    local function ListQuest(questID)
+        local chain = chainOf[questID]
         if not chain then
-            zoneSingles[#zoneSingles + 1] = ident
+            zoneSingles[#zoneSingles + 1] = questID
             return
         end
         if seenChain[chain] then return end
@@ -366,16 +366,16 @@ do
         zoneChains[#zoneChains + 1] = chain
     end
 
-    local function ShowQuest(ident, chainsOnly)
-        return Q.Available(ident) and (chainOf[ident] ~= nil or not chainsOnly or Q.Dungeon(ident))
+    local function ShowQuest(questID, chainsOnly)
+        return Q.Available(questID) and (chainOf[questID] ~= nil or not chainsOnly or Q.Dungeon(questID))
     end
 
-    local function AttachToGiver(ident, trivial)
-        local entry = GiverAt(D.Quests[ident])
-        table.insert(entry.quests, ident)
+    local function AttachToGiver(questID, trivial)
+        local entry = GiverAt(D.Quests[questID])
+        table.insert(entry.quests, questID)
         if not trivial then entry.grey = false end
-        if not Q.Repeatable(ident) then entry.repeatable = false end
-        if Q.Dungeon(ident) and not Q.Battleground(ident) then entry.dungeon = true end
+        if not Q.Repeatable(questID) then entry.repeatable = false end
+        if Q.Dungeon(questID) and not Q.Battleground(questID) then entry.dungeon = true end
     end
 
     function Q.Refresh()
@@ -390,24 +390,24 @@ do
             end
             return
         end
-        for ident in pairs(mine) do
-            if C_QuestLog.IsQuestFlaggedCompleted(ident) then done[ident] = true end
+        for questID in pairs(mine) do
+            if C_QuestLog.IsQuestFlaggedCompleted(questID) then done[questID] = true end
         end
     end
 
-    function Q.Done(ident) return done[ident] == true end
-    function Q.InLog(ident) return C_QuestLog.GetLogIndexForQuestID(ident) ~= nil end
-    function Q.Mine(ident) return mine[ident] == true end
-    function Q.Name(ident) return D.Quests[ident][NAME] end
-    function Q.Level(ident) return QuestLevel(ident) end
+    function Q.Done(questID) return done[questID] == true end
+    function Q.InLog(questID) return C_QuestLog.GetLogIndexForQuestID(questID) ~= nil end
+    function Q.Mine(questID) return mine[questID] == true end
+    function Q.Name(questID) return D.Quests[questID][NAME] end
+    function Q.Level(questID) return QuestLevel(questID) end
 
     function Q.SetMine(ids)
         Prepare()
         local storage
-        for ident in pairs(ids) do
-            if not mine[ident] and D.Quests[ident] then
+        for questID in pairs(ids) do
+            if not mine[questID] and D.Quests[questID] then
                 storage = storage or CharacterStore("mine")
-                storage[ident] = true
+                storage[questID] = true
             end
         end
         if not storage then return end
@@ -415,33 +415,33 @@ do
         Prepare()
     end
 
-    function Q.RequiredLevel(ident)
-        local quest = D.Quests[ident]
+    function Q.RequiredLevel(questID)
+        local quest = D.Quests[questID]
         return math.max(quest[REQ_LEVEL], quest[LEVEL] - MAX_UNDER)
     end
 
-    function Q.Zone(ident) return zoneOf[ident] end
-    function Q.Chain(ident) return chainOf[ident] end
+    function Q.Zone(questID) return zoneOf[questID] end
+    function Q.Chain(questID) return chainOf[questID] end
     function Q.Zones()
         Prepare()
         return D.Zones
     end
-    function Q.Giver(ident) return D.Quests[ident][GIVER] end
-    function Q.Item(ident) return D.Quests[ident][ITEM] end
-    function Q.Repeatable(ident) return D.Repeatable ~= nil and D.Repeatable[ident] == true end
-    function Q.Dungeon(ident) return D.Dungeon ~= nil and D.Dungeon[ident] == true end
-    function Q.Battleground(ident) return D.Battleground ~= nil and D.Battleground[ident] == true end
-    function Q.Elsewhere(ident) return D.Elsewhere ~= nil and D.Elsewhere[ident] == true end
+    function Q.Giver(questID) return D.Quests[questID][GIVER] end
+    function Q.Item(questID) return D.Quests[questID][ITEM] end
+    function Q.Repeatable(questID) return D.Repeatable ~= nil and D.Repeatable[questID] == true end
+    function Q.Dungeon(questID) return D.Dungeon ~= nil and D.Dungeon[questID] == true end
+    function Q.Battleground(questID) return D.Battleground ~= nil and D.Battleground[questID] == true end
+    function Q.Elsewhere(questID) return D.Elsewhere ~= nil and D.Elsewhere[questID] == true end
 
-    function Q.Spot(ident)
-        local quest = D.Quests[ident]
+    function Q.Spot(questID)
+        local quest = D.Quests[questID]
         if quest[MAP] then return quest[MAP], quest[X], quest[Y] end
     end
 
     function Q.StepDone(step)
-        for _, ident in ipairs(step) do
-            if done[ident] and step.any then return true end
-            if not done[ident] and not step.any then return false end
+        for _, questID in ipairs(step) do
+            if done[questID] and step.any then return true end
+            if not done[questID] and not step.any then return false end
         end
         return not step.any
     end
@@ -454,65 +454,65 @@ do
         return 1, #steps
     end
 
-    function Q.NotOffered(ident)
-        local entry = CharacterStore("notOffered")[ident]
+    function Q.NotOffered(questID)
+        local entry = CharacterStore("notOffered")[questID]
         if not entry then return false end
         if (entry[3] or 1) >= MISSES_HELD then return true end
-        return entry[1] == UnitLevel("player") and entry[2] == ZoneTurnIns(ident)
+        return entry[1] == UnitLevel("player") and entry[2] == ZoneTurnIns(questID)
     end
 
-    function Q.SetOffered(ident, offered)
+    function Q.SetOffered(questID, offered)
         local storage = CharacterStore("notOffered")
-        local entry, level = storage[ident], UnitLevel("player")
+        local entry, level = storage[questID], UnitLevel("player")
         if offered then
-            storage[ident] = nil
+            storage[questID] = nil
         elseif not entry then
-            storage[ident] = { level, ZoneTurnIns(ident), 1 }
+            storage[questID] = { level, ZoneTurnIns(questID), 1 }
         else
             if entry[1] ~= level then entry[3] = (entry[3] or 1) + 1 end
-            entry[1], entry[2] = level, ZoneTurnIns(ident)
+            entry[1], entry[2] = level, ZoneTurnIns(questID)
         end
     end
 
-    function Q.CountTurnIn(ident)
+    function Q.CountTurnIn(questID)
         Prepare()
-        local zone = zoneOf[ident]
+        local zone = zoneOf[questID]
         if not zone then return end
         local turnIns = CharacterStore("turnIns")
         turnIns[zone.map] = (turnIns[zone.map] or 0) + 1
     end
 
-    function Q.State(ident)
-        local status = Q.Expected(ident)
-        if status == "open" and Q.NotOffered(ident) then return "held" end
+    function Q.State(questID)
+        local status = Q.Expected(questID)
+        if status == "open" and Q.NotOffered(questID) then return "held" end
         return status
     end
 
-    local function Counted(ident) return mine[ident] or not D.Quests[ident] end
+    local function Counted(questID) return mine[questID] or not D.Quests[questID] end
 
     local function Satisfied(element)
         if type(element) == "number" then return done[element] or not Counted(element) end
         local counted = false
-        for _, ident in ipairs(element) do
-            if done[ident] then return true end
-            if Counted(ident) then counted = true end
+        for _, questID in ipairs(element) do
+            if done[questID] then return true end
+            if Counted(questID) then counted = true end
         end
         return not counted
     end
 
-    function Q.Opened(ident)
-        for _, element in ipairs(D.Requires[ident] or NONE) do
-            if not Satisfied(element) then return opened[ident] == true end
+    function Q.Opened(questID)
+        for _, element in ipairs(D.Requires[questID] or NONE) do
+            if not Satisfied(element) then return opened[questID] == true end
         end
         return true
     end
 
-    function Q.SetOpened(ident) CharacterStore("opened")[ident] = true end
-    function Q.SetReopened(ident) CharacterStore("reopened")[ident] = true end
+    function Q.SetOpened(questID) CharacterStore("opened")[questID] = true end
+    function Q.SetReopened(questID) CharacterStore("reopened")[questID] = true end
 
-    function Q.Blocking(ident)
+    function Q.Blocking(questID)
         wipe(blocking)
-        for _, element in ipairs(D.Requires[ident] or NONE) do
+        for _, element in ipairs(D.Requires[questID] or NONE) do
             if not Satisfied(element) then
                 local first = element
                 if type(element) == "table" then
@@ -529,34 +529,34 @@ do
         return blocking
     end
 
-    function Q.Title(ident)
-        local quest = D.Quests[ident]
-        return quest and quest[NAME] or C_QuestLog.GetTitleForQuestID(ident)
+    function Q.Title(questID)
+        local quest = D.Quests[questID]
+        return quest and quest[NAME] or C_QuestLog.GetTitleForQuestID(questID)
     end
 
-    function Q.Expected(ident)
-        if done[ident] then return "done" end
-        if Q.InLog(ident) then return "log" end
-        local closed = IsClosed(ident)
+    function Q.Expected(questID)
+        if done[questID] then return "done" end
+        if Q.InLog(questID) then return "log" end
+        local closed = IsClosed(questID)
         if closed then return closed end
-        if not Q.Opened(ident) then return "later" end
-        if UnitLevel("player") < Q.RequiredLevel(ident) then return "low" end
+        if not Q.Opened(questID) then return "later" end
+        if UnitLevel("player") < Q.RequiredLevel(questID) then return "low" end
         return "open"
     end
 
     function Q.ZoneProgress(zone)
         local num, sum, low, high = 0, 0, nil, nil
-        for _, ident in ipairs(zone.quests) do
+        for _, questID in ipairs(zone.quests) do
             if
-                mine[ident]
-                and not Q.Repeatable(ident)
-                and not Q.Dungeon(ident)
-                and not Q.Elsewhere(ident)
-                and (done[ident] or not IsClosed(ident) or Q.InLog(ident))
+                mine[questID]
+                and not Q.Repeatable(questID)
+                and not Q.Dungeon(questID)
+                and not Q.Elsewhere(questID)
+                and (done[questID] or not IsClosed(questID) or Q.InLog(questID))
             then
                 sum = sum + 1
-                if done[ident] then num = num + 1 end
-                local level = QuestLevel(ident)
+                if done[questID] then num = num + 1 end
+                local level = QuestLevel(questID)
                 if level > 0 then
                     low = math.min(low or level, level)
                     high = math.max(high or level, level)
@@ -579,25 +579,25 @@ do
         wipe(zoneChains)
         wipe(zoneSingles)
         wipe(seenChain)
-        for _, ident in ipairs(zone.quests) do
-            if mine[ident] then ListQuest(ident) end
+        for _, questID in ipairs(zone.quests) do
+            if mine[questID] then ListQuest(questID) end
         end
         table.sort(zoneChains, ByLevel)
         table.sort(zoneSingles, ByLevel)
         return zoneChains, zoneSingles
     end
 
-    function Q.ChainStep(ident)
-        local chain = chainOf[ident]
+    function Q.ChainStep(questID)
+        local chain = chainOf[questID]
         if not chain then return end
         for index, step in ipairs(chain.steps) do
             for _, other in ipairs(step) do
-                if other == ident then return index, #chain.steps end
+                if other == questID then return index, #chain.steps end
             end
         end
     end
 
-    function Q.Search(textValue, limit)
+    function Q.Search(text, limit)
         Prepare()
         wipe(found)
         local num = 0
@@ -605,10 +605,10 @@ do
             local entry = foundIn[zone] or { zone = zone, ids = {} }
             foundIn[zone] = entry
             local ids = wipe(entry.ids)
-            for _, ident in ipairs(zone.quests) do
-                if mine[ident] and MatchesSearch(D.Quests[ident], textValue) then
+            for _, questID in ipairs(zone.quests) do
+                if mine[questID] and MatchesSearch(D.Quests[questID], text) then
                     num = num + 1
-                    if num <= limit then ids[#ids + 1] = ident end
+                    if num <= limit then ids[#ids + 1] = questID end
                 end
             end
             if #ids > 0 then
@@ -631,15 +631,15 @@ do
         end
     end
 
-    function Q.Link(ident)
-        local map, posX, posY = Q.Spot(ident)
+    function Q.Link(questID)
+        local map, posX, posY = Q.Spot(questID)
         if map then
-            Link(Q.Name(ident), map, posX, posY, Q.Giver(ident) and ("(" .. Q.Giver(ident) .. ")"))
+            Link(Q.Name(questID), map, posX, posY, Q.Giver(questID) and ("(" .. Q.Giver(questID) .. ")"))
         end
     end
 
-    function Q.Trivial(ident)
-        local level = QuestLevel(ident)
+    function Q.Trivial(questID)
+        local level = QuestLevel(questID)
         if level <= 0 then return false end
         if QuestDifficultyColors and QuestDifficultyColors.trivial then
             return GetQuestDifficultyColor(level) == QuestDifficultyColors.trivial
@@ -648,15 +648,15 @@ do
         return level < UnitLevel("player") - green
     end
 
-    function Q.Available(ident) return mine[ident] == true and Q.State(ident) == "open" end
+    function Q.Available(questID) return mine[questID] == true and Q.State(questID) == "open" end
 
     function Q.GiverQuests(name, mapID)
         if Secret(name) then return NONE end
         Prepare()
         IndexQuests()
         wipe(named)
-        for _, ident in ipairs(byMap[mapID] or NONE) do
-            if D.Quests[ident][GIVER] == name then named[#named + 1] = ident end
+        for _, questID in ipairs(byMap[mapID] or NONE) do
+            if D.Quests[questID][GIVER] == name then named[#named + 1] = questID end
         end
         return named
     end
@@ -665,10 +665,10 @@ do
         Prepare()
         IndexQuests()
         ReleaseGivers()
-        for _, ident in ipairs(byMap[MainMap(mapID)] or NONE) do
-            if ShowQuest(ident, chainsOnly) then
-                local trivial = Q.Trivial(ident)
-                if grey or not trivial then AttachToGiver(ident, trivial) end
+        for _, questID in ipairs(byMap[MainMap(mapID)] or NONE) do
+            if ShowQuest(questID, chainsOnly) then
+                local trivial = Q.Trivial(questID)
+                if grey or not trivial then AttachToGiver(questID, trivial) end
             end
         end
         return givers
@@ -684,13 +684,13 @@ do
     local offered, titles = {}, {}
     local listed
 
-    local function UnitGUIDIfReadable(unitToken)
-        local unitGuid = UnitGUID(unitToken)
-        if not Secret(unitGuid) then return unitGuid end
+    local function UnitGUIDIfReadable(unit)
+        local guid = UnitGUID(unit)
+        if not Secret(guid) then return guid end
     end
 
-    local function NoteUnit(unitToken)
-        if not UnitExists(unitToken) or UnitIsPlayer(unitToken) then return end
+    local function NoteUnit(unit)
+        if not UnitExists(unit) or UnitIsPlayer(unit) then return end
         local zone = Q.CurrentZone()
         if not zone then return end
         Q.Refresh()
@@ -699,16 +699,16 @@ do
             and C_Minimap.IsFilteredOut
             and Enum.MinimapTrackingFilter
             and not C_Minimap.IsFilteredOut(Enum.MinimapTrackingFilter.TrivialQuests)
-        for _, ident in ipairs(Q.GiverQuests(UnitName(unitToken), zone.map)) do
-            if offered[ident] and CLOSED[Q.Expected(ident)] then Q.SetReopened(ident) end
-            if offered[ident] and Q.Expected(ident) == "later" then Q.SetOpened(ident) end
-            if Q.Expected(ident) == "open" and (trivial or not Q.Trivial(ident)) then
-                Q.SetOffered(ident, offered[ident] == true)
+        for _, questID in ipairs(Q.GiverQuests(UnitName(unit), zone.map)) do
+            if offered[questID] and CLOSED[Q.Expected(questID)] then Q.SetReopened(questID) end
+            if offered[questID] and Q.Expected(questID) == "later" then Q.SetOpened(questID) end
+            if Q.Expected(questID) == "open" and (trivial or not Q.Trivial(questID)) then
+                Q.SetOffered(questID, offered[questID] == true)
             end
         end
     end
 
-    giverEvents:SetScript("OnEvent", function(_, evt, questID)
+    giverEvents:SetScript("OnEvent", function(_, evt, ...)
         if evt == "GOSSIP_SHOW" then
             wipe(offered)
             for _, quest in ipairs(C_GossipInfo.GetAvailableQuests() or NONE) do
@@ -720,9 +720,9 @@ do
             wipe(offered)
             wipe(titles)
             for index = 1, GetNumAvailableQuests() do
-                local ident = GetAvailableQuestInfo and select(5, GetAvailableQuestInfo(index))
-                if ident then
-                    offered[ident] = true
+                local questID = GetAvailableQuestInfo and select(5, GetAvailableQuestInfo(index))
+                if questID then
+                    offered[questID] = true
                 else
                     titles[GetAvailableTitle(index) or ""] = true
                 end
@@ -730,21 +730,21 @@ do
             if next(titles) then
                 local zone = Q.CurrentZone()
                 if zone then
-                    for _, ident in ipairs(Q.GiverQuests(UnitName("npc"), zone.map)) do
-                        if titles[Q.Name(ident)] then offered[ident] = true end
+                    for _, questID in ipairs(Q.GiverQuests(UnitName("npc"), zone.map)) do
+                        if titles[Q.Name(questID)] then offered[questID] = true end
                     end
                 end
             end
             listed = UnitGUIDIfReadable("npc")
             NoteUnit("npc")
         elseif evt == "QUEST_DETAIL" then
-            local unitGuid = UnitGUIDIfReadable("questnpc")
-            if not unitGuid or unitGuid == listed then return end
+            local guid = UnitGUIDIfReadable("questnpc")
+            if not guid or guid == listed then return end
             wipe(offered)
             offered[GetQuestID()] = true
             NoteUnit("questnpc")
         elseif evt == "QUEST_TURNED_IN" then
-            Q.CountTurnIn(questID)
+            Q.CountTurnIn((...))
         end
     end)
 end
@@ -790,18 +790,18 @@ do
     local function NearestPoint(points, px, py, bx, by, bestD)
         for index = 1, #points, 2 do
             local dx, dy = points[index] / 100 - px, points[index + 1] / 100 - py
-            local skinData = dx * dx + dy * dy
-            if not bestD or skinData < bestD then
-                bx, by, bestD = points[index], points[index + 1], skinData
+            local dist = dx * dx + dy * dy
+            if not bestD or dist < bestD then
+                bx, by, bestD = points[index], points[index + 1], dist
             end
         end
         return bx, by, bestD
     end
 
-    function R.NpcOf(unitGuid)
-        if type(unitGuid) ~= "string" or Secret(unitGuid) then return end
-        local kind, _, _, _, _, ident = strsplit("-", unitGuid)
-        if kind == "Creature" or kind == "Vehicle" then return tonumber(ident) end
+    function R.NpcOf(guid)
+        if type(guid) ~= "string" or Secret(guid) then return end
+        local kind, _, _, _, _, npcID = strsplit("-", guid)
+        if kind == "Creature" or kind == "Vehicle" then return tonumber(npcID) end
     end
 
     function R.Known(npc)
@@ -829,12 +829,12 @@ do
     function R.Killed(npc) return RareKills()[npc] ~= nil end
     function R.Record(npc) return RareKills()[npc] end
 
-    function R.AddKill(npc, unitGuid)
+    function R.AddKill(npc, guid)
         local all = RareKills()
         local record = all[npc] or { n = 0 }
         record.n = record.n + 1
         record.at = time()
-        record.guid = unitGuid
+        record.guid = guid
         all[npc] = record
         NotifyRare(npc)
     end
@@ -845,16 +845,16 @@ do
         NotifyRare(npc)
     end
 
-    function R.Dropped(npc, itemId)
-        local itemList = Drops()[npc]
-        return itemList ~= nil and itemList[itemId] ~= nil
+    function R.Dropped(npc, itemID)
+        local items = Drops()[npc]
+        return items ~= nil and items[itemID] ~= nil
     end
 
-    function R.AddDrop(npc, itemId)
+    function R.AddDrop(npc, itemID)
         local all = Drops()
         all[npc] = all[npc] or {}
-        if all[npc][itemId] then return end
-        all[npc][itemId] = time()
+        if all[npc][itemID] then return end
+        all[npc][itemID] = time()
         NotifyRare(npc)
     end
 
@@ -911,7 +911,7 @@ do
         end
     end
 
-    function R.Search(textValue, limit)
+    function R.Search(text, limit)
         Prepare()
         wipe(found)
         local num = 0
@@ -925,7 +925,7 @@ do
                     name = D.Rares[npc][NAME]:lower()
                     lowered[npc] = name
                 end
-                if mine[npc] and name:find(textValue, 1, true) then
+                if mine[npc] and name:find(text, 1, true) then
                     num = num + 1
                     if num <= limit then ids[#ids + 1] = npc end
                 end
@@ -953,11 +953,11 @@ do
     function R.Spots(npc) return D.Rares[npc][SPOTS] end
     function R.Loot(npc) return D.Loot and D.Loot[npc] end
 
-    function R.AddLoot(tipText, npc)
+    function R.AddLoot(tooltip, npc)
         local loot = R.Loot(npc)
         if not loot then return end
-        tipText:AddLine(" ")
-        tipText:AddLine("Drops", unpack(GOLD))
+        tooltip:AddLine(" ")
+        tooltip:AddLine("Drops", unpack(GOLD))
         for _, entry in ipairs(loot) do
             local color = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[entry[LOOT_QUALITY]]
                 or { r = 1, g = 1, b = 1 }
@@ -967,7 +967,7 @@ do
                 .. (entry[LOOT_NEW] == 1 and " " .. CUI.Kit.AccentHex() .. "(new in Forever)|r" or "")
                 .. (R.Dropped(npc, entry[LOOT_ID]) and " |cff60d080(you got it)|r" or "")
             local chance = entry[LOOT_CHANCE]
-            tipText:AddDoubleLine(
+            tooltip:AddDoubleLine(
                 name,
                 chance >= 1 and ("%d%%"):format(math.floor(chance + 0.5)) or ("%.1f%%"):format(chance),
                 color.r,
@@ -976,7 +976,7 @@ do
                 unpack(MUTED)
             )
         end
-        if loot.more then tipText:AddLine(("And %d more"):format(loot.more), unpack(MUTED)) end
+        if loot.more then tooltip:AddLine(("And %d more"):format(loot.more), unpack(MUTED)) end
     end
 
     function R.OnMap(mapID)
@@ -1002,13 +1002,13 @@ do
     local counted = {}
     local watching
 
-    local function CountKill(unitGuid)
-        local npc = R.NpcOf(unitGuid)
-        if not npc or not R.Known(npc) or counted[unitGuid] then return end
-        counted[unitGuid] = true
+    local function CountKill(guid)
+        local npc = R.NpcOf(guid)
+        if not npc or not R.Known(npc) or counted[guid] then return end
+        counted[guid] = true
         local record = R.Record(npc)
-        if record and record.guid == unitGuid then return end
-        R.AddKill(npc, unitGuid)
+        if record and record.guid == guid then return end
+        R.AddKill(npc, guid)
     end
 
     local function StopWatching()
@@ -1019,38 +1019,38 @@ do
     killEvents:SetScript("OnEvent", function(_, evt)
         if evt == "PLAYER_TARGET_CHANGED" then
             StopWatching()
-            local unitGuid = UnitGUID("target")
-            local npc = R.NpcOf(unitGuid)
-            if not npc or not R.Known(npc) or counted[unitGuid] then return end
+            local guid = UnitGUID("target")
+            local npc = R.NpcOf(guid)
+            if not npc or not R.Known(npc) or counted[guid] then return end
             local dead, denied = UnitIsDead("target"), UnitIsTapDenied("target")
             if Secret(dead) or Secret(denied) then return end
             if dead then
-                if not denied then CountKill(unitGuid) end
+                if not denied then CountKill(guid) end
                 return
             end
-            watching = unitGuid
+            watching = guid
             killEvents:RegisterUnitEvent("UNIT_HEALTH", "target")
         elseif evt == "UNIT_HEALTH" then
-            local unitGuid = UnitGUID("target")
-            if Secret(unitGuid) or unitGuid ~= watching then return end
+            local guid = UnitGUID("target")
+            if Secret(guid) or guid ~= watching then return end
             local dead, denied = UnitIsDead("target"), UnitIsTapDenied("target")
             if Secret(dead) or Secret(denied) or not dead then return end
-            if not denied then CountKill(unitGuid) end
+            if not denied then CountKill(guid) end
             StopWatching()
         elseif evt == "LOOT_READY" then
             for slot = 1, GetNumLootItems() do
                 local itemLink = GetLootSlotLink(slot)
-                local itemId = type(itemLink) == "string"
+                local itemID = type(itemLink) == "string"
                         and not Secret(itemLink)
                         and tonumber(itemLink:match("item:(%d+)"))
                     or nil
                 local sources = { GetLootSourceInfo(slot) }
                 for index = 1, #sources, 2 do
-                    local unitGuid = sources[index]
-                    if not Secret(unitGuid) then
-                        CountKill(unitGuid)
-                        local npc = R.NpcOf(unitGuid)
-                        if itemId and npc and R.Known(npc) then R.AddDrop(npc, itemId) end
+                    local guid = sources[index]
+                    if not Secret(guid) then
+                        CountKill(guid)
+                        local npc = R.NpcOf(guid)
+                        if itemID and npc and R.Known(npc) then R.AddDrop(npc, itemID) end
                     end
                 end
             end
@@ -1090,8 +1090,8 @@ do
         target:SetFrameStrata("DIALOG")
         target:RegisterForClicks("AnyUp", "AnyDown")
         target:SetAttribute("type1", "macro")
-        target:SetScript("PostClick", function(_, btnFrame, down)
-            if btnFrame == "RightButton" and not down then HideRareCard() end
+        target:SetScript("PostClick", function(_, button, down)
+            if button == "RightButton" and not down then HideRareCard() end
         end)
         target:SetScript("OnEnter", function()
             GameTooltip:SetOwner(rareCard, "ANCHOR_TOP")
@@ -1115,14 +1115,14 @@ do
         if InCombatLockdown() then return end
         local sighting = rareCard.seen
         local name = not rareCard.preview and sighting and sighting.name and sighting.name:gsub("%c", "") or nil
-        local leftX = rareCard:GetLeft()
-        if not (name and leftX) then return HideTargetButton() end
+        local left = rareCard:GetLeft()
+        if not (name and left) then return HideTargetButton() end
         if not target then BuildTargetButton() end
         local scale = rareCard:GetEffectiveScale() / UIParent:GetEffectiveScale()
         local macro = Get("rareAlertSkull") and "/cleartarget\n/targetexact %s\n/tm !8" or "/targetexact %s"
         target:SetAttribute("macrotext1", macro:format(name))
         target:ClearAllPoints()
-        target:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", leftX * scale, rareCard:GetBottom() * scale)
+        target:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", left * scale, rareCard:GetBottom() * scale)
         target:SetSize(rareCard:GetWidth() * scale, rareCard:GetHeight() * scale)
         target:Show()
     end
@@ -1134,8 +1134,8 @@ do
         rareCard:SetClampedToScreen(true)
         CUI.Kit.Panel(rareCard, 0.92)
         rareCard:RegisterForClicks("RightButtonUp")
-        rareCard:SetScript("OnClick", function(_, btnFrame)
-            if btnFrame == "RightButton" then HideRareCard() end
+        rareCard:SetScript("OnClick", function(_, button)
+            if button == "RightButton" then HideRareCard() end
         end)
         rareCard:SetScript("OnEnter", function()
             CoverCardButton()
@@ -1196,9 +1196,9 @@ do
         if level then bits[#bits + 1] = "Level " .. level end
         local record = sighting.npc and R.Known(sighting.npc) and R.Record(sighting.npc)
         if record then
-            bits[#bits + 1] = record.n > 1 and ("killed %d times"):format(record.n) or "killed before"
+            bits[#bits + 1] = record.n > 1 and ("Killed %d times"):format(record.n) or "Killed before"
         end
-        if sighting.tapped then bits[#bits + 1] = "|cffff6060tapped by someone else|r" end
+        if sighting.tapped then bits[#bits + 1] = "|cffff6060Tapped by someone else|r" end
         if sighting.map then
             bits[#bits + 1] = ("%s %.1f, %.1f"):format(ZoneLabel(sighting.map), sighting.x or 0, sighting.y or 0)
         end
@@ -1212,17 +1212,17 @@ do
         rareCard.preview = quiet == true
         rareCard.seen = sighting
         rareCard.model:ClearModel()
-        local isShown = false
+        local hasModel = false
         if sighting.unit and UnitExists(sighting.unit) then
             rareCard.model:SetUnit(sighting.unit)
-            isShown = true
+            hasModel = true
         elseif sighting.npc then
             rareCard.model:SetCreature(sighting.npc)
-            isShown = true
+            hasModel = true
         end
-        rareCard.model:SetShown(isShown)
-        if isShown then rareCard.model:SetPortraitZoom(1) end
-        rareCard.star:SetShown(not isShown)
+        rareCard.model:SetShown(hasModel)
+        if hasModel then rareCard.model:SetPortraitZoom(1) end
+        rareCard.star:SetShown(not hasModel)
         FillRareCard(sighting)
         rareCard.fade:Stop()
         rareCard:SetAlpha(1)
@@ -1249,8 +1249,8 @@ do
         ShowRareCard(sighting)
     end
 
-    local function CheckTapped(unitToken)
-        local denied = UnitIsTapDenied(unitToken)
+    local function CheckTapped(unit)
+        local denied = UnitIsTapDenied(unit)
         if Secret(denied) or not rareCard then return end
         local sighting = rareCard.seen
         if (sighting.tapped == true) == (denied == true) then return end
@@ -1258,37 +1258,37 @@ do
         FillRareCard(sighting)
     end
 
-    local function Check(unitToken)
-        if not UnitExists(unitToken) then return end
-        local kind = UnitClassification(unitToken)
+    local function Check(unit)
+        if not UnitExists(unit) then return end
+        local kind = UnitClassification(unit)
         if Secret(kind) or not RARE[kind] then return end
-        local unitGuid = UnitGUID(unitToken)
-        if Secret(unitGuid) or not unitGuid then return end
-        local npc = R.NpcOf(unitGuid)
-        local dead, hostile = UnitIsDead(unitToken), UnitCanAttack("player", unitToken)
+        local guid = UnitGUID(unit)
+        if Secret(guid) or not guid then return end
+        local npc = R.NpcOf(guid)
+        local dead, hostile = UnitIsDead(unit), UnitCanAttack("player", unit)
         if not npc or Secret(dead) or Secret(hostile) or dead or not hostile then return end
         if npc == shownNpc then
-            shownGuid = shownGuid or unitGuid
-            if unitGuid == shownGuid then CheckTapped(unitToken) end
+            shownGuid = shownGuid or guid
+            if guid == shownGuid then CheckTapped(unit) end
         end
-        local name, level = UnitName(unitToken), UnitLevel(unitToken)
+        local name, level = UnitName(unit), UnitLevel(unit)
         if Secret(name) then return end
         if Secret(level) then level = nil end
         if not AlertDue(npc, npc) then return end
-        local denied = UnitIsTapDenied(unitToken)
+        local denied = UnitIsTapDenied(unit)
         AlertRare(npc, {
             name = name,
             level = level,
             npc = npc,
-            guid = unitGuid,
-            unit = unitToken,
+            guid = guid,
+            unit = unit,
             elite = kind == "rareelite",
             tapped = not Secret(denied) and denied or nil,
         })
     end
 
-    local function CheckVignette(ident)
-        local details = C_VignetteInfo.GetVignetteInfo(ident)
+    local function CheckVignette(vignetteGUID)
+        local details = C_VignetteInfo.GetVignetteInfo(vignetteGUID)
         if not details or Secret(details.objectGUID) or Secret(details.name) then return end
         local npc = R.NpcOf(details.objectGUID)
         local atlas = type(details.atlasName) == "string"
@@ -1301,14 +1301,13 @@ do
         local map = C_Map.GetBestMapForUnit("player")
         local place = map
             and C_VignetteInfo.GetVignettePosition
-            and C_VignetteInfo.GetVignettePosition(ident, map)
+            and C_VignetteInfo.GetVignettePosition(vignetteGUID, map)
         local posX, posY
         if place and not Secret(place) then
             posX, posY = place:GetXY()
         end
         AlertRare(npc, {
             name = details.name or (known and R.Name(npc)) or "Rare",
-            level = known and R.Levels(npc) or nil,
             npc = npc,
             map = posX and map or nil,
             x = posX and posX * 100,
@@ -1316,24 +1315,24 @@ do
         })
     end
 
-    alertEvents:SetScript("OnEvent", function(_, evt, unitToken, onMinimap)
+    alertEvents:SetScript("OnEvent", function(_, evt, unit, onMinimap)
         -- Unit and nameplate events can hand the token back as a secret
         -- value, which Unit* refuse.
-        if (evt == "UNIT_FLAGS" or evt == "NAME_PLATE_UNIT_ADDED") and Secret(unitToken) then return end
+        if (evt == "UNIT_FLAGS" or evt == "NAME_PLATE_UNIT_ADDED") and Secret(unit) then return end
         if evt == "UNIT_FLAGS" then
             if not shownGuid then return end
-            local unitGuid = UnitGUID(unitToken)
-            if Secret(unitGuid) or unitGuid ~= shownGuid then return end
-            local dead = UnitIsDead(unitToken)
-            if not Secret(dead) and not dead then CheckTapped(unitToken) end
+            local guid = UnitGUID(unit)
+            if Secret(guid) or guid ~= shownGuid then return end
+            local dead = UnitIsDead(unit)
+            if not Secret(dead) and not dead then CheckTapped(unit) end
         elseif evt == "NAME_PLATE_UNIT_ADDED" then
-            Check(unitToken)
+            Check(unit)
         elseif evt == "PLAYER_TARGET_CHANGED" then
             Check("target")
         elseif evt == "UPDATE_MOUSEOVER_UNIT" then
             Check("mouseover")
         elseif evt == "VIGNETTE_MINIMAP_UPDATED" then
-            if onMinimap and not Secret(unitToken) then CheckVignette(unitToken) end
+            if onMinimap and not Secret(unit) then CheckVignette(unit) end
         end
     end)
 
@@ -1354,13 +1353,13 @@ do
     end
 
     function RareAlert.Test()
-        local unitGuid = UnitGUID("target")
-        if unitGuid and not Secret(unitGuid) and UnitExists("target") then
+        local guid = UnitGUID("target")
+        if guid and not Secret(guid) and UnitExists("target") then
             ShowRareCard({
                 name = UnitName("target"),
                 level = UnitLevel("target"),
-                npc = R.NpcOf(unitGuid),
-                guid = unitGuid,
+                npc = R.NpcOf(guid),
+                guid = guid,
                 unit = "target",
             })
         else
@@ -1421,7 +1420,7 @@ local function CreateMapPin()
     return p
 end
 
-local function AddMapPin(posX, posY, size, tipText, onClick)
+local function AddMapPin(posX, posY, size, fillTip, onClick)
     mapPinsUsed = mapPinsUsed + 1
     local p = mapPins[mapPinsUsed] or CreateMapPin()
     mapPins[mapPinsUsed] = p
@@ -1429,7 +1428,7 @@ local function AddMapPin(posX, posY, size, tipText, onClick)
     p.x, p.y = posX / 100, posY / 100
     p.icon:SetVertexColor(1, 1, 1)
     p.icon:SetDesaturated(false)
-    p.tip, p.onClick = tipText, onClick
+    p.tip, p.onClick = fillTip, onClick
     Anchor(p)
     p:Show()
     return p
@@ -1447,49 +1446,49 @@ local STATE_WORDS = {
     held = "Not offered yet",
 }
 
-local function StateLabel(ident, status)
+local function StateLabel(questID, status)
     local words = STATE_WORDS[status] or status
-    if status == "low" then words = words:format(Q.RequiredLevel(ident)) end
+    if status == "low" then words = words:format(Q.RequiredLevel(questID)) end
     return words
 end
 
-local function QuestTooltip(ident)
-    return function(tipText)
-        local color = GetQuestDifficultyColor(Q.Level(ident))
-        tipText:SetText(Q.Name(ident), color.r, color.g, color.b)
-        local bits = { ("Level %d"):format(Q.Level(ident)) }
-        if Q.Dungeon(ident) then bits[#bits + 1] = Q.Battleground(ident) and "Battleground" or "Dungeon" end
-        if Q.Repeatable(ident) then bits[#bits + 1] = "Repeatable" end
-        tipText:AddLine(table.concat(bits, ", "), unpack(MUTED))
-        if Q.Giver(ident) then tipText:AddLine(Q.Giver(ident), 1, 1, 1) end
-        local status = Q.State(ident)
-        tipText:AddLine(StateLabel(ident, status), unpack(status == "open" and GOLD or MUTED))
+local function QuestTooltip(questID)
+    return function(tooltip)
+        local color = GetQuestDifficultyColor(Q.Level(questID))
+        tooltip:SetText(Q.Name(questID), color.r, color.g, color.b)
+        local bits = { ("Level %d"):format(Q.Level(questID)) }
+        if Q.Dungeon(questID) then bits[#bits + 1] = Q.Battleground(questID) and "Battleground" or "Dungeon" end
+        if Q.Repeatable(questID) then bits[#bits + 1] = "Repeatable" end
+        tooltip:AddLine(table.concat(bits, ", "), unpack(MUTED))
+        if Q.Giver(questID) then tooltip:AddLine(Q.Giver(questID), 1, 1, 1) end
+        local status = Q.State(questID)
+        tooltip:AddLine(StateLabel(questID, status), unpack(status == "open" and GOLD or MUTED))
         if status == "later" then
-            for _, before in ipairs(Q.Blocking(ident)) do
-                tipText:AddLine("Requires: " .. (Q.Title(before) or ("quest " .. before)), 1, 0.5, 0.5, true)
+            for _, before in ipairs(Q.Blocking(questID)) do
+                tooltip:AddLine("Requires: " .. (Q.Title(before) or ("quest " .. before)), 1, 0.5, 0.5, true)
             end
         end
-        local step, steps = Q.ChainStep(ident)
+        local step, steps = Q.ChainStep(questID)
         if step then
-            tipText:AddLine(("Step %d of %d of %s"):format(step, steps, Q.Chain(ident).name), unpack(ACCENT))
+            tooltip:AddLine(("Step %d of %d in %s"):format(step, steps, Q.Chain(questID).name), unpack(ACCENT))
         end
     end
 end
 
 local function RareTooltip(npc)
-    return function(tipText)
-        tipText:SetText(R.Name(npc) .. (R.Elite(npc) and " |cffffb040Elite|r" or ""), 1, 1, 1)
-        tipText:AddLine("Level " .. R.LevelText(npc), unpack(MUTED))
+    return function(tooltip)
+        tooltip:SetText(R.Name(npc) .. (R.Elite(npc) and " |cffffb040Elite|r" or ""), 1, 1, 1)
+        tooltip:AddLine("Level " .. R.LevelText(npc), unpack(MUTED))
         local record = R.Record(npc)
         if record then
-            tipText:AddLine(
+            tooltip:AddLine(
                 record.n > 1 and ("Killed %d times"):format(record.n) or "Killed",
                 0.38,
                 0.85,
                 0.5
             )
         end
-        R.AddLoot(tipText, npc)
+        R.AddLoot(tooltip, npc)
     end
 end
 
@@ -1504,15 +1503,15 @@ local function DrawMapPins()
         Q.Refresh()
         for _, giver in ipairs(Q.Givers(mapID, Get("pinGrey"), Get("chainsOnly"))) do
             local quests = giver.quests
-            local p = AddMapPin(giver.x, giver.y, size * 0.8, function(tipText)
-                for index, ident in ipairs(quests) do
-                    if index > 1 then tipText:AddLine(" ") end
+            local p = AddMapPin(giver.x, giver.y, size * 0.8, function(tooltip)
+                for index, questID in ipairs(quests) do
+                    if index > 1 then tooltip:AddLine(" ") end
                     if index == 1 then
-                        QuestTooltip(ident)(tipText)
+                        QuestTooltip(questID)(tooltip)
                     else
-                        local color = GetQuestDifficultyColor(Q.Level(ident))
-                        tipText:AddLine(
-                            Q.Name(ident) .. Grey(("  (%d)"):format(Q.Level(ident))),
+                        local color = GetQuestDifficultyColor(Q.Level(questID))
+                        tooltip:AddLine(
+                            Q.Name(questID) .. Grey(("  (%d)"):format(Q.Level(questID))),
                             color.r,
                             color.g,
                             color.b
@@ -1535,11 +1534,7 @@ local function DrawMapPins()
                 if not (C_Texture.GetAtlasInfo("VignetteKill") and p.icon:SetAtlas("VignetteKill")) then
                     p.icon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_8")
                 end
-                if R.Killed(npc) then
-                    p.icon:SetDesaturated(true)
-                else
-                    p.icon:SetDesaturated(false)
-                end
+                p.icon:SetDesaturated(R.Killed(npc))
             end
         end
     end
@@ -1596,15 +1591,16 @@ end
 -------------------------------------------------------------------------------
 local questZone, rareZone, questSearch, rareSearch = nil, nil, "", ""
 local tools = {}
-local STATE_COLOUR = { done = MUTED, log = GOLD, open = { 1, 1, 1 }, low = { 1, 0.5, 0.25 } }
+local SEARCH_LIMIT = 200
+local STATE_COLOR = { done = MUTED, log = GOLD, open = { 1, 1, 1 }, low = { 1, 0.5, 0.25 } }
 
-local function ShowZoneMenu(ownerFrame, zones, progress, choose)
-    CUI.Kit.ContextMenu(ownerFrame, function(_, root)
+local function ShowZoneMenu(owner, zones, progress, choose)
+    CUI.Kit.ContextMenu(owner, function(_, root)
         root:CreateButton("Your zone", function() choose(nil) end)
         root:CreateButton("All zones", function() choose(false) end)
         for _, part in ipairs({ { 0, "Eastern Kingdoms" }, { 1, "Kalimdor" } }) do
-            local continent, labelText = part[1], part[2]
-            local sub = root:CreateButton(labelText)
+            local continent, label = part[1], part[2]
+            local sub = root:CreateButton(label)
             for _, zone in ipairs(zones) do
                 if zone.continent == continent then
                     local num, sum = progress(zone)
@@ -1622,21 +1618,21 @@ local function ShowZoneMenu(ownerFrame, zones, progress, choose)
     end)
 end
 
-local function Tools(hostFrame, key, onZone, onSearch, getSearch, extra)
+local function Tools(toolbar, key, onZone, onSearch, extra)
     local tbl = tools[key]
     if not tbl then
         tbl = {}
-        tbl.zone = CUI.Kit.Button(hostFrame, "", 90, 22, nil, { key = "essentials" })
+        tbl.zone = CUI.Kit.Button(toolbar, "", 90, 22, nil, { key = "essentials" })
         tbl.zone:SetSize(200, 22)
-        tbl.zone:SetPoint("LEFT", hostFrame, "LEFT", 0, 0)
+        tbl.zone:SetPoint("LEFT", toolbar, "LEFT", 0, 0)
         tbl.zone:SetScript("OnClick", function(self) onZone(self) end)
-        tbl.search = CUI.Kit.Input(hostFrame, 160, 22, "Search", "essentials")
+        tbl.search = CUI.Kit.Input(toolbar, 160, 22, "Search", "essentials")
         tbl.search:SetPoint("LEFT", tbl.zone, "RIGHT", 10, 0)
         tbl.search:HookScript("OnTextChanged", function(self, user)
             if user then onSearch(self:GetText()) end
         end)
         tbl.check = CUI.Kit.Check(
-            hostFrame,
+            toolbar,
             "",
             function(self) extra.set(self:GetChecked()) end,
             "essentials"
@@ -1652,23 +1648,29 @@ local function Tools(hostFrame, key, onZone, onSearch, getSearch, extra)
     return tbl
 end
 
-local function AddQuestRow(R2, ident, indent)
-    local status = Q.State(ident)
-    local color = GetQuestDifficultyColor(Q.Level(ident))
+local function MatchLine(count, one, many)
+    local line = count == 1 and ("1 %s matches"):format(one) or ("%d %s match"):format(count, many)
+    if count > SEARCH_LIMIT then line = line .. (", showing the first %d"):format(SEARCH_LIMIT) end
+    return line
+end
+
+local function AddQuestRow(rows, questID, indent)
+    local status = Q.State(questID)
+    local color = GetQuestDifficultyColor(Q.Level(questID))
     local name = ("|cff%02x%02x%02x[%d]|r %s"):format(
         color.r * 255,
         color.g * 255,
         color.b * 255,
-        Q.Level(ident),
-        Q.Name(ident)
+        Q.Level(questID),
+        Q.Name(questID)
     )
     if status == "done" then
-        name = CHECK .. " " .. Grey(("[%d] %s"):format(Q.Level(ident), Q.Name(ident)))
+        name = CHECK .. " " .. Grey(("[%d] %s"):format(Q.Level(questID), Q.Name(questID)))
     end
     local sub
     if status == "later" then
         local nameList = {}
-        for index, before in ipairs(Q.Blocking(ident)) do
+        for index, before in ipairs(Q.Blocking(questID)) do
             if index > 3 then
                 nameList[#nameList + 1] = "..."
                 break
@@ -1676,21 +1678,21 @@ local function AddQuestRow(R2, ident, indent)
             nameList[#nameList + 1] = Q.Title(before) or ("quest " .. before)
         end
         sub = "Requires: " .. table.concat(nameList, ", ")
-    elseif Q.Giver(ident) and status ~= "done" then
-        sub = Q.Giver(ident)
+    elseif Q.Giver(questID) and status ~= "done" then
+        sub = Q.Giver(questID)
     end
-    R2:Line(name .. (sub and ("\n" .. Grey(sub)) or ""), {
+    rows:Line(name .. (sub and ("\n" .. Grey(sub)) or ""), {
         indent = indent,
-        right = status ~= "done" and StateLabel(ident, status) or nil,
-        rightColour = STATE_COLOUR[status] or MUTED,
-        tip = QuestTooltip(ident),
-        onClick = function() Q.Link(ident) end,
+        right = status ~= "done" and StateLabel(questID, status) or nil,
+        rightColour = STATE_COLOR[status] or MUTED,
+        tip = QuestTooltip(questID),
+        onClick = function() Q.Link(questID) end,
     })
 end
 
-local function DrawZoneQuests(R2, zone)
+local function DrawZoneQuests(rows, zone)
     local num, sum, low, high = Q.ZoneProgress(zone)
-    R2:Line(
+    rows:Line(
         ("%s  %s"):format(
             zone.name,
             Grey(("%d of %d done%s"):format(num, sum, low and ("  levels %d-%d"):format(low, high) or ""))
@@ -1700,12 +1702,12 @@ local function DrawZoneQuests(R2, zone)
     local chains, singles = Q.ZoneLists(zone)
     local hide = Get("hideDone")
     if #chains > 0 then
-        R2:Gap(4)
-        R2:Line("Chains", { size = 13, colour = GOLD })
+        rows:Gap(4)
+        rows:Line("Chains", { size = 13, colour = GOLD })
         for _, chain in ipairs(chains) do
             local at, steps = Q.ChainAt(chain)
             if not (hide and at > steps) then
-                R2:Line(
+                rows:Line(
                     ("%s  %s"):format(
                         chain.name,
                         Grey(at > steps and "done" or ("step %d of %d"):format(at, steps))
@@ -1714,40 +1716,40 @@ local function DrawZoneQuests(R2, zone)
                 )
                 for index, step in ipairs(chain.steps) do
                     if not (hide and Q.StepDone(step)) and (index >= at - 1 or not hide) then
-                        for _, ident in ipairs(step) do
-                            AddQuestRow(R2, ident, 18)
+                        for _, questID in ipairs(step) do
+                            AddQuestRow(rows, questID, 18)
                         end
                     end
                 end
             end
         end
     end
-    local isShown = false
-    for _, ident in ipairs(singles) do
-        local status = Q.State(ident)
+    local headed = false
+    for _, questID in ipairs(singles) do
+        local status = Q.State(questID)
         if not (hide and status == "done") then
-            if not isShown then
-                R2:Gap(4)
-                R2:Line("Quests", { size = 13, colour = GOLD })
-                isShown = true
+            if not headed then
+                rows:Gap(4)
+                rows:Line("Quests", { size = 13, colour = GOLD })
+                headed = true
             end
-            AddQuestRow(R2, ident, 4)
+            AddQuestRow(rows, questID, 4)
         end
     end
 end
 
-local function DrawQuestList(R2, hostFrame)
+local function DrawQuestList(rows, toolbar)
     CUI.Kit.SyncAccent(ACCENT)
     Q.Refresh()
-    local tbl = Tools(hostFrame, "quests", function(self)
+    local tbl = Tools(toolbar, "quests", function(self)
         ShowZoneMenu(self, Q.Zones(), Q.ZoneProgress, function(zone)
             questZone = zone
             module.DiscoveryRedraw()
         end)
-    end, function(textValue)
-        questSearch = textValue
+    end, function(text)
+        questSearch = text
         module.DiscoveryRedraw()
-    end, function() return questSearch end, {
+    end, {
         label = "Hide Done",
         get = function() return Get("hideDone") end,
         set = function(val)
@@ -1759,27 +1761,27 @@ local function DrawQuestList(R2, hostFrame)
     local search = questSearch:lower()
     if #search >= 2 then
         tbl.zone:SetText("Search results")
-        local found, count = Q.Search(search, 200)
-        R2:Line(("%d quests match"):format(count), { colour = MUTED })
+        local found, count = Q.Search(search, SEARCH_LIMIT)
+        rows:Line(MatchLine(count, "quest", "quests"), { colour = MUTED })
         for _, entry in ipairs(found) do
-            R2:Gap(4)
-            R2:Line(entry.zone.name, { size = 13, colour = GOLD })
-            for _, ident in ipairs(entry.ids) do
-                AddQuestRow(R2, ident, 4)
+            rows:Gap(4)
+            rows:Line(entry.zone.name, { size = 13, colour = GOLD })
+            for _, questID in ipairs(entry.ids) do
+                AddQuestRow(rows, questID, 4)
             end
         end
         return
     end
     if questZone == false then
         tbl.zone:SetText("All zones")
-        R2:Line(
+        rows:Line(
             ("Quest List  %s"):format(Grey(("%d of %d done"):format(num, sum))),
             { size = 16, colour = ACCENT }
         )
         for _, zone in ipairs(Q.Zones()) do
             local zn, zt, low, high = Q.ZoneProgress(zone)
             if zt > 0 then
-                R2:Line(zone.name, {
+                rows:Line(zone.name, {
                     right = ("%d / %d%s"):format(zn, zt, low and ("   %d-%d"):format(low, high) or ""),
                     rightColour = zn == zt and { 0.38, 0.85, 0.5 } or MUTED,
                     onClick = function()
@@ -1794,19 +1796,19 @@ local function DrawQuestList(R2, hostFrame)
     local zone = questZone or Q.CurrentZone()
     if not zone then
         tbl.zone:SetText("Pick a zone")
-        R2:Line("This place has no quests in the list. Pick a zone above.", { colour = MUTED })
+        rows:Line("This place has no quests in the list. Pick a zone above.", { colour = MUTED })
         return
     end
     tbl.zone:SetText(zone.name)
-    DrawZoneQuests(R2, zone)
+    DrawZoneQuests(rows, zone)
 end
 
-local function AddRareRow(R2, npc)
+local function AddRareRow(rows, npc)
     local killed = R.Killed(npc)
     local name = (killed and (CHECK .. " ") or "")
         .. R.Name(npc)
         .. (R.Elite(npc) and " |cffffb040Elite|r" or "")
-    R2:Line(killed and Grey(name) or name, {
+    rows:Line(killed and Grey(name) or name, {
         indent = 4,
         right = "Level " .. R.LevelText(npc),
         tip = RareTooltip(npc),
@@ -1826,17 +1828,17 @@ local function AddRareRow(R2, npc)
     })
 end
 
-local function DrawRareList(R2, hostFrame)
+local function DrawRareList(rows, toolbar)
     CUI.Kit.SyncAccent(ACCENT)
-    local tbl = Tools(hostFrame, "rares", function(self)
+    local tbl = Tools(toolbar, "rares", function(self)
         ShowZoneMenu(self, R.Zones(), R.ZoneProgress, function(zone)
             rareZone = zone
             module.DiscoveryRedraw()
         end)
-    end, function(textValue)
-        rareSearch = textValue
+    end, function(text)
+        rareSearch = text
         module.DiscoveryRedraw()
-    end, function() return rareSearch end, {
+    end, {
         label = "Hide Killed",
         get = function() return Get("rareHideKilled") end,
         set = function(val)
@@ -1848,13 +1850,13 @@ local function DrawRareList(R2, hostFrame)
     local hide = Get("rareHideKilled")
     if #search >= 2 then
         tbl.zone:SetText("Search results")
-        local found, count = R.Search(search, 200)
-        R2:Line(("%d rares match"):format(count), { colour = MUTED })
+        local found, count = R.Search(search, SEARCH_LIMIT)
+        rows:Line(MatchLine(count, "rare", "rares"), { colour = MUTED })
         for _, entry in ipairs(found) do
-            R2:Gap(4)
-            R2:Line(entry.zone.name, { size = 13, colour = GOLD })
+            rows:Gap(4)
+            rows:Line(entry.zone.name, { size = 13, colour = GOLD })
             for _, npc in ipairs(entry.ids) do
-                AddRareRow(R2, npc)
+                AddRareRow(rows, npc)
             end
         end
         return
@@ -1862,15 +1864,16 @@ local function DrawRareList(R2, hostFrame)
     local num, sum = R.Progress()
     if rareZone == false then
         tbl.zone:SetText("All zones")
-        R2:Line(
+        rows:Line(
             ("Rares  %s"):format(Grey(("%d of %d killed"):format(num, sum))),
             { size = 16, colour = ACCENT }
         )
         for _, zone in ipairs(R.Zones()) do
             local zn, zt, low, high = R.ZoneProgress(zone)
             if zt > 0 then
-                R2:Line(zone.name, {
+                rows:Line(zone.name, {
                     right = ("%d / %d%s"):format(zn, zt, low and ("   %d-%d"):format(low, high) or ""),
+                    rightColour = zn == zt and { 0.38, 0.85, 0.5 } or MUTED,
                     onClick = function()
                         rareZone = zone
                         module.DiscoveryRedraw()
@@ -1883,22 +1886,22 @@ local function DrawRareList(R2, hostFrame)
     local zone = rareZone or R.CurrentZone()
     if not zone then
         tbl.zone:SetText("Pick a zone")
-        R2:Line("This place has no rares in the list. Pick a zone above.", { colour = MUTED })
+        rows:Line("This place has no rares in the list. Pick a zone above.", { colour = MUTED })
         return
     end
     tbl.zone:SetText(zone.name)
     local zn, zt = R.ZoneProgress(zone)
-    R2:Line(
+    rows:Line(
         ("%s  %s"):format(zone.name, Grey(("%d of %d killed"):format(zn, zt))),
         { size = 15, colour = ACCENT }
     )
-    R2:Line(
+    rows:Line(
         "Kills count from when Discovery is on. Shift-click a rare you killed before to tick it off.",
         { colour = MUTED }
     )
-    R2:Gap(4)
+    rows:Gap(4)
     for _, npc in ipairs(R.ZoneList(zone)) do
-        if not (hide and R.Killed(npc)) then AddRareRow(R2, npc) end
+        if not (hide and R.Killed(npc)) then AddRareRow(rows, npc) end
     end
 end
 
@@ -1944,8 +1947,8 @@ CUI._QuestList = {
     Get = Get,
     Cfg = F.Cfg,
     -- A quest's level from the quest data (nil when it is not in it).
-    QuestLevel = function(ident)
-        local quest = ident and LoadQuestData().Quests[ident]
+    QuestLevel = function(questID)
+        local quest = questID and LoadQuestData().Quests[questID]
         return quest and quest[2] or nil
     end,
     Apply = function() module.QuestListApply() end,
