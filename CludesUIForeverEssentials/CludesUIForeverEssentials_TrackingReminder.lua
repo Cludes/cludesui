@@ -55,8 +55,8 @@ end
 -- [spellID] = true for each tracking that is on, and whether the list was read.
 local function ActiveTracking()
     local on, listed = {}, {}
-    local num = C_Minimap and C_Minimap.GetNumTrackingTypes and C_Minimap.GetNumTrackingTypes() or 0
-    for index = 1, num do
+    local count = C_Minimap and C_Minimap.GetNumTrackingTypes and C_Minimap.GetNumTrackingTypes() or 0
+    for index = 1, count do
         -- A table on newer clients; name, texture, active, category, nested, spellID on older ones.
         local info, _, active, _, _, legacyID = C_Minimap.GetTrackingInfo(index)
         local spellID, isActive
@@ -109,28 +109,28 @@ local function Build()
 end
 
 local function Button(index)
-    local widget = buttons[index]
-    if widget then return widget end
-    widget = CreateFrame("Button", nil, holderFrame, "SecureActionButtonTemplate")
-    widget:RegisterForClicks("AnyUp", "AnyDown")
-    widget:SetAttribute("type", "spell")
-    widget.icon = widget:CreateTexture(nil, "ARTWORK")
-    widget.icon:SetAllPoints()
-    widget.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    local border = widget:CreateTexture(nil, "BACKGROUND")
+    local button = buttons[index]
+    if button then return button end
+    button = CreateFrame("Button", nil, holderFrame, "SecureActionButtonTemplate")
+    button:RegisterForClicks("AnyUp", "AnyDown")
+    button:SetAttribute("type", "spell")
+    button.icon = button:CreateTexture(nil, "ARTWORK")
+    button.icon:SetAllPoints()
+    button.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    local border = button:CreateTexture(nil, "BACKGROUND")
     border:SetPoint("TOPLEFT", -1, 1)
     border:SetPoint("BOTTOMRIGHT", 1, -1)
     border:SetColorTexture(0, 0, 0, 1)
-    widget:SetScript("OnEnter", function(self)
+    button:SetScript("OnEnter", function(self)
         if not self.spellID then return end
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetSpellByID(self.spellID)
         GameTooltip:AddLine(CUI.L("Click to turn this tracking on."), 0.6, 0.8, 1)
         GameTooltip:Show()
     end)
-    widget:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    buttons[index] = widget
-    return widget
+    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    buttons[index] = button
+    return button
 end
 
 -- Lays the row out again. Out of combat only: the buttons are secure.
@@ -144,14 +144,14 @@ local function Refresh()
     local size = Get("iconSize")
     local entries = Enabled() and Missing() or {}
     for index, spellID in ipairs(entries) do
-        local widget = Button(index)
-        widget.spellID = spellID
-        widget:SetAttribute("spell", spellID)
-        widget.icon:SetTexture(C_Spell.GetSpellTexture(spellID))
-        widget:SetSize(size, size)
-        widget:ClearAllPoints()
-        widget:SetPoint("LEFT", holderFrame, "LEFT", (index - 1) * (size + GAP), 0)
-        widget:Show()
+        local button = Button(index)
+        button.spellID = spellID
+        button:SetAttribute("spell", spellID)
+        button.icon:SetTexture(C_Spell.GetSpellTexture(spellID))
+        button:SetSize(size, size)
+        button:ClearAllPoints()
+        button:SetPoint("LEFT", holderFrame, "LEFT", (index - 1) * (size + GAP), 0)
+        button:Show()
     end
     for index = #entries + 1, #buttons do
         buttons[index]:Hide()

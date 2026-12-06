@@ -5,7 +5,7 @@ local CUI = CludesUI
 --
 --  What your class can learn at its trainer: what you can train right now,
 --  and what each coming level brings with its price. The spell list and the
---  base prices are TrainingData.lua (from What's Training, MIT licence).
+--  base prices are TrainingData.lua (from What's Training, MIT license).
 --  A reputation discount at the trainer is not counted, so a real bill can
 --  be a little lower than the total shown.
 --
@@ -23,15 +23,15 @@ local function Settings()
 end
 mod.TrainingSettings = Settings
 
-local function Known(ident)
-    if C_SpellBook and C_SpellBook.IsSpellKnown then return C_SpellBook.IsSpellKnown(ident) end
-    return IsSpellKnown and IsSpellKnown(ident) or false
+local function Known(spellID)
+    if C_SpellBook and C_SpellBook.IsSpellKnown then return C_SpellBook.IsSpellKnown(spellID) end
+    return IsSpellKnown and IsSpellKnown(spellID) or false
 end
 
 --- "Name (Rank 3)" for a spell.
-function mod.TrainingSpellLabel(ident)
-    local name = C_Spell.GetSpellName(ident) or ("Spell " .. ident)
-    local rank = C_Spell.GetSpellSubtext and C_Spell.GetSpellSubtext(ident)
+function mod.TrainingSpellLabel(spellID)
+    local name = C_Spell.GetSpellName(spellID) or ("Spell " .. spellID)
+    local rank = C_Spell.GetSpellSubtext and C_Spell.GetSpellSubtext(spellID)
     if type(rank) == "string" and rank ~= "" then name = name .. " (" .. rank .. ")" end
     return name
 end
@@ -52,16 +52,16 @@ end
 --- every character starts with), since the trainer cannot sell it.
 function mod.TrainingPlan()
     local _, class = UnitClass("player")
-    local payload = mod.TrainingData and mod.TrainingData[class]
+    local classData = mod.TrainingData and mod.TrainingData[class]
     local plan = { now = {}, coming = {}, levels = {}, blocked = {}, nowCost = 0 }
-    if not payload then return plan end
+    if not classData then return plan end
     local level = UnitLevel("player")
 
     local sequence, sold = {}, {}
-    for lvl, rowList in pairs(payload) do
+    for lvl, levelRows in pairs(classData) do
         sequence[#sequence + 1] = lvl
-        for _, region in ipairs(rowList) do
-            sold[region[1]] = true
+        for _, row in ipairs(levelRows) do
+            sold[row[1]] = true
         end
     end
     table.sort(sequence)
@@ -70,26 +70,26 @@ function mod.TrainingPlan()
     -- through them. `ready` holds what is trainable up to the current level,
     -- `later` what a coming level will make trainable.
     local ready, later, blockedBy = {}, {}, {}
-    local function Have(ident, upTo) return Known(ident) or ready[ident] or (upTo > level and later[ident]) end
+    local function Have(spellID, upTo) return Known(spellID) or ready[spellID] or (upTo > level and later[spellID]) end
     for _, lvl in ipairs(sequence) do
         local changed = true
         while changed do -- a rank can wait on one listed after it at the same level
             changed = false
-            for _, region in ipairs(payload[lvl]) do
-                local ident = region[1]
-                if not Known(ident) and not ready[ident] and not later[ident] then
-                    local success = true
-                    for _, need in ipairs(region[3] or {}) do
+            for _, row in ipairs(classData[lvl]) do
+                local spellID = row[1]
+                if not Known(spellID) and not ready[spellID] and not later[spellID] then
+                    local ok = true
+                    for _, need in ipairs(row[3] or {}) do
                         if not Have(need, lvl) then
-                            success = false
+                            ok = false
                             break
                         end
                     end
-                    if success then
+                    if ok then
                         if lvl <= level then
-                            ready[ident] = true
+                            ready[spellID] = true
                         else
-                            later[ident] = true
+                            later[spellID] = true
                         end
                         changed = true
                     end
@@ -98,14 +98,14 @@ function mod.TrainingPlan()
         end
     end
     -- The first missing requirement that no trainer sells, for the label.
-    local function Root(ident, seen)
+    local function Root(spellID, seen)
         seen = seen or {}
-        if seen[ident] then return nil end
-        seen[ident] = true
-        for lvl, rowList in pairs(payload) do
-            for _, region in ipairs(rowList) do
-                if region[1] == ident then
-                    for _, need in ipairs(region[3] or {}) do
+        if seen[spellID] then return nil end
+        seen[spellID] = true
+        for lvl, levelRows in pairs(classData) do
+            for _, row in ipairs(levelRows) do
+                if row[1] == spellID then
+                    for _, need in ipairs(row[3] or {}) do
                         if not Known(need) and not ready[need] and not later[need] then
                             if not sold[need] then return need end
                             local deeper = Root(need, seen)
@@ -118,15 +118,15 @@ function mod.TrainingPlan()
     end
 
     for _, lvl in ipairs(sequence) do
-        for _, region in ipairs(payload[lvl]) do
-            local ident = region[1]
-            if not Known(ident) then
-                local record = { id = ident, cost = region[2], level = lvl, skillLevel = region[5] }
-                if not ready[ident] and not later[ident] then
-                    blockedBy[ident] = Root(ident)
-                    record.needs = blockedBy[ident]
+        for _, row in ipairs(classData[lvl]) do
+            local spellID = row[1]
+            if not Known(spellID) then
+                local record = { id = spellID, cost = row[2], level = lvl, skillLevel = row[5] }
+                if not ready[spellID] and not later[spellID] then
+                    blockedBy[spellID] = Root(spellID)
+                    record.needs = blockedBy[spellID]
                 end
-                if ready[ident] then
+                if ready[spellID] then
                     plan.now[#plan.now + 1] = record
                     plan.nowCost = plan.nowCost + record.cost
                 elseif lvl > level or record.needs then
