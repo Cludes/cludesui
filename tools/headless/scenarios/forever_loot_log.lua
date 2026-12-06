@@ -34,3 +34,14 @@ end
 OUT:write(("== window shown %s with %d lines\n"):format(tostring(w:IsShown()), shown))
 LL.Clear()
 OUT:write("== after Clear: " .. #LL.List() .. "\n")
+
+-- Loot Log off: /cloot says so instead of opening an empty window.
+w:Hide()
+LL.Cfg().enabled = false
+LL.Apply()
+local said = {}
+local realPrint = CUI.Print
+CUI.Print = function(t) said[#said + 1] = (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+LL.Toggle()
+CUI.Print = realPrint
+OUT:write(("== off: window shown %s; said %s%s"):format(tostring(w:IsShown()), table.concat(said, " | "), string.char(10)))

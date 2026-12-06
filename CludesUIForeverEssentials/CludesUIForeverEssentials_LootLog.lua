@@ -17,7 +17,7 @@ local Kit = CUI.Kit
 
 local KEEP = 100
 local SHOWN = 16
--- Link colours to quality: green, blue, purple, orange.
+-- Link colors to quality: green, blue, purple, orange.
 local QUALITY = { ["1eff00"] = 2, ["0070dd"] = 3, ["a335ee"] = 4, ["ff8000"] = 5 }
 
 local log = {} -- { who, link, count, at }
@@ -161,7 +161,12 @@ local function Build()
     window:Hide()
 end
 
+-- Off, nothing is recorded: say so instead of opening an empty window.
 local function Toggle()
+    if not (window and window:IsShown()) and not Enabled() then
+        CUI.Print("|cff4cc9f0" .. CUI.L("Loot Log:") .. "|r " .. CUI.L("Turn on Loot Log in Forever Tools > Loot first."))
+        return
+    end
     if not window then Build() end
     window:SetShown(not window:IsShown())
 end
