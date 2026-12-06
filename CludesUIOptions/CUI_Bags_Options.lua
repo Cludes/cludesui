@@ -1739,6 +1739,32 @@ CUI.AtOptionsLogin(function()
                 })
                 cursorY = cursorY - height
 
+                -- Space Bar | Free Space Slots
+                _, height = W:DualRow(hostFrame, cursorY, {
+                    type = "toggle",
+                    text = "Space Bar",
+                    tooltip = "Modern bag style: a bar and the number of free slots at the right end of the category strip, red when your bags are nearly full. Hover it for each bag.",
+                    getValue = function() return saved.profile.bagSpaceBar == true end,
+                    setValue = function(val)
+                        saved.profile.bagSpaceBar = val
+                        if _G.CUI_Bags and _G.CUI_Bags.RefreshInventory then
+                            _G.CUI_Bags:RefreshInventory()
+                        end
+                    end,
+                }, {
+                    type = "toggle",
+                    text = "Free Space Slots",
+                    tooltip = "All Items view (Grid and Modern bag styles): ends with one empty slot per kind of bag showing how many slots are free. Drop an item on it to put it in the first free slot.",
+                    getValue = function() return saved.profile.bagFreeSpaceSlots == true end,
+                    setValue = function(val)
+                        saved.profile.bagFreeSpaceSlots = val
+                        if _G.CUI_Bags and _G.CUI_Bags.RefreshInventory then
+                            _G.CUI_Bags:RefreshInventory()
+                        end
+                    end,
+                })
+                cursorY = cursorY - height
+
                 _, height = W:Spacer(hostFrame, cursorY, 20)
                 cursorY = cursorY - height
                 return math.abs(cursorY)

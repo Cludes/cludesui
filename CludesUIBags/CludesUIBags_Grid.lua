@@ -196,6 +196,8 @@ local function RenderButton(button, payload, _, colour, row, startX, currentY, _
 
     button:SetID(payload.slot or 0)
     hostFrame:SetID(payload.bag or 0)
+    if button._freeCount then button._freeCount:Hide() end
+    button._freeKind, button._freeN = nil, nil
 
     -- Always clear overlays upfront (pooled buttons carry stale state from prior items)
     if button.ProfessionQualityOverlay then button.ProfessionQualityOverlay:SetAlpha(0) end
@@ -523,6 +525,68 @@ local function GetHeaderHideButton(heading)
     end)
     heading._hideBtn = headerBtn
     return headerBtn
+end
+
+-------------------------------------------------------------------------------
+--  Free Space (opt-in, bagFreeSpaceSlots): the All Items view draws no empty
+--  slots, so it ends with one real empty slot per kind of bag (your bags, the
+--  reagent bag, each WoW Forever profession bag) showing how many are free.
+--  It is the first free slot of its kind: an item dropped on it goes there.
+-------------------------------------------------------------------------------
+local function FreeKindText(kind, count)
+    if kind == "reagent" then return CludesUI.Lf("%d free slots in your reagent bag.", count) end
+    if kind == "bags" then return CludesUI.Lf("%d free slots in your bags.", count) end
+    return CludesUI.Lf("%d free slots in %s.", count, mod.BagDisplayName(kind))
+end
+
+local function FreeSlotEnter(self)
+    if not self._freeKind then return end
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(CludesUI.L("Free Space"), 1, 1, 1)
+    GameTooltip:AddLine(FreeKindText(self._freeKind, self._freeN or 0), 0.78, 0.80, 0.84, true)
+    GameTooltip:AddLine(CludesUI.L("Drop an item here to put it in the first free slot."), 0.55, 0.6, 0.65, true)
+    GameTooltip:Show()
+end
+
+local function MarkFreeSlot(button, kind, count)
+    local label = button._freeCount
+    if not label then
+        label = (button._textOverlay or button):CreateFontString(nil, "OVERLAY", nil, 7)
+        label:SetPoint("CENTER", button, "CENTER", 0, 0)
+        button._freeCount = label
+        button:HookScript("OnEnter", FreeSlotEnter)
+    end
+    SetBagFont(label, math.max(12, math.floor(SLOT_SIZE * 0.42)))
+    if count <= 2 then
+        label:SetTextColor(1, 0.3, 0.3, 1)
+    else
+        label:SetTextColor(0.85, 0.88, 0.92, 1)
+    end
+    label:SetText(count)
+    label:Show()
+    button._freeKind, button._freeN = kind, count
+end
+
+-- The empty slots grouped by kind of bag: kinds in order (bags, profession
+-- bags by number, reagent bag), each kind's first slot and free count.
+local function FreeSpaceKinds(emptySlots)
+    local special = mod.SpecialBags and mod.SpecialBags()
+    local kinds, first, free = {}, {}, {}
+    for _, payload in ipairs(emptySlots) do
+        local kind = (payload.bag == 5 and "reagent") or (special and special[payload.bag] and payload.bag) or "bags"
+        if not free[kind] then
+            kinds[#kinds + 1] = kind
+            free[kind] = 0
+        end
+        free[kind] = free[kind] + 1
+        local best = first[kind]
+        if not best or payload.bag < best.bag or (payload.bag == best.bag and payload.slot < best.slot) then
+            first[kind] = payload
+        end
+    end
+    local order = { bags = 0, reagent = 99 }
+    table.sort(kinds, function(a, b) return (order[a] or a) < (order[b] or b) end)
+    return kinds, first, free
 end
 
 -------------------------------------------------------------------------------
@@ -1563,6 +1627,34 @@ function mod.RenderGridView(
                     )
                 end
             end
+        end
+
+        -- Free Space (opt-in), last
+        if BagsProfile().bagFreeSpaceSlots == true and emptySlots and not compact then
+            local kinds, first, free = FreeSpaceKinds(emptySlots)
+            headerIndex = headerIndex + 1
+            local heading = GetOrCreateCatHeader(headerIndex)
+            heading:SetParent(childFrame)
+            heading:ClearAllPoints()
+            heading:SetPoint("TOPLEFT", childFrame, "TOPLEFT", startX, nextY)
+            heading:SetWidth(gridW)
+            heading._label:SetText(
+                #emptySlots > 0 and CludesUI.Lf("Free Space (%d)", #emptySlots)
+                    or CludesUI.L("Free Space: your bags are full")
+            )
+            heading:Show()
+            nextY = nextY - 22
+            for i, kind in ipairs(kinds) do
+                slotIndex = slotIndex + 1
+                local button = GetOrCreateSlot(slotIndex)
+                if button then -- nil during combat (avoids minting tainted secure buttons)
+                    button:GetParent():SetParent(childFrame)
+                    local column, row = (i - 1) % colCount, math.floor((i - 1) / colCount)
+                    RenderButton(button, first[kind], slotIndex, column, row, startX, nextY, colCount, true)
+                    MarkFreeSlot(button, kind, free[kind])
+                end
+            end
+            if #kinds > 0 then nextY = nextY - math.ceil(#kinds / colCount) * (SLOT_SIZE + SPACING) - 6 end
         end
     else
         if selectedGroupName then
