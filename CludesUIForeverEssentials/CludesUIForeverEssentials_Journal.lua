@@ -105,6 +105,28 @@ local listButtons, pool, used = {}, {}, 0
 local current
 local Show
 
+-- Route: the entrance's map pin link in chat. Clicking it places the pin
+-- (CludesUI never places the pin itself: taint), and Journeys plans the way
+-- there and points each step. The button shows only while Journeys is on.
+local function JourneysOn() return CUI._Journeys ~= nil and CUI._Journeys.Get("enabled") == true end
+local function CanRoute(dungeon)
+    local door = dungeon and not dungeon.faction and dungeon.entrance
+    return door ~= nil and C_Map.CanSetUserWaypointOnMap(door.map) == true
+end
+local function RouteTo(dungeon)
+    local prefix = "|cff4cc9f0" .. CUI.L("Dungeon Journal:") .. "|r "
+    if not CanRoute(dungeon) then
+        CUI.Print(prefix .. CUI.L("No entrance is recorded for this dungeon."))
+        return
+    end
+    local door = dungeon.entrance
+    local mapInfo = C_Map.GetMapInfo(door.map)
+    local link = ("|cffffff00|Hworldmap:%d:%d:%d|h[%s]|h|r"):format(
+        door.map, math.floor(door.x * 100 + 0.5), math.floor(door.y * 100 + 0.5), MAP_PIN_HYPERLINK)
+    CUI.Print(prefix .. CUI.Lf("%1$s %2$s entrance, %3$s %4$s. Click the link to place the pin, and Journeys plans the way there.",
+        link, dungeon.name, mapInfo and mapInfo.name or "?", ("%.1f, %.1f"):format(door.x, door.y)))
+end
+
 local function Text(parent, size, color)
     local fontString = parent:CreateFontString(nil, "OVERLAY")
     CUI.Kit.Font(fontString, size, "essentials")
@@ -127,6 +149,11 @@ local function Build()
     win:SetFrameStrata("HIGH")
     win:SetClampedToScreen(true)
     CUI.Kit.Header(win, CUI.L("Dungeon Journal"), function() win:Hide() end, { key = "essentials" })
+    win.route = CUI.Kit.Button(win, CUI.L("Route"), 60, 18, function() RouteTo(current) end, {
+        key = "essentials",
+        tip = CUI.L("Links the entrance's map pin in chat. Click the link to place the pin, and Journeys plans the way there."),
+    })
+    win.route:SetPoint("TOPRIGHT", -28, -4)
 
     -- Dungeon list
     list = (CUI.Kit.Scroll(win))
@@ -530,6 +557,7 @@ Show = function(dungeon)
     used, y = 0, 0
     MapHide()
     local shown = current
+    win.route:SetShown(JourneysOn() and CanRoute(shown))
     if not shown then return end
 
     if shown.faction then
@@ -695,6 +723,8 @@ end)
 
 CUI._Journal = {
     Show = function() module.ShowJournal() end,
+    -- Opens on one dungeon, by its JournalData key.
+    Open = function(key) Show(J.byKey[key]) end,
 }
 
 SLASH_CUIJOURNAL1 = "/cjournal"
