@@ -152,3 +152,19 @@ for _, id in ipairs({ 15210, 15295, 45 }) do
     local left, right = DE.Values.TooltipLine(id)
     OUT:write(("== tooltip %d: %s | %s\n"):format(id, tostring(left), tostring(right):gsub("|", "!")))
 end
+
+-- A slot's tooltip hints (the harness tooltip keeps its added lines here),
+-- after Shift-right-click takes the swords off the keep list again.
+rawset(_G, "IsShiftKeyDown", function() return true end)
+Slot(1):GetScript("OnClick")(Slot(1), "RightButton")
+rawset(_G, "IsShiftKeyDown", realShift)
+local hints = {}
+local realAdd, realBag = GameTooltip.AddLine, GameTooltip.SetBagItem
+GameTooltip.AddLine = function(_, t) hints[#hints + 1] = tostring(t) end
+GameTooltip.SetBagItem = function() end
+for index = 1, 3 do
+    local slot = Slot(index)
+    if slot and slot:IsShown() then slot:GetScript("OnEnter")(slot) end
+end
+GameTooltip.AddLine, GameTooltip.SetBagItem = realAdd, realBag
+OUT:write("== slot hints: " .. table.concat(hints, " / ") .. "\n")

@@ -132,13 +132,12 @@ events:SetScript("OnEvent", function(self, evt, itemID, success)
     end
 end)
 
--- The player's skill in a gathering skill line, nil without it.
+-- The player's skill in a gathering skill line, nil without it. pairs, not
+-- ipairs: the first profession slot can be empty while the second is not.
 local function Skill(line)
-    for _, index in ipairs({ GetProfessions() }) do
-        if index then
-            local _, _, rank, _, _, _, skillLine = GetProfessionInfo(index)
-            if skillLine == line then return rank end
-        end
+    for _, index in pairs({ GetProfessions() }) do
+        local _, _, rank, _, _, _, skillLine = GetProfessionInfo(index)
+        if skillLine == line then return rank end
     end
 end
 
@@ -198,9 +197,9 @@ local function OnMinimapTooltip(tooltip)
     if changed then tooltip:Show() end
 end
 
-local function OnObjectTooltip(tooltip, payload)
+local function OnObjectTooltip(tooltip, data)
     if tooltip ~= GameTooltip or not F.Enabled() then return end
-    local lines = payload and payload.lines
+    local lines = data and data.lines
     local title = lines and lines[1] and lines[1].leftText
     if not title or issecretvalue(title) then return end
     if not nodes then Build() end

@@ -32,7 +32,7 @@ local NO_DISENCHANT = {
 
 -------------------------------------------------------------------------------
 --  What gear disenchants into, by quality and item level
---  uncommon: { from, to, dust, essence, shard, armour dust %, armour essence %,
+--  uncommon: { from, to, dust, essence, shard, armor dust %, armor essence %,
 --              weapon dust %, weapon essence %, dust min, max, essence min, max }
 -------------------------------------------------------------------------------
 local OUTCOMES = {
@@ -221,6 +221,7 @@ local waitGen = 0
 local events = CreateFrame("Frame")
 
 local function On() return F.Enabled() and Get("disenchant") ~= false end
+local function Say(text) CUI.Print("|cff4cc9f0Disenchant:|r " .. text) end
 
 local function FillSlot(button, r)
     button.record = r
@@ -248,8 +249,8 @@ local function ShowSlotTip(self)
     elseif D.KeptCopy(r) then
         GameTooltip:AddLine("Kept: this one. Right-click to disenchant it again.", ar, ag, ab, true)
     else
-        if r.guid then GameTooltip:AddLine("Right-click: keep this one", ar, ag, ab) end
-        GameTooltip:AddLine("Shift-right-click: keep every copy", ar, ag, ab)
+        if r.guid then GameTooltip:AddLine("Right-click: Keep this one", ar, ag, ab) end
+        GameTooltip:AddLine("Shift-right-click: Keep every copy", ar, ag, ab)
     end
     GameTooltip:Show()
 end
@@ -331,7 +332,7 @@ end
 local function SkipItem()
     if not trying.key then return end
     D.failed[trying.key] = true
-    CUI.Print(("%s could not be disenchanted, skipped until you reload."):format(trying.link or "That item"))
+    Say(("%s could not be disenchanted. It is skipped until you reload."):format(trying.link or "That item"))
     trying.key = nil
 end
 
@@ -432,9 +433,9 @@ events:SetScript("OnEvent", function(_, event, _, message)
 end)
 
 function Window.Open()
-    if not On() then return CUI.Print("Turn on Disenchant in Forever Tools > Professions first.") end
-    if not D.Known() then return CUI.Print("You do not know Disenchant.") end
-    if InCombatLockdown() then return CUI.Print("The Disenchant window cannot open in combat.") end
+    if not On() then return Say("Turn on Disenchant in Forever Tools > Professions first.") end
+    if not D.Known() then return Say("You do not know Disenchant.") end
+    if InCombatLockdown() then return Say("The window cannot open in combat.") end
     if not window then BuildWindow() end
     window:Show()
 end
