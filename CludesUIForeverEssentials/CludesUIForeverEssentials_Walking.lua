@@ -4,29 +4,29 @@ if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 --  CludesUIForeverEssentials_Walking.lua  (WoW Forever only)
 --  Walking costs and paths for Journeys, over the walking maps in the
---  load-on-demand CludesUIJourneysData addon (loaded the firstCorner time a
+--  load-on-demand CludesUIJourneysData addon (loaded the first time a
 --  journey needs them, never in combat).
 --
 --  The maps, per continent, in world yards (x north, y west):
 --    tiles["tx_ty"]  a 533 yard square of walkable polygons: v vertices
 --                    (delta coded x, y, z), p polygons (vertex count then
 --                    delta coded indices), a each polygon's ground (0 land,
---                    1 water, 2 sea), x { gateId, polygon } pairs where
+--                    1 water, 2 sea), x { gate, polygon } pairs where
 --                    the tile meets the continent graph, l links beside a
 --                    tile side { polygon, side, dtx, dty, polygon there }
 --    graph           c gates (x, y, z), e edges (a, b, yards)
 --    walks           k the travel places ("f2" flight, "s3.1" dock, "l1.2"
 --                    link end), d yards between each pair (-1: no walk),
---                    r each place's reach { col, row, polygon, gateId,
---                    yards, gateId, yards, ... }
---  Each is CBOR, deflated, in Base64, decoded when firstCorner needed; at most
+--                    r each place's reach { col, row, polygon, gate,
+--                    yards, gate, yards, ... }
+--  Each is CBOR, deflated, in Base64, decoded when first needed; at most
 --  TILE_CACHE tiles stay decoded, and everything is let go after a minute
 --  unused.
 --
 --  A walk from a spot: the cheapest way to every polygon of its tile
---  (Dijkstra over polygon neighbours, water and sea dist more), then on to
---  every gateId of the continent graph. Between two spots: the best
---  gateId of the outward end's tile, or straight beside a shared tile. The
+--  (Dijkstra over polygon neighbors, water and sea cost more), then on to
+--  every gate of the continent graph. Between two spots: the best
+--  gate of the outward end's tile, or straight beside a shared tile. The
 --  path is the gates passed, each tile's polygons between them pulled
 --  tight (funnel), then corners cut wherever a straight line stays on land.
 --  Searches pause when they use up their slice of a frame (Slice) inside a
@@ -54,7 +54,7 @@ local NUDGE = 0.5
 local RAY_STEPS = 4000
 local RAY_SLACK = 1e-6
 local ON_EDGE = 0.05
-local NEIGHBOUR_TILES = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
+local NEIGHBOR_TILES = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
 
 local Walking = {}
 module.Walking = Walking
@@ -381,7 +381,7 @@ local function Places(c)
     return places or nil
 end
 
--- Every gateId's dist from the seeds { [gateId] = yards }.
+-- Every gate's distance from the seeds { [gate] = yards }.
 local function SearchGraph(web, seeds)
     local dist, settled, queue, cameFrom = {}, {}, {}, {}
     for gateId, yards in pairs(seeds) do
@@ -433,7 +433,7 @@ local function PierRoot(c, spot)
 end
 
 -- A spot's reach: its tile, polygon, costs to its tile's polygons (inTile)
--- and to every gateId (outward). nil where there is no walking data, false
+-- and to every gate (outward). nil where there is no walking data, false
 -- where the spot is off it (the sea, past a pier).
 function Walking.Reach(spot)
     if not Walking.Ready() then return nil end
@@ -458,8 +458,8 @@ function Walking.Reach(spot)
     end
     local pier
     if not ring or off > 0 then
-        local t, x, y, p, o = PierRoot(c, spot)
-        if t then tile, col, row, ring, off, pier = t, x, y, p, o, true end
+        local t, pierCol, pierRow, p, o = PierRoot(c, spot)
+        if t then tile, col, row, ring, off, pier = t, pierCol, pierRow, p, o, true end
     end
     if not ring then return false end
     local x, y, origin = spot.x, spot.y, nil
@@ -490,7 +490,7 @@ local function ReachToPlace(reach, places, i)
     return best
 end
 
--- Yards between two reaches, and the gateId of b's tile it comes in by
+-- Yards between two reaches, and the gate of b's tile it comes in by
 -- (nil: straight beside their shared tile).
 local function ReachToReach(a, b)
     local best = a.col == b.col and a.row == b.row and a.inTile[b.ring] or nil
@@ -531,7 +531,7 @@ end
 -------------------------------------------------------------------------------
 --  Paths
 -------------------------------------------------------------------------------
-local function Cross2(ax, ay, bx, by, baseCol, baseRow) return (baseCol - ax) * (by - ay) - (bx - ax) * (baseRow - ay) end
+local function Cross2(ax, ay, bx, by, px, py) return (px - ax) * (by - ay) - (bx - ax) * (py - ay) end
 
 -- The side polygon p shares with q, as left and right ends seen going p to q.
 local function Doorway(tile, p, q)
@@ -607,7 +607,7 @@ local function CrossingPolygon(tile, gateId)
     end
 end
 
--- How outward (x, y) is inside side k of polygon p (negative: outside).
+-- How far (x, y) is inside side k of polygon p (negative: outside).
 local function Inside(tile, p, k, x, y)
     local ring = tile.rings[p]
     local i, j = ring[k], ring[k % #ring + 1]
@@ -750,7 +750,7 @@ function Walking.Corners(a, b)
         local toPoly = CrossingPolygon(tile, id)
         if not toPoly or not TileCorners(tile, fromPoly, fromX, fromY, toPoly, web.nodeX[id], web.nodeY[id], out) then return nil end
         fromPoly = nil
-        for _, step in ipairs(NEIGHBOUR_TILES) do
+        for _, step in ipairs(NEIGHBOR_TILES) do
             local nextTile = Tile(a.c, col + step[1], row + step[2])
             local ring = nextTile and CrossingPolygon(nextTile, id)
             if ring then

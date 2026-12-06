@@ -11,11 +11,11 @@ if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 local _, module = ...
 local Professions, SlotsFor = module.Prof, module.EnchantSlots
-local ROW_WIDTH = CUI._RecipeWindow
-if not (Professions and SlotsFor and ROW_WIDTH) then return end
+local RecipeWindow = CUI._RecipeWindow
+if not (Professions and SlotsFor and RecipeWindow) then return end
 local F = Professions.F
 local Get = F.Get
-local COLOURS = CUI.Kit.Palette
+local PALETTE = CUI.Kit.Palette
 
 local ENCHANTING_ID = 333
 local ROWS_MAX, ROW_HEIGHT = 8, 28
@@ -65,8 +65,8 @@ end
 -- Your own Enchanting is open in the recipe window's backend.
 function TradeRules.EnchantingOpen()
     local frame = rawget(_G, "ProfessionsFrame")
-    if not (frame and frame:IsShown() and ROW_WIDTH.Data.Own()) then return false end
-    local skillLine = ROW_WIDTH.Data.Profession()
+    if not (frame and frame:IsShown() and RecipeWindow.Data.Own()) then return false end
+    local skillLine = RecipeWindow.Data.Profession()
     return skillLine ~= nil and skillLine.id == ENCHANTING_ID
 end
 
@@ -157,7 +157,7 @@ local function BuildPanel()
     end, { key = "essentials", closeTip = "Hides this until the next trade." })
     panel.note = panel:CreateFontString(nil, "OVERLAY")
     CUI.Kit.Font(panel.note, CUI.Kit.SMALL_SIZE, "essentials")
-    panel.note:SetTextColor(unpack(COLOURS.muted))
+    panel.note:SetTextColor(unpack(PALETTE.muted))
     panel.note:SetJustifyH("LEFT")
     panel.note:SetWordWrap(true)
     panel.rows = {}
@@ -188,8 +188,8 @@ function TradeRules.Render()
         row.name:SetText(info.name)
         row.note:SetText(TradeRules.Asked(state.partner, info.recipeID) and "asked for" or "")
         row.button.recipeID = info.recipeID
-        local ready = ROW_WIDTH.Data.Craftable(info) > 0
-        row.name:SetTextColor(unpack(ready and COLOURS.text or COLOURS.muted))
+        local ready = RecipeWindow.Data.Craftable(info) > 0
+        row.name:SetTextColor(unpack(ready and PALETTE.text or PALETTE.muted))
         row.button:SetEnabled(ready)
         row.button:SetAlpha(ready and 1 or 0.45)
         row:Show()
