@@ -399,12 +399,12 @@ function mod.BarsInOrder()
     return {}
 end
 
-function mod.GetBar(ident)
+function mod.GetBar(barID)
     local profileTbl = mod.GetProfile()
     if not profileTbl then return nil end
     local barList = profileTbl.bars
     for i = 1, #barList do
-        if barList[i].id == ident then return barList[i] end
+        if barList[i].id == barID then return barList[i] end
     end
     return nil
 end
@@ -1735,15 +1735,15 @@ function mod.EnsureFillBlock(barConf)
     local blocks = barConf and barConf.blocks
     local num = blocks and #blocks or 0
     if num == 0 then return nil end
-    local ident = barConf.fillBlockId
-    if ident ~= nil then
+    local blockID = barConf.fillBlockId
+    if blockID ~= nil then
         for i = 1, num do
-            if blocks[i].id == ident then return ident end
+            if blocks[i].id == blockID then return blockID end
         end
     end
-    ident = blocks[num].id
-    barConf.fillBlockId = ident
-    return ident
+    blockID = blocks[num].id
+    barConf.fillBlockId = blockID
+    return blockID
 end
 
 -- Per-side Auto Sized gaps (leading = left/top, trailing = right/bottom).
@@ -2095,8 +2095,8 @@ local ApplyLayout
 local AfterBarStateChange
 local RegisterBarMouseoverProxy
 
-local function MakeBarCtx(ident)
-    local context = { id = ident }
+local function MakeBarCtx(barID)
+    local context = { id = barID }
     function context.IsVertical()
         local c = context.cfg
         return c ~= nil and c.orientation == "V"
@@ -2106,9 +2106,9 @@ local function MakeBarCtx(ident)
         if c and c.thickness then return c.thickness end
         return 30
     end
-    function context.RequestLayout() mod.RequestLayout(ident) end
+    function context.RequestLayout() mod.RequestLayout(barID) end
     function context.IsBarAtTop()
-        local barRec = live[ident]
+        local barRec = live[barID]
         if not (barRec and barRec.bar) then return false end
         local _, cy = barRec.bar:GetCenter()
         if not cy then return false end
@@ -2130,15 +2130,15 @@ local function PointXY(anchorPoint, wid, hgt)
     return wid / 2, hgt / 2
 end
 
-local function ApplyBarPosition(ident)
-    local barRec = live[ident]
-    local conf = mod.GetBar(ident)
+local function ApplyBarPosition(barID)
+    local barRec = live[barID]
+    local conf = mod.GetBar(barID)
     if not (barRec and barRec.bar and conf) then return end
     local barFrame = barRec.bar
     -- Implicitly protected bar (secure children): reposition is blocked in
     -- combat; keep current position and re-apply once on regen.
     if InCombatLockdown() and barFrame:IsProtected() then
-        mod.DeferUntilOOC("pos:" .. ident, function() ApplyBarPosition(ident) end)
+        mod.DeferUntilOOC("pos:" .. barID, function() ApplyBarPosition(barID) end)
         return
     end
     local isVertical = conf.orientation == "V"
@@ -2352,29 +2352,29 @@ end
 -- pass by forgetting assigned widths. For options that change how factories
 -- anchor internals (e.g. the injected text-only offset), where a plain
 -- ApplyBar would see unchanged px and skip.
-function mod.ReflowBlocks(ident)
-    local barRec = live and live[ident]
+function mod.ReflowBlocks(barID)
+    local barRec = live and live[barID]
     if not barRec then return end
     wipe(barRec.assigned)
-    mod.RequestLayout(ident)
+    mod.RequestLayout(barID)
 end
 
 -- Coalesced re-layout: one pass per bar per frame at most.
-function mod.RequestLayout(ident)
-    local barRec = live[ident]
+function mod.RequestLayout(barID)
+    local barRec = live[barID]
     if not barRec then return end
     if barRec.layoutQueued then return end
     barRec.layoutQueued = true
     C_Timer.After(0, function()
-        local region = live[ident]
+        local region = live[barID]
         if region then region.layoutQueued = false end
-        ApplyLayout(ident)
+        ApplyLayout(barID)
     end)
 end
 
-ApplyLayout = function(ident)
-    local barRec = live[ident]
-    local conf = mod.GetBar(ident)
+ApplyLayout = function(barID)
+    local barRec = live[barID]
+    local conf = mod.GetBar(barID)
     if not (barRec and barRec.bar and conf) then return end
     if not barRec.enabled then return end
     -- A bar holding secure children (profession/micromenu passthrough buttons) is
@@ -2382,7 +2382,7 @@ ApplyLayout = function(ident)
     -- it is blocked in combat (ADDON_ACTION_BLOCKED on slot:ClearAllPoints). Freeze the
     -- current layout for the fight and run ONE deferred pass on regen.
     if InCombatLockdown() and barRec.bar:IsProtected() then
-        mod.DeferUntilOOC("layout:" .. ident, function() ApplyLayout(ident) end)
+        mod.DeferUntilOOC("layout:" .. barID, function() ApplyLayout(barID) end)
         return
     end
     local isVertical = conf.orientation == "V"
@@ -2446,7 +2446,7 @@ ApplyLayout = function(ident)
     end
     -- The options page's preview strip solves from these measurements.
     local onLaidOut = mod.OnBarLaidOut
-    if onLaidOut then onLaidOut(ident) end
+    if onLaidOut then onLaidOut(barID) end
 end
 
 --- "Never" is this module's only disable channel, so every gate that asks it has to ask
@@ -2461,18 +2461,18 @@ function mod.VisIsNever(conf)
 end
 
 -- Idempotent create-or-update of one bar from its cfg.
-function mod.ApplyBar(ident)
+function mod.ApplyBar(barID)
     local profileTbl = mod.GetProfile()
     if not profileTbl then return end
-    local conf = mod.GetBar(ident)
-    local barRec = live[ident]
+    local conf = mod.GetBar(barID)
+    local barRec = live[barID]
 
     -- An existing implicitly-protected bar (secure children) cannot be
     -- sized, positioned, or hidden in combat. Defer the whole apply to
     -- regen; the bar keeps its current state for the fight (runtime
     -- visibility stays alpha-based and unaffected).
     if barRec and barRec.bar and InCombatLockdown() and barRec.bar:IsProtected() then
-        mod.DeferUntilOOC("applybar:" .. ident, function() mod.ApplyBar(ident) end)
+        mod.DeferUntilOOC("applybar:" .. barID, function() mod.ApplyBar(barID) end)
         return
     end
 
@@ -2494,7 +2494,7 @@ function mod.ApplyBar(ident)
 
     if not barRec then
         barRec = { slots = {}, insts = {}, assigned = {}, enabled = false }
-        barRec.bar = CreateFrame("Frame", "CludesUIDataBarsBar" .. ident, UIParent)
+        barRec.bar = CreateFrame("Frame", "CludesUIDataBarsBar" .. barID, UIParent)
         barRec.bar:SetFrameStrata("MEDIUM")
         barRec.bar:SetFrameLevel(10)
         barRec.bar:SetMovable(true)
@@ -2504,11 +2504,11 @@ function mod.ApplyBar(ident)
         -- Anchor-driven size changes (full-length bars stretching with the
         -- screen) re-solve the layout; RequestLayout coalesces, and the
         -- combat gate defers protected bars to regen.
-        barRec.bar:HookScript("OnSizeChanged", function() mod.RequestLayout(ident) end)
-        barRec.ctx = MakeBarCtx(ident)
+        barRec.bar:HookScript("OnSizeChanged", function() mod.RequestLayout(barID) end)
+        barRec.ctx = MakeBarCtx(barID)
         barRec.ctx.frame = barRec.bar
-        live[ident] = barRec
-        RegisterBarMouseoverProxy(ident)
+        live[barID] = barRec
+        RegisterBarMouseoverProxy(barID)
     end
 
     -- Bar Strata (cfg.barStrata, Visibility-row cog). nil = "MEDIUM" (the
@@ -2545,9 +2545,9 @@ function mod.ApplyBar(ident)
         barRec.bar:SetSize(length, thickness)
     end
 
-    ApplyBarPosition(ident)
+    ApplyBarPosition(barID)
     -- Back onto its unlock anchor (nil until the unlock core is built).
-    if CUI.ReapplyUnlockAnchor then CUI.ReapplyUnlockAnchor("EDB_" .. ident) end
+    if CUI.ReapplyUnlockAnchor then CUI.ReapplyUnlockAnchor("EDB_" .. barID) end
     ApplyThemeToHost(barRec.bar, conf.theme, conf.barTexture, not conf.hideBorder)
 
     -- Reconcile block instances against cfg.blocks
@@ -2616,20 +2616,20 @@ function mod.ApplyBar(ident)
         if instance and instance.Refresh then instance:Refresh() end
     end
 
-    mod.RequestLayout(ident)
+    mod.RequestLayout(barID)
     if AfterBarStateChange then AfterBarStateChange() end
     -- Enabled after registration: getFrame was nil, so install the unlock hooks
     -- and bring held followers to the bar.
     if wasDisabled and mod._edbUnlockRegistered then
         mod.RegisterAllUnlockElements()
-        if CUI.PropagateAnchorChain then CUI.PropagateAnchorChain("EDB_" .. ident) end
+        if CUI.PropagateAnchorChain then CUI.PropagateAnchorChain("EDB_" .. barID) end
     end
 end
 
 -- Theme-only fast path (live slider / swatch feedback).
-function mod.ApplyTheme(ident)
-    local barRec = live[ident]
-    local conf = mod.GetBar(ident)
+function mod.ApplyTheme(barID)
+    local barRec = live[barID]
+    local conf = mod.GetBar(barID)
     if not (barRec and barRec.bar and conf) then return end
     ApplyThemeToHost(barRec.bar, conf.theme, conf.barTexture, not conf.hideBorder)
 end
@@ -2706,8 +2706,8 @@ end
 -- click-catchers). Slots hosting secure blocks are implicitly protected in combat --
 -- those flips defer (rec.contentDeferred) and REGEN_ENABLED re-applies them; alpha 0
 -- covers the visual meanwhile, and micromenu buttons self-disable via combatlock.
-local function SetBarContentShown(ident, isShown)
-    local barRec = live[ident]
+local function SetBarContentShown(barID, isShown)
+    local barRec = live[barID]
     if not barRec then return end
     isShown = isShown and true or false
     if (barRec.contentShown ~= false) == isShown and not barRec.contentDeferred then return end
@@ -2881,39 +2881,39 @@ do
     -- The shared poll only touches the proxy; Show/Hide route through
     -- SetBarAlphaVisible (alpha-only), never EnableMouse on the bar.
     local moRegistered = {}
-    RegisterBarMouseoverProxy = function(ident)
-        if moRegistered[ident] then return end
+    RegisterBarMouseoverProxy = function(barID)
+        if moRegistered[barID] then return end
         if not CUI.RegisterMouseoverTarget then return end
-        moRegistered[ident] = true
+        moRegistered[barID] = true
         local proxy = {}
         proxy.GetRect = function()
-            local barRec = live[ident]
+            local barRec = live[barID]
             if barRec and barRec.bar then return barRec.bar:GetRect() end
             return nil
         end
         proxy.GetEffectiveScale = function()
-            local barRec = live[ident]
+            local barRec = live[barID]
             if barRec and barRec.bar then return barRec.bar:GetEffectiveScale() end
             return 1
         end
         proxy.SetAlpha = function() end
         proxy.EnableMouse = function() end
         proxy.Show = function()
-            local barRec = live[ident]
+            local barRec = live[barID]
             if barRec and barRec.bar then
                 SetBarAlphaVisible(barRec, true)
-                SetBarContentShown(ident, true)
+                SetBarContentShown(barID, true)
             end
         end
         proxy.Hide = function()
-            local barRec = live[ident]
+            local barRec = live[barID]
             if barRec and barRec.bar then
                 SetBarAlphaVisible(barRec, false)
-                SetBarContentShown(ident, false)
+                SetBarContentShown(barID, false)
             end
         end
         CUI.RegisterMouseoverTarget(proxy, function()
-            if mod._moEligible[ident] then return true end
+            if mod._moEligible[barID] then return true end
             return false
         end)
     end
@@ -3353,7 +3353,7 @@ function mod.CreateBar(templateKey)
     local tbl = TEMPLATES[templateKey]
     if not tbl then tbl = TEMPLATES.empty end
     profileTbl.nextBarId = (profileTbl.nextBarId or 0) + 1
-    local ident = profileTbl.nextBarId
+    local barID = profileTbl.nextBarId
     local spacing = nil
     if tbl.savedPos then
         spacing = {
@@ -3364,7 +3364,7 @@ function mod.CreateBar(templateKey)
         }
     end
     local conf = {
-        id = ident,
+        id = barID,
         name = UniqueBarName(tbl.name),
         orientation = tbl.orientation,
         lengthMode = tbl.lengthMode,
@@ -3387,7 +3387,7 @@ function mod.CreateBar(templateKey)
     -- Template block entries may carry per-block overrides beyond the
     -- seeded defaults (gaps, align, offsets, color, settings tweaks).
     for _, bt in ipairs(tbl.blocks) do
-        local b = mod.AddBlock(ident, bt.type)
+        local b = mod.AddBlock(barID, bt.type)
         if b then
             for key, val in pairs(bt) do
                 if key == "settings" then
@@ -3421,8 +3421,8 @@ function mod.CreateBar(templateKey)
             end
         end
     end
-    profileTbl.selectedBarId = ident
-    mod.ApplyBar(ident)
+    profileTbl.selectedBarId = barID
+    mod.ApplyBar(barID)
     mod.RegisterAllUnlockElements()
     return conf
 end
@@ -3430,16 +3430,16 @@ end
 -- Removes the bar's cfg and tears the runtime down. Does NOT confirm (the
 -- options UI shows the confirmation popup). The unlock element stays
 -- registered and goes dormant; the id is never reused.
-function mod.DeleteBar(ident)
+function mod.DeleteBar(barID)
     local profileTbl = mod.GetProfile()
     if not profileTbl then return end
     for i = 1, #profileTbl.bars do
-        if profileTbl.bars[i].id == ident then
+        if profileTbl.bars[i].id == barID then
             tremove(profileTbl.bars, i)
             break
         end
     end
-    local barRec = live[ident]
+    local barRec = live[barID]
     if barRec then
         for _, instance in pairs(barRec.insts) do
             if instance.Disable then instance:Disable() end
@@ -3448,15 +3448,15 @@ function mod.DeleteBar(ident)
         wipe(barRec.insts)
         barRec.bar:Hide()
         barRec.enabled = false
-        live[ident] = nil
+        live[barID] = nil
     end
-    mod._moEligible[ident] = nil
-    if profileTbl.selectedBarId == ident then profileTbl.selectedBarId = nil end
+    mod._moEligible[barID] = nil
+    if profileTbl.selectedBarId == barID then profileTbl.selectedBarId = nil end
     AfterBarStateChange()
 end
 
-function mod.RenameBar(ident, name)
-    local conf = mod.GetBar(ident)
+function mod.RenameBar(barID, name)
+    local conf = mod.GetBar(barID)
     if not conf then return end
     if type(name) ~= "string" then return end
     name = name:gsub("^%s+", ""):gsub("%s+$", "")
@@ -3605,8 +3605,8 @@ end
 _G._CUDB_Apply = function()
     if not (WB.db and WB.db.profile) then return end
     if mod.WipeFitCache then mod.WipeFitCache() end
-    for ident in pairs(live) do
-        mod.ApplyBar(ident)
+    for barID in pairs(live) do
+        mod.ApplyBar(barID)
     end
     local profileTbl = mod.GetProfile()
     for i = 1, #profileTbl.bars do
