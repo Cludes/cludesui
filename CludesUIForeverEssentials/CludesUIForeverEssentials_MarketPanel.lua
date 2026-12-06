@@ -65,14 +65,16 @@ end
 
 local function Paint(fs, c) fs:SetTextColor(c[1], c[2], c[3]) end
 
-local function Label(parent, size, colour)
+local function Label(parent, size, color)
     local fs = parent:CreateFontString(nil, "OVERLAY")
     Kit().Font(fs, size, "essentials")
-    Paint(fs, colour or TEXT)
+    Paint(fs, color or TEXT)
     fs:SetJustifyH("LEFT")
     fs:SetWordWrap(false)
     return fs
 end
+
+local function Count(n, one, many) return n == 1 and ("1 " .. one) or (n .. " " .. many) end
 
 local function Enable(button, on)
     button:SetEnabled(on)
@@ -289,11 +291,11 @@ function Sell.Read()
         entry.worth = (entry.vendorBetter and entry.vendor or entry.scan or 0) * entry.count
         Sell.queue[#Sell.queue + 1] = entry
     end
-    table.sort(Sell.queue, function(lhs, rhs)
-        if lhs.vendorBetter ~= rhs.vendorBetter then return not lhs.vendorBetter end
-        if (lhs.scan ~= nil) ~= (rhs.scan ~= nil) then return lhs.scan ~= nil end
-        if lhs.worth ~= rhs.worth then return lhs.worth > rhs.worth end
-        return lhs.itemID < rhs.itemID
+    table.sort(Sell.queue, function(a, b)
+        if a.vendorBetter ~= b.vendorBetter then return not a.vendorBetter end
+        if (a.scan ~= nil) ~= (b.scan ~= nil) then return a.scan ~= nil end
+        if a.worth ~= b.worth then return a.worth > b.worth end
+        return a.itemID < b.itemID
     end)
     return loading
 end
@@ -512,7 +514,7 @@ local function CheckNext()
             if undercut > 0 and Get("undercutAlert") ~= false then
                 CUI.Print(
                     CUI.HexColor(Kit().Accent())
-                        .. "CludesUI Market|r: "
+                        .. "Market:|r "
                         .. (undercut == 1 and "1 of your auctions is undercut." or (undercut .. " of your auctions are undercut."))
                 )
             end
@@ -679,9 +681,9 @@ function Deals.Find()
         if index < #ids then
             C_Timer.After(0, Step)
         else
-            table.sort(Deals.list, function(lhs, rhs)
-                if lhs.profit ~= rhs.profit then return lhs.profit > rhs.profit end
-                return lhs.itemID < rhs.itemID
+            table.sort(Deals.list, function(a, b)
+                if a.profit ~= b.profit then return a.profit > b.profit end
+                return a.itemID < b.itemID
             end)
             for at = #Deals.list, DEALS_TOP + 1, -1 do
                 Deals.list[at] = nil
@@ -731,7 +733,7 @@ RenderDeals = function()
     elseif Deals.state == "working" then
         status = ("Working through %d of %d prices..."):format(Deals.done or 0, Deals.total or 0)
     elseif Deals.state == "done" then
-        status = (#Deals.list == 0 and "No deals in your last scan." or ("%d deals, best first."):format(#Deals.list))
+        status = (#Deals.list == 0 and "No deals in your last scan." or (Count(#Deals.list, "deal", "deals") .. ", best first."))
             .. ((Deals.loading or 0) > 0 and (" %d items still loading: Find again in a moment."):format(Deals.loading) or "")
     else
         status = "Find Deals goes through your last price scan."
@@ -1118,8 +1120,8 @@ local function RenderSell()
         if Sell.state == "searching" then
             reason = "Searching the listings..."
         elseif why == "hand" then
-            reason = other and (price < other and "Your price, under the cheapest at " .. Money(other))
-                or (other and "Your price, the cheapest is " .. Money(other)) or "Your price."
+            reason = other and (price < other and "Your price, under the cheapest at " .. Money(other) .. ".")
+                or (other and "Your price. The cheapest is " .. Money(other) .. ".") or "Your price."
         elseif why == "under" then
             reason = "One step under the cheapest listing, " .. Money(from) .. "."
         elseif why == "yours" then
@@ -1197,7 +1199,7 @@ local function RenderMine()
     local undercut = Mine.Counts()
     page.summary:SetText(
         #Mine.list == 0 and "You have no auctions here."
-            or (("%d auctions, %s"):format(#Mine.list, undercut > 0 and ("|cffff6161" .. undercut .. " undercut|r") or "none undercut"))
+            or (("%s, %s"):format(Count(#Mine.list, "auction", "auctions"), undercut > 0 and ("|cffff6161" .. undercut .. " undercut|r") or "none undercut"))
     )
     Enable(page.next, undercut > 0)
     local shown = math.max(0, math.floor((PAGE_H - 40) / ROW))
