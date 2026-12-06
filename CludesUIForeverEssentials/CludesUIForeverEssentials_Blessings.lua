@@ -1394,7 +1394,14 @@ local function PlaceButton(widget, blessBar, posX, posY)
     local size = Style.size
     widget:SetSize(size, size)
     CUI.Kit.Font(widget.timer, Style.timerSize, "essentials")
-    if widget.watchText then CUI.Kit.Font(widget.watchText, Style.timerSize, "essentials") end
+    -- The watch timer lives in the game's aura container, whose frames turn
+    -- forbidden to addon code: touch it only when its size changes, and never
+    -- while forbidden (each placement used to re-font it, an error each time).
+    local watch = widget.watchText
+    if watch and widget.watchSize ~= Style.timerSize and not (watch.IsForbidden and watch:IsForbidden()) then
+        CUI.Kit.Font(watch, Style.timerSize, "essentials")
+        widget.watchSize = Style.timerSize
+    end
     widget.edge:SetShown(Style.border ~= "none")
     if widget.label then
         widget.label:SetShown(Style.labels)
@@ -1478,7 +1485,7 @@ local function WatchAuras(widget)
                 btnFrame:SetIcon(iconTex)
                 local textValue = btnFrame:CreateFontString(nil, "OVERLAY")
                 CUI.Kit.Font(textValue, Get("timerSize"), "essentials")
-                widget.watchText = textValue
+                widget.watchText, widget.watchSize = textValue, Get("timerSize")
                 textValue:SetPoint("BOTTOM", 0, 1)
                 btnFrame:SetDurationText(textValue, {})
             end,
