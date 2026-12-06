@@ -34,7 +34,7 @@ local state = { neutral = false }
 local button
 local events = CreateFrame("Frame")
 
-local function Tag() return CUI.HexColor(CUI.Kit.Accent()) .. "CludesUI Market|r: " end
+local function Tag() return CUI.HexColor(CUI.Kit.Accent()) .. "Market:|r " end
 local function Say(text) CUI.Print(Tag() .. CUI.SentenceCase(text)) end
 
 -------------------------------------------------------------------------------
@@ -183,12 +183,12 @@ function Market.Scan()
     if state.scanning or not state.open then return end
     local wait = Market.Wait()
     if wait > 0 then
-        return Say(("The game allows the next full scan in %dm."):format(math.ceil(wait / 60)))
+        return Say(("The game allows the next full scan in %d min."):format(math.ceil(wait / 60)))
     end
     state.scanning, state.own, state.gen = true, true, (state.gen or 0) + 1
     Market.House(true).requested = GetServerTime()
     Label("Scanning...")
-    Say("scanning the auction house, this takes a moment.")
+    Say("scanning the auction house. This takes a moment.")
     events:RegisterEvent("REPLICATE_ITEM_LIST_UPDATE")
     state.asking = true
     C_AuctionHouse.ReplicateItems()

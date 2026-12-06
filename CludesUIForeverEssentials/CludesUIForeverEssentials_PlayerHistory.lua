@@ -50,7 +50,6 @@ local function Readable(v) return type(v) == "string" and not Secret(v) and v ~=
 local function IsPlayerGUID(g)
     return type(g) == "string" and not Secret(g) and #g <= 64 and g:find("^Player%-") ~= nil
 end
-local function HistoryFont() return CUI.GetFontPath("essentials") end
 
 local function Truncate(text, max)
     if #text <= max then return text end
@@ -119,9 +118,9 @@ local function RecordFor(guid, now)
     if rec then return rec end
     if count >= PLAYERS_KEPT then
         local oldest, at
-        for g, region in pairs(players) do
-            if not open[g] and not notes[g] and (not at or region.lastSeen < at) then
-                oldest, at = g, region.lastSeen
+        for g, other in pairs(players) do
+            if not open[g] and not notes[g] and (not at or other.lastSeen < at) then
+                oldest, at = g, other.lastSeen
             end
         end
         if not oldest then return nil end
@@ -154,26 +153,26 @@ local function EnterInstance(session)
     end
 end
 
-local function ShowHistory(guid, unit, now, raid)
+local function StartSession(guid, unit, now, raid)
     local rec = RecordFor(guid, now)
     if not rec then return end
     NotePlayer(rec, unit)
     rec.lastSeen = now
     local session = { at = now, raid = raid, dungeons = 0, raids = 0, extend = false }
-    local region = resume and resume[guid]
+    local saved = resume and resume[guid]
     if resume then resume[guid] = nil end
     if
-        type(region) == "table"
+        type(saved) == "table"
         and resumeBefore
         and now - resumeBefore <= RESUME_WITHIN
-        and region.at
-        and region.at <= now
+        and saved.at
+        and saved.at <= now
     then
-        session.at, session.raid = region.at, session.raid or region.raid
-        session.inst, session.place, session.instance = region.inst, region.place, region.instance
-        session.dungeons, session.raids = region.dungeons or 0, region.raids or 0
+        session.at, session.raid = saved.at, session.raid or saved.raid
+        session.inst, session.place, session.instance = saved.inst, saved.place, saved.instance
+        session.dungeons, session.raids = saved.dungeons or 0, saved.raids or 0
         local lastSession = rec.sessions[1]
-        session.extend = region.kept == true and lastSession ~= nil and lastSession.at == region.at
+        session.extend = saved.kept == true and lastSession ~= nil and lastSession.at == saved.at
     end
     open[guid] = session
     if instanceKey then EnterInstance(session) end
@@ -183,12 +182,12 @@ local function EndSession(guid, now)
     local session, rec = open[guid], players[guid]
     local seconds = now - session.at
     if rec and (session.extend or seconds >= SESSION_MIN_SECONDS) then
-        local cfg = session.extend and rec.sessions[1]
-        if not cfg then
-            cfg = PushLimited(rec.sessions, SESSIONS_KEPT)
+        local stored = session.extend and rec.sessions[1]
+        if not stored then
+            stored = PushLimited(rec.sessions, SESSIONS_KEPT)
             rec.groups = rec.groups + 1
         end
-        cfg.at, cfg.seconds, cfg.kind, cfg.place, cfg.instance =
+        stored.at, stored.seconds, stored.kind, stored.place, stored.instance =
             session.at, seconds, session.raid and "raid" or "party", session.place, session.instance
         rec.dungeons, rec.raids = rec.dungeons + session.dungeons, rec.raids + session.raids
         rec.lastSeen = now
@@ -206,7 +205,7 @@ local function ScanGroup(now)
         if open[guid] then
             if raid then open[guid].raid = true end
         else
-            ShowHistory(guid, unit, now, raid)
+            StartSession(guid, unit, now, raid)
         end
     end
     if IsInRaid() then
@@ -348,12 +347,12 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
         LoadStore()
         local note, rec = notes[guid], players[guid]
         if note then
-            local tbl = TAG_BY_KEY[note.tag]
-            if tbl then
-                if tbl.good then
-                    tooltip:AddLine(tbl.label, 0.4, 0.9, 0.5)
+            local tag = TAG_BY_KEY[note.tag]
+            if tag then
+                if tag.good then
+                    tooltip:AddLine(tag.label, 0.4, 0.9, 0.5)
                 else
-                    tooltip:AddLine(tbl.label, 1, 0.3, 0.3)
+                    tooltip:AddLine(tag.label, 1, 0.3, 0.3)
                 end
             else
                 tooltip:AddLine("Note", CUI.Kit.Accent())
@@ -409,7 +408,7 @@ local unitMenusAdded
 local function AddUnitMenus()
     if unitMenusAdded or not (Menu and Menu.ModifyMenu) then return end
     unitMenusAdded = true
-    local function SortedPlayers(_, root, ctx)
+    local function NoteMenu(_, root, ctx)
         if type(ctx) ~= "table" then return end
         local guid, name
         local unit = ctx.unit
@@ -464,7 +463,7 @@ local function AddUnitMenus()
         pcall(
             Menu.ModifyMenu,
             "MENU_UNIT_" .. which,
-            function(owner, root, ctx) pcall(SortedPlayers, owner, root, ctx) end
+            function(owner, root, ctx) pcall(NoteMenu, owner, root, ctx) end
         )
     end
 end
@@ -473,6 +472,15 @@ end
 --  Window
 -------------------------------------------------------------------------------
 local win, rows, scroll, content, search
+-- "1 group", "2 groups".
+local function Count(n, one, many) return n == 1 and ("1 " .. one) or (n .. " " .. many) end
+
+-- What a search reads: the name, the tag's own words and the note.
+local function SearchText(name, note)
+    local tag = note and TAG_BY_KEY[note.tag]
+    return ((name or "") .. " " .. (tag and tag.label or "") .. " " .. (note and note.text or "")):lower()
+end
+
 local function TimeAgo(s)
     if s < 3600 then return math.floor(s / 60) .. "m" end
     if s < SECONDS_PER_DAY then return math.floor(s / 3600) .. "h" end
@@ -488,15 +496,13 @@ local function RefreshList()
     for guid, rec in pairs(players) do
         seenThisScan[guid] = true
         local note = notes[guid]
-        local hay = ((rec.name or "") .. " " .. (note and note.text or "")):lower()
-        if filter == "" or hay:find(filter, 1, true) then
+        if filter == "" or SearchText(rec.name, note):find(filter, 1, true) then
             list[#list + 1] = { guid = guid, rec = rec, note = note }
         end
     end
     for guid, note in pairs(notes) do
         if not seenThisScan[guid] then
-            local hay = ((note.name or "") .. " " .. (note.text or "")):lower()
-            if filter == "" or hay:find(filter, 1, true) then
+            if filter == "" or SearchText(note.name, note):find(filter, 1, true) then
                 list[#list + 1] = {
                     guid = guid,
                     rec = { name = note.name, lastSeen = note.at, groups = 0, dungeons = 0, raids = 0 },
@@ -505,42 +511,53 @@ local function RefreshList()
             end
         end
     end
-    table.sort(list, function(lhs, rhs) return (lhs.rec.lastSeen or 0) > (rhs.rec.lastSeen or 0) end)
+    table.sort(list, function(a, b) return (a.rec.lastSeen or 0) > (b.rec.lastSeen or 0) end)
     rows = rows or {}
     for i, entry in ipairs(list) do
-        local region = rows[i]
-        if not region then
-            region = content:CreateFontString(nil, "OVERLAY")
-            CUI.Kit.Font(region, 12, "essentials")
-            region:SetJustifyH("LEFT")
-            region:SetWidth(500)
-            region:SetWordWrap(false)
-            rows[i] = region
+        local row = rows[i]
+        if not row then
+            row = content:CreateFontString(nil, "OVERLAY")
+            CUI.Kit.Font(row, 12, "essentials")
+            row:SetJustifyH("LEFT")
+            row:SetWidth(500)
+            row:SetWordWrap(false)
+            rows[i] = row
         end
         local rec, note = entry.rec, entry.note
         local c = rec.classFile and RAID_CLASS_COLORS[rec.classFile]
         local name = rec.name or "?"
         if c then name = c:WrapTextInColorCode(name) end
         local tag = note and TAG_BY_KEY[note.tag]
-        region:SetPoint("TOPLEFT", 0, -(i - 1) * 16)
-        region:SetText(
-            ("%s  |cff9aa6b2%d groups, %d dungeons, %d raids, %s ago|r%s%s"):format(
+        row:SetPoint("TOPLEFT", 0, -(i - 1) * 16)
+        row:SetText(
+            ("%s  |cff9aa6b2%s, %s, %s, %s ago|r%s%s"):format(
                 name,
-                rec.groups or 0,
-                rec.dungeons or 0,
-                rec.raids or 0,
+                Count(rec.groups or 0, "group", "groups"),
+                Count(rec.dungeons or 0, "dungeon", "dungeons"),
+                Count(rec.raids or 0, "raid", "raids"),
                 TimeAgo(time() - (rec.lastSeen or time())),
                 tag and ((tag.good and "  |cff60d080" or "  |cffff5050") .. tag.label .. "|r") or "",
                 note and note.text and ("  |cffffffff" .. note.text .. "|r") or ""
             )
         )
-        region:Show()
+        row:Show()
     end
     for i = #list + 1, #rows do
         rows[i]:Hide()
     end
+    if not win.empty then
+        win.empty = content:CreateFontString(nil, "OVERLAY")
+        CUI.Kit.Font(win.empty, 12, "essentials")
+        win.empty:SetPoint("TOPLEFT", 0, 0)
+        win.empty:SetTextColor(unpack(CUI.Kit.Palette.muted))
+    end
+    win.empty:SetText(
+        filter ~= "" and "No player matches your search."
+            or "No players yet: the players you group with show here."
+    )
+    win.empty:SetShown(#list == 0)
     content:SetHeight(math.max(1, #list) * 16)
-    win.count:SetText(#list .. " players")
+    win.count:SetText(Count(#list, "player", "players"))
 end
 
 function module.ShowPlayerHistory()
