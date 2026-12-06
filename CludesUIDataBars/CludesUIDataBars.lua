@@ -860,10 +860,10 @@ end
 --  Replaces every GameTooltip site in the old module code.
 -------------------------------------------------------------------------------
 do
-    local tipText
+    local tip
     local owner
-    local rowList = {} -- rows[i] = { left = fs, right = fs, cols = { fs, ... } }
-    local payload = {} -- data[i] = { l, r, lr, lg, lb, rr, rg, rb }
+    local rows = {} -- rows[i] = { left = fs, right = fs, cols = { fs, ... } }
+    local data = {} -- data[i] = { l, r, lr, lg, lb, rr, rg, rb }
     local dataCount = 0
     local colW = {} -- per-Tip_Show widest token per sub-column
     local PAD = 10
@@ -908,31 +908,31 @@ do
     local clickRow = 0
 
     local function EnsureTip()
-        if tipText then return tipText end
-        tipText = CreateFrame("Frame", "CludesUIDataBarsTip", UIParent)
-        tipText:SetFrameStrata("TOOLTIP")
-        tipText:SetFrameLevel(TIP_LEVEL)
-        tipText:SetClampedToScreen(true)
+        if tip then return tip end
+        tip = CreateFrame("Frame", "CludesUIDataBarsTip", UIParent)
+        tip:SetFrameStrata("TOOLTIP")
+        tip:SetFrameLevel(TIP_LEVEL)
+        tip:SetClampedToScreen(true)
         -- Wheel sink: Tip_Show enables it only while a row takes the wheel, so the
         -- gaps between those rows never scroll the camera. Off until then.
-        tipText:SetScript("OnMouseWheel", function() end)
-        tipText:EnableMouseWheel(false)
-        tipText:Hide()
-        local backdrop = tipText:CreateTexture(nil, "BACKGROUND")
+        tip:SetScript("OnMouseWheel", function() end)
+        tip:EnableMouseWheel(false)
+        tip:Hide()
+        local backdrop = tip:CreateTexture(nil, "BACKGROUND")
         backdrop:SetAllPoints()
         backdrop:SetColorTexture(0.067, 0.067, 0.067, 0.97)
-        if Pix and Pix.CreateBorder then Pix.CreateBorder(tipText, 0, 0, 0, 0.9, 1, "OVERLAY", 7) end
-        return tipText
+        if Pix and Pix.CreateBorder then Pix.CreateBorder(tip, 0, 0, 0, 0.9, 1, "OVERLAY", 7) end
+        return tip
     end
 
     local function EnsureRow(i)
-        local line = rowList[i]
+        local line = rows[i]
         if not line then
             line = {}
-            line.left = tipText:CreateFontString(nil, "OVERLAY")
-            line.right = tipText:CreateFontString(nil, "OVERLAY")
+            line.left = tip:CreateFontString(nil, "OVERLAY")
+            line.right = tip:CreateFontString(nil, "OVERLAY")
             line.cols = {}
-            rowList[i] = line
+            rows[i] = line
         end
         return line
     end
@@ -940,7 +940,7 @@ do
     local function EnsureCol(line, c)
         local fontStr = line.cols[c]
         if not fontStr then
-            fontStr = tipText:CreateFontString(nil, "OVERLAY")
+            fontStr = tip:CreateFontString(nil, "OVERLAY")
             line.cols[c] = fontStr
         end
         return fontStr
@@ -981,7 +981,7 @@ do
             CreateFrame("Frame", "CludesUIDataBarsTipActions", UIParent, "SecureHandlerStateTemplate")
         actionHost:SetFrameStrata("TOOLTIP")
         actionHost:SetFrameLevel(TIP_LEVEL + 10)
-        actionHost:SetAllPoints(tipText)
+        actionHost:SetAllPoints(tip)
         -- No clickable overlays in combat, ever: the driver hides the host
         -- securely the instant lockdown starts and re-shows it on regen for
         -- the next out-of-combat tip.
@@ -1074,7 +1074,7 @@ do
         local widget = clickPool[activeClicks]
         if not widget then
             widget = CreateFrame("Button", nil, EnsureTip())
-            widget:SetFrameLevel(tipText:GetFrameLevel() + 5)
+            widget:SetFrameLevel(tip:GetFrameLevel() + 5)
             widget:EnableMouse(true)
             widget:RegisterForClicks("AnyUp")
             AddRowHighlight(widget)
@@ -1088,17 +1088,17 @@ do
     -- they're the same thing, an interactive tooltip row. The accent recolor
     -- only shows if the row's left text carries no embedded |c..|r codes.
     local function PlaceRowOverlay(widget, i, innerW)
-        local skinData, line = payload[i], rowList[i]
+        local entry, line = data[i], rows[i]
         -- Re-stated per placement, not just at creation: the tip's level can
         -- rise on any Tip_Show, and a pooled button keeping the old base
         -- would sink under the background. Never lowered.
-        local wanted = tipText:GetFrameLevel() + 5
+        local wanted = tip:GetFrameLevel() + 5
         if widget:GetFrameLevel() < wanted then widget:SetFrameLevel(wanted) end
         widget:ClearAllPoints()
-        widget:SetPoint("TOPLEFT", tipText, "TOPLEFT", PAD, skinData._y)
-        widget:SetSize(max(1, innerW), max(1, skinData._h))
+        widget:SetPoint("TOPLEFT", tip, "TOPLEFT", PAD, entry._y)
+        widget:SetSize(max(1, innerW), max(1, entry._h))
         local ar, ag, ab = mod.GetAccent()
-        local lr, lg, lb = skinData.lr or 1, skinData.lg or 1, skinData.lb or 1
+        local lr, lg, lb = entry.lr or 1, entry.lg or 1, entry.lb or 1
         widget:SetScript("OnEnter", function() line.left:SetTextColor(ar, ag, ab, 1) end)
         widget:SetScript("OnLeave", function() line.left:SetTextColor(lr, lg, lb, 1) end)
         widget:Show()
@@ -1121,14 +1121,14 @@ do
         if keepAlive then return end
         local missed = 0
         keepAlive = C_Timer.NewTicker(0.1, function()
-            if not (tipText and tipText:IsShown()) then
+            if not (tip and tip:IsShown()) then
                 CancelKeepAlive()
                 return
             end
             local overOwner = owner
                 and owner.IsMouseOver
                 and owner:IsMouseOver(KA_SLACK, -KA_SLACK, -KA_SLACK, KA_SLACK)
-            local overTip = tipText:IsMouseOver(KA_SLACK, -KA_SLACK, -KA_SLACK, KA_SLACK)
+            local overTip = tip:IsMouseOver(KA_SLACK, -KA_SLACK, -KA_SLACK, KA_SLACK)
             if overOwner or overTip then
                 missed = 0
             else
@@ -1151,71 +1151,71 @@ do
     -- FontString. Rows carrying a secret are dropped here, so the tooltip
     -- shortens instead of erroring. Add functions return true when added.
     function mod.Tip_AddLine(textValue, red, green, blue)
-        if not tipText then return end
+        if not tip then return end
         clickRow = 0
         if textValue ~= nil and issecretvalue(textValue) then return end
         -- Fixed UI strings resolve through the shared locale; dynamic content
         -- (names, numbers, already-localized strings) has no key, falls back unchanged.
         textValue = CUI.L(textValue)
         dataCount = dataCount + 1
-        local skinData = payload[dataCount]
-        if not skinData then
-            skinData = {}
-            payload[dataCount] = skinData
+        local entry = data[dataCount]
+        if not entry then
+            entry = {}
+            data[dataCount] = entry
         end
-        skinData.l = textValue or " "
-        skinData.lr = red
-        skinData.lg = green
-        skinData.lb = blue
-        skinData.r = nil
-        skinData.wrap = nil
-        skinData.action = nil
-        skinData.actionToy = nil
-        skinData.actionMacro = nil
-        skinData.actionHouse = nil
-        skinData._padBand = nil
-        skinData.onClick = nil
-        skinData.onWheel = nil
-        skinData.ncols = nil
+        entry.l = textValue or " "
+        entry.lr = red
+        entry.lg = green
+        entry.lb = blue
+        entry.r = nil
+        entry.wrap = nil
+        entry.action = nil
+        entry.actionToy = nil
+        entry.actionMacro = nil
+        entry.actionHouse = nil
+        entry._padBand = nil
+        entry.onClick = nil
+        entry.onWheel = nil
+        entry.ncols = nil
         return true
     end
 
     -- Long prose (currency descriptions etc.): word-wraps at maxWidth px
     -- instead of blowing the tooltip out to the widest single line.
     function mod.Tip_AddWrappedLine(textValue, maxWidth, red, green, blue)
-        if not tipText then return end
-        if mod.Tip_AddLine(textValue, red, green, blue) then payload[dataCount].wrap = maxWidth or 280 end
+        if not tip then return end
+        if mod.Tip_AddLine(textValue, red, green, blue) then data[dataCount].wrap = maxWidth or 280 end
     end
 
     function mod.Tip_AddDouble(leftX, right, lr, lg, lb, rr, rg, rb)
-        if not tipText then return end
+        if not tip then return end
         clickRow = 0
         if (leftX ~= nil and issecretvalue(leftX)) or (right ~= nil and issecretvalue(right)) then return end
         leftX = CUI.L(leftX)
         right = CUI.L(right) -- see Tip_AddLine
         dataCount = dataCount + 1
-        local skinData = payload[dataCount]
-        if not skinData then
-            skinData = {}
-            payload[dataCount] = skinData
+        local entry = data[dataCount]
+        if not entry then
+            entry = {}
+            data[dataCount] = entry
         end
-        skinData.l = leftX or " "
-        skinData.lr = lr
-        skinData.lg = lg
-        skinData.lb = lb
-        skinData.r = right or ""
-        skinData.rr = rr
-        skinData.rg = rg
-        skinData.rb = rb
-        skinData.wrap = nil
-        skinData.action = nil
-        skinData.actionToy = nil
-        skinData.actionMacro = nil
-        skinData.actionHouse = nil
-        skinData._padBand = nil
-        skinData.onClick = nil
-        skinData.onWheel = nil
-        skinData.ncols = nil
+        entry.l = leftX or " "
+        entry.lr = lr
+        entry.lg = lg
+        entry.lb = lb
+        entry.r = right or ""
+        entry.rr = rr
+        entry.rg = rg
+        entry.rb = rb
+        entry.wrap = nil
+        entry.action = nil
+        entry.actionToy = nil
+        entry.actionMacro = nil
+        entry.actionHouse = nil
+        entry._padBand = nil
+        entry.onClick = nil
+        entry.onWheel = nil
+        entry.ncols = nil
         return true
     end
 
@@ -1225,7 +1225,7 @@ do
     -- different widths. Tokens carry their own inline color codes; the array
     -- is copied, so callers may reuse one buffer for every row.
     function mod.Tip_AddColumns(leftX, tokens, lr, lg, lb)
-        if not tipText then return end
+        if not tip then return end
         clickRow = 0
         if leftX ~= nil and issecretvalue(leftX) then return end
         local num = (tokens and #tokens) or 0
@@ -1233,33 +1233,33 @@ do
             if issecretvalue(tokens[i]) then return end
         end
         dataCount = dataCount + 1
-        local skinData = payload[dataCount]
-        if not skinData then
-            skinData = {}
-            payload[dataCount] = skinData
+        local entry = data[dataCount]
+        if not entry then
+            entry = {}
+            data[dataCount] = entry
         end
-        skinData.l = leftX or " "
-        skinData.lr = lr
-        skinData.lg = lg
-        skinData.lb = lb
-        skinData.r = nil
-        skinData.wrap = nil
-        skinData.action = nil
-        skinData.actionToy = nil
-        skinData.actionMacro = nil
-        skinData.actionHouse = nil
-        skinData._padBand = nil
-        skinData.onClick = nil
-        skinData.onWheel = nil
+        entry.l = leftX or " "
+        entry.lr = lr
+        entry.lg = lg
+        entry.lb = lb
+        entry.r = nil
+        entry.wrap = nil
+        entry.action = nil
+        entry.actionToy = nil
+        entry.actionMacro = nil
+        entry.actionHouse = nil
+        entry._padBand = nil
+        entry.onClick = nil
+        entry.onWheel = nil
         -- nil, never 0: Tip_Show tests `if d.ncols`, and 0 is true in Lua, so a
         -- token-less row would reserve the right column and pad the tip by
         -- COL_GAP for content that never renders.
-        skinData.ncols = num > 0 and num or nil
+        entry.ncols = num > 0 and num or nil
         if num > 0 then
-            local c = skinData.cols
+            local c = entry.cols
             if not c then
                 c = {}
-                skinData.cols = c
+                entry.cols = c
             end
             for i = 1, num do
                 c[i] = tokens[i]
@@ -1274,7 +1274,7 @@ do
     -- the QoL teleport prompt). Degrades to a plain double line in combat.
     function mod.Tip_AddActionDouble(leftX, right, spellId, lr, lg, lb, rr, rg, rb)
         if mod.Tip_AddDouble(leftX, right, lr, lg, lb, rr, rg, rb) and spellId then
-            payload[dataCount].action = spellId
+            data[dataCount].action = spellId
         end
     end
 
@@ -1283,7 +1283,7 @@ do
     -- itemID (toy effects aren't reliably castable via the spell attribute).
     function mod.Tip_AddToyActionDouble(leftX, right, toyItemID, lr, lg, lb, rr, rg, rb)
         if mod.Tip_AddDouble(leftX, right, lr, lg, lb, rr, rg, rb) and toyItemID then
-            payload[dataCount].actionToy = toyItemID
+            data[dataCount].actionToy = toyItemID
         end
     end
 
@@ -1291,7 +1291,7 @@ do
     -- from static ids only (e.g. "/use item:NNNN") -- never API-derived strings.
     function mod.Tip_AddMacroActionDouble(leftX, right, macrotext, lr, lg, lb, rr, rg, rb)
         if mod.Tip_AddDouble(leftX, right, lr, lg, lb, rr, rg, rb) and macrotext then
-            payload[dataCount].actionMacro = macrotext
+            data[dataCount].actionMacro = macrotext
         end
     end
 
@@ -1299,7 +1299,7 @@ do
     -- whose GUIDs the caller checked are not secret; returnTrip fires returnhome instead.
     function mod.Tip_AddHouseActionDouble(leftX, right, house, returnTrip, lr, lg, lb, rr, rg, rb)
         if mod.Tip_AddDouble(leftX, right, lr, lg, lb, rr, rg, rb) and house then
-            payload[dataCount].actionHouse = { house = house, returnTrip = returnTrip }
+            data[dataCount].actionHouse = { house = house, returnTrip = returnTrip }
         end
     end
 
@@ -1307,7 +1307,7 @@ do
     -- without an action, so a row's spacing stays stable across its
     -- clickable/plain states (e.g. the travel hearthstone line on cooldown).
     function mod.Tip_PadRow()
-        if tipText and dataCount > 0 then payload[dataCount]._padBand = true end
+        if tip and dataCount > 0 then data[dataCount]._padBand = true end
     end
 
     -- Click-to-act row: like Tip_AddDouble, but overlays an insecure button
@@ -1316,7 +1316,7 @@ do
     -- Tip_AddActionDouble, this stays live in combat.
     function mod.Tip_AddClickable(leftX, right, onClick, lr, lg, lb, rr, rg, rb)
         if mod.Tip_AddDouble(leftX, right, lr, lg, lb, rr, rg, rb) and onClick then
-            payload[dataCount].onClick = onClick
+            data[dataCount].onClick = onClick
             clickRow = dataCount
         end
     end
@@ -1326,7 +1326,7 @@ do
     -- never cares how the row was laid out.
     function mod.Tip_AddClickableColumns(leftX, tokens, onClick, lr, lg, lb)
         if mod.Tip_AddColumns(leftX, tokens, lr, lg, lb) and onClick then
-            payload[dataCount].onClick = onClick
+            data[dataCount].onClick = onClick
             clickRow = dataCount
         end
     end
@@ -1336,11 +1336,11 @@ do
     -- When that add was dropped (secret text) nothing is attached, never a
     -- neighbouring row. Same unprotected-only contract as the onClick.
     function mod.Tip_SetRowWheel(onWheel)
-        if clickRow > 0 then payload[clickRow].onWheel = onWheel end
+        if clickRow > 0 then data[clickRow].onWheel = onWheel end
     end
 
     function mod.Tip_Show()
-        if not tipText or not owner then return end
+        if not tip or not owner then return end
         -- Re-check the level contest on every show: GameTooltip's level is not constant
         -- (Blizzard raises it, addons reparent/restack it), so a level picked once at
         -- creation could be overtaken. Only ever raises -- TIP_LEVEL is the floor.
@@ -1348,7 +1348,7 @@ do
             local lvl = TIP_LEVEL
             local gt = GameTooltip and GameTooltip.GetFrameLevel and GameTooltip:GetFrameLevel()
             if gt and gt >= lvl then lvl = gt + 10 end
-            if tipText:GetFrameLevel() < lvl then tipText:SetFrameLevel(lvl) end
+            if tip:GetFrameLevel() < lvl then tip:SetFrameLevel(lvl) end
         end
         local maxLeft, maxRight, totalH = 0, 0, 0
         local anyRight = false
@@ -1361,7 +1361,7 @@ do
         local maxWrap, anyWrap = 0, false
         wipe(colW)
         for i = 1, dataCount do
-            local skinData = payload[i]
+            local entry = data[i]
             local line = EnsureRow(i)
             -- Both columns can list players (friends, guild members, their
             -- notes, the account's characters): font families.
@@ -1376,21 +1376,21 @@ do
             -- width, which the wrap cap is applied to.
             line.left:SetWordWrap(false)
             line.left:SetWidth(0)
-            line.left:SetText(skinData.l)
-            line.left:SetTextColor(skinData.lr or 1, skinData.lg or 1, skinData.lb or 1, 1)
+            line.left:SetText(entry.l)
+            line.left:SetTextColor(entry.lr or 1, entry.lg or 1, entry.lb or 1, 1)
             line.left:Show()
             local lw = line.left:GetStringWidth() or 0
-            if skinData.wrap then
+            if entry.wrap then
                 anyWrap = true
-                if lw > skinData.wrap then lw = skinData.wrap end
+                if lw > entry.wrap then lw = entry.wrap end
                 if lw > maxWrap then maxWrap = lw end
             elseif lw > maxLeft then
                 maxLeft = lw
             end
-            if skinData.r then
+            if entry.r then
                 anyRight = true
-                line.right:SetText(skinData.r)
-                line.right:SetTextColor(skinData.rr or 1, skinData.rg or 1, skinData.rb or 1, 1)
+                line.right:SetText(entry.r)
+                line.right:SetTextColor(entry.rr or 1, entry.rg or 1, entry.rb or 1, 1)
                 line.right:Show()
                 local rw = line.right:GetStringWidth() or 0
                 if rw > maxRight then maxRight = rw end
@@ -1399,15 +1399,15 @@ do
                 line.right:Hide()
             end
             local colH = 0
-            if skinData.ncols then
+            if entry.ncols then
                 anyRight = true
-                if skinData.ncols > colCount then colCount = skinData.ncols end
-                for c = 1, skinData.ncols do
+                if entry.ncols > colCount then colCount = entry.ncols end
+                for c = 1, entry.ncols do
                     local fontStr = EnsureCol(line, c)
                     mod.SetFont(fontStr, FONT_SIZE)
                     fontStr:SetWordWrap(false)
                     fontStr:SetWidth(0)
-                    fontStr:SetText(skinData.cols[c])
+                    fontStr:SetText(entry.cols[c])
                     fontStr:Show()
                     local tw = fontStr:GetStringWidth() or 0
                     if tw > (colW[c] or 0) then colW[c] = tw end
@@ -1415,13 +1415,13 @@ do
                     if th > colH then colH = th end
                 end
             end
-            HideCols(line, (skinData.ncols or 0) + 1)
+            HideCols(line, (entry.ncols or 0) + 1)
             -- Covers whichever of the three row shapes is in play, so a taller
             -- token can't bleed into the next row. Wrapped-row height depends
             -- on final width, so it's filled in below.
-            if not skinData.wrap then
+            if not entry.wrap then
                 local hgt = line.left:GetStringHeight() or FONT_SIZE
-                if skinData.r then
+                if entry.r then
                     local rh = line.right:GetStringHeight() or 0
                     if rh > hgt then hgt = rh end
                 end
@@ -1430,21 +1430,21 @@ do
                 -- above and below the text; the padded band is the rect the
                 -- overlay button and its hover wash cover.
                 if
-                    skinData.action
-                    or skinData.actionToy
-                    or skinData.actionMacro
-                    or skinData.actionHouse
-                    or skinData._padBand
+                    entry.action
+                    or entry.actionToy
+                    or entry.actionMacro
+                    or entry.actionHouse
+                    or entry._padBand
                 then
                     hgt = hgt + 4
                 end
-                skinData._h = hgt
+                entry._h = hgt
             end
         end
-        for i = dataCount + 1, #rowList do
-            rowList[i].left:Hide()
-            rowList[i].right:Hide()
-            HideCols(rowList[i], 1)
+        for i = dataCount + 1, #rows do
+            rows[i].left:Hide()
+            rows[i].right:Hide()
+            HideCols(rows[i], 1)
         end
 
         -- The sub-column block is as wide as its widest token per column plus
@@ -1463,73 +1463,73 @@ do
         if anyWrap then
             if maxWrap > innerW then innerW = maxWrap end
             for i = 1, dataCount do
-                local skinData = payload[i]
-                if skinData.wrap then
-                    local leftX = rowList[i].left
+                local entry = data[i]
+                if entry.wrap then
+                    local leftX = rows[i].left
                     leftX:SetWordWrap(true)
                     leftX:SetWidth(innerW)
                     local hgt = leftX:GetStringHeight() or FONT_SIZE
                     if
-                        skinData.action
-                        or skinData.actionToy
-                        or skinData.actionMacro
-                        or skinData.actionHouse
-                        or skinData._padBand
+                        entry.action
+                        or entry.actionToy
+                        or entry.actionMacro
+                        or entry.actionHouse
+                        or entry._padBand
                     then
                         hgt = hgt + 4
                     end
-                    skinData._h = hgt
+                    entry._h = hgt
                 end
             end
         end
         for i = 1, dataCount do
-            local skinData = payload[i]
-            skinData._h = skinData._h or FONT_SIZE
-            totalH = totalH + skinData._h + (i > 1 and ROW_GAP or 0)
+            local entry = data[i]
+            entry._h = entry._h or FONT_SIZE
+            totalH = totalH + entry._h + (i > 1 and ROW_GAP or 0)
         end
 
         local wid = innerW + PAD * 2
         local hgt = totalH + PAD * 2
-        tipText:SetSize(max(60, wid), max(24, hgt))
+        tip:SetSize(max(60, wid), max(24, hgt))
 
         local posY = -PAD
         for i = 1, dataCount do
-            local skinData = payload[i]
-            local line = rowList[i]
+            local entry = data[i]
+            local line = rows[i]
             -- Text sits 4px into a clickable row's padded band (centered);
             -- d._y keeps the band's top so the overlay covers all of it.
             local ty = posY
             if
-                skinData.action
-                or skinData.actionToy
-                or skinData.actionMacro
-                or skinData.actionHouse
-                or skinData._padBand
+                entry.action
+                or entry.actionToy
+                or entry.actionMacro
+                or entry.actionHouse
+                or entry._padBand
             then
                 ty = posY - 2
             end
             line.left:ClearAllPoints()
-            line.left:SetPoint("TOPLEFT", tipText, "TOPLEFT", PAD, ty)
-            if skinData.r then
+            line.left:SetPoint("TOPLEFT", tip, "TOPLEFT", PAD, ty)
+            if entry.r then
                 line.right:ClearAllPoints()
-                line.right:SetPoint("TOPRIGHT", tipText, "TOPRIGHT", -PAD, ty)
+                line.right:SetPoint("TOPRIGHT", tip, "TOPRIGHT", -PAD, ty)
             end
-            if skinData.ncols then
+            if entry.ncols then
                 -- Walk columns right to left so the block ends flush with the
                 -- tip's right edge, where a plain right string would land.
                 -- Each token anchors by its own right edge at natural width.
                 local off = PAD
                 for c = colCount, 1, -1 do
-                    local fontStr = c <= skinData.ncols and line.cols[c]
+                    local fontStr = c <= entry.ncols and line.cols[c]
                     if fontStr then
                         fontStr:ClearAllPoints()
-                        fontStr:SetPoint("TOPRIGHT", tipText, "TOPRIGHT", -off, ty)
+                        fontStr:SetPoint("TOPRIGHT", tip, "TOPRIGHT", -off, ty)
                     end
                     off = off + (colW[c] or 0) + (c > 1 and TOKEN_GAP or 0)
                 end
             end
-            skinData._y = posY
-            posY = posY - skinData._h - ROW_GAP
+            entry._y = posY
+            posY = posY - entry._h - ROW_GAP
         end
 
         -- Interactive overlay: one secure spell button per action row, spanning
@@ -1540,49 +1540,49 @@ do
         interactive = false
         if not InCombatLockdown() then
             for i = 1, dataCount do
-                local skinData = payload[i]
-                if skinData.action or skinData.actionToy or skinData.actionMacro or skinData.actionHouse then
+                local entry = data[i]
+                if entry.action or entry.actionToy or entry.actionMacro or entry.actionHouse then
                     interactive = true
                     -- Re-attach the host: REGEN_DISABLED detaches it (and the
                     -- buttons) from the tip at every combat start.
                     if activeActions == 0 then
                         local owner = EnsureActionHost()
                         owner:ClearAllPoints()
-                        owner:SetAllPoints(tipText)
+                        owner:SetAllPoints(tip)
                         -- Follow the tip up if it outranked GameTooltip this show.
-                        local hw = tipText:GetFrameLevel() + 10
+                        local hw = tip:GetFrameLevel() + 10
                         if owner:GetFrameLevel() < hw then owner:SetFrameLevel(hw) end
                     end
                     local widget = AcquireActionButton()
                     -- Pooled reuse swaps type + payload; the unused payload is
                     -- cleared so a recycled button can never fire a stale one.
-                    local hgt = skinData.actionHouse
-                        and not skinData.actionHouse.returnTrip
-                        and skinData.actionHouse.house
+                    local hgt = entry.actionHouse
+                        and not entry.actionHouse.returnTrip
+                        and entry.actionHouse.house
                     widget:SetAttribute("house-neighborhood-guid", hgt and hgt.neighborhoodGUID or nil)
                     widget:SetAttribute("house-guid", hgt and hgt.houseGUID or nil)
                     widget:SetAttribute("house-plot-id", hgt and hgt.plotID or nil)
-                    if skinData.action then
+                    if entry.action then
                         widget:SetAttribute("type", "spell")
-                        widget:SetAttribute("spell", skinData.action)
+                        widget:SetAttribute("spell", entry.action)
                         widget:SetAttribute("toy", nil)
                         widget:SetAttribute("macrotext", nil)
-                    elseif skinData.actionToy then
+                    elseif entry.actionToy then
                         widget:SetAttribute("type", "toy")
-                        widget:SetAttribute("toy", skinData.actionToy)
+                        widget:SetAttribute("toy", entry.actionToy)
                         widget:SetAttribute("spell", nil)
                         widget:SetAttribute("macrotext", nil)
-                    elseif skinData.actionHouse then
+                    elseif entry.actionHouse then
                         widget:SetAttribute(
                             "type",
-                            skinData.actionHouse.returnTrip and "returnhome" or "teleporthome"
+                            entry.actionHouse.returnTrip and "returnhome" or "teleporthome"
                         )
                         widget:SetAttribute("spell", nil)
                         widget:SetAttribute("toy", nil)
                         widget:SetAttribute("macrotext", nil)
                     else
                         widget:SetAttribute("type", "macro")
-                        widget:SetAttribute("macrotext", skinData.actionMacro)
+                        widget:SetAttribute("macrotext", entry.actionMacro)
                         widget:SetAttribute("spell", nil)
                         widget:SetAttribute("toy", nil)
                     end
@@ -1596,14 +1596,14 @@ do
         HideClickButtons()
         local anyWheel = false
         for i = 1, dataCount do
-            local skinData = payload[i]
-            if skinData.onClick then
+            local entry = data[i]
+            if entry.onClick then
                 interactive = true
                 local widget = AcquireClickButton()
-                local callback = skinData.onClick
+                local callback = entry.onClick
                 PlaceRowOverlay(widget, i, innerW)
                 widget:SetScript("OnClick", function(_, mouseButton) callback(mouseButton) end)
-                local wcb = skinData.onWheel
+                local wcb = entry.onWheel
                 if wcb then
                     anyWheel = true
                     widget:EnableMouseWheel(true)
@@ -1612,10 +1612,10 @@ do
             end
         end
         -- The tip body swallows the wheel only while a row takes it (see EnsureTip).
-        tipText:EnableMouseWheel(anyWheel)
+        tip:EnableMouseWheel(anyWheel)
 
         if forceInteractive then interactive = true end
-        tipText:EnableMouse(interactive)
+        tip:EnableMouse(interactive)
         if interactive then
             StartKeepAlive()
         else
@@ -1626,7 +1626,7 @@ do
         -- left/right V) with a 6px gap, centered on the hovered block along
         -- the bar axis, clamped to screen. Owner coords convert through
         -- effective scale first since blocks carry their own Content Scale.
-        tipText:ClearAllPoints()
+        tip:ClearAllPoints()
         local barFrame = owner:GetParent()
         while barFrame do
             local num = barFrame.GetName and barFrame:GetName()
@@ -1636,7 +1636,7 @@ do
         local ocx, ocy = owner:GetCenter()
         if barFrame and ocx then
             local os = owner:GetEffectiveScale()
-            local ts = tipText:GetEffectiveScale()
+            local ts = tip:GetEffectiveScale()
             local bcx, bcy = barFrame:GetCenter()
             local bs = barFrame:GetEffectiveScale()
             local uiScale = UIParent:GetEffectiveScale()
@@ -1646,16 +1646,16 @@ do
                 -- Vertical bar: open toward the roomier horizontal side.
                 local oy = (ocy * os - bcy * bs) / ts
                 if bcx * bs < halfW then
-                    tipText:SetPoint("LEFT", barFrame, "RIGHT", 6, oy)
+                    tip:SetPoint("LEFT", barFrame, "RIGHT", 6, oy)
                 else
-                    tipText:SetPoint("RIGHT", barFrame, "LEFT", -6, oy)
+                    tip:SetPoint("RIGHT", barFrame, "LEFT", -6, oy)
                 end
             else
                 local ox = (ocx * os - bcx * bs) / ts
                 if bcy * bs < halfH then
-                    tipText:SetPoint("BOTTOM", barFrame, "TOP", ox, 6)
+                    tip:SetPoint("BOTTOM", barFrame, "TOP", ox, 6)
                 else
-                    tipText:SetPoint("TOP", barFrame, "BOTTOM", ox, -6)
+                    tip:SetPoint("TOP", barFrame, "BOTTOM", ox, -6)
                 end
             end
         else
@@ -1663,39 +1663,39 @@ do
             -- own screen half.
             local half = UIParent:GetHeight() / 2
             if ocy and ocy < half then
-                tipText:SetPoint("BOTTOM", owner, "TOP", 0, 6)
+                tip:SetPoint("BOTTOM", owner, "TOP", 0, 6)
             else
-                tipText:SetPoint("TOP", owner, "BOTTOM", 0, -6)
+                tip:SetPoint("TOP", owner, "BOTTOM", 0, -6)
             end
         end
-        tipText:Show()
+        tip:Show()
     end
 
     function mod.Tip_Hide(ownerFrame)
-        if not tipText then return end
+        if not tip then return end
         if ownerFrame and owner ~= ownerFrame then return end
         owner = nil
         HideActionRow()
         HideClickButtons()
         CancelKeepAlive()
         interactive = false
-        tipText:EnableMouse(false)
-        tipText:EnableMouseWheel(false)
-        tipText:Hide()
+        tip:EnableMouse(false)
+        tip:EnableMouseWheel(false)
+        tip:Hide()
     end
 
     -- Owner OnLeave hook: an interactive tip defers to its own keep-alive poll (so the
     -- cursor can move onto it to click a row); a plain tip hides immediately.
     function mod.Tip_HideUnlessInteractive(ownerFrame)
-        if not tipText then return end
+        if not tip then return end
         if ownerFrame and owner ~= ownerFrame then return end
         if interactive then return end
         mod.Tip_Hide(ownerFrame)
     end
 
     function mod.Tip_IsOwned(ownerFrame)
-        if not tipText then return false end
-        return tipText:IsShown() and owner == ownerFrame
+        if not tip then return false end
+        return tip:IsShown() and owner == ownerFrame
     end
 
     -- Force the tip into interactive (hover-persistent) mode even with no
