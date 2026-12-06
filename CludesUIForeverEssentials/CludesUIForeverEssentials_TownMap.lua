@@ -82,13 +82,13 @@ local MAP_ART = {
 }
 local ROUND_ART = { spirit = true }
 
-local payload
+local townData
 local function TownData()
-    if not payload then
-        payload = module.TownMapData()
+    if not townData then
+        townData = module.TownMapData()
         module.TownMapData = nil
     end
-    return payload
+    return townData
 end
 
 --- The service NPCs by map, for other features (Professions' gathering trainers).
@@ -100,10 +100,11 @@ local function PlayerFaction() return UnitFactionGroup("player") == "Horde" and 
 -------------------------------------------------------------------------------
 --  Pin art
 -------------------------------------------------------------------------------
-local function ArtExists(art) return art:find("\\", 1, true) ~= nil end
+-- A file path, not an atlas name.
+local function IsFilePath(art) return art:find("\\", 1, true) ~= nil end
 
 local function SetPinArt(iconTex, art)
-    if ArtExists(art) then return iconTex:SetTexture(art) end
+    if IsFilePath(art) then return iconTex:SetTexture(art) end
     if not C_Texture.GetAtlasInfo(art) then return false end
     iconTex:SetAtlas(art)
     return true
@@ -203,11 +204,11 @@ end
 
 local function AnchorPin(p)
     local canvas = layer:GetParent()
-    local wid, hgt = canvas:GetSize()
-    local cs = canvas:GetScale()
-    p:SetScale(1 / cs)
+    local width, height = canvas:GetSize()
+    local scale = canvas:GetScale()
+    p:SetScale(1 / scale)
     p:ClearAllPoints()
-    p:SetPoint("CENTER", canvas, "TOPLEFT", p.x * wid * cs, -p.y * hgt * cs)
+    p:SetPoint("CENTER", canvas, "TOPLEFT", p.x * width * scale, -p.y * height * scale)
 end
 
 local function ClearPins()
@@ -244,11 +245,11 @@ local function DrawPins()
     if not Enabled() then return end
     local mapID = MainMap(WorldMapFrame:GetMapID())
     if not mapID then return end
-    local skinData = TownData()
+    local data = TownData()
     local faction = PlayerFaction()
     local _, class = UnitClass("player")
-    local shops = not Get("capitalsOnly") or skinData.capitals[mapID]
-    for _, entries in ipairs({ skinData.npcs[mapID], skinData.mail[mapID], skinData.spirit[mapID] }) do
+    local shops = not Get("capitalsOnly") or data.capitals[mapID]
+    for _, entries in ipairs({ data.npcs[mapID], data.mail[mapID], data.spirit[mapID] }) do
         for _, npc in ipairs(entries or EMPTY) do
             if ShowNpc(npc, faction, class, shops) then AddPin(npc) end
         end
@@ -326,15 +327,15 @@ local function RefreshMinimap()
         and (Get("minimapMail") or Get("minimapSpirit"))
         and C_Map.GetBestMapForUnit("player")
     if map then
-        local skinData, faction = TownData(), PlayerFaction()
+        local data, faction = TownData(), PlayerFaction()
         local same = MainMap(map)
         if Get("minimapMail") and Get("mail") then
-            for _, s in ipairs(skinData.mail[same] or EMPTY) do
+            for _, s in ipairs(data.mail[same] or EMPTY) do
                 if (s[7] or ""):find(faction, 1, true) then spots[#spots + 1] = s end
             end
         end
         if Get("minimapSpirit") and Get("spirit") then
-            for _, s in ipairs(skinData.spirit[same] or EMPTY) do
+            for _, s in ipairs(data.spirit[same] or EMPTY) do
                 if (s[7] or ""):find(faction, 1, true) then spots[#spots + 1] = s end
             end
         end

@@ -4,7 +4,7 @@ if not (CludesUI and CludesUI.IS_FOREVER) then return end
 --  CludesUIForeverEssentials_ThreatFeed.lua  (WoW Forever only)
 --  The threat list for the Damage Meters "Threat" meter type: the threat
 --  meter's data and settings (tracked unit, pets, pull aggro line, displayed
---  value, highlight colours) handed over as rows a Damage Meters window paints
+--  value, highlight colors) handed over as rows a Damage Meters window paints
 --  in its own style. Damage Meters starts it while one of its windows shows
 --  the list and stops it when none does, whatever the threat meter window's
 --  own state. The two read through separate collectors, so neither rewrites
@@ -33,9 +33,9 @@ local RequestUpdate
 
 -- "1.", "2.", ... built once each. The pull line takes no rank.
 local RANKS = setmetatable({}, {
-    __index = function(tbl, index)
+    __index = function(cache, index)
         local s = index .. "."
-        tbl[index] = s
+        cache[index] = s
         return s
     end,
 })
@@ -74,28 +74,28 @@ end
 -- One row: the fields a Damage Meters row reads, plus the threat ones
 -- (rankText, threatText, threatColor, threatPet). The value text is rebuilt only
 -- when its numbers or the unit style change.
-local function FillRow(region, e, rank, cfg)
+local function FillRow(row, e, rank, cfg)
     local unitToken = e.unit
     if e.pull then
-        region.name, region.classFilename, region.specIconID = CludesUI.L("Pull Aggro"), nil, nil
-        region.rankText, region.threatColor = "", cfg.pullColor
+        row.name, row.classFilename, row.specIconID = CludesUI.L("Pull Aggro"), nil, nil
+        row.rankText, row.threatColor = "", cfg.pullColor
     else
         local class = mod.ClassOf(unitToken)
         local name = CUI.WithSurname(UnitName(unitToken))
         if not issecretvalue(name) and name == nil then name = unitToken end
-        region.name, region.classFilename = name, class
+        row.name, row.classFilename = name, class
         if e.isPet then
-            region.specIconID = PET_ICON
+            row.specIconID = PET_ICON
         else
-            region.specIconID = class and SpecIcon(unitToken, class) or nil
+            row.specIconID = class and SpecIcon(unitToken, class) or nil
         end
-        region.rankText = RANKS[rank]
-        region.threatColor = (e.own and cfg.playerColor) or (e.tanking and cfg.tankColor) or nil
+        row.rankText = RANKS[rank]
+        row.threatColor = (e.own and cfg.playerColor) or (e.tanking and cfg.tankColor) or nil
     end
-    region.threatPet = e.isPet == true
-    region.isLocalPlayer = e.own == true
-    region.totalAmount = e.raw
-    region.threatScaled = e.scaled
+    row.threatPet = e.isPet == true
+    row.isLocalPlayer = e.own == true
+    row.totalAmount = e.raw
+    row.threatScaled = e.scaled
     local raw = cfg.showValue and e.raw or nil
     local pct
     if cfg.showPercent and not (e.pull and raw) then
@@ -106,21 +106,21 @@ local function FillRow(region, e, rank, cfg)
         end
     end
     if
-        region.threatText == nil
-        or region._raw ~= raw
-        or region._pct ~= pct
-        or region._units ~= units
-        or region._fmt ~= fmtGen
+        row.threatText == nil
+        or row._raw ~= raw
+        or row._pct ~= pct
+        or row._units ~= units
+        or row._fmt ~= fmtGen
     then
-        region._raw, region._pct, region._units, region._fmt = raw, pct, units, fmtGen
+        row._raw, row._pct, row._units, row._fmt = raw, pct, units, fmtGen
         if raw and pct then
-            region.threatText = format("%s  %.0f%%", CUI.AbbreviateNumber(raw, units), pct)
+            row.threatText = format("%s  %.0f%%", CUI.AbbreviateNumber(raw, units), pct)
         elseif raw then
-            region.threatText = CUI.AbbreviateNumber(raw, units)
+            row.threatText = CUI.AbbreviateNumber(raw, units)
         elseif pct then
-            region.threatText = format("%.0f%%", pct)
+            row.threatText = format("%.0f%%", pct)
         else
-            region.threatText = ""
+            row.threatText = ""
         end
     end
 end
@@ -144,13 +144,13 @@ local function Build()
     for index = 1, total do
         local entry = entries[index]
         if not entry.pull then rank = rank + 1 end
-        local region = pool[index]
-        if not region then
-            region = {}
-            pool[index] = region
+        local row = pool[index]
+        if not row then
+            row = {}
+            pool[index] = row
         end
-        FillRow(region, entry, rank, c)
-        sources[index] = region
+        FillRow(row, entry, rank, c)
+        sources[index] = row
     end
     for index = had, total + 1, -1 do
         sources[index] = nil
