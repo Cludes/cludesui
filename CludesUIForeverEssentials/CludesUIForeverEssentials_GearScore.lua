@@ -10,7 +10,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  two-hander takes both hands' weight. The constants are fitted to WoW
 --  Forever's own item table (build 1.60.1).
 --  Its color: its share of a level's goal, epics five levels over it
---  (grey, white, green, blue, purple, then orange at the goal).
+--  (gray, white, green, blue, purple, then orange at the goal).
 --  Shown on player tooltips (yours from your gear; others' from any inspect,
 --  and the player you hover is inspected in the background, one at a time,
 --  out of combat and in range), under your level on the character sheet,
@@ -34,7 +34,7 @@ local TOTAL = 0
 for _, slot in ipairs(ORDER) do
     TOTAL = TOTAL + SLOTS[slot]
 end
--- The color ramp: { share, r, g, b }, grey -> white -> green -> blue -> purple -> orange.
+-- The color ramp: { share, r, g, b }, gray -> white -> green -> blue -> purple -> orange.
 local RAMP = {
     { 0.00, 0.62, 0.62, 0.62 }, { 0.15, 1.00, 1.00, 1.00 }, { 0.25, 0.78, 1.00, 0.70 },
     { 0.35, 0.50, 1.00, 0.40 }, { 0.45, 0.12, 1.00, 0.00 }, { 0.55, 0.20, 0.75, 1.00 },
@@ -96,7 +96,7 @@ function Score.Goal(level)
     return Score.Epic(math.min(level or 60, 60) + 5, 4)
 end
 
-function Score.Colour(share)
+function Score.Color(share)
     share = math.max(0, math.min(1, share))
     for index = 2, #RAMP do
         local high = RAMP[index]
@@ -109,10 +109,10 @@ function Score.Colour(share)
     return 1, 0.5, 0
 end
 
--- "26.4" in its colour, and "92%" of the level's goal.
+-- "26.4" in its color, and "92%" of the level's goal.
 function Score.Text(score, level)
     local share = score / Score.Goal(level)
-    local hex = CUI.HexColor(Score.Colour(share))
+    local hex = CUI.HexColor(Score.Color(share))
     return ("%s%.1f|r"):format(hex, score), ("%s%d%%|r"):format(hex, math.floor(math.min(share, 1) * 100 + 0.5))
 end
 

@@ -4,9 +4,9 @@ if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 --  CludesUIForeverEssentials_GreyQuests.lua  (WoW Forever only)
 --  Grey Quest Note: after each new level, a chat line names the quests in
---  your log that have just turned grey (they now give little experience),
+--  your log that have just turned gray (they now give little experience),
 --  so you can hand them in or drop them before the log fills up. Quests
---  that were grey already are not named again, and finished ones are left
+--  that were gray already are not named again, and finished ones are left
 --  out (they only need handing in).
 -------------------------------------------------------------------------------
 local _, module = ...
@@ -16,14 +16,14 @@ local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
 
 local DELAY = 2 -- seconds after the level-up: the new level has reached the quest log
 
-local known = {} -- questID -> true for quests already grey
+local known = {} -- questID -> true for quests already gray
 
 local function Say(text)
     CUI.Print("|cff4cc9f0" .. CUI.L("Gray Quests:") .. "|r " .. CUI.SentenceCase(text))
 end
 
--- The quests in the log that are grey and not finished: { [questID] = title }.
-local function GreyNow()
+-- The quests in the log that are gray and not finished: { [questID] = title }.
+local function GrayNow()
     local list = {}
     if not (C_QuestLog.GetNumQuestLogEntries and C_QuestLog.IsQuestTrivial) then return list end
     for i = 1, C_QuestLog.GetNumQuestLogEntries() or 0 do
@@ -38,12 +38,12 @@ end
 
 local function Remember()
     wipe(known)
-    for id in pairs(GreyNow()) do known[id] = true end
+    for id in pairs(GrayNow()) do known[id] = true end
 end
 
 local function Report()
     local fresh = {}
-    for id, title in pairs(GreyNow()) do
+    for id, title in pairs(GrayNow()) do
         if not known[id] then fresh[#fresh + 1] = title end
         known[id] = true
     end
@@ -65,11 +65,11 @@ events:SetScript("OnEvent", function(_, event, questID)
             if Enabled() then Report() end
         end)
     elseif event == "QUEST_ACCEPTED" then
-        -- A quest picked up grey is no news either.
+        -- A quest picked up gray is no news either.
         questID = not (issecretvalue and issecretvalue(questID)) and questID or nil
         if questID and C_QuestLog.IsQuestTrivial and C_QuestLog.IsQuestTrivial(questID) then known[questID] = true end
     else
-        -- Login or reload: what is grey now is known, not news.
+        -- Login or reload: what is gray now is known, not news.
         Remember()
     end
 end)

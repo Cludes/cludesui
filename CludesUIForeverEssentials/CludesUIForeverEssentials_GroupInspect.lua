@@ -103,7 +103,7 @@ local function AskNext()
         if UnitExists(unitToken) and UnitIsConnected(unitToken) then
             if UnitIsUnit(unitToken, "player") then
                 Read(unitToken)
-            elseif CanInspect(unitToken, false) and not InCombatLockdown() then
+            elseif CanInspect(unitToken, false) and not InCombatLockdown() and not Secret(UnitGUID(unitToken)) then
                 asking = { unit = unitToken, guid = UnitGUID(unitToken) }
                 NotifyInspect(unitToken)
                 C_Timer.After(PACE, function()

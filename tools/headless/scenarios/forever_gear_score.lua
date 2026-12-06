@@ -39,8 +39,9 @@ for _, slot in ipairs({ 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 
     full[slot] = "L30Q4"
 end
 OUT:write(("== full epic 30 set: %.2f | empty: %.2f\n"):format(S.Links(full), S.Links({})))
-local r, g, b = S.Colour(1)
-OUT:write(("== colour at the goal: %.2f %.2f %.2f; at 50%%: %.2f %.2f %.2f\n"):format(r, g, b, S.Colour(0.5)))
+local Color = S.Color or S.Colour
+local r, g, b = Color(1)
+OUT:write(("== color at the goal: %.2f %.2f %.2f; at 50%%: %.2f %.2f %.2f\n"):format(r, g, b, Color(0.5)))
 
 -- The inspect sheet's line: another level 30 in level 20 greens, no weapons.
 rawset(_G, "UnitExists", function() return true end)
