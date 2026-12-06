@@ -12,8 +12,7 @@ CludesUIDB.dungeonMap = { enabled = true, autoShow = true }
 HARNESS_FIRE_EVENT("PLAYER_ENTERING_WORLD", false, false)
 for _ = 1, 20 do HARNESS_ADVANCE(0.1) end
 
-local dot = DM.You()
-local canvas = dot:GetParent()
+local canvas = DM.Canvas()
 local function PinFor(entry)
     for _, child in ipairs({ canvas:GetChildren() }) do
         if child.entry == entry and child:IsShown() then return child end
@@ -44,8 +43,7 @@ pin:GetScript("OnMouseUp")(pin, "RightButton")
 local _, _, same = DM.State()
 OUT:write("== right-click does nothing: next " .. same.boss.name .. "\n")
 
--- The pin's tooltip, before and after a hand mark, and the footer's corner
--- (the map learning its line-up while the game gives a position).
+-- The pin's tooltip, before and after a hand mark.
 local tip = {}
 GameTooltip.AddLine = function(_, text) tip[#tip + 1] = tostring(text) end
 local function Tip()
@@ -56,7 +54,3 @@ end
 OUT:write("== pin tooltip: " .. Tip() .. "\n")
 pin:GetScript("OnMouseUp")(pin, "LeftButton")
 OUT:write("== pin tooltip, marked: " .. Tip() .. "\n")
-UnitPosition = function() return 100, 200, 0, 36 end
-DM.DrawYou()
-local _, _, _, yards = DM.You()
-OUT:write("== footer corner with a position: " .. tostring(yards:GetText()) .. "\n")
