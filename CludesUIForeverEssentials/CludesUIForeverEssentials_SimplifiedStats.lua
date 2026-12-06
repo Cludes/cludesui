@@ -81,13 +81,13 @@ local function BuildStatRules()
     prefixRules = {}
     -- label text -> hue, for the short lines
     statLabels = {}
-    for _, frame in ipairs({
+    for _, prefix in ipairs({
         { ITEM_SET_BONUS, "set" },
         { ITEM_SET_BONUS_GRAY, "set", true },
         { ENCHANTED_TOOLTIP_LINE, "enchant" },
     }) do
-        local pat = PrefixPattern(frame[1])
-        if pat then prefixRules[#prefixRules + 1] = { pat = pat, kind = frame[2], gray = frame[3] } end
+        local pat = PrefixPattern(prefix[1])
+        if pat then prefixRules[#prefixRules + 1] = { pat = pat, kind = prefix[2], gray = prefix[3] } end
     end
     -- The "Equip: " every stat format starts with; set bonuses carry the rest.
     local equip = type(ITEM_SPELL_TRIGGER_ONEQUIP) == "string" and ITEM_SPELL_TRIGGER_ONEQUIP
@@ -123,10 +123,10 @@ local function BuildStatRules()
         }
     end
     local function AddPair(key, labelText, hex, label2, hex2)
-        for _, skinData in ipairs({ { "+", "_INCREASE" }, { "-", "_DECREASE" } }) do
-            local outs = { { 1, skinData[1], labelText, hex } }
-            if label2 then outs[2] = { 1, skinData[1], label2, hex2 } end
-            Rule(key .. skinData[2], outs, label2 ~= nil)
+        for _, sign in ipairs({ { "+", "_INCREASE" }, { "-", "_DECREASE" } }) do
+            local outs = { { 1, sign[1], labelText, hex } }
+            if label2 then outs[2] = { 1, sign[1], label2, hex2 } end
+            Rule(key .. sign[2], outs, label2 ~= nil)
         end
     end
     -- One figure for damage and healing: Spell Damage + Spell Healing, or one
@@ -135,11 +135,11 @@ local function BuildStatRules()
     AddPair("SPELL_DAMAGE", "ITEM_MOD_SPELL_DAMAGE_DONE_SHORT", SP)
     AddPair("SPELL_HEALING", "ITEM_MOD_SPELL_HEALING_DONE_SHORT", HEAL)
     -- "healing done by up to %1$d and damage done by up to %2$d"
-    for _, hgt in ipairs({ { "+", "INCREASE" }, { "-", "DECREASE" } }) do
-        for _, skinData in ipairs({ { "+", "INCREASE" }, { "-", "DECREASE" } }) do
-            Rule("SPELL_HEALING_" .. hgt[2] .. "_DAMAGE_" .. skinData[2], {
-                { 1, hgt[1], "ITEM_MOD_SPELL_HEALING_DONE_SHORT", HEAL },
-                { 2, skinData[1], "ITEM_MOD_SPELL_DAMAGE_DONE_SHORT", SP },
+    for _, healSign in ipairs({ { "+", "INCREASE" }, { "-", "DECREASE" } }) do
+        for _, damageSign in ipairs({ { "+", "INCREASE" }, { "-", "DECREASE" } }) do
+            Rule("SPELL_HEALING_" .. healSign[2] .. "_DAMAGE_" .. damageSign[2], {
+                { 1, healSign[1], "ITEM_MOD_SPELL_HEALING_DONE_SHORT", HEAL },
+                { 2, damageSign[1], "ITEM_MOD_SPELL_DAMAGE_DONE_SHORT", SP },
             }, true)
         end
     end
@@ -170,7 +170,7 @@ local function BuildStatRules()
     AddPair("MANA_REGEN", "ITEM_MOD_POWER_REGEN0_SHORT", HUE.mp5)
     AddPair("HEALTH_REGEN", "ITEM_MOD_HEALTH_REGEN_SHORT", HUE.hp5)
     -- TOOLTIP_ITEM_STAT_SKILL_<k> -> ITEM_MOD_<v>_SHORT
-    for k, val in pairs({
+    for skill, modName in pairs({
         ALCHEMY = "ALCHEMY",
         AXES = "AXES",
         BLACKSMITHING = "BLACKSMITHING",
@@ -198,7 +198,7 @@ local function BuildStatRules()
         THROWN_WEAPONS = "THROWN",
         WANDS = "WANDS",
     }) do
-        AddPair("SKILL_" .. k, "ITEM_MOD_" .. val .. "_SHORT", GRAY)
+        AddPair("SKILL_" .. skill, "ITEM_MOD_" .. modName .. "_SHORT", GRAY)
     end
 
     local function Name(labelText, hex)
@@ -207,9 +207,9 @@ local function BuildStatRules()
     -- The label a format leaves once its sign and number are removed.
     local function Label(fmt, hex, ...)
         if type(fmt) ~= "string" then return end
-        local frame = fmt:gsub("%%%d%$", "%%"):gsub("%%c", "")
-        local success, sample = pcall(string.format, frame, 0, ...)
-        if not success then return end
+        local plain = fmt:gsub("%%%d%$", "%%"):gsub("%%c", "")
+        local ok, sample = pcall(string.format, plain, 0, ...)
+        if not ok then return end
         Name(sample:gsub("[%+%-]?0", "", 1):match("^%s*(.-)%s*$"), hex)
     end
     for _, a in ipairs({
@@ -245,11 +245,11 @@ local function LabelNum(n) return Num(n, labelHex) end
 
 -- A short line with its label colored, or nil when the line is not a
 -- known label and a number.
-local function ColorStatLabel(textValue)
+local function ColorStatLabel(text)
     for labelText, hex in pairs(statLabels) do
-        local s, e = textValue:find(labelText, 1, true)
+        local s, e = text:find(labelText, 1, true)
         if s then
-            local before, after = textValue:sub(1, s - 1), textValue:sub(e + 1)
+            local before, after = text:sub(1, s - 1), text:sub(e + 1)
             if (before .. after):match("^%s*[%+%-]?[%d,.]+%%?%s*$") then
                 local num = "[%+%-]?[%d,.]+%%?"
                 labelHex = hex
@@ -266,24 +266,24 @@ end
 
 -- The simplified text for one tooltip line, or nil when no rule matches.
 -- bare: the text has no "Equip: " (a set bonus).
-local function SimplifyStatLine(textValue, bare)
-    for _, region in ipairs(statRules) do
-        local pat = bare and region.barePat or (not bare and region.pat)
+local function SimplifyStatLine(text, bare)
+    for _, rule in ipairs(statRules) do
+        local pat = bare and rule.barePat or (not bare and rule.pat)
         -- At most two figures per format (the healing + damage lines).
         local c1, c2
         if pat then
-            c1, c2 = textValue:match(pat)
+            c1, c2 = text:match(pat)
         end
         if c1 then
             local result = {}
-            for index, o in ipairs(region.outs) do
-                result[index] = o[2] .. ((region.slot[o[1]] == 2) and c2 or c1) .. region.pct
+            for index, o in ipairs(rule.outs) do
+                result[index] = o[2] .. ((rule.slot[o[1]] == 2) and c2 or c1) .. rule.pct
             end
-            if mergeOn and region.merge and result[1] == result[2] then
+            if mergeOn and rule.merge and result[1] == result[2] then
                 return Stat(result[1], ITEM_MOD_SPELL_POWER_SHORT, HUE.sp)
             end
-            for index, o in ipairs(region.outs) do
-                result[index] = Stat(result[index], region.labels[index], o[4])
+            for index, o in ipairs(rule.outs) do
+                result[index] = Stat(result[index], rule.labels[index], o[4])
             end
             return table.concat(result, "\n")
         end
@@ -296,9 +296,9 @@ local function PrefixNewline() return "\n" .. linePre end
 
 -- A set bonus or enchant line, rewritten after its prefix; false when the
 -- line has a prefix but nothing to change, nil when it has none.
-local function PrefixedLine(textValue, shortenOn)
+local function PrefixedLine(text, shortenOn)
     for _, p in ipairs(prefixRules) do
-        local pre, inner = textValue:match(p.pat)
+        local pre, inner = text:match(p.pat)
         if pre then
             local result
             if p.kind == "set" then
@@ -340,8 +340,8 @@ local function SimplifyStatsHook(tooltip)
     local shortenOn, colors = F.Get("shorten"), F.Get("colors")
     if not (shortenOn or colors) then return end
     if not tooltip or not tooltip.GetName then return end
-    local success, name = pcall(tooltip.GetName, tooltip)
-    if not success or not name or not SHOWN_TIPS[name] then return end
+    local ok, name = pcall(tooltip.GetName, tooltip)
+    if not ok or not name or not SHOWN_TIPS[name] then return end
     if not statRules then BuildStatRules() end
     local equip = ITEM_SPELL_TRIGGER_ONEQUIP
     if type(equip) ~= "string" then return end
@@ -354,28 +354,28 @@ local function SimplifyStatsHook(tooltip)
     end
     local changed
     for index = 2, tooltip:NumLines() do
-        local fontStr = _G[name .. "TextLeft" .. index]
-        local textValue = fontStr and fontStr:GetText()
-        if textValue and not issecretvalue(textValue) then
-            local isEquip = textValue:find(equip, 1, true) == 1
-            if isEquip or textValue:find("%d") then
-                local new = memo[textValue]
+        local line = _G[name .. "TextLeft" .. index]
+        local text = line and line:GetText()
+        if text and not issecretvalue(text) then
+            local isEquip = text:find(equip, 1, true) == 1
+            if isEquip or text:find("%d") then
+                local new = memo[text]
                 if new == nil then
                     if isEquip then
-                        if shortenOn then new = SimplifyStatLine(textValue) end
+                        if shortenOn then new = SimplifyStatLine(text) end
                     else
-                        new = PrefixedLine(textValue, shortenOn)
-                        if new == nil and colorOn then new = ColorStatLabel(textValue) end
+                        new = PrefixedLine(text, shortenOn)
+                        if new == nil and colorOn then new = ColorStatLabel(text) end
                     end
                     if memoN >= MEMO_MAX then
                         wipe(memo)
                         memoN = 0
                     end
-                    memo[textValue] = new or false
+                    memo[text] = new or false
                     memoN = memoN + 1
                 end
                 if new then
-                    fontStr:SetText(new)
+                    line:SetText(new)
                     changed = true
                 end
             end
@@ -392,8 +392,8 @@ TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, SimplifyStats
 if TooltipComparisonManager and TooltipComparisonManager.SetItemTooltip then
     hooksecurefunc(TooltipComparisonManager, "SetItemTooltip", function(mgr, isPrimaryTooltip)
         local tips = mgr.tooltip and mgr.tooltip.shoppingTooltips
-        local tipText = tips and tips[isPrimaryTooltip and 1 or 2]
-        if tipText then SimplifyStatsHook(tipText) end
+        local shopping = tips and tips[isPrimaryTooltip and 1 or 2]
+        if shopping then SimplifyStatsHook(shopping) end
     end)
 end
 

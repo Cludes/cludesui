@@ -55,11 +55,11 @@ local function StatsHidden()
 end
 
 -- "a,b,c" text to numbers; false when malformed.
-local function ParseNumbers(textValue, sep)
+local function ParseNumbers(text, sep)
     local result, at = {}, 1
     repeat
-        local stop = textValue:find(sep, at, true)
-        local field = textValue:sub(at, (stop or 0) - 1)
+        local stop = text:find(sep, at, true)
+        local field = text:sub(at, (stop or 0) - 1)
         if not field:find("^%-?%d+%.?%d*$") then return false end
         result[#result + 1] = tonumber(field)
         at = stop and stop + 1
@@ -72,9 +72,9 @@ local entryCache, modCache = {}, {}
 local function SpellEntry(spellId)
     local rec = entryCache[spellId]
     if rec == nil then
-        local textValue = SpellData[spellId]
-        if type(textValue) ~= "string" then return nil end
-        rec = ParseNumbers(textValue, ",")
+        local packed = SpellData[spellId]
+        if type(packed) ~= "string" then return nil end
+        rec = ParseNumbers(packed, ",")
         if rec and (#rec < PART_START or (#rec - AREA) % PART_SIZE ~= 0) then rec = false end
         if rec then
             for part = PART_START, #rec, PART_SIZE do
@@ -92,10 +92,10 @@ end
 local function TalentModsFor(spellId)
     local m = modCache[spellId]
     if m == nil then
-        local textValue = TalentInfo[spellId]
-        if type(textValue) ~= "string" then return nil end
+        local packed = TalentInfo[spellId]
+        if type(packed) ~= "string" then return nil end
         m = {}
-        for part in (textValue .. ";"):gmatch("([^;]*);") do
+        for part in (packed .. ";"):gmatch("([^;]*);") do
             local mod = ParseNumbers(part, ",")
             if not mod or #mod <= MOD_OP then
                 m = false
@@ -158,19 +158,19 @@ local function FormatNumber(value, whole)
     return ("%." .. math.max(0, math.min(2, Get("decimals"))) .. "f"):format(value)
 end
 
-local function AppendPiece(textValue, which, kind, value, area)
+local function AppendPiece(text, which, kind, value, area)
     local number = FormatNumber(value, which == PER_SECOND)
     local piece
     if Get("style") == "short" then
         piece = ("%s %s"):format(SHORT_NAMES[kind][which], number)
-    elseif textValue then
+    elseif text then
         piece = LONG_NEXT[which]:format(number)
     else
         piece = LONG_FIRST[which]:format(number, KIND_WORDS[kind])
     end
     if area then piece = piece .. " / target" end
-    if not textValue then return piece end
-    return textValue .. SEPARATOR .. piece
+    if not text then return piece end
+    return text .. SEPARATOR .. piece
 end
 
 local function MakeRate(kind, amount, mana, seconds)
@@ -182,14 +182,14 @@ local function MakeRate(kind, amount, mana, seconds)
 end
 
 local function FormatLine(part, area)
-    local textValue = Get("perMana") and AppendPiece(nil, PER_MANA, part.kind, part.perMana, area) or nil
+    local text = Get("perMana") and AppendPiece(nil, PER_MANA, part.kind, part.perMana, area) or nil
     if part.perSecond then
-        if Get("perSecond") then textValue = AppendPiece(textValue, PER_SECOND, part.kind, part.perSecond, area) end
+        if Get("perSecond") then text = AppendPiece(text, PER_SECOND, part.kind, part.perSecond, area) end
         if Get("perManaSecond") then
-            textValue = AppendPiece(textValue, PER_MANA_SECOND, part.kind, part.perManaSecond, area)
+            text = AppendPiece(text, PER_MANA_SECOND, part.kind, part.perManaSecond, area)
         end
     end
-    return textValue
+    return text
 end
 
 -- Spells learned below level 20 get only part of your spell power.
@@ -273,25 +273,25 @@ local decoratedAt = setmetatable({}, { __mode = "k" })
 local decoratedText = setmetatable({}, { __mode = "k" })
 
 local function AddTooltipLines(tooltip, spellId)
-    local region = module.SpellEfficiencyOf(spellId)
-    if not region then return end
+    local efficiency = module.SpellEfficiencyOf(spellId)
+    if not efficiency then return end
     local first
-    for index = 1, region.count do
-        local textValue = FormatLine(region[index], region.area)
-        if textValue then
+    for index = 1, efficiency.count do
+        local text = FormatLine(efficiency[index], efficiency.area)
+        if text then
             if not first then
                 -- The game can call the hook twice for one tooltip: add the line once.
                 local at = decoratedAt[tooltip]
-                if at and at <= tooltip:NumLines() and decoratedText[tooltip] == textValue then
-                    local leftX = _G[tooltip:GetName() .. "TextLeft" .. at]
-                    local isShown = leftX and leftX:GetText()
-                    if Readable(isShown) and isShown == textValue then return end
+                if at and at <= tooltip:NumLines() and decoratedText[tooltip] == text then
+                    local line = _G[tooltip:GetName() .. "TextLeft" .. at]
+                    local shown = line and line:GetText()
+                    if Readable(shown) and shown == text then return end
                 end
-                first = textValue
+                first = text
             end
-            tooltip:AddLine(textValue, COLOR[1], COLOR[2], COLOR[3])
-            if first == textValue then
-                decoratedAt[tooltip], decoratedText[tooltip] = tooltip:NumLines(), textValue
+            tooltip:AddLine(text, COLOR[1], COLOR[2], COLOR[3])
+            if first == text then
+                decoratedAt[tooltip], decoratedText[tooltip] = tooltip:NumLines(), text
             end
         end
     end
@@ -311,19 +311,19 @@ local function ActionSlotOf(ownerFrame)
 end
 
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, function(tooltip, payload)
-        if not DecoratesTooltip(tooltip) or not ReadableTable(payload) then return end
-        local ident = payload.id
-        if Readable(ident) and type(ident) == "number" then AddTooltipLines(tooltip, ident) end
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, function(tooltip, data)
+        if not DecoratesTooltip(tooltip) or not ReadableTable(data) then return end
+        local spellID = data.id
+        if Readable(spellID) and type(spellID) == "number" then AddTooltipLines(tooltip, spellID) end
     end)
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Macro, function(tooltip)
         if not DecoratesTooltip(tooltip) then return end
         local ownerFrame = tooltip:GetOwner()
         local action = ownerFrame and ActionSlotOf(ownerFrame)
         if not action then return end
-        local kind, ident, subType = GetActionInfo(action)
-        if kind ~= "macro" or not (Readable(ident) and type(ident) == "number") then return end
-        local spellId = subType == "spell" and ident or GetMacroSpell(ident)
+        local kind, actionID, subType = GetActionInfo(action)
+        if kind ~= "macro" or not (Readable(actionID) and type(actionID) == "number") then return end
+        local spellId = subType == "spell" and actionID or GetMacroSpell(actionID)
         if Readable(spellId) and type(spellId) == "number" then AddTooltipLines(tooltip, spellId) end
     end)
 end
