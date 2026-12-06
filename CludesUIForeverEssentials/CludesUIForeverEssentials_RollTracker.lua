@@ -5,7 +5,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  CludesUIForeverEssentials_RollTracker.lua  (WoW Forever only)
 --  Roll Tracker (/croll): every /roll in the group, highest first, in a small
 --  window that opens by itself when someone rolls (a switch). A second roll
---  from the same player and a roll that is not 1-100 are shown greyed with
+--  from the same player and a roll that is not 1-100 are shown grayed with
 --  why, and never win. Announce puts the winner in group chat; a tie is
 --  named as a tie and starts a tie-break: a fresh list where only the tied
 --  players' new rolls count. Clear starts over, and a roll after two quiet
@@ -103,7 +103,7 @@ local function Announce()
     if #winners == 0 or not IsInGroup() then return end
     local names = {}
     for _, r in ipairs(winners) do names[#names + 1] = r.name end
-    local text = #winners == 1 and CUI.Lf("Roll winner: %1$s (%2$d)", names[1], winners[1].roll)
+    local text = #winners == 1 and CUI.Lf("Roll winner: %1$s (%2$d).", names[1], winners[1].roll)
         or CUI.Lf("Roll tie at %1$d between %2$s. Please roll again.", winners[1].roll, (table.concat(names, ", "):gsub(", ([^,]+)$", " and %1")))
     local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
     send(text, IsInRaid() and "RAID" or "PARTY")
@@ -163,9 +163,9 @@ function Refresh()
         local line = Line(i)
         line.roll:SetText(r.roll)
         line.name:SetText(r.why and ("%s  (%s)"):format(r.name, r.why) or r.name)
-        local colour = r.why and P.muted or (r.roll == best and P.green or P.text)
-        line.roll:SetTextColor(colour[1], colour[2], colour[3])
-        line.name:SetTextColor(colour[1], colour[2], colour[3])
+        local color = r.why and P.muted or (r.roll == best and P.green or P.text)
+        line.roll:SetTextColor(color[1], color[2], color[3])
+        line.name:SetTextColor(color[1], color[2], color[3])
         line:Show()
     end
     for i = count + 1, #lines do lines[i]:Hide() end

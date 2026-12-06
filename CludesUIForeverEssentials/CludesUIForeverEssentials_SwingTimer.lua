@@ -69,24 +69,24 @@ local function OnUpdate(barFrame)
 end
 
 local function Bar(t)
-    local widget = barList[t]
-    if widget then return widget end
-    widget = CreateFrame("StatusBar", nil, holderFrame)
-    widget:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+    local bar = barList[t]
+    if bar then return bar end
+    bar = CreateFrame("StatusBar", nil, holderFrame)
+    bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
     if t == SWING.MainHand then CUI.Kit.SyncAccent(COLOR[t]) end
-    widget:GetStatusBarTexture():SetVertexColor(unpack(COLOR[t]))
-    CUI.Kit.Panel(widget, 0.85)
-    widget:SetMinMaxValues(0, 1)
-    widget:SetValue(0)
-    widget.label = widget:CreateFontString(nil, "OVERLAY")
-    CUI.Kit.Font(widget.label, 10, "essentials")
-    widget.label:SetPoint("LEFT", 3, 0)
-    widget.label:SetText(LABEL[t])
-    widget.text = widget:CreateFontString(nil, "OVERLAY")
-    CUI.Kit.Font(widget.text, 10, "essentials")
-    widget.text:SetPoint("RIGHT", -3, 0)
-    barList[t] = widget
-    return widget
+    bar:GetStatusBarTexture():SetVertexColor(unpack(COLOR[t]))
+    CUI.Kit.Panel(bar, 0.85)
+    bar:SetMinMaxValues(0, 1)
+    bar:SetValue(0)
+    bar.label = bar:CreateFontString(nil, "OVERLAY")
+    CUI.Kit.Font(bar.label, 10, "essentials")
+    bar.label:SetPoint("LEFT", 3, 0)
+    bar.label:SetText(LABEL[t])
+    bar.text = bar:CreateFontString(nil, "OVERLAY")
+    CUI.Kit.Font(bar.text, 10, "essentials")
+    bar.text:SetPoint("RIGHT", -3, 0)
+    barList[t] = bar
+    return bar
 end
 
 local function Build()
@@ -103,43 +103,43 @@ end
 --- Hide When Idle is off (and the weapon is there), or while Layout Mode is up.
 function module.SwingLayout()
     if not holderFrame then return end
-    local wid, hgt = Get("width"), Get("height")
+    local barWidth, barHeight = Get("width"), Get("height")
     local preview = CUI._unlockActive
     local posY, count = 0, 0
     for _, t in ipairs(ORDER) do
-        local widget = barList[t]
-        local on = Enabled() and HasWeapon(t) and (widget.started or not Get("hideIdle") or preview)
+        local bar = barList[t]
+        local on = Enabled() and HasWeapon(t) and (bar.started or not Get("hideIdle") or preview)
         if on then
-            widget:SetSize(wid, hgt)
-            widget:ClearAllPoints()
-            widget:SetPoint("TOP", holderFrame, "TOP", 0, posY)
-            posY = posY - hgt - GAP
+            bar:SetSize(barWidth, barHeight)
+            bar:ClearAllPoints()
+            bar:SetPoint("TOP", holderFrame, "TOP", 0, posY)
+            posY = posY - barHeight - GAP
             count = count + 1
-            widget:Show()
+            bar:Show()
         else
-            widget:Hide()
+            bar:Hide()
         end
     end
-    holderFrame:SetSize(wid, math.max(1, count) * (hgt + GAP) - GAP)
+    holderFrame:SetSize(barWidth, math.max(1, count) * (barHeight + GAP) - GAP)
 end
 
 local eventFrame = CreateFrame("Frame")
 eventFrame:SetScript("OnEvent", function(_, evt, duration, swingType)
     if evt == "PLAYER_SWING" then
-        local widget = barList[swingType]
+        local bar = barList[swingType]
         if
-            not widget
+            not bar
             or type(duration) ~= "number"
             or (issecretvalue and issecretvalue(duration))
             or duration <= 0
         then
             return
         end
-        local wasIdle = not widget.started
-        widget.started, widget.duration = GetTime(), duration
-        widget:SetMinMaxValues(0, duration)
-        widget:SetValue(0)
-        widget:SetScript("OnUpdate", OnUpdate)
+        local wasIdle = not bar.started
+        bar.started, bar.duration = GetTime(), duration
+        bar:SetMinMaxValues(0, duration)
+        bar:SetValue(0)
+        bar:SetScript("OnUpdate", OnUpdate)
         if wasIdle then module.SwingLayout() end
     else
         module.SwingLayout() -- a weapon swap or login can add or drop a bar
