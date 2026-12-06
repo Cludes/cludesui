@@ -146,9 +146,9 @@ eventFrame:SetScript("OnEvent", function(_, evt, arg1)
     if evt == "COMPANION_UPDATE" then
         if arg1 == "MOUNT" then return end
         -- Also fires for other players' pets: only ours is read.
-        local unitGuid = C_PetJournal.GetSummonedPetGUID()
-        current = unitGuid
-        if unitGuid then SetDismissed(false) end
+        local petGUID = C_PetJournal.GetSummonedPetGUID()
+        current = petGUID
+        if petGUID then SetDismissed(false) end
         return
     elseif evt == "UNIT_SPELLCAST_STOP" or evt == "UNIT_SPELLCAST_CHANNEL_STOP" then
         eventFrame:UnregisterEvent("UNIT_SPELLCAST_STOP")
@@ -163,8 +163,8 @@ end)
 -- pet out (the journal's toggle). The pet out is the one we last saw: the
 -- post-hook may run once it is gone.
 local function OnDismiss() SetDismissed(true) end
-local function OnSummonByGUID(unitGuid)
-    if unitGuid and unitGuid == current then SetDismissed(true) end
+local function OnSummonByGUID(petGUID)
+    if petGUID and petGUID == current then SetDismissed(true) end
 end
 
 -------------------------------------------------------------------------------

@@ -66,13 +66,13 @@ local function Refresh()
     for i = 1, #overlays do
         local o = overlays[i]
         if not explored[o[5]] then
-            local wid, hgt, posX, posY = o[1], o[2], o[3], o[4]
-            local cols, rows = math.ceil(wid / tw), math.ceil(hgt / th)
+            local width, height, posX, posY = o[1], o[2], o[3], o[4]
+            local cols, rows = math.ceil(width / tw), math.ceil(height / th)
             for row = 1, rows do
-                local ph = row < rows and th or hgt - th * (rows - 1)
+                local ph = row < rows and th or height - th * (rows - 1)
                 local fh = row < rows and th or FileSize(ph)
                 for c = 1, cols do
-                    local pw = c < cols and tw or wid - tw * (cols - 1)
+                    local pw = c < cols and tw or width - tw * (cols - 1)
                     local fw = c < cols and tw or FileSize(pw)
                     used = used + 1
                     local t = textures[used]
