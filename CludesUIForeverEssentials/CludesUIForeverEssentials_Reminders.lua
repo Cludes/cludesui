@@ -12,7 +12,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --                       a vendor who sells them. Repair and junk selling are
 --                       Utilities' (Auto Repair, Auto Sell Junk).
 --    Lockpicking Skill  a lockbox's tooltip says the Lockpicking it needs,
---                       coloured by yours.
+--                       colored by yours.
 --    Gear Reminders     an icon while you wear gear with a drawback where you
 --                       are: Cloak of Hermitic Bliss in Wailing Caverns, or a
 --                       fishing pole. Ctrl-click hides it until you take it off.
@@ -20,10 +20,9 @@ if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 local _, module = ...
 
-local function ReminderFont() return CUI.GetFontPath("essentials") end
 local function Secret(val) return issecretvalue and issecretvalue(val) end
-local function Known(ident)
-    return C_SpellBook and C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(ident)
+local function Known(spellID)
+    return C_SpellBook and C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(spellID)
 end
 local _, CLASS = UnitClass("player")
 
@@ -152,20 +151,20 @@ local R = module.Feature("restock", {
 }, { point = "CENTER", relPoint = "CENTER", x = 0, y = 120 })
 
 local function Target(itemId)
-    local tbl = R.Read().targets
-    return (tbl and tbl[itemId]) or TARGETS[itemId]
+    local targets = R.Read().targets
+    return (targets and targets[itemId]) or TARGETS[itemId]
 end
 
 local pending = {}
 local rEvents = CreateFrame("Frame")
-local function RequestItemInfo(ident)
-    if pending[ident] then return end
-    pending[ident] = true
+local function RequestItemInfo(itemID)
+    if pending[itemID] then return end
+    pending[itemID] = true
     rEvents:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-    C_Item.RequestLoadItemDataByID(ident)
+    C_Item.RequestLoadItemDataByID(itemID)
 end
 
-local function ItemName(ident) return C_Item.GetItemNameByID(ident) or ("item " .. ident) end
+local function ItemName(itemID) return C_Item.GetItemNameByID(itemID) or ("item " .. itemID) end
 
 local function KnownReagent(family)
     local entry
@@ -197,8 +196,8 @@ end
 local function Wanted()
     local wanted = {}
     if R.Get("reagents") then
-        for _, frame in ipairs(FAMILIES) do
-            local entry = frame.class == CLASS and KnownReagent(frame)
+        for _, family in ipairs(FAMILIES) do
+            local entry = family.class == CLASS and KnownReagent(family)
             if entry and Target(entry) > 0 then wanted[entry] = Target(entry) end
         end
     end
@@ -245,11 +244,11 @@ end
 
 local function Lines()
     local lines = {}
-    for ident, target in pairs(Wanted()) do
-        local have = C_Item.GetItemCount(ident)
-        local hunterAmmo = HunterAmmoOn() and ident == GetInventoryItemID("player", AMMO_SLOT)
+    for itemID, target in pairs(Wanted()) do
+        local have = C_Item.GetItemCount(itemID)
+        local hunterAmmo = HunterAmmoOn() and itemID == GetInventoryItemID("player", AMMO_SLOT)
         if not hunterAmmo and have < target then
-            lines[#lines + 1] = ("%s  %d / %d"):format(ItemName(ident), have, target)
+            lines[#lines + 1] = ("%s  %d / %d"):format(ItemName(itemID), have, target)
         end
     end
     table.sort(lines)
@@ -356,45 +355,46 @@ local function Buy()
     local money = GetMoney()
     local spent, bought = 0, {}
     for index = 1, GetMerchantNumItems() do
-        local ident = tonumber((GetMerchantItemLink(index) or ""):match("item:(%d+)"))
-        local target = ident and wanted[ident]
+        local itemID = tonumber((GetMerchantItemLink(index) or ""):match("item:(%d+)"))
+        local target = itemID and wanted[itemID]
         local details = target and C_MerchantFrame.GetItemInfo(index)
         if details and details.isPurchasable and not details.hasExtendedCost then
             local bundle = math.max(details.stackCount, 1)
-            local bundles = math.ceil((target - C_Item.GetItemCount(ident)) / bundle)
+            local bundles = math.ceil((target - C_Item.GetItemCount(itemID)) / bundle)
             if details.numAvailable and details.numAvailable >= 0 then
                 bundles = math.min(bundles, details.numAvailable)
             end
             if details.price > 0 then bundles = math.min(bundles, math.floor(money / details.price)) end
             local perBuy = math.max(math.floor(GetMerchantItemMaxStack(index) / bundle), 1)
             if bundles > 0 then
-                local leftX = bundles
-                while leftX > 0 do
-                    local take = math.min(leftX, perBuy)
+                local left = bundles
+                while left > 0 do
+                    local take = math.min(left, perBuy)
                     BuyMerchantItem(index, take * bundle)
-                    leftX = leftX - take
+                    left = left - take
                 end
                 money = money - bundles * details.price
                 spent = spent + bundles * details.price
-                bought[#bought + 1] = bundles * bundle .. "x " .. ItemName(ident)
+                bought[#bought + 1] = bundles * bundle .. "x " .. ItemName(itemID)
             end
         end
     end
     if #bought > 0 then
         CUI.Print(
-            "|cff4cc9f0Restocked|r "
+            "|cff4cc9f0Restock:|r Bought "
                 .. table.concat(bought, ", ")
                 .. " for "
                 .. C_CurrencyInfo.GetCoinTextureString(math.floor(spent))
+                .. "."
         )
     end
 end
 
 local wasResting
-rEvents:SetScript("OnEvent", function(_, evt, ident)
+rEvents:SetScript("OnEvent", function(_, evt, itemID)
     if evt == "GET_ITEM_INFO_RECEIVED" then
-        if not pending[ident] then return end
-        pending[ident] = nil
+        if not pending[itemID] then return end
+        pending[itemID] = nil
         if not next(pending) then rEvents:UnregisterEvent("GET_ITEM_INFO_RECEIVED") end
         return CheckReminders()
     end
@@ -421,8 +421,8 @@ local function RApply()
         HideReminder()
         return
     end
-    for ident in pairs(TARGETS) do
-        C_Item.RequestLoadItemDataByID(ident)
+    for itemID in pairs(TARGETS) do
+        C_Item.RequestLoadItemDataByID(itemID)
     end
     for _, event in ipairs({
         "MERCHANT_SHOW",
@@ -445,9 +445,9 @@ end
 --- This class's reagents, for the options page: { {item, name, target}, ... }.
 local function ClassReagents()
     local result, seen = {}, {}
-    for _, frame in ipairs(FAMILIES) do
-        if frame.class == CLASS then
-            for _, rank in ipairs(frame) do
+    for _, family in ipairs(FAMILIES) do
+        if family.class == CLASS then
+            for _, rank in ipairs(family) do
                 local entry = rank[2]
                 if not seen[entry] then
                     seen[entry] = true
@@ -521,11 +521,11 @@ end
 local lockEv = CreateFrame("Frame")
 lockEv:SetScript("OnEvent", ReadSkill)
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, payload)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
         if not L.Enabled() then return end
-        local ident = payload and payload.id
-        if not ident or Secret(ident) then return end
-        local need = LOCKBOX_SKILL[ident]
+        local itemID = data and data.id
+        if not itemID or Secret(itemID) then return end
+        local need = LOCKBOX_SKILL[itemID]
         if not need then return end
         if not lockName then ReadSkill() end
         local red, green, blue
@@ -564,15 +564,15 @@ local gFrame
 local gIcons, dismissed = {}, {}
 local function GOn() return G.Get("worn") or G.Get("pole") end
 
-local function Wearing(wid, ident)
-    if wid.item then return ident == wid.item end
-    local _, _, _, _, _, classID, subID = C_Item.GetItemInfoInstant(ident)
-    return classID == Enum.ItemClass.Weapon and subID == Enum.ItemWeaponSubclass[wid.weapon]
+local function Wearing(worn, itemID)
+    if worn.item then return itemID == worn.item end
+    local _, _, _, _, _, classID, subID = C_Item.GetItemInfoInstant(itemID)
+    return classID == Enum.ItemClass.Weapon and subID == Enum.ItemWeaponSubclass[worn.weapon]
 end
 
-local function WornHere(wid, here)
-    if wid.instance then return wid.instance == here end
-    if wid.where and G.Get(wid.where) == "instance" then
+local function WornHere(worn, here)
+    if worn.instance then return worn.instance == here end
+    if worn.where and G.Get(worn.where) == "instance" then
         local _, kind = IsInInstance()
         return kind == "party" or kind == "raid"
     end
@@ -581,13 +581,13 @@ end
 
 local GUpdate
 local function Icon(index)
-    local widget = gIcons[index]
-    if widget then return widget end
-    widget = CreateFrame("Button", nil, gFrame)
-    widget.tex = widget:CreateTexture(nil, "ARTWORK")
-    widget.tex:SetAllPoints()
-    widget.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    widget:SetScript("OnEnter", function(self)
+    local icon = gIcons[index]
+    if icon then return icon end
+    icon = CreateFrame("Button", nil, gFrame)
+    icon.tex = icon:CreateTexture(nil, "ARTWORK")
+    icon.tex:SetAllPoints()
+    icon.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    icon:SetScript("OnEnter", function(self)
         if not self.slot then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetInventoryItem("player", self.slot)
@@ -595,52 +595,52 @@ local function Icon(index)
         GameTooltip:AddLine(CUI.L("Ctrl-click to hide it until you take it off."), 0.6, 0.6, 0.6)
         GameTooltip:Show()
     end)
-    widget:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    widget:SetScript("OnMouseUp", function(self)
+    icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    icon:SetScript("OnMouseUp", function(self)
         if self.slot and IsControlKeyDown() then
             dismissed[self.slot] = GetInventoryItemID("player", self.slot)
             GUpdate()
         end
     end)
-    gIcons[index] = widget
-    return widget
+    gIcons[index] = icon
+    return icon
 end
 
 GUpdate = function()
     if not gFrame then return end
     local size = G.Get("size")
     local here = select(8, GetInstanceInfo())
-    local isShown = 0
-    for _, wid in ipairs(WORN) do
-        local ident = GetInventoryItemID("player", wid.slot)
-        if dismissed[wid.slot] ~= ident then dismissed[wid.slot] = nil end
+    local shown = 0
+    for _, worn in ipairs(WORN) do
+        local itemID = GetInventoryItemID("player", worn.slot)
+        if dismissed[worn.slot] ~= itemID then dismissed[worn.slot] = nil end
         local show, texture, slot
         if CUI._unlockActive then
-            show, texture = G.Get(wid.setting), C_Item.GetItemIconByID(wid.item or wid.sample)
+            show, texture = G.Get(worn.setting), C_Item.GetItemIconByID(worn.item or worn.sample)
         elseif
-            ident
-            and not dismissed[wid.slot]
-            and G.Get(wid.setting)
-            and WornHere(wid, here)
-            and Wearing(wid, ident)
+            itemID
+            and not dismissed[worn.slot]
+            and G.Get(worn.setting)
+            and WornHere(worn, here)
+            and Wearing(worn, itemID)
         then
-            show, texture, slot = true, C_Item.GetItemIconByID(ident), wid.slot
+            show, texture, slot = true, C_Item.GetItemIconByID(itemID), worn.slot
         end
         if show then
-            isShown = isShown + 1
-            local widget = Icon(isShown)
-            widget:SetSize(size, size)
-            widget:ClearAllPoints()
-            widget:SetPoint("LEFT", gFrame, "LEFT", (isShown - 1) * (size + 4), 0)
-            widget.tex:SetTexture(texture)
-            widget.slot = slot
-            widget:Show()
+            shown = shown + 1
+            local icon = Icon(shown)
+            icon:SetSize(size, size)
+            icon:ClearAllPoints()
+            icon:SetPoint("LEFT", gFrame, "LEFT", (shown - 1) * (size + 4), 0)
+            icon.tex:SetTexture(texture)
+            icon.slot = slot
+            icon:Show()
         end
     end
-    for index = isShown + 1, #gIcons do
+    for index = shown + 1, #gIcons do
         gIcons[index]:Hide()
     end
-    gFrame:SetSize(math.max(isShown, 1) * (size + 4) - 4, size)
+    gFrame:SetSize(math.max(shown, 1) * (size + 4) - 4, size)
 end
 
 local gEv = CreateFrame("Frame")
@@ -710,7 +710,7 @@ local function TUpdate()
     end
     if points and points > 0 then
         tFrame.text:SetText(
-            points == 1 and CUI.L("1 Unspent Talent Point") or (points .. " Unspent Talent Points")
+            points == 1 and CUI.L("1 Unspent Talent Point") or CUI.Lf("%1$d Unspent Talent Points", points)
         )
         tFrame:Show()
     else

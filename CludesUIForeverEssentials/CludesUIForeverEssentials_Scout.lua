@@ -63,16 +63,16 @@ end
 local function Decoded(blob)
     local u = C_EncodingUtil
     if not (blob and u and u.DecodeBase64 and u.DecompressString and u.DeserializeCBOR) then return nil end
-    local ok, spellRows = pcall(function()
+    local ok, rows = pcall(function()
         return u.DeserializeCBOR(u.DecompressString(u.DecodeBase64(blob), Enum.CompressionMethod.Deflate))
     end)
-    if ok and type(spellRows) == "table" then return spellRows end
+    if ok and type(rows) == "table" then return rows end
 end
 
-local function ToMap(spellRows)
+local function ToMap(rows)
     local out = {}
-    for i = 1, #spellRows, 2 do
-        out[spellRows[i]] = spellRows[i + 1]
+    for i = 1, #rows, 2 do
+        out[rows[i]] = rows[i + 1]
     end
     return out
 end
@@ -91,9 +91,9 @@ end
 
 local function CreatureId(guid)
     if Secret(guid) or type(guid) ~= "string" then return nil end
-    local kind, _, _, _, _, keyName = strsplit("-", guid)
+    local kind, _, _, _, _, npcID = strsplit("-", guid)
     if kind ~= "Creature" and kind ~= "Vehicle" then return nil end
-    return tonumber(keyName)
+    return tonumber(npcID)
 end
 
 local function DetailKeyHeld()
@@ -200,7 +200,7 @@ local function ListArmor(tip, unit, creature)
     end
     local mitigation = math.min(MITIGATION_CAP, armorValue / (armorValue + MITIGATION_BASE + MITIGATION_PER_LEVEL * player))
     tip:AddDoubleLine("Armor", text:format(armorValue), HEADER_RGB[1], HEADER_RGB[2], HEADER_RGB[3], VALUE_RGB[1], VALUE_RGB[2], VALUE_RGB[3])
-    tip:AddDoubleLine("Your physical damage", ("-%.1f%%"):format(mitigation * 100), DIM_RGB[1], DIM_RGB[2], DIM_RGB[3],
+    tip:AddDoubleLine("Your Physical Damage", ("-%.1f%%"):format(mitigation * 100), DIM_RGB[1], DIM_RGB[2], DIM_RGB[3],
         VALUE_RGB[1], VALUE_RGB[2], VALUE_RGB[3])
 end
 
@@ -208,8 +208,8 @@ local function ListImmunities(tip, creature)
     local statRow = statsByNpc[creature]
     if not statRow then return end
     wipe(parts)
-    for _, sch in ipairs(SCHOOL_BITS) do
-        if hasBit(statRow[STAT_SCHOOLS] or 0, sch[1]) ~= 0 then parts[#parts + 1] = sch[2] end
+    for _, school in ipairs(SCHOOL_BITS) do
+        if hasBit(statRow[STAT_SCHOOLS] or 0, school[1]) ~= 0 then parts[#parts + 1] = school[2] end
     end
     for _, effect in ipairs(EFFECT_BITS) do
         if hasBit(statRow[STAT_EFFECTS] or 0, effect[1]) ~= 0 then parts[#parts + 1] = effect[2] end
@@ -218,9 +218,9 @@ local function ListImmunities(tip, creature)
         tip:AddLine("Immune: " .. table.concat(parts, ", "), DIM_RGB[1], DIM_RGB[2], DIM_RGB[3], true)
     end
     wipe(parts)
-    for i, sch in ipairs(RESIST_NAMES) do
+    for i, school in ipairs(RESIST_NAMES) do
         local resistValue = statRow[STAT_RESIST_FIRST + i - 1]
-        if resistValue and resistValue > 0 then parts[#parts + 1] = ("%s %d"):format(sch, resistValue) end
+        if resistValue and resistValue > 0 then parts[#parts + 1] = ("%s %d"):format(school, resistValue) end
     end
     if #parts > 0 then
         tip:AddLine("Resists: " .. table.concat(parts, ", "), DIM_RGB[1], DIM_RGB[2], DIM_RGB[3], true)
@@ -239,10 +239,10 @@ local function ListPetFamily(tip, unit, creature)
     elseif level > UnitLevel("player") then
         text, rgb = ("Untameable until level %d"):format(level), NO_RGB
     end
-    tip:AddDoubleLine("Pet family", petFamily .. ", " .. text, DIM_RGB[1], DIM_RGB[2], DIM_RGB[3], rgb[1], rgb[2], rgb[3])
+    tip:AddDoubleLine("Pet Family", petFamily .. ", " .. text, DIM_RGB[1], DIM_RGB[2], DIM_RGB[3], rgb[1], rgb[2], rgb[3])
     local swing = tameByNpc[creature]
     if swing and swing > 0 then
-        tip:AddDoubleLine("Attack speed", ("%.2f"):format(swing / 1000), DIM_RGB[1], DIM_RGB[2], DIM_RGB[3],
+        tip:AddDoubleLine("Attack Speed", ("%.2f sec"):format(swing / 1000), DIM_RGB[1], DIM_RGB[2], DIM_RGB[3],
             VALUE_RGB[1], VALUE_RGB[2], VALUE_RGB[3])
     end
 end
