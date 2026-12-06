@@ -120,10 +120,10 @@ function Builds.FromCurrent(name)
             end
         end
     end
-    table.sort(picked, function(lhs, rhs)
-        if lhs.row ~= rhs.row then return lhs.row < rhs.row end
-        if lhs.col ~= rhs.col then return lhs.col < rhs.col end
-        return lhs.node < rhs.node
+    table.sort(picked, function(a, b)
+        if a.row ~= b.row then return a.row < b.row end
+        if a.col ~= b.col then return a.col < b.col end
+        return a.node < b.node
     end)
     local points = {}
     for _, p in ipairs(picked) do
@@ -213,7 +213,7 @@ end
 local window
 local picked -- the build on show
 
-local function Say(text) CUI.Print(CUI.HexColor(CUI.Kit.Accent()) .. "Talent Builds|r: " .. CUI.SentenceCase(text)) end
+local function Say(text) CUI.Print(CUI.HexColor(CUI.Kit.Accent()) .. "Talent Builds:|r " .. CUI.SentenceCase(text)) end
 
 local Render
 
@@ -221,10 +221,10 @@ local function BuildWindow()
     local K = CUI.Kit
     window = K.Window("CludesUITalentBuilds", 380, 440, "Talent Builds", { key = "essentials" })
     window:Hide()
-    local function Text(size, colour)
+    local function Text(size, color)
         local fs = window:CreateFontString(nil, "OVERLAY")
         K.Font(fs, size, "essentials")
-        fs:SetTextColor(unpack(colour))
+        fs:SetTextColor(unpack(color))
         fs:SetJustifyH("LEFT")
         fs:SetWordWrap(false)
         return fs
@@ -343,7 +343,7 @@ Render = function()
         row:SetShown(build ~= nil)
         if build then
             row.name:SetText(build.name .. (build == followed and ("  " .. CUI.HexColor(ar, ag, ab) .. "following|r") or ""))
-            row.right:SetText(Builds.Split(build.points, where, #trees) .. "  " .. #build.points .. " pts")
+            row.right:SetText(Builds.Split(build.points, where, #trees) .. "  " .. #build.points .. " points")
             row.right:SetTextColor(unpack(PALETTE.muted))
             row.sel:SetShown(build == picked)
         end
@@ -411,7 +411,7 @@ events:SetScript("OnEvent", function(_, event)
             local configID = Trees()
             local node = build and Builds.Next(build, configID)
             if node and Get("levelUpLine") then
-                Say(("next from %s: %s. /cbuilds to learn it."):format(build.name, (Builds.TalentName(configID, node))))
+                Say(("next from %s: %s. Type /cbuilds to learn it."):format(build.name, (Builds.TalentName(configID, node))))
             end
         end)
     end

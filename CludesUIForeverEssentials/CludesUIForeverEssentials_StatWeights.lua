@@ -164,9 +164,9 @@ local function ReadTalentPoints()
     end
     local best, most = nil, 0
     for index, group in ipairs(groups) do
-        local num = spent[group.groupID] or 0
-        if num > most then
-            best, most = trees[index], num
+        local points = spent[group.groupID] or 0
+        if points > most then
+            best, most = trees[index], points
         end
     end
     return best
@@ -178,8 +178,8 @@ talentEv:SetScript("OnEvent", function() talentRead = false end)
 
 local function TalentSpec()
     if not talentRead then
-        local success, specInfo = pcall(ReadTalentPoints)
-        talentSpec, talentRead = success and specInfo or nil, true
+        local ok, spec = pcall(ReadTalentPoints)
+        talentSpec, talentRead = ok and spec or nil, true
     end
     return talentSpec
 end
@@ -208,36 +208,36 @@ local function For(key)
     if merged[key] then return merged[key] end
     local specInfo = Spec(key)
     if not specInfo then return nil end
-    local wid = {}
-    for stat, val in pairs(specInfo.weights) do
-        wid[stat] = val
+    local weights = {}
+    for stat, weight in pairs(specInfo.weights) do
+        weights[stat] = weight
     end
-    local ch = Changes()
-    for stat, val in pairs(ch and ch[key] or {}) do
-        if STAT_KEY[stat] and type(val) == "number" then wid[stat] = val end
+    local changes = Changes()
+    for stat, weight in pairs(changes and changes[key] or {}) do
+        if STAT_KEY[stat] and type(weight) == "number" then weights[stat] = weight end
     end
-    merged[key] = wid
-    return wid
+    merged[key] = weights
+    return weights
 end
 
 local function Default(key, stat)
-    local cfg = Spec(key)
-    return cfg and cfg.weights[stat] or 0
+    local spec = Spec(key)
+    return spec and spec.weights[stat] or 0
 end
 
-local function SetWeight(key, stat, val)
+local function SetWeight(key, stat, weight)
     if not (Spec(key) and STAT_KEY[stat]) then return end
-    local ch = Changes(true)
-    if val ~= nil and math.abs(val - Default(key, stat)) < SAME then val = nil end
-    ch[key] = ch[key] or {}
-    ch[key][stat] = val
-    if next(ch[key]) == nil then ch[key] = nil end
+    local changes = Changes(true)
+    if weight ~= nil and math.abs(weight - Default(key, stat)) < SAME then weight = nil end
+    changes[key] = changes[key] or {}
+    changes[key][stat] = weight
+    if next(changes[key]) == nil then changes[key] = nil end
     merged[key] = nil
 end
 
 local function ResetWeights(key)
-    local ch = Changes()
-    if ch then ch[key] = nil end
+    local changes = Changes()
+    if changes then changes[key] = nil end
     merged[key] = nil
 end
 
@@ -326,51 +326,52 @@ local function Gain(entry, slot, weights, power, also)
     return 100 * (Worth(s, weights, DpsShare(slot)) - worn - other) / power
 end
 
-local function Wearing(ident, slots)
+local function Wearing(itemID, slots)
     for _, slot in ipairs(slots) do
-        if GetInventoryItemID("player", slot) == ident then return true end
+        if GetInventoryItemID("player", slot) == itemID then return true end
     end
     return false
 end
 
 --- The best gain over the slots an item can go in, or nil (not gear, worn,
 --- unusable, or under half a percent).
-function module.BestGain(ident, itemLink, weights, power)
-    local _, _, _, equipLoc = C_Item.GetItemInfoInstant(ident)
+function module.BestGain(itemID, itemLink, weights, power)
+    local _, _, _, equipLoc = C_Item.GetItemInfoInstant(itemID)
     local slots = module.BIS_EQUIP_SLOTS and module.BIS_EQUIP_SLOTS[equipLoc or ""]
-    if not (slots and weights) or Wearing(ident, slots) then return nil end
-    if C_PlayerInfo and C_PlayerInfo.CanUseItem and not C_PlayerInfo.CanUseItem(ident) then return nil end
+    if not (slots and weights) or Wearing(itemID, slots) then return nil end
+    if C_PlayerInfo and C_PlayerInfo.CanUseItem and not C_PlayerInfo.CanUseItem(itemID) then return nil end
     local twoHand = equipLoc == "INVTYPE_2HWEAPON"
     local best
     for _, slot in ipairs(slots) do
         local g =
-            Gain(itemLink or ident, slot, weights, power, twoHand and slot == MAIN_HAND and OFF_HAND or nil)
+            Gain(itemLink or itemID, slot, weights, power, twoHand and slot == MAIN_HAND and OFF_HAND or nil)
         if g and (not best or g > best) then best = g end
     end
     return best and best >= MIN_GAIN and best or nil
 end
 
 --- The active spec's gain for an item, for other modules (the BiS window).
-function module.ItemGain(ident, itemLink)
+function module.ItemGain(itemID, itemLink)
     if not Get("enabled") then return nil end
     local key = ActiveSpec()
-    local wid = For(key)
-    return wid and module.BestGain(ident, itemLink, wid, Power(wid)), key and Spec(key) and Spec(key).name
+    local weights = For(key)
+    return weights and module.BestGain(itemID, itemLink, weights, Power(weights)), key and Spec(key) and Spec(key).name
 end
 
 -------------------------------------------------------------------------------
 --  Tooltip
 -------------------------------------------------------------------------------
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, payload)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
         if not Get("enabled") or (tooltip.IsForbidden and tooltip:IsForbidden()) then return end
-        local ident = payload and payload.id
-        if type(ident) ~= "number" or Secret(ident) then return end
+        local itemID = data and data.id
+        if type(itemID) ~= "number" or Secret(itemID) then return end
         local itemLink = tooltip.GetItem and select(2, tooltip:GetItem())
         if itemLink and Secret(itemLink) then itemLink = nil end
-        local gain, specName = module.ItemGain(ident, itemLink)
+        local gain, specName = module.ItemGain(itemID, itemLink)
         if gain then
-            tooltip:AddLine(("|cff60d080+%.1f%% upgrade|r |cff9aa6b2(%s)|r"):format(gain, specName or ""))
+            local spec = specName and (" |cff9aa6b2(%s)|r"):format(specName) or ""
+            tooltip:AddLine(("|cff60d080+%.1f%% upgrade|r"):format(gain) .. spec)
         end
     end)
 end
