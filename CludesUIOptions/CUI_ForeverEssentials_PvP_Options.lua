@@ -66,7 +66,7 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
     cursorY = cursorY - height
     _, height = W:DualRow(hostFrame, cursorY, {
         type = "slider",
-        text = "Keep on Nearby List For",
+        text = "Keep on Nearby List For (seconds)",
         min = 30,
         max = 300,
         step = 30,

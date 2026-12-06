@@ -686,7 +686,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
                     },
                     {
                         type = "slider",
-                        label = "Quest Area Opacity",
+                        label = "Quest Area Opacity (%)",
                         tooltip = "How strongly the areas are tinted.",
                         min = 10,
                         max = 90,

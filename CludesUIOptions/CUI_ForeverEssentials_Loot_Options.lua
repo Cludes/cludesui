@@ -355,7 +355,7 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
         ),
         Bind({
             type = "slider",
-            text = "Background",
+            text = "Background Opacity (%)",
             min = 0,
             max = 100,
             step = 1,

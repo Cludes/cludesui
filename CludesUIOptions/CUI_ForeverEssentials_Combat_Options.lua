@@ -181,7 +181,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             end,
         }, {
             type = "slider",
-            text = "Warn When Behind By",
+            text = "Warn When Behind By (points)",
             tooltip = "How many points below its cap a weapon skill has to be before the warning shows.",
             min = 5,
             max = 50,
@@ -1002,7 +1002,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) Set(pt, "lowHealth", val and true or false) end,
         }, {
             type = "slider",
-            text = "Low Health Below",
+            text = "Low Health Below (%)",
             tooltip = "The pet health, in percent, that starts the low health warning.",
             min = 5,
             max = 90,
