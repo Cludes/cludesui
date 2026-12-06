@@ -4,7 +4,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 --  CludesUIForeverEssentials_WeaponSkills.lua  (WoW Forever only)
 --  Weapon Skills: /cskills lists your weapon skills and Defense that are
---  below their cap, with how far behind. Logging in and levelling up, chat
+--  below their cap, with how far behind. Logging in and leveling up, chat
 --  warns when the weapon in your hands has a skill well behind (20 points by
 --  default): a low weapon skill misses more and is glanced more.
 -------------------------------------------------------------------------------
@@ -72,7 +72,7 @@ local function Show()
     for _, s in ipairs(list) do
         parts[#parts + 1] = ("%s %d/%d"):format(s.name, s.rank, s.cap)
     end
-    CUI.Print("|cff4cc9f0" .. CUI.L("Weapon Skills:") .. "|r " .. table.concat(parts, ", "))
+    CUI.Print("|cff4cc9f0" .. CUI.L("Weapon Skills:") .. "|r " .. CUI.L("Below their cap:") .. " " .. table.concat(parts, ", ") .. ".")
 end
 
 local function Warn()

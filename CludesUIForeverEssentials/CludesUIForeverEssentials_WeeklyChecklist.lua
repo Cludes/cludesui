@@ -280,9 +280,9 @@ function Refresh()
         line.key, line.manual, line.detail = row.key, row.manual, row.detail
         line.label:SetText(row.label)
         line.label:SetTextColor(P.text[1], P.text[2], P.text[3])
-        local colour = row.done and P.green or (row.note and P.amber or P.muted)
+        local color = row.done and P.green or (row.note and P.amber or P.muted)
         line.status:SetText(row.done and CUI.L("Done") or (row.note or CUI.L("To do")))
-        line.status:SetTextColor(colour[1], colour[2], colour[3])
+        line.status:SetTextColor(color[1], color[2], color[3])
         line:Show()
     end
     local count = #rows
@@ -305,9 +305,9 @@ function Refresh()
             local cc = alt.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[alt.class]
             line.label:SetText(alt.name)
             if cc then line.label:SetTextColor(cc.r, cc.g, cc.b) else line.label:SetTextColor(P.text[1], P.text[2], P.text[3]) end
-            local colour = alt.left == 0 and P.green or P.amber
+            local color = alt.left == 0 and P.green or P.amber
             line.status:SetText(alt.left == 0 and CUI.L("Done") or CUI.Lf("%d left", alt.left))
-            line.status:SetTextColor(colour[1], colour[2], colour[3])
+            line.status:SetTextColor(color[1], color[2], color[3])
             line:Show()
         end
     end
