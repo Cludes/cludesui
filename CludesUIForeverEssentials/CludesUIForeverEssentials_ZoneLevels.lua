@@ -128,7 +128,7 @@ local NO_GETAWAY = 95
 local FISHING_SPELL = 7620
 
 local byName -- zone name (as the map writes it) = its uiMapID; built on first use
-local textValue, fishText, areaName, waiter
+local levelText, fishText, areaName, waiter
 local hooked = false
 
 -- The map's own format: the range colored like a quest of the nearest level.
@@ -187,18 +187,18 @@ local function OnLabelName(_, name)
     local lv = levels and onContinent and zone and LEVELS[zone]
     local base = fishing and zone and FISHING[zone]
     if not (lv or base) then
-        textValue:Hide()
+        levelText:Hide()
         fishText:Hide()
         return
     end
-    textValue:SetShown(lv and true or false)
-    if lv then textValue:SetText(LevelsText(lv)) end
+    levelText:SetShown(lv and true or false)
+    if lv then levelText:SetText(LevelsText(lv)) end
     fishText:SetShown(base and true or false)
     if base then
         fishText:SetText(FishingText(base))
         fishText:ClearAllPoints()
         if lv then
-            fishText:SetPoint("TOP", textValue, "BOTTOM", 0, -2)
+            fishText:SetPoint("TOP", levelText, "BOTTOM", 0, -2)
         else
             fishText:SetPoint("TOP", areaName, "BOTTOM", 0, -6)
         end
@@ -208,38 +208,38 @@ end
 -- The map's area label, read from its data providers.
 local function AreaLabel()
     for provider in pairs(WorldMapFrame.dataProviders or {}) do
-        local labelText = provider.Label
-        if labelText and labelText.Name and labelText.labelInfoByType then return labelText end
+        local label = provider.Label
+        if label and label.Name and label.labelInfoByType then return label end
     end
 end
 
 local function Build()
-    local labelText = AreaLabel()
-    if not labelText then return end
+    local label = AreaLabel()
+    if not label then return end
     hooked = true
     byName = {}
     for _, entries in ipairs({ LEVELS, FISHING }) do
-        for ident in pairs(entries) do
-            local details = C_Map.GetMapInfo(ident)
-            if details and details.name then byName[details.name] = ident end
+        for mapID in pairs(entries) do
+            local details = C_Map.GetMapInfo(mapID)
+            if details and details.name then byName[details.name] = mapID end
         end
     end
     local holderFrame = CreateFrame("Frame", nil, WorldMapFrame.ScrollContainer)
     holderFrame:SetAllPoints()
     holderFrame:SetFrameStrata("HIGH")
-    areaName = labelText.Name
-    textValue = holderFrame:CreateFontString(nil, "OVERLAY", "SubZoneTextFont")
+    areaName = label.Name
+    levelText = holderFrame:CreateFontString(nil, "OVERLAY", "SubZoneTextFont")
     fishText = holderFrame:CreateFontString(nil, "OVERLAY", "SubZoneTextFont")
     -- Smaller than the zone name they sit under, the fishing skill much smaller.
     local font, size, flags = areaName:GetFont()
     if font and size then
-        textValue:SetFont(font, math.floor(size * 0.7 + 0.5), flags)
+        levelText:SetFont(font, math.floor(size * 0.7 + 0.5), flags)
         fishText:SetFont(font, math.max(9, math.floor(size * 0.4 + 0.5)), flags)
     end
-    textValue:SetPoint("TOP", areaName, "BOTTOM", 0, -6)
-    textValue:Hide()
+    levelText:SetPoint("TOP", areaName, "BOTTOM", 0, -6)
+    levelText:Hide()
     fishText:Hide()
-    hooksecurefunc(labelText.Name, "SetText", OnLabelName)
+    hooksecurefunc(label.Name, "SetText", OnLabelName)
 end
 
 -------------------------------------------------------------------------------
@@ -326,7 +326,7 @@ local function Apply()
     local any = F.Enabled() or F.Get("fishing")
     if hooked then
         if not any then
-            textValue:Hide()
+            levelText:Hide()
             fishText:Hide()
         end
         return
@@ -350,7 +350,6 @@ local function Apply()
     waiter:RegisterEvent("ADDON_LOADED")
 end
 
--- Options-page entry points.
 -------------------------------------------------------------------------------
 --  Where to Level (/czones): the zones and dungeons whose level range suits
 --  you now (within two levels of it), lowest first, in one chat answer.
@@ -407,6 +406,7 @@ end
 SLASH_CUIZONES1 = "/czones"
 SlashCmdList.CUIZONES = WhereToLevel
 
+-- Options-page and Zone Info entry points.
 CUI._ZoneLevels = {
     Get = F.Get,
     Cfg = F.Cfg,

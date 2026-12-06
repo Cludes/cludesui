@@ -16,7 +16,6 @@ if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 local _, module = ...
 
-local function CardFont() return CUI.GetFontPath("essentials") end
 local function Secret(val) return issecretvalue and issecretvalue(val) end
 local HOUR, MINUTE = 3600, 60
 
@@ -28,6 +27,9 @@ local function ShortNumber(num)
     if num >= 1e3 then return ("%.1fk"):format(num / 1e3) end
     return tostring(math.floor(num))
 end
+
+-- "1 kill", "3 kills".
+local function Count(n, one, many) return n == 1 and ("1 " .. one) or (n .. " " .. many) end
 
 local function Clock(s)
     s = math.max(0, math.floor(s + 0.5))
@@ -134,7 +136,7 @@ local function TrackSplits(newLevel)
         local took = not current.partial and TimeThisLevel() or nil
         cfg.levels[current.level] = { total = took, kills = current.kills, quests = current.quests }
         if newLevel and X.Get("ding") then
-            local counts = ("%d kills, %d quests"):format(current.kills or 0, current.quests or 0)
+            local counts = Count(current.kills or 0, "kill", "kills") .. ", " .. Count(current.quests or 0, "quest", "quests")
             CUI.Print("|cff4cc9f0" .. CUI.L("Level") .. " " .. level .. "|r "
                 .. (took and CUI.Lf("reached in %1$s: %2$s.", Clock(took), counts) or CUI.Lf("reached: %s.", counts)))
         end
@@ -144,21 +146,21 @@ local function TrackSplits(newLevel)
     end
 end
 
-local function Btn(hostFrame, textValue, tipText, func)
-    local widget = CreateFrame("Button", nil, hostFrame)
-    widget:SetSize(16, 16)
-    widget.t = widget:CreateFontString(nil, "OVERLAY")
-    CUI.Kit.Font(widget.t, 12, "essentials")
-    widget.t:SetPoint("CENTER")
-    widget.t:SetText(textValue)
-    widget:SetScript("OnClick", func)
-    widget:SetScript("OnEnter", function(self)
+local function Btn(hostFrame, label, tip, func)
+    local button = CreateFrame("Button", nil, hostFrame)
+    button:SetSize(16, 16)
+    button.t = button:CreateFontString(nil, "OVERLAY")
+    CUI.Kit.Font(button.t, 12, "essentials")
+    button.t:SetPoint("CENTER")
+    button.t:SetText(label)
+    button:SetScript("OnClick", func)
+    button:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:SetText(tipText)
+        GameTooltip:SetText(tip)
         GameTooltip:Show()
     end)
-    widget:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    return widget
+    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return button
 end
 
 local RefreshCard
@@ -205,7 +207,7 @@ local function BuildCard()
     cardFrame.rested:SetColorTexture(0.0, 0.39, 0.88, 0.6)
     cardFrame.rested:SetPoint("TOPLEFT")
     cardFrame.rested:SetPoint("BOTTOMLEFT")
-    cardFrame.toggle = Btn(cardFrame, "||", "Pause or start the session", function()
+    cardFrame.toggle = Btn(cardFrame, "||", "Pauses or starts the session.", function()
         if paused then
             module.XPStart()
         else
@@ -213,7 +215,7 @@ local function BuildCard()
         end
     end)
     cardFrame.toggle:SetPoint("TOPRIGHT", -22, -4)
-    cardFrame.reset = Btn(cardFrame, "o", "Reset the session to zero", module.XPReset)
+    cardFrame.reset = Btn(cardFrame, "o", "Resets the session to zero.", module.XPReset)
     cardFrame.reset:SetPoint("TOPRIGHT", -4, -4)
     return cardFrame
 end
@@ -230,22 +232,22 @@ RefreshCard = function()
     local size = X.Get("size")
     CUI.Kit.Font(cardFrame.rate, size + 4, "essentials")
     CUI.Kit.Font(cardFrame.info, size - 3, "essentials")
-    local nowTime = GetTime()
-    local elapsed = nowTime - sessionStart - pausedTotal - (paused and nowTime - pausedAt or 0)
+    local now = GetTime()
+    local elapsed = now - sessionStart - pausedTotal - (paused and now - pausedAt or 0)
     local rate = sessionXP / (math.max(elapsed, MINUTE) / HOUR)
-    if not paused and nowTime - trendAt >= TREND_WINDOW then
+    if not paused and now - trendAt >= TREND_WINDOW then
         local diff = rate - trendBase
         trendDir = (trendBase > 0 and math.abs(diff) > trendBase * TREND_MIN_SHARE) and (diff > 0 and 1 or -1)
             or 0
-        trendBase, trendAt = rate, nowTime
+        trendBase, trendAt = rate, now
     end
     local arrow = trendDir > 0 and " |cff60d080+|r" or (trendDir < 0 and " |cffff6060-|r" or "")
     if sessionXP > 0 then
         cardFrame.rate:SetText(
-            ("%s%s|r |cff9aa6b2xp/hr|r%s"):format(CUI.Kit.AccentHex(), ShortNumber(rate), arrow)
+            ("%s%s|r |cff9aa6b2XP/hr|r%s"):format(CUI.Kit.AccentHex(), ShortNumber(rate), arrow)
         )
     else
-        cardFrame.rate:SetText("|cff9aa6b2no XP yet|r")
+        cardFrame.rate:SetText("|cff9aa6b2No XP yet|r")
     end
     local lines = {}
     if rate > 0 then
@@ -254,8 +256,8 @@ RefreshCard = function()
     end
     local kills, each
     if X.Get("kills") then kills, each = KillsToLevel() end
-    if kills then lines[#lines + 1] = ("~%d kills to level |cff9aa6b2(%d xp each)|r"):format(kills, each) end
-    lines[#lines + 1] = (paused and "|cffffb040paused|r  " or "") .. "Session " .. Clock(elapsed)
+    if kills then lines[#lines + 1] = ("~%d kills to level |cff9aa6b2(%d XP each)|r"):format(kills, each) end
+    lines[#lines + 1] = (paused and "|cffffb040Paused|r  " or "") .. "Session " .. Clock(elapsed)
     if current then
         lines[#lines + 1] = ("Level %d  %s%s"):format(
             current.level,
@@ -265,17 +267,17 @@ RefreshCard = function()
     end
     if X.Get("splits") then
         local cfg = Splits()
-        local keyList = {}
+        local levels = {}
         for level, rec in pairs(cfg and cfg.levels or {}) do
             if type(level) == "number" and rec.total and (not current or level < current.level) then
-                keyList[#keyList + 1] = level
+                levels[#levels + 1] = level
             end
         end
-        table.sort(keyList, function(lhs, rhs) return lhs > rhs end)
-        for index = 1, math.min(#keyList, X.Get("history")) do
+        table.sort(levels, function(a, b) return a > b end)
+        for index = 1, math.min(#levels, X.Get("history")) do
             lines[#lines + 1] = ("|cff9aa6b2Level %d  %s|r"):format(
-                keyList[index],
-                Clock(cfg.levels[keyList[index]].total)
+                levels[index],
+                Clock(cfg.levels[levels[index]].total)
             )
         end
     end
@@ -380,7 +382,7 @@ SlashCmdList.CUIXP = function(message)
     if run then
         run()
     else
-        CUI.Print("|cff4cc9f0XP:|r /cxp start, pause or reset")
+        CUI.Print("|cff4cc9f0XP per Hour:|r Type /cxp start, pause or reset.")
     end
 end
 
@@ -400,7 +402,7 @@ local GROUP_CHANNELS = { PARTY = true, RAID = true, INSTANCE_CHAT = true }
 local MAX_XP = 2 ^ 31
 
 local gFrame
-local others, rowList = {}, {}
+local others, rows = {}, {}
 local sendQueued, sendAfterCombat, requestPending
 
 local function ShareChannel()
@@ -472,7 +474,7 @@ local function SenderIs(sender, unitGuid)
 end
 
 local function Row(index)
-    local row = rowList[index]
+    local row = rows[index]
     if row then return row end
     row = CreateFrame("Frame", nil, gFrame)
     row.name = row:CreateFontString(nil, "OVERLAY")
@@ -487,7 +489,7 @@ local function Row(index)
     CUI.Kit.Panel(row.bar, 0.85)
     row.text = row.bar:CreateFontString(nil, "OVERLAY")
     row.text:SetPoint("CENTER")
-    rowList[index] = row
+    rows[index] = row
     return row
 end
 
@@ -507,12 +509,12 @@ local function GRefresh()
             if m.unit ~= "player" or G.Get("showSelf") then
                 local level = UnitLevel(m.unit)
                 if Secret(level) then level = nil end
-                local payload = m.unit == "player"
+                local data = m.unit == "player"
                         and { level = UnitLevel("player"), xp = UnitXP("player"), max = UnitXPMax("player") }
                     or others[m.guid]
-                local current = payload and payload.level or level
-                if not (current and current >= LevelCap()) then
-                    entries[#entries + 1] = { name = m.name, class = m.class, level = level, data = payload }
+                local shownLevel = data and data.level or level
+                if not (shownLevel and shownLevel >= LevelCap()) then
+                    entries[#entries + 1] = { name = m.name, class = m.class, level = level, data = data }
                 end
             end
         end
@@ -526,49 +528,49 @@ local function GRefresh()
     local nameW = 90 * size / 12
     gFrame:SetSize(G.Get("width"), #entries * (rowH + 2) - 2)
     for index, m in ipairs(entries) do
-        local region = Row(index)
-        region:ClearAllPoints()
-        region:SetPoint("TOPLEFT", 0, -(index - 1) * (rowH + 2))
-        region:SetPoint("TOPRIGHT", 0, -(index - 1) * (rowH + 2))
-        region:SetHeight(rowH)
-        CUI.Kit.Font(region.name, size, "essentials")
-        region.name:SetWidth(nameW - 4)
-        CUI.Kit.Font(region.text, size - 1, "essentials")
-        region.bar:SetPoint("TOPLEFT", nameW, 0)
+        local row = Row(index)
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", 0, -(index - 1) * (rowH + 2))
+        row:SetPoint("TOPRIGHT", 0, -(index - 1) * (rowH + 2))
+        row:SetHeight(rowH)
+        CUI.Kit.Font(row.name, size, "essentials")
+        row.name:SetWidth(nameW - 4)
+        CUI.Kit.Font(row.text, size - 1, "essentials")
+        row.bar:SetPoint("TOPLEFT", nameW, 0)
         local color = m.class and RAID_CLASS_COLORS[m.class]
-        region.name:SetText(m.name)
+        row.name:SetText(m.name)
         if color then
-            region.name:SetTextColor(color.r, color.g, color.b)
+            row.name:SetTextColor(color.r, color.g, color.b)
         else
-            region.name:SetTextColor(1, 1, 1)
+            row.name:SetTextColor(1, 1, 1)
         end
-        local skinData = m.data
-        if not skinData then
-            region.bar:SetValue(0)
-            region.text:SetText(
-                (m.level and m.level > 0 and ("Lv " .. m.level) or "Lv ?") .. "  |cff9ca3afno addon|r"
+        local data = m.data
+        if not data then
+            row.bar:SetValue(0)
+            row.text:SetText(
+                (m.level and m.level > 0 and ("Level " .. m.level) or "Level ?") .. "  |cff9ca3afno addon|r"
             )
-        elseif skinData.level >= LevelCap() or skinData.max <= 0 then
-            region.bar:SetValue(1)
-            region.text:SetText("Lv " .. skinData.level .. "  Max")
+        elseif data.level >= LevelCap() or data.max <= 0 then
+            row.bar:SetValue(1)
+            row.text:SetText("Level " .. data.level .. "  Max")
         else
-            local pct = skinData.xp / skinData.max
-            region.bar:SetValue(pct)
-            region.text:SetText(("Lv %d  %.1f%%"):format(skinData.level, pct * 100))
+            local pct = data.xp / data.max
+            row.bar:SetValue(pct)
+            row.text:SetText(("Level %d  %.1f%%"):format(data.level, pct * 100))
         end
-        region:Show()
+        row:Show()
     end
-    for index = #entries + 1, #rowList do
-        rowList[index]:Hide()
+    for index = #entries + 1, #rows do
+        rows[index]:Hide()
     end
     gFrame:Show()
 end
 
 local gEv = CreateFrame("Frame")
-gEv:SetScript("OnEvent", function(_, evt, prefixText, message, channel, sender)
+gEv:SetScript("OnEvent", function(_, evt, prefix, message, channel, sender)
     if evt == "CHAT_MSG_ADDON" then
-        if Secret(prefixText) or Secret(message) or Secret(channel) or Secret(sender) then return end
-        if prefixText ~= PREFIX or not GROUP_CHANNELS[channel] then return end
+        if Secret(prefix) or Secret(message) or Secret(channel) or Secret(sender) then return end
+        if prefix ~= PREFIX or not GROUP_CHANNELS[channel] then return end
         if message == ASK then
             SendSoon()
             return

@@ -87,7 +87,7 @@ local function Build()
     return panel
 end
 
-local function Line(textValue, color, size, indent)
+local function Line(text, color, size, indent)
     used = used + 1
     local fs = lines[used]
     if not fs then
@@ -98,7 +98,7 @@ local function Line(textValue, color, size, indent)
     end
     CUI.Kit.Font(fs, size or CUI.Kit.SMALL_SIZE, "essentials")
     fs:SetWidth(WIDTH - 2 * PAD - (indent or 0))
-    fs:SetText(textValue)
+    fs:SetText(text)
     fs:SetTextColor(color[1], color[2], color[3])
     fs.indent = indent or 0
     fs:Show()
@@ -111,14 +111,14 @@ local function Section(title)
     fs.section = true
 end
 
-local function Entry(textValue, detail, color)
+local function Entry(text, detail, color)
     local P = CUI.Kit.Palette
-    local fs = Line(textValue .. (detail and ("  |cffa3adb5" .. detail .. "|r") or ""), color or P.text, nil, 8)
+    local fs = Line(text .. (detail and ("  |cffa3adb5" .. detail .. "|r") or ""), color or P.text, nil, 8)
     fs.section = false
 end
 
-local function Note(textValue)
-    local fs = Line(CUI.L(textValue), CUI.Kit.Palette.muted, nil, 8)
+local function Note(text)
+    local fs = Line(CUI.L(text), CUI.Kit.Palette.muted, nil, 8)
     fs.section = false
 end
 
