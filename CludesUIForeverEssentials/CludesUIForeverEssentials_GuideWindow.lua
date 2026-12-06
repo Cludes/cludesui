@@ -3,11 +3,11 @@ local CUI = CludesUI
 if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 --  CludesUIForeverEssentials_GuideWindow.lua  (WoW Forever only)
---  Guide Window: RestedXP's levelling guide in one CludesUI window, in place
+--  Guide Window: RestedXP's leveling guide in one CludesUI window, in place
 --  of RestedXP's own guide and active-steps frames:
---    the guide's name (its level range in the accent colour) and a progress
+--    the guide's name (its level range in the accent color) and a progress
 --    bar; the active steps, each in its box with its objectives (done ones
---    faded, counts like 3/12 coloured as they fill); the next steps in a
+--    faded, counts like 3/12 colored as they fill); the next steps in a
 --    muted list. Shift-click a step to skip it (the active one) or go to it
 --    (a later one); right-click opens RestedXP's menu; the - folds it.
 --  RestedXP stays in charge: this only reads what it shows (its current
@@ -231,12 +231,17 @@ local function SkipStep(step)
     end
 end
 
-local function ShowTip(owner, text)
+-- What a click does under the Skip setting, then the menu.
+local function ShowTip(owner, action)
     GameTooltip:SetOwner(owner, "ANCHOR_TOP")
-    GameTooltip:SetText(text, CUI.Kit.Accent())
     local mode = Get("skip")
-    if mode == "shift" then GameTooltip:AddLine(CUI.L("Shift-click"), 0.7, 0.7, 0.7) end
-    GameTooltip:AddLine(CUI.L("Right-click: menu"), 0.7, 0.7, 0.7)
+    if mode == "shift" or mode == "click" then
+        local how = mode == "shift" and CUI.L("Shift-click: %s") or CUI.L("Click: %s")
+        GameTooltip:SetText(how:format(action), CUI.Kit.Accent())
+        GameTooltip:AddLine(CUI.L("Right-click: Menu"), 0.7, 0.7, 0.7)
+    else
+        GameTooltip:SetText(CUI.L("Right-click: Menu"), CUI.Kit.Accent())
+    end
     GameTooltip:Show()
 end
 
@@ -307,7 +312,7 @@ local function StepBox(i)
         if button == "RightButton" then return Menu() end
         if SkipAllowed() then SkipStep(self.step) end
     end)
-    b:SetScript("OnEnter", function(self) ShowTip(self, CUI.L("Skip step")) end)
+    b:SetScript("OnEnter", function(self) ShowTip(self, CUI.L("Skip this step")) end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     boxes[i] = b
     return b

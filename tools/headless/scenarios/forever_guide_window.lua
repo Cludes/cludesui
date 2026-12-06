@@ -82,6 +82,22 @@ end
 nextRow:GetScript("OnClick")(nextRow, "LeftButton")
 OUT:write("== shift-click step 7: wentTo=" .. tostring(wentTo) .. "\n")
 
+-- The step and next-step tooltips under each skip setting.
+local tipLines = {}
+local realSetText, realAddLine = GameTooltip.SetText, GameTooltip.AddLine
+GameTooltip.SetText = function(_, t) tipLines[#tipLines + 1] = tostring(t) end
+GameTooltip.AddLine = function(_, t) tipLines[#tipLines + 1] = tostring(t) end
+for _, mode in ipairs({ "shift", "click", "off" }) do
+    G.Cfg().skip = mode
+    for _, frame in ipairs({ box, nextRow }) do
+        wipe(tipLines)
+        frame:GetScript("OnEnter")(frame)
+        OUT:write(("== tooltip (%s): %s\n"):format(mode, table.concat(tipLines, " / ")))
+    end
+end
+G.Cfg().skip = nil
+GameTooltip.SetText, GameTooltip.AddLine = realSetText, realAddLine
+
 G.Cfg().folded = true
 G.Apply()
 HARNESS_ADVANCE(0.1)
