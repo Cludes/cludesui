@@ -92,10 +92,10 @@ local function LineFor(itemID)
 end
 
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, payload)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
         if not Enabled() or (tooltip.IsForbidden and tooltip:IsForbidden()) then return end
         if tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip then return end
-        local itemID = type(payload) == "table" and Plain(payload.id)
+        local itemID = type(data) == "table" and Plain(data.id)
         if type(itemID) ~= "number" then return end
         local line = LineFor(itemID)
         if line then tooltip:AddLine(line, 0.55, 0.85, 0.55, true) end

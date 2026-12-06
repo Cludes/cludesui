@@ -22,8 +22,8 @@ local _, module = ...
 
 local DEBUFFS = module.RAID_DEBUFFS or {}
 local DEFAULTS = { enabled = false, iconSize = 30, groupOnly = true }
-for _, skinData in ipairs(DEBUFFS) do
-    DEFAULTS["pick_" .. skinData.key] = skinData.default
+for _, debuff in ipairs(DEBUFFS) do
+    DEFAULTS["pick_" .. debuff.key] = debuff.default
 end
 local F = module.Feature("raidDebuffs", DEFAULTS, { point = "CENTER", relPoint = "CENTER", x = 0, y = 140 })
 local Get, Enabled = F.Get, F.Enabled
@@ -36,18 +36,18 @@ local built, pending = nil, false -- built = the picks key the current container
 
 local function Picked()
     local result = {}
-    for _, skinData in ipairs(DEBUFFS) do
-        if Get("pick_" .. skinData.key) then result[#result + 1] = skinData end
+    for _, debuff in ipairs(DEBUFFS) do
+        if Get("pick_" .. debuff.key) then result[#result + 1] = debuff end
     end
     return result
 end
 
 local function PickKey(entries)
-    local keyList = { tostring(Get("iconSize")) }
-    for _, skinData in ipairs(entries) do
-        keyList[#keyList + 1] = skinData.key
+    local parts = { tostring(Get("iconSize")) }
+    for _, debuff in ipairs(entries) do
+        parts[#parts + 1] = debuff.key
     end
-    return table.concat(keyList, ",")
+    return table.concat(parts, ",")
 end
 
 local function Cell(index)
@@ -91,12 +91,12 @@ local function Rebuild()
     end
     built = key
     local size = Get("iconSize")
-    for index, skinData in ipairs(entries) do
+    for index, debuff in ipairs(entries) do
         local c = Cell(index)
         c:SetSize(size, size)
         c:ClearAllPoints()
         c:SetPoint("LEFT", holderFrame, "LEFT", (index - 1) * (size + GAP), 0)
-        c.missing:SetTexture(C_Spell.GetSpellTexture(skinData.ids[1]))
+        c.missing:SetTexture(C_Spell.GetSpellTexture(debuff.ids[1]))
         c:Show()
     end
     for index = #entries + 1, #cells do
@@ -106,16 +106,16 @@ local function Rebuild()
     if #entries == 0 then return end
 
     AK.styles[STYLE] = { width = size, height = size }
-    local success, err = pcall(function()
+    local ok, err = pcall(function()
         local cont = AK.CreateContainerShell(holderFrame, { point = { "TOPLEFT", holderFrame, "TOPLEFT" } })
-        for index, skinData in ipairs(entries) do
+        for index, debuff in ipairs(entries) do
             local set = {}
-            for _, ident in ipairs(skinData.ids) do
-                set[ident] = true
+            for _, spellID in ipairs(debuff.ids) do
+                set[spellID] = true
             end
             local cell = cells[index]
             AK.AddSlotToContainer(cont, {
-                key = skinData.key,
+                key = debuff.key,
                 filter = { "HARMFUL" },
                 candidateFilters = { includeSpellIDs = set },
                 style = STYLE,
@@ -130,9 +130,9 @@ local function Rebuild()
         AK.FinishContainer(cont, "target")
         boxHolder = cont
     end)
-    if not success then
+    if not ok then
         built = nil
-        CUI.Print("|cffff4040Raid Debuffs could not be set up:|r " .. tostring(err))
+        CUI.Print("|cff4cc9f0Raid Debuffs:|r The row could not be set up (" .. tostring(err) .. ").")
     end
 end
 
@@ -202,9 +202,9 @@ F.Start(Apply, {
         return holderFrame
     end,
     size = function()
-        local num = math.max(1, #Picked())
+        local count = math.max(1, #Picked())
         local size = Get("iconSize")
-        return num * size + (num - 1) * GAP, size
+        return count * size + (count - 1) * GAP, size
     end,
     noAnchorTarget = true,
     noSizeMatchTarget = true,

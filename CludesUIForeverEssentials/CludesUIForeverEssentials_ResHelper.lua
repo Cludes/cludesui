@@ -8,7 +8,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  only out of combat, in a group, while someone is dead and you know a
 --  resurrection: Resurrection (Priest), Redemption (Paladin), Ancestral
 --  Spirit (Shaman) or Rebirth (Druid). A player already being resurrected is
---  marked, and casting one says "Resurrecting <name>" in group chat so two
+--  marked, and casting one says "Resurrecting <name>." in group chat so two
 --  healers do not pick the same body. Move it in Layout Mode.
 --  The buttons are secure (they cast), so they are set up out of combat;
 --  in combat the list stays as it was (a druid's Rebirth still works from it).
@@ -162,7 +162,7 @@ events:SetScript("OnEvent", function(_, event, unit, _, spellId)
         if unit ~= "player" or Secret(spellId) or spellId ~= (MyResurrection()) then return end
         if pendingTarget and Get("announce") and not (C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown()) then
             local channel = Channel()
-            if channel then C_ChatInfo.SendChatMessage("Resurrecting " .. pendingTarget, channel) end
+            if channel then C_ChatInfo.SendChatMessage("Resurrecting " .. pendingTarget .. ".", channel) end
         end
         pendingTarget = nil
         return
