@@ -101,7 +101,7 @@ waiter:SetScript("OnEvent", function(self)
 end)
 
 local function Share()
-    if not Enabled() then return Say("Quest Sharing is off (Forever Tools > Questing).") end
+    if not Enabled() then return Say("Turn on Quest Sharing in Forever Tools > Questing first.") end
     if not IsInGroup() then return Say("join a group to share quests.") end
     if sharing then return Say("already sharing.") end
     local list = Shareable()
@@ -113,7 +113,7 @@ local function Share()
         parts[#parts + 1] = quest.lacking and ("%s (%s)"):format(quest.title, table.concat(quest.lacking, ", ")) or quest.title
     end
     sharing = true
-    CUI.Print(("|cff4cc9f0Quest Sharing:|r %s %s"):format(CUI.SentenceCase(CUI.L("sharing")), table.concat(parts, "; ")))
+    CUI.Print(("|cff4cc9f0Quest Sharing:|r %s %s."):format(CUI.SentenceCase(CUI.L("sharing")), table.concat(parts, "; ")))
     ShareNext()
 end
 

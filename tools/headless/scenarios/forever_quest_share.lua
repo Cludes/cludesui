@@ -60,6 +60,11 @@ grouped = false
 QS.Share()
 Report("solo")
 
+CludesUIDB.questShare.enabled = false
+QS.Share()
+Report("Quest Sharing off")
+CludesUIDB.questShare.enabled = true
+
 -- Share on Accept: off by default nothing is pushed; on, accepting a quest in
 -- a party shares it a moment later; solo it does not.
 local function Accept(label, id)
