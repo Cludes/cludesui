@@ -7,8 +7,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --    Next rank      the rank your skill is ready for, and where to get it
 --                   (a trainer and its cost, a book and who sells it, or the
 --                   quest and its giver), nearest first.
---    Skill-ups      the recipes you know that still give skill, coloured as
---                   the game colours them: orange, yellow, green.
+--    Skill-ups      the recipes you know that still give skill, colored as
+--                   the game colors them: orange, yellow, green.
 --    Recipe Finder  every recipe you have not learned, the skill it needs,
 --                   and where it comes from: the trainer and its cost, the
 --                   vendors that sell it, the mobs that drop it with their
@@ -46,9 +46,8 @@ local GATHERING = { [182] = "Herbalism Trainer", [393] = "Skinning Trainer" }
 local MINING = 186
 local ACCENT, MUTED, GOLD = CUI.Kit.SyncAccent({}), { 0.6, 0.65, 0.7 }, { 1, 0.82, 0 }
 local ORANGE, YELLOW, GREEN, GREY = { 1, 0.5, 0.25 }, { 1, 1, 0 }, { 0.25, 0.75, 0.25 }, { 0.5, 0.5, 0.5 }
-local function Grey(textValue) return "|cff9aa6b2" .. textValue .. "|r" end
+local function Grey(text) return "|cff9aa6b2" .. text .. "|r" end
 local function Print(message) CUI.Print("|cff4cc9f0Professions:|r " .. CUI.SentenceCase(message)) end
-local function ListFont() return CUI.GetFontPath("essentials") end
 
 local RD
 local function RecipeData()
@@ -69,11 +68,11 @@ local function ZoneName(map)
     local details = map and map > 0 and C_Map.GetMapInfo(map)
     return details and details.name or "?"
 end
-local function AreaName(ident) return ident and C_Map.GetAreaInfo(ident) or "?" end
-local function ItemName(ident, fallback)
-    local name = ident and C_Item.GetItemNameByID(ident)
+local function AreaName(areaID) return areaID and C_Map.GetAreaInfo(areaID) or "?" end
+local function ItemName(itemID, fallback)
+    local name = itemID and C_Item.GetItemNameByID(itemID)
     if name then return name end
-    if ident then C_Item.RequestLoadItemDataByID(ident) end
+    if itemID then C_Item.RequestLoadItemDataByID(itemID) end
     return fallback or "its recipe"
 end
 
@@ -99,9 +98,9 @@ local function ReadTradeSkill()
     if C_TradeSkillUI.IsTradeSkillGuild and C_TradeSkillUI.IsTradeSkillGuild() then return end
     if C_TradeSkillUI.IsNPCCrafting and C_TradeSkillUI.IsNPCCrafting() then return end
     local known = CharacterStore("known")
-    for _, ident in ipairs(C_TradeSkillUI.GetAllRecipeIDs() or {}) do
-        local details = C_TradeSkillUI.GetRecipeInfo(ident)
-        if details and details.learned then known[ident] = true end
+    for _, recipeID in ipairs(C_TradeSkillUI.GetAllRecipeIDs() or {}) do
+        local details = C_TradeSkillUI.GetRecipeInfo(recipeID)
+        if details and details.learned then known[recipeID] = true end
     end
 end
 
@@ -109,13 +108,13 @@ end
 local function ScanTrainerList()
     if not (IsTradeskillTrainer and IsTradeskillTrainer()) then return end
     local byName, lineOf = {}, {}
-    for line, payload in pairs(RecipeData()) do
-        lineOf[C_Spell.GetSpellName(payload.skillSpell) or ""] = line
-        for _, region in ipairs(payload.recipes) do
-            local name = C_Spell.GetSpellName(region.spell)
+    for line, data in pairs(RecipeData()) do
+        lineOf[C_Spell.GetSpellName(data.skillSpell) or ""] = line
+        for _, recipe in ipairs(data.recipes) do
+            local name = C_Spell.GetSpellName(recipe.spell)
             if name then
                 byName[name] = byName[name] or {}
-                byName[name][#byName[name] + 1] = { r = region, line = line }
+                byName[name][#byName[name] + 1] = { r = recipe, line = line }
             end
         end
     end
@@ -135,21 +134,21 @@ local function ScanTrainerList()
     end
 end
 
-local function Skill(region)
-    local o = F.Read().trainer and F.Read().trainer[region.spell]
-    return o and o[1] or region.skill
+local function Skill(recipe)
+    local o = F.Read().trainer and F.Read().trainer[recipe.spell]
+    return o and o[1] or recipe.skill
 end
-local function Cost(region)
-    local o = F.Read().trainer and F.Read().trainer[region.spell]
-    return o and o[2] or region.cost
+local function Cost(recipe)
+    local o = F.Read().trainer and F.Read().trainer[recipe.spell]
+    return o and o[2] or recipe.cost
 end
 
 -------------------------------------------------------------------------------
 --  Where things are: nearest first
 -------------------------------------------------------------------------------
 local function WorldPos(map, posX, posY)
-    local success, cont, place = pcall(C_Map.GetWorldPosFromMapPos, map, CreateVector2D(posX, posY))
-    if success and cont and place then return cont, place end
+    local ok, cont, place = pcall(C_Map.GetWorldPosFromMapPos, map, CreateVector2D(posX, posY))
+    if ok and cont and place then return cont, place end
 end
 
 local function Nearest(npcs, num)
@@ -174,9 +173,9 @@ local function Nearest(npcs, num)
             result[#result + 1] = { npc = npc, dist = dist }
         end
     end
-    table.sort(result, function(lhs, rhs)
-        if lhs.dist ~= rhs.dist then return lhs.dist < rhs.dist end
-        return lhs.npc[NPC_NAME] < rhs.npc[NPC_NAME]
+    table.sort(result, function(a, b)
+        if a.dist ~= b.dist then return a.dist < b.dist end
+        return a.npc[NPC_NAME] < b.npc[NPC_NAME]
     end)
     local picked = {}
     for idx = 1, math.min(num or #result, #result) do
@@ -203,13 +202,13 @@ local function NpcText(npc, extra)
     )
 end
 
-local function Rows(indices, payload)
+local function Rows(indices, data)
     if not indices or type(indices[1]) ~= "number" then return indices or {} end
-    local rowList = {}
+    local list = {}
     for idx, index in ipairs(indices) do
-        rowList[idx] = payload.trainers[index]
+        list[idx] = data.trainers[index]
     end
-    return rowList
+    return list
 end
 
 -------------------------------------------------------------------------------
@@ -224,9 +223,9 @@ local function ProfData(line)
     if not gathered[line] then
         local trainers = {}
         for map, npcs in pairs(module.TownNPCList()) do
-            for _, num in ipairs(npcs) do
-                if num[3] == "profession" and num[5] == title then
-                    trainers[#trainers + 1] = { num[8] or 0, num[4], num[7] or "AH", map, num[1], num[2] }
+            for _, entry in ipairs(npcs) do
+                if entry[3] == "profession" and entry[5] == title then
+                    trainers[#trainers + 1] = { entry[8] or 0, entry[4], entry[7] or "AH", map, entry[1], entry[2] }
                 end
             end
         end
@@ -239,8 +238,8 @@ local function ProfData(line)
     return gathered[line]
 end
 
-local function NextRank(payload, max)
-    for _, rank in ipairs(payload.ranks or {}) do
+local function NextRank(data, max)
+    for _, rank in ipairs(data.ranks or {}) do
         if rank.cap > max then return rank end
     end
 end
@@ -252,26 +251,26 @@ local function RankName(rank, prof)
 end
 
 -- How to get a rank: a line of text and the nearest NPC for it.
-local function RankWhere(payload, rank)
+local function RankWhere(data, rank)
     if rank.item then
         local npc = Nearest(rank.vendors, 1)[1]
         return npc,
             ("Buy and read %s (%s)"):format(ItemName(rank.item, "its book"), Money(npc and npc[NPC_PRICE]))
     elseif rank.quest then
-        local ident = rank.quest[Faction()]
-        local title = ident and C_QuestLog.GetTitleForQuestID(ident) or rank.questName or "its quest"
+        local questID = rank.quest[Faction()]
+        local title = questID and C_QuestLog.GetTitleForQuestID(questID) or rank.questName or "its quest"
         return Nearest(rank.teachers, 1)[1], ("Do the quest %s"):format(title)
     end
-    return Nearest(rank.t and Rows(rank.t, payload) or payload.trainers, 1)[1],
+    return Nearest(rank.t and Rows(rank.t, data) or data.trainers, 1)[1],
         ("Train it for %s"):format(Money(rank.cost))
 end
 
 local function RankReady(line, skill, max, prof)
-    local payload = ProfData(line)
-    local rank = payload and (max or 0) > 0 and NextRank(payload, max)
+    local data = ProfData(line)
+    local rank = data and (max or 0) > 0 and NextRank(data, max)
     if not rank or (skill or 0) < rank.skill then return end
     if UnitLevel("player") < (rank.level or RANK_LEVEL[rank.cap] or 0) then return end
-    local npc, how = RankWhere(payload, rank)
+    local npc, how = RankWhere(data, rank)
     return { rankName = RankName(rank, prof or ""), how = how, npc = npc, cap = rank.cap }
 end
 
@@ -286,7 +285,7 @@ local function Professions()
             end
         end
     end
-    table.sort(entries, function(lhs, rhs) return lhs.name < rhs.name end)
+    table.sort(entries, function(a, b) return a.name < b.name end)
     return entries
 end
 
@@ -298,7 +297,7 @@ local function CheckRanks(force)
         if a and (force or announced[p.line] ~= a.cap) then
             announced[p.line] = a.cap
             Print(
-                ("%s is ready for |cff4cc9f0%s|r. %s%s. /cprof for where."):format(
+                ("%s is ready for |cff4cc9f0%s|r. %s%s. Type /cprof to see where."):format(
                     p.name,
                     a.rankName,
                     a.how,
@@ -327,44 +326,44 @@ local SOURCE_TAG = {
     unknown = "?",
 }
 
-local function Describe(region, payload, tipText)
-    local function Line(textValue, c)
-        tipText:AddLine(textValue, (c or MUTED)[1], (c or MUTED)[2], (c or MUTED)[3], true)
+local function Describe(recipe, data, tooltip)
+    local function Line(text, c)
+        tooltip:AddLine(text, (c or MUTED)[1], (c or MUTED)[2], (c or MUTED)[3], true)
     end
     local npc
-    if region.source == "trainer" then
+    if recipe.source == "trainer" then
         Line(
             ("Trainer: %s.%s"):format(
-                Money(Cost(region)),
-                region.quest and (" Also a reward from the quest " .. region.quest .. ".") or ""
+                Money(Cost(recipe)),
+                recipe.quest and (" Also a reward from the quest " .. recipe.quest .. ".") or ""
             ),
             { 1, 1, 1 }
         )
-        local entries = Nearest(region.t and Rows(region.t, payload) or payload.trainers, 3)
+        local entries = Nearest(recipe.t and Rows(recipe.t, data) or data.trainers, 3)
         npc = entries[1]
-        for _, val in ipairs(entries) do
-            Line(NpcText(val))
+        for _, npc2 in ipairs(entries) do
+            Line(NpcText(npc2))
         end
-    elseif region.source == "teacher" then
+    elseif recipe.source == "teacher" then
         Line("Taught for free by the Artisan doctor:", { 1, 1, 1 })
-        for _, rank in ipairs(payload.ranks) do
+        for _, rank in ipairs(data.ranks) do
             if rank.teachers then
-                local val = Nearest(rank.teachers, 1)[1]
-                if val then
-                    npc = npc or val
-                    Line(NpcText(val))
+                local npc2 = Nearest(rank.teachers, 1)[1]
+                if npc2 then
+                    npc = npc or npc2
+                    Line(NpcText(npc2))
                 end
             end
         end
-    elseif region.source == "vendor" then
-        local sellers = Nearest(region.vendors)
+    elseif recipe.source == "vendor" then
+        local sellers = Nearest(recipe.vendors)
         local unplaced = {}
-        for _, s in ipairs(region.sellers or {}) do
+        for _, s in ipairs(recipe.sellers or {}) do
             if ForMe(s[2]) then unplaced[#unplaced + 1] = s end
         end
         if #sellers == 0 and #unplaced == 0 then
             Line(
-                ItemName(region.recipe, "Recipe")
+                ItemName(recipe.recipe, "Recipe")
                     .. ": only the other faction sells it; try the Auction House.",
                 { 1, 1, 1 }
             )
@@ -372,9 +371,9 @@ local function Describe(region, payload, tipText)
             local price = sellers[1] and sellers[1][NPC_PRICE] or unplaced[1] and unplaced[1][4]
             Line(
                 ("%s, sold for %s%s by:"):format(
-                    ItemName(region.recipe, "Recipe"),
+                    ItemName(recipe.recipe, "Recipe"),
                     Money(price),
-                    region.rep and (" (needs " .. region.rep .. ")") or ""
+                    recipe.rep and (" (needs " .. recipe.rep .. ")") or ""
                 ),
                 { 1, 1, 1 }
             )
@@ -386,49 +385,49 @@ local function Describe(region, payload, tipText)
                 Line(("%s - %s"):format(s[1], AreaName(s[3])))
             end
         end
-    elseif region.source == "drop" and region.bosses then
-        Line(ItemName(region.recipe, "Recipe") .. " drops from:", { 1, 1, 1 })
-        for _, b in ipairs(region.bosses) do
+    elseif recipe.source == "drop" and recipe.bosses then
+        Line(ItemName(recipe.recipe, "Recipe") .. " drops from:", { 1, 1, 1 })
+        for _, b in ipairs(recipe.bosses) do
             Line(("%s - %s"):format(b[1], b[2] and AreaName(b[2]) or "?"))
         end
-    elseif region.source == "drop" and region.world then
+    elseif recipe.source == "drop" and recipe.world then
         Line(
             ("%s: a world drop%s. Also try the Auction House."):format(
-                ItemName(region.recipe, "Recipe"),
-                region.world > 1 and (", from mobs around level " .. region.world) or ""
+                ItemName(recipe.recipe, "Recipe"),
+                recipe.world > 1 and (", from mobs around level " .. recipe.world) or ""
             ),
             { 1, 1, 1 }
         )
-    elseif region.source == "drop" then
+    elseif recipe.source == "drop" then
         local extra = {}
-        if region.chests then extra[#extra + 1] = "chests and lockboxes" end
-        if region.fished then extra[#extra + 1] = "fishing" end
-        if region.pickpocket then extra[#extra + 1] = "pickpocketing" end
+        if recipe.chests then extra[#extra + 1] = "chests and lockboxes" end
+        if recipe.fished then extra[#extra + 1] = "fishing" end
+        if recipe.pickpocket then extra[#extra + 1] = "pickpocketing" end
         local kinds = #extra > 0 and table.concat(extra, ", ") or nil
-        local from = (region.mobs or 0) > 0
-                and (("a world drop from %d kinds of mob"):format(region.mobs) .. (kinds and (", " .. kinds) or ""))
+        local from = (recipe.mobs or 0) > 0
+                and (("a world drop from %d kinds of mob"):format(recipe.mobs) .. (kinds and (", " .. kinds) or ""))
             or (kinds and ("found through " .. kinds) or "found")
         Line(
             ("%s: %s.%s"):format(
-                ItemName(region.recipe, "Recipe"),
+                ItemName(recipe.recipe, "Recipe"),
                 from,
-                #(region.drops or {}) > 0 and " Best odds:" or ""
+                #(recipe.drops or {}) > 0 and " Best odds:" or ""
             ),
             { 1, 1, 1 }
         )
-        for _, skinData in ipairs(region.drops or {}) do
-            local level = skinData[3] == skinData[4] and tostring(skinData[3])
-                or (skinData[3] .. "-" .. skinData[4])
-            Line(("%s (%s) - %s, %.1f%%"):format(skinData[1], level, AreaName(skinData[2]), skinData[5]))
+        for _, drop in ipairs(recipe.drops or {}) do
+            local level = drop[3] == drop[4] and tostring(drop[3])
+                or (drop[3] .. "-" .. drop[4])
+            Line(("%s (%s) - %s, %.1f%%"):format(drop[1], level, AreaName(drop[2]), drop[5]))
         end
-    elseif region.source == "quest" then
+    elseif recipe.source == "quest" then
         local mine = {}
-        for _, q in ipairs(region.quests or {}) do
+        for _, q in ipairs(recipe.quests or {}) do
             if ForMe(q.side or "AH") then mine[#mine + 1] = q end
         end
         if #mine == 0 then
             Line(
-                ItemName(region.recipe, "Recipe")
+                ItemName(recipe.recipe, "Recipe")
                     .. ": a quest reward for the other faction; try the Auction House.",
                 { 1, 1, 1 }
             )
@@ -438,7 +437,7 @@ local function Describe(region, payload, tipText)
                 nameList[idx] = (q.id and C_QuestLog.GetTitleForQuestID(q.id)) or q.name or "?"
             end
             Line(
-                ItemName(region.recipe, "Recipe")
+                ItemName(recipe.recipe, "Recipe")
                     .. ": a reward from the quest "
                     .. table.concat(nameList, " or ")
                     .. ".",
@@ -453,7 +452,7 @@ local function Describe(region, payload, tipText)
         end
     else
         Line(
-            ItemName(region.recipe, "Recipe")
+            ItemName(recipe.recipe, "Recipe")
                 .. ": where it comes from is not recorded yet; try the Auction House.",
             { 1, 1, 1 }
         )
@@ -461,24 +460,24 @@ local function Describe(region, payload, tipText)
     return npc
 end
 
-local function NearestFor(region, payload)
+local function NearestFor(recipe, data)
     local sink = setmetatable({}, {
         __index = function()
             return function() end
         end,
     })
-    return Describe(region, payload, sink)
+    return Describe(recipe, data, sink)
 end
 
 -------------------------------------------------------------------------------
 --  Window
 -------------------------------------------------------------------------------
 local WIN_W, WIN_H = 600, 520
-local window, contentFrame, rowList, tabButtons = nil, nil, nil, {}
+local window, contentFrame, rows, tabButtons = nil, nil, nil, {}
 local currentLine
 
-local function Colour(region, skill)
-    local yellow, grey = region.yellow or region.skill, region.grey or (region.skill + 40)
+local function Color(recipe, skill)
+    local yellow, grey = recipe.yellow or recipe.skill, recipe.grey or (recipe.skill + 40)
     local green = math.floor((yellow + grey) / 2)
     if skill < yellow then return ORANGE, "orange" end
     if skill < green then return YELLOW, "yellow" end
@@ -486,39 +485,39 @@ local function Colour(region, skill)
     return GREY, "grey"
 end
 
-local function RecipeNameOf(region)
-    return C_Spell.GetSpellName(region.spell) or ItemName(region.item, ("recipe %d"):format(region.spell))
+local function RecipeNameOf(recipe)
+    return C_Spell.GetSpellName(recipe.spell) or ItemName(recipe.item, ("recipe %d"):format(recipe.spell))
 end
 
-local function RecipeIconOf(region)
-    return (region.item and C_Item.GetItemIconByID(region.item))
-        or C_Spell.GetSpellTexture(region.spell)
+local function RecipeIconOf(recipe)
+    return (recipe.item and C_Item.GetItemIconByID(recipe.item))
+        or C_Spell.GetSpellTexture(recipe.spell)
         or 134400
 end
 
 local function DrawList()
     if not (window and window:IsShown()) then return end
     CUI.Kit.SyncAccent(ACCENT)
-    rowList:Reset()
+    rows:Reset()
     local profs = Professions()
     local posX = 0
     for idx, p in ipairs(profs) do
-        local widget = tabButtons[idx]
-        if not widget then
-            widget = CUI.Kit.Button(window.tabBar, "", 90, 22, nil, { key = "essentials" })
-            widget:SetHeight(22)
-            tabButtons[idx] = widget
+        local tab = tabButtons[idx]
+        if not tab then
+            tab = CUI.Kit.Button(window.tabBar, "", 90, 22, nil, { key = "essentials" })
+            tab:SetHeight(22)
+            tabButtons[idx] = tab
         end
-        widget:SetText(p.name)
-        widget:SetWidth(math.max(80, widget:GetTextWidth() + 24))
-        widget:ClearAllPoints()
-        widget:SetPoint("LEFT", window.tabBar, "LEFT", posX, 0)
-        widget:SetScript("OnClick", function()
+        tab:SetText(p.name)
+        tab:SetWidth(math.max(80, tab:GetTextWidth() + 24))
+        tab:ClearAllPoints()
+        tab:SetPoint("LEFT", window.tabBar, "LEFT", posX, 0)
+        tab:SetScript("OnClick", function()
             currentLine = p.line
             DrawList()
         end)
-        widget:Show()
-        posX = posX + widget:GetWidth() + 4
+        tab:Show()
+        posX = posX + tab:GetWidth() + 4
     end
     for idx = #profs + 1, #tabButtons do
         tabButtons[idx]:Hide()
@@ -536,75 +535,75 @@ local function DrawList()
         end
     end
     if not prof then
-        rowList:Line("You have no professions yet.", { colour = MUTED })
-        contentFrame:SetHeight(rowList:Height() + 10)
+        rows:Line("You have no professions yet.", { colour = MUTED })
+        contentFrame:SetHeight(rows:Height() + 10)
         return
     end
     currentLine = prof.line
-    local payload = ProfData(prof.line)
-    rowList:Line(
+    local data = ProfData(prof.line)
+    rows:Line(
         ("%s  %s"):format(prof.name, Grey(("%d / %d"):format(prof.skill, prof.max))),
         { size = 16, colour = ACCENT, icon = prof.icon }
     )
-    if not payload then
-        rowList:Line("No recipe data for this profession.", { colour = MUTED })
-        contentFrame:SetHeight(rowList:Height() + 10)
+    if not data then
+        rows:Line("No recipe data for this profession.", { colour = MUTED })
+        contentFrame:SetHeight(rows:Height() + 10)
         return
     end
     -- Next rank.
-    local rank = NextRank(payload, prof.max)
+    local rank = NextRank(data, prof.max)
     if rank then
-        local npc, how = RankWhere(payload, rank)
+        local npc, how = RankWhere(data, rank)
         local ready = prof.skill >= rank.skill
             and UnitLevel("player") >= (rank.level or RANK_LEVEL[rank.cap] or 0)
-        rowList:Gap(4)
-        rowList:Line(("Next rank: %s"):format(RankName(rank, prof.name)), {
+        rows:Gap(4)
+        rows:Line(("Next rank: %s"):format(RankName(rank, prof.name)), {
             size = 13,
             colour = GOLD,
-            right = ready and "ready" or ("at skill %d"):format(rank.skill),
+            right = ready and "Ready" or ("At skill %d"):format(rank.skill),
             rightColour = ready and { 0.38, 0.85, 0.5 } or MUTED,
         })
-        rowList:Line(how .. (npc and (Grey("\n" .. NpcText(npc))) or ""), {
+        rows:Line(how .. (npc and (Grey("\n" .. NpcText(npc))) or ""), {
             indent = 14,
             onClick = npc and function() LinkNpc(npc) end,
-            tip = npc and function(tipText)
-                tipText:SetText(npc[NPC_NAME], 1, 1, 1)
-                tipText:AddLine("Click to link its map pin in chat.", unpack(MUTED))
+            tip = npc and function(tooltip)
+                tooltip:SetText(npc[NPC_NAME], 1, 1, 1)
+                tooltip:AddLine("Click to link its map pin in chat.", unpack(MUTED))
             end,
         })
     end
     -- Skill-ups from what you know.
     local ups = {}
-    for _, region in ipairs(payload.recipes) do
-        if Learned(region.spell) and prof.skill < (region.grey or 0) and prof.skill < prof.max then
-            ups[#ups + 1] = region
+    for _, recipe in ipairs(data.recipes) do
+        if Learned(recipe.spell) and prof.skill < (recipe.grey or 0) and prof.skill < prof.max then
+            ups[#ups + 1] = recipe
         end
     end
-    table.sort(ups, function(lhs, rhs) return (lhs.grey or 0) < (rhs.grey or 0) end)
+    table.sort(ups, function(a, b) return (a.grey or 0) < (b.grey or 0) end)
     if #ups > 0 then
-        rowList:Gap(6)
-        rowList:Line("Skill-ups", { size = 13, colour = GOLD })
-        for _, region in ipairs(ups) do
-            local c = Colour(region, prof.skill)
-            rowList:Line(RecipeNameOf(region), {
-                icon = RecipeIconOf(region),
+        rows:Gap(6)
+        rows:Line("Skill-ups", { size = 13, colour = GOLD })
+        for _, recipe in ipairs(ups) do
+            local c = Color(recipe, prof.skill)
+            rows:Line(RecipeNameOf(recipe), {
+                icon = RecipeIconOf(recipe),
                 colour = c,
                 right = ("%d / %d / %d"):format(
-                    region.yellow or region.skill,
-                    math.floor(((region.yellow or region.skill) + (region.grey or 0)) / 2),
-                    region.grey or 0
+                    recipe.yellow or recipe.skill,
+                    math.floor(((recipe.yellow or recipe.skill) + (recipe.grey or 0)) / 2),
+                    recipe.grey or 0
                 ),
-                tip = function(tipText)
-                    if region.item then
-                        tipText:SetItemByID(region.item)
+                tip = function(tooltip)
+                    if recipe.item then
+                        tooltip:SetItemByID(recipe.item)
                     else
-                        tipText:SetSpellByID(region.spell)
+                        tooltip:SetSpellByID(recipe.spell)
                     end
-                    tipText:AddLine(
+                    tooltip:AddLine(
                         ("Yellow at %d, green at %d, gray at %d."):format(
-                            region.yellow or region.skill,
-                            math.floor(((region.yellow or region.skill) + (region.grey or 0)) / 2),
-                            region.grey or 0
+                            recipe.yellow or recipe.skill,
+                            math.floor(((recipe.yellow or recipe.skill) + (recipe.grey or 0)) / 2),
+                            recipe.grey or 0
                         ),
                         unpack(ACCENT)
                     )
@@ -613,13 +612,13 @@ local function DrawList()
         end
     end
     -- Recipe Finder.
-    local nowTime, later = {}, {}
-    for _, region in ipairs(payload.recipes) do
-        if not Learned(region.spell) then
-            if prof.skill >= Skill(region) then
-                nowTime[#nowTime + 1] = region
+    local canLearn, later = {}, {}
+    for _, recipe in ipairs(data.recipes) do
+        if not Learned(recipe.spell) then
+            if prof.skill >= Skill(recipe) then
+                canLearn[#canLearn + 1] = recipe
             elseif Get("showLater") then
-                later[#later + 1] = region
+                later[#later + 1] = recipe
             end
         end
     end
@@ -627,64 +626,64 @@ local function DrawList()
         if Skill(a) ~= Skill(b) then return Skill(a) < Skill(b) end
         return a.spell < b.spell
     end
-    table.sort(nowTime, BySkill)
+    table.sort(canLearn, BySkill)
     table.sort(later, BySkill)
-    local function FinderRow(region, ready)
-        local tag = SOURCE_TAG[region.source] or "?"
-        rowList:Line(
-            RecipeNameOf(region)
+    local function FinderRow(recipe, ready)
+        local tag = SOURCE_TAG[recipe.source] or "?"
+        rows:Line(
+            RecipeNameOf(recipe)
                 .. "\n"
-                .. Grey(tag .. (region.source == "trainer" and (" " .. Money(Cost(region))) or "")),
+                .. Grey(tag .. (recipe.source == "trainer" and (" " .. Money(Cost(recipe))) or "")),
             {
-                icon = RecipeIconOf(region),
+                icon = RecipeIconOf(recipe),
                 colour = ready and { 0.38, 0.85, 0.5 }
-                    or (prof.max < Skill(region) and { 1, 0.5, 0.25 } or { 1, 1, 1 }),
-                right = ("%d"):format(Skill(region)),
-                tip = function(tipText)
-                    tipText:SetText(RecipeNameOf(region), 1, 1, 1)
-                    tipText:AddLine(
-                        ("Requires %s %d (you: %d/%d)"):format(prof.name, Skill(region), prof.skill, prof.max),
+                    or (prof.max < Skill(recipe) and { 1, 0.5, 0.25 } or { 1, 1, 1 }),
+                right = ("%d"):format(Skill(recipe)),
+                tip = function(tooltip)
+                    tooltip:SetText(RecipeNameOf(recipe), 1, 1, 1)
+                    tooltip:AddLine(
+                        ("Requires %s %d (you: %d/%d)"):format(prof.name, Skill(recipe), prof.skill, prof.max),
                         unpack(GOLD)
                     )
-                    if region.yellow and region.grey then
-                        tipText:AddLine(
+                    if recipe.yellow and recipe.grey then
+                        tooltip:AddLine(
                             ("Yellow at %d, green at %d, gray at %d."):format(
-                                region.yellow,
-                                math.floor((region.yellow + region.grey) / 2),
-                                region.grey
+                                recipe.yellow,
+                                math.floor((recipe.yellow + recipe.grey) / 2),
+                                recipe.grey
                             ),
                             unpack(ACCENT)
                         )
                     end
-                    Describe(region, payload, tipText)
-                    tipText:AddLine("Click to link the nearest one's map pin in chat.", unpack(MUTED))
+                    Describe(recipe, data, tooltip)
+                    tooltip:AddLine("Click to link the nearest one's map pin in chat.", unpack(MUTED))
                 end,
                 onClick = function()
-                    local npc = NearestFor(region, payload)
+                    local npc = NearestFor(recipe, data)
                     if npc then LinkNpc(npc) end
                 end,
             }
         )
     end
-    if #nowTime > 0 then
-        rowList:Gap(6)
-        rowList:Line(("You can learn now  %s"):format(Grey(#nowTime)), { size = 13, colour = GOLD })
-        for _, region in ipairs(nowTime) do
-            FinderRow(region, true)
+    if #canLearn > 0 then
+        rows:Gap(6)
+        rows:Line(("You can learn now  %s"):format(Grey(#canLearn)), { size = 13, colour = GOLD })
+        for _, recipe in ipairs(canLearn) do
+            FinderRow(recipe, true)
         end
     end
     if #later > 0 then
-        rowList:Gap(6)
-        rowList:Line(("Later  %s"):format(Grey(#later)), { size = 13, colour = GOLD })
-        for _, region in ipairs(later) do
-            FinderRow(region, false)
+        rows:Gap(6)
+        rows:Line(("Later  %s"):format(Grey(#later)), { size = 13, colour = GOLD })
+        for _, recipe in ipairs(later) do
+            FinderRow(recipe, false)
         end
     end
-    if #nowTime == 0 and #later == 0 and #payload.recipes > 0 then
-        rowList:Gap(6)
-        rowList:Line("You know every recipe the data has for this profession.", { colour = MUTED })
+    if #canLearn == 0 and #later == 0 and #data.recipes > 0 then
+        rows:Gap(6)
+        rows:Line("You know every recipe the data has for this profession.", { colour = MUTED })
     end
-    contentFrame:SetHeight(rowList:Height() + 10)
+    contentFrame:SetHeight(rows:Height() + 10)
 end
 
 local function BuildTrainerWindow()
@@ -709,7 +708,7 @@ local function BuildTrainerWindow()
     contentFrame = CreateFrame("Frame", nil, scroll)
     contentFrame:SetSize(WIN_W - 44, 10)
     scroll:SetScrollChild(contentFrame)
-    rowList = module.DiscoveryRows(contentFrame)
+    rows = module.DiscoveryRows(contentFrame)
     window:Hide()
     tinsert(UISpecialFrames, "CludesUIProfessions")
 end

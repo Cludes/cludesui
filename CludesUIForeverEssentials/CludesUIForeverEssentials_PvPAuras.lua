@@ -18,7 +18,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  (initializeFrame). They are forbidden while auras are secret, so a look
 --  change made then waits for the restriction to lift; so do settings
 --  changes, which also wait out combat. The time left turns yellow and red
---  (and blinks) near the end through a colour curve the engine runs.
+--  (and blinks) near the end through a color curve the engine runs.
 --  The absorb amount is never compared in Lua: it is the value of a clear
 --  bar whose fill clips the text, so the text shows only while it is above 0.
 -------------------------------------------------------------------------------
@@ -73,7 +73,7 @@ local ICONS_MAX = 10
 local ICON_GAP, ROW_SPACING, NAME_SPACING = 3, 4, 6
 local BORDER = 1
 local ICON_CROP = 0.08
-local TIME_TEXT_SIZE, COUNTDOWN_TEXT_SIZE, NAME_TEXT_SIZE, SHIELD_BAR_SIZE = 0.34, 0.3, 0.42, 0.42
+local TIME_TEXT_SIZE, COUNT_TEXT_SIZE, NAME_TEXT_SIZE, SHIELD_BAR_SIZE = 0.34, 0.3, 0.42, 0.42
 local TEXT_MIN = 8
 local BLINK_BELOW = 0.5
 local WARN_SECONDS = 2
@@ -129,8 +129,8 @@ local function PickedIds(entries, prefix, into)
     local n = 0
     for _, entry in ipairs(entries) do
         if Get(prefix .. entry.key) then
-            for ident in pairs(entry.ids) do
-                into[ident] = true
+            for spellID in pairs(entry.ids) do
+                into[spellID] = true
                 n = n + 1
             end
         end
@@ -145,14 +145,14 @@ local function AuraFilters()
     local cc, debuffs = {}, {}
     local ccCount = PickedIds(SPELLS.crowdControl, CC_KEY_PREFIX, cc)
     if Get("ccOther") then
-        for ident in pairs(SPELLS.otherCrowdControl) do
-            cc[ident] = true
+        for spellID in pairs(SPELLS.otherCrowdControl) do
+            cc[spellID] = true
             ccCount = ccCount + 1
         end
     end
     local debuffCount = PickedIds(SPELLS.debuffs, DEBUFF_KEY_PREFIX, debuffs)
-    for ident in tostring(Get("debuffExtra") or ""):gmatch("%d+") do
-        debuffs[tonumber(ident)] = true
+    for spellID in tostring(Get("debuffExtra") or ""):gmatch("%d+") do
+        debuffs[tonumber(spellID)] = true
         debuffCount = debuffCount + 1
     end
     local buffs = { maxDuration = Get("buffLength") }
@@ -199,7 +199,7 @@ end
 
 local function ApplyFonts(r)
     r.time:SetFont(AuraFont(), FontSizeFor(TIME_TEXT_SIZE), "OUTLINE")
-    r.count:SetFont(AuraFont(), FontSizeFor(COUNTDOWN_TEXT_SIZE), "OUTLINE")
+    r.count:SetFont(AuraFont(), FontSizeFor(COUNT_TEXT_SIZE), "OUTLINE")
 end
 
 -- Size, fonts, which texts show and the time-left binding. Only out of the
@@ -246,14 +246,14 @@ local function SetupAuraButton(button)
     textLayer:SetFrameLevel(swipe:GetFrameLevel() + 1)
     local timeText = textLayer:CreateFontString(nil, "OVERLAY")
     timeText:SetPoint("BOTTOM", 0, 2)
-    local countdownText = textLayer:CreateFontString(nil, "OVERLAY")
-    countdownText:SetPoint("TOPRIGHT", -2, -2)
-    local r = { time = timeText, count = countdownText }
+    local countText = textLayer:CreateFontString(nil, "OVERLAY")
+    countText:SetPoint("TOPRIGHT", -2, -2)
+    local r = { time = timeText, count = countText }
     regions[button] = r
     ApplyFonts(r)
     button:SetIcon(icon)
     button:SetDurationCooldown(swipe)
-    button:SetApplicationCount(countdownText)
+    button:SetApplicationCount(countText)
     buttons[#buttons + 1] = button
     StyleAuraButton(button)
 end
@@ -328,7 +328,7 @@ local function BuildAuraFrame(d)
     end
     local holder = DisplayFrame(d)
     local filters, has = AuraFilters()
-    local success, err = pcall(function()
+    local ok, err = pcall(function()
         local c = CreateFrame("AuraContainer", nil, holder, "CustomAuraContainerTemplate")
         c:SetPoint("TOPLEFT")
         c:SetSize(1, 1)
@@ -344,7 +344,7 @@ local function BuildAuraFrame(d)
         c:SetUnit(d.unit)
         d.container = c
     end)
-    if not success then
+    if not ok then
         d.failed = true
         CUI.Print("|cffff4040PvP Auras could not be set up:|r " .. tostring(err))
         return false
