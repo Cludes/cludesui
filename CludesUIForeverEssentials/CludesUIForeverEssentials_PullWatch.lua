@@ -4,8 +4,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 --  CludesUIForeverEssentials_PullWatch.lua  (WoW Forever only)
 --  Who Pulled: in a dungeon or raid group, says who was first into each
---  fight: "Pull: Sneaky on Defias Thug" when they had a hostile target, or
---  "Pull: Holy was attacked first" when a mob came to them. Printed for you;
+--  fight: "Pull: Sneaky pulled Defias Thug." when they had a hostile target,
+--  or "Pull: Holy was attacked first." when a mob came to them. Printed for you;
 --  with Say in Group on, also in group chat. A fight is over once the group
 --  is out of combat for a few seconds.
 --  The game keeps the combat log from addons on this client, so this reads
@@ -91,9 +91,9 @@ local function Entered(unit)
     local target = unit .. "target"
     local foe = UnitExists(target) and UnitCanAttack(unit, target) and Plain(UnitName(target))
     if foe then
-        Announce(("%s on %s"):format(who, foe))
+        Announce(("%s pulled %s."):format(who, foe))
     else
-        Announce(("%s was attacked first"):format(who))
+        Announce(("%s was attacked first."):format(who))
     end
 end
 
