@@ -4,7 +4,10 @@ if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 --  CludesUIForeverEssentials_Transport.lua  (WoW Forever only)
 --  Boat and Zeppelin Timers: when each ship leaves and arrives, on minimap
---  pins at its docks and on a Zone Timer listing the zone's ships.
+--  pins at its docks and on a Zone Timer listing the zone's ships. The Zone
+--  Timer shows while you are near one of the zone's docks (NEAR_DOCK yards)
+--  and hides again as you walk away (outdoors only: docks are never inside
+--  an instance).
 --  How a ship gets timed:
 --    a ride        riding along one of its trigger segments times it
 --                  (TransportData.lua holds them);
@@ -729,6 +732,8 @@ local function ShowTimesTip(pin)
 end
 
 local layer, board
+local NEAR_DOCK = 200 -- yards from one of the zone's docks for the Zone Timer to show
+local nearTicker
 local spots, zoneDocks = {}, {}
 
 local function MakePin()
@@ -776,21 +781,25 @@ local function MakeBoard()
     board.times = board:CreateFontString(nil, "OVERLAY")
     board.times:SetPoint("TOPRIGHT", -8, -6)
     board.times:SetJustifyH("RIGHT")
-    board.since = 0
-    board:SetScript("OnUpdate", function(self, e)
-        self.since = self.since + e
-        if self.since >= 1 then
-            self.since = 0
-            module.TransportDrawZone()
-        end
-    end)
     board:Hide()
     return board
 end
 
+-- Whether you stand within NEAR_DOCK yards of one of the zone's docks. True
+-- when the game will not say where you are (the timer then shows as before).
+local function NearADock()
+    local posX, posY, _, continent = UnitPosition("player")
+    if posX == nil or Secret(posX) or Secret(posY) or Secret(continent) then return true end
+    for _, key in ipairs(zoneDocks) do
+        local stop = Data[key]
+        if stop.continent == continent and (stop.x - posX) ^ 2 + (stop.y - posY) ^ 2 <= NEAR_DOCK ^ 2 then return true end
+    end
+    return false
+end
+
 function module.TransportDrawZone()
     if not board then return end
-    local show = Enabled() and Get("zone") and (zoneDocks[1] ~= nil or CUI._unlockActive)
+    local show = Enabled() and Get("zone") and ((zoneDocks[1] ~= nil and NearADock()) or CUI._unlockActive)
     if not show then
         board:Hide()
         return
@@ -841,6 +850,15 @@ local function Redraw()
     end
     WatchRide(map)
     WatchCalls(map)
+    -- In a zone with docks, a second's check shows the timer near one and
+    -- keeps its times current; elsewhere nothing runs.
+    local watchDocks = board ~= nil and Get("zone") and zoneDocks[1] ~= nil
+    if watchDocks and not nearTicker then
+        nearTicker = C_Timer.NewTicker(1, module.TransportDrawZone)
+    elseif not watchDocks and nearTicker then
+        nearTicker:Cancel()
+        nearTicker = nil
+    end
     module.TransportDrawZone()
     if not layer and #spots == 0 then return end
     layer = layer

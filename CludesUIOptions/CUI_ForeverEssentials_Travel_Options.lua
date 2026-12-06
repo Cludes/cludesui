@@ -674,7 +674,7 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
             type = "toggle",
             text = "Zone Timer",
             disabled = tOff,
-            tooltip = "A list of the boats and zeppelins in your zone with their times. Move it in Edit Layout.",
+            tooltip = "A list of the boats and zeppelins in your zone with their times, shown while you are near one of their docks. Move it in Edit Layout.",
             getValue = function() return TR2.Get("zone") end,
             setValue = function(val) Set("zone", val and true or false) end,
         })
