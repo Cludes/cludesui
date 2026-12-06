@@ -27,7 +27,7 @@ local EXPIRY_WARN = 3 * DAY
 local TRADE_GOODS = Enum.ItemClass.Tradegoods
 local GEAR = { [Enum.ItemClass.Weapon] = true, [Enum.ItemClass.Armor] = true }
 
-local function Say(textValue) CUI.Print("|cff4cc9f0Mail:|r " .. CUI.SentenceCase(textValue)) end
+local function Say(text) CUI.Print("|cff4cc9f0Mail:|r " .. CUI.SentenceCase(text)) end
 local function Secret(val) return issecretvalue and issecretvalue(val) end
 local function ClassLabel(name, class)
     local color = class and C_ClassColor and C_ClassColor.GetClassColor(class)
@@ -78,10 +78,10 @@ local here = ItemLocation:CreateEmpty()
 local function Count(into, first, last)
     for bag = first, last do
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
-            local ident = C_Container.GetContainerItemID(bag, slot)
-            if ident then
+            local itemID = C_Container.GetContainerItemID(bag, slot)
+            if itemID then
                 here:SetBagAndSlot(bag, slot)
-                into[ident] = (into[ident] or 0) + C_Item.GetStackCount(here)
+                into[itemID] = (into[itemID] or 0) + C_Item.GetStackCount(here)
             end
         end
     end
@@ -109,9 +109,9 @@ local mailPending
 local function CountMail()
     mailPending = nil
     if not RosterOn() then return end
-    local isShown, sum = GetInboxNumItems()
-    local itemList, soonest, nowTime = {}, nil, time()
-    for index = 1, isShown do
+    local shown, sum = GetInboxNumItems()
+    local items, soonest, nowTime = {}, nil, time()
+    for index = 1, shown do
         local _, _, _, _, _, _, daysLeft, itemCount = GetInboxHeaderInfo(index)
         if daysLeft then
             local expires = nowTime + math.floor(daysLeft * DAY)
@@ -119,13 +119,13 @@ local function CountMail()
         end
         if itemCount and itemCount > 0 then
             for a = 1, MAIL_ATTACHMENTS do
-                local _, ident, _, count = GetInboxItem(index, a)
-                if ident then itemList[ident] = (itemList[ident] or 0) + (count or 1) end
+                local _, itemID, _, count = GetInboxItem(index, a)
+                if itemID then items[itemID] = (items[itemID] or 0) + (count or 1) end
             end
         end
     end
     local c = Me()
-    c.mail, c.mailCount, c.mailExpires = itemList, sum or isShown, soonest
+    c.mail, c.mailCount, c.mailExpires = items, sum or shown, soonest
 end
 
 local bankOpen
@@ -180,42 +180,42 @@ local function AltCharacters()
             }
         end
     end
-    table.sort(entries, function(lhs, rhs)
-        if lhs.level ~= rhs.level then return lhs.level > rhs.level end
-        return lhs.name < rhs.name
+    table.sort(entries, function(a, b)
+        if a.level ~= b.level then return a.level > b.level end
+        return a.name < b.name
     end)
     return entries
 end
 
 -- Alt Item Counts on item tooltips.
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, payload)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
         if not Get("altCounts") then return end
-        local ident = payload and payload.id
-        if not ident or Secret(ident) then return end
-        local rowList, sum, elsewhere, mine = {}, 0, false, CharacterName()
+        local itemID = data and data.id
+        if not itemID or Secret(itemID) then return end
+        local rows, sum, elsewhere, mine = {}, 0, false, CharacterName()
         for name, c in pairs(Realm()) do
             local bags, bank, mail =
-                c.bags and c.bags[ident] or 0, c.bank and c.bank[ident] or 0, c.mail and c.mail[ident] or 0
+                c.bags and c.bags[itemID] or 0, c.bank and c.bank[itemID] or 0, c.mail and c.mail[itemID] or 0
             local count = bags + bank + mail
             if count > 0 then
                 sum = sum + count
                 if name ~= mine or bank > 0 or mail > 0 then elsewhere = true end
                 local parts = {}
-                if bags > 0 then parts[#parts + 1] = bags .. " bags" end
-                if bank > 0 then parts[#parts + 1] = bank .. " bank" end
-                if mail > 0 then parts[#parts + 1] = mail .. " mail" end
-                rowList[#rowList + 1] =
+                if bags > 0 then parts[#parts + 1] = bags .. " in bags" end
+                if bank > 0 then parts[#parts + 1] = bank .. " in bank" end
+                if mail > 0 then parts[#parts + 1] = mail .. " in mail" end
+                rows[#rows + 1] =
                     { name = name, class = c.class, count = count, text = table.concat(parts, ", ") }
             end
         end
         if not elsewhere then return end
-        table.sort(rowList, function(lhs, rhs) return lhs.count > rhs.count end)
+        table.sort(rows, function(a, b) return a.count > b.count end)
         tooltip:AddDoubleLine("Total owned", sum, 1, 1, 1, 1, 1, 1)
-        for index = 1, math.min(#rowList, 8) do
+        for index = 1, math.min(#rows, 8) do
             tooltip:AddDoubleLine(
-                "  " .. ClassLabel(rowList[index].name, rowList[index].class),
-                rowList[index].text,
+                "  " .. ClassLabel(rows[index].name, rows[index].class),
+                rows[index].text,
                 1,
                 1,
                 1,
@@ -237,15 +237,15 @@ local pendingSlot, pendingItem, pendingBag, pendingBagSlot
 local clicking = false
 local mEv = CreateFrame("Frame")
 
-local function Menu(ownerFrame, fillTex) CUI.Kit.ContextMenu(ownerFrame, fillTex) end
+local function Menu(owner, build) CUI.Kit.ContextMenu(owner, build) end
 
-local function ShowAltsMenu(ownerFrame)
+local function ShowAltsMenu(owner)
     local entries = AltCharacters()
     local sum = GetMoney()
     for _, alt in ipairs(entries) do
         sum = sum + alt.money
     end
-    Menu(ownerFrame, function(_, root)
+    Menu(owner, function(_, root)
         root:CreateTitle("Gold on this realm: " .. Coins(sum))
         if #entries == 0 then
             root:CreateTitle("Log in on your other characters once and they appear here.", WHITE_FONT_COLOR)
@@ -286,14 +286,14 @@ local function StopAttaching()
 end
 
 local function Mailable(bag, slot)
-    local ident = C_Container.GetContainerItemID(bag, slot)
-    if not ident then return end
-    local _, _, subType, _, _, classID, subClassID = C_Item.GetItemInfoInstant(ident)
+    local itemID = C_Container.GetContainerItemID(bag, slot)
+    if not itemID then return end
+    local _, _, subType, _, _, classID, subClassID = C_Item.GetItemInfoInstant(itemID)
     if classID ~= TRADE_GOODS and not GEAR[classID] then return end
     local details = C_Container.GetContainerItemInfo(bag, slot)
-    if not details or details.isBound or details.isLocked or details.itemID ~= ident then return end
+    if not details or details.isBound or details.isLocked or details.itemID ~= itemID then return end
     if GEAR[classID] and (details.quality or 0) < Enum.ItemQuality.Uncommon then return end
-    return ident, classID, subClassID or -1, subType
+    return itemID, classID, subClassID or -1, subType
 end
 
 local function MatchesFilter(key, classID, subClassID)
@@ -301,9 +301,9 @@ local function MatchesFilter(key, classID, subClassID)
     return classID == TRADE_GOODS and (key == "all" or key == subClassID)
 end
 
-local function OnCursor(ident)
+local function OnCursor(itemID)
     local kind, cursorID = GetCursorInfo()
-    return kind == "item" and cursorID == ident, kind
+    return kind == "item" and cursorID == itemID, kind
 end
 
 local function StillPending()
@@ -327,33 +327,33 @@ local function AttachNext()
         end
         local slot = FreeSlot()
         if not slot then
-            local leftX = qCount - qHead + 1
+            local unplaced = qCount - qHead + 1
             Say(
                 ("%d stack%s didn't fit, all %d attachment slots are full. Send this one and attach again."):format(
-                    leftX,
-                    leftX == 1 and "" or "s",
+                    unplaced,
+                    unplaced == 1 and "" or "s",
                     SEND_SLOTS
                 )
             )
             StopAttaching()
             return
         end
-        local bag, bagSlot, ident = qBag[qHead], qSlot[qHead], qItem[qHead]
+        local bag, bagSlot, itemID = qBag[qHead], qSlot[qHead], qItem[qHead]
         qHead = qHead + 1
         local details = C_Container.GetContainerItemInfo(bag, bagSlot)
-        if details and details.itemID == ident and not details.isLocked and not details.isBound then
+        if details and details.itemID == itemID and not details.isLocked and not details.isBound then
             C_Container.PickupContainerItem(bag, bagSlot)
-            local held, kind = OnCursor(ident)
+            local held, kind = OnCursor(itemID)
             if not held then
                 if kind then ClearCursor() end
                 StopAttaching()
                 return
             end
-            pendingSlot, pendingItem, pendingBag, pendingBagSlot = slot, ident, bag, bagSlot
+            pendingSlot, pendingItem, pendingBag, pendingBagSlot = slot, itemID, bag, bagSlot
             clicking = true
             ClickSendMailItemButton(slot)
             clicking = false
-            if OnCursor(ident) then
+            if OnCursor(itemID) then
                 ClearCursor()
                 StopAttaching()
                 return
@@ -367,10 +367,10 @@ local function Attach(key)
     local num = 0
     for bag = BACKPACK_CONTAINER, NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS do
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
-            local ident, classID, subClassID = Mailable(bag, slot)
-            if ident and MatchesFilter(key, classID, subClassID) then
+            local itemID, classID, subClassID = Mailable(bag, slot)
+            if itemID and MatchesFilter(key, classID, subClassID) then
                 num = num + 1
-                qBag[num], qSlot[num], qItem[num] = bag, slot, ident
+                qBag[num], qSlot[num], qItem[num] = bag, slot, itemID
             end
         end
     end
@@ -381,19 +381,19 @@ local function Attach(key)
     AttachNext()
 end
 
-local function ShowAttachMenu(ownerFrame)
+local function ShowAttachMenu(owner)
     local counts, labels, sequence = {}, {}, {}
-    local function Tally(key, labelText)
+    local function Tally(key, label)
         if not counts[key] then
-            counts[key], labels[key] = 0, labelText
+            counts[key], labels[key] = 0, label
             sequence[#sequence + 1] = key
         end
         counts[key] = counts[key] + 1
     end
     for bag = BACKPACK_CONTAINER, NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS do
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
-            local ident, classID, subClassID, subType = Mailable(bag, slot)
-            if ident then
+            local itemID, classID, subClassID, subType = Mailable(bag, slot)
+            if itemID then
                 if classID == TRADE_GOODS then
                     Tally("all", "All trade goods")
                     Tally(subClassID, subType or "Other trade goods")
@@ -403,7 +403,7 @@ local function ShowAttachMenu(ownerFrame)
             end
         end
     end
-    Menu(ownerFrame, function(_, root)
+    Menu(owner, function(_, root)
         root:CreateTitle("Attach from your bags")
         if #sequence == 0 then
             root:CreateTitle("No trade goods or unbound gear in your bags.", WHITE_FONT_COLOR)
@@ -419,9 +419,9 @@ local function ShowAttachMenu(ownerFrame)
     end)
 end
 
-local function CreateMailButton(textValue, tipText, func)
+local function CreateMailButton(text, tip, func)
     local b =
-        CUI.Kit.Button(SendMailFrame, textValue, 64, 22, func, { key = "essentials", tip = tipText })
+        CUI.Kit.Button(SendMailFrame, text, 64, 22, func, { key = "essentials", tip = tip })
     return b
 end
 
@@ -457,9 +457,9 @@ local function WarnExpiringMail()
     for _, realm in pairs(All()) do
         for name, c in pairs(realm) do
             if c.mailExpires and (c.mailCount or 0) > 0 and c.mailExpires - nowTime < EXPIRY_WARN then
-                local leftX = c.mailExpires - nowTime
-                local when = leftX <= 0 and "may have expired"
-                    or (leftX < DAY and "less than a day" or (math.floor(leftX / DAY) .. "d"))
+                local remaining = c.mailExpires - nowTime
+                local when = remaining <= 0 and "may have expired"
+                    or (remaining < DAY and "less than a day" or (math.floor(remaining / DAY) .. "d"))
                 soon[#soon + 1] = ClassLabel(name, c.class) .. " (" .. when .. ")"
             end
         end
@@ -502,9 +502,9 @@ local function Apply()
 end
 
 --- Forget menu for the options page.
-local function ForgetMenu(ownerFrame)
-    ownerFrame = ownerFrame or (GetMouseFoci and GetMouseFoci()[1]) or UIParent
-    Menu(ownerFrame, function(_, root)
+local function ForgetMenu(owner)
+    owner = owner or (GetMouseFoci and GetMouseFoci()[1]) or UIParent
+    Menu(owner, function(_, root)
         root:CreateTitle("Forget a character")
         local any
         for realm, chars in pairs(All()) do

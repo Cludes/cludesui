@@ -37,7 +37,7 @@ local KIND_ATLAS = {
     portal = "mageportalalliance",
 }
 
-local payload, provider, layer, waiter, taxiWatch
+local places, provider, layer, waiter, taxiWatch
 local added = false
 local pins, used = {}, 0
 local shownKey -- what the pins show (map and toggles); nil when cleared
@@ -60,32 +60,32 @@ local function PinOnEnter(self)
     local canvas = layer:GetParent()
     local wid, hgt = canvas:GetSize()
     local cs = canvas:GetScale()
-    local tipText = PinTip(self)
+    local text = PinTip(self)
     for index = 1, used do
         local p = pins[index]
         if p ~= self then
             local reach = (p.size + self.size) / 2
             if math.abs(p.x - self.x) * wid * cs < reach and math.abs(p.y - self.y) * hgt * cs < reach then
-                tipText = tipText .. "\n\n" .. PinTip(p)
+                text = text .. "\n\n" .. PinTip(p)
             end
         end
     end
     if C_Map.CanSetUserWaypointOnMap(self.linkMap) then
-        tipText = tipText
+        text = text
             .. "\n\n"
             .. CUI.COLOR_CODES.DIM
             .. CUI.L("Click to link it in chat.")
             .. "|r"
     end
-    CUI.ShowWidgetTooltip(self, tipText)
+    CUI.ShowWidgetTooltip(self, text)
 end
 
 local function PinOnLeave() CUI.HideWidgetTooltip() end
 
 -- A pin's name for its link: the first line of its tooltip, without icons
 -- or colors ("Boat to Menethil Harbor").
-local function PinLabel(tipText)
-    local line = tipText:match("^[^\n]*")
+local function PinLabel(text)
+    local line = text:match("^[^\n]*")
     line = line:gsub("|A.-|a", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
     return strtrim(line)
 end
@@ -93,10 +93,10 @@ end
 -- The link C_Map.GetUserWaypointHyperlink builds, as /way prints it: x, y
 -- (0..1 here) travel as 0..10000. Clicked in chat, Blizzard places the pin.
 local hintedClick = false
-local function PrintLink(mapID, posX, posY, labelText, atlas)
+local function PrintLink(mapID, posX, posY, label, atlas)
     local CC = CUI.COLOR_CODES
     local iconTex = atlas and not atlas:find("\\", 1, true) and ("|A:%s:16:16|a "):format(atlas) or ""
-    local itemLink = ("|cffffff00|Hworldmap:%d:%d:%d|h[%s]|h|r"):format(
+    local linkText = ("|cffffff00|Hworldmap:%d:%d:%d|h[%s]|h|r"):format(
         mapID,
         math.floor(posX * 10000 + 0.5),
         math.floor(posY * 10000 + 0.5),
@@ -104,12 +104,12 @@ local function PrintLink(mapID, posX, posY, labelText, atlas)
     )
     CUI.Print(
         CC.BRAND
-            .. "CludesUI:|r "
-            .. itemLink
+            .. "Map Markers:|r "
+            .. linkText
             .. " "
             .. iconTex
             .. CC.WHITE
-            .. labelText
+            .. label
             .. "|r "
             .. CC.DIM
             .. ("%.1f, %.1f"):format(posX * 100, posY * 100)
@@ -119,7 +119,7 @@ local function PrintLink(mapID, posX, posY, labelText, atlas)
         hintedClick = true
         CUI.Print(
             CC.BRAND
-                .. "CludesUI:|r "
+                .. "Map Markers:|r "
                 .. CC.DIM
                 .. CUI.L("Click a link to place the pin, then click the pin on the map to track it.")
                 .. "|r"
@@ -130,11 +130,11 @@ end
 -- A left click on a pin: its link in chat, led by its icon, kind and name, on
 -- the zone it stands in (world and continent maps take no pin). A line
 -- printed in combat taints chat history, so it waits for the end of combat.
-local function PinOnMouseUp(self, btnFrame)
-    if btnFrame ~= "LeftButton" or not C_Map.CanSetUserWaypointOnMap(self.linkMap) then return end
+local function PinOnMouseUp(self, button)
+    if button ~= "LeftButton" or not C_Map.CanSetUserWaypointOnMap(self.linkMap) then return end
     local mapID, posX, posY, atlas = self.linkMap, self.linkX, self.linkY, self.atlas
-    local labelText = self.link or PinLabel(self.tip)
-    local function Print() PrintLink(mapID, posX, posY, labelText, atlas) end
+    local label = self.link or PinLabel(self.tip)
+    local function Print() PrintLink(mapID, posX, posY, label, atlas) end
     if InCombatLockdown() then
         CUI.CombatQueue.Defer("MapTravelLink", Print)
     else
@@ -202,7 +202,7 @@ end
 -- kind and name for the chat line ("Dungeon: The Deadmines"). Its chat link
 -- points at the shown map; a pin drawn from a zone onto a wider map points
 -- back at the zone (the caller sets linkMap, linkX, linkY).
-local function Place(posX, posY, atlas, size, tipText, rotation, total, itemLink)
+local function Place(posX, posY, atlas, size, text, rotation, total, linkText)
     local p = NextPin()
     p.x, p.y, p.size = posX, posY, size
     p:SetSize(size, size)
@@ -214,7 +214,7 @@ local function Place(posX, posY, atlas, size, tipText, rotation, total, itemLink
     end
     p.tex:SetRotation(rotation or 0)
     p.count:SetText(total and total > 1 and total or "")
-    p.tip, p.link, p.atlas = tipText, itemLink, atlas
+    p.tip, p.link, p.atlas = text, linkText, atlas
     p.linkMap, p.linkX, p.linkY = shownMap, posX, posY
     p:Show()
     return p
@@ -232,29 +232,29 @@ local function ZoneName(uiMapID)
     return details and details.name or ""
 end
 
-local function TransportTip(tbl)
+local function TransportTip(transport)
     -- The place alone ("Orgrimmar"), its zone when the area has no name.
-    local area = C_Map.GetAreaInfo(tbl[5])
-    local where = area and area ~= "" and area or ZoneName(tbl[4])
-    if tbl[3] == "boat" then return CUI.Lf("Boat to %s", where) end
-    if tbl[3] == "zeppelin" then return CUI.Lf("Zeppelin to %s", where) end
-    if tbl[3] == "skycutter" then return CUI.Lf("Skycutter to %s", where) end
-    if tbl[3] == "portal" then return CUI.Lf("Portal to %s", where) end
+    local area = C_Map.GetAreaInfo(transport[5])
+    local where = area and area ~= "" and area or ZoneName(transport[4])
+    if transport[3] == "boat" then return CUI.Lf("Boat to %s", where) end
+    if transport[3] == "zeppelin" then return CUI.Lf("Zeppelin to %s", where) end
+    if transport[3] == "skycutter" then return CUI.Lf("Skycutter to %s", where) end
+    if transport[3] == "portal" then return CUI.Lf("Portal to %s", where) end
     return CUI.Lf("Tram to %s", where)
 end
 
 -- The instance's name, the entrance or wings it opens on, then its kind.
-local function InstanceTip(index)
-    local tipText = GetRealZoneText(index[3])
-    if index[5] then tipText = tipText .. "\n|cffffffff" .. CUI.L(index[5]) .. "|r" end
-    return tipText .. "\n" .. (index[4] and CUI.L("Raid") or CUI.L("Dungeon"))
+local function InstanceTip(entry)
+    local text = GetRealZoneText(entry[3])
+    if entry[5] then text = text .. "\n|cffffffff" .. CUI.L(entry[5]) .. "|r" end
+    return text .. "\n" .. (entry[4] and CUI.L("Raid") or CUI.L("Dungeon"))
 end
 
 -- Its chat line: "Dungeon: The Deadmines (Main Entrance)".
-local function InstanceLink(index)
-    local name = GetRealZoneText(index[3])
-    if index[5] then name = name .. " (" .. CUI.L(index[5]) .. ")" end
-    return index[4] and CUI.Lf("Raid: %s", name) or CUI.Lf("Dungeon: %s", name)
+local function InstanceLink(entry)
+    local name = GetRealZoneText(entry[3])
+    if entry[5] then name = name .. " (" .. CUI.L(entry[5]) .. ")" end
+    return entry[4] and CUI.Lf("Raid: %s", name) or CUI.Lf("Dungeon: %s", name)
 end
 
 -- The arrow's angle toward the destination zone's middle, read on the continent.
@@ -278,30 +278,30 @@ local function TransportGroups(zone)
     local groups = transportGroups[zone]
     if groups then return groups end
     groups = {}
-    local entries = payload.transports[zone] or {}
+    local entries = places.transports[zone] or {}
     for index = 1, #entries do
-        local tbl = entries[index]
+        local transport = entries[index]
         local g
         for jdx = 1, #groups do
-            local hgt = groups[jdx]
-            if math.abs(hgt.x - tbl[1]) < GROUP_DIST and math.abs(hgt.y - tbl[2]) < GROUP_DIST then
-                g = hgt
+            local other = groups[jdx]
+            if math.abs(other.x - transport[1]) < GROUP_DIST and math.abs(other.y - transport[2]) < GROUP_DIST then
+                g = other
                 break
             end
         end
         -- Each destination on its own line, led by its transport's icon.
-        local line = ("|A:%s:16:16|a %s"):format(KIND_ATLAS[tbl[3]], TransportTip(tbl))
+        local line = ("|A:%s:16:16|a %s"):format(KIND_ATLAS[transport[3]], TransportTip(transport))
         if g then
             g.tip = g.tip .. "\n" .. line
-            g.link = g.link .. ", " .. TransportTip(tbl)
+            g.link = g.link .. ", " .. TransportTip(transport)
             g.count = g.count + 1
         else
             groups[#groups + 1] = {
-                x = tbl[1],
-                y = tbl[2],
-                atlas = KIND_ATLAS[tbl[3]],
+                x = transport[1],
+                y = transport[2],
+                atlas = KIND_ATLAS[transport[3]],
                 tip = line,
-                link = TransportTip(tbl),
+                link = TransportTip(transport),
                 count = 1,
             }
         end
@@ -320,7 +320,7 @@ local function DrawZone(zone)
         end
     end
     if FeatureOn("instances") then
-        local entries = payload.instances[zone]
+        local entries = places.instances[zone]
         if entries then
             for index = 1, #entries do
                 local entry = entries[index]
@@ -338,7 +338,7 @@ local function DrawZone(zone)
         end
     end
     if FeatureOn("exits") then
-        local entries = payload.exits[zone]
+        local entries = places.exits[zone]
         if entries then
             for index = 1, #entries do
                 local entry = entries[index]
@@ -371,7 +371,7 @@ end
 -- instance entrances too, each linking back to its zone.
 local function DrawWider(map, instances)
     if FeatureOn("transports") then
-        for zone in pairs(payload.transports) do
+        for zone in pairs(places.transports) do
             local groups = TransportGroups(zone)
             for index = 1, #groups do
                 local g = groups[index]
@@ -384,7 +384,7 @@ local function DrawWider(map, instances)
         end
     end
     if instances and FeatureOn("instances") then
-        for zone, entries in pairs(payload.instances) do
+        for zone, entries in pairs(places.instances) do
             for index = 1, #entries do
                 local entry = entries[index]
                 local posX, posY = OnWiderMap(zone, map, entry[1] / 100, entry[2] / 100)
@@ -417,24 +417,24 @@ local function FlightNodes(mapID)
     local mine = UnitFactionGroup("player") == "Horde" and Faction.Horde or Faction.Alliance
     local entries = {}
     for index = 1, #nodes do
-        local num = nodes[index]
-        local posX, posY = num.position.x, num.position.y
+        local node = nodes[index]
+        local posX, posY = node.position.x, node.position.y
         if
-            (num.faction == Faction.Neutral or num.faction == mine)
-            and not num.name:find("^zz")
+            (node.faction == Faction.Neutral or node.faction == mine)
+            and not node.name:find("^zz")
             and posX >= 0
             and posX <= 1
             and posY >= 0
             and posY <= 1
         then
-            if num.isUndiscovered then
-                num.note = num.faction == Faction.Neutral and UNDISCOVERED_NEUTRAL_FLIGHTPOINT
+            if node.isUndiscovered then
+                node.note = node.faction == Faction.Neutral and UNDISCOVERED_NEUTRAL_FLIGHTPOINT
                     or UNDISCOVERED_FACTION_FLIGHTPOINT:format(
                         mine == Faction.Horde and FACTION_HORDE or FACTION_ALLIANCE
                     )
             end
-            if num.atlasName == "" then num.atlasName = "flightmaster" end
-            entries[#entries + 1] = num
+            if node.atlasName == "" then node.atlasName = "flightmaster" end
+            entries[#entries + 1] = node
         end
     end
     return entries
@@ -444,17 +444,17 @@ local function DrawFlights(mapID)
     local entries = FlightNodes(mapID)
     if not entries then return end
     for index = 1, #entries do
-        local num = entries[index]
-        local tipText = num.note and (num.name .. "\n|cff808080" .. num.note .. "|r") or num.name
+        local node = entries[index]
+        local text = node.note and (node.name .. "\n|cff808080" .. node.note .. "|r") or node.name
         Place(
-            num.position.x,
-            num.position.y,
-            num.atlasName,
+            node.position.x,
+            node.position.y,
+            node.atlasName,
             PIN_SIZE,
-            tipText,
+            text,
             nil,
             nil,
-            CUI.Lf("Flight Point: %s", num.name)
+            CUI.Lf("Flight Point: %s", node.name)
         )
     end
 end
@@ -496,11 +496,11 @@ end
 
 -- The places (transports, exits, instances), built on first use.
 local function Places()
-    if not payload and module.MapTravelData then
-        payload = module.MapTravelData()
+    if not places and module.MapTravelData then
+        places = module.MapTravelData()
         module.MapTravelData = nil
     end
-    return payload
+    return places
 end
 
 local function Build()
