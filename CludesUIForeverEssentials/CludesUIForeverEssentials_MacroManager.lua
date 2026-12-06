@@ -20,7 +20,12 @@ local function Apply()
     slashDone = true
     SLASH_CUIMACROS1 = "/cuimacros"
     SlashCmdList.CUIMACROS = function()
-        if F.Enabled() and not InCombatLockdown() then
+        local prefix = "|cff4cc9f0" .. CUI.L("Macro Manager:") .. "|r "
+        if not F.Enabled() then
+            CUI.Print(prefix .. CUI.L("Turn on Macro Manager in Forever Tools > Macros first."))
+        elseif InCombatLockdown() then
+            CUI.Print(prefix .. CUI.L("The options cannot open in combat."))
+        else
             CUI:NavigateToElementSettings("CludesUIForeverEssentials", "Macros")
         end
     end

@@ -40,23 +40,23 @@ local function ReadTop()
 end
 
 -- The line for a spell ID, or nil when it is your highest rank (or unknown).
-local function LineFor(ident)
-    if not (Readable(ident) and type(ident) == "number") then return nil end
-    local name = C_Spell.GetSpellName(ident)
+local function LineFor(spellID)
+    if not (Readable(spellID) and type(spellID) == "number") then return nil end
+    local name = C_Spell.GetSpellName(spellID)
     if not name then return nil end
     if stale then ReadTop() end
     local best = top[name]
-    if not best or best == ident or not C_SpellBook.IsSpellKnown(ident) then return nil end
+    if not best or best == spellID or not C_SpellBook.IsSpellKnown(spellID) then return nil end
     local rank = C_Spell.GetSpellSubtext(best)
     if type(rank) ~= "string" or rank == "" then return CUI.L("You know a higher rank of this spell.") end
     return CUI.Lf("You know a higher rank: %s.", rank)
 end
 
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, function(tooltip, payload)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, function(tooltip, data)
         if not Enabled() or (tooltip.IsForbidden and tooltip:IsForbidden()) then return end
-        if tooltip ~= GameTooltip or type(payload) ~= "table" or not Readable(payload) then return end
-        local line = LineFor(payload.id)
+        if tooltip ~= GameTooltip or type(data) ~= "table" or not Readable(data) then return end
+        local line = LineFor(data.id)
         if line then tooltip:AddLine(line, 1, 0.5, 0.25, true) end
     end)
 end
