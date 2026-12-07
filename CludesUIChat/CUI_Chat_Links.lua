@@ -22,16 +22,16 @@ local GetFont = Inner.GetFont
 -------------------------------------------------------------------------------
 --  Chat text helpers
 -------------------------------------------------------------------------------
-local function StripUIEscapes(textValue)
-    if not textValue then return "" end
-    textValue = textValue:gsub("|H.-|h(.-)|h", "%1") -- hyperlinks -> display text
-    textValue = textValue:gsub("|T.-|t", "") -- textures
-    textValue = textValue:gsub("|A.-|a", "") -- atlas
-    textValue = textValue:gsub("|K.-|k", "") -- secret value placeholders
-    textValue = textValue:gsub("|n", "\n") -- newlines
-    textValue = textValue:gsub("||", "|") -- escaped pipes
+local function StripUIEscapes(text)
+    if not text then return "" end
+    text = text:gsub("|H.-|h(.-)|h", "%1") -- hyperlinks -> display text
+    text = text:gsub("|T.-|t", "") -- textures
+    text = text:gsub("|A.-|a", "") -- atlas
+    text = text:gsub("|K.-|k", "") -- secret value placeholders
+    text = text:gsub("|n", "\n") -- newlines
+    text = text:gsub("||", "|") -- escaped pipes
     -- Keep |cXXXXXXXX and |r color codes so the copy popup preserves colors
-    return textValue
+    return text
 end
 
 -- Read all messages from the active window on demand. The primary source is
@@ -59,16 +59,16 @@ local function ReadActiveChatText()
         if not castFrame.GetNumMessages then return "" end
         local num = castFrame:GetNumMessages()
         for index = 1, num do
-            local success, textValue = pcall(castFrame.GetMessageInfo, castFrame, index)
-            if success then raw[#raw + 1] = textValue end
+            local success, text = pcall(castFrame.GetMessageInfo, castFrame, index)
+            if success then raw[#raw + 1] = text end
         end
     end
     if #raw == 0 then return "(No chat history)" end
     local lines = {}
     for index = 1, #raw do
-        local textValue = raw[index]
-        if textValue and not (issecretvalue and issecretvalue(textValue)) then
-            local sok, stripped = pcall(StripUIEscapes, textValue)
+        local text = raw[index]
+        if text and not (issecretvalue and issecretvalue(text)) then
+            local sok, stripped = pcall(StripUIEscapes, text)
             if sok and stripped then lines[#lines + 1] = stripped end
         end
     end
@@ -81,7 +81,7 @@ end
 
 local copyDimmer
 
-local function ShowCopyPopup(textValue)
+local function ShowCopyPopup(text)
     if not copyDimmer then
         local POPUP_W, POPUP_H = 520, 340
 
@@ -258,14 +258,14 @@ local function ShowCopyPopup(textValue)
     end
 
     local dialog = copyDimmer._popup
-    dialog._textBox:SetText(textValue)
-    dialog._editBox._readOnlyText = textValue
+    dialog._textBox:SetText(text)
+    dialog._editBox._readOnlyText = text
     CHAT.HostPopup(copyDimmer)
     copyDimmer:Show()
     C_Timer.After(0.05, function()
         dialog._editBox:SetFocus()
         -- Open at the newest lines: cursor to the end, then pin the scroll there
-        dialog._editBox:SetCursorPosition(#textValue)
+        dialog._editBox:SetCursorPosition(#text)
         dialog._editBox:HighlightText()
         dialog._textBox:GetScrollBox():ScrollToEnd(true)
     end)
@@ -285,9 +285,9 @@ local URL_PATTERNS = {
 
 -- Literal pre-check so the regex pass is skipped entirely for messages with no
 -- URL-like substring (the overwhelming majority).
-local function ContainsURL(textValue)
-    if not textValue then return false end
-    return textValue:find("://", 1, true) or textValue:find("www.", 1, true)
+local function ContainsURL(text)
+    if not text then return false end
+    return text:find("://", 1, true) or text:find("www.", 1, true)
 end
 
 -- Substitution string built once (the color hex is constant)
@@ -301,13 +301,13 @@ local function _GetUrlSubstitution()
     return _urlSubstitution
 end
 
-local function WrapURLs(textValue)
-    if not textValue then return textValue end
+local function WrapURLs(text)
+    if not text then return text end
     local sub = _GetUrlSubstitution()
     for _, p in ipairs(URL_PATTERNS) do
-        textValue = textValue:gsub(p, sub)
+        text = text:gsub(p, sub)
     end
-    return textValue
+    return text
 end
 
 local urlBackdrop, urlPopup

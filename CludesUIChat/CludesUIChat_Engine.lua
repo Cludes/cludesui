@@ -546,35 +546,35 @@ local function ShortChannelReplacer(hyperlinkTarget)
     return "|Hchannel:" .. hyperlinkTarget .. "|h[" .. abbr .. "]|h"
 end
 
-local function AbbreviateChannelText(textValue)
+local function AbbreviateChannelText(text)
     local HDR, HDR_LEN = "|Hchannel:", 10
     local pieces, place, num = {}, 1, 0
     local searchPos = 1
     while true do
-        local hStart = textValue:find(HDR, searchPos, true)
+        local hStart = text:find(HDR, searchPos, true)
         if not hStart then break end
         local keyStart = hStart + HDR_LEN
-        local hEnd = textValue:find("|h", keyStart, true)
+        local hEnd = text:find("|h", keyStart, true)
         if not hEnd then break end
         local bracketStart = hEnd + 2
-        if textValue:sub(bracketStart, bracketStart) ~= "[" then
+        if text:sub(bracketStart, bracketStart) ~= "[" then
             searchPos = bracketStart
         else
-            local closeBracket = textValue:find("]|h", bracketStart, true)
+            local closeBracket = text:find("]|h", bracketStart, true)
             if not closeBracket then break end
-            local hyperlinkTarget = textValue:sub(keyStart, hEnd - 1)
+            local hyperlinkTarget = text:sub(keyStart, hEnd - 1)
             local replacement = ShortChannelReplacer(hyperlinkTarget)
             local segmentEnd = closeBracket + 2
             num = num + 1
-            pieces[num] = textValue:sub(place, hStart - 1)
+            pieces[num] = text:sub(place, hStart - 1)
             num = num + 1
-            pieces[num] = replacement or textValue:sub(hStart, segmentEnd)
+            pieces[num] = replacement or text:sub(hStart, segmentEnd)
             place = segmentEnd + 1
             searchPos = place
         end
     end
     num = num + 1
-    pieces[num] = textValue:sub(place)
+    pieces[num] = text:sub(place)
     return table.concat(pieces)
 end
 
@@ -664,17 +664,17 @@ end
 local _protS, _protE = {}, {}
 local _hitS, _hitE, _hitC = {}, {}, {}
 
-local function CollectProtected(textValue)
+local function CollectProtected(text)
     local num, place = 0, 1
     while true do
-        local p = textValue:find("|", place, true)
+        local p = text:find("|", place, true)
         if not p then break end
-        local c = textValue:sub(p + 1, p + 1)
+        local c = text:sub(p + 1, p + 1)
         local e
         if c == "c" then
-            if textValue:sub(p + 2, p + 2) == "n" then
+            if text:sub(p + 2, p + 2) == "n" then
                 -- |cnCOLORNAME: variable-length named-color form
-                local colon = textValue:find(":", p + 3, true)
+                local colon = text:find(":", p + 3, true)
                 e = colon or (p + 2)
             else
                 e = p + 9 -- |cAARRGGBB
@@ -682,11 +682,11 @@ local function CollectProtected(textValue)
         elseif c == "r" then
             e = p + 1
         elseif c == "H" then
-            local h1 = textValue:find("|h", p + 2, true)
-            local h2 = h1 and textValue:find("|h", h1 + 2, true)
+            local h1 = text:find("|h", p + 2, true)
+            local h2 = h1 and text:find("|h", h1 + 2, true)
             e = (h2 and h2 + 1) or (h1 and h1 + 1) or (p + 1)
         elseif c == "T" or c == "A" then
-            local close = textValue:find(c == "T" and "|t" or "|a", p + 2, true)
+            local close = text:find(c == "T" and "|t" or "|a", p + 2, true)
             e = (close and close + 1) or (p + 1)
         elseif c == "|" then
             e = p + 1 -- escaped pipe
@@ -705,9 +705,9 @@ end
 
 -- Word boundary on raw bytes: ASCII letters/digits and every UTF-8 byte
 -- (>= 128) count as word characters, so accented names stay whole.
-local function IsBoundary(textValue, position)
-    if position < 1 or position > #textValue then return true end
-    local b = textValue:byte(position)
+local function IsBoundary(text, position)
+    if position < 1 or position > #text then return true end
+    local b = text:byte(position)
     if b >= 128 then return false end
     if b >= 48 and b <= 57 then return false end
     if b >= 65 and b <= 90 then return false end
@@ -715,10 +715,10 @@ local function IsBoundary(textValue, position)
     return true
 end
 
-local function ColorRosterNames(textValue)
-    if next(ROSTER_LOW) == nil then return textValue end
-    local lower = textValue:lower()
-    local nProt = CollectProtected(textValue)
+local function ColorRosterNames(text)
+    if next(ROSTER_LOW) == nil then return text end
+    local lower = text:lower()
+    local nProt = CollectProtected(text)
     local hitCount = 0
     for nameLow, colorStr in pairs(ROSTER_LOW) do
         local nameLen = #nameLow
@@ -728,7 +728,7 @@ local function ColorRosterNames(textValue)
             if not s then break end
             local e = s + nameLen - 1
             from = e + 1
-            if IsBoundary(textValue, s - 1) and IsBoundary(textValue, e + 1) then
+            if IsBoundary(text, s - 1) and IsBoundary(text, e + 1) then
                 local blocked = false
                 for i = 1, nProt do
                     if s <= _protE[i] and e >= _protS[i] then
@@ -745,7 +745,7 @@ local function ColorRosterNames(textValue)
             end
         end
     end
-    if hitCount == 0 then return textValue end
+    if hitCount == 0 then return text end
     -- Insertion sort by start position (hit counts are tiny).
     for i = 2, hitCount do
         local s, e, c = _hitS[i], _hitE[i], _hitC[i]
@@ -761,20 +761,20 @@ local function ColorRosterNames(textValue)
         local s, e = _hitS[i], _hitE[i]
         if s >= place then
             nextPos = nextPos + 1
-            pieces[nextPos] = textValue:sub(place, s - 1)
+            pieces[nextPos] = text:sub(place, s - 1)
             nextPos = nextPos + 1
             pieces[nextPos] = "|c"
             nextPos = nextPos + 1
             pieces[nextPos] = _hitC[i]
             nextPos = nextPos + 1
-            pieces[nextPos] = textValue:sub(s, e)
+            pieces[nextPos] = text:sub(s, e)
             nextPos = nextPos + 1
             pieces[nextPos] = "|r"
             place = e + 1
         end
     end
     nextPos = nextPos + 1
-    pieces[nextPos] = textValue:sub(place)
+    pieces[nextPos] = text:sub(place)
     return table.concat(pieces)
 end
 
@@ -1276,9 +1276,9 @@ end
 -- (same trap as the |K protected-name tokens capture already substitutes).
 -- Every other link type -- items, spells, achievements, players -- resolves
 -- from stable ids and is replayed intact.
-local function StripBNetLinks(textValue)
-    if type(textValue) ~= "string" then return textValue end
-    return (textValue:gsub("|HBNplayer:.-|h(.-)|h", "%1"))
+local function StripBNetLinks(text)
+    if type(text) ~= "string" then return text end
+    return (text:gsub("|HBNplayer:.-|h(.-)|h", "%1"))
 end
 
 -- Session history replay: push one restored line into BOTH surfaces.
@@ -1288,14 +1288,14 @@ end
 -- BackFillMessage is one of the ScrollingMessageFrame methods Blizzard
 -- exposes to addons through the secure mixin, which elevates the call, so the
 -- replayed line is stored exactly as one of its own.
-function CHAT.EngineBackfillLine(castFrame, textValue, red, green, blue, ident)
+function CHAT.EngineBackfillLine(castFrame, text, red, green, blue, ident)
     local window = WINS[castFrame]
     if not window then return false end
     -- DisplayText keeps replayed history consistent with the current
     -- abbreviation setting; the scanner is idempotent on stored lines that
     -- were captured already shortened. The SAME string lands on both
     -- surfaces, which is what keeps the zones under the rendered glyphs.
-    local display = StripBNetLinks(DisplayText(textValue))
+    local display = StripBNetLinks(DisplayText(text))
     castFrame:BackFillMessage(display, red, green, blue, ident)
     window.smf:BackFillMessage(display, red, green, blue, ident)
     return true

@@ -147,15 +147,15 @@ local function EnsureChatStateCallbacks()
         if not hgt then return end
         local line = frameData.pendingLine
         frameData.pendingLine = nil
-        local textValue = eb:GetText()
+        local text = eb:GetText()
         -- type() and issecretvalue() BEFORE any comparison. `text == ""` on a
         -- secret string THROWS ("attempt to compare ... a secret string
         -- value"), and this callback runs inside SendText one line before
         -- SendChatMessage, so the throw would swallow the message and read as
         -- the very bug this file is fixing. A BN-whisper reply produces one.
-        if type(textValue) ~= "string" then return end
-        if issecretvalue and issecretvalue(textValue) then return end
-        if textValue == "" and line then
+        if type(text) ~= "string" then return end
+        if issecretvalue and issecretvalue(text) then return end
+        if text == "" and line then
             -- Kept only when ParseText ran it as an ADDON's command: that slot
             -- in Blizzard's slash table is addon-written, so a typed one runs as
             -- addon code from the slash lookup on (a recalled one runs the steps
@@ -180,19 +180,19 @@ local function EnsureChatStateCallbacks()
                     and slots[lineCmd] ~= nil
                     and not issecurevariable(slots, lineCmd)
                 then
-                    textValue = line
+                    text = line
                 end
             end
         end
-        if textValue == "" then return end
+        if text == "" then return end
         -- ExtractChannel returns without SetText or ClearChat when the channel
         -- is not joined (ChatFrameEditBox.lua:123-125), so "/c <name> msg"
         -- survives to here whole. Harmless: recalling it re-sends what the
         -- user typed.
-        local cmd = textValue:match("^%s*(/%S+)")
+        local cmd = text:match("^%s*(/%S+)")
         if cmd and IsSecureCmd and IsSecureCmd(cmd) then return end
-        if hgt[#hgt] ~= textValue then
-            hgt[#hgt + 1] = textValue
+        if hgt[#hgt] ~= text then
+            hgt[#hgt + 1] = text
             if #hgt > 50 then table.remove(hgt, 1) end
         end
     end, "CUI_Chat_SendLineCapture")

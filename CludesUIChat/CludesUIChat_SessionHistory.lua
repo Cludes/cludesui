@@ -212,12 +212,12 @@ local function RestoreDisplayMessage(record)
 end
 
 local function NormalizeForDedup(message)
-    local textValue = StripTimestampPrefix(message)
-    if not textValue then return nil end
-    textValue = textValue:gsub("|H.-|h(.-)|h", "%1")
-    textValue = textValue:gsub("|c%x%x%x%x%x%x%x%x", "")
-    textValue = textValue:gsub("|r", "")
-    return textValue
+    local text = StripTimestampPrefix(message)
+    if not text then return nil end
+    text = text:gsub("|H.-|h(.-)|h", "%1")
+    text = text:gsub("|c%x%x%x%x%x%x%x%x", "")
+    text = text:gsub("|r", "")
+    return text
 end
 
 local TrimLinesToMax = function(lines, maxN)
@@ -328,8 +328,8 @@ end
 -- token format never matters. Returns nil when any token is left unresolved
 -- (friend removed mid-session, non-friend token) -- wrong attribution is
 -- worse than a missing line, so such lines are never stored.
-local function ResolveBNetTokens(textValue)
-    if not textValue:find("|K", 1, true) then return textValue end
+local function ResolveBNetTokens(text)
+    if not text:find("|K", 1, true) then return text end
     local map
     local numFriends = BNGetNumFriends and BNGetNumFriends()
     if numFriends and C_BattleNet and C_BattleNet.GetFriendAccountInfo then
@@ -354,11 +354,11 @@ local function ResolveBNetTokens(textValue)
     end
     if map then
         for token, tag in pairs(map) do
-            textValue = textValue:gsub(token:gsub("(%W)", "%%%1"), tag)
+            text = text:gsub(token:gsub("(%W)", "%%%1"), tag)
         end
     end
-    if textValue:find("|K", 1, true) then return nil end
-    return textValue
+    if text:find("|K", 1, true) then return nil end
+    return text
 end
 
 local function OnBridgeLine(castFrame, message, red, green, blue, chatTypeID, evt)
@@ -461,10 +461,10 @@ local function RestoreWindow(castFrame, frameName, log)
         if record and record.event and record.message and FrameShowsEvent(castFrame, record.event) then
             local norm = NormalizeForDedup(record.message)
             if not (norm and existingSet[norm]) then
-                local textValue = RestoreDisplayMessage(record)
+                local text = RestoreDisplayMessage(record)
                 if
-                    textValue
-                    and CHAT.EngineBackfillLine(castFrame, textValue, record.r, record.g, record.b, record.id)
+                    text
+                    and CHAT.EngineBackfillLine(castFrame, text, record.r, record.g, record.b, record.id)
                 then
                     pushed = pushed + 1
                 end
