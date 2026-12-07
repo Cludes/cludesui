@@ -313,7 +313,7 @@ end
 -- FloatingBorderedFrame template Blizzard hangs on its ButtonFrame) on a
 -- child of our sidebar, under the buttons, in the window colour.
 local BD = "Interface\\ChatFrame\\"
-function CHAT.SB_BuildBackdrop(sidebar, skinData)
+function CHAT.SB_BuildBackdrop(sidebar, frameData)
     local edge = CreateFrame("Frame", nil, sidebar)
     edge:SetAllPoints()
     edge:SetFrameLevel(sidebar:GetFrameLevel())
@@ -359,8 +359,8 @@ function CHAT.SB_BuildBackdrop(sidebar, skinData)
     topY:SetHeight(16)
     topY:SetPoint("TOPLEFT", tl, "TOPRIGHT")
     topY:SetPoint("TOPRIGHT", tr, "TOPLEFT")
-    skinData.sbBackdrop, skinData.sbFill = edge, fillTex
-    skinData.sbRims = { tl, bl, tr, br, leftX, right, bottom, topY }
+    frameData.sbBackdrop, frameData.sbFill = edge, fillTex
+    frameData.sbRims = { tl, bl, tr, br, leftX, right, bottom, topY }
     if CHAT.SB_SyncBackdrop then CHAT.SB_SyncBackdrop(true) end
 end
 
@@ -368,12 +368,12 @@ end
 -- Blizzard paints its own column in); memoised, a secret read skips.
 function CHAT._SB_SyncBackdropImpl(force)
     local cf1 = _G.ChatFrame1
-    local skinData = cf1 and CFD(cf1)
-    local fillTex = skinData and skinData.sbFill
+    local frameData = cf1 and CFD(cf1)
+    local fillTex = frameData and frameData.sbFill
     if not fillTex then return end
     -- Hidden (Hide Sidebar Background): nothing to paint; showing it again
     -- forces a sync.
-    if not force and not skinData.sbBackdrop:IsShown() then return end
+    if not force and not frameData.sbBackdrop:IsShown() then return end
     local ident = 1
     local sel = GENERAL_CHAT_DOCK
         and FCFDock_GetSelectedWindow
@@ -388,7 +388,7 @@ function CHAT._SB_SyncBackdropImpl(force)
     if not force and m[1] == red and m[2] == green and m[3] == blue and m[4] == a then return end
     m[1], m[2], m[3], m[4] = red, green, blue, a
     fillTex:SetColorTexture(red, green, blue, a)
-    local rims = skinData.sbRims
+    local rims = frameData.sbRims
     for index = 1, #rims do
         rims[index]:SetVertexColor(red, green, blue, a)
     end
@@ -655,15 +655,15 @@ end
 -- re-runs the chain (through the width pass when the width follows Icon Size).
 local COUNT_REF = { "friendsCount", "guildCount", "durabilityPct" }
 local COUNT_OWNER = { friendsCount = "friendsBtn", guildCount = "guildBtn", durabilityPct = "durabilityBtn" }
-function CHAT.SB_ApplyScale(skinData, s, force)
+function CHAT.SB_ApplyScale(frameData, s, force)
     -- Memo inputs: the scale and the count font (a profile swap can change
     -- the font alone).
     local font = CHAT.GetFont()
-    local rescaled = skinData._sbScale ~= s
-    if not force and not rescaled and skinData._sbFont == font then return end
-    skinData._sbScale, skinData._sbFont = s, font
+    local rescaled = frameData._sbScale ~= s
+    if not force and not rescaled and frameData._sbFont == font then return end
+    frameData._sbScale, frameData._sbFont = s, font
     for _, ref in pairs(CHAT.SB_REF) do
-        local button = skinData[ref]
+        local button = frameData[ref]
         local e = button and button._sbEntry
         if e then
             button:SetSize(e.w * s, e.h * s)
@@ -689,12 +689,12 @@ function CHAT.SB_ApplyScale(skinData, s, force)
     end
     local fsz = math.max(7, 10 * s)
     for index = 1, #COUNT_REF do
-        local fontStr = skinData[COUNT_REF[index]]
+        local fontStr = frameData[COUNT_REF[index]]
         if fontStr then
             CUI.PrimeFontShadow(fontStr, true)
             fontStr:SetFont(font, fsz, "")
             fontStr._freeMoveH = fsz
-            local ownerFrame = skinData[COUNT_OWNER[COUNT_REF[index]]]
+            local ownerFrame = frameData[COUNT_OWNER[COUNT_REF[index]]]
             if ownerFrame then
                 fontStr:ClearAllPoints()
                 if fontStr._sbInside then
@@ -711,7 +711,7 @@ function CHAT.SB_ApplyScale(skinData, s, force)
             end
         end
     end
-    local sbtn = skinData.scrollBtn
+    local sbtn = frameData.scrollBtn
     local se = sbtn and sbtn._sbEntry
     if se then
         sbtn:SetSize(se.w * s, se.h * s)
@@ -776,8 +776,8 @@ end
 -- change, the animation itself runs in C.
 function CHAT._SB_FlashSyncImpl()
     local cf1 = _G.ChatFrame1
-    local skinData = cf1 and CFD(cf1)
-    local button = skinData and skinData.scrollBtn
+    local frameData = cf1 and CFD(cf1)
+    local button = frameData and frameData.scrollBtn
     local fl, ag = button and button._sbFlash, button and button._sbFlashAG
     if not (fl and ag) then return end
     local sel = (

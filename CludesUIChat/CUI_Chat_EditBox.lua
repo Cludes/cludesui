@@ -142,11 +142,11 @@ local function EnsureChatStateCallbacks()
     -- taken from the copy the edit box's OnKeyDown hook made at Enter.
     EventRegistry:RegisterCallback("ChatFrame.OnEditBoxPreSendText", function(_, eb)
         if not IsPermanentEditBox(eb) then return end
-        local skinData = CFD(eb)
-        local hgt = skinData.history
+        local frameData = CFD(eb)
+        local hgt = frameData.history
         if not hgt then return end
-        local line = skinData.pendingLine
-        skinData.pendingLine = nil
+        local line = frameData.pendingLine
+        frameData.pendingLine = nil
         local textValue = eb:GetText()
         -- type() and issecretvalue() BEFORE any comparison. `text == ""` on a
         -- secret string THROWS ("attempt to compare ... a secret string
@@ -344,20 +344,20 @@ local function SkinEditBox(castFrame)
                     end
                     return
                 end
-                local skinData = CFD(self)
-                local hgt = skinData.history
+                local frameData = CFD(self)
+                local hgt = frameData.history
                 if #hgt == 0 then return end
                 if key == "UP" then
-                    skinData.histIdx = skinData.histIdx + 1
-                    if skinData.histIdx > #hgt then skinData.histIdx = #hgt end
+                    frameData.histIdx = frameData.histIdx + 1
+                    if frameData.histIdx > #hgt then frameData.histIdx = #hgt end
                 else
-                    skinData.histIdx = skinData.histIdx - 1
-                    if skinData.histIdx < 0 then skinData.histIdx = 0 end
+                    frameData.histIdx = frameData.histIdx - 1
+                    if frameData.histIdx < 0 then frameData.histIdx = 0 end
                 end
-                if skinData.histIdx == 0 then
+                if frameData.histIdx == 0 then
                     self:SetText("")
                 else
-                    local record = hgt[#hgt - skinData.histIdx + 1]
+                    local record = hgt[#hgt - frameData.histIdx + 1]
                     if record then
                         self:SetText(record)
                     else

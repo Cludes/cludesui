@@ -93,7 +93,7 @@ function CHAT.ApplyIconColor()
     end
     local ICON_ALPHA = 0.4
     local ICON_HOVER_ALPHA = 0.9
-    local skinData = CFD(cf1)
+    local frameData = CFD(cf1)
     local ICON_LABELS = {
         friendsBtn = "Friends",
         guildBtn = "Guild",
@@ -105,9 +105,9 @@ function CHAT.ApplyIconColor()
         settingsBtn = "Settings",
         scrollBtn = "Scroll to Bottom",
     }
-    local fc = skinData.friendsCount
-    local gc = skinData.guildCount
-    local dp = skinData.durabilityPct
+    local fc = frameData.friendsCount
+    local gc = frameData.guildCount
+    local dp = frameData.durabilityPct
     for _, key in ipairs({
         "friendsBtn",
         "guildBtn",
@@ -555,20 +555,20 @@ end
 -- message frame is touched. The divider marks the input's edge and would cut
 -- across a message once the strip is released, so it follows the same state.
 function CHAT.ApplyInputTopStrip(castFrame)
-    local skinData = CFD(castFrame)
-    if not skinData.bg then return end
+    local frameData = CFD(castFrame)
+    if not frameData.bg then return end
     local conf = CHAT.DB()
     local isActive = CHAT.InputTopStripActive(castFrame)
     -- The strip reaches INPUT_TOP_DROP further than the box is tall, since the
     -- box starts that far down from cf's top edge.
     local wanted = isActive and (GetEditBoxHeight() + 4 + INPUT_TOP_DROP) or nil
-    local changed = skinData._smfTopExtra ~= wanted
-    skinData._smfTopExtra = wanted
+    local changed = frameData._smfTopExtra ~= wanted
+    frameData._smfTopExtra = wanted
     -- The `not cfg.inputOnTop` arm is load-bearing, not redundant: bottom mode
     -- leaves the divider to ApplyBorders, and the toggle-off pass reaches here
     -- without ever calling it -- dropping the arm strands the divider hidden.
-    if skinData.inputDiv then
-        skinData.inputDiv:SetShown(not CHAT.BordersHidden(conf) and (not CHAT.InputOnTop(conf) or isActive))
+    if frameData.inputDiv then
+        frameData.inputDiv:SetShown(not CHAT.BordersHidden(conf) and (not CHAT.InputOnTop(conf) or isActive))
     end
     -- IM Style: with its strip released, an idle box still lies over the top
     -- lines of the text, invisible, so it lets clicks through (links there stay
@@ -672,8 +672,8 @@ function CHAT.ApplyInputPosition()
                     -- rect. Anchoring here would put our frame back into
                     -- Blizzard's rect chain -- the whole bug. Only the vertical
                     -- edge may expand; horizontal geometry stays independent.
-                    local skinData = CFD(castFrame)
-                    skinData._bgIns = {
+                    local frameData = CFD(castFrame)
+                    frameData._bgIns = {
                         l = -10,
                         r = 10,
                         t = 3,

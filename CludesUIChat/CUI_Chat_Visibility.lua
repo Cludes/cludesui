@@ -144,28 +144,28 @@ local function SetMouseChannels(frame, click, motion)
     return success
 end
 
-local function PMOff(skinData, key, frame)
+local function PMOff(frameData, key, frame)
     if not frame then return end
     -- Capture on first sight only, but ASSERT the disable every sweep:
     -- Blizzard's message pipeline re-enables click on chat widgets while we
     -- are engaged, and a skipped re-disable leaves an invisible click zombie.
-    if skinData[key] == nil then
+    if frameData[key] == nil then
         local click, motion = GetMouseChannels(frame)
-        skinData[key] = click
-        skinData[key .. "M"] = motion
+        frameData[key] = click
+        frameData[key .. "M"] = motion
     end
     if not SetMouseChannels(frame, false, false) then ArmChatPMRegen() end
 end
-local function PMOn(skinData, key, frame)
-    if frame and skinData[key] ~= nil then
-        if not SetMouseChannels(frame, skinData[key], skinData[key .. "M"]) then
+local function PMOn(frameData, key, frame)
+    if frame and frameData[key] ~= nil then
+        if not SetMouseChannels(frame, frameData[key], frameData[key .. "M"]) then
             -- Keep the capture: the regen re-apply restores from it.
             ArmChatPMRegen()
             return
         end
     end
-    skinData[key] = nil
-    skinData[key .. "M"] = nil
+    frameData[key] = nil
+    frameData[key .. "M"] = nil
 end
 
 -- The SMF's per-line hit-test frames are children of FontStringContainer
@@ -173,12 +173,12 @@ end
 -- the container alone does not release them. ONE bounded generation -- direct
 -- children only, NEVER recursive -- with per-child state captured on first
 -- sight in a weak side store and restored exactly from it.
-local function PMOffChildren(skinData, key, hostFrame)
+local function PMOffChildren(frameData, key, hostFrame)
     if not hostFrame then return end
-    local storage = skinData[key]
+    local storage = frameData[key]
     if not storage then
         storage = setmetatable({}, { __mode = "k" })
-        skinData[key] = storage
+        frameData[key] = storage
     end
     local kids = { hostFrame:GetChildren() }
     for index = 1, #kids do
@@ -193,8 +193,8 @@ local function PMOffChildren(skinData, key, hostFrame)
         if not SetMouseChannels(c, false, false) then ArmChatPMRegen() end
     end
 end
-local function PMOnChildren(skinData, key, hostFrame)
-    local storage = skinData[key]
+local function PMOnChildren(frameData, key, hostFrame)
+    local storage = frameData[key]
     if not storage or not hostFrame then return end
     local kids = { hostFrame:GetChildren() }
     for index = 1, #kids do
@@ -220,24 +220,24 @@ end
 local function PassthroughFrames(enabled)
     for index = 1, 10 do
         local castFrame = _G["ChatFrame" .. index]
-        local skinData = castFrame and CFD(castFrame)
-        if skinData and skinData.bg then
+        local frameData = castFrame and CFD(castFrame)
+        if frameData and frameData.bg then
             local eb = _G["ChatFrame" .. index .. "EditBox"]
             if enabled then
-                PMOff(skinData, "pmCf", castFrame)
+                PMOff(frameData, "pmCf", castFrame)
                 -- FontStringContainer is a separate mouse surface (hyperlink
                 -- hit-testing) not covered by the chat frame's own state; its
                 -- line-pool children each carry their own too.
-                PMOff(skinData, "pmFsc", castFrame.FontStringContainer)
-                PMOffChildren(skinData, "pmFscKids", castFrame.FontStringContainer)
-                PMOff(skinData, "pmEb", eb)
-                PMOff(skinData, "pmGrip", skinData.resizeGrip)
+                PMOff(frameData, "pmFsc", castFrame.FontStringContainer)
+                PMOffChildren(frameData, "pmFscKids", castFrame.FontStringContainer)
+                PMOff(frameData, "pmEb", eb)
+                PMOff(frameData, "pmGrip", frameData.resizeGrip)
             else
-                PMOn(skinData, "pmCf", castFrame)
-                PMOn(skinData, "pmFsc", castFrame.FontStringContainer)
-                PMOnChildren(skinData, "pmFscKids", castFrame.FontStringContainer)
-                PMOn(skinData, "pmEb", eb)
-                PMOn(skinData, "pmGrip", skinData.resizeGrip)
+                PMOn(frameData, "pmCf", castFrame)
+                PMOn(frameData, "pmFsc", castFrame.FontStringContainer)
+                PMOnChildren(frameData, "pmFscKids", castFrame.FontStringContainer)
+                PMOn(frameData, "pmEb", eb)
+                PMOn(frameData, "pmGrip", frameData.resizeGrip)
             end
         end
     end
@@ -294,16 +294,16 @@ local function ShowChatStack(isShown)
     mod._chatStackHidden = not isShown
     for index = 1, 20 do
         local castFrame = _G["ChatFrame" .. index]
-        local skinData = castFrame and CFD(castFrame)
-        if skinData and skinData.bg then
+        local frameData = castFrame and CFD(castFrame)
+        if frameData and frameData.bg then
             if not isShown then
-                if skinData.bg:IsShown() then
-                    skinData.pmWasShown = true
-                    skinData.bg:Hide()
+                if frameData.bg:IsShown() then
+                    frameData.pmWasShown = true
+                    frameData.bg:Hide()
                 end
-            elseif skinData.pmWasShown then
-                skinData.pmWasShown = nil
-                skinData.bg:Show()
+            elseif frameData.pmWasShown then
+                frameData.pmWasShown = nil
+                frameData.bg:Show()
             end
         end
     end
@@ -486,18 +486,18 @@ end
 -- bottom-right corner. The button is ours, so reparenting is safe.
 function CHAT.ApplyScrollButtonPosition()
     local cf1 = _G.ChatFrame1
-    local skinData = cf1 and CFD(cf1)
-    local button = skinData and skinData.scrollBtn
+    local frameData = cf1 and CFD(cf1)
+    local button = frameData and frameData.scrollBtn
     if not button then return end
     local conf = CHAT.DB()
     -- Seat memo: this runs on every icon-layout pass (including sidebar hover
     -- edges); an unchanged seat needs no re-anchor and no alpha invalidation.
     local seat = conf.scrollButtonOnChat and "chat" or "sidebar"
-    if skinData.scrollSeat == seat then return end
-    skinData.scrollSeat = seat
-    local scrollBar = skinData.sidebar
+    if frameData.scrollSeat == seat then return end
+    frameData.scrollSeat = seat
+    local scrollBar = frameData.sidebar
     button:ClearAllPoints()
-    if conf.scrollButtonOnChat and skinData.bg then
+    if conf.scrollButtonOnChat and frameData.bg then
         button:SetParent(UIParent)
         -- Stock styles: the panel's strata, above Blizzard's revealed chat
         -- background (see SyncChatFrameState).
@@ -520,7 +520,7 @@ function CHAT.ApplyScrollButtonPosition()
     -- Stock kits: each seat wears the art the stock UI shows there.
     if CHAT.SB_KIT then
         CHAT.SB_DressScroll(button, seat)
-        CHAT.SB_ApplyScale(skinData, CHAT.DB().sidebarIconScale or 1, true)
+        CHAT.SB_ApplyScale(frameData, CHAT.DB().sidebarIconScale or 1, true)
     end
     -- Parent changed: the alpha cache decides whether to fade it directly.
     _alphaFrames = nil

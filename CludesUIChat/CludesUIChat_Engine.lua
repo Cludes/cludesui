@@ -96,9 +96,9 @@ local function SetBarMouse(barFrame, enabled)
 end
 
 local function SuppressChatFrameVisuals(castFrame)
-    local skinData = CFD(castFrame)
-    if skinData.visualsSuppressed then return end
-    skinData.visualsSuppressed = true
+    local frameData = CFD(castFrame)
+    if frameData.visualsSuppressed then return end
+    frameData.visualsSuppressed = true
     local fsc = castFrame.FontStringContainer
     if fsc then fsc:SetAlpha(0) end
     local barFrame = castFrame.ScrollBar
@@ -128,10 +128,10 @@ end
 -- plus those insets, and Blizzard's text area is the chat frame rect inset
 -- 6px from the top. Solving both gives fixed panel-relative offsets.
 local function LayoutWindowSMF(castFrame)
-    local skinData = CFD(castFrame)
+    local frameData = CFD(castFrame)
     local window = WINS[castFrame]
-    if not (window and window.smf and skinData.bg) then return end
-    local inset = skinData._bgIns
+    if not (window and window.smf and frameData.bg) then return end
+    local inset = frameData._bgIns
     local il, ir, it, ib
     if inset then
         il, ir, it, ib = inset.l, inset.r, inset.t, inset.b
@@ -144,8 +144,8 @@ local function LayoutWindowSMF(castFrame)
     -- our view hands that strip back. Line alignment with Blizzard's
     -- invisible text holds -- both render bottom-up from the same bottom
     -- edge, and the input covers the hidden lines' hit-zones.
-    messageFrame:SetPoint("TOPLEFT", skinData.bg, "TOPLEFT", -il, -(it + 6 + (skinData._smfTopExtra or 0)))
-    messageFrame:SetPoint("BOTTOMRIGHT", skinData.bg, "BOTTOMRIGHT", -ir, -ib)
+    messageFrame:SetPoint("TOPLEFT", frameData.bg, "TOPLEFT", -il, -(it + 6 + (frameData._smfTopExtra or 0)))
+    messageFrame:SetPoint("BOTTOMRIGHT", frameData.bg, "BOTTOMRIGHT", -ir, -ib)
 end
 CHAT.EngineLayoutWindows = function()
     for castFrame in pairs(WINS) do
@@ -163,9 +163,9 @@ CHAT.EngineLayoutWindow = LayoutWindowSMF
 -- back above it. Compare-gated (write-free when settled).
 function CHAT.EngineLevelWindow(castFrame)
     local window = WINS[castFrame]
-    local skinData = CFD(castFrame)
-    if not (window and window.smf and skinData.bg) then return end
-    local wanted = skinData.bg:GetFrameLevel() + 4
+    local frameData = CFD(castFrame)
+    if not (window and window.smf and frameData.bg) then return end
+    local wanted = frameData.bg:GetFrameLevel() + 4
     if window.smf:GetFrameLevel() ~= wanted then window.smf:SetFrameLevel(wanted) end
     if window.track and window.track:GetFrameLevel() ~= wanted + 2 then
         window.track:SetFrameLevel(wanted + 2)
@@ -311,9 +311,9 @@ local _stampFmt = nil -- its resolved format string
 local _protActive = false -- protected content / dev mode: transforms dormant
 
 local function CreateWindowSMF(castFrame)
-    local skinData = CFD(castFrame)
-    if not skinData.bg then return nil end
-    local messageFrame = CreateFrame("ScrollingMessageFrame", nil, skinData.bg)
+    local frameData = CFD(castFrame)
+    if not frameData.bg then return nil end
+    local messageFrame = CreateFrame("ScrollingMessageFrame", nil, frameData.bg)
     messageFrame:SetMaxLines(128)
     messageFrame:SetFading(false)
     messageFrame:SetIndentedWordWrap(true)
@@ -337,7 +337,7 @@ local function CreateWindowSMF(castFrame)
     -- +4: renders above every Blizzard frame in the panel stack (cf at
     -- bg+1, its FontStringContainer at bg+2). Mouse-transparent, so the
     -- altitude never affects input routing.
-    messageFrame:SetFrameLevel(skinData.bg:GetFrameLevel() + 4)
+    messageFrame:SetFrameLevel(frameData.bg:GetFrameLevel() + 4)
 
     WINS[castFrame] = window
     BuildScrollbar(window)
@@ -984,10 +984,10 @@ local function IsChatFrameOpen(castFrame)
 end
 
 local function InstallBridge(castFrame)
-    local skinData = CFD(castFrame)
-    if skinData.bridged then return false end
+    local frameData = CFD(castFrame)
+    if frameData.bridged then return false end
     if not IsChatFrameOpen(castFrame) then return false end
-    skinData.bridged = true
+    frameData.bridged = true
     -- EngineTail's signature matches the hook's (self arrives as its cf);
     -- the trailing MessageFormatter argument is dropped by arity.
     hooksecurefunc(castFrame, "AddMessage", EngineTail)
@@ -1070,8 +1070,8 @@ CHAT.EngineRebuildWindow = RebuildWindowFromBuffer
 --  we rebuild ours from their (fresh) buffer.
 -------------------------------------------------------------------------------
 local function IntegrateChatFrame(castFrame)
-    local skinData = CFD(castFrame)
-    if not skinData.bg then return end
+    local frameData = CFD(castFrame)
+    if not frameData.bg then return end
     SuppressChatFrameVisuals(castFrame)
     local window = WINS[castFrame]
     if not window then

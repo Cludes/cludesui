@@ -754,9 +754,9 @@ end
 local function InstallChatAnchorGuard()
     local cf1 = _G.ChatFrame1
     if not cf1 or not cf1.ApplySystemAnchor then return end
-    local skinData = CFD(cf1)
-    if skinData.anchorGuarded then return end
-    skinData.anchorGuarded = true
+    local frameData = CFD(cf1)
+    if frameData.anchorGuarded then return end
+    frameData.anchorGuarded = true
     hooksecurefunc(cf1, "ApplySystemAnchor", function()
         local conf = CHAT.DB()
         if conf and conf.chatPosition then chatReassert:Show() end
@@ -820,10 +820,10 @@ CHAT.ApplyChatSize = ApplyChatSize
 -- the second corner anchor by ApplyChatPosition -- Blizzard's saved-
 -- dimensions restore explicitly skips the main window.
 local function BuildMainChatResizeGrip(castFrame)
-    local skinData = CFD(castFrame)
-    if skinData.resizeGrip or not skinData.bg then return end
-    local grip = CreateFrame("Button", nil, skinData.bg)
-    skinData.resizeGrip = grip
+    local frameData = CFD(castFrame)
+    if frameData.resizeGrip or not frameData.bg then return end
+    local grip = CreateFrame("Button", nil, frameData.bg)
+    frameData.resizeGrip = grip
     grip:SetSize(18, 18)
     -- Anchored to the chat frame like the undocked buttons, so the icon
     -- hugs the true resize corner regardless of panel insets; nudged out

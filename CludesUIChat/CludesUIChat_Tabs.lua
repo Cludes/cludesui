@@ -330,9 +330,9 @@ local function StockHideTabRegions(tabBtn)
     end
 end
 local function StockRestoreTabRegions(tabBtn)
-    local skinData = CFD(tabBtn)
-    if not skinData.stockRegionsOff then return end
-    skinData.stockRegionsOff = nil
+    local frameData = CFD(tabBtn)
+    if not frameData.stockRegionsOff then return end
+    frameData.stockRegionsOff = nil
     local regions = { tabBtn:GetRegions() }
     for tabIndex = 1, #regions do
         local regionFrame = regions[tabIndex]
@@ -571,8 +571,8 @@ end
 local function RefreshFloatGhost(castFrame, height, fontFile, fontSize, padX, labelY, seen)
     local ident = castFrame:GetID()
     local tabBtn = _G[castFrame:GetName() .. "Tab"]
-    local skinData = CFD(castFrame)
-    if not (tabBtn and skinData and skinData.bg) then return end
+    local frameData = CFD(castFrame)
+    if not (tabBtn and frameData and frameData.bg) then return end
     local g = floatGhosts[ident]
     if not g then
         g = BuildGhost()
@@ -585,7 +585,7 @@ local function RefreshFloatGhost(castFrame, height, fontFile, fontSize, padX, la
             ArmGhostMouse(g)
         end
     end
-    if g:GetParent() ~= skinData.bg then g:SetParent(skinData.bg) end
+    if g:GetParent() ~= frameData.bg then g:SetParent(frameData.bg) end
     local isTemp = castFrame.isTemporary and true or false
     local st = g.state
     if not st then

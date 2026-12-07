@@ -182,11 +182,11 @@ end
 -- chat frame's rect, PositionChatPanel; the engine derives the text area).
 function CHAT.FV_SeatInput(castFrame, eb, inputH)
     if eb then CHAT.FV_PlaceEditBox(castFrame, eb, inputH) end
-    local skinData = CFD(castFrame)
-    local ins = skinData._bgIns
+    local frameData = CFD(castFrame)
+    local ins = frameData._bgIns
     if not ins then
         ins = {}
-        skinData._bgIns = ins
+        frameData._bgIns = ins
     end
     ins.l, ins.r = -ForeverChat.X, ForeverChat.X
     ins.t = ForeverChat.TOP + ((castFrame == _G.ChatFrame2) and ForeverChat.CL_BAR or 0)
@@ -197,26 +197,26 @@ end
 -- Both boxes off the panel's edges; re-seated only when the input height
 -- changes.
 function CHAT.FV_LayoutPanel(castFrame, inputH)
-    local skinData = CFD(castFrame)
-    local owner = skinData.fvHost
-    if not owner or skinData.fvInputH == inputH then return end
-    skinData.fvInputH = inputH
+    local frameData = CFD(castFrame)
+    local owner = frameData.fvHost
+    if not owner or frameData.fvInputH == inputH then return end
+    frameData.fvInputH = inputH
     local inTall = inputH + 2 * ForeverChat.IN_PAD
-    if skinData.fvMsg.heavy then
-        SeatHeavyBox(skinData.fvMsg, owner, "TOPLEFT", 0, inTall + ForeverChat.GAP)
-        SeatHeavyBox(skinData.fvIn, owner, "BOTTOMLEFT", inTall, 0)
+    if frameData.fvMsg.heavy then
+        SeatHeavyBox(frameData.fvMsg, owner, "TOPLEFT", 0, inTall + ForeverChat.GAP)
+        SeatHeavyBox(frameData.fvIn, owner, "BOTTOMLEFT", inTall, 0)
         return
     end
-    SeatBox(skinData.fvMsg, owner, "TOPLEFT", 0, inTall + ForeverChat.GAP)
-    SeatBox(skinData.fvIn, owner, "BOTTOMLEFT", inTall, 0)
+    SeatBox(frameData.fvMsg, owner, "TOPLEFT", 0, inTall + ForeverChat.GAP)
+    SeatBox(frameData.fvIn, owner, "BOTTOMLEFT", inTall, 0)
 end
 
 -- Built once per panel, at its creation. The host sits one level over the
 -- panel, under our message frame (panel + 4); Heavy Bronze draws it at the
 -- panel's art scale.
 function CHAT.FV_BuildPanel(castFrame, backdrop, inputH)
-    local skinData = CFD(castFrame)
-    if skinData.fvHost then return end
+    local frameData = CFD(castFrame)
+    if frameData.fvHost then return end
     local owner = CreateFrame("Frame", nil, backdrop)
     local New = NewBox
     if mod.ChatFvHeavy() then
@@ -224,12 +224,12 @@ function CHAT.FV_BuildPanel(castFrame, backdrop, inputH)
         New = NewHeavyBox
     end
     owner:SetAllPoints(backdrop)
-    skinData.fvHost = owner
-    skinData.fvMsg, skinData.fvIn = New(owner), New(owner)
+    frameData.fvHost = owner
+    frameData.fvMsg, frameData.fvIn = New(owner), New(owner)
     CHAT.FV_LayoutPanel(castFrame, inputH)
     local p = ForeverChat._fill
-    PaintFill(skinData.fvMsg.fill, p.tex, p.r, p.g, p.b, p.a)
-    PaintFill(skinData.fvIn.fill, p.tex, p.r, p.g, p.b, p.a)
+    PaintFill(frameData.fvMsg.fill, p.tex, p.r, p.g, p.b, p.a)
+    PaintFill(frameData.fvIn.fill, p.tex, p.r, p.g, p.b, p.a)
 end
 
 -- The chat background colour/texture (Chat page) fills both boxes.
@@ -238,10 +238,10 @@ function CHAT.FV_PaintFills(texture, red, green, blue, a)
     p.tex, p.r, p.g, p.b, p.a = texture, red, green, blue, a
     for index = 1, 20 do
         local castFrame = _G["ChatFrame" .. index]
-        local skinData = castFrame and CFD(castFrame)
-        if skinData and skinData.fvHost then
-            PaintFill(skinData.fvMsg.fill, texture, red, green, blue, a)
-            PaintFill(skinData.fvIn.fill, texture, red, green, blue, a)
+        local frameData = castFrame and CFD(castFrame)
+        if frameData and frameData.fvHost then
+            PaintFill(frameData.fvMsg.fill, texture, red, green, blue, a)
+            PaintFill(frameData.fvIn.fill, texture, red, green, blue, a)
         end
     end
 end

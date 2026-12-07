@@ -66,12 +66,12 @@ local min, upper, floor, ceil, abs = min, max, floor, ceil, math.abs
 -- tables (that taints them -> HistoryKeeper errors in protected instances).
 local _cfd = {}
 local function CastFrameData(castFrame)
-    local skinData = _cfd[castFrame]
-    if not skinData then
-        skinData = {}
-        _cfd[castFrame] = skinData
+    local frameData = _cfd[castFrame]
+    if not frameData then
+        frameData = {}
+        _cfd[castFrame] = frameData
     end
-    return skinData
+    return frameData
 end
 CludesUI._chatCFD = CastFrameData
 
@@ -190,8 +190,8 @@ local function EnsureDB()
 end
 
 function CHAT.DB()
-    local skinData = EnsureDB()
-    if skinData and skinData.profile and skinData.profile.chat then return skinData.profile.chat end
+    local db = EnsureDB()
+    if db and db.profile and db.profile.chat then return db.profile.chat end
     return {
         enabled = true,
         visibility = "always",
@@ -207,8 +207,8 @@ end
 function mod.ChatStyle()
     local val = mod._chatStyle
     if val == nil then
-        local skinData = _G._CUCHAT_DB
-        local c = skinData and skinData.profile and skinData.profile.chat
+        local db = _G._CUCHAT_DB
+        local c = db and db.profile and db.profile.chat
         if not c then return "cui" end
         val = (c.useClassicStyle and "classic") or (c.useBlizzardStyle and "blizzard") or "cui"
         mod._chatStyle = val
@@ -951,23 +951,23 @@ end
 -- this to one queued placement per chat frame per frame; the closure is built once
 -- and reused, so repeats cost only the timer.
 function CHAT.PositionChatPanel(castFrame)
-    local skinData = CastFrameData(castFrame)
-    if skinData._posQueued then return end
-    skinData._posQueued = true
-    local func = skinData._posDefer
+    local frameData = CastFrameData(castFrame)
+    if frameData._posQueued then return end
+    frameData._posQueued = true
+    local func = frameData._posDefer
     if not func then
         func = function()
-            skinData._posQueued = nil
+            frameData._posQueued = nil
             CHAT._PositionChatPanelNow(castFrame)
         end
-        skinData._posDefer = func
+        frameData._posDefer = func
     end
     C_Timer.After(0, func)
 end
 
 function CHAT._PositionChatPanelNow(castFrame)
-    local skinData = CastFrameData(castFrame)
-    local backdrop = skinData and skinData.bg
+    local frameData = CastFrameData(castFrame)
+    local backdrop = frameData and frameData.bg
     if not backdrop then return end
     -- ChatFrame1's panel keeps tracking even while the frame is dock-hidden
     -- (a selected temp window hides it): the sidebar, the extended tab band,
@@ -1014,48 +1014,48 @@ function CHAT._PositionChatPanelNow(castFrame)
     -- drag like the Blizzard-owned art does.
     local issecret = _G.issecretvalue
     if issecret and (issecret(l) or issecret(t) or issecret(region) or issecret(callback)) then
-        if _G.MOVING_CHATFRAME == castFrame and skinData._bgL then
+        if _G.MOVING_CHATFRAME == castFrame and frameData._bgL then
             local curX, curY = GetCursorPosition()
             if curX and curY and not (issecret(curX) or issecret(curY)) then
                 local ui2 = UIParent:GetEffectiveScale()
                 if ui2 and ui2 > 0 then
                     curX, curY = curX / ui2, curY / ui2
-                    local base = skinData._dragCursorBase
+                    local base = frameData._dragCursorBase
                     if not base then
                         base = {
                             x = curX,
                             y = curY,
-                            l = skinData._bgL,
-                            t = skinData._bgT,
-                            r = skinData._bgR,
-                            b = skinData._bgB,
+                            l = frameData._bgL,
+                            t = frameData._bgT,
+                            r = frameData._bgR,
+                            b = frameData._bgB,
                         }
-                        skinData._dragCursorBase = base
+                        frameData._dragCursorBase = base
                     end
                     local dx, dy = curX - base.x, curY - base.y
-                    skinData._bgL, skinData._bgT = base.l + dx, base.t + dy
-                    skinData._bgR, skinData._bgB = base.r + dx, base.b + dy
+                    frameData._bgL, frameData._bgT = base.l + dx, base.t + dy
+                    frameData._bgR, frameData._bgB = base.r + dx, base.b + dy
                     backdrop:ClearAllPoints()
-                    backdrop:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", skinData._bgL, skinData._bgT)
-                    backdrop:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMLEFT", skinData._bgR, skinData._bgB)
+                    backdrop:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", frameData._bgL, frameData._bgT)
+                    backdrop:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMLEFT", frameData._bgR, frameData._bgB)
                 end
             end
         end
         return
     end
-    skinData._dragCursorBase = nil
+    frameData._dragCursorBase = nil
     -- Rest-rect cache (frame-local space) for the tab-drag ownership lane:
     -- the broken StartMoving capture scrambles the rect before any post-hook
     -- can read it, so drag-start grab offsets come from here instead.
-    skinData._cfL, skinData._cfT = l, t
-    skinData._cfWasDocked = castFrame.isDocked and true or nil
+    frameData._cfL, frameData._cfT = l, t
+    frameData._cfWasDocked = castFrame.isDocked and true or nil
     -- Rects come back in each frame's own space; convert to UIParent's.
     local ui = UIParent:GetEffectiveScale()
     if not ui or ui == 0 then return end
     local cs = castFrame:GetEffectiveScale() / ui
     -- Insets from ApplyInputPosition (input above/below, its height); falls
     -- back to creation-time geometry before that has ever run.
-    local ins = skinData._bgIns
+    local ins = frameData._bgIns
     local il, ir, it, ib
     if ins then
         il, ir, it, ib = ins.l, ins.r, ins.t, ins.b
@@ -1065,7 +1065,7 @@ function CHAT._PositionChatPanelNow(castFrame)
     local leftX, topY = (l * cs) + il, (t * cs) + it
     local right, bottom = (region * cs) + ir, (callback * cs) + ib
     if right - leftX < 1 or topY - bottom < 1 then return end
-    local pl, pt, pr, pb = skinData._bgL, skinData._bgT, skinData._bgR, skinData._bgB
+    local pl, pt, pr, pb = frameData._bgL, frameData._bgT, frameData._bgR, frameData._bgB
     -- Write only when it moved: this runs every frame and a redundant SetPoint
     -- is still a layout write.
     if
@@ -1077,7 +1077,7 @@ function CHAT._PositionChatPanelNow(castFrame)
     then
         return
     end
-    skinData._bgL, skinData._bgT, skinData._bgR, skinData._bgB = leftX, topY, right, bottom
+    frameData._bgL, frameData._bgT, frameData._bgR, frameData._bgB = leftX, topY, right, bottom
     backdrop:ClearAllPoints()
     backdrop:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
     backdrop:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMLEFT", right, bottom)
@@ -1123,12 +1123,12 @@ function CHAT.ApplyPanelHost()
     for index = 1, 20 do
         local castFrame = _G["ChatFrame" .. index]
         if castFrame then
-            local skinData = CastFrameData(castFrame)
-            ReseatPanel(skinData.bg, owner)
-            ReseatPanel(skinData.sidebar, owner)
+            local frameData = CastFrameData(castFrame)
+            ReseatPanel(frameData.bg, owner)
+            ReseatPanel(frameData.sidebar, owner)
             -- Moves only while it is seated on the chat panel; on the sidebar
             -- seat it is a child of a frame this pass already moved.
-            ReseatPanel(skinData.scrollBtn, owner)
+            ReseatPanel(frameData.scrollBtn, owner)
         end
     end
     ReseatPanel(mod._chatTabStrip, owner)
@@ -1239,12 +1239,12 @@ function CHAT._SeatStockX(region, lx, rx)
 end
 function CHAT.SeatStockBackground(castFrame)
     if not (castFrame and CHAT._stockSeatArmed) then return end
-    local skinData = CastFrameData(castFrame)
-    if skinData.stockSeated then return end
+    local frameData = CastFrameData(castFrame)
+    if frameData.stockSeated then return end
     local ident = castFrame:GetID()
     local cc = Constants and Constants.ChatFrameConstants
     if not ident or ident < 1 or ident == 2 or ident > ((cc and cc.MaxChatWindows) or 10) then
-        skinData.stockSeated = true
+        frameData.stockSeated = true
         return
     end
     local X = CHAT.STOCK_BG_X
@@ -1256,7 +1256,7 @@ function CHAT.SeatStockBackground(castFrame)
     -- Size grabber (undocked windows; the main window's never shows):
     -- BOTTOMRIGHT on the background's, out to the border's outer edge.
     if ident ~= 1 then success = CHAT._SeatStockX(castFrame.ResizeButton, 4, 4) and success end
-    if success then skinData.stockSeated = true end
+    if success then frameData.stockSeated = true end
 end
 
 -- State sync for what the panels lost by no longer being chat frame children,
