@@ -10,7 +10,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --           them, and picking one opens it here as a linked view
 --    Link   posts the open profession's trade link to party, raid, guild,
 --           your target, or into the chat box
---    Skill-up Plan  the fewest crafts from your skill to your cap
+--    Skill-up Plan  the cheapest crafts from your skill to your cap
 --    Orders on someone else's profession: an order column (recipes, crafts,
 --           the materials you bring, one tip) and Ask / Invite
 -------------------------------------------------------------------------------
@@ -692,21 +692,59 @@ table.insert(RW.Window.hooks.detail, Panel.Detail)
 table.insert(RW.Window.hooks.render, Panel.Render)
 
 -------------------------------------------------------------------------------
---  Skill-up Plan: the fewest crafts from your skill to your cap, from the
+--  Skill-up Plan: the cheapest crafts from your skill to your cap, from the
 --  recipes you know plus trainer recipes you can learn on the way (no
---  cooldown recipes). Each point takes the recipe likeliest to raise it,
---  fewer materials breaking ties; a pick holds until another is clearly
---  (10%) better, so the plan does not flip back and forth.
+--  cooldown recipes). Each point takes the recipe whose materials cost least
+--  per skill-up (a craft's materials over its chance to raise you); a pick
+--  holds until another is clearly (10%) cheaper, so the plan does not flip
+--  back and forth. Materials are priced at auction (The Market's scan or
+--  Auctionator) when every material in the plan has a price, else all at
+--  the game's vendor price raised to VENDOR_CURVE, so recipes are always
+--  weighed on one scale. Vendor prices follow item level, not scarcity (a
+--  Truesilver Bar sells for 6 Iron Bars), while auction prices climb faster
+--  for higher-tier materials; the curve stands in for that. A recipe whose
+--  materials cannot be read counts as the dearest.
 -------------------------------------------------------------------------------
 local Plan = {}
 local STICKY = 0.9
+local UNKNOWN_VENDOR = 100
+local VENDOR_CURVE = 1.5
 
-local function MaterialCount(recipeID)
-    local n = 0
-    for _, reagent in ipairs(RW.Data.Reagents(recipeID)) do
-        n = n + reagent.need
+local function VendorPrice(itemID)
+    local sell = select(11, C_Item.GetItemInfo(itemID))
+    if sell == nil then C_Item.RequestLoadItemDataByID(itemID) end
+    return ((sell and sell > 0) and sell or UNKNOWN_VENDOR) ^ VENDOR_CURVE
+end
+
+-- Each candidate's materials cost per craft (c.cost), on one price scale.
+local function PriceCandidates(candidates)
+    local auction, seen = {}, {}
+    local allPriced = true
+    for _, c in ipairs(candidates) do
+        for _, reagent in ipairs(c.reagents) do
+            local id = reagent.itemID
+            if not seen[id] then
+                seen[id] = true
+                auction[id] = Prices.Of(id)
+                if not auction[id] then allPriced = false end
+            end
+        end
     end
-    return n
+    local dearest = 0
+    for _, c in ipairs(candidates) do
+        if #c.reagents > 0 then
+            local cost = 0
+            for _, reagent in ipairs(c.reagents) do
+                local id = reagent.itemID
+                cost = cost + reagent.need * (allPriced and auction[id] or VendorPrice(id))
+            end
+            c.cost = cost
+            dearest = math.max(dearest, cost)
+        end
+    end
+    for _, c in ipairs(candidates) do
+        c.cost = c.cost or dearest
+    end
 end
 
 local function HasCooldown(recipeID)
@@ -727,7 +765,7 @@ function Plan.Candidates()
                     from = learn or 0,
                     yellow = yellow,
                     grey = grey,
-                    mats = MaterialCount(info.recipeID),
+                    reagents = RW.Data.Reagents(info.recipeID),
                 }
             end
         end
@@ -743,7 +781,7 @@ function Plan.Candidates()
                 from = entry.need,
                 yellow = r.yellow,
                 grey = r.grey,
-                mats = 0,
+                reagents = RW.Data.Reagents(r.spell),
                 train = true,
             }
         end
@@ -757,17 +795,22 @@ function Plan.Build()
     local skill, max = RW.SkillUps.Skill(), prof.max
     local plan = { steps = {}, crafts = 0, skill = skill, max = max }
     local candidates, pick, pickScore = Plan.Candidates(), nil, nil
+    PriceCandidates(candidates)
+    -- Materials per skill-up; the chance alone breaks ties (fewer crafts).
+    local function Score(c, at)
+        local chance = RW.SkillUps.Chance(at, c.yellow, c.grey)
+        return c.cost / chance + 0.001 / chance
+    end
     for at = skill, max - 1 do
         local best, bestScore
         for _, c in ipairs(candidates) do
             if c.from <= at and at < c.grey then
-                local chance = RW.SkillUps.Chance(at, c.yellow, c.grey)
-                local score = 1 / chance + c.mats * 0.001
+                local score = Score(c, at)
                 if not bestScore or score < bestScore then best, bestScore = c, score end
             end
         end
         if pick and pick.from <= at and at < pick.grey then
-            pickScore = 1 / RW.SkillUps.Chance(at, pick.yellow, pick.grey) + pick.mats * 0.001
+            pickScore = Score(pick, at)
             if bestScore and bestScore >= pickScore * STICKY then best, bestScore = pick, pickScore end
         end
         if not best then
@@ -917,7 +960,7 @@ RW.Window.AddTitleButton({
     text = "Skill-up Plan",
     width = 100,
     order = 5,
-    tip = "The fewest crafts from your skill to your cap, with the trainer recipes to learn on the way.",
+    tip = "The cheapest crafts from your skill to your cap, by what their materials cost, with the trainer recipes to learn on the way.",
     onClick = function()
         Plan.open = not Plan.open
         RW.State.tab = "learned"

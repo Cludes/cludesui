@@ -114,7 +114,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             type = "toggle",
             text = "Skill-up Plan",
             disabled = function() return pOff() or not PF.Get("craftWindow") end,
-            tooltip = "A Skill-up Plan button on the recipe window: the fewest crafts from your skill to your cap, with the trainer recipes to learn on the way.",
+            tooltip = "A Skill-up Plan button on the recipe window: the cheapest crafts from your skill to your cap, by what their materials cost (auction prices when scanned, else vendor prices), with the trainer recipes to learn on the way.",
             getValue = function() return PF.Get("skillUpPlan") end,
             setValue = function(val) Set("skillUpPlan", val and true or false) end,
         })

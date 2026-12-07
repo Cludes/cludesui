@@ -463,3 +463,29 @@ HARNESS_ADVANCE(0.2)
 OUT:write(
     ("== closed: ours shown=%s game alpha=%s\n"):format(tostring(win:IsShown()), tostring(frame:GetAlpha()))
 )
+
+-- Skill-up Plan by material cost, Blacksmithing 176/225, no auction prices:
+-- vendor prices from the game (Truesilver Bar 12s 50c, Iron Bar 2s, Green Dye
+-- 25c, Mithril Bar 4s, Mageweave Cloth 2s 50c) and the recipe data's levels.
+-- The orange Truesilver Rod (one bar) must lose to Green Iron Bracers, then
+-- Heavy Mithril Gauntlet, as the usual leveling guides go.
+local sell = { [6037] = 1250, [3575] = 200, [2605] = 25, [3860] = 400, [4338] = 250 }
+C_Item.GetItemInfo = function(id) return "item" .. id, nil, 1, 1, 1, "", "", 1, "", 0, sell[id] end
+local Candidates, Skill = RW.Plan.Candidates, RW.SkillUps.Skill
+RW.Plan.Candidates = function()
+    return {
+        { name = "Truesilver Rod", from = 175, yellow = 180, grey = 185, train = true, reagents = { { itemID = 6037, need = 1 } } },
+        { name = "Green Iron Bracers", from = 140, yellow = 165, grey = 190, reagents = { { itemID = 3575, need = 6 }, { itemID = 2605, need = 1 } } },
+        { name = "Heavy Mithril Gauntlet", from = 180, yellow = 200, grey = 220, train = true, reagents = { { itemID = 3860, need = 6 }, { itemID = 4338, need = 4 } } },
+    }
+end
+RW.SkillUps.Skill = function() return 176 end
+local prof = RW.State.prof
+RW.State.prof = { max = 200 }
+local built = RW.Plan.Build()
+local picks = {}
+for _, step in ipairs(built.steps) do
+    picks[#picks + 1] = ("%s %d-%d"):format(step.c.name, step.from, step.to)
+end
+OUT:write("== plan by cost at 176: " .. table.concat(picks, ", ") .. "\n")
+RW.Plan.Candidates, RW.SkillUps.Skill, RW.State.prof = Candidates, Skill, prof
