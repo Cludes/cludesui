@@ -982,10 +982,10 @@ local function ApplyMinimap()
             local DIV_H = 10
             local DIV_PAD = 6
             local function MakeDivider()
-                local skinData = fpsBack:CreateTexture(nil, "OVERLAY")
-                skinData:SetColorTexture(1, 1, 1, 1)
-                skinData:SetSize(DIV_W, DIV_H)
-                return skinData
+                local divider = fpsBack:CreateTexture(nil, "OVERLAY")
+                divider:SetColorTexture(1, 1, 1, 1)
+                divider:SetSize(DIV_W, DIV_H)
+                return divider
             end
             -- One FontString per SEGMENT ("58 FPS"): number+suffix rasterize in a single
             -- pass, so spacing can never wobble sub-pixel like two separately snapped

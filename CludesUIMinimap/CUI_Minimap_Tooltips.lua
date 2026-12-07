@@ -801,11 +801,11 @@ local LOCKOUT_TIER_ORDER = { lfr = 1, normal = 2, heroic = 3, mythic = 4 }
 local function LockoutTierAndLabel(difficulty, fallbackLabel)
     local tier, labelText = "normal", fallbackLabel
     if GetDifficultyInfo and difficulty then
-        local skinData = { GetDifficultyInfo(difficulty) }
-        labelText = skinData[1] or fallbackLabel
-        if skinData[6] then
+        local info = { GetDifficultyInfo(difficulty) }
+        labelText = info[1] or fallbackLabel
+        if info[6] then
             tier = "mythic" -- displays as mythic
-        elseif skinData[3] or skinData[5] then
+        elseif info[3] or info[5] then
             tier = "heroic" -- is, or displays as, heroic
         end
     end

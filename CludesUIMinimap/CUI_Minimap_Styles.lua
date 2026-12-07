@@ -397,7 +397,7 @@ end
 -- can undo, and the underlay follows the compass rect.
 SKIN._ApplyBlizzMinimapChrome = function(minimap, mapSize)
     local s = mapSize / 198
-    local skinData = GetFFD(minimap)
+    local frameData = GetFFD(minimap)
     local compass = _G.MinimapCompassTexture
     -- WoW Forever look only: plain Blizzard Style keeps its own geometry everywhere.
     local fv = SKIN._MinimapForever() == true
@@ -452,7 +452,7 @@ SKIN._ApplyBlizzMinimapChrome = function(minimap, mapSize)
     -- rides that bar's slot, 8 in from each end (the clock, Blizzard's tenant
     -- of its right end, stays the module's own element); a client without the
     -- art keeps the stock kit 3 higher.
-    local header = skinData.blizzHeader
+    local header = frameData.blizzHeader
     if not header then
         header = CreateFrame("Frame", nil, minimap)
         header:EnableMouse(false)
@@ -474,7 +474,7 @@ SKIN._ApplyBlizzMinimapChrome = function(minimap, mapSize)
                 pcall(NineSliceUtil.ApplyLayoutByName, header, "UniqueCornersLayout", "ui-hud-minimap-button")
             end
         end
-        skinData.blizzHeader = header
+        frameData.blizzHeader = header
     end
     local barY = 24
     if header._fvBar then
@@ -544,43 +544,43 @@ function SKIN._SqTitle() return SKIN._sqSlim and SKIN.FV_SLIM_TITLE or SKIN.FV_S
 SKIN.FV_ROW_AIR = 4
 SKIN.FV_RING_GAP = 3
 SKIN._ApplyForeverSquare = function(minimap)
-    local skinData = GetFFD(minimap)
+    local frameData = GetFFD(minimap)
     local slim = SKIN._sqSlim
-    local widget = skinData.fvFrame
+    local widget = frameData.fvFrame
     if not widget then
         widget = CreateFrame("Frame", nil, minimap)
         widget:EnableMouse(false)
         if slim then
             local band = widget:CreateTexture(nil, "BACKGROUND")
             band:SetColorTexture(0, 0, 0, SKIN.FV_SLIM_BAND)
-            skinData.fvSlimBand = band
-            skinData.fvSlimRing = CUI.ForeverBorder(widget, "ARTWORK")
-            skinData.fvSlimRule = CUI.ForeverBorderDivider(widget, "ARTWORK", 1)
+            frameData.fvSlimBand = band
+            frameData.fvSlimRing = CUI.ForeverBorder(widget, "ARTWORK")
+            frameData.fvSlimRule = CUI.ForeverBorderDivider(widget, "ARTWORK", 1)
         else
             widget:SetScale(CUI.FOREVER_HEAVY.k)
-            skinData.fvHeavyRim = CUI.ForeverHeavy(widget, "ARTWORK")
+            frameData.fvHeavyRim = CUI.ForeverHeavy(widget, "ARTWORK")
         end
-        skinData.fvFrame = widget
+        frameData.fvFrame = widget
         local slot = CreateFrame("Frame", nil, minimap)
         slot:EnableMouse(false)
-        skinData.fvTitleSlot = slot
+        frameData.fvTitleSlot = slot
         local outer = CreateFrame("Frame", nil, minimap)
         outer:EnableMouse(false)
-        skinData.fvOuter = outer
+        frameData.fvOuter = outer
     end
     local _, locationMode = GetElementModes(SKIN.db.profile.minimap)
     local title = locationMode ~= "none"
     SKIN._fvTitleOn = title
     -- The map as it shows: the layout frame once the title bar crops the canvas.
-    local vis = skinData.layoutFrame or minimap
+    local vis = frameData.layoutFrame or minimap
     widget:SetFrameLevel(minimap:GetFrameLevel() + 2)
     widget:ClearAllPoints()
     widget:SetAllPoints(vis)
     local o = SKIN._SqOut()
     local topY = title and SKIN._SqTitle() or o
     if slim then
-        CUI.ForeverBorderSeat(skinData.fvSlimRing, vis, nil, -o, topY, o, -o)
-        local band, rule = skinData.fvSlimBand, skinData.fvSlimRule
+        CUI.ForeverBorderSeat(frameData.fvSlimRing, vis, nil, -o, topY, o, -o)
+        local band, rule = frameData.fvSlimBand, frameData.fvSlimRule
         band:SetShown(title)
         rule:SetShown(title)
         if title then
@@ -596,26 +596,26 @@ SKIN._ApplyForeverSquare = function(minimap)
             rule:SetPoint("BOTTOMRIGHT", vis, "TOPRIGHT", o - B.line, 0)
         end
     else
-        CUI.ForeverHeavyTitle(skinData.fvHeavyRim, title)
-        CUI.ForeverHeavySeat(skinData.fvHeavyRim, vis, nil, -o, topY, o, -o)
+        CUI.ForeverHeavyTitle(frameData.fvHeavyRim, title)
+        CUI.ForeverHeavySeat(frameData.fvHeavyRim, vis, nil, -o, topY, o, -o)
     end
     widget:Show()
-    skinData.fvOuter:ClearAllPoints()
-    skinData.fvOuter:SetPoint("TOPLEFT", vis, "TOPLEFT", -o, topY)
-    skinData.fvOuter:SetPoint("BOTTOMRIGHT", vis, "BOTTOMRIGHT", o, -o)
-    skinData.fvTitleSlot:ClearAllPoints()
+    frameData.fvOuter:ClearAllPoints()
+    frameData.fvOuter:SetPoint("TOPLEFT", vis, "TOPLEFT", -o, topY)
+    frameData.fvOuter:SetPoint("BOTTOMRIGHT", vis, "BOTTOMRIGHT", o, -o)
+    frameData.fvTitleSlot:ClearAllPoints()
     if slim then
         -- The band between the side lines (2px of air past the map's sides),
         -- from 1px under the top line's inner shadow down to 5 above the
         -- map's top, clear of the divider's line and outer shadow.
-        skinData.fvTitleSlot:SetPoint("TOPLEFT", vis, "TOPLEFT", 2, topY - 4)
-        skinData.fvTitleSlot:SetPoint("BOTTOMRIGHT", vis, "TOPRIGHT", -2, 5)
+        frameData.fvTitleSlot:SetPoint("TOPLEFT", vis, "TOPLEFT", 2, topY - 4)
+        frameData.fvTitleSlot:SetPoint("BOTTOMRIGHT", vis, "TOPRIGHT", -2, 5)
     else
         -- The band between the side rims (their inner edges 3 inside the map's
         -- sides), 2px of air at each end.
         local barFrame = CUI.FOREVER_HEAVY.title
-        skinData.fvTitleSlot:SetPoint("TOPLEFT", vis, "TOPLEFT", o + 2, topY - barFrame.band)
-        skinData.fvTitleSlot:SetPoint("BOTTOMRIGHT", vis, "TOPRIGHT", -o - 2, topY - barFrame.bandEnd)
+        frameData.fvTitleSlot:SetPoint("TOPLEFT", vis, "TOPLEFT", o + 2, topY - barFrame.band)
+        frameData.fvTitleSlot:SetPoint("BOTTOMRIGHT", vis, "TOPRIGHT", -o - 2, topY - barFrame.bandEnd)
     end
     local ab = CUI._ModuleNS.CludesUIActionBars
     if ab then ab.AB_ForeverEyeRelayout() end
@@ -653,8 +653,8 @@ CUI._ModuleNS[ADDON_NAME].MinimapQueueEyeSpot = SKIN._QueueEyeSpot
 -- one; a child of the map, so it hides with it. Built once under the latch;
 -- the disc repaints only on DIEL_CYCLE_CHANGED.
 SKIN._ApplyForeverDiel = function(minimap, mapSize)
-    local skinData = GetFFD(minimap)
-    local orb = skinData.foreverDiel
+    local frameData = GetFFD(minimap)
+    local orb = frameData.foreverDiel
     if not orb then
         local rim = C_Texture.GetAtlasInfo("UI-HUD-Minimap-Frame-Cycle")
         if not rim then return end
@@ -672,7 +672,7 @@ SKIN._ApplyForeverDiel = function(minimap, mapSize)
         orb:RegisterEvent("DIEL_CYCLE_CHANGED")
         orb:SetScript("OnEvent", function(_, _, isDay) Paint(isDay) end)
         Paint(C_DateAndTime.IsDayTime())
-        skinData.foreverDiel = orb
+        frameData.foreverDiel = orb
     end
     local s = mapSize / 198
     orb:ClearAllPoints()
@@ -688,9 +688,9 @@ end
 -- the stock art left behind are reset.
 SKIN._ClassicZoomButton = function(button, isIn, s)
     button:SetSize(32 * s, 32 * s)
-    local skinData = GetFFD(button)
-    if skinData.classicSkin then return end
-    skinData.classicSkin = true
+    local frameData = GetFFD(button)
+    if frameData.classicSkin then return end
+    frameData.classicSkin = true
     local base = isIn and "Interface\\Minimap\\UI-Minimap-ZoomInButton-"
         or "Interface\\Minimap\\UI-Minimap-ZoomOutButton-"
     button:SetNormalTexture(base .. "Up")
@@ -728,8 +728,8 @@ end
 -- on the banner between the ends. Created once, re-anchored per apply pass.
 SKIN._ApplyClassicMinimapChrome = function(minimap, mapSize)
     local s = mapSize / 140
-    local skinData = GetFFD(minimap)
-    local ring = skinData.classicRing
+    local frameData = GetFFD(minimap)
+    local ring = frameData.classicRing
     if not ring then
         ring = CreateFrame("Frame", nil, minimap)
         ring:EnableMouse(false)
@@ -737,14 +737,14 @@ SKIN._ApplyClassicMinimapChrome = function(minimap, mapSize)
         texture:SetAllPoints(ring)
         texture:SetTexture("Interface\\Minimap\\UI-Minimap-Border")
         texture:SetTexCoord(0.25, 1.0, 0.125, 0.875)
-        skinData.classicRing = ring
+        frameData.classicRing = ring
     end
     ring:ClearAllPoints()
     ring:SetPoint("CENTER", minimap, "CENTER", -8 * s, -24 * s)
     ring:SetSize(192 * s, 192 * s)
     ring:SetFrameLevel(minimap:GetFrameLevel() + 3)
     ring:Show()
-    local header = skinData.blizzHeader
+    local header = frameData.blizzHeader
     if not header then
         header = CreateFrame("Frame", nil, minimap)
         header:EnableMouse(false)
@@ -769,7 +769,7 @@ SKIN._ApplyClassicMinimapChrome = function(minimap, mapSize)
         slot:SetPoint("CENTER", header, "CENTER", 0, 1)
         slot:EnableMouse(false)
         header._zoneSlot = slot
-        skinData.blizzHeader = header
+        frameData.blizzHeader = header
     end
     header:ClearAllPoints()
     header:SetSize(mapSize + 36, 28)

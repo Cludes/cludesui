@@ -163,15 +163,15 @@ end
 -- the flyout's child loop lifts every child above the button, which would bury the icon.
 -- EBS field, not local.
 function SKIN._ShowAddonBtnBox(button)
-    local skinData = GetFFD(button)
-    if not skinData.ungroupBg then
+    local frameData = GetFFD(button)
+    if not frameData.ungroupBg then
         local ubg = CreateFrame("Frame", nil, button, "BackdropTemplate")
         ubg:SetBackdrop({ bgFile = "Interface\\ChatFrame\\ChatFrameBackground" })
         ubg:SetBackdropColor(0, 0, 0, 0.8)
         ubg:SetAllPoints(button)
-        skinData.ungroupBg = ubg
+        frameData.ungroupBg = ubg
     end
-    local ubg = skinData.ungroupBg
+    local ubg = frameData.ungroupBg
     ubg:SetFrameStrata(button:GetFrameStrata())
     ubg:SetFrameLevel(button:GetFrameLevel() - 1)
     ubg:Show()
@@ -601,8 +601,8 @@ end
 -- Icon Spacing is applied per link at placement. Forever Square's rows hang
 -- from the frame's outer edge and start EBS.FV_ROW_AIR clear of it.
 local function GetRowBase(mode, distance)
-    local skinData = (distance or 0) + (SKIN._fvSquare and SKIN.FV_ROW_AIR or 0)
-    return skinData * mode.awayX, skinData * mode.awayY
+    local offset = (distance or 0) + (SKIN._fvSquare and SKIN.FV_ROW_AIR or 0)
+    return offset * mode.awayX, offset * mode.awayY
 end
 
 -- Scale for the custom tooltips on the unique minimap buttons (vault, friends,

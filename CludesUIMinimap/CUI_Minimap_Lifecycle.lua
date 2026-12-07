@@ -81,20 +81,20 @@ function SKIN._ApplyMinimapIconScale()
     local profile = SKIN.db and SKIN.db.profile and SKIN.db.profile.minimap
     local val = profile and profile.iconScale
     if not (Minimap and Minimap.SetIconScale) then return end
-    local skinData = GetFFD(Minimap)
+    local frameData = GetFFD(Minimap)
     if not val then
         -- Unset after a value (a profile swap): hand the map back Edit Mode's.
-        if skinData.iconScaleSet then
-            skinData.iconScaleSet = nil
+        if frameData.iconScaleSet then
+            frameData.iconScaleSet = nil
             local ev = SKIN._EditModeIconScale()
             if ev then Minimap:SetIconScale(ev / 100) end
         end
         return
     end
     Minimap:SetIconScale(val / 100)
-    skinData.iconScaleSet = true
-    if not skinData.iconScaleHooked and MinimapCluster and MinimapCluster.SetIconScale then
-        skinData.iconScaleHooked = true
+    frameData.iconScaleSet = true
+    if not frameData.iconScaleHooked and MinimapCluster and MinimapCluster.SetIconScale then
+        frameData.iconScaleHooked = true
         hooksecurefunc(MinimapCluster, "SetIconScale", function()
             local m = SKIN.db and SKIN.db.profile and SKIN.db.profile.minimap
             if m and m.iconScale then Minimap:SetIconScale(m.iconScale / 100) end
@@ -109,9 +109,9 @@ end
 function SKIN._SuppressMinimapSelection()
     local sel = MinimapCluster and MinimapCluster.Selection
     if not sel then return end
-    local skinData = GetFFD(sel)
-    if skinData.suppressed then return end
-    skinData.suppressed = true
+    local frameData = GetFFD(sel)
+    if frameData.suppressed then return end
+    frameData.suppressed = true
     sel:SetAlpha(0)
     sel:EnableMouse(false)
 end
