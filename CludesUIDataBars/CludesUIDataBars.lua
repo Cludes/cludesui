@@ -493,9 +493,9 @@ local COIN_TEX = {
 -- GetCoinTextureString can't, it always emits all three coins welded into one string.
 local function CoinGlyph(i, coinIcons, coloured)
     if coinIcons then return COIN_TEX[i] end
-    local skinData = DENOMINATIONS[i]
-    if coloured then return skinData.color .. skinData.symbol .. "|r" end
-    return skinData.symbol
+    local denomination = DENOMINATIONS[i]
+    if coloured then return denomination.color .. denomination.symbol .. "|r" end
+    return denomination.symbol
 end
 
 -- Gold abbreviation (SI units): 284208 -> "284.2K". The breakpoint table and
@@ -1150,20 +1150,20 @@ do
     -- Tip_Show sizes via GetStringWidth, which errors on a SECRET-fed
     -- FontString. Rows carrying a secret are dropped here, so the tooltip
     -- shortens instead of erroring. Add functions return true when added.
-    function mod.Tip_AddLine(textValue, red, green, blue)
+    function mod.Tip_AddLine(text, red, green, blue)
         if not tip then return end
         clickRow = 0
-        if textValue ~= nil and issecretvalue(textValue) then return end
+        if text ~= nil and issecretvalue(text) then return end
         -- Fixed UI strings resolve through the shared locale; dynamic content
         -- (names, numbers, already-localized strings) has no key, falls back unchanged.
-        textValue = CUI.L(textValue)
+        text = CUI.L(text)
         dataCount = dataCount + 1
         local entry = data[dataCount]
         if not entry then
             entry = {}
             data[dataCount] = entry
         end
-        entry.l = textValue or " "
+        entry.l = text or " "
         entry.lr = red
         entry.lg = green
         entry.lb = blue
@@ -1182,16 +1182,16 @@ do
 
     -- Long prose (currency descriptions etc.): word-wraps at maxWidth px
     -- instead of blowing the tooltip out to the widest single line.
-    function mod.Tip_AddWrappedLine(textValue, maxWidth, red, green, blue)
+    function mod.Tip_AddWrappedLine(text, maxWidth, red, green, blue)
         if not tip then return end
-        if mod.Tip_AddLine(textValue, red, green, blue) then data[dataCount].wrap = maxWidth or 280 end
+        if mod.Tip_AddLine(text, red, green, blue) then data[dataCount].wrap = maxWidth or 280 end
     end
 
-    function mod.Tip_AddDouble(leftX, right, lr, lg, lb, rr, rg, rb)
+    function mod.Tip_AddDouble(left, right, lr, lg, lb, rr, rg, rb)
         if not tip then return end
         clickRow = 0
-        if (leftX ~= nil and issecretvalue(leftX)) or (right ~= nil and issecretvalue(right)) then return end
-        leftX = CUI.L(leftX)
+        if (left ~= nil and issecretvalue(left)) or (right ~= nil and issecretvalue(right)) then return end
+        left = CUI.L(left)
         right = CUI.L(right) -- see Tip_AddLine
         dataCount = dataCount + 1
         local entry = data[dataCount]
@@ -1199,7 +1199,7 @@ do
             entry = {}
             data[dataCount] = entry
         end
-        entry.l = leftX or " "
+        entry.l = left or " "
         entry.lr = lr
         entry.lg = lg
         entry.lb = lb
@@ -1224,10 +1224,10 @@ do
     -- line up vertically since the proportional font makes "+10" and "0/4"
     -- different widths. Tokens carry their own inline color codes; the array
     -- is copied, so callers may reuse one buffer for every row.
-    function mod.Tip_AddColumns(leftX, tokens, lr, lg, lb)
+    function mod.Tip_AddColumns(left, tokens, lr, lg, lb)
         if not tip then return end
         clickRow = 0
-        if leftX ~= nil and issecretvalue(leftX) then return end
+        if left ~= nil and issecretvalue(left) then return end
         local num = (tokens and #tokens) or 0
         for i = 1, num do
             if issecretvalue(tokens[i]) then return end
@@ -1238,7 +1238,7 @@ do
             entry = {}
             data[dataCount] = entry
         end
-        entry.l = leftX or " "
+        entry.l = left or " "
         entry.lr = lr
         entry.lg = lg
         entry.lb = lb
@@ -1272,8 +1272,8 @@ do
     -- spell button and keeps the tip alive while hovered. spellID MUST be a
     -- static integer (never API-derived or secret-capable -- same contract as
     -- the QoL teleport prompt). Degrades to a plain double line in combat.
-    function mod.Tip_AddActionDouble(leftX, right, spellId, lr, lg, lb, rr, rg, rb)
-        if mod.Tip_AddDouble(leftX, right, lr, lg, lb, rr, rg, rb) and spellId then
+    function mod.Tip_AddActionDouble(left, right, spellId, lr, lg, lb, rr, rg, rb)
+        if mod.Tip_AddDouble(left, right, lr, lg, lb, rr, rg, rb) and spellId then
             data[dataCount].action = spellId
         end
     end
@@ -1281,24 +1281,24 @@ do
     -- Click-to-use TOY row: same overlay/keep-alive/combat-degrade contract as
     -- Tip_AddActionDouble, but fires type="toy" with a STATIC integer toy
     -- itemID (toy effects aren't reliably castable via the spell attribute).
-    function mod.Tip_AddToyActionDouble(leftX, right, toyItemID, lr, lg, lb, rr, rg, rb)
-        if mod.Tip_AddDouble(leftX, right, lr, lg, lb, rr, rg, rb) and toyItemID then
+    function mod.Tip_AddToyActionDouble(left, right, toyItemID, lr, lg, lb, rr, rg, rb)
+        if mod.Tip_AddDouble(left, right, lr, lg, lb, rr, rg, rb) and toyItemID then
             data[dataCount].actionToy = toyItemID
         end
     end
 
     -- Click-to-run MACRO row: same overlay/degrade contract. macrotext MUST be built
     -- from static ids only (e.g. "/use item:NNNN") -- never API-derived strings.
-    function mod.Tip_AddMacroActionDouble(leftX, right, macrotext, lr, lg, lb, rr, rg, rb)
-        if mod.Tip_AddDouble(leftX, right, lr, lg, lb, rr, rg, rb) and macrotext then
+    function mod.Tip_AddMacroActionDouble(left, right, macrotext, lr, lg, lb, rr, rg, rb)
+        if mod.Tip_AddDouble(left, right, lr, lg, lb, rr, rg, rb) and macrotext then
             data[dataCount].actionMacro = macrotext
         end
     end
 
     -- Click-to-teleport HOUSE row: same overlay/degrade contract. house is a HouseInfo
     -- whose GUIDs the caller checked are not secret; returnTrip fires returnhome instead.
-    function mod.Tip_AddHouseActionDouble(leftX, right, house, returnTrip, lr, lg, lb, rr, rg, rb)
-        if mod.Tip_AddDouble(leftX, right, lr, lg, lb, rr, rg, rb) and house then
+    function mod.Tip_AddHouseActionDouble(left, right, house, returnTrip, lr, lg, lb, rr, rg, rb)
+        if mod.Tip_AddDouble(left, right, lr, lg, lb, rr, rg, rb) and house then
             data[dataCount].actionHouse = { house = house, returnTrip = returnTrip }
         end
     end
@@ -1314,8 +1314,8 @@ do
     -- running onClick(mouseButton) and keeps the tip alive while hovered.
     -- onClick MUST call unprotected functions only (whisper/invite). Unlike
     -- Tip_AddActionDouble, this stays live in combat.
-    function mod.Tip_AddClickable(leftX, right, onClick, lr, lg, lb, rr, rg, rb)
-        if mod.Tip_AddDouble(leftX, right, lr, lg, lb, rr, rg, rb) and onClick then
+    function mod.Tip_AddClickable(left, right, onClick, lr, lg, lb, rr, rg, rb)
+        if mod.Tip_AddDouble(left, right, lr, lg, lb, rr, rg, rb) and onClick then
             data[dataCount].onClick = onClick
             clickRow = dataCount
         end
@@ -1324,8 +1324,8 @@ do
     -- Tip_AddColumns + Tip_AddClickable: sub-column alignment AND a click
     -- overlay -- combinable since the overlay only covers the row's rect and
     -- never cares how the row was laid out.
-    function mod.Tip_AddClickableColumns(leftX, tokens, onClick, lr, lg, lb)
-        if mod.Tip_AddColumns(leftX, tokens, lr, lg, lb) and onClick then
+    function mod.Tip_AddClickableColumns(left, tokens, onClick, lr, lg, lb)
+        if mod.Tip_AddColumns(left, tokens, lr, lg, lb) and onClick then
             data[dataCount].onClick = onClick
             clickRow = dataCount
         end
@@ -1465,10 +1465,10 @@ do
             for i = 1, dataCount do
                 local entry = data[i]
                 if entry.wrap then
-                    local leftX = rows[i].left
-                    leftX:SetWordWrap(true)
-                    leftX:SetWidth(innerW)
-                    local hgt = leftX:GetStringHeight() or FONT_SIZE
+                    local left = rows[i].left
+                    left:SetWordWrap(true)
+                    left:SetWidth(innerW)
+                    local hgt = left:GetStringHeight() or FONT_SIZE
                     if
                         entry.action
                         or entry.actionToy
@@ -2706,12 +2706,12 @@ end
 -- click-catchers). Slots hosting secure blocks are implicitly protected in combat --
 -- those flips defer (rec.contentDeferred) and REGEN_ENABLED re-applies them; alpha 0
 -- covers the visual meanwhile, and micromenu buttons self-disable via combatlock.
-local function SetBarContentShown(barID, isShown)
+local function SetBarContentShown(barID, shown)
     local barRec = live[barID]
     if not barRec then return end
-    isShown = isShown and true or false
-    if (barRec.contentShown ~= false) == isShown and not barRec.contentDeferred then return end
-    barRec.contentShown = isShown
+    shown = shown and true or false
+    if (barRec.contentShown ~= false) == shown and not barRec.contentDeferred then return end
+    barRec.contentShown = shown
     barRec.contentDeferred = nil
     local inCombat = InCombatLockdown()
     local function apply(slotFrame, s)
@@ -2721,7 +2721,7 @@ local function SetBarContentShown(barID, isShown)
             slotFrame:SetShown(s)
         end
     end
-    if not isShown then
+    if not shown then
         for _, slotFrame in pairs(barRec.slots) do
             apply(slotFrame, false)
         end
