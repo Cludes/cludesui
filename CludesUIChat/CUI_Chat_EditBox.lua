@@ -210,8 +210,8 @@ end
 --  SkinEditBox: ALL edit box modifications in one place. Chrome/position/font
 --  apply to ALL frames (including temp 11+); HOOKS only on frames 1-10.
 -------------------------------------------------------------------------------
-local function SkinEditBox(castFrame)
-    local name = castFrame:GetName()
+local function SkinEditBox(chatFrame)
+    local name = chatFrame:GetName()
     if not name then return end
     local eb = _G[name .. "EditBox"]
     local position = tonumber(name:match("ChatFrame(%d+)"))
@@ -240,11 +240,11 @@ local function SkinEditBox(castFrame)
 
         -- Flush below the chat frame, for ALL frames including temp 11+.
         if mod.ChatForever() then
-            CHAT.FV_PlaceEditBox(castFrame, eb, GetEditBoxHeight())
+            CHAT.FV_PlaceEditBox(chatFrame, eb, GetEditBoxHeight())
         else
             eb:ClearAllPoints()
-            eb:SetPoint("TOPLEFT", castFrame, "BOTTOMLEFT", -10, -8)
-            eb:SetPoint("TOPRIGHT", castFrame, "BOTTOMRIGHT", 5, -8)
+            eb:SetPoint("TOPLEFT", chatFrame, "BOTTOMLEFT", -10, -8)
+            eb:SetPoint("TOPRIGHT", chatFrame, "BOTTOMRIGHT", 5, -8)
             eb:SetHeight(GetEditBoxHeight())
         end
     end -- not stock art
@@ -252,7 +252,7 @@ local function SkinEditBox(castFrame)
     -- Same outline as the chat frames and ECHAT.ApplyFonts (both read
     -- GetOutlineFlag), so the input box always matches the rest of chat --
     -- hardcoding "" here leaves it un-outlined with the drop shadow showing.
-    local ebSize = GetEditBoxFontSize(castFrame:GetID())
+    local ebSize = GetEditBoxFontSize(chatFrame:GetID())
     eb:SetFont(GetEditBoxFont(), ebSize, GetOutlineFlag())
     if not mod.ChatStockArt() then eb:SetTextInsets(8, 8, 0, 0) end
 
@@ -337,8 +337,8 @@ local function SkinEditBox(castFrame)
                 if restricted then
                     if not CHAT._recallLockdownNoticeShown then
                         CHAT._recallLockdownNoticeShown = true
-                        local castFrame = self.chatFrame or DEFAULT_CHAT_FRAME
-                        castFrame:AddMessage(
+                        local chatFrame = self.chatFrame or DEFAULT_CHAT_FRAME
+                        chatFrame:AddMessage(
                             CUI.L("Chat recall is unavailable here. Use Alt+Up and Alt+Down.")
                         )
                     end

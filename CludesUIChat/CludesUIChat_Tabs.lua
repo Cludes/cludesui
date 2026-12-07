@@ -568,10 +568,10 @@ local function ArmPendingGhosts()
     end
 end
 
-local function RefreshFloatGhost(castFrame, height, fontFile, fontSize, padX, labelY, seen)
-    local ident = castFrame:GetID()
-    local tabBtn = _G[castFrame:GetName() .. "Tab"]
-    local frameData = CFD(castFrame)
+local function RefreshFloatGhost(chatFrame, height, fontFile, fontSize, padX, labelY, seen)
+    local ident = chatFrame:GetID()
+    local tabBtn = _G[chatFrame:GetName() .. "Tab"]
+    local frameData = CFD(chatFrame)
     if not (tabBtn and frameData and frameData.bg) then return end
     local g = floatGhosts[ident]
     if not g then
@@ -586,13 +586,13 @@ local function RefreshFloatGhost(castFrame, height, fontFile, fontSize, padX, la
         end
     end
     if g:GetParent() ~= frameData.bg then g:SetParent(frameData.bg) end
-    local isTemp = castFrame.isTemporary and true or false
+    local isTemp = chatFrame.isTemporary and true or false
     local st = g.state
     if not st then
         st = {}
         g.state = st
     end
-    st.cf, st.id, st.isTemp, st.bn = castFrame, ident, isTemp, nil
+    st.cf, st.id, st.isTemp, st.bn = chatFrame, ident, isTemp, nil
     g:ClearAllPoints()
     g:SetPoint("BOTTOMLEFT", tabBtn, "BOTTOMLEFT", 0, 0)
     g:SetPoint("BOTTOMRIGHT", tabBtn, "BOTTOMRIGHT", 0, 0)
@@ -612,8 +612,8 @@ local function RefreshFloatGhost(castFrame, height, fontFile, fontSize, padX, la
     fontStr:SetPoint("RIGHT", g, "RIGHT", -padX, labelY)
     if isTemp then
         -- Same secret discipline as the docked path.
-        local labelText = castFrame.chatTarget
-        st.bn = castFrame.chatType == "BN_WHISPER"
+        local labelText = chatFrame.chatTarget
+        st.bn = chatFrame.chatType == "BN_WHISPER"
         if issecretvalue and issecretvalue(labelText) then
             fontStr:SetText(labelText)
         elseif labelText ~= nil then
@@ -625,7 +625,7 @@ local function RefreshFloatGhost(castFrame, height, fontFile, fontSize, padX, la
         local name = GetChatWindowInfo(ident)
         fontStr:SetText(name or ("Window " .. ident))
     end
-    StyleGhost(g, castFrame:IsShown())
+    StyleGhost(g, chatFrame:IsShown())
     g:Show()
     seen[ident] = true
 end
@@ -718,19 +718,19 @@ local function RefreshNow()
     -- sweep below hides any left from the pool).
     if type(dockList) == "table" and not StockTabs() then
         for tabIndex = 1, #dockList do
-            local castFrame = dockList[tabIndex]
-            local tabBtn = castFrame and _G[castFrame:GetName() .. "Tab"]
+            local chatFrame = dockList[tabIndex]
+            local tabBtn = chatFrame and _G[chatFrame:GetName() .. "Tab"]
             if tabBtn then
                 total = total + 1
                 local g = AcquireGhost(total)
-                local isTemp = castFrame.isTemporary and true or false
+                local isTemp = chatFrame.isTemporary and true or false
                 -- State tables are reused across refreshes (no alloc churn).
                 local st = g.state
                 if not st then
                     st = {}
                     g.state = st
                 end
-                st.cf, st.id, st.isTemp, st.bn = castFrame, castFrame:GetID(), isTemp, nil
+                st.cf, st.id, st.isTemp, st.bn = chatFrame, chatFrame:GetID(), isTemp, nil
 
                 -- Ghosts of scroll-region tabs clip at the dock scroll
                 -- window's edges, like their tabs; only the pinned static
@@ -791,8 +791,8 @@ local function RefreshNow()
                     -- Conversation label: may be a SECRET value. issecretvalue
                     -- comes FIRST (even a nil-compare on a secret errors);
                     -- secrets go straight to SetText, the display-only sink.
-                    local labelText = castFrame.chatTarget
-                    g.state.bn = castFrame.chatType == "BN_WHISPER"
+                    local labelText = chatFrame.chatTarget
+                    g.state.bn = chatFrame.chatType == "BN_WHISPER"
                     if issecretvalue and issecretvalue(labelText) then
                         fontStr:SetText(labelText)
                     elseif labelText ~= nil then
@@ -801,11 +801,11 @@ local function RefreshNow()
                         fontStr:SetText("...")
                     end
                 else
-                    local name = GetChatWindowInfo(castFrame:GetID())
-                    fontStr:SetText(name or ("Window " .. castFrame:GetID()))
+                    local name = GetChatWindowInfo(chatFrame:GetID())
+                    fontStr:SetText(name or ("Window " .. chatFrame:GetID()))
                 end
 
-                local active = castFrame == selected
+                local active = chatFrame == selected
                 StyleGhost(g, active)
                 -- Blizzard's own alert state is authoritative here: their
                 -- handler sets it the moment a flash-worthy message hits a
@@ -841,23 +841,23 @@ local function RefreshNow()
     -- menu, tooltip.
     table.wipe(floatSeen)
     for tabIndex = 1, 10 do
-        local castFrame = _G["ChatFrame" .. tabIndex]
-        if castFrame and not castFrame.isDocked and castFrame:IsShown() then
-            RefreshFloatGhost(castFrame, height, fontFile, fontSize, padX, labelY, floatSeen)
+        local chatFrame = _G["ChatFrame" .. tabIndex]
+        if chatFrame and not chatFrame.isDocked and chatFrame:IsShown() then
+            RefreshFloatGhost(chatFrame, height, fontFile, fontSize, padX, labelY, floatSeen)
         end
     end
     local frameList = _G.CHAT_FRAMES
     if type(frameList) == "table" then
         for tabIndex = 11, #frameList do
-            local castFrame = _G[frameList[tabIndex]]
+            local chatFrame = _G[frameList[tabIndex]]
             if
-                castFrame
-                and castFrame.isTemporary
-                and castFrame.inUse
-                and not castFrame.isDocked
-                and castFrame:IsShown()
+                chatFrame
+                and chatFrame.isTemporary
+                and chatFrame.inUse
+                and not chatFrame.isDocked
+                and chatFrame:IsShown()
             then
-                RefreshFloatGhost(castFrame, height, fontFile, fontSize, padX, labelY, floatSeen)
+                RefreshFloatGhost(chatFrame, height, fontFile, fontSize, padX, labelY, floatSeen)
             end
         end
     end
@@ -954,8 +954,8 @@ function CHAT.TabsSweepBlizzard()
     local dockList = GENERAL_CHAT_DOCK and GENERAL_CHAT_DOCK.DOCKED_CHAT_FRAMES
     if type(dockList) == "table" then
         for tabIndex = 1, #dockList do
-            local castFrame = dockList[tabIndex]
-            local tabBtn = castFrame and _G[castFrame:GetName() .. "Tab"]
+            local chatFrame = dockList[tabIndex]
+            local tabBtn = chatFrame and _G[chatFrame:GetName() .. "Tab"]
             if tabBtn then
                 local isOff = CFD(tabBtn).clickOff and true or false
                 if isOff ~= wantOff then SetTabClickable(tabBtn, not wantOff) end
@@ -972,13 +972,13 @@ function CHAT.TabsSweepBlizzard()
     -- instead; re-asserted every sweep in case a vertex-color path touches
     -- an art texture's alpha slot) and mirror the passthrough click-state.
     for tabIndex = 1, 20 do
-        local castFrame = _G["ChatFrame" .. tabIndex]
-        local tabBtn = castFrame and _G["ChatFrame" .. tabIndex .. "Tab"]
+        local chatFrame = _G["ChatFrame" .. tabIndex]
+        local tabBtn = chatFrame and _G["ChatFrame" .. tabIndex .. "Tab"]
         if tabBtn then
             -- Blizzard Style reveal: any tab still holding zeroed regions,
             -- docked or not (see StockHideTabRegions).
             if blizzTabs and not wantOff then StockRestoreTabRegions(tabBtn) end
-            if not castFrame.isDocked then
+            if not chatFrame.isDocked then
                 if not blizzTabs then
                     SuppressTabRegions(tabBtn)
                 elseif wantOff and tabBtn:IsShown() then
@@ -1022,23 +1022,23 @@ local FLASH_TYPES = {
     BN_WHISPER_INFORM = false,
 }
 
-local function GhostFor(castFrame)
+local function GhostFor(chatFrame)
     for tabIndex = 1, #ghostList do
         local g = ghostList[tabIndex]
-        if g.state and g.state.cf == castFrame then return g end
+        if g.state and g.state.cf == chatFrame then return g end
     end
     for _, g in pairs(floatGhosts) do
-        if g.state and g.state.cf == castFrame then return g end
+        if g.state and g.state.cf == chatFrame then return g end
     end
     return nil
 end
 
-local function OnTabMessage(castFrame, evt)
+local function OnTabMessage(chatFrame, evt)
     -- Blizzard Style: Blizzard's own tabs flash natively and docked windows
     -- have no ghost at all; only a shown undocked window still wants its
     -- (invisible, motion-catching) float ghost.
     if StockTabs() then
-        if not castFrame.isDocked and castFrame:IsShown() and not GhostFor(castFrame) then
+        if not chatFrame.isDocked and chatFrame:IsShown() and not GhostFor(chatFrame) then
             RequestRefresh()
         end
         return
@@ -1047,15 +1047,15 @@ local function OnTabMessage(castFrame, evt)
     -- change we have not seen) re-enumerates on the next tick. Hidden
     -- undocked windows are excluded: they get no ghost until shown, and
     -- re-queueing per message would churn.
-    if not GhostFor(castFrame) and (castFrame.isDocked or castFrame:IsShown()) then RequestRefresh() end
+    if not GhostFor(chatFrame) and (chatFrame.isDocked or chatFrame:IsShown()) then RequestRefresh() end
     if not evt then return end
     local chatType = strsub(evt, 10)
     if not FLASH_TYPES[chatType] then return end
     local selected = SelectedWindow()
-    if castFrame == selected or not castFrame.isDocked then return end
+    if chatFrame == selected or not chatFrame.isDocked then return end
     local details = ChatTypeInfo[chatType]
     if not details then return end
-    if castFrame == _G.DEFAULT_CHAT_FRAME then
+    if chatFrame == _G.DEFAULT_CHAT_FRAME then
         if not details.flashTabOnGeneral then return end
         -- Popout modes carry the alert on the conversation tab; Blizzard
         -- suppresses the general-tab flash there too.
@@ -1066,7 +1066,7 @@ local function OnTabMessage(castFrame, evt)
     -- A conversation window CREATED by this message has no ghost yet; the
     -- queued refresh above builds it and the alert mirror (TabAlerting) in
     -- the refresh starts its flash.
-    local g = GhostFor(castFrame)
+    local g = GhostFor(chatFrame)
     if g and g:IsShown() then g:StartFlash() end
 end
 

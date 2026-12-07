@@ -52,11 +52,11 @@ end
 local function _BuildAlphaCache()
     _alphaFrames = {}
     for index = 1, 20 do
-        local castFrame = _G["ChatFrame" .. index]
-        local cfd = castFrame and CFD(castFrame)
-        if castFrame and cfd.bg then
+        local chatFrame = _G["ChatFrame" .. index]
+        local cfd = chatFrame and CFD(chatFrame)
+        if chatFrame and cfd.bg then
             _alphaFrames[#_alphaFrames + 1] = {
-                cf = castFrame,
+                cf = chatFrame,
                 eb = _G["ChatFrame" .. index .. "EditBox"],
                 bg = cfd.bg,
                 resizeGrip = cfd.resizeGrip,
@@ -219,23 +219,23 @@ end
 -- the capture-exact PMOff/PMOn treatment.
 local function PassthroughFrames(enabled)
     for index = 1, 10 do
-        local castFrame = _G["ChatFrame" .. index]
-        local frameData = castFrame and CFD(castFrame)
+        local chatFrame = _G["ChatFrame" .. index]
+        local frameData = chatFrame and CFD(chatFrame)
         if frameData and frameData.bg then
             local eb = _G["ChatFrame" .. index .. "EditBox"]
             if enabled then
-                PMOff(frameData, "pmCf", castFrame)
+                PMOff(frameData, "pmCf", chatFrame)
                 -- FontStringContainer is a separate mouse surface (hyperlink
                 -- hit-testing) not covered by the chat frame's own state; its
                 -- line-pool children each carry their own too.
-                PMOff(frameData, "pmFsc", castFrame.FontStringContainer)
-                PMOffChildren(frameData, "pmFscKids", castFrame.FontStringContainer)
+                PMOff(frameData, "pmFsc", chatFrame.FontStringContainer)
+                PMOffChildren(frameData, "pmFscKids", chatFrame.FontStringContainer)
                 PMOff(frameData, "pmEb", eb)
                 PMOff(frameData, "pmGrip", frameData.resizeGrip)
             else
-                PMOn(frameData, "pmCf", castFrame)
-                PMOn(frameData, "pmFsc", castFrame.FontStringContainer)
-                PMOnChildren(frameData, "pmFscKids", castFrame.FontStringContainer)
+                PMOn(frameData, "pmCf", chatFrame)
+                PMOn(frameData, "pmFsc", chatFrame.FontStringContainer)
+                PMOnChildren(frameData, "pmFscKids", chatFrame.FontStringContainer)
                 PMOn(frameData, "pmEb", eb)
                 PMOn(frameData, "pmGrip", frameData.resizeGrip)
             end
@@ -293,8 +293,8 @@ local function ShowChatStack(isShown)
     -- this hide (the Blizzard frames stay shown, so the follow would).
     mod._chatStackHidden = not isShown
     for index = 1, 20 do
-        local castFrame = _G["ChatFrame" .. index]
-        local frameData = castFrame and CFD(castFrame)
+        local chatFrame = _G["ChatFrame" .. index]
+        local frameData = chatFrame and CFD(chatFrame)
         if frameData and frameData.bg then
             if not isShown then
                 if frameData.bg:IsShown() then
@@ -448,9 +448,9 @@ local function _ApplyAlpha(alpha)
     end
     for index = 1, #_alphaFrames do
         local af = _alphaFrames[index]
-        local castFrame = af.cf
-        if castFrame:IsShown() or af.bg:IsShown() then
-            castFrame:SetAlpha(alpha)
+        local chatFrame = af.cf
+        if chatFrame:IsShown() or af.bg:IsShown() then
+            chatFrame:SetAlpha(alpha)
             -- The panel is a UIParent child (taint fix) and does not inherit
             -- the chat frame's alpha -- fade it directly.
             af.bg:SetAlpha(alpha)
@@ -458,7 +458,7 @@ local function _ApplyAlpha(alpha)
             if eb then
                 local focused = eb:HasFocus()
                 if issecretvalue and issecretvalue(focused) then focused = false end
-                if castFrame.isTemporary or not focused then eb:SetAlpha(alpha) end
+                if chatFrame.isTemporary or not focused then eb:SetAlpha(alpha) end
             end
             if af.resizeGrip then af.resizeGrip:SetAlpha(alpha * 0.4) end
         end

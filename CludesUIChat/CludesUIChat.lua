@@ -65,11 +65,11 @@ local min, upper, floor, ceil, abs = min, max, floor, ceil, math.abs
 -- Per-frame state lives here, never as properties on Blizzard's chat frame
 -- tables (that taints them -> HistoryKeeper errors in protected instances).
 local _cfd = {}
-local function CastFrameData(castFrame)
-    local frameData = _cfd[castFrame]
+local function CastFrameData(chatFrame)
+    local frameData = _cfd[chatFrame]
     if not frameData then
         frameData = {}
-        _cfd[castFrame] = frameData
+        _cfd[chatFrame] = frameData
     end
     return frameData
 end
@@ -429,9 +429,9 @@ function CHAT.ApplyBackground()
     -- the chat frame itself), so our panel and sidebar carry no paint.
     local stock = mod.ChatStock()
     for index = 1, 20 do
-        local castFrame = _G["ChatFrame" .. index]
-        if castFrame and CastFrameData(castFrame).bg then
-            local bgTex = CastFrameData(castFrame).bg:GetRegions()
+        local chatFrame = _G["ChatFrame" .. index]
+        if chatFrame and CastFrameData(chatFrame).bg then
+            local bgTex = CastFrameData(chatFrame).bg:GetRegions()
             if bgTex then
                 if stock and bgTex.SetColorTexture then
                     if bgTex.SetVertexColor then bgTex:SetVertexColor(1, 1, 1, 1) end
@@ -708,17 +708,17 @@ function CHAT.ApplyFonts()
     local editFont = GetEditBoxFont()
     local outline = GetOutlineFlag()
     for index = 1, 20 do
-        local castFrame = _G["ChatFrame" .. index]
-        if castFrame and castFrame.SetFont then
+        local chatFrame = _G["ChatFrame" .. index]
+        if chatFrame and chatFrame.SetFont then
             local size = GetFrameFontSize(index)
             -- Same per-window font FAMILY as our display view (CJK members):
             -- the invisible Blizzard frame owns hyperlink hit-zones, so its
             -- glyph metrics must match ours on lines carrying CJK text.
             local fam = CHAT.EngineFontFamily and CHAT.EngineFontFamily(index, font, size, outline)
             if fam then
-                castFrame:SetFontObject(fam)
+                chatFrame:SetFontObject(fam)
             else
-                castFrame:SetFont(font, size, outline)
+                chatFrame:SetFont(font, size, outline)
             end
         end
         local eb = _G["ChatFrame" .. index .. "EditBox"]
@@ -754,10 +754,10 @@ function CHAT.ApplyChatFontSize(size)
     local frameList = _G.CHAT_FRAMES
     if type(frameList) == "table" then
         for index = 11, #frameList do
-            local castFrame = _G[frameList[index]]
-            if castFrame and castFrame.isTemporary and castFrame.inUse and castFrame.SetFont then
-                local font, _, flags = castFrame:GetFont()
-                if font then castFrame:SetFont(font, size, flags or "") end
+            local chatFrame = _G[frameList[index]]
+            if chatFrame and chatFrame.isTemporary and chatFrame.inUse and chatFrame.SetFont then
+                local font, _, flags = chatFrame:GetFont()
+                if font then chatFrame:SetFont(font, size, flags or "") end
             end
         end
     end
@@ -776,9 +776,9 @@ function CHAT.SyncChatFontSize()
     local conf = CHAT.DB()
     if not conf then return end
     if conf.chatFontSize == nil then
-        local castFrame = _G.ChatFrame1
-        if castFrame and castFrame.GetFont then
-            local _, fh = castFrame:GetFont()
+        local chatFrame = _G.ChatFrame1
+        if chatFrame and chatFrame.GetFont then
+            local _, fh = chatFrame:GetFont()
             if type(fh) == "number" and fh > 0 then conf.chatFontSize = math.floor(fh + 0.5) end
         end
         return -- live sizes already match what was just captured
@@ -877,18 +877,18 @@ function CHAT.ApplyBorders()
     local red, green, blue, a = GetInnerBorderColor(conf)
 
     for index = 1, 20 do
-        local castFrame = _G["ChatFrame" .. index]
-        if castFrame and CastFrameData(castFrame).bg and Pix.GetBorders(CastFrameData(castFrame).bg) then
-            Pix.SetBorderColor(CastFrameData(castFrame).bg, red, green, blue, a)
-            Pix.GetBorders(CastFrameData(castFrame).bg):SetShown(not hide)
+        local chatFrame = _G["ChatFrame" .. index]
+        if chatFrame and CastFrameData(chatFrame).bg and Pix.GetBorders(CastFrameData(chatFrame).bg) then
+            Pix.SetBorderColor(CastFrameData(chatFrame).bg, red, green, blue, a)
+            Pix.GetBorders(CastFrameData(chatFrame).bg):SetShown(not hide)
         end
-        if castFrame and CastFrameData(castFrame).inputDiv then
-            CastFrameData(castFrame).inputDiv:SetColorTexture(red, green, blue, a)
+        if chatFrame and CastFrameData(chatFrame).inputDiv then
+            CastFrameData(chatFrame).inputDiv:SetColorTexture(red, green, blue, a)
             -- Input-on-top: the divider marks the overlaid input's edge, so it
             -- shares that input's shown state (ECHAT.ApplyInputTopStrip) --
             -- otherwise it cuts across a message once the strip is released.
-            CastFrameData(castFrame).inputDiv:SetShown(
-                not hide and (not CHAT.InputOnTop(conf) or CHAT.InputTopStripActive(castFrame))
+            CastFrameData(chatFrame).inputDiv:SetShown(
+                not hide and (not CHAT.InputOnTop(conf) or CHAT.InputTopStripActive(chatFrame))
             )
         end
     end
@@ -950,32 +950,32 @@ end
 -- engine to RESOLVE the frame, which taints exactly like writing does. Dedupe caps
 -- this to one queued placement per chat frame per frame; the closure is built once
 -- and reused, so repeats cost only the timer.
-function CHAT.PositionChatPanel(castFrame)
-    local frameData = CastFrameData(castFrame)
+function CHAT.PositionChatPanel(chatFrame)
+    local frameData = CastFrameData(chatFrame)
     if frameData._posQueued then return end
     frameData._posQueued = true
     local func = frameData._posDefer
     if not func then
         func = function()
             frameData._posQueued = nil
-            CHAT._PositionChatPanelNow(castFrame)
+            CHAT._PositionChatPanelNow(chatFrame)
         end
         frameData._posDefer = func
     end
     C_Timer.After(0, func)
 end
 
-function CHAT._PositionChatPanelNow(castFrame)
-    local frameData = CastFrameData(castFrame)
+function CHAT._PositionChatPanelNow(chatFrame)
+    local frameData = CastFrameData(chatFrame)
     local backdrop = frameData and frameData.bg
     if not backdrop then return end
     -- ChatFrame1's panel keeps tracking even while the frame is dock-hidden
     -- (a selected temp window hides it): the sidebar, the extended tab band,
     -- and the strip visuals all anchor to THIS panel, and skipping it while
     -- hidden strands them when chat is moved. Hidden frames keep live rects.
-    if not castFrame:IsShown() and castFrame ~= _G.ChatFrame1 then return end
+    if not chatFrame:IsShown() and chatFrame ~= _G.ChatFrame1 then return end
     local l, t, region, callback =
-        castFrame:GetLeft(), castFrame:GetTop(), castFrame:GetRight(), castFrame:GetBottom()
+        chatFrame:GetLeft(), chatFrame:GetTop(), chatFrame:GetRight(), chatFrame:GetBottom()
     if not (l and t and region and callback) then
         -- Undock rescue: dragging a tab off the dock can end with Blizzard's
         -- StopMovingOrSizing clearing the frame's anchors and never baking the
@@ -987,20 +987,20 @@ function CHAT._PositionChatPanelNow(castFrame)
         -- the user dropped it. Costs nothing when healthy -- this branch is
         -- the existing nil-rect early-out.
         if
-            castFrame ~= _G.ChatFrame1
-            and not castFrame.isDocked
-            and castFrame:IsShown()
-            and castFrame:GetNumPoints() == 0
+            chatFrame ~= _G.ChatFrame1
+            and not chatFrame.isDocked
+            and chatFrame:IsShown()
+            and chatFrame:GetNumPoints() == 0
         then
             local curX, curY = GetCursorPosition()
-            local es = castFrame:GetEffectiveScale()
+            local es = chatFrame:GetEffectiveScale()
             local issec = _G.issecretvalue
             if curX and curY and es and es > 0 and not (issec and (issec(curX) or issec(curY))) then
                 pcall(
-                    function() castFrame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", curX / es, curY / es) end
+                    function() chatFrame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", curX / es, curY / es) end
                 )
             else
-                pcall(function() castFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0) end)
+                pcall(function() chatFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0) end)
             end
         end
         return
@@ -1014,7 +1014,7 @@ function CHAT._PositionChatPanelNow(castFrame)
     -- drag like the Blizzard-owned art does.
     local issecret = _G.issecretvalue
     if issecret and (issecret(l) or issecret(t) or issecret(region) or issecret(callback)) then
-        if _G.MOVING_CHATFRAME == castFrame and frameData._bgL then
+        if _G.MOVING_CHATFRAME == chatFrame and frameData._bgL then
             local curX, curY = GetCursorPosition()
             if curX and curY and not (issecret(curX) or issecret(curY)) then
                 local ui2 = UIParent:GetEffectiveScale()
@@ -1048,11 +1048,11 @@ function CHAT._PositionChatPanelNow(castFrame)
     -- the broken StartMoving capture scrambles the rect before any post-hook
     -- can read it, so drag-start grab offsets come from here instead.
     frameData._cfL, frameData._cfT = l, t
-    frameData._cfWasDocked = castFrame.isDocked and true or nil
+    frameData._cfWasDocked = chatFrame.isDocked and true or nil
     -- Rects come back in each frame's own space; convert to UIParent's.
     local ui = UIParent:GetEffectiveScale()
     if not ui or ui == 0 then return end
-    local cs = castFrame:GetEffectiveScale() / ui
+    local cs = chatFrame:GetEffectiveScale() / ui
     -- Insets from ApplyInputPosition (input above/below, its height); falls
     -- back to creation-time geometry before that has ever run.
     local ins = frameData._bgIns
@@ -1089,10 +1089,10 @@ end
 -- using the queued PositionChatPanel above.
 function CHAT.PositionChatPanelsNow()
     for index = 1, 20 do
-        local castFrame = _G["ChatFrame" .. index]
+        local chatFrame = _G["ChatFrame" .. index]
         -- Gate on the panel existing, NOT on _skinned: that table is a local of
         -- CUI_Chat_EditBox.lua, so referencing it here reads a nil GLOBAL.
-        if castFrame and CastFrameData(castFrame).bg then CHAT._PositionChatPanelNow(castFrame) end
+        if chatFrame and CastFrameData(chatFrame).bg then CHAT._PositionChatPanelNow(chatFrame) end
     end
     -- The owned tab strip is anchored to the panel and follows for free.
 end
@@ -1121,9 +1121,9 @@ end
 function CHAT.ApplyPanelHost()
     local owner = PanelHost()
     for index = 1, 20 do
-        local castFrame = _G["ChatFrame" .. index]
-        if castFrame then
-            local frameData = CastFrameData(castFrame)
+        local chatFrame = _G["ChatFrame" .. index]
+        if chatFrame then
+            local frameData = CastFrameData(chatFrame)
             ReseatPanel(frameData.bg, owner)
             ReseatPanel(frameData.sidebar, owner)
             -- Moves only while it is seated on the chat panel; on the sidebar
@@ -1237,25 +1237,25 @@ function CHAT._SeatStockX(region, lx, rx)
     end
     return true
 end
-function CHAT.SeatStockBackground(castFrame)
-    if not (castFrame and CHAT._stockSeatArmed) then return end
-    local frameData = CastFrameData(castFrame)
+function CHAT.SeatStockBackground(chatFrame)
+    if not (chatFrame and CHAT._stockSeatArmed) then return end
+    local frameData = CastFrameData(chatFrame)
     if frameData.stockSeated then return end
-    local ident = castFrame:GetID()
+    local ident = chatFrame:GetID()
     local cc = Constants and Constants.ChatFrameConstants
     if not ident or ident < 1 or ident == 2 or ident > ((cc and cc.MaxChatWindows) or 10) then
         frameData.stockSeated = true
         return
     end
     local X = CHAT.STOCK_BG_X
-    local success = CHAT._SeatStockX(castFrame.Background, -X, X)
+    local success = CHAT._SeatStockX(chatFrame.Background, -X, X)
     -- Input box: TOPLEFT on the chat frame's BOTTOMLEFT (3px outside the
     -- background's left edge), RIGHT on its scroll bar's RIGHT (the bar is
     -- 8px wide from the chat frame's right edge; 1px outside the background).
-    success = CHAT._SeatStockX(castFrame.editBox, -X - 3, X + 1 - 8) and success
+    success = CHAT._SeatStockX(chatFrame.editBox, -X - 3, X + 1 - 8) and success
     -- Size grabber (undocked windows; the main window's never shows):
     -- BOTTOMRIGHT on the background's, out to the border's outer edge.
-    if ident ~= 1 then success = CHAT._SeatStockX(castFrame.ResizeButton, 4, 4) and success end
+    if ident ~= 1 then success = CHAT._SeatStockX(chatFrame.ResizeButton, 4, 4) and success end
     if success then frameData.stockSeated = true end
 end
 
@@ -1350,9 +1350,9 @@ function CHAT.SyncChatFrameState()
     -- (Blizzard's art stripped; the hosted combat log must draw over ours).
     local stockLvl = mod.ChatStockArt()
     for index = 1, 20 do
-        local castFrame = _G["ChatFrame" .. index]
-        if castFrame then
-            local isShown = castFrame:IsShown()
+        local chatFrame = _G["ChatFrame" .. index]
+        if chatFrame then
+            local isShown = chatFrame:IsShown()
             if isShown then
                 -- Docked only: undocked, Blizzard's own hover fade owns this
                 -- alpha (0.2 idle, 1 on hover), and re-asserting here would
@@ -1360,28 +1360,28 @@ function CHAT.SyncChatFrameState()
                 -- flickering with that fight even after btnFrame's own art was
                 -- emptied. GetAlpha reads secret on chat-roleset widgets in
                 -- lockdown; a secret skips the compare and re-asserts.
-                local bf = castFrame.isDocked and _G["ChatFrame" .. index .. "ButtonFrame"]
+                local bf = chatFrame.isDocked and _G["ChatFrame" .. index .. "ButtonFrame"]
                 local bfA = bf and bf:GetAlpha()
                 if bfA and ((issecretvalue and issecretvalue(bfA)) or bfA ~= 0) then bf:SetAlpha(0) end
-                local scrollBar = castFrame.ScrollToBottomButton
+                local scrollBar = chatFrame.ScrollToBottomButton
                 local sbA = scrollBar and scrollBar:GetAlpha()
                 if sbA and ((issecretvalue and issecretvalue(sbA)) or sbA ~= 0) then scrollBar:SetAlpha(0) end
             end
             -- Stock styles: each permanent window's art seated once (stamped).
-            if stockLvl then CHAT.SeatStockBackground(castFrame) end
-            local backdrop = CastFrameData(castFrame).bg
+            if stockLvl then CHAT.SeatStockBackground(chatFrame) end
+            local backdrop = CastFrameData(chatFrame).bg
             if backdrop and not mod._chatStackHidden then
                 if backdrop:IsShown() ~= isShown then backdrop:SetShown(isShown) end
                 if isShown then
                     if stockLvl then
-                        local lvl = castFrame:GetFrameLevel() + 1
+                        local lvl = chatFrame:GetFrameLevel() + 1
                         if backdrop:GetFrameLevel() ~= lvl then backdrop:SetFrameLevel(lvl) end
-                        if CHAT.EngineLevelWindow then CHAT.EngineLevelWindow(castFrame) end
+                        if CHAT.EngineLevelWindow then CHAT.EngineLevelWindow(chatFrame) end
                     else
-                        local lvl = upper(0, castFrame:GetFrameLevel() - 1)
+                        local lvl = upper(0, chatFrame:GetFrameLevel() - 1)
                         if backdrop:GetFrameLevel() ~= lvl then backdrop:SetFrameLevel(lvl) end
                     end
-                    local st = stockLvl and "MEDIUM" or castFrame:GetFrameStrata()
+                    local st = stockLvl and "MEDIUM" or chatFrame:GetFrameStrata()
                     if backdrop:GetFrameStrata() ~= st then backdrop:SetFrameStrata(st) end
                 end
             end
@@ -1416,8 +1416,8 @@ do
     -- Seed before the first interaction so a fast tab-menu change is still
     -- recognized as a change from the settled Blizzard value.
     for index = 1, 20 do
-        local castFrame = _G["ChatFrame" .. index]
-        if castFrame and castFrame.GetFont then
+        local chatFrame = _G["ChatFrame" .. index]
+        if chatFrame and chatFrame.GetFont then
             local size = GetFrameFontSize(index)
             if size and size > 0 then lastFontSize[index] = size end
         end
@@ -1466,8 +1466,8 @@ do
         -- profile while this existing interaction-only watcher is armed, then
         -- refresh our visible copy from Blizzard's storage.
         for index = 1, 20 do
-            local castFrame = _G["ChatFrame" .. index]
-            if castFrame and castFrame.GetFont then
+            local chatFrame = _G["ChatFrame" .. index]
+            if chatFrame and chatFrame.GetFont then
                 local size = GetFrameFontSize(index)
                 if size and size ~= lastFontSize[index] then
                     if lastFontSize[index] then
@@ -1475,7 +1475,7 @@ do
                         if conf and conf.chatFontSize ~= size then conf.chatFontSize = size end
                     end
                     if lastFontSize[index] and CHAT.EngineApplyFontTo then
-                        CHAT.EngineApplyFontTo(castFrame)
+                        CHAT.EngineApplyFontTo(chatFrame)
                     end
                     lastFontSize[index] = size
                 end
@@ -1484,8 +1484,8 @@ do
         -- A frame appeared or closed (tab menu close, window created).
         local shownChanged = false
         for index = 1, 20 do
-            local castFrame = _G["ChatFrame" .. index]
-            local isShown = castFrame and castFrame:IsShown() or false
+            local chatFrame = _G["ChatFrame" .. index]
+            local isShown = chatFrame and chatFrame:IsShown() or false
             if isShown ~= lastShown[index] then
                 lastShown[index] = isShown
                 shownChanged = true

@@ -74,8 +74,8 @@ initFrame:SetScript("OnEvent", function(self)
     --     built and backfilled with everything already in Blizzard's buffers).
     ---------------------------------------------------------------------------
     for index = 1, 20 do
-        local castFrame = _G["ChatFrame" .. index]
-        if castFrame then SkinChatFrame(castFrame) end
+        local chatFrame = _G["ChatFrame" .. index]
+        if chatFrame then SkinChatFrame(chatFrame) end
     end
     CHAT.EngineFontProvider = GetFont
     CHAT.EngineFontSizeProvider = GetFrameFontSize
@@ -143,14 +143,14 @@ initFrame:SetScript("OnEvent", function(self)
         local wantFont = GetFont()
         local wantOutline = GetOutlineFlag()
         for index = 1, 20 do
-            local castFrame = _G["ChatFrame" .. index]
+            local chatFrame = _G["ChatFrame" .. index]
             -- New frames (SkinChatFrame handles the panel + edit box)
-            if castFrame and not _skinned[castFrame] then SkinChatFrame(castFrame) end
+            if chatFrame and not _skinned[chatFrame] then SkinChatFrame(chatFrame) end
             -- Re-apply font if Blizzard reset it (e.g. font size change).
             -- Family form, not raw SetFont: a raw write here would detach
             -- the CJK font family the skin pass attached.
-            if castFrame and _skinned[castFrame] then
-                local curFont = castFrame:GetFont()
+            if chatFrame and _skinned[chatFrame] then
+                local curFont = chatFrame:GetFont()
                 if curFont and curFont ~= wantFont then
                     -- Size from Blizzard's stored per-window setting, NEVER read
                     -- back off the widget: under a font family cf:GetFont()
@@ -160,20 +160,20 @@ initFrame:SetScript("OnEvent", function(self)
                     -- re-seeded the family from its own output, and this pass
                     -- runs on UPDATE_(FLOATING_)CHAT_WINDOWS, so chat text grew
                     -- on every login, reload and tab switch.
-                    local sz = GetFrameFontSize(castFrame:GetID())
+                    local sz = GetFrameFontSize(chatFrame:GetID())
                     local fam = CHAT.EngineFontFamily
-                        and CHAT.EngineFontFamily(castFrame:GetID(), wantFont, sz, wantOutline)
+                        and CHAT.EngineFontFamily(chatFrame:GetID(), wantFont, sz, wantOutline)
                     if fam then
-                        castFrame:SetFontObject(fam)
+                        chatFrame:SetFontObject(fam)
                     else
-                        castFrame:SetFont(wantFont, sz, wantOutline)
+                        chatFrame:SetFont(wantFont, sz, wantOutline)
                     end
                 end
                 -- Blizzard resets this alongside the font/dock passes above;
                 -- re-assert every pass rather than gating on a changed-check
                 -- (a plain boolean set costs nothing). See SkinChatFrame for
                 -- why this must stay congruent with win.smf's own setting.
-                castFrame:SetIndentedWordWrap(true)
+                chatFrame:SetIndentedWordWrap(true)
             end
         end
         PaintTabs()
@@ -494,10 +494,10 @@ initFrame:SetScript("OnEvent", function(self)
             self:Hide()
             OnNewMessage()
         end)
-        local function WakeOnChat(castFrame, evt)
+        local function WakeOnChat(chatFrame, evt)
             if evt == nil or wakeFrame:IsShown() then return end
             if issecretvalue and issecretvalue(evt) then return end
-            if CHAT_MSG_EVENTS[evt] and castFrame:IsShown() then wakeFrame:Show() end
+            if CHAT_MSG_EVENTS[evt] and chatFrame:IsShown() then wakeFrame:Show() end
         end
         SetMessageWake = function(enabled)
             if CHAT.EngineSetIdleObserver then CHAT.EngineSetIdleObserver(enabled and WakeOnChat or nil) end
@@ -786,8 +786,8 @@ initFrame:SetScript("OnEvent", function(self)
                 if mod.ChatStockArt() then
                     CHAT._stockSeatArmed = true
                     for index = 1, 20 do
-                        local castFrame = _G["ChatFrame" .. index]
-                        if castFrame then CHAT.SeatStockBackground(castFrame) end
+                        local chatFrame = _G["ChatFrame" .. index]
+                        if chatFrame then CHAT.SeatStockBackground(chatFrame) end
                     end
                 end
                 -- The stored window colour, re-read once settled.

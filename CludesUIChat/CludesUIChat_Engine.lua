@@ -95,13 +95,13 @@ local function SetBarMouse(barFrame, enabled)
     Apply(barFrame.Track and barFrame.Track.Thumb)
 end
 
-local function SuppressChatFrameVisuals(castFrame)
-    local frameData = CFD(castFrame)
+local function SuppressChatFrameVisuals(chatFrame)
+    local frameData = CFD(chatFrame)
     if frameData.visualsSuppressed then return end
     frameData.visualsSuppressed = true
-    local fsc = castFrame.FontStringContainer
+    local fsc = chatFrame.FontStringContainer
     if fsc then fsc:SetAlpha(0) end
-    local barFrame = castFrame.ScrollBar
+    local barFrame = chatFrame.ScrollBar
     if barFrame then
         if barFrame.Back and barFrame.Back:GetParent() ~= void then barFrame.Back:SetParent(void) end
         if barFrame.Forward and barFrame.Forward:GetParent() ~= void then barFrame.Forward:SetParent(void) end
@@ -127,9 +127,9 @@ end
 -- ApplyInputPosition records in d._bgIns: the panel spans the chat frame rect
 -- plus those insets, and Blizzard's text area is the chat frame rect inset
 -- 6px from the top. Solving both gives fixed panel-relative offsets.
-local function LayoutWindowSMF(castFrame)
-    local frameData = CFD(castFrame)
-    local window = WINS[castFrame]
+local function LayoutWindowSMF(chatFrame)
+    local frameData = CFD(chatFrame)
+    local window = WINS[chatFrame]
     if not (window and window.smf and frameData.bg) then return end
     local inset = frameData._bgIns
     local il, ir, it, ib
@@ -148,8 +148,8 @@ local function LayoutWindowSMF(castFrame)
     messageFrame:SetPoint("BOTTOMRIGHT", frameData.bg, "BOTTOMRIGHT", -ir, -ib)
 end
 CHAT.EngineLayoutWindows = function()
-    for castFrame in pairs(WINS) do
-        LayoutWindowSMF(castFrame)
+    for chatFrame in pairs(WINS) do
+        LayoutWindowSMF(chatFrame)
     end
 end
 -- Single-window relayout: the input-on-top strip is released/reclaimed per
@@ -161,9 +161,9 @@ CHAT.EngineLayoutWindow = LayoutWindowSMF
 -- Blizzard's own chat background is revealed on the chat frame, which is
 -- toplevel and gets raised on interaction, so the text must follow the panel
 -- back above it. Compare-gated (write-free when settled).
-function CHAT.EngineLevelWindow(castFrame)
-    local window = WINS[castFrame]
-    local frameData = CFD(castFrame)
+function CHAT.EngineLevelWindow(chatFrame)
+    local window = WINS[chatFrame]
+    local frameData = CFD(chatFrame)
     if not (window and window.smf and frameData.bg) then return end
     local wanted = frameData.bg:GetFrameLevel() + 4
     if window.smf:GetFrameLevel() ~= wanted then window.smf:SetFrameLevel(wanted) end
@@ -173,8 +173,8 @@ function CHAT.EngineLevelWindow(castFrame)
 end
 
 -- Whether a window's text is scrolled back (its thin scrollbar shows).
-function CHAT.EngineIsScrolled(castFrame)
-    local wid = WINS[castFrame]
+function CHAT.EngineIsScrolled(chatFrame)
+    local wid = WINS[chatFrame]
     local t = wid and wid.track
     return (t and t:IsShown()) and true or false
 end
@@ -214,9 +214,9 @@ end
 -- session-history lines that only exist on our side (those sit above
 -- everything and simply carry no live link zones).
 local function SyncBlizzardScroll(window)
-    local castFrame = window.cf
-    if castFrame and castFrame.SetScrollOffset then
-        castFrame:SetScrollOffset(window.smf:GetScrollOffset())
+    local chatFrame = window.cf
+    if chatFrame and chatFrame.SetScrollOffset then
+        chatFrame:SetScrollOffset(window.smf:GetScrollOffset())
     end
 end
 
@@ -310,8 +310,8 @@ local _stampAllOn = false -- Timestamp All Messages user setting (resolved)
 local _stampFmt = nil -- its resolved format string
 local _protActive = false -- protected content / dev mode: transforms dormant
 
-local function CreateWindowSMF(castFrame)
-    local frameData = CFD(castFrame)
+local function CreateWindowSMF(chatFrame)
+    local frameData = CFD(chatFrame)
     if not frameData.bg then return nil end
     local messageFrame = CreateFrame("ScrollingMessageFrame", nil, frameData.bg)
     messageFrame:SetMaxLines(128)
@@ -332,19 +332,19 @@ local function CreateWindowSMF(castFrame)
     messageFrame:EnableMouse(false)
     messageFrame:EnableMouseWheel(false)
 
-    local window = { cf = castFrame, smf = messageFrame }
+    local window = { cf = chatFrame, smf = messageFrame }
 
     -- +4: renders above every Blizzard frame in the panel stack (cf at
     -- bg+1, its FontStringContainer at bg+2). Mouse-transparent, so the
     -- altitude never affects input routing.
     messageFrame:SetFrameLevel(frameData.bg:GetFrameLevel() + 4)
 
-    WINS[castFrame] = window
+    WINS[chatFrame] = window
     BuildScrollbar(window)
     messageFrame:SetOnScrollChangedCallback(function() UpdateScrollbar(window) end)
     messageFrame:AddOnDisplayRefreshedCallback(function() UpdateScrollbar(window) end)
-    LayoutWindowSMF(castFrame)
-    CHAT.EngineApplyFontTo(castFrame)
+    LayoutWindowSMF(chatFrame)
+    CHAT.EngineApplyFontTo(chatFrame)
     return window
 end
 
@@ -449,14 +449,14 @@ function CHAT.EngineFontFamily(ident, fontFile, px, fontFlags)
     return family
 end
 
-function CHAT.EngineApplyFontTo(castFrame)
-    local window = WINS[castFrame]
+function CHAT.EngineApplyFontTo(chatFrame)
+    local window = WINS[chatFrame]
     if not window then return end
     local fontFile = CHAT.EngineFontProvider and CHAT.EngineFontProvider()
-    local px = CHAT.EngineFontSizeProvider and CHAT.EngineFontSizeProvider(castFrame:GetID())
+    local px = CHAT.EngineFontSizeProvider and CHAT.EngineFontSizeProvider(chatFrame:GetID())
     local fontFlags = CHAT.EngineOutlineProvider and CHAT.EngineOutlineProvider()
     if fontFile and px then
-        local family = CHAT.EngineFontFamily(castFrame:GetID(), fontFile, px, fontFlags or "")
+        local family = CHAT.EngineFontFamily(chatFrame:GetID(), fontFile, px, fontFlags or "")
         if family then
             window.smf:SetFontObject(family)
         else
@@ -468,8 +468,8 @@ function CHAT.EngineApplyFontTo(castFrame)
 end
 
 function CHAT.EngineApplyFonts()
-    for castFrame in pairs(WINS) do
-        CHAT.EngineApplyFontTo(castFrame)
+    for chatFrame in pairs(WINS) do
+        CHAT.EngineApplyFontTo(chatFrame)
     end
 end
 
@@ -847,11 +847,11 @@ local function ExtractLineID(eventArgs)
     return nil
 end
 
-local function EngineTail(castFrame, message, red, green, blue, chatTypeID, accessID, typeID, evt, eventArgs)
+local function EngineTail(chatFrame, message, red, green, blue, chatTypeID, accessID, typeID, evt, eventArgs)
     -- Cheap per-message probe: catches protected-state flips that have no
     -- zone-in edge (dev mode toggles) before the next line renders.
     if EngineUpdateProtectedState then EngineUpdateProtectedState() end
-    local window = WINS[castFrame]
+    local window = WINS[chatFrame]
     local display = StampDisplay(DisplayText(message, evt))
     -- Zone-alignment write-back (doctrine block above the transform section).
     -- Secrecy gate FIRST: comparing two secret strings throws, so display~=msg
@@ -864,7 +864,7 @@ local function EngineTail(castFrame, message, red, green, blue, chatTypeID, acce
         and type(display) == "string"
         and display ~= message
     then
-        local hb = castFrame.historyBuffer
+        local hb = chatFrame.historyBuffer
         local e = hb and hb.GetEntryAtIndex and hb:GetEntryAtIndex(1)
         if
             e
@@ -888,22 +888,22 @@ local function EngineTail(castFrame, message, red, green, blue, chatTypeID, acce
         -- cf's offset is the scroll authority at every add: re-copy it after
         -- our add. No-op at bottom (0 == 0) and SetScrollOffset early-outs
         -- when equal, so the settled path stays zero-write.
-        window.smf:SetScrollOffset(castFrame:GetScrollOffset())
+        window.smf:SetScrollOffset(chatFrame:GetScrollOffset())
         -- Divergence check: if Blizzard's buffer was cleared behind our back
         -- (window reset, a third-party Clear call, temp-window pool reuse),
         -- its count falls below ours the moment the next line lands. Both
         -- counts are cheap reads; the rebuild is deferred + coalesced.
-        if castFrame:GetNumMessages() < window.smf:GetNumMessages() then
-            if QueueDivergedRebuild then QueueDivergedRebuild(castFrame) end
+        if chatFrame:GetNumMessages() < window.smf:GetNumMessages() then
+            if QueueDivergedRebuild then QueueDivergedRebuild(chatFrame) end
         end
     end
     if EngineTailObserver then
         -- Session history captures the display form (what the user saw), so
         -- replayed lines match the surrounding scrollback.
-        EngineTailObserver(castFrame, display, red, green, blue, chatTypeID, evt)
+        EngineTailObserver(chatFrame, display, red, green, blue, chatTypeID, evt)
     end
-    if EngineTabObserver then EngineTabObserver(castFrame, evt) end
-    if EngineIdleObserver then EngineIdleObserver(castFrame, evt) end
+    if EngineTabObserver then EngineTabObserver(chatFrame, evt) end
+    if EngineIdleObserver then EngineIdleObserver(chatFrame, evt) end
 end
 
 function CHAT.EngineSetTailObserver(func) EngineTailObserver = func end
@@ -927,9 +927,9 @@ local SCROLL_METHODS = {
     "ScrollToBottom",
 }
 
-local function MirrorScroll(castFrame)
-    local window = WINS[castFrame]
-    if window then window.smf:SetScrollOffset(castFrame:GetScrollOffset()) end
+local function MirrorScroll(chatFrame)
+    local window = WINS[chatFrame]
+    if window then window.smf:SetScrollOffset(chatFrame:GetScrollOffset()) end
 end
 
 -- Wheel handler, the Prat lane: 12.1 wires NO OnMouseWheel onto chat
@@ -940,7 +940,7 @@ end
 -- current script at wheel time), and the body calls only the frame's own
 -- elevated scroll methods -- which the MirrorScroll hooks above carry into
 -- our view. Semantics: plain = 3 lines, Shift = top/bottom, Ctrl = page.
-local function ChatFrameWheel(castFrame, delta)
+local function ChatFrameWheel(chatFrame, delta)
     local up = delta > 0
     -- Blizzard's scroll methods are the single wheel authority: lockstep
     -- with its view IS the zone alignment. Replayed session-history rows sit
@@ -948,22 +948,22 @@ local function ChatFrameWheel(castFrame, delta)
     -- (which drives our view directly) is the lane that reaches them.
     if IsShiftKeyDown() then
         if up then
-            castFrame:ScrollToTop()
+            chatFrame:ScrollToTop()
         else
-            castFrame:ScrollToBottom()
+            chatFrame:ScrollToBottom()
         end
-    elseif IsControlKeyDown() and castFrame.PageUp then
+    elseif IsControlKeyDown() and chatFrame.PageUp then
         if up then
-            castFrame:PageUp()
+            chatFrame:PageUp()
         else
-            castFrame:PageDown()
+            chatFrame:PageDown()
         end
     else
         for _ = 1, 3 do
             if up then
-                castFrame:ScrollUp()
+                chatFrame:ScrollUp()
             else
-                castFrame:ScrollDown()
+                chatFrame:ScrollDown()
             end
         end
     end
@@ -977,28 +977,28 @@ end
 -- compare throws (ChatFrameUtil.lua:711) with the pop-out half done. Unopened
 -- frames therefore stay unbridged; the first integrate pass after Blizzard
 -- opens one installs the bridge and backfills our window from its buffer.
-local function IsChatFrameOpen(castFrame)
-    if castFrame.isTemporary then return castFrame.inUse == true end
-    local ident = castFrame:GetID()
+local function IsChatFrameOpen(chatFrame)
+    if chatFrame.isTemporary then return chatFrame.inUse == true end
+    local ident = chatFrame:GetID()
     return ident > 0 and FCF_IsChatWindowIndexActive(ident)
 end
 
-local function InstallBridge(castFrame)
-    local frameData = CFD(castFrame)
+local function InstallBridge(chatFrame)
+    local frameData = CFD(chatFrame)
     if frameData.bridged then return false end
-    if not IsChatFrameOpen(castFrame) then return false end
+    if not IsChatFrameOpen(chatFrame) then return false end
     frameData.bridged = true
     -- EngineTail's signature matches the hook's (self arrives as its cf);
     -- the trailing MessageFormatter argument is dropped by arity.
-    hooksecurefunc(castFrame, "AddMessage", EngineTail)
+    hooksecurefunc(chatFrame, "AddMessage", EngineTail)
     for i = 1, #SCROLL_METHODS do
         local name = SCROLL_METHODS[i]
         -- Existence-guarded: a missing method would throw and kill the rest
         -- of this install.
-        if type(castFrame[name]) == "function" then hooksecurefunc(castFrame, name, MirrorScroll) end
+        if type(chatFrame[name]) == "function" then hooksecurefunc(chatFrame, name, MirrorScroll) end
     end
-    castFrame:SetScript("OnMouseWheel", ChatFrameWheel)
-    castFrame:EnableMouseWheel(true)
+    chatFrame:SetScript("OnMouseWheel", ChatFrameWheel)
+    chatFrame:EnableMouseWheel(true)
     return true
 end
 
@@ -1010,12 +1010,12 @@ end
 --  result exactly. GetMessageInfo(1) is the oldest line. Reads are plain
 --  table reads; returned strings may be secret and are passed through whole.
 -------------------------------------------------------------------------------
-local function RebuildWindowFromBuffer(castFrame)
-    local window = WINS[castFrame]
+local function RebuildWindowFromBuffer(chatFrame)
+    local window = WINS[chatFrame]
     if not window then return end
     local messageFrame = window.smf
     messageFrame:Clear()
-    local num = castFrame:GetNumMessages()
+    local num = chatFrame:GetNumMessages()
     -- Stamp-all rebuilds stamp with each line's true arrival time: the SMF
     -- entry timestamp is GetTime()-domain (PackageEntry), converted here to
     -- server time; missing internals just skip the stamp for that line. The
@@ -1025,7 +1025,7 @@ local function RebuildWindowFromBuffer(castFrame)
     -- from our text (lines received while transforms were dormant in
     -- protected content converge here on the first rebuild after the flip
     -- out). Same gate order as the live tail: secrecy before any compare.
-    local hb = castFrame.historyBuffer
+    local hb = chatFrame.historyBuffer
     if not (hb and hb.GetEntryAtIndex and hb.GetNumElements) then hb = nil end
     local nowT, nowG
     if _stampAllOn and not _protActive then
@@ -1033,7 +1033,7 @@ local function RebuildWindowFromBuffer(castFrame)
     end
     for i = 1, num do
         local message, red, green, blue, chatTypeID, accessID, typeID, evt, eventArgs =
-            castFrame:GetMessageInfo(i)
+            chatFrame:GetMessageInfo(i)
         if message ~= nil then
             local display = DisplayText(message, evt)
             local record = hb and hb:GetEntryAtIndex(hb:GetNumElements() - i + 1)
@@ -1069,40 +1069,40 @@ CHAT.EngineRebuildWindow = RebuildWindowFromBuffer
 --  conversation. Their buffer count dropping below ours is the reuse edge;
 --  we rebuild ours from their (fresh) buffer.
 -------------------------------------------------------------------------------
-local function IntegrateChatFrame(castFrame)
-    local frameData = CFD(castFrame)
+local function IntegrateChatFrame(chatFrame)
+    local frameData = CFD(chatFrame)
     if not frameData.bg then return end
-    SuppressChatFrameVisuals(castFrame)
-    local window = WINS[castFrame]
+    SuppressChatFrameVisuals(chatFrame)
+    local window = WINS[chatFrame]
     if not window then
-        window = CreateWindowSMF(castFrame)
+        window = CreateWindowSMF(chatFrame)
         if not window then return end
-        InstallBridge(castFrame)
-        RebuildWindowFromBuffer(castFrame)
+        InstallBridge(chatFrame)
+        RebuildWindowFromBuffer(chatFrame)
         return
     end
     -- A frame bridged only now was opened since the last pass (a pop-out, a
     -- reused temporary window): its lines were copied in behind our back. The
     -- empty check keeps a late bridge on a window we already render from
     -- rebuilding it out from under the lines it is already showing.
-    if InstallBridge(castFrame) and window.smf:GetNumMessages() == 0 then
-        RebuildWindowFromBuffer(castFrame)
+    if InstallBridge(chatFrame) and window.smf:GetNumMessages() == 0 then
+        RebuildWindowFromBuffer(chatFrame)
         return
     end
-    local theirs = castFrame:GetNumMessages()
-    if theirs < window.smf:GetNumMessages() then RebuildWindowFromBuffer(castFrame) end
+    local theirs = chatFrame:GetNumMessages()
+    if theirs < window.smf:GetNumMessages() then RebuildWindowFromBuffer(chatFrame) end
 end
 
 function CHAT.EngineIntegrateAll()
     for i = 1, 20 do
-        local castFrame = _G["ChatFrame" .. i]
-        if castFrame and CFD(castFrame).bg then
+        local chatFrame = _G["ChatFrame" .. i]
+        if chatFrame and CFD(chatFrame).bg then
             -- While hosted, the combat log keeps Blizzard's renderer; its
             -- window object still exists for when the tab is deselected.
-            if not (mod._clHosted and IsCombatLog and IsCombatLog(castFrame)) then
-                IntegrateChatFrame(castFrame)
-            elseif not WINS[castFrame] then
-                if CreateWindowSMF(castFrame) then InstallBridge(castFrame) end
+            if not (mod._clHosted and IsCombatLog and IsCombatLog(chatFrame)) then
+                IntegrateChatFrame(chatFrame)
+            elseif not WINS[chatFrame] then
+                if CreateWindowSMF(chatFrame) then InstallBridge(chatFrame) end
             end
         end
     end
@@ -1171,9 +1171,9 @@ local function QueueRebuildAll()
     _rebuildQueued = true
     C_Timer.After(0, function()
         _rebuildQueued = false
-        for castFrame in pairs(WINS) do
-            if not (mod._clHosted and IsCombatLog and IsCombatLog(castFrame)) then
-                RebuildWindowFromBuffer(castFrame)
+        for chatFrame in pairs(WINS) do
+            if not (mod._clHosted and IsCombatLog and IsCombatLog(chatFrame)) then
+                RebuildWindowFromBuffer(chatFrame)
             end
         end
     end)
@@ -1200,12 +1200,12 @@ end
 
 -- Single-window rebuild for the bridge tail's divergence check.
 local _divergedQueued = {}
-QueueDivergedRebuild = function(castFrame)
-    if _divergedQueued[castFrame] then return end
-    _divergedQueued[castFrame] = true
+QueueDivergedRebuild = function(chatFrame)
+    if _divergedQueued[chatFrame] then return end
+    _divergedQueued[chatFrame] = true
     C_Timer.After(0, function()
-        _divergedQueued[castFrame] = nil
-        RebuildWindowFromBuffer(castFrame)
+        _divergedQueued[chatFrame] = nil
+        RebuildWindowFromBuffer(chatFrame)
     end)
 end
 
@@ -1243,14 +1243,14 @@ end)
 -------------------------------------------------------------------------------
 --  Public helpers for the rest of the module
 -------------------------------------------------------------------------------
-function CHAT.EngineScrollToBottom(castFrame)
-    castFrame = castFrame or _G.ChatFrame1
-    local window = WINS[castFrame]
+function CHAT.EngineScrollToBottom(chatFrame)
+    chatFrame = chatFrame or _G.ChatFrame1
+    local window = WINS[chatFrame]
     if not window then return end
     -- Through Blizzard's method so the mirror brings our view along --
     -- single scroll authority, both views land at the bottom together.
-    if castFrame.ScrollToBottom then
-        castFrame:ScrollToBottom()
+    if chatFrame.ScrollToBottom then
+        chatFrame:ScrollToBottom()
     else
         window.smf:ScrollToBottom()
         SyncBlizzardScroll(window)
@@ -1260,8 +1260,8 @@ end
 -- Copy Chat source: first return of each stored line from OUR window
 -- (identical content to the old Blizzard-frame read; the caller skips
 -- secret lines).
-function CHAT.EngineGetMessageLines(castFrame, result)
-    local window = WINS[castFrame]
+function CHAT.EngineGetMessageLines(chatFrame, result)
+    local window = WINS[chatFrame]
     if not window then return 0 end
     local messageFrame = window.smf
     local num = messageFrame:GetNumMessages()
@@ -1288,15 +1288,15 @@ end
 -- BackFillMessage is one of the ScrollingMessageFrame methods Blizzard
 -- exposes to addons through the secure mixin, which elevates the call, so the
 -- replayed line is stored exactly as one of its own.
-function CHAT.EngineBackfillLine(castFrame, text, red, green, blue, ident)
-    local window = WINS[castFrame]
+function CHAT.EngineBackfillLine(chatFrame, text, red, green, blue, ident)
+    local window = WINS[chatFrame]
     if not window then return false end
     -- DisplayText keeps replayed history consistent with the current
     -- abbreviation setting; the scanner is idempotent on stored lines that
     -- were captured already shortened. The SAME string lands on both
     -- surfaces, which is what keeps the zones under the rendered glyphs.
     local display = StripBNetLinks(DisplayText(text))
-    castFrame:BackFillMessage(display, red, green, blue, ident)
+    chatFrame:BackFillMessage(display, red, green, blue, ident)
     window.smf:BackFillMessage(display, red, green, blue, ident)
     return true
 end

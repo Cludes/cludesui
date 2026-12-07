@@ -108,24 +108,24 @@ end
 
 local function MarkSessionEpoch() sessionEpochTime = GetTime() end
 
-local function IsCombatLogChatFrame(castFrame)
-    if not castFrame then return false end
+local function IsCombatLogChatFrame(chatFrame)
+    if not chatFrame then return false end
     local combat = _G.COMBATLOG
-    if combat and castFrame == combat then return true end
+    if combat and chatFrame == combat then return true end
     local func = _G.IsCombatLog
     if type(func) == "function" then
-        local success, region = pcall(func, castFrame)
+        local success, region = pcall(func, chatFrame)
         if success and region then return true end
     end
     return false
 end
 
-local function ShouldTrackFrame(castFrame)
-    if not castFrame or not castFrame.GetName then return false end
-    if castFrame.isTemporary then return false end
-    local name = castFrame:GetName()
+local function ShouldTrackFrame(chatFrame)
+    if not chatFrame or not chatFrame.GetName then return false end
+    if chatFrame.isTemporary then return false end
+    local name = chatFrame:GetName()
     if not name or not name:match("^ChatFrame%d+$") then return false end
-    return not IsCombatLogChatFrame(castFrame)
+    return not IsCombatLogChatFrame(chatFrame)
 end
 
 local function SavedHistory()
@@ -282,10 +282,10 @@ local function SanitizeSV()
     end
 end
 
-local function FrameShowsEvent(castFrame, evt)
-    if not castFrame or not evt then return false end
+local function FrameShowsEvent(chatFrame, evt)
+    if not chatFrame or not evt then return false end
     local chatType = gsub(strsub(evt, 10), "_INFORM", "")
-    local entries = castFrame.messageTypeList
+    local entries = chatFrame.messageTypeList
     if type(entries) ~= "table" then return true end
     for index = 1, #entries do
         if entries[index] == chatType then return true end
@@ -361,11 +361,11 @@ local function ResolveBNetTokens(text)
     return text
 end
 
-local function OnBridgeLine(castFrame, message, red, green, blue, chatTypeID, evt)
+local function OnBridgeLine(chatFrame, message, red, green, blue, chatTypeID, evt)
     if not evt or not CAPTURE_EVENTS[evt] then return end
     if not sessionEpochTime or GetTime() < sessionEpochTime then return end
     if not CaptureAllowed() then return end
-    if not ShouldTrackFrame(castFrame) then return end
+    if not ShouldTrackFrame(chatFrame) then return end
 
     local body = MessageForStorage(message)
     if not body then return end
@@ -426,11 +426,11 @@ end
 
 -- Normalized hashes of what a window already shows, so relog restores do not
 -- duplicate lines that survived in the engine (O(n) once per window).
-local function BuildWindowMessageSet(castFrame)
+local function BuildWindowMessageSet(chatFrame)
     local set = {}
     if not CHAT.EngineGetMessageLines then return set end
     local raw = {}
-    CHAT.EngineGetMessageLines(castFrame, raw)
+    CHAT.EngineGetMessageLines(chatFrame, raw)
     for index = 1, #raw do
         local stored = MessageForStorage(raw[index])
         if stored then
@@ -441,30 +441,30 @@ local function BuildWindowMessageSet(castFrame)
     return set
 end
 
-local function RestoreWindow(castFrame, frameName, log)
-    if not castFrame or not log or #log == 0 then return false end
-    if not ShouldTrackFrame(castFrame) then return false end
+local function RestoreWindow(chatFrame, frameName, log)
+    if not chatFrame or not log or #log == 0 then return false end
+    if not ShouldTrackFrame(chatFrame) then return false end
     if restoredFrames[frameName] then return false end
-    if not (mod._chatWins and mod._chatWins[castFrame]) then return false end
+    if not (mod._chatWins and mod._chatWins[chatFrame]) then return false end
 
     local lines = SanitizeLineList(log)
     if not lines or #lines == 0 then return false end
     lines = SortLinesChronological(lines)
 
-    local existingSet = BuildWindowMessageSet(castFrame)
+    local existingSet = BuildWindowMessageSet(chatFrame)
 
     local pushed = 0
     -- Newest first: each BackFill lands above the previous push, so the final
     -- on-screen order is chronological, above whatever login produced.
     for index = #lines, 1, -1 do
         local record = lines[index]
-        if record and record.event and record.message and FrameShowsEvent(castFrame, record.event) then
+        if record and record.event and record.message and FrameShowsEvent(chatFrame, record.event) then
             local norm = NormalizeForDedup(record.message)
             if not (norm and existingSet[norm]) then
                 local text = RestoreDisplayMessage(record)
                 if
                     text
-                    and CHAT.EngineBackfillLine(castFrame, text, record.r, record.g, record.b, record.id)
+                    and CHAT.EngineBackfillLine(chatFrame, text, record.r, record.g, record.b, record.id)
                 then
                     pushed = pushed + 1
                 end
@@ -488,8 +488,8 @@ local function RunRestore(token)
     local any = false
     for index = 1, 10 do
         local name = "ChatFrame" .. index
-        local castFrame = _G[name]
-        if castFrame and RestoreWindow(castFrame, name, log) then any = true end
+        local chatFrame = _G[name]
+        if chatFrame and RestoreWindow(chatFrame, name, log) then any = true end
     end
     return any
 end

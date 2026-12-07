@@ -46,14 +46,14 @@ end
 local _sidebarFadeFrame
 Inner.sidebarFadeFrameSetters[#Inner.sidebarFadeFrameSetters + 1] = function(val) _sidebarFadeFrame = val end
 
-local function SkinChatFrame(castFrame)
-    if not castFrame or _skinned[castFrame] then return end
-    _skinned[castFrame] = true
+local function SkinChatFrame(chatFrame)
+    if not chatFrame or _skinned[chatFrame] then return end
+    _skinned[chatFrame] = true
     SetAlphaFrames(nil)
     -- A frame skinned while the panel is fully hidden must join the passthrough
     -- set; deferred so it runs after this skin completes.
     RequestPassthroughSweep()
-    local name = castFrame:GetName()
+    local name = chatFrame:GetName()
     if not name then return end
 
     -- Undock drop guard: 12.1's StopMovingOrSizing can end a tab-drag undock
@@ -64,7 +64,7 @@ local function SkinChatFrame(castFrame)
     -- (the drop spot) so the position save completes cleanly. Same shipped
     -- object-hook shape as the ApplySystemAnchor guard; fires only when a
     -- chat frame stops moving (user drag), self-gates to the broken state.
-    hooksecurefunc(castFrame, "StopMovingOrSizing", function(frame)
+    hooksecurefunc(chatFrame, "StopMovingOrSizing", function(frame)
         if frame.isDocked then return end
         if frame:GetNumPoints() == 0 then
             -- TOPLEFT, matching Blizzard's own undock anchor convention (the
@@ -99,11 +99,11 @@ local function SkinChatFrame(castFrame)
     -- (redock, tab position, position save) runs unchanged on our geometry;
     -- its no-op StopMovingOrSizing at release strips nothing.
     local dragTab = _G[name .. "Tab"]
-    if dragTab and castFrame ~= _G.ChatFrame1 then
+    if dragTab and chatFrame ~= _G.ChatFrame1 then
         dragTab:HookScript("OnDragStart", function()
-            if castFrame.isDocked then return end
-            pcall(function() castFrame:StopMovingOrSizing() end)
-            local defaultChat = CFD(castFrame)
+            if chatFrame.isDocked then return end
+            pcall(function() chatFrame:StopMovingOrSizing() end)
+            local defaultChat = CFD(chatFrame)
             -- Grab reference: the frame's last at-rest rect from the follower
             -- cache -- the capture has already scrambled the live rect by the
             -- time this post-hook runs. Fresh undocks (cache still says
@@ -115,16 +115,16 @@ local function SkinChatFrame(castFrame)
             if not defaultChat._cfWasDocked and defaultChat._cfL and defaultChat._cfT then
                 l, t = defaultChat._cfL, defaultChat._cfT
             else
-                l, t = castFrame:GetLeft(), castFrame:GetTop()
+                l, t = chatFrame:GetLeft(), chatFrame:GetTop()
             end
             local curX, curY = GetCursorPosition()
-            local es = castFrame:GetEffectiveScale()
+            local es = chatFrame:GetEffectiveScale()
             local issec = _G.issecretvalue
             if not (l and t and curX and curY and es and es > 0) then return end
             if issec and (issec(l) or issec(t) or issec(curX) or issec(curY)) then return end
             pcall(function()
-                castFrame:ClearAllPoints()
-                castFrame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l, t)
+                chatFrame:ClearAllPoints()
+                chatFrame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l, t)
             end)
             defaultChat._tabDragOffX = l - curX / es
             defaultChat._tabDragOffY = t - curY / es
@@ -133,17 +133,17 @@ local function SkinChatFrame(castFrame)
                 texKey = CreateFrame("Frame")
                 texKey:Hide()
                 texKey:SetScript("OnUpdate", function()
-                    if castFrame.isDocked or not IsMouseButtonDown("LeftButton") then
+                    if chatFrame.isDocked or not IsMouseButtonDown("LeftButton") then
                         texKey:Hide()
                         return
                     end
                     local curX, curY = GetCursorPosition()
-                    local es2 = castFrame:GetEffectiveScale()
+                    local es2 = chatFrame:GetEffectiveScale()
                     local isec2 = _G.issecretvalue
                     if not (curX and curY and es2 and es2 > 0) then return end
                     if isec2 and (isec2(curX) or isec2(curY)) then return end
-                    castFrame:ClearAllPoints()
-                    castFrame:SetPoint(
+                    chatFrame:ClearAllPoints()
+                    chatFrame:SetPoint(
                         "TOPLEFT",
                         UIParent,
                         "BOTTOMLEFT",
@@ -172,7 +172,7 @@ local function SkinChatFrame(castFrame)
     -- frames between levels on dock passes) and visibility (a UIParent child does not
     -- hide with the chat frame, and anchors still resolve against a hidden one).
     -- Deliberately NOT an OnShow hook on the chat frame.
-    if not CFD(castFrame).bg then
+    if not CFD(chatFrame).bg then
         local bg = CreateFrame("Frame", nil, UIParent)
         -- NO SetPoint to cf/eb: the panel is placed NUMERICALLY from the chat
         -- frame's rect (PositionChatPanel), like the tab hosts, so nothing of
@@ -180,11 +180,11 @@ local function SkinChatFrame(castFrame)
         -- Stock styles: one strata above the chat frame, whose revealed
         -- background would otherwise draw over our text (see
         -- SyncChatFrameState); the chat frame's own strata otherwise.
-        bg:SetFrameStrata(mod.ChatStockArt() and "MEDIUM" or castFrame:GetFrameStrata())
+        bg:SetFrameStrata(mod.ChatStockArt() and "MEDIUM" or chatFrame:GetFrameStrata())
         bg:SetFrameLevel(
-            mod.ChatStockArt() and (castFrame:GetFrameLevel() + 1) or upper(0, castFrame:GetFrameLevel() - 1)
+            mod.ChatStockArt() and (chatFrame:GetFrameLevel() + 1) or upper(0, chatFrame:GetFrameLevel() - 1)
         )
-        bg:SetShown(castFrame:IsShown())
+        bg:SetShown(chatFrame:IsShown())
 
         local bgTex = bg:CreateTexture(nil, "BACKGROUND")
         bgTex._cuiOwned = true
@@ -198,14 +198,14 @@ local function SkinChatFrame(castFrame)
         -- skinned while hidden (pooled temp window between conversations, or restored
         -- by reload with a whisper open) that closure would run INSIDE the open and
         -- taint the rest of it. The state watcher carries shown-state instead.
-        CFD(castFrame).bg = bg
+        CFD(chatFrame).bg = bg
         -- WoW Forever: the bronze message and input frames, on our panel.
-        if mod.ChatForever() then CHAT.FV_BuildPanel(castFrame, bg, GetEditBoxHeight()) end
+        if mod.ChatForever() then CHAT.FV_BuildPanel(chatFrame, bg, GetEditBoxHeight()) end
     end
 
     -- Sidebar: icon panel beside the main chat frame. Parented to UIParent so it
     -- stays visible regardless of the active tab.
-    if name == "ChatFrame1" and not CFD(castFrame).sidebar then
+    if name == "ChatFrame1" and not CFD(chatFrame).sidebar then
         -- Stock styles dress the sidebar as the stock chat button column
         -- (CludesUIChat_SidebarStock.lua); ECHAT.SB_KIT is nil otherwise.
         if CHAT.SB_Latch then CHAT.SB_Latch() end
@@ -219,8 +219,8 @@ local function SkinChatFrame(castFrame)
                 )
             )
         )
-        sideBar:SetPoint("TOPRIGHT", CFD(castFrame).bg, "TOPLEFT", 0, 0)
-        sideBar:SetPoint("BOTTOMRIGHT", CFD(castFrame).bg, "BOTTOMLEFT", 0, 0)
+        sideBar:SetPoint("TOPRIGHT", CFD(chatFrame).bg, "TOPLEFT", 0, 0)
+        sideBar:SetPoint("BOTTOMRIGHT", CFD(chatFrame).bg, "BOTTOMLEFT", 0, 0)
         -- Stock column: MEDIUM, as Blizzard's own column buttons and the stock
         -- panel (the chat frame's toplevel LOW art would draw over it). WoW
         -- Forever strips that art and keeps the chat frame's strata, as the
@@ -228,14 +228,14 @@ local function SkinChatFrame(castFrame)
         -- over our Chat Menu icon, takes no click while the column sits a
         -- strata above the chat frame (field-measured).
         sideBar:SetFrameStrata(
-            (CHAT.SB_KIT and mod.ChatStockArt()) and "MEDIUM" or castFrame:GetFrameStrata()
+            (CHAT.SB_KIT and mod.ChatStockArt()) and "MEDIUM" or chatFrame:GetFrameStrata()
         )
-        sideBar:SetFrameLevel(castFrame:GetFrameLevel() + 1)
+        sideBar:SetFrameLevel(chatFrame:GetFrameLevel() + 1)
 
         local sbBg = sideBar:CreateTexture(nil, "BACKGROUND")
         sbBg:SetAllPoints()
         sbBg:SetColorTexture(BG_R, BG_G, BG_B, mod.ChatStock() and 0 or BG_A)
-        if CHAT.SB_KIT and CHAT.SB_KIT.backdrop then CHAT.SB_BuildBackdrop(sideBar, CFD(castFrame)) end
+        if CHAT.SB_KIT and CHAT.SB_KIT.backdrop then CHAT.SB_BuildBackdrop(sideBar, CFD(chatFrame)) end
 
         sideBar:EnableMouse(true)
         sideBar:SetScript("OnEnter", function()
@@ -279,7 +279,7 @@ local function SkinChatFrame(castFrame)
         sbDiv:SetPoint("BOTTOMRIGHT", sideBar, "BOTTOMRIGHT", 0, 0)
         if Pix and Pix.DisablePixelSnap then Pix.DisablePixelSnap(sbDiv) end
         if CHAT.BordersHidden(CHAT.DB()) then sbDiv:Hide() end
-        CFD(castFrame).sidebarDiv = sbDiv
+        CFD(chatFrame).sidebarDiv = sbDiv
 
         local MEDIA = "Interface\\AddOns\\CludesUIChat\\Media\\"
         local ICON_SIZE = 22
@@ -407,7 +407,7 @@ local function SkinChatFrame(castFrame)
             -- queue and settles on the regen edge.
             friendEvents:SetScript("OnEvent", UpdateFriendsCount)
 
-            CFD(castFrame).friendsCount = friendsOnline
+            CFD(chatFrame).friendsCount = friendsOnline
             -- A count inside its button (the stock QuickJoin plate) is not a
             -- tail: the chain hangs off the button.
             anchor = friendsButton._sbTailInside and friendsButton or friendsOnline
@@ -461,7 +461,7 @@ local function SkinChatFrame(castFrame)
             gcEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
             gcEvents:SetScript("OnEvent", UpdateGuildCount)
 
-            CFD(castFrame).guildCount = guildOnline
+            CFD(chatFrame).guildCount = guildOnline
             anchor = guildOnline
         end
 
@@ -526,7 +526,7 @@ local function SkinChatFrame(castFrame)
                 C_Timer.After(0, FlushDurability)
             end)
 
-            CFD(castFrame).durabilityPct = durability
+            CFD(chatFrame).durabilityPct = durability
             -- A percent inside its button is not a tail (as friends above).
             anchor = durabilityButton._sbTailInside and durabilityButton or durability
         end
@@ -684,7 +684,7 @@ local function SkinChatFrame(castFrame)
             end)
         end
 
-        local sideBarData = CFD(castFrame)
+        local sideBarData = CFD(chatFrame)
         sideBarData.friendsBtn = friendsButton
         sideBarData.guildBtn = guildButton
         sideBarData.durabilityBtn = durabilityButton
@@ -704,45 +704,45 @@ local function SkinChatFrame(castFrame)
             if CHAT.SB_FlashSync then CHAT.SB_FlashSync() end
         end
 
-        CFD(castFrame).sidebar = sideBar
+        CFD(chatFrame).sidebar = sideBar
     end
 
     -- Horizontal divider above the input field. The bg guard is load-bearing: a
     -- frame can reach here without a panel, and an unguarded index throws and
     -- aborts the rest of SkinChatFrame.
-    if not CFD(castFrame).inputDiv and CFD(castFrame).bg then
+    if not CFD(chatFrame).inputDiv and CFD(chatFrame).bg then
         local onePx = (Pix and Pix.mult) or 1
-        local div = CFD(castFrame).bg:CreateTexture(nil, "OVERLAY", nil, 7)
+        local div = CFD(chatFrame).bg:CreateTexture(nil, "OVERLAY", nil, 7)
         div._cuiOwned = true
         div:SetHeight(onePx)
         div:SetColorTexture(GetInnerBorderColor(CHAT.DB()))
-        div:SetPoint("BOTTOMLEFT", castFrame, "BOTTOMLEFT", -10, -8)
-        div:SetPoint("BOTTOMRIGHT", castFrame, "BOTTOMRIGHT", 10, -8)
+        div:SetPoint("BOTTOMLEFT", chatFrame, "BOTTOMLEFT", -10, -8)
+        div:SetPoint("BOTTOMRIGHT", chatFrame, "BOTTOMRIGHT", 10, -8)
         if Pix and Pix.DisablePixelSnap then Pix.DisablePixelSnap(div) end
         -- Stock styles: no divider (Blizzard's own input box is below the frame).
         if mod.ChatStock() then div:Hide() end
-        CFD(castFrame).inputDiv = div
+        CFD(chatFrame).inputDiv = div
     end
 
     -- Font/shadow/fade, one-time at login. The Blizzard frame still gets the
     -- font: its invisible text layout must stay congruent with OUR visible
     -- copy so its hyperlink hit-zones sit under the same characters, and the
     -- hosted combat log renders through it.
-    local cfId = castFrame:GetID()
+    local cfId = chatFrame:GetID()
     do
         -- Family over raw file (CJK members) -- same object the engine view
         -- uses, keeping both layouts congruent.
         local fam = CHAT.EngineFontFamily
             and CHAT.EngineFontFamily(cfId, GetFont(), GetFrameFontSize(cfId), GetOutlineFlag())
         if fam then
-            castFrame:SetFontObject(fam)
+            chatFrame:SetFontObject(fam)
         else
-            castFrame:SetFont(GetFont(), GetFrameFontSize(cfId), GetOutlineFlag())
+            chatFrame:SetFont(GetFont(), GetFrameFontSize(cfId), GetOutlineFlag())
         end
     end
-    if castFrame.SetShadowOffset then castFrame:SetShadowOffset(1, -1) end
-    if castFrame.SetShadowColor then castFrame:SetShadowColor(0, 0, 0, 0.8) end
-    castFrame:SetFading(false)
+    if chatFrame.SetShadowOffset then chatFrame:SetShadowOffset(1, -1) end
+    if chatFrame.SetShadowColor then chatFrame:SetShadowColor(0, 0, 0, 0.8) end
+    chatFrame:SetFading(false)
     -- Must match win.smf's SetIndentedWordWrap(true) (Engine.lua CreateWindowSMF):
     -- Blizzard's own hyperlink hit-zone positions for this frame are computed
     -- against ITS OWN indent setting, not just its text. Leaving this at the
@@ -750,7 +750,7 @@ local function SkinChatFrame(castFrame)
     -- every hyperlink hit-zone from the visible glyphs on that line -- root
     -- cause of player-name/channel-tag links (e.g. whispers, party chat)
     -- clicking several characters off from where the name is drawn.
-    castFrame:SetIndentedWordWrap(true)
+    chatFrame:SetIndentedWordWrap(true)
 
     -- 3. Hyperlink handlers: hover tooltip only. Blizzard's invisible text
     --    layer owns hyperlink hit-testing (its clicks run SetItemRef from
@@ -758,14 +758,14 @@ local function SkinChatFrame(castFrame)
     --    links) and these hooks fire on hover. The engine's buffer
     --    write-back keeps that layer's zones laid out under our rendered
     --    text even for width-transformed lines.
-    if not CFD(castFrame).hyperlinkHooked then
-        CFD(castFrame).hyperlinkHooked = true
-        castFrame:HookScript("OnHyperlinkEnter", function(...) OnHyperlinkEnter(...) end)
-        castFrame:HookScript("OnHyperlinkLeave", function(...) OnHyperlinkLeave(...) end)
+    if not CFD(chatFrame).hyperlinkHooked then
+        CFD(chatFrame).hyperlinkHooked = true
+        chatFrame:HookScript("OnHyperlinkEnter", function(...) OnHyperlinkEnter(...) end)
+        chatFrame:HookScript("OnHyperlinkLeave", function(...) OnHyperlinkLeave(...) end)
     end
 
     -- 4. Edit box
-    SkinEditBox(castFrame)
+    SkinEditBox(chatFrame)
 
     -- 5. Tabs are the owned strip's business now (CludesUIChat_Tabs.lua);
     --    nothing of Blizzard's tab is skinned or touched here.
@@ -801,7 +801,7 @@ local function SkinChatFrame(castFrame)
     -- Restyle Blizzard's resize button to align with our bg (undocked-capable
     -- frames only; ChatFrame1 gets OUR grip below -- Blizzard never shows the
     -- main window's own button, and ApplyLockChatSize keeps it dead).
-    local resizeButton = castFrame ~= _G.ChatFrame1 and _G[name .. "ResizeButton"] or nil
+    local resizeButton = chatFrame ~= _G.ChatFrame1 and _G[name .. "ResizeButton"] or nil
     if resizeButton then
         -- DEFERRED for the same reason panel placement is (PositionChatPanel):
         -- this runs from the skin pass, which fires while a temp whisper
@@ -821,7 +821,7 @@ local function SkinChatFrame(castFrame)
                 -- chain (an anchor cycle) and Edit Mode can no longer commit a chat move --
                 -- the drag releases unanchored and UpdateSystemAnchorInfo writes nil,
                 -- leaving chat unmovable and unresizable.
-                resizeButton:SetPoint("BOTTOMRIGHT", castFrame, "BOTTOMRIGHT", -2, 2)
+                resizeButton:SetPoint("BOTTOMRIGHT", chatFrame, "BOTTOMRIGHT", -2, 2)
                 resizeButton:SetFrameStrata("HIGH")
                 if resizeButton.GetRegions then
                     local regions = { resizeButton:GetRegions() }
@@ -854,15 +854,15 @@ local function SkinChatFrame(castFrame)
 
     -- Main chat: our grip is the sole resize surface (engine-driven sizing;
     -- see BuildMainChatResizeGrip for the hard constraints).
-    if castFrame == _G.ChatFrame1 and mod._BuildMainChatResizeGrip then
-        mod._BuildMainChatResizeGrip(castFrame)
+    if chatFrame == _G.ChatFrame1 and mod._BuildMainChatResizeGrip then
+        mod._BuildMainChatResizeGrip(chatFrame)
     end
 
     -- Same class as the button frame above: FCF_UpdateScrollbarAnchors anchors
     -- Blizzard's own ScrollBar TO this button, and FCF_SetLocked reaches it via
     -- FCF_UpdateResizeButton during the dock. Alpha, NOT SetParent.
-    if castFrame.ScrollToBottomButton then
-        local scrollBar = castFrame.ScrollToBottomButton
+    if chatFrame.ScrollToBottomButton then
+        local scrollBar = chatFrame.ScrollToBottomButton
         scrollBar:SetAlpha(0)
         scrollBar:EnableMouse(false)
         -- Blizzard ANIMATES this button's alpha (UIFrameFadeIn to .65 on
@@ -883,8 +883,8 @@ local function SkinChatFrame(castFrame)
     -- hover fade animates -- IS their look (a pure skip, no new write). WoW
     -- Forever strips it (its bronze frames are ours).
     local stockArt = mod.ChatStockArt()
-    if castFrame.GetRegions and not stockArt then
-        local regions = { castFrame:GetRegions() }
+    if chatFrame.GetRegions and not stockArt then
+        local regions = { chatFrame:GetRegions() }
         for index = 1, #regions do
             local regionFrame = regions[index]
             if regionFrame and regionFrame:IsObjectType("Texture") and not regionFrame._cuiOwned then
@@ -894,10 +894,10 @@ local function SkinChatFrame(castFrame)
             end
         end
     end
-    if castFrame.Background and not stockArt then
-        castFrame.Background:SetAlpha(0)
-        if castFrame.Background.GetRegions then
-            local regions = { castFrame.Background:GetRegions() }
+    if chatFrame.Background and not stockArt then
+        chatFrame.Background:SetAlpha(0)
+        if chatFrame.Background.GetRegions then
+            local regions = { chatFrame.Background:GetRegions() }
             for index = 1, #regions do
                 local regionFrame = regions[index]
                 if regionFrame and regionFrame:IsObjectType("Texture") then regionFrame:SetAlpha(0) end
@@ -905,7 +905,7 @@ local function SkinChatFrame(castFrame)
         end
     end
 
-    castFrame:SetHyperlinksEnabled(true)
+    chatFrame:SetHyperlinksEnabled(true)
 
     -- Combat Log: replace Blizzard's filter tab bar with a dark bar matching
     -- the chat panel's width and style (the stock styles keep Blizzard's bar).
@@ -929,8 +929,8 @@ local function SkinChatFrame(castFrame)
             -- the panel.
             if not fv then
                 quickButtons:ClearAllPoints()
-                quickButtons:SetPoint("BOTTOMLEFT", castFrame, "TOPLEFT", -10, 3)
-                quickButtons:SetPoint("BOTTOMRIGHT", castFrame, "TOPRIGHT", 10, 3)
+                quickButtons:SetPoint("BOTTOMLEFT", chatFrame, "TOPLEFT", -10, 3)
+                quickButtons:SetPoint("BOTTOMRIGHT", chatFrame, "TOPRIGHT", 10, 3)
                 quickButtons:SetHeight(24)
 
                 local qbfBg = quickButtons:CreateTexture(nil, "BACKGROUND")

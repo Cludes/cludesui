@@ -170,34 +170,34 @@ end
 
 -- The edit box in the input frame: the same plain setters the CludesUI
 -- look uses (every window, temporary ones included; no hooks here).
-function CHAT.FV_PlaceEditBox(castFrame, eb, inputH)
+function CHAT.FV_PlaceEditBox(chatFrame, eb, inputH)
     local posY = -(ForeverChat.MSG_B + ForeverChat.GAP + ForeverChat.IN_PAD)
     eb:ClearAllPoints()
-    eb:SetPoint("TOPLEFT", castFrame, "BOTTOMLEFT", -ForeverChat.EB_X, posY)
-    eb:SetPoint("TOPRIGHT", castFrame, "BOTTOMRIGHT", ForeverChat.EB_X, posY)
+    eb:SetPoint("TOPLEFT", chatFrame, "BOTTOMLEFT", -ForeverChat.EB_X, posY)
+    eb:SetPoint("TOPRIGHT", chatFrame, "BOTTOMRIGHT", ForeverChat.EB_X, posY)
     eb:SetHeight(inputH)
 end
 
 -- Seats the input and records the panel insets (numeric placement off the
 -- chat frame's rect, PositionChatPanel; the engine derives the text area).
-function CHAT.FV_SeatInput(castFrame, eb, inputH)
-    if eb then CHAT.FV_PlaceEditBox(castFrame, eb, inputH) end
-    local frameData = CFD(castFrame)
+function CHAT.FV_SeatInput(chatFrame, eb, inputH)
+    if eb then CHAT.FV_PlaceEditBox(chatFrame, eb, inputH) end
+    local frameData = CFD(chatFrame)
     local ins = frameData._bgIns
     if not ins then
         ins = {}
         frameData._bgIns = ins
     end
     ins.l, ins.r = -ForeverChat.X, ForeverChat.X
-    ins.t = ForeverChat.TOP + ((castFrame == _G.ChatFrame2) and ForeverChat.CL_BAR or 0)
+    ins.t = ForeverChat.TOP + ((chatFrame == _G.ChatFrame2) and ForeverChat.CL_BAR or 0)
     ins.b = -CHAT.FV_PanelDrop(inputH)
-    CHAT.FV_LayoutPanel(castFrame, inputH)
+    CHAT.FV_LayoutPanel(chatFrame, inputH)
 end
 
 -- Both boxes off the panel's edges; re-seated only when the input height
 -- changes.
-function CHAT.FV_LayoutPanel(castFrame, inputH)
-    local frameData = CFD(castFrame)
+function CHAT.FV_LayoutPanel(chatFrame, inputH)
+    local frameData = CFD(chatFrame)
     local owner = frameData.fvHost
     if not owner or frameData.fvInputH == inputH then return end
     frameData.fvInputH = inputH
@@ -214,8 +214,8 @@ end
 -- Built once per panel, at its creation. The host sits one level over the
 -- panel, under our message frame (panel + 4); Heavy Bronze draws it at the
 -- panel's art scale.
-function CHAT.FV_BuildPanel(castFrame, backdrop, inputH)
-    local frameData = CFD(castFrame)
+function CHAT.FV_BuildPanel(chatFrame, backdrop, inputH)
+    local frameData = CFD(chatFrame)
     if frameData.fvHost then return end
     local owner = CreateFrame("Frame", nil, backdrop)
     local New = NewBox
@@ -226,7 +226,7 @@ function CHAT.FV_BuildPanel(castFrame, backdrop, inputH)
     owner:SetAllPoints(backdrop)
     frameData.fvHost = owner
     frameData.fvMsg, frameData.fvIn = New(owner), New(owner)
-    CHAT.FV_LayoutPanel(castFrame, inputH)
+    CHAT.FV_LayoutPanel(chatFrame, inputH)
     local p = ForeverChat._fill
     PaintFill(frameData.fvMsg.fill, p.tex, p.r, p.g, p.b, p.a)
     PaintFill(frameData.fvIn.fill, p.tex, p.r, p.g, p.b, p.a)
@@ -237,8 +237,8 @@ function CHAT.FV_PaintFills(texture, red, green, blue, a)
     local p = ForeverChat._fill
     p.tex, p.r, p.g, p.b, p.a = texture, red, green, blue, a
     for index = 1, 20 do
-        local castFrame = _G["ChatFrame" .. index]
-        local frameData = castFrame and CFD(castFrame)
+        local chatFrame = _G["ChatFrame" .. index]
+        local frameData = chatFrame and CFD(chatFrame)
         if frameData and frameData.fvHost then
             PaintFill(frameData.fvMsg.fill, texture, red, green, blue, a)
             PaintFill(frameData.fvIn.fill, texture, red, green, blue, a)

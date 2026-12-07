@@ -528,16 +528,16 @@ local function DockedEditBoxShown()
     return false
 end
 
-function CHAT.InputTopStripActive(castFrame)
+function CHAT.InputTopStripActive(chatFrame)
     if not CHAT.InputOnTop(CHAT.DB()) then return false end
-    local name = castFrame:GetName()
+    local name = chatFrame:GetName()
     local eb = name and _G[name .. "EditBox"]
     if not eb then return false end
     local position = tonumber(name:match("ChatFrame(%d+)"))
     if not (position and position <= 10) then return true end
     -- Own box up ("im" style, and any undocked window).
     if BoxUp(eb) then return true end
-    return (castFrame.isDocked and castFrame:IsShown() and DockedEditBoxShown()) and true or false
+    return (chatFrame.isDocked and chatFrame:IsShown() and DockedEditBoxShown()) and true or false
 end
 
 -- Every managed frame, not just one: the box that showed belongs to ChatFrame1
@@ -545,8 +545,8 @@ end
 -- single-frame re-derive off the edit box hooks updates the wrong window.
 function CHAT.RefreshInputTopStrips()
     for i = 1, 20 do
-        local castFrame = _G["ChatFrame" .. i]
-        if castFrame and CFD(castFrame).bg then CHAT.ApplyInputTopStrip(castFrame) end
+        local chatFrame = _G["ChatFrame" .. i]
+        if chatFrame and CFD(chatFrame).bg then CHAT.ApplyInputTopStrip(chatFrame) end
     end
 end
 
@@ -554,11 +554,11 @@ end
 -- rect stays put (input-on-top never changed _bgIns), so nothing outside our
 -- message frame is touched. The divider marks the input's edge and would cut
 -- across a message once the strip is released, so it follows the same state.
-function CHAT.ApplyInputTopStrip(castFrame)
-    local frameData = CFD(castFrame)
+function CHAT.ApplyInputTopStrip(chatFrame)
+    local frameData = CFD(chatFrame)
     if not frameData.bg then return end
     local conf = CHAT.DB()
-    local isActive = CHAT.InputTopStripActive(castFrame)
+    local isActive = CHAT.InputTopStripActive(chatFrame)
     -- The strip reaches INPUT_TOP_DROP further than the box is tall, since the
     -- box starts that far down from cf's top edge.
     local wanted = isActive and (GetEditBoxHeight() + 4 + INPUT_TOP_DROP) or nil
@@ -574,7 +574,7 @@ function CHAT.ApplyInputTopStrip(castFrame)
     -- lines of the text, invisible, so it lets clicks through (links there stay
     -- clickable) until chat opens it again. Permanent windows only, and only a
     -- box switched off here is switched back on.
-    local name = castFrame:GetName()
+    local name = chatFrame:GetName()
     local position = name and tonumber(name:match("^ChatFrame(%d+)$"))
     local eb = position and position <= 10 and _G[name .. "EditBox"]
     if eb then
@@ -588,7 +588,7 @@ function CHAT.ApplyInputTopStrip(castFrame)
             ed.mouseOff = nil
         end
     end
-    if changed and CHAT.EngineLayoutWindow then CHAT.EngineLayoutWindow(castFrame) end
+    if changed and CHAT.EngineLayoutWindow then CHAT.EngineLayoutWindow(chatFrame) end
 end
 
 -- Flip edit box between bottom (default) and top of chat panel
@@ -610,22 +610,22 @@ function CHAT.ApplyInputPosition()
     local fv = mod.ChatForever()
 
     for i = 1, 20 do
-        local castFrame = _G["ChatFrame" .. i]
-        if castFrame and CFD(castFrame).bg then
-            local name = castFrame:GetName()
+        local chatFrame = _G["ChatFrame" .. i]
+        if chatFrame and CFD(chatFrame).bg then
+            local name = chatFrame:GetName()
             if not name then break end
             local eb = _G[name .. "EditBox"]
-            local backdrop = CFD(castFrame).bg
-            local div = CFD(castFrame).inputDiv
+            local backdrop = CFD(chatFrame).bg
+            local div = CFD(chatFrame).inputDiv
 
             if fv then
-                CHAT.FV_SeatInput(castFrame, eb, inputHeight)
-                CHAT.ApplyInputTopStrip(castFrame)
-                if CHAT.PositionChatPanel then CHAT.PositionChatPanel(castFrame) end
+                CHAT.FV_SeatInput(chatFrame, eb, inputHeight)
+                CHAT.ApplyInputTopStrip(chatFrame)
+                if CHAT.PositionChatPanel then CHAT.PositionChatPanel(chatFrame) end
             elseif stock then
-                CFD(castFrame)._bgIns = { l = -stockX, r = stockX, t = 7, b = -10 }
-                CHAT.ApplyInputTopStrip(castFrame)
-                if CHAT.PositionChatPanel then CHAT.PositionChatPanel(castFrame) end
+                CFD(chatFrame)._bgIns = { l = -stockX, r = stockX, t = 7, b = -10 }
+                CHAT.ApplyInputTopStrip(chatFrame)
+                if CHAT.PositionChatPanel then CHAT.PositionChatPanel(chatFrame) end
             else
                 if eb then
                     eb:ClearAllPoints()
@@ -639,13 +639,13 @@ function CHAT.ApplyInputPosition()
                         -- unaffected because chat renders bottom-up from a
                         -- shared bottom edge, and the input covers the
                         -- hit-zones of the lines it hides.
-                        eb:SetPoint("TOPLEFT", castFrame, "TOPLEFT", -10, -INPUT_TOP_DROP)
-                        eb:SetPoint("TOPRIGHT", castFrame, "TOPRIGHT", 5, -INPUT_TOP_DROP)
-                        local bgLvl = CFD(castFrame).bg:GetFrameLevel() or 1
+                        eb:SetPoint("TOPLEFT", chatFrame, "TOPLEFT", -10, -INPUT_TOP_DROP)
+                        eb:SetPoint("TOPRIGHT", chatFrame, "TOPRIGHT", 5, -INPUT_TOP_DROP)
+                        local bgLvl = CFD(chatFrame).bg:GetFrameLevel() or 1
                         if eb:GetFrameLevel() < bgLvl + 5 then eb:SetFrameLevel(bgLvl + 5) end
                     else
-                        eb:SetPoint("TOPLEFT", castFrame, "BOTTOMLEFT", -10, -8)
-                        eb:SetPoint("TOPRIGHT", castFrame, "BOTTOMRIGHT", 5, -8)
+                        eb:SetPoint("TOPLEFT", chatFrame, "BOTTOMLEFT", -10, -8)
+                        eb:SetPoint("TOPRIGHT", chatFrame, "BOTTOMRIGHT", 5, -8)
                     end
                     eb:SetHeight(inputHeight)
                 end
@@ -657,11 +657,11 @@ function CHAT.ApplyInputPosition()
                         -- INPUT_TOP_DROP down from cf's top and runs inputHeight
                         -- tall -- miss the drop and the line cuts through the box.
                         local divY = -(inputHeight + INPUT_TOP_DROP)
-                        div:SetPoint("TOPLEFT", castFrame, "TOPLEFT", -10, divY)
-                        div:SetPoint("TOPRIGHT", castFrame, "TOPRIGHT", 10, divY)
+                        div:SetPoint("TOPLEFT", chatFrame, "TOPLEFT", -10, divY)
+                        div:SetPoint("TOPRIGHT", chatFrame, "TOPRIGHT", 10, divY)
                     else
-                        div:SetPoint("BOTTOMLEFT", castFrame, "BOTTOMLEFT", -10, -8)
-                        div:SetPoint("BOTTOMRIGHT", castFrame, "BOTTOMRIGHT", 10, -8)
+                        div:SetPoint("BOTTOMLEFT", chatFrame, "BOTTOMLEFT", -10, -8)
+                        div:SetPoint("BOTTOMRIGHT", chatFrame, "BOTTOMRIGHT", 10, -8)
                     end
                 end
 
@@ -672,7 +672,7 @@ function CHAT.ApplyInputPosition()
                     -- rect. Anchoring here would put our frame back into
                     -- Blizzard's rect chain -- the whole bug. Only the vertical
                     -- edge may expand; horizontal geometry stays independent.
-                    local frameData = CFD(castFrame)
+                    local frameData = CFD(chatFrame)
                     frameData._bgIns = {
                         l = -10,
                         r = 10,
@@ -684,8 +684,8 @@ function CHAT.ApplyInputPosition()
                     -- and only while that input is actually up (see
                     -- ECHAT.ApplyInputTopStrip). EngineLayoutWindows at the tail
                     -- of this function relayouts every window either way.
-                    CHAT.ApplyInputTopStrip(castFrame)
-                    if CHAT.PositionChatPanel then CHAT.PositionChatPanel(castFrame) end
+                    CHAT.ApplyInputTopStrip(chatFrame)
+                    if CHAT.PositionChatPanel then CHAT.PositionChatPanel(chatFrame) end
                 end
             end -- not stock
         end

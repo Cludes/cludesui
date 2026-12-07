@@ -819,8 +819,8 @@ CHAT.ApplyChatSize = ApplyChatSize
 -- frame for exactly this timing). Persistence: cfg.chatSize, applied as
 -- the second corner anchor by ApplyChatPosition -- Blizzard's saved-
 -- dimensions restore explicitly skips the main window.
-local function BuildMainChatResizeGrip(castFrame)
-    local frameData = CFD(castFrame)
+local function BuildMainChatResizeGrip(chatFrame)
+    local frameData = CFD(chatFrame)
     if frameData.resizeGrip or not frameData.bg then return end
     local grip = CreateFrame("Button", nil, frameData.bg)
     frameData.resizeGrip = grip
@@ -828,7 +828,7 @@ local function BuildMainChatResizeGrip(castFrame)
     -- Anchored to the chat frame like the undocked buttons, so the icon
     -- hugs the true resize corner regardless of panel insets; nudged out
     -- past the frame edge so it sits in the panel's corner, not the text's.
-    grip:SetPoint("BOTTOMRIGHT", castFrame, "BOTTOMRIGHT", 4, -3)
+    grip:SetPoint("BOTTOMRIGHT", chatFrame, "BOTTOMRIGHT", 4, -3)
     grip:SetFrameStrata("HIGH")
     local texture = grip:CreateTexture(nil, "ARTWORK")
     texture:SetAllPoints()
@@ -855,7 +855,7 @@ local function BuildMainChatResizeGrip(castFrame)
     ticker:SetScript("OnUpdate", function()
         if not sizing then return end
         local curX, curY = GetCursorPosition()
-        local es = castFrame:GetEffectiveScale()
+        local es = chatFrame:GetEffectiveScale()
         local dx = curX / es - startX
         local dy = startY - curY / es
         local shiftDown = IsShiftKeyDown()
@@ -880,9 +880,9 @@ local function BuildMainChatResizeGrip(castFrame)
         curW, curH = newW, newH
         -- Full re-anchor per tick: a mid-drag Edit Mode anchor write would
         -- otherwise leave a third point and overconstrain the rect.
-        ClearFramePoints(castFrame)
-        SetFramePoint(castFrame, "TOPLEFT", UIParent, "BOTTOMLEFT", anchorLeft, anchorTop)
-        SetFramePoint(castFrame, "BOTTOMRIGHT", UIParent, "BOTTOMLEFT", anchorLeft + newW, anchorTop - newH)
+        ClearFramePoints(chatFrame)
+        SetFramePoint(chatFrame, "TOPLEFT", UIParent, "BOTTOMLEFT", anchorLeft, anchorTop)
+        SetFramePoint(chatFrame, "BOTTOMRIGHT", UIParent, "BOTTOMLEFT", anchorLeft + newW, anchorTop - newH)
         shiftWas = shiftDown
         -- The visible stack is positioned numerically; sync per tick so the
         -- panels ride the drag with zero lag.
@@ -895,19 +895,19 @@ local function BuildMainChatResizeGrip(castFrame)
         -- if a hide edge races the click.
         if InCombatLockdown() then return end
         local issecret = _G.issecretvalue
-        local leftX, topY = castFrame:GetLeft(), castFrame:GetTop()
-        local wid, hgt = castFrame:GetWidth(), castFrame:GetHeight()
+        local leftX, topY = chatFrame:GetLeft(), chatFrame:GetTop()
+        local wid, hgt = chatFrame:GetWidth(), chatFrame:GetHeight()
         if not (leftX and topY and wid and hgt) then return end
         if issecret and (issecret(leftX) or issecret(topY) or issecret(wid) or issecret(hgt)) then return end
         -- Hold the position enforcement for the whole drag: our per-tick
         -- corner anchors rule until release.
         mod._chatSizingActive = true
-        ClearFramePoints(castFrame)
-        SetFramePoint(castFrame, "TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
-        SetFramePoint(castFrame, "BOTTOMRIGHT", UIParent, "BOTTOMLEFT", leftX + wid, topY - hgt)
+        ClearFramePoints(chatFrame)
+        SetFramePoint(chatFrame, "TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
+        SetFramePoint(chatFrame, "BOTTOMRIGHT", UIParent, "BOTTOMLEFT", leftX + wid, topY - hgt)
         anchorLeft, anchorTop = leftX, topY
         local curX, curY = GetCursorPosition()
-        local es = castFrame:GetEffectiveScale()
+        local es = chatFrame:GetEffectiveScale()
         startX, startY = curX / es, curY / es
         startW, startH = wid, hgt
         curW, curH = wid, hgt

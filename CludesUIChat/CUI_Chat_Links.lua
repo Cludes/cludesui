@@ -42,24 +42,24 @@ local function ReadActiveChatText()
     local selected = GENERAL_CHAT_DOCK
         and FCFDock_GetSelectedWindow
         and FCFDock_GetSelectedWindow(GENERAL_CHAT_DOCK)
-    local castFrame = selected or ChatFrame1
-    if not castFrame then return "" end
+    local chatFrame = selected or ChatFrame1
+    if not chatFrame then return "" end
     local raw = {}
     local usedEngine = false
     if
         CHAT.EngineGetMessageLines
         and mod._chatWins
-        and mod._chatWins[castFrame]
-        and not (mod._clHosted and castFrame == _G.ChatFrame2)
+        and mod._chatWins[chatFrame]
+        and not (mod._clHosted and chatFrame == _G.ChatFrame2)
     then
-        CHAT.EngineGetMessageLines(castFrame, raw)
+        CHAT.EngineGetMessageLines(chatFrame, raw)
         usedEngine = true
     end
     if not usedEngine then
-        if not castFrame.GetNumMessages then return "" end
-        local num = castFrame:GetNumMessages()
+        if not chatFrame.GetNumMessages then return "" end
+        local num = chatFrame:GetNumMessages()
         for index = 1, num do
-            local success, text = pcall(castFrame.GetMessageInfo, castFrame, index)
+            local success, text = pcall(chatFrame.GetMessageInfo, chatFrame, index)
             if success then raw[#raw + 1] = text end
         end
     end
