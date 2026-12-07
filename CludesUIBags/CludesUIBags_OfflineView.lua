@@ -355,8 +355,8 @@ local function Build(val)
     val.bar = barFrame
 
     local previous
-    for _, skinData in ipairs({ { CludesUI.L("Bank"), "bank" }, { CludesUI.L("Warband"), "warband" } }) do
-        local t = TabButton(val, skinData[1], skinData[2])
+    for _, tab in ipairs({ { CludesUI.L("Bank"), "bank" }, { CludesUI.L("Warband"), "warband" } }) do
+        local t = TabButton(val, tab[1], tab[2])
         if previous then
             t:SetPoint("LEFT", previous, "RIGHT", 0, 0)
         else

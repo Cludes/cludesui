@@ -269,26 +269,26 @@ do
             GripStop(dragGrip)
             return
         end
-        local skinData, conf = dragGrip._drag, dragGrip._cfg
+        local drag, conf = dragGrip._drag, dragGrip._cfg
         local curX, curY = GetCursorPosition()
         local es = dragGrip:GetParent():GetEffectiveScale()
         local step = conf.step
-        local dx = math.floor(curX / es - skinData.x + 0.5)
+        local dx = math.floor(curX / es - drag.x + 0.5)
         dx = math.max(
-            (conf.minCols - skinData.cols) * step,
-            math.min((skinData.maxCols - skinData.cols) * step, dx)
+            (conf.minCols - drag.cols) * step,
+            math.min((drag.maxCols - drag.cols) * step, dx)
         )
-        local cols = skinData.cols + math.floor(dx / step)
+        local cols = drag.cols + math.floor(dx / step)
         local bucket = math.floor(dx / (conf.relayoutStep or step))
-        local hgt = math.floor(skinData.h + (skinData.y - curY / es) + 0.5)
-        hgt = math.max(conf.minH, math.min(skinData.maxH, hgt))
-        if dx == skinData.lastDX and hgt == skinData.lastH then return end
-        local relayout = bucket ~= skinData.lastBucket
-        skinData.lastDX, skinData.lastBucket, skinData.lastH = dx, bucket, hgt
+        local hgt = math.floor(drag.h + (drag.y - curY / es) + 0.5)
+        hgt = math.max(conf.minH, math.min(drag.maxH, hgt))
+        if dx == drag.lastDX and hgt == drag.lastH then return end
+        local relayout = bucket ~= drag.lastBucket
+        drag.lastDX, drag.lastBucket, drag.lastH = dx, bucket, hgt
         conf.save(cols, hgt)
         if relayout then conf.finish() end
         -- After the refresh, which sets the snapped size
-        dragGrip:GetParent():SetSize(skinData.frameW + dx, hgt)
+        dragGrip:GetParent():SetSize(drag.frameW + dx, hgt)
     end
 
     local function GripOnMouseDown(dragGrip, btnFrame)
@@ -653,11 +653,11 @@ function CUI_Bags:RefreshInventory()
                     bagUsed = bagUsed + 1
                 end
                 local itemLink = C_Container.GetContainerItemLink(bag, slot)
-                local skinData = AcquireSlotTable()
-                skinData.bag = bag
-                skinData.slot = slot
-                skinData.info = details
-                skinData.itemLink = itemLink
+                local item = AcquireSlotTable()
+                item.bag = bag
+                item.slot = slot
+                item.info = details
+                item.itemLink = itemLink
                 CUI_Bags.ApplyBindKeyword(details, bag, slot)
                 -- Pre-cache per-item data for RenderButton (zero API calls at render time)
                 if itemLink then
@@ -685,12 +685,12 @@ function CUI_Bags:RefreshInventory()
                     -- pre-cached here: GetArmorySlotBucket fetches them lazily, only
                     -- for gear items and only while Group Gear by Slot is on, so the
                     -- feature costs nothing on the refresh path when disabled.
-                    skinData._giQuality = quality
-                    skinData._giBindType = bindType
+                    item._giQuality = quality
+                    item._giBindType = bindType
                     -- Track rank + cooldown: only for types that need them
-                    skinData._isGear = isGear
+                    item._isGear = isGear
                     -- The List view's iLvl column always needs the real level
-                    skinData._giIlvl = isGear
+                    item._giIlvl = isGear
                             and (BP().showItemlevelInBags ~= false or CUI_Bags.IsListMode())
                             and GetItemLevelAtLocation(loc, itemLink)
                         or nil
@@ -711,55 +711,55 @@ function CUI_Bags:RefreshInventory()
                             end
                         end
                         if trackText and trackText ~= "" then
-                            skinData._giTrackRank = trackText
-                            skinData._giTrackColor = trackColor
+                            item._giTrackRank = trackText
+                            item._giTrackColor = trackColor
                         elseif
-                            skinData._giIlvl
+                            item._giIlvl
                             and not (BP().itemlevelUseCustomColor and BP().itemlevelCustomColor)
                         then
-                            skinData._giTrackColor = CUI.GetCraftedTrackColor(itemLink)
+                            item._giTrackColor = CUI.GetCraftedTrackColor(itemLink)
                         end
                     end
                     -- Warbound check (warbank dim overlay) + WuE bind check (gear only, when bind-type text is enabled).
                     if loc and C_Item.DoesItemExist(loc) then
                         if C_Bank and C_Bank.IsItemAllowedInBankType then
-                            skinData._isWarbound = C_Bank.IsItemAllowedInBankType(Enum.BankType.Account, loc)
+                            item._isWarbound = C_Bank.IsItemAllowedInBankType(Enum.BankType.Account, loc)
                         end
                         if isGear and not details.isBound and BP().bagDisplayBindType then
-                            skinData._isWuE = C_Item.IsBoundToAccountUntilEquip(loc)
+                            item._isWuE = C_Item.IsBoundToAccountUntilEquip(loc)
                         end
                     end
                     -- Keystone data (rare, fast string match gates the API calls)
                     if details.itemID == 180653 or itemLink:find("keystone:", 1, true) then
                         local ksMap, ksLvl = itemLink:match("keystone:[^:]*:(%d+):(%d+)")
                         if ksLvl then
-                            skinData._ksLevel = ksLvl
-                            skinData._ksAbbrev = AbbrevDungeon(tonumber(ksMap))
+                            item._ksLevel = ksLvl
+                            item._ksAbbrev = AbbrevDungeon(tonumber(ksMap))
                             local success, color =
                                 pcall(C_ChallengeMode.GetKeystoneLevelRarityColor, tonumber(ksLvl))
                             if success and color then
-                                skinData._ksR = color.r
-                                skinData._ksG = color.g
-                                skinData._ksB = color.b
+                                item._ksR = color.r
+                                item._ksG = color.g
+                                item._ksB = color.b
                             end
                         end
                     end
                     -- Cooldown (any item can have a cooldown: trinkets, consumables, toys, etc.)
                     local cdStart, cdDur, cdEnable = C_Container.GetContainerItemCooldown(bag, slot)
                     if cdEnable and cdEnable ~= 0 and cdStart > 0 and cdDur > 0 then
-                        skinData._cdStart = cdStart
-                        skinData._cdDuration = cdDur
+                        item._cdStart = cdStart
+                        item._cdDuration = cdDur
                     end
                     -- _isQuest (any quest item, incl. active objectives + starters) drives the gold
                     -- border; _isQuestStarter (questID set but inactive) is Blizzard's "!" and drives the corner marker.
-                    skinData._isQuest, skinData._isQuestStarter = mod.GetSlotQuestFlags(bag, slot)
+                    item._isQuest, item._isQuestStarter = mod.GetSlotQuestFlags(bag, slot)
                 end
-                scanItems[#scanItems + 1] = skinData
+                scanItems[#scanItems + 1] = item
             else
-                local skinData = AcquireSlotTable()
-                skinData.bag = bag
-                skinData.slot = slot
-                emptySlots[#emptySlots + 1] = skinData
+                local item = AcquireSlotTable()
+                item.bag = bag
+                item.slot = slot
+                emptySlots[#emptySlots + 1] = item
             end
         end
     end

@@ -347,8 +347,8 @@ local function UpdateCurrencyDisplays(footerWidth)
     if not pool or not CUI_Bags.Footer then return FOOTER_H end
     local footer = CUI_Bags.Footer
 
-    for _, skinData in ipairs(pool.displays) do
-        skinData:Hide()
+    for _, display in ipairs(pool.displays) do
+        display:Hide()
     end
     for _, hgt in ipairs(pool.hitboxes) do
         hgt:Hide()

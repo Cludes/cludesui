@@ -944,13 +944,13 @@ function mod.RenderGridView(
         if showPinnedOneBag then
             local pinItems = {}
             if pinnedSet then
-                for _, skinData in ipairs(tempItems) do
+                for _, item in ipairs(tempItems) do
                     if
-                        skinData.info
-                        and skinData.info.itemID
-                        and IsItemPinned(pinnedSet, skinData.itemLink, skinData.info.itemID)
+                        item.info
+                        and item.info.itemID
+                        and IsItemPinned(pinnedSet, item.itemLink, item.info.itemID)
                     then
-                        pinItems[#pinItems + 1] = skinData
+                        pinItems[#pinItems + 1] = item
                     end
                 end
             end
@@ -1032,14 +1032,14 @@ function mod.RenderGridView(
         if showRecentOneBag and showRecent then
             local recentList = {}
             if CUI_Bags._recentItems then
-                for _, skinData in ipairs(tempItems) do
+                for _, item in ipairs(tempItems) do
                     if
-                        not skinData._pinnedOnly
-                        and skinData.info
-                        and skinData.info.itemID
-                        and CUI_Bags._recentItems[skinData.info.itemID]
+                        not item._pinnedOnly
+                        and item.info
+                        and item.info.itemID
+                        and CUI_Bags._recentItems[item.info.itemID]
                     then
-                        recentList[#recentList + 1] = skinData
+                        recentList[#recentList + 1] = item
                     end
                 end
             end
@@ -1139,14 +1139,14 @@ function mod.RenderGridView(
         local function RenderOneBag(bag)
             local bagList = {}
             local bagFilled = 0
-            for _, skinData in ipairs(tempItems) do
-                if skinData.bag == bag then
-                    bagList[#bagList + 1] = skinData
+            for _, item in ipairs(tempItems) do
+                if item.bag == bag then
+                    bagList[#bagList + 1] = item
                     bagFilled = bagFilled + 1
                 end
             end
-            for _, skinData in ipairs(emptySlots) do
-                if skinData.bag == bag then bagList[#bagList + 1] = skinData end
+            for _, item in ipairs(emptySlots) do
+                if item.bag == bag then bagList[#bagList + 1] = item end
             end
             if #bagList > 0 then
                 table.sort(bagList, function(lhs, rhs) return lhs.slot < rhs.slot end)
@@ -1160,15 +1160,15 @@ function mod.RenderGridView(
             local special = mod.SpecialBags()
             local mainSlots = {}
             local mainFilled = 0
-            for _, skinData in ipairs(tempItems) do
-                if skinData.bag ~= 5 and not (special and special[skinData.bag]) then
-                    mainSlots[#mainSlots + 1] = skinData
+            for _, item in ipairs(tempItems) do
+                if item.bag ~= 5 and not (special and special[item.bag]) then
+                    mainSlots[#mainSlots + 1] = item
                     mainFilled = mainFilled + 1
                 end
             end
-            for _, skinData in ipairs(emptySlots) do
-                if skinData.bag ~= 5 and not (special and special[skinData.bag]) then
-                    mainSlots[#mainSlots + 1] = skinData
+            for _, item in ipairs(emptySlots) do
+                if item.bag ~= 5 and not (special and special[item.bag]) then
+                    mainSlots[#mainSlots + 1] = item
                 end
             end
             table.sort(mainSlots, function(lhs, rhs)
@@ -1190,18 +1190,18 @@ function mod.RenderGridView(
 
         -- Reagent Bag (5): items + empties from bag 5
         local reagentSlotList = {}
-        for _, skinData in ipairs(tempItems) do
-            if skinData.bag == 5 then reagentSlotList[#reagentSlotList + 1] = skinData end
+        for _, item in ipairs(tempItems) do
+            if item.bag == 5 then reagentSlotList[#reagentSlotList + 1] = item end
         end
-        for _, skinData in ipairs(emptySlots) do
-            if skinData.bag == 5 then reagentSlotList[#reagentSlotList + 1] = skinData end
+        for _, item in ipairs(emptySlots) do
+            if item.bag == 5 then reagentSlotList[#reagentSlotList + 1] = item end
         end
         table.sort(reagentSlotList, function(lhs, rhs) return lhs.slot < rhs.slot end)
 
         if #reagentSlotList > 0 then
             local reagFilled = 0
-            for _, skinData in ipairs(reagentSlotList) do
-                if skinData.info then reagFilled = reagFilled + 1 end
+            for _, item in ipairs(reagentSlotList) do
+                if item.info then reagFilled = reagFilled + 1 end
             end
             local reagLabel = CludesUI.Lf("Reagent Bag (%d / %d)", reagFilled, #reagentSlotList)
             if compact then

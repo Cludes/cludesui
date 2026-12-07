@@ -546,9 +546,9 @@ do
                     toks[#toks + 1] = { k = "range", lo = tonumber(a), hi = tonumber(b) }
                     i = e
                 else
-                    local skinData = text:match("^%d+", i)
-                    toks[#toks + 1] = { k = "num", v = tonumber(skinData) }
-                    i = i + #skinData
+                    local digits = text:match("^%d+", i)
+                    toks[#toks + 1] = { k = "num", v = tonumber(digits) }
+                    i = i + #digits
                 end
             elseif c:find("^%a") then
                 local wid = text:match("^%a+", i)

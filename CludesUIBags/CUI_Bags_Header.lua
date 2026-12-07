@@ -441,8 +441,8 @@ local function CreateHeader()
             end
 
             PreCacheSortFields(itemList)
-            for _, skinData in ipairs(itemList) do
-                skinData._sectionOrder = sectionOrder[skinData.categoryIndex] or 9999
+            for _, item in ipairs(itemList) do
+                item._sectionOrder = sectionOrder[item.categoryIndex] or 9999
             end
             table.sort(itemList, function(lhs, rhs)
                 if lhs._sectionOrder ~= rhs._sectionOrder then
@@ -454,9 +454,9 @@ local function CreateHeader()
             -- Compute moves via selection sort on pre-computed data (zero API calls)
             local atPos = {}
             local whereIs = {}
-            for position, skinData in ipairs(itemList) do
-                atPos[skinData.pos] = position
-                whereIs[position] = skinData.pos
+            for position, item in ipairs(itemList) do
+                atPos[item.pos] = position
+                whereIs[position] = item.pos
             end
 
             -- Sorted item i targets slot i; Sort to Bottom offsets so the block lands in the LAST

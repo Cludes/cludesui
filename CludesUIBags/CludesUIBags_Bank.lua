@@ -1633,8 +1633,8 @@ local function ToListLayout(layout, startX, listX)
     local result, run = {}, {}
     local function Flush()
         table.sort(run, mod.ListCompare)
-        for i, skinData in ipairs(run) do
-            result[#result + 1] = { isRow = true, data = skinData, stripe = i % 2 == 0 }
+        for i, item in ipairs(run) do
+            result[#result + 1] = { isRow = true, data = item, stripe = i % 2 == 0 }
         end
         wipe(run)
     end
@@ -1645,13 +1645,13 @@ local function ToListLayout(layout, startX, listX)
             result[#result + 1] = entry
         elseif details and details.hyperlink then
             local itemLinkText = details.hyperlink
-            local skinData = { bag = entry.bagID, slot = entry.slot, info = details, itemLink = itemLinkText }
+            local item = { bag = entry.bagID, slot = entry.slot, info = details, itemLink = itemLinkText }
             if forever then
-                skinData._isQuest, skinData._isQuestStarter = mod.GetSlotQuestFlags(entry.bagID, entry.slot)
+                item._isQuest, item._isQuestStarter = mod.GetSlotQuestFlags(entry.bagID, entry.slot)
             end
-            skinData._isGear = IsGearItem(itemLinkText)
-            if skinData._isGear then
-                skinData._giIlvl = GetItemLevelAtLocation(
+            item._isGear = IsGearItem(itemLinkText)
+            if item._isGear then
+                item._giIlvl = GetItemLevelAtLocation(
                     ItemLocation:CreateFromBagAndSlot(entry.bagID, entry.slot),
                     itemLinkText
                 )
@@ -1659,18 +1659,18 @@ local function ToListLayout(layout, startX, listX)
                 if wantTrack then
                     local rankText, trackColor = GetUpgradeTrack(itemLinkText)
                     if rankText ~= "" then
-                        skinData._giTrackRank, skinData._giTrackColor = rankText, trackColor
+                        item._giTrackRank, item._giTrackColor = rankText, trackColor
                     else
-                        skinData._giTrackColor = CUI.GetCraftedTrackColor(itemLinkText)
+                        item._giTrackColor = CUI.GetCraftedTrackColor(itemLinkText)
                     end
                 end
             end
             local cdS, cdD, cdE = C_Container.GetContainerItemCooldown(entry.bagID, entry.slot)
             if cdE and cdE ~= 0 and cdS > 0 and cdD > 0 then
-                skinData._cdStart, skinData._cdDuration = cdS, cdD
+                item._cdStart, item._cdDuration = cdS, cdD
             end
-            mod.StampListItem(skinData)
-            run[#run + 1] = skinData
+            mod.StampListItem(item)
+            run[#run + 1] = item
         end
     end
     Flush()
@@ -1981,15 +1981,15 @@ local function BuildCategoryBuckets(slotArray)
     CM:ClassifyAll(itemList)
     local categories = CM:GetCategories()
     local byCat = {}
-    for _, skinData in ipairs(itemList) do
-        local containerInfo = skinData.categoryIndex
+    for _, item in ipairs(itemList) do
+        local containerInfo = item.categoryIndex
         if containerInfo then
             local t = byCat[containerInfo]
             if not t then
                 t = {}
                 byCat[containerInfo] = t
             end
-            t[#t + 1] = skinData._slotRef
+            t[#t + 1] = item._slotRef
         end
     end
     local result = {}
@@ -2920,12 +2920,12 @@ function BankWin:RefreshBank()
                     heading:SetWidth(record.w)
                     -- Headers are pooled and reused across refreshes, so every
                     -- depth must set every property rather than rely on defaults.
-                    local skinData = record.depth or 0
-                    if skinData >= 2 then
+                    local depth = record.depth or 0
+                    if depth >= 2 then
                         StyleBankFont(heading._label, 10)
                         heading._label:SetTextColor(0.45, 0.45, 0.45)
                         heading._line:SetColorTexture(0.7, 0.7, 0.7, 0.06)
-                    elseif skinData == 1 then
+                    elseif depth == 1 then
                         StyleBankFont(heading._label, 10)
                         heading._label:SetTextColor(0.55, 0.55, 0.55)
                         heading._line:SetColorTexture(0.7, 0.7, 0.7, 0.10)
@@ -2935,7 +2935,7 @@ function BankWin:RefreshBank()
                         heading._line:SetColorTexture(0.7, 0.7, 0.7, 0.2)
                     end
                     if forever then
-                        mod.SetForeverBagSectionColors(heading._label, heading._line, skinData)
+                        mod.SetForeverBagSectionColors(heading._label, heading._line, depth)
                     end
                     heading._label:SetText(record.label)
                     heading:Show()
@@ -3154,23 +3154,23 @@ local function DragTarget()
 end
 
 local function FinishDrag(apply)
-    local skinData = _drag
+    local drag = _drag
     _drag = nil
     dragHost:Hide()
     if dragShade then
         dragShade:Hide()
         dragRule:Hide()
     end
-    if not (skinData and skinData.live) then return end
-    skinData.btn:SetAlpha(1)
-    local target = apply and skinData.target
+    if not (drag and drag.live) then return end
+    drag.btn:SetAlpha(1)
+    local target = apply and drag.target
     if not target then return end
     local CM = _G.CUI_CategoryManager
     local categories = CM:GetCategories()
     -- from the row's selection at press time: a refresh mid-drag can hand the pooled row to another category
-    local _, block = DragBlock(skinData.sel, skinData.scope)
+    local _, block = DragBlock(drag.sel, drag.scope)
     if not block then return end
-    local insertAt = skinData.after and (math.max(unpack(target)) + 1) or math.min(unpack(target))
+    local insertAt = drag.after and (math.max(unpack(target)) + 1) or math.min(unpack(target))
     table.sort(block)
     if insertAt >= block[1] and insertAt <= block[#block] + 1 then return end
     -- equip sets follow item set gear on their own (SaveState), so the rest
@@ -3212,8 +3212,8 @@ local function FinishDrag(apply)
 end
 
 dragHost:SetScript("OnUpdate", function()
-    local skinData = _drag
-    if not skinData then
+    local drag = _drag
+    if not drag then
         dragHost:Hide()
         return
     end
@@ -3222,20 +3222,20 @@ dragHost:SetScript("OnUpdate", function()
         FinishDrag(true)
         return
     end
-    if not skinData.live then
+    if not drag.live then
         -- only counts as a drag after a few pixels
-        if math.abs(posY - skinData.startY) <= 4 then return end
-        skinData.live = true
-        skinData.btn._didDrag = true
-        skinData.btn:SetAlpha(0.4)
-        DragVisuals(skinData.btn)
+        if math.abs(posY - drag.startY) <= 4 then return end
+        drag.live = true
+        drag.btn._didDrag = true
+        drag.btn:SetAlpha(0.4)
+        DragVisuals(drag.btn)
         dragShade:Show()
     end
     local uiScale = UIParent:GetEffectiveScale()
     dragShade:ClearAllPoints()
     dragShade:SetPoint("LEFT", UIParent, "BOTTOMLEFT", posX / uiScale + 12, posY / uiScale)
     local block, after, line = DragTarget()
-    skinData.target, skinData.after = block, after
+    drag.target, drag.after = block, after
     if line then
         dragRule:ClearAllPoints()
         local inset = math.floor(sideChild:GetWidth() * 0.05)

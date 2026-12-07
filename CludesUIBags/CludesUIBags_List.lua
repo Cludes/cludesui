@@ -132,36 +132,36 @@ local _bindLoc = ItemLocation:CreateEmpty()
 -------------------------------------------------------------------------------
 --  Per-item values (stamped on the pooled slot tables, wiped on reuse)
 -------------------------------------------------------------------------------
-local function StampItem(skinData)
-    local details = skinData.info
-    local count = skinData._mergedCount or details.stackCount or 1
+local function StampItem(item)
+    local details = item.info
+    local count = item._mergedCount or details.stackCount or 1
     local _, _, _, baseIlvl, reqLevel, _, _, _, _, _, sellPrice, _, _, bindType =
-        GetItemInfo(skinData.itemLink)
-    local _, _, subType, _, _, classID = GetItemInfoInstant(skinData.itemLink)
-    skinData._lvName = details.itemName or ""
-    skinData._lvQuality = details.quality or 1
-    skinData._lvIlvl = skinData._isGear and (tonumber(skinData._giIlvl) or baseIlvl) or 0
-    skinData._lvReq = (reqLevel and reqLevel > 1) and reqLevel or 0
-    skinData._lvType = subType or ""
-    skinData._lvCount = count
+        GetItemInfo(item.itemLink)
+    local _, _, subType, _, _, classID = GetItemInfoInstant(item.itemLink)
+    item._lvName = details.itemName or ""
+    item._lvQuality = details.quality or 1
+    item._lvIlvl = item._isGear and (tonumber(item._giIlvl) or baseIlvl) or 0
+    item._lvReq = (reqLevel and reqLevel > 1) and reqLevel or 0
+    item._lvType = subType or ""
+    item._lvCount = count
     -- Track sort: tier (CUI._TRACK_RANK) then rank within it
-    local rank, tc = skinData._giTrackRank or "", skinData._giTrackColor
-    skinData._lvTrack = rank
-    skinData._lvTrackSort = tc
+    local rank, tc = item._giTrackRank or "", item._giTrackColor
+    item._lvTrack = rank
+    item._lvTrackSort = tc
             and ((CUI._TRACK_RANK and CUI._TRACK_RANK[tc] or 0) * 100 + (tonumber(rank:match("^(%d+)")) or 0))
         or 0
-    skinData._lvSell = (not details.hasNoValue and sellPrice) and sellPrice * count or 0
-    if bindType == IB.OnEquip and not details.isBound and skinData.bag and skinData.slot then
-        _bindLoc:SetBagAndSlot(skinData.bag, skinData.slot)
+    item._lvSell = (not details.hasNoValue and sellPrice) and sellPrice * count or 0
+    if bindType == IB.OnEquip and not details.isBound and item.bag and item.slot then
+        _bindLoc:SetBagAndSlot(item.bag, item.slot)
         if C_Item.IsBoundToAccountUntilEquip(_bindLoc) then bindType = IB.ToBnetAccountUntilEquipped end
     end
     if details.isBound and BIND_SOULBOUND[bindType] then
-        skinData._lvBind = L("SB")
+        item._lvBind = L("SB")
     else
-        skinData._lvBind = bindType and BIND_ABBR[bindType] and L(BIND_ABBR[bindType]) or ""
+        item._lvBind = bindType and BIND_ABBR[bindType] and L(BIND_ABBR[bindType]) or ""
     end
     local key = classID and SPLIT_KEY[classID]
-    skinData._lvSub = (key and BagsProfile()[key] and subType) or ""
+    item._lvSub = (key and BagsProfile()[key] and subType) or ""
 end
 mod.StampListItem = StampItem
 
@@ -957,14 +957,14 @@ end
 
 -- Empty bag slot row (OneBag / MultiBag); clicking or dropping an item
 -- places it in that slot.
-local function RenderEmptyRow(button, cols, skinData, rowW, posX, posY, stripe)
+local function RenderEmptyRow(button, cols, item, rowW, posX, posY, stripe)
     if rowW ~= _lastRowW then PlaceColumns(rowW) end
     local hostFrame = button:GetParent()
     hostFrame:ClearAllPoints()
     hostFrame:SetSize(rowW, RowH())
     hostFrame:SetPoint("TOPLEFT", posX, posY)
-    hostFrame:SetID(skinData.bag)
-    button:SetID(skinData.slot)
+    hostFrame:SetID(item.bag)
+    button:SetID(item.slot)
     hostFrame:Show()
     button:Show()
     button:SetAlpha(1)
@@ -984,7 +984,7 @@ local function RenderEmptyRow(button, cols, skinData, rowW, posX, posY, stripe)
     fontStr:Show()
     -- No item: painters clear what they drew on this reused row
     button._textOverlay:Hide()
-    CUI_Bags.RunItemOverlays(button, skinData)
+    CUI_Bags.RunItemOverlays(button, item)
     if GameTooltip:IsOwned(button) and button.UpdateTooltip then button:UpdateTooltip() end
 end
 mod.ListRowH = RowH
@@ -1057,7 +1057,7 @@ function mod.RenderListView(itemList, options)
         return b
     end
     -- subOrder: the sub-section's sort key (equip slots), nil sorts by label
-    local function Add(key, sub, skinData, subOrder)
+    local function Add(key, sub, item, subOrder)
         local b = GetBucket(key)
         local sl = b.subs[sub]
         if not sl then
@@ -1065,9 +1065,9 @@ function mod.RenderListView(itemList, options)
             b.subs[sub] = sl
             b.subList[#b.subList + 1] = sl
         end
-        sl[#sl + 1] = skinData
+        sl[#sl + 1] = item
         b.n = b.n + 1
-        b.sell = b.sell + skinData._lvSell
+        b.sell = b.sell + item._lvSell
     end
     -- OneBag: a WoW Forever special bag (ns.SpecialBags) keeps a section of
     -- its own, as the reagent bag does, after Main Bags.
@@ -1081,51 +1081,51 @@ function mod.RenderListView(itemList, options)
     -- Group Gear by Slot: the gear categories' sub-sections are equip slots,
     -- in place of Split by Type
     local gearSlots = not slotView and mod.ArmorySlotGroupingEnabled()
-    for _, skinData in ipairs(itemList) do
-        local ci = skinData.categoryIndex
+    for _, item in ipairs(itemList) do
+        local ci = item.categoryIndex
         local category = ci and cats[ci]
-        if skinData.info and skinData.itemLink then
-            StampItem(skinData)
-            if pinnedSet and mod.IsItemPinned(pinnedSet, skinData.itemLink, skinData.info.itemID) then
-                Add("pinned", "", skinData)
+        if item.info and item.itemLink then
+            StampItem(item)
+            if pinnedSet and mod.IsItemPinned(pinnedSet, item.itemLink, item.info.itemID) then
+                Add("pinned", "", item)
             end
-            if recentSet and recentSet[skinData.info.itemID] and not skinData._pinnedOnly then
-                Add("recent", "", skinData)
+            if recentSet and recentSet[item.info.itemID] and not item._pinnedOnly then
+                Add("recent", "", item)
             end
             if options.recentOnly then
-                Add("recent", "", skinData)
+                Add("recent", "", item)
             elseif slotView then
-                Add(BagKey(skinData.bag), "", skinData)
+                Add(BagKey(item.bag), "", item)
             elseif
                 category
-                and not (options.allItems and skinData._pinnedOnly)
+                and not (options.allItems and item._pinnedOnly)
                 and not hidden[category._defaultName]
                 and not (category.groupName and hidden[category.groupName])
             then
-                local key = (junkOn and category.isJunk or (not junkOn and skinData._lvQuality == 0))
+                local key = (junkOn and category.isJunk or (not junkOn and item._lvQuality == 0))
                         and "junk"
                     or ci
                 if key == "junk" then
-                    Add(key, "", skinData)
+                    Add(key, "", item)
                 elseif gearSlots and mod.IsArmoryGearCategory(category) then
-                    local sk, labelText = mod.GetArmorySlotBucket(skinData)
-                    Add(key, labelText, skinData, sk)
+                    local sk, labelText = mod.GetArmorySlotBucket(item)
+                    Add(key, labelText, item, sk)
                 else
-                    Add(key, skinData._lvSub, skinData)
+                    Add(key, item._lvSub, item)
                 end
             end
         end
     end
     if slotView and options.emptySlots then
-        for _, skinData in ipairs(options.emptySlots) do
-            local b = GetBucket(BagKey(skinData.bag))
+        for _, item in ipairs(options.emptySlots) do
+            local b = GetBucket(BagKey(item.bag))
             local sl = b.subs[""]
             if not sl then
                 sl = { label = "" }
                 b.subs[""] = sl
                 b.subList[1] = sl
             end
-            sl[#sl + 1] = skinData
+            sl[#sl + 1] = item
         end
     end
     -- Pinned first, category (or bag) order, Junk after the last saved category
@@ -1203,24 +1203,24 @@ function mod.RenderListView(itemList, options)
             end
             -- Recent Items: newest pickup first, whatever the column sort
             if not subCollapsed then table.sort(sl, b.key == "recent" and mod.RecentCompare or rowCompare) end
-            for i, skinData in ipairs(subCollapsed and _emptyP or sl) do
+            for i, item in ipairs(subCollapsed and _emptyP or sl) do
                 local button = GetOrCreateRow(_rowsUsed + 1)
                 if button then -- nil in combat (see GetOrCreateRow)
                     _rowsUsed = _rowsUsed + 1
                     button:GetParent():SetParent(childFrame)
-                    if skinData.info then
+                    if item.info then
                         RenderRow(
                             button,
-                            skinData,
+                            item,
                             cols,
                             rowW,
                             posX,
                             posY,
                             i % 2 == 0,
-                            skinData._pinDim and b.key ~= "pinned" and b.key ~= "recent"
+                            item._pinDim and b.key ~= "pinned" and b.key ~= "recent"
                         )
                     else
-                        RenderEmptyRow(button, cols, skinData, rowW, posX, posY, i % 2 == 0)
+                        RenderEmptyRow(button, cols, item, rowW, posX, posY, i % 2 == 0)
                     end
                     posY = posY - rowH
                 end

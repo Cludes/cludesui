@@ -908,14 +908,14 @@ do
     end
 
     local function DoSplit(auto)
-        local skinData = dialogFrame
-        local bag, slot, num, opList = skinData._bag, skinData._slot, skinData:Current(), skinData._ops
-        skinData:Hide()
+        local dialog = dialogFrame
+        local bag, slot, num, opList = dialog._bag, dialog._slot, dialog:Current(), dialog._ops
+        dialog:Hide()
         local details = opList.info(bag, slot)
         if
             not details
             or details.isLocked
-            or details.itemID ~= skinData._itemID
+            or details.itemID ~= dialog._itemID
             or not details.stackCount
             or num >= details.stackCount
         then
@@ -924,7 +924,7 @@ do
         -- Session unmerge mark, written BEFORE the split so the refresh it
         -- triggers already renders the pieces apart. Same link form the slot
         -- tables key on; bags and reagent window only (bank items never merge here).
-        if skinData._window == CUI_Bags or skinData._window == CUI_BagsReagent then
+        if dialog._window == CUI_Bags or dialog._window == CUI_BagsReagent then
             local itemLink = C_Container.GetContainerItemLink(bag, slot)
             if itemLink then
                 local set = CUI_Bags._unmergedLinks
@@ -935,8 +935,8 @@ do
                 set[itemLink] = true
             end
         end
-        if auto or skinData._placeOnce then
-            StartJob(bag, slot, details.itemID, num, skinData._targets, skinData._window, opList, not auto)
+        if auto or dialog._placeOnce then
+            StartJob(bag, slot, details.itemID, num, dialog._targets, dialog._window, opList, not auto)
         else
             ClearCursor()
             opList.split(bag, slot, num)
@@ -946,12 +946,12 @@ do
     -- The splitter's own dark look on the shared quantity window
     -- (CludesUI.CreateQuantityDialog).
     local SKIN = {
-        frame = function(skinData)
+        frame = function(dialog)
             local Pix = CUI.PP
-            local backdrop = skinData:CreateTexture(nil, "BACKGROUND")
+            local backdrop = dialog:CreateTexture(nil, "BACKGROUND")
             backdrop:SetAllPoints()
             backdrop:SetColorTexture(0.067, 0.067, 0.067, 0.95)
-            if Pix and Pix.CreateBorder then Pix.CreateBorder(skinData, 0.2, 0.2, 0.2, 1) end
+            if Pix and Pix.CreateBorder then Pix.CreateBorder(dialog, 0.2, 0.2, 0.2, 1) end
         end,
         font = SetBagFont,
         button = function(hostFrame, wid, hgt, labelText)
@@ -973,7 +973,7 @@ do
     }
 
     local function CreateDialog()
-        local skinData = CUI.CreateQuantityDialog({
+        local dialog = CUI.CreateQuantityDialog({
             name = "CUI_BagsStackSplitFrame",
             width = 206,
             height = 94,
@@ -1015,7 +1015,7 @@ do
             hooksecurefunc(bankFrame, "RefreshBank", CheckInput)
             bankFrame:HookScript("OnHide", function() OnWindowHidden(bankFrame) end)
         end
-        return skinData
+        return dialog
     end
 
     -- Runs from the slot PostClick hooks, after Blizzard's OnModifiedClick has

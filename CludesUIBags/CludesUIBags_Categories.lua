@@ -273,11 +273,11 @@ function CategoryManager:InitCategories()
         end
     end
     defOrder = {}
-    for _, skinData in ipairs(pinned) do
-        defOrder[#defOrder + 1] = skinData
+    for _, catDef in ipairs(pinned) do
+        defOrder[#defOrder + 1] = catDef
     end
-    for _, skinData in ipairs(rest) do
-        defOrder[#defOrder + 1] = skinData
+    for _, catDef in ipairs(rest) do
+        defOrder[#defOrder + 1] = catDef
     end
     -- Junk goes last, and exists only while the Junk Marker is on (its marks
     -- stay saved meanwhile).

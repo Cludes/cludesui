@@ -137,19 +137,19 @@ do
     local cache = {}
     local cacheCount = 0
     PreCacheSortFields = function(items)
-        for _, skinData in ipairs(items) do
-            if skinData.itemLink and not skinData._sortCached then
-                local c = cache[skinData.itemLink]
+        for _, item in ipairs(items) do
+            if item.itemLink and not item._sortCached then
+                local c = cache[item.itemLink]
                 if not c then
-                    local name, _, quality, ilvl, _, itemType = GetItemInfo(skinData.itemLink)
+                    local name, _, quality, ilvl, _, itemType = GetItemInfo(item.itemLink)
                     local rank = 0
                     if GetUpgradeTrack and _trackRank then
-                        local _, color = GetUpgradeTrack(skinData.itemLink)
+                        local _, color = GetUpgradeTrack(item.itemLink)
                         rank = color and _trackRank[color] or 0
-                        local craftedColor = CUI.GetCraftedTrackColor(skinData.itemLink)
+                        local craftedColor = CUI.GetCraftedTrackColor(item.itemLink)
                         if craftedColor then
                             rank = _trackRank[craftedColor]
-                            ilvl = C_Item.GetDetailedItemLevelInfo(skinData.itemLink) or ilvl
+                            ilvl = C_Item.GetDetailedItemLevelInfo(item.itemLink) or ilvl
                         end
                     end
                     c = {
@@ -167,18 +167,18 @@ do
                             wipe(cache)
                             cacheCount = 0
                         end
-                        cache[skinData.itemLink] = c
+                        cache[item.itemLink] = c
                         cacheCount = cacheCount + 1
                     end
                 end
-                skinData._sortName = c.name
-                skinData._sortQuality = c.quality
-                skinData._sortIlvl = c.ilvl
-                skinData._sortType = c.itemType
-                skinData._sortTrackRank = c.rank
-                skinData._sortGear = skinData.categoryIndex and IsGearCategory(skinData.categoryIndex)
+                item._sortName = c.name
+                item._sortQuality = c.quality
+                item._sortIlvl = c.ilvl
+                item._sortType = c.itemType
+                item._sortTrackRank = c.rank
+                item._sortGear = item.categoryIndex and IsGearCategory(item.categoryIndex)
                     or false
-                if c.complete then skinData._sortCached = true end
+                if c.complete then item._sortCached = true end
             end
         end
     end
@@ -582,9 +582,9 @@ local _bagSnapshot = {}
 
 local function TakeBagSnapshot(tempItems)
     wipe(_bagSnapshot)
-    for _, skinData in ipairs(tempItems) do
-        if skinData.info and skinData.info.itemID then
-            _bagSnapshot[skinData.bag * 1000 + skinData.slot] = skinData.info.itemID
+    for _, item in ipairs(tempItems) do
+        if item.info and item.info.itemID then
+            _bagSnapshot[item.bag * 1000 + item.slot] = item.info.itemID
         end
     end
 end
@@ -594,9 +594,9 @@ local function DetectAndApplySwaps(tempItems, applySwap)
     if not next(_bagSnapshot) then return false end
 
     local current = {}
-    for _, skinData in ipairs(tempItems) do
-        if skinData.info and skinData.info.itemID then
-            current[skinData.bag * 1000 + skinData.slot] = skinData.info.itemID
+    for _, item in ipairs(tempItems) do
+        if item.info and item.info.itemID then
+            current[item.bag * 1000 + item.slot] = item.info.itemID
         end
     end
 

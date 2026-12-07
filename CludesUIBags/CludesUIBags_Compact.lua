@@ -503,8 +503,8 @@ do
     local filePath = {}
     local function Join(lo, hi)
         local s
-        for skinData = lo, hi do
-            local p = filePath[skinData]
+        for depth = lo, hi do
+            local p = filePath[depth]
             if p then s = s and (s .. ": " .. p) or p end
         end
         return s or false
@@ -524,14 +524,14 @@ do
         for i = 1, sum do
             local e = layout[i]
             if e.isHeader then
-                local skinData = e.depth or 0
-                filePath[skinData] = e.name or e.label
-                for k = skinData + 1, maxDepth do
+                local depth = e.depth or 0
+                filePath[depth] = e.name or e.label
+                for k = depth + 1, maxDepth do
                     filePath[k] = nil
                 end
-                if skinData > maxDepth then maxDepth = skinData end
-                if not freshMin or skinData < freshMin then freshMin = skinData end
-                curDepth, chainLast = skinData, e
+                if depth > maxDepth then maxDepth = depth end
+                if not freshMin or depth < freshMin then freshMin = depth end
+                curDepth, chainLast = depth, e
             else
                 if chainLast then
                     num = num + 1
@@ -558,8 +558,8 @@ do
         for i = wid + 1, sum do
             layout[i] = nil
         end
-        for skinData = 0, maxDepth do
-            filePath[skinData] = nil
+        for depth = 0, maxDepth do
+            filePath[depth] = nil
         end
         return num
     end
