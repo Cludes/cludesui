@@ -144,8 +144,31 @@ for _, dot in ipairs({ Minimap:GetChildren() }) do
 end
 OUT:write(("== route: stops=%s length=%s yards, map lines=%d, minimap dots>0=%s, built under 1s=%s\n"):format(tostring(route and route.stops),
     tostring(route and math.floor(route.length / 100) * 100), lines, tostring(dots > 0), tostring(built < 1)))
+-- Route Arrow: standing on the Silver/Gold/Iron spot (0.376, 0.454 = world
+-- 376, 454 here), facing north. It aims at the nearest stop past 30 yards'
+-- reach; a click skips one.
+IsInInstance = function() return false end
+UnitIsDeadOrGhost = function() return false end
+UnitOnTaxi = function() return false end
+GetPlayerFacing = function() return 0 end
+GL.Cfg().routeArrow = true
+GL.Apply()
+local arrowFrame, at = GL.RouteArrow()
+local function ArrowText() return tostring(arrowFrame and arrowFrame:IsShown() and arrowFrame.text:GetText()) end
+OUT:write(("== arrow: shown text=%s stop set=%s\n"):format(ArrowText(), tostring(at ~= nil)))
+local before = select(2, GL.RouteArrow())
+arrowFrame:GetScript("OnClick")(arrowFrame)
+local after = select(2, GL.RouteArrow())
+OUT:write(("== arrow click skips one: %s\n"):format(tostring(after == before % route.stops + 1)))
+IsInInstance = function() return true end
+HARNESS_FIRE_EVENT("ZONE_CHANGED_NEW_AREA")
+arrowFrame:GetScript("OnClick")(arrowFrame)
+OUT:write(("== arrow in a dungeon: shown=%s\n"):format(tostring(arrowFrame:IsShown())))
+IsInInstance = function() return false end
+GL.Cfg().routeArrow = false
 GL.Cfg().route = false
 GL.Apply()
+OUT:write(("== arrow off: shown=%s\n"):format(tostring(arrowFrame:IsShown())))
 lines = 0
 for _, child in ipairs({ canvas:GetChildren() }) do
     for _, region in ipairs({ child:GetRegions() }) do

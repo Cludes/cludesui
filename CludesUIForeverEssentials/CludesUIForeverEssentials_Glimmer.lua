@@ -14,7 +14,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --                       minimap, ringed in its skill-up color.
 --    Gathered on Map    each herb and vein you gather, on the world map.
 --    Farming Route      one loop through the zone's spots you can gather, on
---                       the world map and as dots on the minimap.
+--                       the world map and as dots on the minimap, with an
+--                       arrow to the next stop (Route Arrow).
 --  (Loot sparkles are Loot Sparkles; node skill in tooltips is Gathering
 --  Skill in Tooltips.)
 --
@@ -58,6 +59,7 @@ local DEFAULT_SET = {
     gatheredPins = false,
     gatheredPinSize = 18,
     route = false,
+    routeArrow = false,
     oreR = 0.88, oreG = 0.64, oreB = 0.35,
     herbR = 0.49, herbG = 0.83, herbB = 0.54,
     questR = 1, questG = 0.84, questB = 0.35,
@@ -66,7 +68,7 @@ local DEFAULT_SET = {
     bobberR = 1, bobberG = 0.48, bobberB = 0.42,
     corpseR = 0.74, corpseG = 0.56, corpseB = 1,
 }
-local F = module.Feature("glimmer", DEFAULT_SET)
+local F = module.Feature("glimmer", DEFAULT_SET, { point = "TOP", relPoint = "TOP", x = 0, y = -160 })
 local Get, Enabled = F.Get, F.Enabled
 
 local SOFT_UNIT = "softinteract"
@@ -965,6 +967,7 @@ local ROUTE_RGB = { r = 1, g = 0.82, b = 0 }
 local routeCache = {}
 local crumbs, crumbLayer = {}, nil
 local routeFrame = CreateFrame("Frame")
+local arrowDriver = CreateFrame("Frame")
 
 local function RouteOn() return Enabled() and Get("route") end
 
@@ -1055,6 +1058,12 @@ local function BuildRoute(mapID)
         route.length = route.length + math.sqrt((xs[nxt] - xs[c]) ^ 2 + (ys[nxt] - ys[c]) ^ 2)
     end
     route.wid, route.hgt = wid, hgt
+    route.wx, route.wy = {}, {}
+    for k = 1, #route.x do
+        local cont, pos = C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(route.x[k], route.y[k]))
+        if not pos then return nil end
+        route.cont, route.wx[k], route.wy[k] = cont, pos.x, pos.y
+    end
     routeCache[mapID] = route
     return route
 end
@@ -1087,8 +1096,106 @@ local function NewCrumb()
     return dot
 end
 
+-- The route arrow: points at the next stop, and moves on to the one after
+-- once you are within ARRIVE_YARDS. Click it to skip a stop; unlock mode
+-- places it. Hidden in dungeons, on a flight, while dead and off the zone's
+-- continent. (x is north and y west in world yards; the game's facing is
+-- radians from north, counter-clockwise; the art points down.)
+local ARRIVE_YARDS = 30
+local ARROW_STEP = 0.1
+local ARROW_ART = "Interface\\AddOns\\CludesUI\\media\\icons\\cui-arrow-down3.png"
+local arrowFrame, arrowRoute, arrowAt
+local arrowSince = 0
+
+local function ArrowOn() return RouteOn() and Get("routeArrow") end
+
+local function BuildArrow()
+    if arrowFrame then return arrowFrame end
+    arrowFrame = CreateFrame("Button", "CludesUIGlimmerRouteArrow", UIParent)
+    arrowFrame:SetSize(170, 64)
+    arrowFrame:SetClampedToScreen(true)
+    arrowFrame:RegisterForClicks("LeftButtonUp")
+    arrowFrame.art = arrowFrame:CreateTexture(nil, "ARTWORK")
+    arrowFrame.art:SetTexture(ARROW_ART)
+    arrowFrame.art:SetSize(40, 40)
+    arrowFrame.art:SetPoint("TOP")
+    arrowFrame.art:SetVertexColor(ROUTE_RGB.r, ROUTE_RGB.g, ROUTE_RGB.b)
+    arrowFrame.text = arrowFrame:CreateFontString(nil, "OVERLAY")
+    CUI.Kit.Font(arrowFrame.text, 13, "essentials")
+    arrowFrame.text:SetPoint("BOTTOM")
+    arrowFrame.text:SetShadowOffset(1, -1)
+    arrowFrame:SetScript("OnClick", function()
+        if arrowRoute and arrowAt then arrowAt = arrowAt % #arrowRoute.wx + 1 end
+        arrowSince = ARROW_STEP
+    end)
+    arrowFrame:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:SetText(CUI.L("Farming Route"), 1, 1, 1)
+        GameTooltip:AddLine(CUI.L("Points to the next stop on the loop. Click to skip a stop."), nil, nil, nil, true)
+        GameTooltip:Show()
+    end)
+    arrowFrame:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    arrowFrame:Hide()
+    if not CUI._unlockActive then F.Place(arrowFrame) end
+    return arrowFrame
+end
+
+local function PointArrow()
+    local route = arrowRoute
+    local x, y, _, cont = UnitPosition("player")
+    local usable = route and x and Readable(x) and Readable(y) and Readable(cont) and cont == route.cont
+        and not IsInInstance() and not UnitIsDeadOrGhost("player") and not UnitOnTaxi("player")
+    if not usable then
+        if arrowFrame then arrowFrame:Hide() end
+        return
+    end
+    local n = #route.wx
+    local function Yards(k) return math.sqrt((route.wx[k] - x) ^ 2 + (route.wy[k] - y) ^ 2) end
+    if not arrowAt or arrowAt > n then
+        local best = math.huge
+        for k = 1, n do
+            local d = Yards(k)
+            if d < best then arrowAt, best = k, d end
+        end
+    end
+    for _ = 1, n do
+        if Yards(arrowAt) > ARRIVE_YARDS then break end
+        arrowAt = arrowAt % n + 1
+    end
+    local f = BuildArrow()
+    local facing = GetPlayerFacing and GetPlayerFacing()
+    if facing and Readable(facing) then
+        f.art:SetRotation(math.atan2(route.wy[arrowAt] - y, route.wx[arrowAt] - x) - facing + math.pi)
+        f.art:Show()
+    else
+        f.art:Hide()
+    end
+    f.text:SetText(CUI.Lf("Stop %1$d of %2$d: %3$d yards", arrowAt, n, math.floor(Yards(arrowAt) + 0.5)))
+    f:Show()
+end
+
+local function ArrowUpdate(_, elapsed)
+    arrowSince = arrowSince + elapsed
+    if arrowSince < ARROW_STEP then return end
+    arrowSince = 0
+    PointArrow()
+end
+
+local function SetArrowRoute(route)
+    local on = ArrowOn() and route ~= nil
+    if not (on and arrowRoute == route) then arrowAt = nil end
+    arrowRoute = on and route or nil
+    arrowDriver:SetScript("OnUpdate", arrowRoute and ArrowUpdate or nil)
+    if arrowRoute then
+        PointArrow()
+    elseif arrowFrame then
+        arrowFrame:Hide()
+    end
+end
+
 local function RefreshRoute()
     local route = RouteOn() and module.MinimapLayer and BuildRoute(C_Map.GetBestMapForUnit("player"))
+    SetArrowRoute(route or nil)
     if not route then
         if crumbLayer then crumbLayer:Set(nil) end
         return
@@ -1317,6 +1424,7 @@ CUI._Glimmer = {
     Record = Remember,
     Gathered = GatheredOn,
     Route = BuildRoute,
+    RouteArrow = function() return arrowFrame, arrowAt end,
     -- The effect frame and its line (tests).
     Fx = function() return fx, line end,
     -- For Zone Info: the herbs and ore that grow in a zone, each once, by
@@ -1342,4 +1450,16 @@ CUI._Glimmer = {
     Skill = SkillRank,
 }
 
-F.Start(Apply)
+F.Start(Apply, {
+    key = "CUI_GlimmerRouteArrow",
+    label = "Route Arrow",
+    order = 763,
+    frame = function(build)
+        if build then BuildArrow() end
+        return arrowFrame
+    end,
+    size = function() return 170, 64 end,
+    shown = ArrowOn,
+    noAnchorTarget = true,
+    noSizeMatchTarget = true,
+})

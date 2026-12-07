@@ -1105,7 +1105,14 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
                 "route",
                 "Farming Route",
                 "A loop through every herb and ore spot in the zone that you can gather, drawn on the world map and as a dotted line on the minimap. Spots close together make one stop. Follows the Ore and Herbs choices and Only My Gathering Skills.",
-                glOff
+                glOff,
+                true
+            ),
+            Tog(
+                "routeArrow",
+                "Route Arrow",
+                "An arrow that points to the next stop on the Farming Route, with how far it is. It moves on to the following stop as you reach each one; click it to skip a stop. Move it in unlock mode.",
+                function() return glOff() or not GL.Get("route") end
             )
         )
         cursorY = cursorY - height
