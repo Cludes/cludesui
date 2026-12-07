@@ -446,9 +446,9 @@ local function SkinChatFrame(chatFrame)
                     guildOnline:SetText(0)
                     return
                 end
-                local nowTime = GetTime()
-                if not InCombatLockdown() and (nowTime - lastRoster) >= 15 then
-                    lastRoster = nowTime
+                local now = GetTime()
+                if not InCombatLockdown() and (now - lastRoster) >= 15 then
+                    lastRoster = now
                     C_GuildInfo.GuildRoster()
                 end
                 local _, online = GetNumGuildMembers()

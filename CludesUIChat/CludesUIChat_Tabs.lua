@@ -569,14 +569,14 @@ local function ArmPendingGhosts()
 end
 
 local function RefreshFloatGhost(chatFrame, height, fontFile, fontSize, padX, labelY, seen)
-    local ident = chatFrame:GetID()
+    local windowID = chatFrame:GetID()
     local tabBtn = _G[chatFrame:GetName() .. "Tab"]
     local frameData = CFD(chatFrame)
     if not (tabBtn and frameData and frameData.bg) then return end
-    local g = floatGhosts[ident]
+    local g = floatGhosts[windowID]
     if not g then
         g = BuildGhost()
-        floatGhosts[ident] = g
+        floatGhosts[windowID] = g
     end
     if not g._mouseArmed then
         if InCombatLockdown() then
@@ -592,7 +592,7 @@ local function RefreshFloatGhost(chatFrame, height, fontFile, fontSize, padX, la
         st = {}
         g.state = st
     end
-    st.cf, st.id, st.isTemp, st.bn = chatFrame, ident, isTemp, nil
+    st.cf, st.id, st.isTemp, st.bn = chatFrame, windowID, isTemp, nil
     g:ClearAllPoints()
     g:SetPoint("BOTTOMLEFT", tabBtn, "BOTTOMLEFT", 0, 0)
     g:SetPoint("BOTTOMRIGHT", tabBtn, "BOTTOMRIGHT", 0, 0)
@@ -602,7 +602,7 @@ local function RefreshFloatGhost(chatFrame, height, fontFile, fontSize, padX, la
         -- the invisible motion catcher that keeps the panel following drags.
         if g:GetAlpha() ~= 0 then g:SetAlpha(0) end
         g:Show()
-        seen[ident] = true
+        seen[windowID] = true
         return
     end
     local fontStr = g._fs
@@ -622,12 +622,12 @@ local function RefreshFloatGhost(chatFrame, height, fontFile, fontSize, padX, la
             fontStr:SetText("...")
         end
     else
-        local name = GetChatWindowInfo(ident)
-        fontStr:SetText(name or ("Window " .. ident))
+        local name = GetChatWindowInfo(windowID)
+        fontStr:SetText(name or ("Window " .. windowID))
     end
     StyleGhost(g, chatFrame:IsShown())
     g:Show()
-    seen[ident] = true
+    seen[windowID] = true
 end
 
 -------------------------------------------------------------------------------
@@ -861,8 +861,8 @@ local function RefreshNow()
             end
         end
     end
-    for ident, g in pairs(floatGhosts) do
-        if not floatSeen[ident] then
+    for windowID, g in pairs(floatGhosts) do
+        if not floatSeen[windowID] then
             if g.state then g.state.cf = nil end
             g:StopFlash()
             g:Hide()

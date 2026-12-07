@@ -371,9 +371,9 @@ end
 
 -- Chat frame text size is Blizzard's per-frame setting (right-click tab ->
 -- Font Size); the CUI profile mirrors the latest user-selected value.
-local function GetFrameFontSize(ident)
+local function GetFrameFontSize(windowID)
     if FCF_GetChatWindowInfo then
-        local _, fontSize = FCF_GetChatWindowInfo(ident)
+        local _, fontSize = FCF_GetChatWindowInfo(windowID)
         if fontSize and fontSize > 0 then return fontSize end
     end
     return 12
@@ -386,7 +386,7 @@ local function GetEditBoxFont()
     if key == "__global" then return (CUI.GetFontPath("chat")) or STANDARD_TEXT_FONT end
     return (CUI.ResolveFontName(key)) or ChatFont()
 end
-local function GetEditBoxFontSize(ident) return CHAT.DB().editBoxFontSize or GetFrameFontSize(ident) end
+local function GetEditBoxFontSize(windowID) return CHAT.DB().editBoxFontSize or GetFrameFontSize(windowID) end
 -- Tab font size is hardcoded to 11 (no getter).
 
 -- Chat background texture catalogue: same set as the Unit Frames bar texture
@@ -1062,24 +1062,24 @@ function CHAT._PositionChatPanelNow(chatFrame)
     else
         il, ir, it, ib = -10, 5, 3, -6
     end
-    local leftX, topY = (l * cs) + il, (t * cs) + it
+    local left, topY = (l * cs) + il, (t * cs) + it
     local right, bottom = (region * cs) + ir, (callback * cs) + ib
-    if right - leftX < 1 or topY - bottom < 1 then return end
+    if right - left < 1 or topY - bottom < 1 then return end
     local pl, pt, pr, pb = frameData._bgL, frameData._bgT, frameData._bgR, frameData._bgB
     -- Write only when it moved: this runs every frame and a redundant SetPoint
     -- is still a layout write.
     if
         pl
-        and math.abs(pl - leftX) < 0.05
+        and math.abs(pl - left) < 0.05
         and math.abs(pt - topY) < 0.05
         and math.abs(pr - right) < 0.05
         and math.abs(pb - bottom) < 0.05
     then
         return
     end
-    frameData._bgL, frameData._bgT, frameData._bgR, frameData._bgB = leftX, topY, right, bottom
+    frameData._bgL, frameData._bgT, frameData._bgR, frameData._bgB = left, topY, right, bottom
     backdrop:ClearAllPoints()
-    backdrop:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
+    backdrop:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, topY)
     backdrop:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMLEFT", right, bottom)
 end
 
@@ -1241,9 +1241,9 @@ function CHAT.SeatStockBackground(chatFrame)
     if not (chatFrame and CHAT._stockSeatArmed) then return end
     local frameData = CastFrameData(chatFrame)
     if frameData.stockSeated then return end
-    local ident = chatFrame:GetID()
+    local windowID = chatFrame:GetID()
     local cc = Constants and Constants.ChatFrameConstants
-    if not ident or ident < 1 or ident == 2 or ident > ((cc and cc.MaxChatWindows) or 10) then
+    if not windowID or windowID < 1 or windowID == 2 or windowID > ((cc and cc.MaxChatWindows) or 10) then
         frameData.stockSeated = true
         return
     end
@@ -1255,7 +1255,7 @@ function CHAT.SeatStockBackground(chatFrame)
     success = CHAT._SeatStockX(chatFrame.editBox, -X - 3, X + 1 - 8) and success
     -- Size grabber (undocked windows; the main window's never shows):
     -- BOTTOMRIGHT on the background's, out to the border's outer edge.
-    if ident ~= 1 then success = CHAT._SeatStockX(chatFrame.ResizeButton, 4, 4) and success end
+    if windowID ~= 1 then success = CHAT._SeatStockX(chatFrame.ResizeButton, 4, 4) and success end
     if success then frameData.stockSeated = true end
 end
 

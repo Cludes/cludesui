@@ -333,12 +333,12 @@ function CHAT.SB_BuildBackdrop(sidebar, frameData)
     local bl = PlaceCorner("BOTTOMLEFT", -4, -4, 0, 1, 1, 0)
     local tr = PlaceCorner("TOPRIGHT", 4, 4, 1, 0, 0, 1)
     local br = PlaceCorner("BOTTOMRIGHT", 4, -4, 1, 0, 1, 0)
-    local leftX = edge:CreateTexture(nil, "BORDER")
-    leftX:SetTexture(BD .. "UI-ChatFrame-BorderLeft", nil, "REPEAT")
-    leftX:SetVertTile(true)
-    leftX:SetWidth(16)
-    leftX:SetPoint("TOPLEFT", tl, "BOTTOMLEFT")
-    leftX:SetPoint("BOTTOMLEFT", bl, "TOPLEFT")
+    local left = edge:CreateTexture(nil, "BORDER")
+    left:SetTexture(BD .. "UI-ChatFrame-BorderLeft", nil, "REPEAT")
+    left:SetVertTile(true)
+    left:SetWidth(16)
+    left:SetPoint("TOPLEFT", tl, "BOTTOMLEFT")
+    left:SetPoint("BOTTOMLEFT", bl, "TOPLEFT")
     local right = edge:CreateTexture(nil, "BORDER")
     right:SetTexture(BD .. "UI-ChatFrame-BorderLeft", nil, "REPEAT")
     right:SetVertTile(true)
@@ -353,14 +353,14 @@ function CHAT.SB_BuildBackdrop(sidebar, frameData)
     bottom:SetTexCoord(0, 1, 1, 0)
     bottom:SetPoint("BOTTOMLEFT", bl, "BOTTOMRIGHT")
     bottom:SetPoint("BOTTOMRIGHT", br, "BOTTOMLEFT")
-    local topY = edge:CreateTexture(nil, "BORDER")
-    topY:SetTexture(BD .. "UI-ChatFrame-BorderTop", "REPEAT")
-    topY:SetHorizTile(true)
-    topY:SetHeight(16)
-    topY:SetPoint("TOPLEFT", tl, "TOPRIGHT")
-    topY:SetPoint("TOPRIGHT", tr, "TOPLEFT")
+    local top = edge:CreateTexture(nil, "BORDER")
+    top:SetTexture(BD .. "UI-ChatFrame-BorderTop", "REPEAT")
+    top:SetHorizTile(true)
+    top:SetHeight(16)
+    top:SetPoint("TOPLEFT", tl, "TOPRIGHT")
+    top:SetPoint("TOPRIGHT", tr, "TOPLEFT")
     frameData.sbBackdrop, frameData.sbFill = edge, fillTex
-    frameData.sbRims = { tl, bl, tr, br, leftX, right, bottom, topY }
+    frameData.sbRims = { tl, bl, tr, br, left, right, bottom, top }
     if CHAT.SB_SyncBackdrop then CHAT.SB_SyncBackdrop(true) end
 end
 
@@ -374,15 +374,15 @@ function CHAT._SB_SyncBackdropImpl(force)
     -- Hidden (Hide Sidebar Background): nothing to paint; showing it again
     -- forces a sync.
     if not force and not frameData.sbBackdrop:IsShown() then return end
-    local ident = 1
+    local windowID = 1
     local sel = GENERAL_CHAT_DOCK
         and FCFDock_GetSelectedWindow
         and FCFDock_GetSelectedWindow(GENERAL_CHAT_DOCK)
     local cc = Constants and Constants.ChatFrameConstants
-    local spellRef = sel and sel.GetID and sel:GetID()
-    if spellRef and spellRef >= 1 and spellRef <= ((cc and cc.MaxChatWindows) or 10) then ident = spellRef end
+    local selectedID = sel and sel.GetID and sel:GetID()
+    if selectedID and selectedID >= 1 and selectedID <= ((cc and cc.MaxChatWindows) or 10) then windowID = selectedID end
     if not GetChatWindowInfo then return end
-    local _, _, red, green, blue, a = GetChatWindowInfo(ident)
+    local _, _, red, green, blue, a = GetChatWindowInfo(windowID)
     if type(a) ~= "number" or (issecretvalue and (issecretvalue(red) or issecretvalue(a))) then return end
     local m = CHAT._sbBdMemo
     if not force and m[1] == red and m[2] == green and m[3] == blue and m[4] == a then return end

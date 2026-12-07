@@ -259,14 +259,14 @@ end
 
 -- One size row (added when the entry lacks it), noted for Uninstall CUI
 -- first. pairID: the dimension's other row, which goes back with it.
-local function EMChatSetRow(layout, sys, ident, value, pairID)
-    local row = EditModeSetting(sys, ident)
+local function EMChatSetRow(layout, sys, settingID, value, pairID)
+    local row = EditModeSetting(sys, settingID)
     if not row then
         if type(sys.settings) ~= "table" then sys.settings = {} end
-        sys.settings[#sys.settings + 1] = { setting = ident, value = value }
+        sys.settings[#sys.settings + 1] = { setting = settingID, value = value }
         return
     end
-    CUI.NoteEditModeSetting(layout, sys, ident, row.value, value, nil, pairID)
+    CUI.NoteEditModeSetting(layout, sys, settingID, row.value, value, nil, pairID)
     row.value = value
 end
 
@@ -696,19 +696,19 @@ local function CaptureChatPositionGenesis()
     if conf.chatPosition then return end
     local cf1 = _G.ChatFrame1
     if not cf1 then return end
-    local leftX, bottom = cf1:GetLeft(), cf1:GetBottom()
-    if not (leftX and bottom) then return end
+    local left, bottom = cf1:GetLeft(), cf1:GetBottom()
+    if not (left and bottom) then return end
     -- Blizzard's chat spot leaves no room for our sidebar on its left, so the
     -- first capture moves chat right by the sidebar's footprint. Not for a
     -- position the migration above just dropped: that layout already had the
     -- sidebar. The footprint is kept (plain data) for GenesisSettle below.
     if not stale then
         local fp = GenesisFP(conf)
-        leftX = leftX + fp / (cf1:GetScale() or 1)
-        conf._chatGenesisFP, conf._chatGenesisX = fp, leftX
+        left = left + fp / (cf1:GetScale() or 1)
+        conf._chatGenesisFP, conf._chatGenesisX = fp, left
         mod._chatGenesisNow = true
     end
-    conf.chatPosition = { point = "BOTTOMLEFT", relPoint = "BOTTOMLEFT", x = leftX, y = bottom }
+    conf.chatPosition = { point = "BOTTOMLEFT", relPoint = "BOTTOMLEFT", x = left, y = bottom }
 end
 
 -- A fresh install settles its look after that capture (the style picker, a
@@ -734,10 +734,10 @@ local function GenesisSettle()
         conf._chatGenesisFP, conf._chatGenesisX = nil, nil
         return
     end
-    local nowTime = GenesisFP(conf)
-    if nowTime ~= old then
-        place.x = place.x + (nowTime - old) / (cf1:GetScale() or 1)
-        conf._chatGenesisFP, conf._chatGenesisX = nowTime, place.x
+    local fp = GenesisFP(conf)
+    if fp ~= old then
+        place.x = place.x + (fp - old) / (cf1:GetScale() or 1)
+        conf._chatGenesisFP, conf._chatGenesisX = fp, place.x
     end
     if not (CludesUIDB and CludesUIDB.styleChoicePending) then
         conf._chatGenesisFP, conf._chatGenesisX = nil, nil
@@ -895,17 +895,17 @@ local function BuildMainChatResizeGrip(chatFrame)
         -- if a hide edge races the click.
         if InCombatLockdown() then return end
         local issecret = _G.issecretvalue
-        local leftX, topY = chatFrame:GetLeft(), chatFrame:GetTop()
+        local left, topY = chatFrame:GetLeft(), chatFrame:GetTop()
         local wid, hgt = chatFrame:GetWidth(), chatFrame:GetHeight()
-        if not (leftX and topY and wid and hgt) then return end
-        if issecret and (issecret(leftX) or issecret(topY) or issecret(wid) or issecret(hgt)) then return end
+        if not (left and topY and wid and hgt) then return end
+        if issecret and (issecret(left) or issecret(topY) or issecret(wid) or issecret(hgt)) then return end
         -- Hold the position enforcement for the whole drag: our per-tick
         -- corner anchors rule until release.
         mod._chatSizingActive = true
         ClearFramePoints(chatFrame)
-        SetFramePoint(chatFrame, "TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
-        SetFramePoint(chatFrame, "BOTTOMRIGHT", UIParent, "BOTTOMLEFT", leftX + wid, topY - hgt)
-        anchorLeft, anchorTop = leftX, topY
+        SetFramePoint(chatFrame, "TOPLEFT", UIParent, "BOTTOMLEFT", left, topY)
+        SetFramePoint(chatFrame, "BOTTOMRIGHT", UIParent, "BOTTOMLEFT", left + wid, topY - hgt)
+        anchorLeft, anchorTop = left, topY
         local curX, curY = GetCursorPosition()
         local es = chatFrame:GetEffectiveScale()
         startX, startY = curX / es, curY / es

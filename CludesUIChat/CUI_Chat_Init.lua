@@ -472,9 +472,9 @@ initFrame:SetScript("OnEvent", function(self)
             -- Hidden by visibility: lines and whispers land unseen, so they must
             -- not wake the fade (StartIdleFadeNow) and flash the chat on reveal.
             if not _visChatVisible then return end
-            local nowTime = GetTime()
-            if nowTime - _lastIdleReset < 1 then return end
-            _lastIdleReset = nowTime
+            local now = GetTime()
+            if now - _lastIdleReset < 1 then return end
+            _lastIdleReset = now
             if _idleMouseOver then
                 StopIdleFade()
             else
@@ -590,9 +590,9 @@ initFrame:SetScript("OnEvent", function(self)
                 local conf = CHAT.DB()
                 local key = conf and conf.whisperSoundKey
                 if not key or key == "none" or key == "mute" then return end
-                local nowTime = GetTime()
-                if nowTime - _whisperThrottle < 5 then return end
-                _whisperThrottle = nowTime
+                local now = GetTime()
+                if now - _whisperThrottle < 5 then return end
+                _whisperThrottle = now
                 local filePath = WHISPER_SOUND_PATHS[key]
                 if filePath then PlaySoundFile(filePath, "Master") end
             end)

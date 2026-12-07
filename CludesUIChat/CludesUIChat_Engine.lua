@@ -399,13 +399,13 @@ end
 -- the koKR report that produced CJKHeight. CreateFontFamilyMemberInfo has no
 -- spacing field, so it goes on the member object after creation.
 local CJK_SPACING = { korean = 3 }
-function CHAT.EngineFontFamily(ident, fontFile, px, fontFlags)
+function CHAT.EngineFontFamily(windowID, fontFile, px, fontFlags)
     fontFlags = fontFlags or ""
-    local family = FAMS[ident]
+    local family = FAMS[windowID]
     if family == false then return nil end -- failed once; never retry-loop
     if not family then
         if not CreateFontFamily then
-            FAMS[ident] = false
+            FAMS[windowID] = false
             return nil
         end
         local members = {
@@ -427,12 +427,12 @@ function CHAT.EngineFontFamily(ident, fontFile, px, fontFlags)
                 flags = fontFlags,
             }
         end
-        local success, created = pcall(CreateFontFamily, "CUIChatFontFamily" .. ident, members)
+        local success, created = pcall(CreateFontFamily, "CUIChatFontFamily" .. windowID, members)
         if not success or not created then
-            FAMS[ident] = false
+            FAMS[windowID] = false
             return nil
         end
-        FAMS[ident] = created
+        FAMS[windowID] = created
         family = created
     end
     local success = pcall(function()
@@ -979,8 +979,8 @@ end
 -- opens one installs the bridge and backfills our window from its buffer.
 local function IsChatFrameOpen(chatFrame)
     if chatFrame.isTemporary then return chatFrame.inUse == true end
-    local ident = chatFrame:GetID()
-    return ident > 0 and FCF_IsChatWindowIndexActive(ident)
+    local windowID = chatFrame:GetID()
+    return windowID > 0 and FCF_IsChatWindowIndexActive(windowID)
 end
 
 local function InstallBridge(chatFrame)
@@ -1288,7 +1288,7 @@ end
 -- BackFillMessage is one of the ScrollingMessageFrame methods Blizzard
 -- exposes to addons through the secure mixin, which elevates the call, so the
 -- replayed line is stored exactly as one of its own.
-function CHAT.EngineBackfillLine(chatFrame, text, red, green, blue, ident)
+function CHAT.EngineBackfillLine(chatFrame, text, red, green, blue, chatTypeID)
     local window = WINS[chatFrame]
     if not window then return false end
     -- DisplayText keeps replayed history consistent with the current
@@ -1296,8 +1296,8 @@ function CHAT.EngineBackfillLine(chatFrame, text, red, green, blue, ident)
     -- were captured already shortened. The SAME string lands on both
     -- surfaces, which is what keeps the zones under the rendered glyphs.
     local display = StripBNetLinks(DisplayText(text))
-    chatFrame:BackFillMessage(display, red, green, blue, ident)
-    window.smf:BackFillMessage(display, red, green, blue, ident)
+    chatFrame:BackFillMessage(display, red, green, blue, chatTypeID)
+    window.smf:BackFillMessage(display, red, green, blue, chatTypeID)
     return true
 end
 
