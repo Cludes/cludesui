@@ -3,7 +3,7 @@ local CUI = CludesUI
 -------------------------------------------------------------------------------
 --  CUI_Minimap_Info.lua - the clock, location and coordinates text.
 --
---  Their font, colours, where they sit around the map, and the functions that
+--  Their font, colors, where they sit around the map, and the functions that
 --  write them. The clock ticks every 10 seconds and the coordinates every half
 --  second (CUI_Minimap_Apply.lua runs the tickers); each writes its text only
 --  when the shown value changed. The location follows the zone events.
@@ -31,8 +31,8 @@ local function Profile() return SKIN.db and SKIN.db.profile.minimap end
 
 local function ApplyMinimapFont(text, size) CUI.ApplyModuleFont(text, nil, size, "minimap") end
 
--- The colour of the descriptive bits (the clock's AM/PM, "fps"/"ms"): the
--- accent, the chosen colour, or white; the values themselves stay white.
+-- The color of the descriptive bits (the clock's AM/PM, "fps"/"ms"): the
+-- accent, the chosen color, or white; the values themselves stay white.
 -- Returns r, g, b and the hex.
 local function GetDescColor(mp)
     local red, green, blue = 1, 1, 1
@@ -58,7 +58,7 @@ local function RefreshClockCVars()
 end
 
 -- Like the game's clock: 24 hour padded (01:04), 12 hour not (1:04 PM). The
--- AM/PM takes the descriptive colour only when that option is on.
+-- AM/PM takes the descriptive color only when that option is on.
 local shownClock -- the clock text as last written
 local function UpdateClock()
     if not clockFrame then return end
@@ -210,9 +210,9 @@ end
 -------------------------------------------------------------------------------
 --  Location
 -------------------------------------------------------------------------------
--- The zone's PvP state as a colour: friendly green, hostile / arena / combat
+-- The zone's PvP state as a color: friendly green, hostile / arena / combat
 -- red, sanctuary blue, contested or unknown yellow. The Info Bar's Location
--- block uses the same colours.
+-- block uses the same colors.
 local function GetZoneReactionColor()
     local pvp = C_PvP and C_PvP.GetZonePVPInfo and C_PvP.GetZonePVPInfo()
     if pvp == "friendly" then
@@ -228,7 +228,7 @@ end
 local shownLocation
 local function UpdateLocation()
     if not locationFrame or InCombatLockdown() then return end
-    -- The colour first: a setting change or a new ruleset repaints the same name.
+    -- The color first: a setting change or a new ruleset repaints the same name.
     local mp = Profile()
     if mp and mp.zoneReactiveColor then
         local red, green, blue = GetZoneReactionColor()

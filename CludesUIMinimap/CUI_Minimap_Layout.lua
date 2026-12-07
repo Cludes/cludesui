@@ -1283,7 +1283,7 @@ local function LayoutIndicatorFrames(mapFrame, profile, circleMode)
                 ungrouped[#ungrouped + 1] = { btn = button, order = sequence }
             end
         end
-        table.sort(ungrouped, function(lhs, rhs) return lhs.order < rhs.order end)
+        table.sort(ungrouped, function(a, b) return a.order < b.order end)
         for index, record in ipairs(ungrouped) do
             local button = record.btn
             -- Restore from flyout if needed

@@ -415,8 +415,8 @@ local function ApplyMinimap()
         texCircBorder:Show()
     end
 
-    -- Live-update border on accent change, only while the border actually resolves to the accent (accent swatch active, no class colour override).
-    -- Neither square frame on the Forever client draws an CUI border to recolour.
+    -- Live-update border on accent change, only while the border actually resolves to the accent (accent swatch active, no class color override).
+    -- Neither square frame on the Forever client draws an CUI border to recolor.
     if p.useClassColor and not p.borderUseClassColor and not SKIN._fvSquare then
         if not GetFFD(mapFrame).accentBorderCB then
             GetFFD(mapFrame).accentBorderCB = function(ar, ag, ab)
@@ -989,7 +989,7 @@ local function ApplyMinimap()
             end
             -- One FontString per SEGMENT ("58 FPS"): number+suffix rasterize in a single
             -- pass, so spacing can never wobble sub-pixel like two separately snapped
-            -- strings. Suffix colour rides an inline escape (Accented Text); SetFormattedText keeps formatting C-side with no template rebuilds.
+            -- strings. Suffix color rides an inline escape (Accented Text); SetFormattedText keeps formatting C-side with no template rebuilds.
             local fsFps, worldFs, fsLocal = MakeFS(12), MakeFS(12), MakeFS(12)
             fpsBack._fsAll = { fsFps, worldFs, fsLocal }
             local divWorld = MakeDivider()
@@ -998,7 +998,7 @@ local function ApplyMinimap()
             local floor = math.floor
             local function UpdateFPS(self)
                 local mapCfg = SKIN.db and SKIN.db.profile.minimap
-                -- Numbers render white; the "FPS"/"MS" suffixes take the description colour while FPS/MS is checked in Accented Text (default on).
+                -- Numbers render white; the "FPS"/"MS" suffixes take the description color while FPS/MS is checked in Accented Text (default on).
                 local hex = "ffffff"
                 if (mapCfg and mapCfg.fpsColorSuffix) ~= false then
                     local _, _, _, hgt = GetDescColor(mapCfg)
@@ -1126,7 +1126,7 @@ local function ApplyMinimap()
     end
 
     -- Instance Difficulty as Text: compact "20M" readout replacing the Blizzard flag
-    -- (suppressed above while enabled); event-driven, zero cost while disabled. Count renders white, letter follows the description colour (as FPS/MS suffixes).
+    -- (suppressed above while enabled); event-driven, zero cost while disabled. Count renders white, letter follows the description color (as FPS/MS suffixes).
     if p.diffTextEnabled then
         if not difficultyText then
             difficultyText = CreateFrame("Frame", nil, mapFrame)
@@ -1163,7 +1163,7 @@ local function ApplyMinimap()
             local GARRISON = IdSet([[
                 1152 1153 1154 1158 1159 1160 1330 1331
             ]])
-            -- Difficulty (Reactive): letter colours by tier (normal/scenarios bronze like delves, heroic blue, mythic purple, keystones legendary orange).
+            -- Difficulty (Reactive): letter colors by tier (normal/scenarios bronze like delves, heroic blue, mythic purple, keystones legendary orange).
             local REACTIVE_HEX = {
                 N = "c69b6d",
                 H = "0070dd",
@@ -1189,7 +1189,7 @@ local function ApplyMinimap()
                     result:SetText("")
                     return
                 end
-                -- Letter colour follows Accented Text: Reactive = tier colour, plain Difficulty = flat accent/custom, neither = white; Reactive wins.
+                -- Letter color follows Accented Text: Reactive = tier color, plain Difficulty = flat accent/custom, neither = white; Reactive wins.
                 local reactive = mp2.diffTextReactive
                 local hex = "ffffff"
                 if not reactive and mp2.diffTextAccent then

@@ -148,7 +148,7 @@ local function CollectFlyoutButtons()
     end
     table.sort(
         collected,
-        function(lhs, rhs) return GetMinimapButtonLabel(lhs):lower() < GetMinimapButtonLabel(rhs):lower() end
+        function(a, b) return GetMinimapButtonLabel(a):lower() < GetMinimapButtonLabel(b):lower() end
     )
     return collected
 end
@@ -248,9 +248,9 @@ local function LayoutFlyoutButtons()
     -- overhangs each button by 3px, leaving 5px of visible clearance.
     local margin = boxes and FLYOUT_PADDING or 8
     local cols = math.min(total, FLYOUT_COLS)
-    local rowList = math.ceil(total / cols)
+    local rowCount = math.ceil(total / cols)
     local pw = margin * 2 + cols * btnSize + (cols - 1) * FLYOUT_PADDING
-    local ph = margin * 2 + rowList * btnSize + (rowList - 1) * FLYOUT_PADDING
+    local ph = margin * 2 + rowCount * btnSize + (rowCount - 1) * FLYOUT_PADDING
     flyoutPanel:SetSize(pw, ph)
 
     for index, button in ipairs(buttons) do
@@ -267,9 +267,9 @@ local function LayoutFlyoutButtons()
             }
         end
 
-        local colour = (index - 1) % cols
+        local col = (index - 1) % cols
         local row = math.floor((index - 1) / cols)
-        local xOff = margin + colour * (btnSize + FLYOUT_PADDING)
+        local xOff = margin + col * (btnSize + FLYOUT_PADDING)
         local yOff = -(margin + row * (btnSize + FLYOUT_PADDING))
 
         button:SetParent(flyoutPanel)

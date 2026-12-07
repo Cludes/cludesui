@@ -245,7 +245,7 @@ do
         backdrop:SetColorTexture(0.067, 0.067, 0.067, 0.95)
         CUI.MakeBorder(m, 1, 1, 1, 0.15, CUI.PanelPP)
 
-        local function MakeItem(textValue, yOff, onClick)
+        local function MakeItem(label, yOff, onClick)
             local widget = CreateFrame("Button", nil, m)
             widget:RegisterForClicks("AnyUp")
             widget:SetPoint("TOPLEFT", m, "TOPLEFT", PAD, yOff)
@@ -265,7 +265,7 @@ do
             fontStr:SetFont(TipFont(), 11, "")
             fontStr:SetJustifyH("LEFT")
             fontStr:SetPoint("LEFT", widget, "LEFT", 6, 0)
-            fontStr:SetText(textValue)
+            fontStr:SetText(label)
         end
 
         -- Whisper(charName, bnetName); Invite always uses the character name.
@@ -528,9 +528,9 @@ do
             heading:Show()
             nextY = nextY - FTT_HDR_H - 5 -- spacing below header
 
-            local isShown = #sec.list
-            if maxRows > 0 and isShown > maxRows then isShown = maxRows end
-            for i = 1, isShown do
+            local count = #sec.list
+            if maxRows > 0 and count > maxRows then count = maxRows end
+            for i = 1, count do
                 local e = sec.list[i]
                 lineIndex = lineIndex + 1
                 local line = EnsureFTTRow(lineIndex)
@@ -846,9 +846,9 @@ local function GetCalendarLockoutEntries()
 
     if #entries == 0 then return end
 
-    table.sort(entries, function(lhs, rhs)
-        if lhs.name ~= rhs.name then return lhs.name < rhs.name end
-        return lhs.tierOrder < rhs.tierOrder
+    table.sort(entries, function(a, b)
+        if a.name ~= b.name then return a.name < b.name end
+        return a.tierOrder < b.tierOrder
     end)
     return entries
 end

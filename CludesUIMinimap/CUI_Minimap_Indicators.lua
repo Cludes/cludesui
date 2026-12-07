@@ -138,10 +138,10 @@ local function GetOrderedWeeklyActivities(activityType)
         ordered[index] = activities[index]
     end
 
-    table.sort(ordered, function(lhs, rhs)
-        local aIndex = lhs and lhs.index or 0
-        local bIndex = rhs and rhs.index or 0
-        if aIndex == bIndex then return (lhs and lhs.threshold or 0) < (rhs and rhs.threshold or 0) end
+    table.sort(ordered, function(a, b)
+        local aIndex = a and a.index or 0
+        local bIndex = b and b.index or 0
+        if aIndex == bIndex then return (a and a.threshold or 0) < (b and b.threshold or 0) end
         return aIndex < bIndex
     end)
 
@@ -243,11 +243,11 @@ local function GetVaultTooltip()
     -- 3 data rows x 4 columns (label + 3 tokens)
     for row = 1, 3 do
         _vaultTTRows[row] = {}
-        for colour = 0, 3 do
+        for col = 0, 3 do
             local fontStr = frame:CreateFontString(nil, "OVERLAY")
             fontStr:SetFont("Fonts\\FRIZQT__.TTF", 11, "") -- placeholder, updated on show
             fontStr:SetJustifyH("LEFT")
-            _vaultTTRows[row][colour] = fontStr
+            _vaultTTRows[row][col] = fontStr
         end
     end
 
@@ -272,7 +272,7 @@ local function ShowVaultTooltip(anchor)
         and Enum.WeeklyRewardChestThresholdType.World
     ) or 6
 
-    local rowList = {
+    local rowData = {
         BuildVaultRowData(CUI.L("Raids"), raidType, true),
         BuildVaultRowData(CUI.L("Mythic+"), dungeonType, false),
         BuildVaultRowData(CUI.L("World"), worldType, false),
@@ -285,17 +285,17 @@ local function ShowVaultTooltip(anchor)
     local fontFile = (CUI.GetFontPath("minimap")) or "Fonts\\FRIZQT__.TTF"
     local fontFlags = (CUI.GetFontOutlineFlag("minimap")) or ""
     tooltip._title:SetFont(fontFile, 11, fontFlags)
-    for region = 1, 3 do
-        _vaultTTRows[region][0]:SetFont(fontFile, 11, fontFlags)
+    for row = 1, 3 do
+        _vaultTTRows[row][0]:SetFont(fontFile, 11, fontFlags)
         for c = 1, 3 do
-            _vaultTTRows[region][c]:SetFont(fontFile, 10, fontFlags)
+            _vaultTTRows[row][c]:SetFont(fontFile, 10, fontFlags)
         end
     end
 
     local colWidths = { 0, 0, 0, 0 }
-    for region = 1, 3 do
-        local rd = rowList[region]
-        local labelFS = _vaultTTRows[region][0]
+    for row = 1, 3 do
+        local rd = rowData[row]
+        local labelFS = _vaultTTRows[row][0]
         labelFS:SetText(rd.label)
         labelFS:SetTextColor(0.812, 0.592, 0.212, 1)
         local wid = labelFS:GetStringWidth() or 0
@@ -303,7 +303,7 @@ local function ShowVaultTooltip(anchor)
 
         for c = 1, 3 do
             local tk = rd.tokens[c]
-            local fontStr = _vaultTTRows[region][c]
+            local fontStr = _vaultTTRows[row][c]
             fontStr:SetText(tk.text)
             local tr, tg, tb = GetVaultTokenColor(tk.state)
             fontStr:SetTextColor(tr, tg, tb, 1)
@@ -319,11 +319,11 @@ local function ShowVaultTooltip(anchor)
     end
     local totalW = colX[4] + colWidths[4] + VAULT_PAD
 
-    for region = 1, 3 do
-        local posY = -(titleTop + (region - 1) * VAULT_ROW_H)
+    for row = 1, 3 do
+        local posY = -(titleTop + (row - 1) * VAULT_ROW_H)
         for c = 0, 3 do
-            _vaultTTRows[region][c]:ClearAllPoints()
-            _vaultTTRows[region][c]:SetPoint("TOPLEFT", tooltip, "TOPLEFT", colX[c + 1], posY)
+            _vaultTTRows[row][c]:ClearAllPoints()
+            _vaultTTRows[row][c]:SetPoint("TOPLEFT", tooltip, "TOPLEFT", colX[c + 1], posY)
         end
     end
 
