@@ -184,6 +184,11 @@ end
 function Kit.SecureButton(hostFrame, name, textValue, wid, hgt, options)
     local widget = CreateFrame("Button", name, hostFrame, "SecureActionButtonTemplate")
     widget:RegisterForClicks("LeftButtonUp")
+    -- Act on the up-click whatever the "cast on key down" setting: with it on
+    -- (the default) the secure action otherwise waits for a down-click this
+    -- button never registers, and nothing happens. A caller that registers
+    -- down-clicks instead sets useOnKeyDown back to true.
+    widget:SetAttribute("useOnKeyDown", false)
     return StyleButton(widget, textValue, wid, hgt, nil, options)
 end
 

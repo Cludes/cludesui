@@ -364,6 +364,9 @@ local function BuildBar()
     end
     assignButton = Kit.SecureButton(bar, "CludesUICCAssign", "CC", 44, BTN, { key = "essentials" })
     assignButton:RegisterForClicks("AnyDown")
+    -- Down-clicks only, so the action runs on the down-click whatever the
+    -- "cast on key down" setting (Kit.SecureButton defaults to up-clicks).
+    assignButton:SetAttribute("useOnKeyDown", true)
     assignButton:SetAttribute("type", "macro")
     assignButton:SetAttribute("macrotext", "")
     assignButton:SetPoint("LEFT", x, 0)

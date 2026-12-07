@@ -688,6 +688,10 @@ local function Row(i)
     row = CreateFrame("Button", nil, win, "SecureActionButtonTemplate")
     row:SetSize(W - 12, ROW_H)
     row:RegisterForClicks("AnyUp")
+    -- Target on the up-click whatever the "cast on key down" setting (with it
+    -- on, the default, a left-click never ran the target macro). Down-clicks
+    -- stay unregistered so Shift/Ctrl-click toggle once, not twice.
+    row:SetAttribute("useOnKeyDown", false)
     row:SetAttribute("type1", "macro")
     row.bg = row:CreateTexture(nil, "BACKGROUND")
     row.bg:SetAllPoints()

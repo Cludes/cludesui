@@ -32,3 +32,21 @@ OUT:write(("== stats: %s\n"):format(tostring(stats.count:GetText())))
 Run("watch Tamsin Vale: ninja looted")
 Run("watchlist")
 Run("watch Tamsin Vale")
+
+-- The list rows are secure target buttons: open the window, step to the
+-- Kill on Sight tab (Grimbash and Velra), read a row's click setup.
+SlashCmdList.CUIPVP("")
+local pvpWin = _G.CludesUIPvP
+local nextTab
+for _, child in ipairs({ pvpWin:GetChildren() }) do
+    if child.t and child.t:GetText() == ">" then nextTab = child end
+end
+nextTab:GetScript("OnClick")(nextTab)
+nextTab:GetScript("OnClick")(nextTab)
+for _, child in ipairs({ pvpWin:GetChildren() }) do
+    if child:IsShown() and child.GetAttribute and child:GetAttribute("type1") == "macro" then
+        OUT:write(("== row %s: useOnKeyDown %s, macro %s" .. string.char(10)):format(tostring(child.player),
+            tostring(child:GetAttribute("useOnKeyDown")), (tostring(child:GetAttribute("macrotext1")):gsub(string.char(10), " / "))))
+        break
+    end
+end
