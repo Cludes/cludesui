@@ -780,9 +780,9 @@ local function CreateHeader()
     -- the search (CUI_Bags.SetSearchText), so both windows show the same filter.
     local searchChanged = CUI_Bags.WatchSearchBox(searchBox, CUI_Bags.SetSearchText)
     searchBox:SetScript("OnTextChanged", function(self, userInput)
-        local textValue = self:GetText()
-        placeholder:SetShown(textValue == "")
-        clearBtn:SetShown(textValue ~= "")
+        local text = self:GetText()
+        placeholder:SetShown(text == "")
+        clearBtn:SetShown(text ~= "")
         searchChanged(userInput)
     end)
 

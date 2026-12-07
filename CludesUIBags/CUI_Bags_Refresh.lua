@@ -112,11 +112,11 @@ do
         local hint = self:GetParent()._hintText
         if hint then CUI.ShowWidgetTooltip(self, hint) end
     end
-    function mod.SetHeaderHint(heading, textValue)
-        heading._hintText = textValue
+    function mod.SetHeaderHint(heading, text)
+        heading._hintText = text
         local hit = heading._hintHit
         if not hit then
-            if not textValue then return end
+            if not text then return end
             hit = CreateFrame("Frame", nil, heading)
             hit:SetPoint("TOPLEFT", heading._label, "TOPLEFT", 0, 2)
             hit:SetPoint("BOTTOMRIGHT", heading._label, "BOTTOMRIGHT", 0, -2)
@@ -126,7 +126,7 @@ do
             hit:SetMouseClickEnabled(false)
             heading._hintHit = hit
         end
-        hit:SetMouseMotionEnabled(textValue ~= nil and mod.PassClicks(hit))
+        hit:SetMouseMotionEnabled(text ~= nil and mod.PassClicks(hit))
     end
 end
 
@@ -137,25 +137,25 @@ end
 -- like _hideBtn; hidden by the per-refresh header reset.
 local function ShowRecentClearButton(heading, hideBtn)
     if not heading._clearBtn then
-        local callback = CreateFrame("Button", nil, heading)
-        callback:SetSize(34, 16)
-        callback._fs = callback:CreateFontString(nil, "OVERLAY")
-        SetBagFont(callback._fs, 9)
-        callback._fs:SetAllPoints()
-        callback._fs:SetText(CludesUI.L("Clear"))
-        callback._fs:SetTextColor(0.5, 0.5, 0.5, 0.7)
-        callback:SetScript("OnEnter", function(self)
+        local clearBtn = CreateFrame("Button", nil, heading)
+        clearBtn:SetSize(34, 16)
+        clearBtn._fs = clearBtn:CreateFontString(nil, "OVERLAY")
+        SetBagFont(clearBtn._fs, 9)
+        clearBtn._fs:SetAllPoints()
+        clearBtn._fs:SetText(CludesUI.L("Clear"))
+        clearBtn._fs:SetTextColor(0.5, 0.5, 0.5, 0.7)
+        clearBtn:SetScript("OnEnter", function(self)
             self._fs:SetTextColor(1, 1, 1, 0.9)
             CUI.ShowWidgetTooltip(self, "Clears the Recent Items list.")
         end)
-        callback:SetScript("OnLeave", function(self)
+        clearBtn:SetScript("OnLeave", function(self)
             self._fs:SetTextColor(0.5, 0.5, 0.5, 0.7)
             CUI.HideWidgetTooltip()
         end)
-        callback:SetScript("OnClick", function()
+        clearBtn:SetScript("OnClick", function()
             if CUI_Bags.ClearRecentItems then CUI_Bags:ClearRecentItems() end
         end)
-        heading._clearBtn = callback
+        heading._clearBtn = clearBtn
     end
     heading._clearBtn:ClearAllPoints()
     if hideBtn then
@@ -1275,11 +1275,11 @@ function CUI_BagsReagent:RefreshInventory()
                 end
             end
 
-            local colour = (i - 1) % REAGENT_COLUMNS
+            local col = (i - 1) % REAGENT_COLUMNS
             local row = math.floor((i - 1) / REAGENT_COLUMNS)
             hostFrame:SetPoint(
                 "TOPLEFT",
-                startX + (colour * (SLOT_SIZE + SPACING)),
+                startX + (col * (SLOT_SIZE + SPACING)),
                 startY - (row * (SLOT_SIZE + SPACING))
             )
         end

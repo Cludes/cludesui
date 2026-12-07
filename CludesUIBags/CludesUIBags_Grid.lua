@@ -183,12 +183,12 @@ end
 -------------------------------------------------------------------------------
 --  RenderButton
 -------------------------------------------------------------------------------
-local function RenderButton(button, payload, _, colour, row, startX, currentY, _, interactiveEmpties)
+local function RenderButton(button, payload, _, col, row, startX, currentY, _, interactiveEmpties)
     local hostFrame = button:GetParent()
     hostFrame:ClearAllPoints()
     hostFrame:SetPoint(
         "TOPLEFT",
-        startX + (colour * (SLOT_SIZE + SPACING)),
+        startX + (col * (SLOT_SIZE + SPACING)),
         currentY - (row * (SLOT_SIZE + SPACING))
     )
     hostFrame:Show()
@@ -683,11 +683,11 @@ function mod.RenderGridView(
             pad:SetParent(childFrame)
             pad:ClearAllPoints()
             local totalIdx = itemTotal + p
-            local colour = (totalIdx - 1) % colCount
+            local col = (totalIdx - 1) % colCount
             local row = math.floor((totalIdx - 1) / colCount)
             pad:SetPoint(
                 "TOPLEFT",
-                startX + (colour * (SLOT_SIZE + SPACING)),
+                startX + (col * (SLOT_SIZE + SPACING)),
                 nextY - (row * (SLOT_SIZE + SPACING))
             )
             mod.PaintSlotBackground(pad._bg, 0.35)
@@ -702,9 +702,9 @@ function mod.RenderGridView(
             local button = GetOrCreateSlot(slotIndex)
             if button then -- nil during combat (avoids minting tainted secure buttons)
                 button:GetParent():SetParent(childFrame)
-                local colour = (jdx - 1) % colCount
+                local col = (jdx - 1) % colCount
                 local row = math.floor((jdx - 1) / colCount)
-                RenderButton(button, payload, slotIndex, colour, row, startX, nextY, colCount)
+                RenderButton(button, payload, slotIndex, col, row, startX, nextY, colCount)
             end
         end
         local leftover = num % colCount
@@ -810,13 +810,13 @@ function mod.RenderGridView(
                     local button = GetOrCreateSlot(slotIndex)
                     if button then
                         button:GetParent():SetParent(childFrame)
-                        local colour = (itemIndex - 1) % span
+                        local col = (itemIndex - 1) % span
                         local row = math.floor((itemIndex - 1) / span)
                         RenderButton(
                             button,
                             payload,
                             slotIndex,
-                            colour,
+                            col,
                             row,
                             startX + startOffset,
                             rowTop - headerGap,
@@ -831,13 +831,13 @@ function mod.RenderGridView(
                     if assignSlot then
                         assignSlot:GetParent():SetParent(childFrame)
                         local itemIndex = #catBucket.items + 1
-                        local colour = (itemIndex - 1) % span
+                        local col = (itemIndex - 1) % span
                         local row = math.floor((itemIndex - 1) / span)
                         RenderButton(
                             assignSlot,
                             { bag = 0, slot = 0 },
                             slotIndex,
-                            colour,
+                            col,
                             row,
                             startX + startOffset,
                             rowTop - headerGap,
@@ -983,9 +983,9 @@ function mod.RenderGridView(
                     local button = GetOrCreateSlot(slotIndex)
                     if button then -- nil during combat (avoids minting tainted secure buttons)
                         button:GetParent():SetParent(childFrame)
-                        local colour = (jdx - 1) % colCount
+                        local col = (jdx - 1) % colCount
                         local row = math.floor((jdx - 1) / colCount)
-                        RenderButton(button, payload, slotIndex, colour, row, startX, nextY, colCount)
+                        RenderButton(button, payload, slotIndex, col, row, startX, nextY, colCount)
                     end
                 end
                 local pinItemCount = #pinItems
@@ -995,13 +995,13 @@ function mod.RenderGridView(
                     local pinSlot = GetOrCreateSlot(slotIndex)
                     if pinSlot then -- nil during combat (avoids minting tainted secure buttons)
                         pinSlot:GetParent():SetParent(childFrame)
-                        local colour = (pinIdx - 1) % colCount
+                        local col = (pinIdx - 1) % colCount
                         local row = math.floor((pinIdx - 1) / colCount)
                         RenderButton(
                             pinSlot,
                             { bag = 0, slot = 0 },
                             slotIndex,
-                            colour,
+                            col,
                             row,
                             startX,
                             nextY,
@@ -1086,9 +1086,9 @@ function mod.RenderGridView(
                     local button = GetOrCreateSlot(slotIndex)
                     if button then -- nil during combat (avoids minting tainted secure buttons)
                         button:GetParent():SetParent(childFrame)
-                        local colour = (jdx - 1) % colCount
+                        local col = (jdx - 1) % colCount
                         local row = math.floor((jdx - 1) / colCount)
-                        RenderButton(button, payload, slotIndex, colour, row, startX, nextY, colCount)
+                        RenderButton(button, payload, slotIndex, col, row, startX, nextY, colCount)
                     end
                 end
                 local recItemCount = #recentList
@@ -1124,9 +1124,9 @@ function mod.RenderGridView(
                 local button = GetOrCreateSlot(slotIndex)
                 if button then -- nil during combat (avoids minting tainted secure buttons)
                     button:GetParent():SetParent(childFrame)
-                    local colour = (i - 1) % colCount
+                    local col = (i - 1) % colCount
                     local row = math.floor((i - 1) / colCount)
-                    RenderButton(button, payload, slotIndex, colour, row, startX, nextY, colCount, true)
+                    RenderButton(button, payload, slotIndex, col, row, startX, nextY, colCount, true)
                 end
             end
             local rowList = math.ceil(#slotList / colCount)
@@ -1222,9 +1222,9 @@ function mod.RenderGridView(
                     local button = GetOrCreateSlot(slotIndex)
                     if button then -- nil during combat (avoids minting tainted secure buttons)
                         button:GetParent():SetParent(childFrame)
-                        local colour = (i - 1) % colCount
+                        local col = (i - 1) % colCount
                         local row = math.floor((i - 1) / colCount)
-                        RenderButton(button, payload, slotIndex, colour, row, startX, nextY, colCount, true)
+                        RenderButton(button, payload, slotIndex, col, row, startX, nextY, colCount, true)
                     end
                 end
                 local reagRows = math.ceil(#reagentSlotList / colCount)
@@ -1399,12 +1399,12 @@ function mod.RenderGridView(
                                     local aSlot = GetOrCreateSlot(slotIndex)
                                     if aSlot then
                                         aSlot:GetParent():SetParent(childFrame)
-                                        local colour = leftover
+                                        local col = leftover
                                         RenderButton(
                                             aSlot,
                                             { bag = 0, slot = 0 },
                                             slotIndex,
-                                            colour,
+                                            col,
                                             0,
                                             startX,
                                             nextY,
@@ -1433,9 +1433,9 @@ function mod.RenderGridView(
                 local button = GetOrCreateSlot(slotIndex)
                 if button then
                     button:GetParent():SetParent(childFrame)
-                    local colour = (jdx - 1) % colCount
+                    local col = (jdx - 1) % colCount
                     local row = math.floor((jdx - 1) / colCount)
-                    RenderButton(button, payload, slotIndex, colour, row, startX, nextY, colCount)
+                    RenderButton(button, payload, slotIndex, col, row, startX, nextY, colCount)
                 end
             end
 
@@ -1446,13 +1446,13 @@ function mod.RenderGridView(
                 local pinSlot = GetOrCreateSlot(slotIndex)
                 if pinSlot then
                     pinSlot:GetParent():SetParent(childFrame)
-                    local colour = (pinIdx - 1) % colCount
+                    local col = (pinIdx - 1) % colCount
                     local row = math.floor((pinIdx - 1) / colCount)
                     RenderButton(
                         pinSlot,
                         { bag = 0, slot = 0 },
                         slotIndex,
-                        colour,
+                        col,
                         row,
                         startX,
                         nextY,
@@ -1482,13 +1482,13 @@ function mod.RenderGridView(
                     local aSlot = GetOrCreateSlot(slotIndex)
                     if aSlot then
                         aSlot:GetParent():SetParent(childFrame)
-                        local colour = (aIdx - 1) % colCount
+                        local col = (aIdx - 1) % colCount
                         local row = math.floor((aIdx - 1) / colCount)
                         RenderButton(
                             aSlot,
                             { bag = 0, slot = 0 },
                             slotIndex,
-                            colour,
+                            col,
                             row,
                             startX,
                             nextY,
@@ -1744,13 +1744,13 @@ function mod.RenderGridView(
                                 local button = GetOrCreateSlot(slotIndex)
                                 if button then
                                     button:GetParent():SetParent(childFrame)
-                                    local colour = (jdx - 1) % colCount
+                                    local col = (jdx - 1) % colCount
                                     local row = math.floor((jdx - 1) / colCount)
                                     RenderButton(
                                         button,
                                         payload,
                                         slotIndex,
-                                        colour,
+                                        col,
                                         row,
                                         startX,
                                         nextY,
@@ -1767,13 +1767,13 @@ function mod.RenderGridView(
                                 local aSlot = GetOrCreateSlot(slotIndex)
                                 if aSlot then -- nil during combat (avoids minting tainted secure buttons)
                                     aSlot:GetParent():SetParent(childFrame)
-                                    local colour = (aIdx - 1) % colCount
+                                    local col = (aIdx - 1) % colCount
                                     local row = math.floor((aIdx - 1) / colCount)
                                     RenderButton(
                                         aSlot,
                                         { bag = 0, slot = 0 },
                                         slotIndex,
-                                        colour,
+                                        col,
                                         row,
                                         startX,
                                         nextY,
@@ -1895,9 +1895,9 @@ function mod.RenderGridView(
                                 placeholder = cat2.name,
                                 confirmText = "Rename",
                                 cancelText = "Cancel",
-                                onConfirm = function(textValue)
-                                    if textValue and textValue ~= "" then
-                                        CUI_CategoryManager:RenameCategory(ci, textValue)
+                                onConfirm = function(text)
+                                    if text and text ~= "" then
+                                        CUI_CategoryManager:RenameCategory(ci, text)
                                         CUI_Bags:RefreshInventory()
                                     end
                                 end,
@@ -1991,9 +1991,9 @@ function mod.RenderGridView(
                     local button = GetOrCreateSlot(slotIndex)
                     if button then
                         button:GetParent():SetParent(childFrame)
-                        local colour = (i - 1) % colCount
+                        local col = (i - 1) % colCount
                         local row = math.floor((i - 1) / colCount)
-                        RenderButton(button, payload, slotIndex, colour, row, startX, nextY, colCount)
+                        RenderButton(button, payload, slotIndex, col, row, startX, nextY, colCount)
                     end
                 end
 

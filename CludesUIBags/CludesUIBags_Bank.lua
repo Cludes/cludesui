@@ -332,9 +332,9 @@ end)
 -- Both windows repaint when the game reports the search (CUI_Bags.SetSearchText).
 local bankSearchChanged = CUI_Bags.WatchSearchBox(searchBox, CUI_Bags.SetSearchText)
 searchBox:SetScript("OnTextChanged", function(self, userInput)
-    local textValue = self:GetText()
-    searchPlaceholder:SetShown(textValue == "")
-    clearSearchBtn:SetShown(textValue ~= "")
+    local text = self:GetText()
+    searchPlaceholder:SetShown(text == "")
+    clearSearchBtn:SetShown(text ~= "")
     bankSearchChanged(userInput)
 end)
 
@@ -1732,17 +1732,17 @@ do
         local bandH = mod.CompactBandHeight(LABEL_SIZE)
         local k = 0
         for g = 1, num do
-            local textValue = labelText[g]
-            if textValue then
+            local text = labelText[g]
+            if text then
                 k = k + 1
-                labelW[g] = mod.CompactMeasureLabel(mod.CompactLabel(pool, k, BankWin), textValue, LABEL_SIZE)
+                labelW[g] = mod.CompactMeasureLabel(mod.CompactLabel(pool, k, BankWin), text, LABEL_SIZE)
                 local leftEdge = labelEntries[k]
                 if not leftEdge then
                     leftEdge = {
                         isHeader = true,
                         compact = true,
                         headerIdx = k,
-                        label = textValue,
+                        label = text,
                         textW = 0,
                         x = 0,
                         y = 0,
@@ -2009,8 +2009,8 @@ end
 local function ClassifyOnce(slotArray)
     local catBuckets = BuildCategoryBuckets(slotArray)
     if not catBuckets then return nil end
-    for containerInfo, callback in ipairs(catBuckets) do
-        for _, sl in ipairs(callback.slots) do
+    for containerInfo, bucket in ipairs(catBuckets) do
+        for _, sl in ipairs(bucket.slots) do
             sl._catBucket = containerInfo
         end
     end
@@ -2033,10 +2033,10 @@ local function RegroupByCategory(catBuckets, slotArray)
         end
     end
     local result = {}
-    for containerInfo, callback in ipairs(catBuckets) do
+    for containerInfo, bucket in ipairs(catBuckets) do
         local entries = byIdx[containerInfo]
         if entries and #entries > 0 then
-            result[#result + 1] = { cat = callback.cat, label = callback.label, slots = entries }
+            result[#result + 1] = { cat = bucket.cat, label = bucket.label, slots = entries }
         end
     end
     return result
@@ -2058,13 +2058,13 @@ local function BuildBankCategoryIndex(tabList, passes)
     local catBuckets = ClassifyOnce(slotTable)
     if not catBuckets then return nil end
     local position = { list = catBuckets, byKey = {}, detailByKey = {} }
-    for _, callback in ipairs(catBuckets) do
-        local sortKey = callback.cat._defaultName
+    for _, bucket in ipairs(catBuckets) do
+        local sortKey = bucket.cat._defaultName
         if sortKey then
-            position.byKey[sortKey] = callback
-            local mode = DetailModeForCategory(callback.cat)
+            position.byKey[sortKey] = bucket
+            local mode = DetailModeForCategory(bucket.cat)
             if mode then
-                local bagSlot = BuildBankBuckets(callback.slots, mode)
+                local bagSlot = BuildBankBuckets(bucket.slots, mode)
                 -- A single bucket is the whole category; no point offering it.
                 if #bagSlot > 1 then position.detailByKey[sortKey] = bagSlot end
             end
@@ -2078,17 +2078,17 @@ local function GetSelectionSlots()
     if not _catSel or not _catIndex then return nil end
     if _catSel.group then
         local result = {}
-        for _, callback in ipairs(_catIndex.list) do
-            if callback.cat.groupName == _catSel.group then
-                for _, sl in ipairs(callback.slots) do
+        for _, bucket in ipairs(_catIndex.list) do
+            if bucket.cat.groupName == _catSel.group then
+                for _, sl in ipairs(bucket.slots) do
                     result[#result + 1] = sl
                 end
             end
         end
         return result
     end
-    local callback = _catIndex.byKey[_catSel.key]
-    if not callback then return {} end
+    local bucket = _catIndex.byKey[_catSel.key]
+    if not bucket then return {} end
     if _catSel.detail then
         local bagSlot = _catIndex.detailByKey[_catSel.key]
         if bagSlot then
@@ -2098,7 +2098,7 @@ local function GetSelectionSlots()
         end
         return {}
     end
-    return callback.slots
+    return bucket.slots
 end
 
 -------------------------------------------------------------------------------
@@ -2350,13 +2350,13 @@ function BankWin:RefreshBank()
             }
             nextY = nextY - 22
             for vi, slot in ipairs(slotArray) do
-                local colour = (vi - 1) % COLUMNS
+                local col = (vi - 1) % COLUMNS
                 local line = math.floor((vi - 1) / COLUMNS)
                 _layout[#_layout + 1] = {
                     bagID = slot.bagID,
                     slot = slot.slot,
                     _cachedInfo = slot._cachedInfo,
-                    x = startX + (colour * (SLOT_SIZE + SPACING)),
+                    x = startX + (col * (SLOT_SIZE + SPACING)),
                     y = nextY - (line * (SLOT_SIZE + SPACING)),
                 }
             end
@@ -2385,13 +2385,13 @@ function BankWin:RefreshBank()
 
     local function EmitSlots(entries)
         for vi, sl in ipairs(entries) do
-            local colour = (vi - 1) % COLUMNS
+            local col = (vi - 1) % COLUMNS
             local line = math.floor((vi - 1) / COLUMNS)
             _layout[#_layout + 1] = {
                 bagID = sl.bagID,
                 slot = sl.slot,
                 _cachedInfo = sl._cachedInfo,
-                x = startX + (colour * (SLOT_SIZE + SPACING)),
+                x = startX + (col * (SLOT_SIZE + SPACING)),
                 y = nextY - (line * (SLOT_SIZE + SPACING)),
             }
         end
@@ -2402,16 +2402,16 @@ function BankWin:RefreshBank()
     -- One category, plus its detail split when it has one. A split that yields a
     -- single bucket is collapsed -- "Armor (1) > Chest (1)" is a header for
     -- nothing, and at three levels deep that noise adds up fast.
-    local function LayoutCategoryBucket(callback, depth)
-        EmitHeader(callback.label, #callback.slots, depth)
-        local mode = DetailModeForCategory(callback.cat)
+    local function LayoutCategoryBucket(bucket, depth)
+        EmitHeader(bucket.label, #bucket.slots, depth)
+        local mode = DetailModeForCategory(bucket.cat)
         if not mode then
-            EmitSlots(callback.slots)
+            EmitSlots(bucket.slots)
             return
         end
-        local buckets = BuildBankBuckets(callback.slots, mode)
+        local buckets = BuildBankBuckets(bucket.slots, mode)
         if #buckets < 2 then
-            EmitSlots(callback.slots)
+            EmitSlots(bucket.slots)
             return
         end
         for _, b in ipairs(buckets) do
@@ -2432,8 +2432,8 @@ function BankWin:RefreshBank()
             EmitSlots(slotArray)
             return
         end
-        for _, callback in ipairs(catBuckets) do
-            LayoutCategoryBucket(callback, depth)
+        for _, bucket in ipairs(catBuckets) do
+            LayoutCategoryBucket(bucket, depth)
         end
     end
 
@@ -2498,8 +2498,8 @@ function BankWin:RefreshBank()
                 EmitSlots(entries)
                 return
             end
-            local callback = _catIndex and _catIndex.byKey[_catSel.key]
-            local mode = callback and DetailModeForCategory(callback.cat)
+            local bucket = _catIndex and _catIndex.byKey[_catSel.key]
+            local mode = bucket and DetailModeForCategory(bucket.cat)
             if mode then
                 local bagSlot = BuildBankBuckets(entries, mode)
                 if #bagSlot > 1 then
@@ -2574,13 +2574,13 @@ function BankWin:RefreshBank()
                             slotBtn = vi
                             cachedInfo = shownSlots[vi] and shownSlots[vi]._cachedInfo
                         end
-                        local colour = (vi - 1) % COLUMNS
+                        local col = (vi - 1) % COLUMNS
                         local line = math.floor((vi - 1) / COLUMNS)
                         _layout[#_layout + 1] = {
                             bagID = tabBtn.bagID,
                             slot = slotBtn,
                             _cachedInfo = cachedInfo,
-                            x = startX + (colour * (SLOT_SIZE + SPACING)),
+                            x = startX + (col * (SLOT_SIZE + SPACING)),
                             y = nextY - (line * (SLOT_SIZE + SPACING)),
                         }
                     end
@@ -2664,13 +2664,13 @@ function BankWin:RefreshBank()
             local count = #shownSlots
             for vi = 1, count do
                 local slotView = shownSlots[vi]
-                local colour = (vi - 1) % COLUMNS
+                local col = (vi - 1) % COLUMNS
                 local line = math.floor((vi - 1) / COLUMNS)
                 _layout[#_layout + 1] = {
                     bagID = tabBtn.bagID,
                     slot = slotView.slot,
                     _cachedInfo = slotView._cachedInfo,
-                    x = startX + (colour * (SLOT_SIZE + SPACING)),
+                    x = startX + (col * (SLOT_SIZE + SPACING)),
                     y = nextY - (line * (SLOT_SIZE + SPACING)),
                 }
             end
@@ -3752,8 +3752,8 @@ function BuildBankSidebar()
         local categories = (CM and CM:GetCategories()) or {}
 
         local function CountFor(category)
-            local callback = category._defaultName and _catIndex.byKey[category._defaultName]
-            return callback and #callback.slots or 0
+            local bucket = category._defaultName and _catIndex.byKey[category._defaultName]
+            return bucket and #bucket.slots or 0
         end
 
         local function EmitDetail(category, indent)

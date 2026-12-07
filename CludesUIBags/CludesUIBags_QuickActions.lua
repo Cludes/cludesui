@@ -55,22 +55,22 @@ local SetActive, StopHover, TryAlt -- defined below
 local function Known(spellId) return C_SpellBook.IsSpellKnown(spellId) end
 
 -- Whether the bag item's tooltip has a line reading exactly text.
-local function TooltipHas(bag, slot, textValue)
+local function TooltipHas(bag, slot, text)
     local tipText = C_TooltipInfo.GetBagItem(bag, slot)
     if not (tipText and tipText.lines) then return false end
     for _, line in ipairs(tipText.lines) do
-        if line.leftText == textValue then return true end
+        if line.leftText == text then return true end
     end
     return false
 end
 
 -- TooltipHas for a line that never changes for a given item, cached while the
 -- mode paints every slot.
-local function ItemTooltipHas(bag, slot, itemLink, textValue)
-    if not (itemLink and isActive) then return TooltipHas(bag, slot, textValue) end
+local function ItemTooltipHas(bag, slot, itemLink, text)
+    if not (itemLink and isActive) then return TooltipHas(bag, slot, text) end
     local val = tipCache[itemLink]
     if val == nil then
-        val = TooltipHas(bag, slot, textValue)
+        val = TooltipHas(bag, slot, text)
         tipCache[itemLink] = val
     end
     return val

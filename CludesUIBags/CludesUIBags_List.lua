@@ -885,9 +885,9 @@ local function RenderRow(button, payload, cols, rowW, posX, posY, stripe, dim)
             fontStr:ClearAllPoints()
             fontStr:SetPoint("LEFT", button, "LEFT", cx, 0)
             fontStr:SetWidth(cw)
-            local textValue
+            local text
             if column == "name" then
-                textValue = payload._lvName
+                text = payload._lvName
                 local color = ITEM_QUALITY_COLORS[q]
                 if color then
                     fontStr:SetTextColor(color.r, color.g, color.b)
@@ -897,25 +897,25 @@ local function RenderRow(button, payload, cols, rowW, posX, posY, stripe, dim)
             else
                 fontStr:SetTextColor(0.85, 0.85, 0.85)
                 if column == "ilvl" then
-                    textValue = payload._lvIlvl > 0 and payload._lvIlvl or ""
+                    text = payload._lvIlvl > 0 and payload._lvIlvl or ""
                 elseif column == "reqlvl" then
-                    textValue = payload._lvReq > 0 and payload._lvReq or ""
+                    text = payload._lvReq > 0 and payload._lvReq or ""
                 elseif column == "type" then
-                    textValue = payload._lvType
+                    text = payload._lvType
                 elseif column == "bind" then
-                    textValue = payload._lvBind
+                    text = payload._lvBind
                 elseif column == "track" then
-                    textValue = payload._lvTrack
+                    text = payload._lvTrack
                     local tc = payload._giTrackColor
                     if tc then fontStr:SetTextColor(tc.r, tc.g, tc.b) end
                 elseif column == "count" then
-                    textValue = payload._lvCount > 1 and payload._lvCount or ""
+                    text = payload._lvCount > 1 and payload._lvCount or ""
                 elseif column == "sell" then
-                    textValue = payload._lvSell > 0 and C_CurrencyInfo.GetCoinTextureString(payload._lvSell)
+                    text = payload._lvSell > 0 and C_CurrencyInfo.GetCoinTextureString(payload._lvSell)
                         or ""
                 end
             end
-            fontStr:SetText(textValue)
+            fontStr:SetText(text)
             fontStr:Show()
         end
     end

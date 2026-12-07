@@ -172,10 +172,10 @@ end
 
 ExitPinSelectMode = function()
     CUI_Bags._pinSelectMode = false
-    local castFrame = CUI_Bags._pinCatcher
-    if castFrame then
-        castFrame:UnregisterEvent("PLAYER_REGEN_DISABLED")
-        castFrame:Hide()
+    local catcher = CUI_Bags._pinCatcher
+    if catcher then
+        catcher:UnregisterEvent("PLAYER_REGEN_DISABLED")
+        catcher:Hide()
     end
     local shade = CUI_Bags._pinOverlay
     if shade then
@@ -215,11 +215,11 @@ local function LeaveAssignMode()
     CUI_Bags._assignSelectMode = false
     CUI_Bags._junkMode = nil
     _assignSelectCatKey = nil
-    local castFrame = CUI_Bags._assignCatcher
-    if castFrame then
-        castFrame._clearHover()
-        castFrame:UnregisterEvent("PLAYER_REGEN_DISABLED")
-        castFrame:Hide()
+    local catcher = CUI_Bags._assignCatcher
+    if catcher then
+        catcher._clearHover()
+        catcher:UnregisterEvent("PLAYER_REGEN_DISABLED")
+        catcher:Hide()
     end
     local shade = CUI_Bags._assignOverlay
     if shade then
@@ -376,14 +376,14 @@ EnterAssignSelectMode = function(catKey, junkList)
 
     -- Click catcher with hover highlight
     if not CUI_Bags._assignCatcher then
-        local castFrame = CreateFrame("Frame", nil, UIParent)
-        castFrame:SetFrameStrata("FULLSCREEN_DIALOG")
-        castFrame:SetFrameLevel(500)
-        castFrame:EnableMouse(true)
+        local catcher = CreateFrame("Frame", nil, UIParent)
+        catcher:SetFrameStrata("FULLSCREEN_DIALOG")
+        catcher:SetFrameLevel(500)
+        catcher:EnableMouse(true)
         -- Combat ends the mode (registered only while it is on)
-        castFrame:SetScript("OnEvent", function() LeaveAssignMode() end)
+        catcher:SetScript("OnEvent", function() LeaveAssignMode() end)
 
-        local hoverOverlay = castFrame:CreateTexture(nil, "OVERLAY")
+        local hoverOverlay = catcher:CreateTexture(nil, "OVERLAY")
         hoverOverlay:SetColorTexture(1, 1, 1, 0.4)
         hoverOverlay:Hide()
         local hoveredBtn = nil
@@ -400,12 +400,12 @@ EnterAssignSelectMode = function(catKey, junkList)
             hoverOverlay:ClearAllPoints()
             hoverOverlay:Hide()
         end
-        castFrame._clearHover = DropHover
+        catcher._clearHover = DropHover
 
         -- Re-tests only when the cursor or the scroll moved, or on a show
         -- (_hoverDirty); the wheel scrolls under a still cursor
         local lastX, lastY, lastScroll
-        castFrame:SetScript("OnUpdate", function(self)
+        catcher:SetScript("OnUpdate", function(self)
             local posX, posY = GetCursorPosition()
             local scrollFrame = CUI_Bags._scrollFrame
             local s = scrollFrame and scrollFrame:GetVerticalScroll() or 0
@@ -431,7 +431,7 @@ EnterAssignSelectMode = function(catKey, junkList)
             end
         end)
 
-        castFrame:SetScript("OnMouseDown", function(_, btnFrame)
+        catcher:SetScript("OnMouseDown", function(_, btnFrame)
             if btnFrame == "RightButton" then
                 DropHover()
                 LeaveAssignMode()
@@ -475,20 +475,20 @@ EnterAssignSelectMode = function(catKey, junkList)
             LeaveAssignMode()
         end)
 
-        castFrame:SetAllPoints(UIParent)
-        castFrame:Hide()
-        CUI_Bags._assignCatcher = castFrame
+        catcher:SetAllPoints(UIParent)
+        catcher:Hide()
+        CUI_Bags._assignCatcher = catcher
     end
-    local castFrame = CUI_Bags._assignCatcher
-    castFrame._hoverDirty = true
-    castFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
-    castFrame:Show()
+    local catcher = CUI_Bags._assignCatcher
+    catcher._hoverDirty = true
+    catcher:RegisterEvent("PLAYER_REGEN_DISABLED")
+    catcher:Show()
     -- Junk Marker: the coin stays bright above the dim and takes its own
     -- clicks above the catcher (a click on it ends the mode)
     local coinTex = junkList and CUI_Bags._junkBtn
     if coinTex then
         coinTex:SetFrameStrata("FULLSCREEN_DIALOG")
-        coinTex:SetFrameLevel(castFrame:GetFrameLevel() + 1)
+        coinTex:SetFrameLevel(catcher:GetFrameLevel() + 1)
     end
 end
 
@@ -836,15 +836,15 @@ EnterPinSelectMode = function()
 
     -- Click catcher above the raised icons: swallows clicks (items aren't used/equipped), then pins whichever icon was clicked.
     if not CUI_Bags._pinCatcher then
-        local castFrame = CreateFrame("Frame", nil, UIParent)
-        castFrame:SetFrameStrata("FULLSCREEN_DIALOG")
-        castFrame:SetFrameLevel(500)
-        castFrame:EnableMouse(true)
+        local catcher = CreateFrame("Frame", nil, UIParent)
+        catcher:SetFrameStrata("FULLSCREEN_DIALOG")
+        catcher:SetFrameLevel(500)
+        catcher:EnableMouse(true)
         -- Combat ends the mode (registered only while it is on)
-        castFrame:SetScript("OnEvent", function() ExitPinSelectMode() end)
+        catcher:SetScript("OnEvent", function() ExitPinSelectMode() end)
 
         -- Hover highlight: accent border (2px) + white overlay
-        local pinHover = castFrame:CreateTexture(nil, "OVERLAY")
+        local pinHover = catcher:CreateTexture(nil, "OVERLAY")
         pinHover:SetColorTexture(1, 1, 1, 0.4)
         pinHover:Hide()
         local pinHoveredBtn = nil
@@ -862,12 +862,12 @@ EnterPinSelectMode = function()
             pinHover:ClearAllPoints()
             pinHover:Hide()
         end
-        castFrame._clearHover = DropPinHover
+        catcher._clearHover = DropPinHover
 
         -- Re-tests only when the cursor or the scroll moved, or on a show or a
         -- bag refresh (_hoverDirty); the wheel scrolls under a still cursor
         local lastX, lastY, lastScroll
-        castFrame:SetScript("OnUpdate", function(self)
+        catcher:SetScript("OnUpdate", function(self)
             local posX, posY = GetCursorPosition()
             local scrollFrame = CUI_Bags._scrollFrame
             local s = scrollFrame and scrollFrame:GetVerticalScroll() or 0
@@ -893,7 +893,7 @@ EnterPinSelectMode = function()
             end
         end)
 
-        castFrame:SetScript("OnMouseDown", function(_, btnFrame)
+        catcher:SetScript("OnMouseDown", function(_, btnFrame)
             if btnFrame == "RightButton" then
                 DropPinHover()
                 ExitPinSelectMode()
@@ -926,8 +926,8 @@ EnterPinSelectMode = function()
             ExitPinSelectMode()
         end)
 
-        castFrame:SetScript("OnHide", function() DropPinHover() end)
-        CUI_Bags._pinCatcher = castFrame
+        catcher:SetScript("OnHide", function() DropPinHover() end)
+        CUI_Bags._pinCatcher = catcher
     end
     -- Position catcher over the scroll frame area
     local scrollFrame = CUI_Bags._scrollFrame

@@ -290,13 +290,13 @@ end)
 -------------------------------------------------------------------------------
 --  the panel: a bar (bank/warband, saved time, gold) over a scrolling grid
 -------------------------------------------------------------------------------
-local function TabButton(val, textValue, key)
+local function TabButton(val, text, key)
     local widget = CreateFrame("Button", nil, val.bar)
     widget:SetHeight(BAR_H)
     widget.text = widget:CreateFontString(nil, "OVERLAY")
     SetFont(widget.text, 12)
     widget.text:SetPoint("CENTER")
-    widget.text:SetText(textValue)
+    widget.text:SetText(text)
     widget:SetWidth(widget.text:GetStringWidth() + 16)
     widget.line = widget:CreateTexture(nil, "OVERLAY")
     widget.line:SetPoint("BOTTOMLEFT", 6, 0)
@@ -387,14 +387,14 @@ local function Build(val)
     moneyHitbox:SetFrameLevel(moneyFrame:GetFrameLevel() + 10)
     moneyHitbox:EnableMouse(true)
     moneyHitbox:SetScript("OnEnter", function(self)
-        local textValue
+        local text
         if val.mode == "bank" and TabKind(val) == "warband" then
-            textValue = CludesUI.L("Warband Currency")
+            text = CludesUI.L("Warband Currency")
         else
             local char = Offline.Char(ShownKey(val))
-            textValue = CludesUI.Lf("%1$s's Currency", (char and char.name) or UnitName("player") or "")
+            text = CludesUI.Lf("%1$s's Currency", (char and char.name) or UnitName("player") or "")
         end
-        CUI.ShowWidgetTooltip(self, textValue)
+        CUI.ShowWidgetTooltip(self, text)
     end)
     moneyHitbox:SetScript("OnLeave", function() CUI.HideWidgetTooltip() end)
 
@@ -944,13 +944,13 @@ Paint = function(val, force)
     val.empty:SetShown(empty ~= nil)
 
     -- slots in the window header
-    local textValue = ""
+    local text = ""
     if list and filter then
-        textValue = CludesUI.Lf("%d Items", isShown)
+        text = CludesUI.Lf("%d Items", isShown)
     elseif list then
-        textValue = CludesUI.Lf("%d / %d Slots", used, sum)
+        text = CludesUI.Lf("%d / %d Slots", used, sum)
     end
-    val.countText = textValue
+    val.countText = text
     if val.side then PaintSide(val) end
     PaintCount(val)
 end

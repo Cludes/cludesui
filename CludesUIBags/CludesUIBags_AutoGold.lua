@@ -31,7 +31,7 @@ function AutoGold.Set(key, value)
 end
 
 -- Opt-in chat line; CludesUI.Print stays quiet where chat output could taint.
-local function Announce(textValue) CUI.Print(CUI.COLOR_CODES.BRAND .. "CludesUI:|r " .. textValue) end
+local function Announce(text) CUI.Print(CUI.COLOR_CODES.BRAND .. "CludesUI:|r " .. text) end
 local function Coins(copper) return C_CurrencyInfo.GetCoinTextureString(copper) end
 
 local function Balance()

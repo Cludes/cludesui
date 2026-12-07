@@ -82,11 +82,11 @@ local function CreateInsetBorder(button, isSlot, iconTex)
     button._brdT, button._brdB, button._brdL, button._brdR = tex, widget, l, region
 end
 
-local function SetInsetBorderColor(button, cr, cg, callback, ca)
+local function SetInsetBorderColor(button, cr, cg, cb, ca)
     local widget = button._fvSlotBorder
     if widget then
-        widget.r, widget.g, widget.b, widget.a = cr, cg, callback, ca
-        local color = ca > 0 and (cr ~= cg or cg ~= callback or cr > 0.25)
+        widget.r, widget.g, widget.b, widget.a = cr, cg, cb, ca
+        local color = ca > 0 and (cr ~= cg or cg ~= cb or cr > 0.25)
         local shade = not color and cr < 0.25 and cr or 1
         widget:SetVertexColor(shade, shade, shade, ca)
         local glow = button._fvQualityBorder
@@ -98,13 +98,13 @@ local function SetInsetBorderColor(button, cr, cg, callback, ca)
         end
         if glow then
             glow:SetShown(color)
-            if color then glow:SetVertexColor(cr, cg, callback, ca) end
+            if color then glow:SetVertexColor(cr, cg, cb, ca) end
         end
     elseif button._brdT then
-        button._brdT:SetColorTexture(cr, cg, callback, ca)
-        button._brdB:SetColorTexture(cr, cg, callback, ca)
-        button._brdL:SetColorTexture(cr, cg, callback, ca)
-        button._brdR:SetColorTexture(cr, cg, callback, ca)
+        button._brdT:SetColorTexture(cr, cg, cb, ca)
+        button._brdB:SetColorTexture(cr, cg, cb, ca)
+        button._brdL:SetColorTexture(cr, cg, cb, ca)
+        button._brdR:SetColorTexture(cr, cg, cb, ca)
     end
 end
 
@@ -1054,8 +1054,8 @@ do
     local function HookGuildBank()
         local gb = GuildBankFrame
         if not gb or not gb.Columns then return end
-        for _, colour in ipairs(gb.Columns) do
-            for _, btn in ipairs(colour.Buttons) do
+        for _, column in ipairs(gb.Columns) do
+            for _, btn in ipairs(column.Buttons) do
                 btn:HookScript(
                     "PostClick",
                     function(self)

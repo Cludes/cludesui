@@ -567,8 +567,8 @@ do
         return toks
     end
 
-    local function ParseBindQuery(textValue)
-        local toks = Tokenize(strtrim(textValue or ""):lower())
+    local function ParseBindQuery(text)
+        local toks = Tokenize(strtrim(text or ""):lower())
         if not toks or #toks == 0 then return nil end
         local p = 1
         local ParseOr
@@ -722,15 +722,15 @@ do
     -- The game's item search is client-wide and has no getter, so this is its
     -- one writer and keeps the text it last applied: a search box asking for
     -- that same text has nothing to change or repaint.
-    function CUI_Bags.SetSearchText(textValue)
-        CUI_Bags._bindKeyword = ParseBindQuery(textValue)
-        CUI_Bags._appliedSearch = textValue
+    function CUI_Bags.SetSearchText(text)
+        CUI_Bags._bindKeyword = ParseBindQuery(text)
+        CUI_Bags._appliedSearch = text
         if not searchWatch then
             searchWatch = CreateFrame("Frame")
             searchWatch:SetScript("OnEvent", OnSearchUpdate)
         end
         searchWatch:RegisterEvent("INVENTORY_SEARCH_UPDATE")
-        C_Container.SetItemSearch(textValue)
+        C_Container.SetItemSearch(text)
     end
 
     -- Text changes of a search box (the bags and the bank each have one):
@@ -750,8 +750,8 @@ do
                 return
             end
             armed = false
-            local textValue = box:GetText()
-            if textValue ~= CUI_Bags._appliedSearch then apply(textValue) end
+            local text = box:GetText()
+            if text ~= CUI_Bags._appliedSearch then apply(text) end
         end
         return function(userInput)
             if userInput then
@@ -762,8 +762,8 @@ do
                 end
                 return
             end
-            local textValue = box:GetText()
-            if textValue ~= CUI_Bags._appliedSearch then apply(textValue) end
+            local text = box:GetText()
+            if text ~= CUI_Bags._appliedSearch then apply(text) end
         end
     end
 

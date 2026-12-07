@@ -620,11 +620,11 @@ function mod.CompactLabel(pool, position, ownerFrame)
 end
 
 -- Sets the label's font and text and returns the text's full width in px.
-function mod.CompactMeasureLabel(lf, textValue, size)
+function mod.CompactMeasureLabel(lf, text, size)
     local fontStr = lf._label
     SetBagFont(fontStr, size)
-    fontStr:SetText(textValue)
-    lf._text = textValue
+    fontStr:SetText(text)
+    lf._text = text
     return fontStr:GetUnboundedStringWidth() or 0
 end
 
@@ -640,16 +640,16 @@ function mod.CompactShowLabel(
     posY,
     room,
     bandH,
-    textValue,
+    text,
     textW,
     hint,
     reserveRight,
     lineW
 )
     -- CompactMeasureLabel set the text this pass; only a caller showing other text re-sets it
-    if lf._text ~= textValue then
-        lf._label:SetText(textValue)
-        lf._text = textValue
+    if lf._text ~= text then
+        lf._label:SetText(text)
+        lf._text = text
     end
     if room < 1 then room = 1 end
     reserveRight = reserveRight or 0
@@ -714,9 +714,9 @@ local zonesOn = false
 -- Group g's label: "<a>: <b> (<n>)", or "<b> (<n>)" when a is false
 local function CountLabel(g, a, b, num)
     if lblA[g] == a and lblB[g] == b and lblN[g] == num then return lblText[g] end
-    local textValue = a and (a .. ": " .. b .. " (" .. num .. ")") or (b .. " (" .. num .. ")")
-    lblA[g], lblB[g], lblN[g], lblText[g] = a, b, num, textValue
-    return textValue
+    local text = a and (a .. ": " .. b .. " (" .. num .. ")") or (b .. " (" .. num .. ")")
+    lblA[g], lblB[g], lblN[g], lblText[g] = a, b, num, text
+    return text
 end
 
 local function AddGroup(label, hint, interactive, clear, zone, key)
@@ -993,10 +993,10 @@ function mod.CompactBagsPlace(childFrame, startX, startY, columns, slotIdx)
     local size = GetCatTitleSize()
     local k = 0
     for g = 1, num do
-        local textValue = gLabel[g]
-        if textValue then
+        local text = gLabel[g]
+        if text then
             k = k + 1
-            local wid = mod.CompactMeasureLabel(mod.CompactLabel(bagLabels, k, CUI_Bags), textValue, size)
+            local wid = mod.CompactMeasureLabel(mod.CompactLabel(bagLabels, k, CUI_Bags), text, size)
             gW[g], gLi[g] = wid, k
             -- Recent Items' Clear link is planned into its block's width
             gPlanW[g] = gClear[g] and (wid + CLEAR_RESERVE) or wid

@@ -1780,13 +1780,13 @@ local function BuildSidebarButtons(categoryCounts, totalCount)
                     for position, iconID in ipairs(ICON_IDS) do
                         local iconBtn = CreateFrame("Button", nil, dialog)
                         iconBtn:SetSize(ICON_SZ, ICON_SZ)
-                        local colour = (position - 1) % ICONS_PER_ROW
+                        local col = (position - 1) % ICONS_PER_ROW
                         local row = math.floor((position - 1) / ICONS_PER_ROW)
                         iconBtn:SetPoint(
                             "TOPLEFT",
                             iconLbl,
                             "BOTTOMLEFT",
-                            colour * (ICON_SZ + ICON_PAD),
+                            col * (ICON_SZ + ICON_PAD),
                             -(4 + row * (ICON_SZ + ICON_PAD))
                         )
                         local texture = iconBtn:CreateTexture(nil, "ARTWORK")

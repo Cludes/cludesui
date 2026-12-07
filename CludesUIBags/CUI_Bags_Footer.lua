@@ -129,19 +129,19 @@ local function EnsureGoldRows(total)
     for i = 1, total do
         if not _goldTTRows[i] then
             _goldTTRows[i] = {}
-            for colour = 0, 1 do
+            for col = 0, 1 do
                 local fontStr = tooltip:CreateFontString(nil, "OVERLAY")
                 fontStr:SetFont(fontFile, 11, fontFlags)
-                fontStr:SetJustifyH(colour == 0 and "LEFT" or "RIGHT")
-                _goldTTRows[i][colour] = fontStr
+                fontStr:SetJustifyH(col == 0 and "LEFT" or "RIGHT")
+                _goldTTRows[i][col] = fontStr
             end
         end
     end
     tooltip._title:SetFont(fontFile, 11, fontFlags)
     tooltip._hint:SetFont(fontFile, 10, fontFlags)
     for i = 1, total do
-        for colour = 0, 1 do
-            _goldTTRows[i][colour]:SetFont(fontFile, 11, fontFlags)
+        for col = 0, 1 do
+            _goldTTRows[i][col]:SetFont(fontFile, 11, fontFlags)
         end
     end
 end
