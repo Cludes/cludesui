@@ -419,16 +419,16 @@ local function NormalizePinKey(itemLink, itemId)
         -- Split keeping empty fields. After "item:": 1 itemID, 2 enchant,
         -- 3-6 gems, 7 suffix, 8 uniqueID, 9 linkLevel, 10 specID,
         -- 11 modifiersMask, 12 itemContext, 13 numBonusIDs, 14.. bonusIDs.
-        local frame = {}
+        local fields = {}
         for field in (payload .. ":"):gmatch("([^:]*):") do
-            frame[#frame + 1] = field
+            fields[#fields + 1] = field
         end
-        local ident = frame[1]
-        if ident and ident ~= "" then
-            local num = tonumber(frame[13]) or 0
-            key = "p" .. ident
+        local itemID = fields[1]
+        if itemID and itemID ~= "" then
+            local num = tonumber(fields[13]) or 0
+            key = "p" .. itemID
             for index = 1, num do
-                key = key .. ":" .. (frame[13 + index] or "")
+                key = key .. ":" .. (fields[13 + index] or "")
             end
         end
     end

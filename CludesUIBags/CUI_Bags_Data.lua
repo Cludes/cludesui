@@ -228,25 +228,25 @@ end
 
 -- The game's own name for an expansion ID, in the client's language; the
 -- fallbacks cover an ID this client has no name for.
-local function ExpansionName(ident)
-    local name = _G["EXPANSION_NAME" .. ident]
+local function ExpansionName(expansion)
+    local name = _G["EXPANSION_NAME" .. expansion]
     if name and name ~= "" then return name end
-    if ident == 11 then return "Midnight" end
-    return CludesUI.Lf("Expansion %1$d", ident)
+    if expansion == 11 then return "Midnight" end
+    return CludesUI.Lf("Expansion %1$d", expansion)
 end
 
 -- sortKey: higher = newer expansion, shown first. Unknown / uncached last.
 local function GetExpansionBucketKeyAndLabel(itemLink)
     local expID = GetItemExpansionIDFromLink(itemLink)
     if expID == nil then return -999, (UNKNOWN or CludesUI.L("Unknown")) end
-    local ident = tonumber(expID)
-    if ident == nil then return -999, (UNKNOWN or CludesUI.L("Unknown")) end
+    local expansion = tonumber(expID)
+    if expansion == nil then return -999, (UNKNOWN or CludesUI.L("Unknown")) end
     -- Classic-era sentinel from some clients / items
-    if ident == 254 or ident == 255 then
+    if expansion == 254 or expansion == 255 then
         local name = _G["EXPANSION_NAME0"] or CludesUI.L("Classic")
         return 0, name
     end
-    return ident, ExpansionName(ident)
+    return expansion, ExpansionName(expansion)
 end
 
 local function BuildExpansionBuckets(itemList)
@@ -541,9 +541,9 @@ local function ApplySavedOrder(key, items)
 
     -- Build position queues per itemID: each ID maps to its saved positions
     local posQueues = {}
-    for i, ident in ipairs(saved) do
-        if not posQueues[ident] then posQueues[ident] = {} end
-        local q = posQueues[ident]
+    for i, itemID in ipairs(saved) do
+        if not posQueues[itemID] then posQueues[itemID] = {} end
+        local q = posQueues[itemID]
         q[#q + 1] = i
     end
 
@@ -551,12 +551,12 @@ local function ApplySavedOrder(key, items)
     local consumed = {}
     local nextUnsaved = #saved + 1
     for _, payload in ipairs(items) do
-        local ident = payload.info and payload.info.itemID or 0
-        local q = posQueues[ident]
-        local ci = consumed[ident] or 1
+        local itemID = payload.info and payload.info.itemID or 0
+        local q = posQueues[itemID]
+        local ci = consumed[itemID] or 1
         if q and ci <= #q then
             payload._savedPos = q[ci]
-            consumed[ident] = ci + 1
+            consumed[itemID] = ci + 1
         else
             payload._savedPos = nextUnsaved
             nextUnsaved = nextUnsaved + 1

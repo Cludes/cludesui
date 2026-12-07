@@ -1901,11 +1901,11 @@ local function BuildSidebarButtons(categoryCounts, totalCount)
                     customField:SetScript("OnEnterPressed", function(s) s:ClearFocus() end)
                     customField:SetScript("OnTextChanged", function(s)
                         local txt = s:GetText()
-                        local ident = tonumber(txt)
-                        if txt and txt ~= "" and ident and ident > 0 then
-                            dialog._selectedIcon = ident
+                        local iconID = tonumber(txt)
+                        if txt and txt ~= "" and iconID and iconID > 0 then
+                            dialog._selectedIcon = iconID
                             dialog._customMode = true
-                            prevTex:SetTexture(ident)
+                            prevTex:SetTexture(iconID)
                         else
                             dialog._customMode = false
                         end

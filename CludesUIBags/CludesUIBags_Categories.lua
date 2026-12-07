@@ -1293,20 +1293,20 @@ local function VirtualBefore(a, b)
 end
 
 -- Registering an id again replaces it. Returns true when registered.
-function CategoryManager:RegisterVirtualCategory(ident, catDef)
+function CategoryManager:RegisterVirtualCategory(key, catDef)
     if _asking then return false end
-    if type(ident) ~= "string" or ident == "" then return false end
+    if type(key) ~= "string" or key == "" then return false end
     if type(catDef) ~= "table" or type(catDef.classify) ~= "function" then return false end
     _virtual = _virtual or {}
     for i, rec in ipairs(_virtual) do
-        if rec.id == ident then
+        if rec.id == key then
             table.remove(_virtual, i)
             break
         end
     end
     _virtual[#_virtual + 1] = {
-        id = ident,
-        name = type(catDef.name) == "string" and catDef.name ~= "" and catDef.name or ident,
+        id = key,
+        name = type(catDef.name) == "string" and catDef.name ~= "" and catDef.name or key,
         icon = catDef.icon or 134400,
         isAtlas = catDef.isAtlas and true or nil,
         order = tonumber(catDef.order) or 0,
@@ -1318,10 +1318,10 @@ function CategoryManager:RegisterVirtualCategory(ident, catDef)
 end
 
 -- Returns true when the id was registered.
-function CategoryManager:UnregisterVirtualCategory(ident)
+function CategoryManager:UnregisterVirtualCategory(key)
     if not _virtual or _asking then return false end
     for i, rec in ipairs(_virtual) do
-        if rec.id == ident then
+        if rec.id == key then
             table.remove(_virtual, i)
             if #_virtual == 0 then _virtual = nil end
             VirtualChanged(self)

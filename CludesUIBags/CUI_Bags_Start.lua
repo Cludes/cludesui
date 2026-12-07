@@ -590,8 +590,8 @@ local function StartAddon()
         KillBlizzard()
 
         local keyringHooked = setmetatable({}, { __mode = "k" })
-        hooksecurefunc("ToggleBag", function(ident)
-            if KEYRING and ident == KEYRING then
+        hooksecurefunc("ToggleBag", function(bagID)
+            if KEYRING and bagID == KEYRING then
                 -- Blizzard just opened or closed it; only an open one comes out.
                 local frame = ContainerFrameUtil_GetShownFrameForID
                     and ContainerFrameUtil_GetShownFrameForID(KEYRING)

@@ -565,13 +565,13 @@ end
 local pending, failed = {}, {}
 
 -- name, quality, icon for a saved string (pets and keystones are full links)
-local function Info(text, ident)
+local function Info(text, itemID)
     local name, _, q, _, _, _, _, _, _, iconTex
     if text:sub(1, 5) == "item:" then
         name, _, q, _, _, _, _, _, _, iconTex = GetItemInfo(text)
     else
         name = text:match("%[(.-)%]")
-        _, _, q, _, _, _, _, _, _, iconTex = GetItemInfo(ident)
+        _, _, q, _, _, _, _, _, _, iconTex = GetItemInfo(itemID)
         local species, _, breed = text:match("|Hbattlepet:(%d+):(%d+):(%d+)")
         if species and C_PetJournal then
             local _, petIcon = C_PetJournal.GetPetInfoBySpeciesID(tonumber(species))
@@ -620,30 +620,30 @@ local function Classified(list, bags, source)
             local inReagent = bags and place == 6 and reagent
             for slot, text in pairs(type(t.items) == "table" and t.items or {}) do
                 used = used + 1
-                local ident = Offline.ItemID(text)
-                local name, q, iconTex = Info(text, ident)
-                if q == nil and ident and not failed[ident] then
+                local itemID = Offline.ItemID(text)
+                local name, q, iconTex = Info(text, itemID)
+                if q == nil and itemID and not failed[itemID] then
                     wait = true
-                    if not pending[ident] then
-                        pending[ident] = true
-                        C_Item.RequestLoadItemDataByID(ident)
+                    if not pending[itemID] then
+                        pending[itemID] = true
+                        C_Item.RequestLoadItemDataByID(itemID)
                     end
                 end
                 local position = 0
                 if inReagent then
                     position = reagent
                 elseif cats then
-                    position = mgr:ClassifyItem(text, ident, nil, nil, q or 1) or catchAll or #cats
+                    position = mgr:ClassifyItem(text, itemID, nil, nil, q or 1) or catchAll or #cats
                 end
                 local category = cats and cats[position]
                 if catchAll and category and category._defaultName and disabled[category._defaultName] then
                     position = catchAll
                 end
                 name = name or ""
-                local _, _, _, _, instIcon, classID = GetItemInfoInstant(ident or text)
+                local _, _, _, _, instIcon, classID = GetItemInfoInstant(itemID or text)
                 itemList[#itemList + 1] = {
                     str = text,
-                    id = ident,
+                    id = itemID,
                     name = name,
                     lower = name:lower(),
                     q = q or 1,
@@ -975,10 +975,10 @@ local function Soon(val, force)
 end
 -- only the ids a view asked for repaint it
 local eventFrame = CreateFrame("Frame")
-eventFrame:SetScript("OnEvent", function(_, _, ident, success)
-    if not pending[ident] then return end
-    pending[ident] = nil
-    if not success then failed[ident] = true end
+eventFrame:SetScript("OnEvent", function(_, _, itemID, success)
+    if not pending[itemID] then return end
+    pending[itemID] = nil
+    if not success then failed[itemID] = true end
     for _, val in ipairs(views) do
         if val.panel and val.panel:IsVisible() then Soon(val, true) end
     end

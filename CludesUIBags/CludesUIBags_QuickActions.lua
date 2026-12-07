@@ -327,10 +327,10 @@ local function BuildIcon()
     -- The spells by the client's own names (only WoW Forever's Mages
     -- comprehend scrolls).
     local nameList = {}
-    for _, ident in
+    for _, spellID in
         ipairs(CUI.IS_FOREVER and { DISENCHANT, PICK_LOCK, COMPREHEND } or { DISENCHANT, PICK_LOCK })
     do
-        nameList[#nameList + 1] = C_Spell.GetSpellName(ident)
+        nameList[#nameList + 1] = C_Spell.GetSpellName(spellID)
     end
     local tipText = CludesUI.Lf(
         "Highlights the items your spells can work on (%s). Click a matching item while this mode is on, or Alt-click it. Out of combat only.",

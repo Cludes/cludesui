@@ -50,12 +50,12 @@ Offline.ItemString = ItemString
 
 -- item id from a string or link (pet cages count as the cage item)
 local function ItemID(text)
-    local kind, ident = text:match("^(%a+):(%d+)")
+    local kind, linkID = text:match("^(%a+):(%d+)")
     if not kind then
-        kind, ident = text:match("|H(%a+):(%d+)")
+        kind, linkID = text:match("|H(%a+):(%d+)")
     end
     if kind == "battlepet" then return 82800 end
-    return tonumber(ident)
+    return tonumber(linkID)
 end
 Offline.ItemID = ItemID
 
@@ -265,41 +265,41 @@ local Patch -- below, with the tooltip index
 local BAGS = { 0, 1, 2, 3, 4, 5 }
 local CHAR_BANK, WARBAND_BANK = {}, {}
 for i = 1, CUI.IS_FOREVER and 9 or 6 do
-    local ident = Enum.BagIndex["CharacterBankTab_" .. i]
-    if ident then CHAR_BANK[#CHAR_BANK + 1] = ident end
+    local bagID = Enum.BagIndex["CharacterBankTab_" .. i]
+    if bagID then CHAR_BANK[#CHAR_BANK + 1] = bagID end
 end
 for i = 1, 5 do
-    local ident = Enum.BagIndex["AccountBankTab_" .. i]
-    if ident then WARBAND_BANK[#WARBAND_BANK + 1] = ident end
+    local bagID = Enum.BagIndex["AccountBankTab_" .. i]
+    if bagID then WARBAND_BANK[#WARBAND_BANK + 1] = bagID end
 end
 -- bag id -> its spot in the saved list
 local BAG_POS, CHAR_POS, WARBAND_POS = {}, {}, {}
-for i, ident in ipairs(BAGS) do
-    BAG_POS[ident] = i
+for i, bagID in ipairs(BAGS) do
+    BAG_POS[bagID] = i
 end
-for i, ident in ipairs(CHAR_BANK) do
-    CHAR_POS[ident] = i
+for i, bagID in ipairs(CHAR_BANK) do
+    CHAR_POS[bagID] = i
 end
-for i, ident in ipairs(WARBAND_BANK) do
-    WARBAND_POS[ident] = i
+for i, bagID in ipairs(WARBAND_BANK) do
+    WARBAND_POS[bagID] = i
 end
 
 local dirty = {} -- bag ids to read on the next save
 
 local function MarkDirty(ids)
-    for _, ident in ipairs(ids) do
-        dirty[ident] = true
+    for _, bagID in ipairs(ids) do
+        dirty[bagID] = true
     end
 end
 
 -- read the dirty ones of ids into list; true if anything changed
 local function SaveList(entries, ids, place, field, ownerFrame, meta)
     local changed = false
-    for _, ident in ipairs(ids) do
-        if dirty[ident] then
-            dirty[ident] = nil
-            local i = place[ident]
-            local new = ReadContainer(ident)
+    for _, bagID in ipairs(ids) do
+        if dirty[bagID] then
+            dirty[bagID] = nil
+            local i = place[bagID]
+            local new = ReadContainer(bagID)
             if new and meta then
                 local m = meta[i]
                 new.name, new.icon = m and m.name, m and m.icon
@@ -500,13 +500,13 @@ end
 local function AddContainer(tbl, into, field, ownerFrame, sign)
     if type(tbl) ~= "table" or type(tbl.items) ~= "table" then return end
     for slot, s in pairs(tbl.items) do
-        local ident = ItemID(s)
-        if ident then
+        local itemID = ItemID(s)
+        if itemID then
             local num = ((tbl.counts and tbl.counts[slot]) or 1) * sign
-            local row = into[ident]
+            local row = into[itemID]
             if not row then
                 row = {}
-                into[ident] = row
+                into[itemID] = row
             end
             if ownerFrame then
                 local e = row[ownerFrame]
@@ -520,7 +520,7 @@ local function AddContainer(tbl, into, field, ownerFrame, sign)
                 row.n = (row.n or 0) + num
                 if row.n <= 0 then row.n = nil end
             end
-            if next(row) == nil then into[ident] = nil end
+            if next(row) == nil then into[itemID] = nil end
         end
     end
 end
@@ -565,9 +565,9 @@ end
 -- finished lines per item id, until the next write
 local lineCache, lineRev = {}, -1
 local sameName = {}
-local function BuildLines(ident)
+local function BuildLines(itemID)
     local position = Index()
-    local row, war = position.chars[ident], position.warband[ident]
+    local row, war = position.chars[itemID], position.warband[itemID]
     if not row and not (war and war.n) then return false end
     local saved, lines, sum = Offline.Store(), {}, 0
     -- two characters of one name (other realms) get their realm added
@@ -603,16 +603,16 @@ local function OnItemTooltip(tooltip, payload)
     if not (listening and Offline.CountsEnabled()) then return end
     if tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip then return end
     if tooltip:IsForbidden() then return end
-    local ident = payload and payload.id
-    if type(ident) ~= "number" or (issecretvalue and issecretvalue(ident)) then return end
+    local itemID = payload and payload.id
+    if type(itemID) ~= "number" or (issecretvalue and issecretvalue(itemID)) then return end
     if lineRev ~= rev then
         wipe(lineCache)
         lineRev = rev
     end
-    local lines = lineCache[ident]
+    local lines = lineCache[itemID]
     if lines == nil then
-        lines = BuildLines(ident)
-        lineCache[ident] = lines
+        lines = BuildLines(itemID)
+        lineCache[itemID] = lines
     end
     if not lines then return end
     tooltip:AddLine(" ")

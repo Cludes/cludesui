@@ -322,13 +322,13 @@ function mod.WarmListRows(sum, t0, msBudget)
     return true
 end
 
-local function GetCell(button, ident)
-    local fontStr = button._cells[ident]
+local function GetCell(button, column)
+    local fontStr = button._cells[column]
     if not fontStr then
         fontStr = button:CreateFontString(nil, "OVERLAY")
         fontStr:SetWordWrap(false)
-        fontStr:SetJustifyH(COLUMNS[ident].justify or "LEFT")
-        button._cells[ident] = fontStr
+        fontStr:SetJustifyH(COLUMNS[column].justify or "LEFT")
+        button._cells[column] = fontStr
     end
     SetListFont(fontStr)
     return fontStr
@@ -427,12 +427,12 @@ end
 -- Fixed column width: the header-resized width, else the default.
 -- The icon column never resizes.
 local MIN_COL_W, MIN_FLEX_W = 20, 60
-local function FixedWidth(ident)
-    local def = COLUMNS[ident]
+local function FixedWidth(column)
+    local def = COLUMNS[column]
     if not def.width then return nil end
-    if ident == "icon" then return def.width end
+    if column == "icon" then return def.width end
     local saved = BagsProfile().bagListColWidths
-    return (saved and saved[ident]) or def.width
+    return (saved and saved[column]) or def.width
 end
 
 local _colX, _colW = {}, {}
@@ -442,14 +442,14 @@ local function PlaceColumns(rowW)
     ResolveListFont()
     local cols = ListColumns()
     local fixed = 0
-    for _, ident in ipairs(cols) do
-        fixed = fixed + (FixedWidth(ident) or 0)
+    for _, column in ipairs(cols) do
+        fixed = fixed + (FixedWidth(column) or 0)
     end
     local flexW = math.max(MIN_FLEX_W, rowW - fixed - COL_GAP * (#cols + 1))
     local posX = COL_GAP
-    for _, ident in ipairs(cols) do
-        local wid = FixedWidth(ident) or flexW
-        _colX[ident], _colW[ident] = posX, wid
+    for _, column in ipairs(cols) do
+        local wid = FixedWidth(column) or flexW
+        _colX[column], _colW[column] = posX, wid
         posX = posX + wid + COL_GAP
     end
     return cols
@@ -459,22 +459,22 @@ mod.ListLayoutColumns = PlaceColumns
 -------------------------------------------------------------------------------
 --  Column header bar: click sorts, drag reorders, right-click edits columns
 -------------------------------------------------------------------------------
-local function MoveColumn(ident, toIdx)
+local function MoveColumn(column, toIdx)
     local cols = {}
     for _, c in ipairs(ListColumns()) do
-        if c ~= ident then cols[#cols + 1] = c end
+        if c ~= column then cols[#cols + 1] = c end
     end
     toIdx = math.max(1, math.min(toIdx, #cols + 1))
-    table.insert(cols, toIdx, ident)
+    table.insert(cols, toIdx, column)
     SetColumns(cols)
     RefreshBags()
 end
 
 local IndexOf = tIndexOf
 
-local function ToggleColumn(ident)
+local function ToggleColumn(column)
     local cols = ListColumns()
-    local at = IndexOf(cols, ident)
+    local at = IndexOf(cols, column)
     local result = {}
     for _, c in ipairs(cols) do
         result[#result + 1] = c
@@ -484,7 +484,7 @@ local function ToggleColumn(ident)
         table.remove(result, at)
     else
         -- Re-add in its default position relative to the shown columns
-        local rank = IndexOf(COLUMN_ORDER, ident)
+        local rank = IndexOf(COLUMN_ORDER, column)
         local insertAt = #result + 1
         for i, c in ipairs(result) do
             if IndexOf(COLUMN_ORDER, c) > rank then
@@ -492,18 +492,18 @@ local function ToggleColumn(ident)
                 break
             end
         end
-        table.insert(result, insertAt, ident)
+        table.insert(result, insertAt, column)
     end
     SetColumns(result)
     RefreshBags()
 end
 
 -- True while a column is shown or still sorts the list (its data is needed)
-function mod.ListUsesColumn(ident)
-    return IndexOf(ListColumns(), ident) ~= nil or BagsProfile().bagListSortKey == ident
+function mod.ListUsesColumn(column)
+    return IndexOf(ListColumns(), column) ~= nil or BagsProfile().bagListSortKey == column
 end
 
-local function ShowColumnMenu(ownerFrame, ident)
+local function ShowColumnMenu(ownerFrame, column)
     MenuUtil.CreateContextMenu(ownerFrame, function(_, root)
         root:CreateTitle(L("Columns"))
         for _, cid in ipairs(COLUMN_ORDER) do
@@ -519,10 +519,10 @@ local function ShowColumnMenu(ownerFrame, ident)
             end
         end
         root:CreateDivider()
-        local at = IndexOf(ListColumns(), ident)
-        if at and at > 1 then root:CreateButton(L("Move Left"), function() MoveColumn(ident, at - 1) end) end
+        local at = IndexOf(ListColumns(), column)
+        if at and at > 1 then root:CreateButton(L("Move Left"), function() MoveColumn(column, at - 1) end) end
         if at and at < #ListColumns() then
-            root:CreateButton(L("Move Right"), function() MoveColumn(ident, at + 1) end)
+            root:CreateButton(L("Move Right"), function() MoveColumn(column, at + 1) end)
         end
         root:CreateCheckbox(
             L("Round Icons"),
@@ -612,11 +612,11 @@ local function ReflowHost(owner)
                 button._lvIcon:ClearAllPoints()
                 button._lvIcon:SetPoint("LEFT", button, "LEFT", _colX.icon, 0)
             end
-            for ident, fontStr in pairs(button._cells) do
-                if fontStr:IsShown() and IndexOf(cols, ident) then
+            for column, fontStr in pairs(button._cells) do
+                if fontStr:IsShown() and IndexOf(cols, column) then
                     fontStr:ClearAllPoints()
-                    fontStr:SetPoint("LEFT", button, "LEFT", _colX[ident], 0)
-                    fontStr:SetWidth(_colW[ident])
+                    fontStr:SetPoint("LEFT", button, "LEFT", _colX[column], 0)
+                    fontStr:SetWidth(_colW[column])
                 end
             end
         end
@@ -674,21 +674,21 @@ local function SizerOnMouseDown(self, btnFrame)
     self:SetScript("OnUpdate", SizerOnUpdate)
 end
 
-local function GetOrCreateHeaderBtn(barFrame, ident)
-    if barFrame._btns[ident] then return barFrame._btns[ident] end
+local function GetOrCreateHeaderBtn(barFrame, column)
+    if barFrame._btns[column] then return barFrame._btns[column] end
     local widget = CreateFrame("Button", nil, barFrame)
     widget:SetHeight(COLHDR_H)
-    widget._colId = ident
+    widget._colId = column
     widget._label = widget:CreateFontString(nil, "OVERLAY")
     SetListFont(widget._label, 10)
     widget._label:SetAllPoints()
-    widget._label:SetJustifyH(COLUMNS[ident].justify or "LEFT")
-    widget._label:SetText(COLUMNS[ident].label ~= "" and L(COLUMNS[ident].label) or "")
+    widget._label:SetJustifyH(COLUMNS[column].justify or "LEFT")
+    widget._label:SetText(COLUMNS[column].label ~= "" and L(COLUMNS[column].label) or "")
     widget._label:SetTextColor(0.6, 0.6, 0.6)
     widget._arrow = widget:CreateTexture(nil, "OVERLAY")
     widget._arrow:SetSize(8, 8)
     widget._arrow:SetTexture(ARROW_TEX)
-    if ident == "icon" then
+    if column == "icon" then
         -- The icon column has no label: a bag glyph over the row icons,
         -- tinted like the labels.
         widget._glyph = widget:CreateTexture(nil, "OVERLAY")
@@ -699,7 +699,7 @@ local function GetOrCreateHeaderBtn(barFrame, ident)
     end
     widget:SetScript("OnMouseDown", OnHeaderMouseDown)
     widget:SetScript("OnMouseUp", OnHeaderMouseUp)
-    if COLUMNS[ident].width and ident ~= "icon" then
+    if COLUMNS[column].width and column ~= "icon" then
         local g = CreateFrame("Button", nil, widget)
         g:SetSize(COL_GAP, COLHDR_H)
         local line = g:CreateTexture(nil, "HIGHLIGHT")
@@ -727,7 +727,7 @@ local function GetOrCreateHeaderBtn(barFrame, ident)
         if self._glyph then self._glyph:SetVertexColor(0.6, 0.6, 0.6) end
         CUI.HideWidgetTooltip()
     end)
-    barFrame._btns[ident] = widget
+    barFrame._btns[column] = widget
     return widget
 end
 
@@ -752,24 +752,24 @@ function mod.UpdateListHeaderBar(owner, cols, leftX, topY, startX, noSort)
     barFrame._rowW, barFrame._leftX, barFrame._topY, barFrame._startX, barFrame._noSort =
         _lastRowW, leftX, topY, startX, noSort
     local flexIdx
-    for i, ident in ipairs(cols) do
-        if not COLUMNS[ident].width then flexIdx = i end
+    for i, column in ipairs(cols) do
+        if not COLUMNS[column].width then flexIdx = i end
     end
     barFrame:ClearAllPoints()
     barFrame:SetPoint("TOPLEFT", owner, "TOPLEFT", leftX, topY)
     barFrame:SetPoint("TOPRIGHT", owner, "TOPRIGHT", 0, topY)
     barFrame:Show()
     -- Hide only dropped columns: hiding the held button would end its drag
-    for ident, btn in pairs(barFrame._btns) do
-        if not IndexOf(cols, ident) then btn:Hide() end
+    for column, btn in pairs(barFrame._btns) do
+        if not IndexOf(cols, column) then btn:Hide() end
     end
     local sortKey = not noSort and BagsProfile().bagListSortKey
-    for i, ident in ipairs(cols) do
-        local widget = GetOrCreateHeaderBtn(barFrame, ident)
+    for i, column in ipairs(cols) do
+        local widget = GetOrCreateHeaderBtn(barFrame, column)
         SetListFont(widget._label, 10)
         widget:ClearAllPoints()
-        widget:SetPoint("TOPLEFT", barFrame, "TOPLEFT", startX + _colX[ident], 0)
-        widget:SetWidth(math.max(_colW[ident], 12))
+        widget:SetPoint("TOPLEFT", barFrame, "TOPLEFT", startX + _colX[column], 0)
+        widget:SetWidth(math.max(_colW[column], 12))
         if widget._sizer then
             -- Grip sits in the gap on the side facing the flexible column
             local g = widget._sizer
@@ -783,9 +783,9 @@ function mod.UpdateListHeaderBar(owner, cols, leftX, topY, startX, noSort)
             end
         end
         widget._arrow:ClearAllPoints()
-        if ident == sortKey and COLUMNS[ident].field then
+        if column == sortKey and COLUMNS[column].field then
             -- Arrow sits beside the label, on the side away from the text
-            if COLUMNS[ident].justify == "RIGHT" then
+            if COLUMNS[column].justify == "RIGHT" then
                 widget._arrow:SetPoint("RIGHT", widget, "RIGHT", -(widget._label:GetStringWidth() + 3), 0)
             else
                 widget._arrow:SetPoint("LEFT", widget._label, "LEFT", widget._label:GetStringWidth() + 3, 0)
@@ -836,9 +836,9 @@ local function RenderRow(button, payload, cols, rowW, posX, posY, stripe, dim)
         fontStr:Hide()
     end
     button._lvIcon:Hide()
-    for _, ident in ipairs(cols) do
-        local cx, cw = _colX[ident], _colW[ident]
-        if ident == "icon" then
+    for _, column in ipairs(cols) do
+        local cx, cw = _colX[column], _colW[column]
+        if column == "icon" then
             local iconTex = button._lvIcon
             local isz = math.min(ICON_SIZE, RowH() - 4)
             iconTex:SetSize(isz, isz)
@@ -881,12 +881,12 @@ local function RenderRow(button, payload, cols, rowW, posX, posY, stripe, dim)
                 if shade._fvQuestBorder then shade._fvQuestBorder:Hide() end
             end
         else
-            local fontStr = GetCell(button, ident)
+            local fontStr = GetCell(button, column)
             fontStr:ClearAllPoints()
             fontStr:SetPoint("LEFT", button, "LEFT", cx, 0)
             fontStr:SetWidth(cw)
             local textValue
-            if ident == "name" then
+            if column == "name" then
                 textValue = payload._lvName
                 local color = ITEM_QUALITY_COLORS[q]
                 if color then
@@ -896,21 +896,21 @@ local function RenderRow(button, payload, cols, rowW, posX, posY, stripe, dim)
                 end
             else
                 fontStr:SetTextColor(0.85, 0.85, 0.85)
-                if ident == "ilvl" then
+                if column == "ilvl" then
                     textValue = payload._lvIlvl > 0 and payload._lvIlvl or ""
-                elseif ident == "reqlvl" then
+                elseif column == "reqlvl" then
                     textValue = payload._lvReq > 0 and payload._lvReq or ""
-                elseif ident == "type" then
+                elseif column == "type" then
                     textValue = payload._lvType
-                elseif ident == "bind" then
+                elseif column == "bind" then
                     textValue = payload._lvBind
-                elseif ident == "track" then
+                elseif column == "track" then
                     textValue = payload._lvTrack
                     local tc = payload._giTrackColor
                     if tc then fontStr:SetTextColor(tc.r, tc.g, tc.b) end
-                elseif ident == "count" then
+                elseif column == "count" then
                     textValue = payload._lvCount > 1 and payload._lvCount or ""
-                elseif ident == "sell" then
+                elseif column == "sell" then
                     textValue = payload._lvSell > 0 and C_CurrencyInfo.GetCoinTextureString(payload._lvSell)
                         or ""
                 end

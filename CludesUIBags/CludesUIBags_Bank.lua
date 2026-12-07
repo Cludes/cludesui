@@ -1813,17 +1813,17 @@ local EXP_KEY_EMPTY = -1000
 local function GetExpansionBucketKeyAndLabel(linkText)
     local expID = GetItemExpansionIDFromLink(linkText)
     if expID == nil then return EXP_KEY_UNKNOWN, (UNKNOWN or CludesUI.L("Unknown")) end
-    local ident = tonumber(expID)
-    if ident == nil then return EXP_KEY_UNKNOWN, (UNKNOWN or CludesUI.L("Unknown")) end
+    local expansion = tonumber(expID)
+    if expansion == nil then return EXP_KEY_UNKNOWN, (UNKNOWN or CludesUI.L("Unknown")) end
     -- Classic-era sentinel from some clients / items
-    if ident == 254 or ident == 255 then
+    if expansion == 254 or expansion == 255 then
         local caption = _G["EXPANSION_NAME0"] or CludesUI.L("Classic")
         return 0, caption
     end
-    local caption = _G["EXPANSION_NAME" .. ident]
-    if caption and caption ~= "" then return ident, caption end
-    if ident == 11 then return ident, "Midnight" end
-    return ident, CludesUI.Lf("Expansion %1$d", ident)
+    local caption = _G["EXPANSION_NAME" .. expansion]
+    if caption and caption ~= "" then return expansion, caption end
+    if expansion == 11 then return expansion, "Midnight" end
+    return expansion, CludesUI.Lf("Expansion %1$d", expansion)
 end
 
 -- Sub-bucket by item subclass: Recipe/Profession subclasses are the professions
@@ -3137,12 +3137,12 @@ local function DragTarget()
         end
     end
     if not over then return nil end
-    local ident, block = RowBlock(over)
-    if not ident or ident == _drag.id then return nil end
+    local rowID, block = RowBlock(over)
+    if not rowID or rowID == _drag.id then return nil end
     -- all of the block's rows (a group's header, members, details)
     local topY, bottom
     for _, btn in pairs(_sidebarBtns) do
-        if btn:IsShown() and RowBlock(btn) == ident then
+        if btn:IsShown() and RowBlock(btn) == rowID then
             if not topY or btn:GetTop() > topY:GetTop() then topY = btn end
             if not bottom or btn:GetBottom() < bottom:GetBottom() then bottom = btn end
         end
