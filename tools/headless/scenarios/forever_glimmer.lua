@@ -123,6 +123,37 @@ end
 table.sort(tips)
 OUT:write("== spot pin tooltips:\n   " .. table.concat(tips, "\n   ") .. "\n")
 
+-- Farming Route: the Tanaris loop (all herbs and ore, skill ignored), its
+-- lines on the world map and its dots on the minimap.
+WorldMapFrame.GetMapID = function() return 1446 end
+GL.Cfg().minimapIcons = false
+local started = os.clock()
+GL.Cfg().route = true
+GL.Apply()
+local built = os.clock() - started
+local route = GL.Route(1446)
+local lines = 0
+for _, child in ipairs({ canvas:GetChildren() }) do
+    for _, region in ipairs({ child:GetRegions() }) do
+        if region:GetObjectType() == "Line" and region:IsShown() then lines = lines + 1 end
+    end
+end
+local dots = 0
+for _, dot in ipairs({ Minimap:GetChildren() }) do
+    if not dot.id and dot.spot and dot:IsShown() then dots = dots + 1 end
+end
+OUT:write(("== route: stops=%s length=%s yards, map lines=%d, minimap dots>0=%s, built under 1s=%s\n"):format(tostring(route and route.stops),
+    tostring(route and math.floor(route.length / 100) * 100), lines, tostring(dots > 0), tostring(built < 1)))
+GL.Cfg().route = false
+GL.Apply()
+lines = 0
+for _, child in ipairs({ canvas:GetChildren() }) do
+    for _, region in ipairs({ child:GetRegions() }) do
+        if region:GetObjectType() == "Line" and region:IsShown() then lines = lines + 1 end
+    end
+end
+OUT:write(("== route off: map lines=%d\n"):format(lines))
+
 GL.Cfg().enabled = false
 GL.Apply()
 OUT:write("== off: " .. CV() .. "\n")

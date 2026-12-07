@@ -13,6 +13,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --    Minimap Spots      every spot herbs and ore grow near you, on the
 --                       minimap, ringed in its skill-up color.
 --    Gathered on Map    each herb and vein you gather, on the world map.
+--    Farming Route      one loop through the zone's spots you can gather, on
+--                       the world map and as dots on the minimap.
 --  (Loot sparkles are Loot Sparkles; node skill in tooltips is Gathering
 --  Skill in Tooltips.)
 --
@@ -55,6 +57,7 @@ local DEFAULT_SET = {
     myProfessions = true,
     gatheredPins = false,
     gatheredPinSize = 18,
+    route = false,
     oreR = 0.88, oreG = 0.64, oreB = 0.35,
     herbR = 0.49, herbG = 0.83, herbB = 0.54,
     questR = 1, questG = 0.84, questB = 0.35,
@@ -948,11 +951,182 @@ local function ApplyMinimapPins()
 end
 
 -------------------------------------------------------------------------------
+--  Farming route: one loop through every spot you can gather in a zone
+-------------------------------------------------------------------------------
+-- Spots within CLUSTER_YARDS of each other make one stop (a shared spawn
+-- point, or a patch). The stops are put in order nearest first, then 2-opt
+-- takes the crossings out. Built once per zone, kinds and unlocked spots.
+
+local CLUSTER_YARDS = 40
+local CRUMB_YARDS = 12
+local TWO_OPT_PASSES = 6
+local CRUMB_MAX = 80
+local ROUTE_RGB = { r = 1, g = 0.82, b = 0 }
+local routeCache = {}
+local crumbs, crumbLayer = {}, nil
+local routeFrame = CreateFrame("Frame")
+
+local function RouteOn() return Enabled() and Get("route") end
+
+local function OrderStops(xs, ys)
+    local n = #xs
+    local order, used = {}, {}
+    if n == 0 then return order end
+    order[1], used[1] = 1, true
+    for k = 2, n do
+        local last, best, bestD = order[k - 1], nil, math.huge
+        for c = 1, n do
+            if not used[c] then
+                local d = (xs[c] - xs[last]) ^ 2 + (ys[c] - ys[last]) ^ 2
+                if d < bestD then best, bestD = c, d end
+            end
+        end
+        order[k], used[best] = best, true
+    end
+    local sqrt = math.sqrt
+    local function Dist(a, b) return sqrt((xs[a] - xs[b]) ^ 2 + (ys[a] - ys[b]) ^ 2) end
+    for _ = 1, TWO_OPT_PASSES do
+        local better = false
+        for i = 1, n - 2 do
+            for j = i + 2, n do
+                local a, b, c, d = order[i], order[i + 1], order[j], order[j % n + 1]
+                if a ~= d and Dist(a, c) + Dist(b, d) < Dist(a, b) + Dist(c, d) - 0.01 then
+                    local lo, hi = i + 1, j
+                    while lo < hi do
+                        order[lo], order[hi] = order[hi], order[lo]
+                        lo, hi = lo + 1, hi - 1
+                    end
+                    better = true
+                end
+            end
+        end
+        if not better then break end
+    end
+    return order
+end
+
+-- The loop for a zone: { x = {...}, y = {...} } in map fractions, stop by
+-- stop, and its length in yards; nil with nothing to gather there.
+local function BuildRoute(mapID)
+    if not (mapID and UnpackSpots()) then return nil end
+    local all = SPOT_TABLE[mapID]
+    local wid, hgt = C_Map.GetMapWorldSize(mapID)
+    if not (all and wid and hgt and wid > 0 and hgt > 0) then return nil end
+    local want = { ore = ShowSpot("ore"), herb = ShowSpot("herb") }
+    local mine = Get("myProfessions")
+    local yardsX, yardsY = wid / SPOT_UNIT, hgt / SPOT_UNIT
+    local px, py = {}, {}
+    for i = 1, #all, 3 do
+        local node = NODE_INFO[all[i]]
+        if node and want[node[1]] and (not mine or SkillRank(node[1]) >= node[2]) then
+            px[#px + 1], py[#py + 1] = all[i + 1] * yardsX, all[i + 2] * yardsY
+        end
+    end
+    local key = ("%d:%s:%s:%d"):format(mapID, tostring(want.ore), tostring(want.herb), #px)
+    local cached = routeCache[mapID]
+    if cached and cached.key == key then return cached.stops and cached end
+    local sumX, sumY, count = {}, {}, {}
+    local reach = CLUSTER_YARDS * CLUSTER_YARDS
+    for i = 1, #px do
+        local hit
+        for c = 1, #sumX do
+            if (sumX[c] / count[c] - px[i]) ^ 2 + (sumY[c] / count[c] - py[i]) ^ 2 <= reach then
+                hit = c
+                break
+            end
+        end
+        if hit then
+            sumX[hit], sumY[hit], count[hit] = sumX[hit] + px[i], sumY[hit] + py[i], count[hit] + 1
+        else
+            sumX[#sumX + 1], sumY[#sumY + 1], count[#count + 1] = px[i], py[i], 1
+        end
+    end
+    local xs, ys = {}, {}
+    for c = 1, #sumX do
+        xs[c], ys[c] = sumX[c] / count[c], sumY[c] / count[c]
+    end
+    routeCache[mapID] = { key = key }
+    if #xs < 2 then return nil end
+    local order = OrderStops(xs, ys)
+    local route = { key = key, x = {}, y = {}, length = 0, stops = #order }
+    for k, c in ipairs(order) do
+        route.x[k], route.y[k] = xs[c] / wid, ys[c] / hgt
+        local nxt = order[k % #order + 1]
+        route.length = route.length + math.sqrt((xs[nxt] - xs[c]) ^ 2 + (ys[nxt] - ys[c]) ^ 2)
+    end
+    route.wid, route.hgt = wid, hgt
+    routeCache[mapID] = route
+    return route
+end
+
+-- Dots every CRUMB_YARDS along the loop, for the minimap.
+local function Crumbs(route)
+    wipe(crumbs)
+    local n = #route.x
+    for k = 1, n do
+        local x1, y1 = route.x[k], route.y[k]
+        local x2, y2 = route.x[k % n + 1], route.y[k % n + 1]
+        local yards = math.sqrt(((x2 - x1) * route.wid) ^ 2 + ((y2 - y1) * route.hgt) ^ 2)
+        local steps = math.max(1, math.floor(yards / CRUMB_YARDS))
+        for s = 0, steps - 1 do
+            local t = s / steps
+            crumbs[#crumbs + 1] = x1 + (x2 - x1) * t
+            crumbs[#crumbs + 1] = y1 + (y2 - y1) * t
+        end
+    end
+    return #crumbs / 2
+end
+
+local function NewCrumb()
+    local dot = CreateFrame("Frame", nil, Minimap)
+    dot:SetSize(5, 5)
+    local tex = dot:CreateTexture(nil, "BACKGROUND")
+    tex:SetAllPoints()
+    tex:SetTexture(ART_DIR .. "glow")
+    tex:SetVertexColor(ROUTE_RGB.r, ROUTE_RGB.g, ROUTE_RGB.b, 0.9)
+    return dot
+end
+
+local function RefreshRoute()
+    local route = RouteOn() and module.MinimapLayer and BuildRoute(C_Map.GetBestMapForUnit("player"))
+    if not route then
+        if crumbLayer then crumbLayer:Set(nil) end
+        return
+    end
+    crumbLayer = crumbLayer or module.MinimapLayer({
+        max = CRUMB_MAX,
+        new = NewCrumb,
+        paint = function() end,
+        xy = function(list, i) return list[i * 2 - 1], list[i * 2] end,
+    })
+    crumbLayer:Set(C_Map.GetBestMapForUnit("player"), crumbs, Crumbs(route))
+end
+routeFrame:SetScript("OnEvent", RefreshRoute)
+
+local function ApplyRoute()
+    routeFrame:UnregisterAllEvents()
+    if RouteOn() then
+        for _, evt in ipairs({
+            "ZONE_CHANGED_NEW_AREA",
+            "ZONE_CHANGED",
+            "ZONE_CHANGED_INDOORS",
+            "PLAYER_ENTERING_WORLD",
+            "SKILL_LINES_CHANGED",
+            "PLAYER_REGEN_ENABLED",
+        }) do
+            routeFrame:RegisterEvent(evt)
+        end
+    end
+    if IsLoggedIn() then RefreshRoute() end
+end
+
+-------------------------------------------------------------------------------
 --  Gathered on the world map
 -------------------------------------------------------------------------------
 
 local provider, layer, added, waiter, lastSoft
 local mapPinPool, mapPinsUsed = {}, 0
+local routeLines, routeLinesUsed = {}, 0
 local lootFrame = CreateFrame("Frame")
 
 local function ClearMapPins()
@@ -960,6 +1134,40 @@ local function ClearMapPins()
         mapPinPool[i]:Hide()
     end
     mapPinsUsed = 0
+    for i = 1, routeLinesUsed do
+        routeLines[i]:Hide()
+    end
+    routeLinesUsed = 0
+end
+
+-- The farming route on the world map, at the same width whatever the zoom.
+local function PlaceRouteLines()
+    local wid, hgt = layer:GetSize()
+    local width = 2.5 / layer:GetParent():GetScale()
+    for i = 1, routeLinesUsed do
+        local seg = routeLines[i]
+        seg:SetStartPoint("TOPLEFT", layer, seg.x1 * wid, -seg.y1 * hgt)
+        seg:SetEndPoint("TOPLEFT", layer, seg.x2 * wid, -seg.y2 * hgt)
+        seg:SetThickness(width)
+    end
+end
+
+local function DrawRouteLines(mapID)
+    local route = RouteOn() and BuildRoute(mapID)
+    if not route then return end
+    local n = #route.x
+    for k = 1, n do
+        routeLinesUsed = routeLinesUsed + 1
+        local seg = routeLines[routeLinesUsed]
+        if not seg then
+            seg = layer:CreateLine(nil, "BACKGROUND")
+            seg:SetColorTexture(ROUTE_RGB.r, ROUTE_RGB.g, ROUTE_RGB.b, 0.85)
+            routeLines[routeLinesUsed] = seg
+        end
+        seg.x1, seg.y1, seg.x2, seg.y2 = route.x[k], route.y[k], route.x[k % n + 1], route.y[k % n + 1]
+        seg:Show()
+    end
+    PlaceRouteLines()
 end
 
 local function PlacePin(p)
@@ -994,8 +1202,9 @@ end
 
 local function DrawMapPins()
     ClearMapPins()
-    if not (Enabled() and Get("gatheredPins")) then return end
     local mapID = WorldMapFrame:GetMapID()
+    DrawRouteLines(mapID)
+    if not (Enabled() and Get("gatheredPins")) then return end
     for _, entry in pairs(mapID and GatheredOn(mapID) or {}) do
         local node = NODE_INFO[entry.id]
         if node and Get(node[1]) then
@@ -1025,6 +1234,7 @@ local function MakeMapLayer()
         for i = 1, mapPinsUsed do
             PlacePin(mapPinPool[i])
         end
+        PlaceRouteLines()
     end
     provider.OnGlobalAlphaChanged = function(self) layer:SetAlpha(self:GetMap():GetGlobalAlpha()) end
 end
@@ -1052,12 +1262,12 @@ end
 lootFrame:SetScript("OnEvent", OnLooted)
 
 local function ApplyMapPins()
-    local on = Enabled() and Get("gatheredPins")
-    if on then
+    if Enabled() and Get("gatheredPins") then
         lootFrame:RegisterEvent("LOOT_READY")
     else
         lootFrame:UnregisterEvent("LOOT_READY")
     end
+    local on = Enabled() and (Get("gatheredPins") or Get("route"))
     if not on then
         if added then
             WorldMapFrame:RemoveDataProvider(provider)
@@ -1094,6 +1304,7 @@ local function Apply()
     HoldInteractCVars()
     ApplyHighlight()
     ApplyMinimapPins()
+    ApplyRoute()
     ApplyMapPins()
 end
 
@@ -1105,6 +1316,7 @@ CUI._Glimmer = {
     Read = ReadSoftTarget,
     Record = Remember,
     Gathered = GatheredOn,
+    Route = BuildRoute,
     -- The effect frame and its line (tests).
     Fx = function() return fx, line end,
     -- For Zone Info: the herbs and ore that grow in a zone, each once, by

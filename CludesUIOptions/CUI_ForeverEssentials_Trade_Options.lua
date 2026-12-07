@@ -1098,6 +1098,17 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             }
         )
         cursorY = cursorY - height
+        _, height = W:DualRow(
+            hostFrame,
+            cursorY,
+            Tog(
+                "route",
+                "Farming Route",
+                "A loop through every herb and ore spot in the zone that you can gather, drawn on the world map and as a dotted line on the minimap. Spots close together make one stop. Follows the Ore and Herbs choices and Only My Gathering Skills.",
+                glOff
+            )
+        )
+        cursorY = cursorY - height
     end
 
     return math.abs(cursorY)
