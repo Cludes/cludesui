@@ -73,6 +73,7 @@ local SKILL_LINE_KIND = { ore = 186, herb = 182 }
 local ICON_FOR_SPELL = { herb = 2383, ore = 2580 }
 local SPOT_UNIT = 1000
 local SNAP_YARDS = 15
+local SHARED_SPOT = 3 -- spots this close (thousandths of the map) are one spawn point
 local GATHER_LOG_MAX = 400
 local MINIMAP_PIN_MAX = 40
 local ART_DIR = "Interface\\AddOns\\CludesUI\\media\\glimmer\\"
@@ -843,6 +844,24 @@ local function NodeTooltip(owner, objectID, extra)
     GameTooltip:Show()
 end
 
+-- A spawn point is shared: the same spot grows whichever vein (or herb) of its
+-- pool spawns next, so the data records several kinds there. The pin shows
+-- one of them; its tooltip names the others.
+local function SharedSpot(pin)
+    local own = NODE_INFO[pin.id]
+    local names, seen = {}, { [pin.id] = true }
+    for i = 1, #spots, 3 do
+        local objectID = spots[i]
+        local node = NODE_INFO[objectID]
+        if not seen[objectID] and node[1] == own[1]
+            and math.abs(spots[i + 1] - pin.x) <= SHARED_SPOT and math.abs(spots[i + 2] - pin.y) <= SHARED_SPOT then
+            seen[objectID] = true
+            names[#names + 1] = ("%s (%d)"):format(CUI.L(node[3]), node[2])
+        end
+    end
+    if #names > 0 then return CUI.Lf("Can also spawn here: %s.", table.concat(names, ", ")) end
+end
+
 local function NewMinimapPin()
     local pin = CreateFrame("Frame", nil, Minimap)
     pin.ring = pin:CreateTexture(nil, "BACKGROUND")
@@ -852,7 +871,7 @@ local function NewMinimapPin()
     pin.icon:SetPoint("CENTER")
     pin.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     pin:EnableMouse(true)
-    pin:SetScript("OnEnter", function(self) NodeTooltip(self, self.id) end)
+    pin:SetScript("OnEnter", function(self) NodeTooltip(self, self.id, SharedSpot(self)) end)
     pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
     return pin
 end
@@ -863,7 +882,7 @@ local function DrawMinimapPin(pin, list, i)
     local objectID = list[i * 3 - 2]
     local node = NODE_INFO[objectID]
     local size = Get("minimapSize")
-    pin.id = objectID
+    pin.id, pin.x, pin.y = objectID, list[i * 3 - 1], list[i * 3]
     pin:SetSize(size, size)
     pin.ring:SetSize(size * 1.6, size * 1.6)
     pin.icon:ClearAllPoints()

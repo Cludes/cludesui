@@ -1,7 +1,8 @@
 -- Glimmer (CludesUIForeverEssentials_Glimmer.lua): the soft interact
 -- settings held while on and put back when off; a Silverleaf node lit on
 -- its nameplate in its skill-up colour with its line; a chest; a corpse off
--- by default; combat releases it; a gathered herb is noted for the map.
+-- by default; combat releases it; a gathered herb is noted for the map;
+-- a shared Tanaris spawn point names its other veins in each pin tooltip.
 local CUI = rawget(_G, "CludesUI")
 local GL = CUI._Glimmer
 OUT:write("== glimmer " .. tostring(GL ~= nil) .. "\n")
@@ -94,6 +95,33 @@ for _, child in ipairs({ canvas:GetChildren() }) do
     end
 end
 OUT:write("== gathered pin tooltip: " .. table.concat(tipLines, " / ") .. "\n")
+
+-- Minimap spots: a Tanaris spawn point recorded as Silver, Gold and Iron.
+-- Stand-ins for the spot unpacker (tools/headless/encoding_util.lua), the
+-- map's world frame (1000 yards a side) and the player on it.
+C_EncodingUtil = dofile("tools/headless/encoding_util.lua")
+Enum.CompressionMethod = Enum.CompressionMethod or {}
+Enum.CompressionMethod.Deflate = 1
+C_Map.GetBestMapForUnit = function() return 1446 end
+C_Map.GetWorldPosFromMapPos = function(_, v) return 1, CreateVector2D(v.x * 1000, v.y * 1000) end
+C_Map.GetMapWorldSize = function() return 1000, 1000 end
+UnitPosition = function() return 376, 454, 0, 1 end
+C_Minimap.GetViewRadius = function() return 30 end
+GetProfessions = function() return nil, nil, nil, nil, nil end
+GL.Cfg().myProfessions = false
+GL.Cfg().minimapIcons = true
+HARNESS_FIRE_EVENT("PLAYER_REGEN_ENABLED")
+GL.Apply()
+local tips = {}
+for _, pin in ipairs({ Minimap:GetChildren() }) do
+    if pin.id and pin:IsShown() and pin.x == 376 and pin.y == 454 then
+        wipe(tipLines)
+        pin:GetScript("OnEnter")(pin)
+        tips[#tips + 1] = table.concat(tipLines, " / ")
+    end
+end
+table.sort(tips)
+OUT:write("== spot pin tooltips:\n   " .. table.concat(tips, "\n   ") .. "\n")
 
 GL.Cfg().enabled = false
 GL.Apply()
