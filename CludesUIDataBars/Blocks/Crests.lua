@@ -5,13 +5,13 @@ if CUI.IS_FOREVER then return end -- no season crests on WoW Forever (the main f
 --  Blocks\Crests.lua - Info Bar block: the season's upgrade crests.
 --
 --  Each ticked crest as icon + amount (or season progress, earned/cap), in
---  its crest colour, joined by a separator (one per line on a side bar). Hover
+--  its crest color, joined by a separator (one per line on a side bar). Hover
 --  lists all five with what is held and the season's progress; a click opens
 --  the currency panel.
 --
---  The whole readout is ONE FontString, with inline |T icons and |c colours:
+--  The whole readout is ONE FontString, with inline |T icons and |c colors:
 --  the number of crests shown varies (the ticks, Hide Empty) and each has its
---  own colour, so one measured string beats a texture and text per crest.
+--  own color, so one measured string beats a texture and text per crest.
 --
 --  Settings (blockCfg.settings): t1..t5 (false = not shown), separator =
 --  "slash" | "line" | "dash" | "space", reverse, showIcons (default on),
@@ -27,8 +27,8 @@ local floor, max, min = math.floor, math.max, math.min
 local DIM = "|cffaaaaaa"
 local SEPARATORS = { slash = " / ", line = " || ", dash = " - ", space = "   " } -- a pipe is doubled
 
--- Crest colours are this block's default: an untouched block is crest
--- coloured, and the first custom colour (b.color) takes over. The options
+-- Crest colors are this block's default: an untouched block is crest
+-- colored, and the first custom color (b.color) takes over. The options
 -- page lights its fourth swatch on the same test.
 function mod.CrestColorMode(b)
     if b.useCrestColor then return true end
@@ -84,13 +84,13 @@ mod.BlockFactories.crests = function(blockCfg, slot, contentFrame, barCtx)
 
     local function FontSize() return max(9, floor(K.CONTENT_BASE * 0.4333 + 0.5)) end
 
-    -- Crest colours, unless hovered: the accent can only show on plain text.
-    local function Coloured() return mod.CrestColorMode(blockCfg) and not hovered end
+    -- Crest colors, unless hovered: the accent can only show on plain text.
+    local function Colored() return mod.CrestColorMode(blockCfg) and not hovered end
 
     -- The readout for the current settings and amounts.
     local function Compose()
         local cfg = Settings()
-        local coloured = Coloured()
+        local colored = Colored()
         local iconSize = FontSize() + 2
         local first, last, step = 1, #K.CRESTS, 1
         if cfg.reverse == true then
@@ -113,7 +113,7 @@ mod.BlockFactories.crests = function(blockCfg, slot, contentFrame, barCtx)
                             iconSize
                         ) .. part
                     end
-                    if coloured then part = "|cff" .. crest.hex .. part .. "|r" end
+                    if colored then part = "|cff" .. crest.hex .. part .. "|r" end
                     parts[#parts + 1] = part
                 end
             end
@@ -122,15 +122,15 @@ mod.BlockFactories.crests = function(blockCfg, slot, contentFrame, barCtx)
         if #parts == 0 then return "-" end
         if barCtx.IsVertical() then return concat(parts, "\n") end
         local sep = SEPARATORS[cfg.separator or "slash"] or SEPARATORS.slash
-        if coloured then sep = "|cff808080" .. sep .. "|r" end
+        if colored then sep = "|cff808080" .. sep .. "|r" end
         return concat(parts, sep)
     end
 
     local function PaintText()
         if hovered then
             label:SetTextColor(mod.GetAccent())
-        elseif Coloured() then
-            label:SetTextColor(1, 1, 1, 1) -- each crest carries its own colour
+        elseif Colored() then
+            label:SetTextColor(1, 1, 1, 1) -- each crest carries its own color
         else
             label:SetTextColor(K.BlockColorOf(blockCfg))
         end
@@ -164,7 +164,7 @@ mod.BlockFactories.crests = function(blockCfg, slot, contentFrame, barCtx)
         K.MaybeRelayout(self)
     end
 
-    -- Hover swaps crest colours for the accent: colour codes take no width,
+    -- Hover swaps crest colors for the accent: color codes take no width,
     -- so the text changes and nothing is laid out again.
     local function Repaint()
         drawn = Compose()

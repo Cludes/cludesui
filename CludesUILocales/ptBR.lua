@@ -7208,7 +7208,6 @@ L["Data Bars"] = "Barras de Dados"
 L["Def"] = true
 L["Difficulty Color"] = "Cor de Dificuldade"
 L["Dim Unflagged"] = "Esmaecer sem JxJ"
-L["Dps"] = "DPS"
 L["Essential tools for WoW Forever."] = "Ferramentas essenciais para o WoW Forever."
 L["Faction Icon Size"] = "Tamanho do Ícone de Facção"
 L["Faction Indicator Settings"] = "Configurações do Indicador de Facção"

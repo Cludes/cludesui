@@ -480,7 +480,7 @@ do
         -- Predicted percent (incoming heals) can outlive the unit: a corpse fires no
         -- further UNIT_HEALTH and the text channel never hears UNIT_HEAL_PREDICTION.
         -- Corpses only, like Blizzard's health paths: a ghost is at full health, and
-        -- the neighbouring DEAD zone is the piece that speaks for dead-or-ghost.
+        -- the neighboring DEAD zone is the piece that speaks for dead-or-ghost.
         if UnitIsDead(unitToken) then return "0" end
         local boss = _G._CUI_BossExtraDecimal and IS_BOSS_UNIT[unitToken]
         local trim = _G._CUI_PctTrim
@@ -966,7 +966,7 @@ end
 
 -- The unit's target NAME (nickname-aware via ResolveUnitNickname; otherwise the
 -- raw, possibly secret name -- display-safe via SetFormattedText, never
--- inspected). Colour comes from [cui-tgtcol] in front of it.
+-- inspected). Color comes from [cui-tgtcol] in front of it.
 TagFns.tgtname = function(unitToken)
     local tunit = unitToken and (unitToken .. "target")
     if not tunit or not UnitExists(tunit) then return "" end
@@ -1378,7 +1378,7 @@ do
         -- its slot sits between units. Same probe the health painter pays.
         if not (unitToken and UnitExists(unitToken)) then return end
         -- Faction flip: slot color is set by ApplyClassColor, never by the
-        -- pieces below, so recolour first (the health bar recolours on this
+        -- pieces below, so recolor first (the health bar recolors on this
         -- same event); the render then refreshes any target-color piece.
         if evt == "UNIT_FACTION" and mod.UF_RecolorTexts then mod.UF_RecolorTexts(widget, unitToken) end
         local classFile = evt ~= nil and VALUE_CLASS[evt]

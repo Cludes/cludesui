@@ -353,7 +353,7 @@ mod.BlockFactories.timeplayed = function(blockCfg, slot, contentFrame, barCtx)
         mod.Tip_Show()
     end
 
-    -- Hovering only recolours the text; nothing moves, so nothing is laid out again.
+    -- Hovering only recolors the text; nothing moves, so nothing is laid out again.
     button:SetScript("OnEnter", function()
         hovered = true
         PaintText()

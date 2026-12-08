@@ -879,7 +879,7 @@ do
             -- spells read currentCharges (their recharge duration total is
             -- above the GCD step even with charges banked -- and a vigor
             -- ability's regen "recharge" is ALWAYS running below max, so any
-            -- stale-isOnGCD repaint greyed it). Vigor sometimes reports as
+            -- stale-isOnGCD repaint grayed it). Vigor sometimes reports as
             -- charges and sometimes only as a plain action count, hence the
             -- count fallback for the non-charge shape. Secret or zero values
             -- change nothing (fall to the existing classification).

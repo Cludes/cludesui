@@ -1168,7 +1168,7 @@ end
 --  paint passes, so these backgrounds are painted ONLY through those two methods
 --  (SetTexture / SetAtlas would go around it). Health's bg hugs the fill edge,
 --  where a texture would stretch, so a fixed full-size layer over it carries the
---  texture, shown only while the fill is opaque. Colours are forwarded, never
+--  texture, shown only while the fill is opaque. Colors are forwarded, never
 --  read: the class background can be secret.
 -------------------------------------------------------------------------------
 do
@@ -1699,7 +1699,7 @@ do
     --
     -- classReactive needs a readable class token; a restricted unit has none, so
     -- it declines and the flat class/reaction fill already on the bar stands.
-    -- (The Raid Frames twin greys out instead; keeping the real color is
+    -- (The Raid Frames twin grays out instead; keeping the real color is
     -- strictly better here, and only differs on focus/ToT-style units.)
     function mod.UF_DynamicHealthColor(unitToken, cfg)
         local mode = cfg and cfg.healthColorMode

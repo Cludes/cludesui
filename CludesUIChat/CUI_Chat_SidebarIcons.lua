@@ -178,7 +178,7 @@ local SIDEBAR_FALLBACK_ORDER = {
     showChatMenu = 4,
     showSettings = 4,
 }
--- An icon with no saved place takes its neighbour's (a tie goes to list
+-- An icon with no saved place takes its neighbor's (a tie goes to list
 -- position): Chat Menu sorts just above Settings in any saved order, and no
 -- other icon moves.
 local SIDEBAR_FALLBACK_WITH = { showChatMenu = "showSettings" }

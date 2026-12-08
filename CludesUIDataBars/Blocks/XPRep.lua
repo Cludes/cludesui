@@ -4,8 +4,8 @@ local CUI = CludesUI
 --  Blocks\XPRep.lua - Info Bar block: an XP or reputation bar.
 --
 --  A label (percent, values or nothing; with or without "to level N" / the
---  faction's name) over a thin bar: XP in the accent colour with rested XP
---  behind it, or the watched faction in its standing colour (friendships and
+--  faction's name) over a thin bar: XP in the accent color with rested XP
+--  behind it, or the watched faction in its standing color (friendships and
 --  renown use their own rank ranges). Automatic mode shows XP below max level
 --  and reputation at it; right-click switches and remembers the choice.
 --
@@ -204,7 +204,7 @@ mod.BlockFactories.xprep = function(blockCfg, slot, content, barCtx)
 
     local drawnLabel -- the layout on screen; nil = none (hidden, or not drawn yet)
 
-    -- The bar's colour and fill, and rested XP behind it.
+    -- The bar's color and fill, and rested XP behind it.
     local function Fill(state)
         rested:Hide()
         fillTex:SetStatusBarColor(state.r, state.g, state.b, 1)
@@ -241,7 +241,7 @@ mod.BlockFactories.xprep = function(blockCfg, slot, content, barCtx)
         label:SetShown(withText)
         -- XP's bar runs 40px past the label; GetAutoLength counts it in.
         self._xpExtend = state.isXP and 40 or 0
-        -- The block colour is the label's; the bar keeps its own colour.
+        -- The block color is the label's; the bar keeps its own color.
         local red, green, blue = K.BlockColorOf(blockCfg)
         label:SetTextColor(red, green, blue, 1)
         Fill(state)
@@ -249,7 +249,7 @@ mod.BlockFactories.xprep = function(blockCfg, slot, content, barCtx)
         mod.SetFont(label, fontSize, barCtx.cfg)
 
         if not withText then
-            -- Just the bar, centred.
+            -- Just the bar, centered.
             label:SetText("")
             self._xpExtend = 0
             local vertical = barCtx.IsVertical()
@@ -279,7 +279,7 @@ mod.BlockFactories.xprep = function(blockCfg, slot, content, barCtx)
             content:SetSize(slotW, max(3 + textH + 3 + 4 + 3, 40))
         else
             -- The label over the bar, the bar as wide as the label (XP: 40px
-            -- more), the pair centred in the bar's height.
+            -- more), the pair centered in the bar's height.
             local budget = max(K.HBudget(self, 300), 60)
             local align = blockCfg.labelAlign or "LEFT"
             local anchor = align == "LEFT" and "TOPLEFT" or align == "RIGHT" and "TOPRIGHT" or "TOP"

@@ -22,7 +22,7 @@ Inner.dbSetters[#Inner.dbSetters + 1] = function(val) saved = val end
 -- Shield texture. DO NOT change this path; it is the one that resolves.
 local ABSORB_SHIELD_TEX = "Interface\\AddOns\\CludesUIUnitFrames\\Media\\shield.tga"
 
--- Absorb bar style textures (the shared catalogue in CludesUI.lua, also
+-- Absorb bar style textures (the shared catalog in CludesUI.lua, also
 -- read by the Resource Bars health bar) and alpha values.
 local ABSORB_STYLE_TEX = CUI.ABSORB_STYLE_TEX
 local ABSORB_STYLE_ALPHA = {
@@ -34,7 +34,7 @@ local ABSORB_STYLE_ALPHA = {
 -- Tiled styles (one set for the live shield and heal-absorb bars and the
 -- options preview) and the Absorb Style / Heal Absorb Style dropdown data
 -- read by the Main Frames rows and the Textures page tile, all from the
--- shared catalogue. Readers copy the names and orders first: the
+-- shared catalog. Readers copy the names and orders first: the
 -- SharedMedia tail is appended into the copies.
 mod.ABSORB_TILED_STYLES = CUI.ABSORB_TILED_STYLES
 mod.ABSORB_STYLE_NAMES = CUI.ABSORB_STYLE_NAMES

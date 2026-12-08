@@ -542,7 +542,7 @@ local function ShowColumnMenu(ownerFrame, column)
 end
 
 -- Live column drag: once past 6px, the column moves as the cursor crosses
--- a neighbour's centre (centres of the other columns, so a wide neighbour
+-- a neighbor's center (centers of the other columns, so a wide neighbor
 -- cannot bounce it back and forth). OnUpdate only while the button is held.
 local function OnHeaderDragUpdate(self)
     if not IsMouseButtonDown("LeftButton") then
@@ -850,7 +850,7 @@ local function RenderRow(button, payload, cols, rowW, posX, posY, stripe, dim)
             -- Round: fixed crop past the icon's baked-in border so the circle edge stays clean
             local z = round and ROUND_ZOOM or (BagsProfile().bagItemIconZoom or 0.08)
             iconTex:SetTexCoord(z, 1 - z, z, 1 - z)
-            -- Junk Item Visuals' Desaturate greys grey items and Junk Marker junk
+            -- Junk Item Visuals' Desaturate grays gray items and Junk Marker junk
             iconTex:SetDesaturated(
                 details.isLocked
                     or (BagsProfile().bagDesaturateJunkItems == true and (q == 0 or CUI_CategoryManager:IsJunk(
@@ -1019,7 +1019,7 @@ end
 
 -- items: the already-filtered display list. Returns the content height.
 -- opts: rowW, startX, left (scroll frame left), top (header bar top),
--- allItems (All Items view: honour Hide in All Items), pinned (pinned set:
+-- allItems (All Items view: honor Hide in All Items), pinned (pinned set:
 -- duplicate pinned items into a Pinned section at the top), slotView ("one" =
 -- OneBag, "multi" = MultiBag: bag sections in slot order like the grid),
 -- recent (recent itemID set: Recent section in slot views), recentOnly (the
@@ -1035,7 +1035,7 @@ function mod.RenderListView(itemList, options)
     -- Slot views key sections by bag ID (0-5), or "main" for OneBag's bags 0-4.
     local slotView = options.slotView
     -- One Junk section: the Junk category (under its own name) while the Junk
-    -- Marker is on, else every grey item
+    -- Marker is on, else every gray item
     local junkOn = CUI_CategoryManager:IsJunkMarkerEnabled()
     local junkLabel = L("Junk")
     if junkOn then

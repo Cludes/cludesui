@@ -1324,8 +1324,8 @@ end
 -- Blizzard's external event button (a link to an event outside the game,
 -- shown and hidden by Blizzard while one runs; a child of MinimapBackdrop,
 -- WoW Forever only) stays on the map with the backdrop. Blizzard Style and
--- the WoW Forever look give it the stock spot on the ring (its centre 101.5
--- left of and 0.5 above the map centre at the stock 198px map, scaled with
+-- the WoW Forever look give it the stock spot on the ring (its center 101.5
+-- left of and 0.5 above the map center at the stock 198px map, scaled with
 -- the map); the other looks the map's top-left corner at the folio's scale.
 -- Above the ping blocker so it takes the mouse. Method calls on Blizzard's
 -- plain button only, every apply pass (Blizzard anchors it once, at load).

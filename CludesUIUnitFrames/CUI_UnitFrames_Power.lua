@@ -40,7 +40,7 @@ Inner.dbSetters[#Inner.dbSetters + 1] = function(val) saved = val end
 -- border is above 0 and its style has seam art; flipped for a bar above health.
 -- It rides power._pbSeam, our own frame anchored to the power bar, built on first
 -- enable and parented outside the bar clip so its ends can overlap the border,
--- tinted with the frame border color, which FrameBorderEnter / Leave recolour
+-- tinted with the frame border color, which FrameBorderEnter / Leave recolor
 -- with the border. Thickness follows the border's edge (exact size, else the
 -- step's), height and offsets snapped at the bar's effective scale; re-laid on
 -- every pass (a pass on a zero-height bar leaves no resolved rect) and, for an
@@ -130,7 +130,7 @@ end
 -- Lays the seam strip from the values UpdatePowerSeam stamped (also the
 -- UI-scale re-derive for an exact size). The art's line sits in its top
 -- texels (its soft edge spans texels 0-9 of 32, centered on texel 5): raising
--- the strip 5/32 of its thickness centres the line on the join.
+-- the strip 5/32 of its thickness centers the line on the join.
 function mod.UF_LayoutPowerSeam(seam)
     local power, t = seam._power, seam._tex
     local es = power:GetEffectiveScale()

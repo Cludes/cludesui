@@ -17,7 +17,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --      stats (its left edge is the divider between the two panes);
 --    - the item slots as on retail: icons cropped by the Icon Zoom setting,
 --      a gray square behind each and a 2px border in the item's quality
---      color (dark gray when empty), recoloured through Blizzard's own
+--      color (dark gray when empty), recolored through Blizzard's own
 --      per-slot update;
 --    - text beside each slot where retail shows its item level and upgrade
 --      track (neither means much on Forever): the item's main and secondary
@@ -48,7 +48,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --
 --  Cost: a one-time pass at login on frames that already exist (under Blizz
 --  Default, a one-time text build at the slots' first show instead), then a
---  recolour per element initialisation (what Blizzard does anyway on each
+--  recolor per element initialization (what Blizzard does anyway on each
 --  stats refresh) and one color compare plus one item-link compare per slot
 --  update (Blizzard's own, only while the slots are shown). The one event of
 --  our own, GET_ITEM_INFO_RECEIVED, is registered only while a shown slot
@@ -96,7 +96,7 @@ local function Discard(regionFrame)
 end
 
 --------------------------------------------------------------------------------
---  Colours: the retail sidebar's category palette, keyed the way the options
+--  Colors: the retail sidebar's category palette, keyed the way the options
 --  page stores overrides (CludesUIDB.statCategoryColors[key]). Forever's
 --  categories map onto it; General gets its own cyan, the pet pane's Combat
 --  takes Attack's.
@@ -473,7 +473,7 @@ local function StatText(itemLink)
     return text
 end
 
--- "6.3 Dps" for a weapon (item class Weapon, so never a shield or a held-in
+-- "6.3 DPS" for a weapon (item class Weapon, so never a shield or a held-in
 -- off-hand item), "" for anything else. Memoized per link like the stats.
 local dpsTextCache = {}
 local dpsLabel
@@ -486,7 +486,7 @@ local function DpsText(itemLink)
         if not stats then return "" end
         local dps = stats.ITEM_MOD_DAMAGE_PER_SECOND_SHORT
         if dps and dps > 0 then
-            dpsLabel = dpsLabel or CUI.L("Dps")
+            dpsLabel = dpsLabel or CUI.L("DPS")
             text = string.format("%.1f %s", dps, dpsLabel)
         end
     end
@@ -732,16 +732,16 @@ local function DrawSlotText(slot)
     local statText = showStats and StatText(itemLink) or ""
     stats:SetText(statText)
     local sc = SavedVal("charSheetUpgradeTrackUseColor") and SavedVal("charSheetUpgradeTrackColor")
-    local sr, sg, scrollBar = red, green, blue
+    local sr, sg, sb = red, green, blue
     if sc then
-        sr, sg, scrollBar = sc.r, sc.g, sc.b
+        sr, sg, sb = sc.r, sc.g, sc.b
     end
-    stats:SetTextColor(sr, sg, scrollBar, 0.8)
+    stats:SetTextColor(sr, sg, sb, 0.8)
     local dps = frameData.dps
     if dps then
         local dpsText = showStats and DpsText(itemLink) or ""
         dps:SetText(dpsText)
-        dps:SetTextColor(sr, sg, scrollBar, 0.8)
+        dps:SetTextColor(sr, sg, sb, 0.8)
         frameData.hasStats, frameData.hasDps = statText ~= "", dpsText ~= ""
     end
 
@@ -753,7 +753,7 @@ local function DrawSlotText(slot)
     local name = SavedVal("showEnchants") ~= false and EnchantName(slotID) or ""
     -- An enchantable slot with none says so, in amber.
     local missing = name == "" and SavedVal("showEnchants") ~= false and ENCHANTABLE[slotID]
-    if missing then name = "No enchant" end
+    if missing then name = CUI.L("No enchant") end
     ench:SetText(name)
     if missing then
         ench:SetFont(FontPath(), SavedVal("charSheetEnchantSize") or 9, "")
@@ -938,7 +938,7 @@ local function SkinSlot(slotName, Fade)
     end
     local normal = _G[slotName .. "NormalTexture"]
     if normal then normal:Hide() end
-    -- Blizzard's quality ring gets re-shown and recoloured on every item
+    -- Blizzard's quality ring gets re-shown and recolored on every item
     -- update, so it is collapsed onto one blank texel instead of hidden.
     if slot.IconBorder then slot.IconBorder:SetTexCoord(0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8) end
     -- The item icon is the button's own; the ammo slot also declares a
@@ -1237,11 +1237,11 @@ local function SkinFrame()
         -- On the slots' own frame: it goes with the slot text (other tabs,
         -- the pet view) and sits above the mouse-enabled model scene, which
         -- reaches up under the button's lower edge.
-        local itemList = slotOverlay:GetParent()
-        local eyeBtn = CreateFrame("Button", nil, itemList)
+        local itemsFrame = slotOverlay:GetParent()
+        local eyeBtn = CreateFrame("Button", nil, itemsFrame)
         eyeBtn:SetSize(20, 20)
         eyeBtn:SetPoint("TOPLEFT", widget, "TOPLEFT", 14, -6)
-        eyeBtn:SetFrameLevel(itemList:GetFrameLevel() + 5)
+        eyeBtn:SetFrameLevel(itemsFrame:GetFrameLevel() + 5)
         eyeBtn:SetAlpha(0.4)
         local eyeTex = eyeBtn:CreateTexture(nil, "OVERLAY")
         eyeTex:SetAllPoints()

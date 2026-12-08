@@ -6,7 +6,7 @@ if CUI.IS_FOREVER then return end -- no Great Vault on WoW Forever (the main fil
 --
 --  The block is an icon and "Great Vault"; a click opens the vault. Hover
 --  shows the week's three reward rows (raids, Mythic+, world: done, partial
---  or empty, as the minimap's vault tooltip colours them), the player's own
+--  or empty, as the minimap's vault tooltip colors them), the player's own
 --  keystone and the party's.
 --
 --  The rewards are read when the tooltip opens, so the block listens to no
@@ -42,7 +42,7 @@ end
 local sorted = {}
 local cells = { "", "", "" }
 
--- One reward row as three coloured cells, which the tooltip lines up in columns.
+-- One reward row as three colored cells, which the tooltip lines up in columns.
 local function RewardCells(kind, isRaid)
     local list = C_WeeklyRewards and C_WeeklyRewards.GetActivities and C_WeeklyRewards.GetActivities(kind)
     if type(list) ~= "table" or #list == 0 then
@@ -287,7 +287,7 @@ mod.BlockFactories.greatvault = function(blockCfg, slot, contentFrame, barCtx)
 
     local hovered = false
 
-    -- Text and icon colours (both the accent on hover).
+    -- Text and icon colors (both the accent on hover).
     local function Paint()
         if hovered then
             local red, green, blue = mod.GetAccent()
@@ -366,7 +366,7 @@ mod.BlockFactories.greatvault = function(blockCfg, slot, contentFrame, barCtx)
         return count
     end
 
-    -- Hover recolours (nothing moves), shows what is known, then asks the
+    -- Hover recolors (nothing moves), shows what is known, then asks the
     -- group: a member can get a new key without the group changing.
     button:SetScript("OnEnter", function()
         hovered = true

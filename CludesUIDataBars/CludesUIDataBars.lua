@@ -450,7 +450,7 @@ function mod.GetAccent()
     return 0.298, 0.788, 0.941
 end
 
--- Colour gradient (bad -> caution -> good)
+-- Color gradient (bad -> caution -> good)
 function mod.SlowColorGradient(perc)
     perc = max(0, min(1, perc))
     local function smoothstep(t) return t * t * (3 - 2 * t) end
@@ -491,10 +491,10 @@ local COIN_TEX = {
 -- suffix letter (colored on request). Every money renderer routes through this so Coin
 -- Icons/Coin Colored/Show Silver&Copper compose identically everywhere --
 -- GetCoinTextureString can't, it always emits all three coins welded into one string.
-local function CoinGlyph(i, coinIcons, coloured)
+local function CoinGlyph(i, coinIcons, colored)
     if coinIcons then return COIN_TEX[i] end
     local denomination = DENOMINATIONS[i]
-    if coloured then return denomination.color .. denomination.symbol .. "|r" end
+    if colored then return denomination.color .. denomination.symbol .. "|r" end
     return denomination.symbol
 end
 
@@ -515,22 +515,22 @@ end
 -- (an amount under 1 gold never reads a bare 0g).
 local _moneyTokens = {}
 
-function mod.MoneyTokens(amount, showSmall, coinIcons, coloured, abbreviate, forceEnglish)
+function mod.MoneyTokens(amount, showSmall, coinIcons, colored, abbreviate, forceEnglish)
     amount = floor(abs(amount or 0))
     wipe(_moneyTokens)
     local gold = floor(amount / DENOMINATIONS[1].divisor)
-    _moneyTokens[1] = GoldDisplay(gold, abbreviate, forceEnglish) .. CoinGlyph(1, coinIcons, coloured)
+    _moneyTokens[1] = GoldDisplay(gold, abbreviate, forceEnglish) .. CoinGlyph(1, coinIcons, colored)
     if showSmall ~= false or gold == 0 then
         local silver = floor((amount % DENOMINATIONS[1].divisor) / DENOMINATIONS[2].divisor)
-        _moneyTokens[2] = silver .. CoinGlyph(2, coinIcons, coloured)
-        _moneyTokens[3] = (amount % DENOMINATIONS[2].divisor) .. CoinGlyph(3, coinIcons, coloured)
+        _moneyTokens[2] = silver .. CoinGlyph(2, coinIcons, colored)
+        _moneyTokens[3] = (amount % DENOMINATIONS[2].divisor) .. CoinGlyph(3, coinIcons, colored)
     end
     return _moneyTokens
 end
 
 function mod.FormatMoney(amount, useColors, showSmall, coinIcons, abbreviate, forceEnglish)
     amount = floor(abs(amount or 0))
-    local coloured = useColors ~= false
+    local colored = useColors ~= false
     local parts, foundGold = {}, false
     for i, denom in ipairs(DENOMINATIONS) do
         local val = floor(amount / denom.divisor)
@@ -538,12 +538,12 @@ function mod.FormatMoney(amount, useColors, showSmall, coinIcons, abbreviate, fo
         if i == 1 and val > 0 then
             foundGold = true
             parts[#parts + 1] = GoldDisplay(val, abbreviate, forceEnglish)
-                .. CoinGlyph(i, coinIcons, coloured)
+                .. CoinGlyph(i, coinIcons, colored)
         elseif i > 1 and (not foundGold or showSmall ~= false) and (val > 0 or (i == 3 and #parts == 0)) then
-            parts[#parts + 1] = val .. CoinGlyph(i, coinIcons, coloured)
+            parts[#parts + 1] = val .. CoinGlyph(i, coinIcons, colored)
         end
     end
-    if #parts == 0 then return "0" .. CoinGlyph(3, coinIcons, coloured) end
+    if #parts == 0 then return "0" .. CoinGlyph(3, coinIcons, colored) end
     return tconcat(parts, " ")
 end
 
@@ -1334,7 +1334,7 @@ do
     -- Give the row the immediately preceding Tip_AddClickable (or
     -- Tip_AddClickableColumns) call added a mouse wheel handler, onWheel(delta).
     -- When that add was dropped (secret text) nothing is attached, never a
-    -- neighbouring row. Same unprotected-only contract as the onClick.
+    -- neighboring row. Same unprotected-only contract as the onClick.
     function mod.Tip_SetRowWheel(onWheel)
         if clickRow > 0 then data[clickRow].onWheel = onWheel end
     end
@@ -3523,7 +3523,7 @@ end
 
 -- Display label for one data object. The registered NAME is what the block
 -- stores, so it always leads; a self-declared label that differs rides along in
--- grey, so a plugin that calls itself something other than its name is still
+-- gray, so a plugin that calls itself something other than its name is still
 -- findable in the picker.
 function mod.LDBLabel(name, object)
     if not object then return name end
@@ -3619,7 +3619,7 @@ end
 _G._CUDB_RegisterUnlock = function() mod.RegisterAllUnlockElements() end
 
 -------------------------------------------------------------------------------
---  Party Mode: spinning data bars. Each block orbits its own bar's centre,
+--  Party Mode: spinning data bars. Each block orbits its own bar's center,
 --  like the action bar spin. Driver, combat pause and rest tracking live in
 --  the shared engine (CludesUI.PartySpin_Create, CludesUI_PartyMode.lua).
 -------------------------------------------------------------------------------

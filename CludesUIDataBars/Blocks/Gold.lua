@@ -20,7 +20,7 @@ local CUI = CludesUI
 --  Settings (blockCfg.settings): showSmall, coinIcons, abbreviate,
 --  forceEnglishUnits, showIcons (default on), showBagSpace; tipSession,
 --  tipCharacters, tipToken (each default on). blockCfg.useCoinColor is the
---  default text colour (set once per block, below).
+--  default text color (set once per block, below).
 -------------------------------------------------------------------------------
 local _, mod = ...
 local Loc = mod.L
@@ -137,7 +137,7 @@ mod.BlockFactories.gold = function(blockCfg, slot, contentFrame, barCtx)
     local inst = { cfg = blockCfg, slot = slot, content = contentFrame, ctx = barCtx }
     inst.key = K.InstKey(barCtx, blockCfg)
 
-    -- Coin colours (white numbers, tinted g/s/c) are the default, set once on
+    -- Coin colors (white numbers, tinted g/s/c) are the default, set once on
     -- every block whatever it had; the marker lets later choices stick.
     if not blockCfg.coinForced then
         blockCfg.coinForced = true
@@ -166,12 +166,12 @@ mod.BlockFactories.gold = function(blockCfg, slot, contentFrame, barCtx)
         return (Ledger.Money() or 0) .. "|" .. (cfg.showBagSpace == true and FreeSlots() or "-")
     end
 
-    -- The money text, coin coloured or plain (plain on hover, so the accent shows).
-    local function MoneyText(money, coloured)
+    -- The money text, coin colored or plain (plain on hover, so the accent shows).
+    local function MoneyText(money, colored)
         local cfg = Settings()
         return mod.FormatMoney(
             money,
-            coloured,
+            colored,
             cfg.showSmall == true,
             cfg.coinIcons == true,
             cfg.abbreviate == true,
@@ -179,8 +179,8 @@ mod.BlockFactories.gold = function(blockCfg, slot, contentFrame, barCtx)
         )
     end
 
-    -- The text colour: the accent on hover, white under coin colours, else the block's.
-    local function TextColour()
+    -- The text color: the accent on hover, white under coin colors, else the block's.
+    local function TextColor()
         if hovered then
             return mod.GetAccent()
         elseif blockCfg.useCoinColor then
@@ -191,7 +191,7 @@ mod.BlockFactories.gold = function(blockCfg, slot, contentFrame, barCtx)
 
     local function PaintIcon()
         if hovered then
-            iconTex:SetVertexColor(TextColour())
+            iconTex:SetVertexColor(TextColor())
         else
             iconTex:SetVertexColor(K.IconColorOf(blockCfg))
         end
@@ -206,26 +206,26 @@ mod.BlockFactories.gold = function(blockCfg, slot, contentFrame, barCtx)
         local iconSize = cfg.showIcons ~= false and fontSize + 4 or 0
         local gap = K.ICON_GAP - 2
         local money = Ledger.Money() or 0
-        local coinColours = blockCfg.useCoinColor == true and not hovered
+        local coinColors = blockCfg.useCoinColor == true and not hovered
         drawn = State()
 
         mod.SetFont(label, fontSize, barCtx.cfg)
         mod.SetFont(slots, fontSize, barCtx.cfg)
-        local red, green, blue = TextColour()
+        local red, green, blue = TextColor()
         if barCtx.IsVertical() then
             -- One coin per line.
             local lines = mod.MoneyTokens(
                 money,
                 cfg.showSmall == true,
                 cfg.coinIcons == true,
-                coinColours,
+                coinColors,
                 cfg.abbreviate == true,
                 cfg.forceEnglishUnits == true
             )
             mod.SetFont(label, min(fontSize, max(10, floor(K.CONTENT_BASE * 0.52 + 0.5))), barCtx.cfg)
             label:SetText(concat(lines, "\n"))
         else
-            label:SetText(MoneyText(money, coinColours))
+            label:SetText(MoneyText(money, coinColors))
         end
         label:SetTextColor(red, green, blue, 1)
         if cfg.showBagSpace == true then
@@ -244,7 +244,7 @@ mod.BlockFactories.gold = function(blockCfg, slot, contentFrame, barCtx)
         end
 
         if barCtx.IsVertical() then
-            -- Icon, the coins, then the slot count, stacked and centred.
+            -- Icon, the coins, then the slot count, stacked and centered.
             local slotW = K.VSlotW(self)
             local inner = max(30, slotW - 8)
             local height = 8
@@ -272,7 +272,7 @@ mod.BlockFactories.gold = function(blockCfg, slot, contentFrame, barCtx)
             contentFrame:SetSize(slotW, height)
         else
             -- Icon, money, slot count in a row. The width is that of the wider
-            -- of the two money texts (coloured and plain), so hover never
+            -- of the two money texts (colored and plain), so hover never
             -- resizes the block.
             local budget = K.HBudget(self, 100)
             mod.ResetInlineText(label, "LEFT")
@@ -289,7 +289,7 @@ mod.BlockFactories.gold = function(blockCfg, slot, contentFrame, barCtx)
             local ruler = mod.MeasureFS()
             if ruler then
                 mod.SetFont(ruler, fontSize, barCtx.cfg)
-                ruler:SetText(MoneyText(money, not coinColours and blockCfg.useCoinColor == true))
+                ruler:SetText(MoneyText(money, not coinColors and blockCfg.useCoinColor == true))
                 moneyW = max(moneyW, ruler:GetStringWidth() or 0)
             end
             local width = min(budget, iconSize + gap + moneyW + slotsW + 4)
@@ -302,14 +302,14 @@ mod.BlockFactories.gold = function(blockCfg, slot, contentFrame, barCtx)
     end
 
     -- Hover: across, the width already fits both texts, so only the text and
-    -- colours change; on a side bar each coin is its own line, so redraw.
+    -- colors change; on a side bar each coin is its own line, so redraw.
     local function Repaint()
         if barCtx.IsVertical() then
             inst:Refresh()
             return
         end
         label:SetText(MoneyText(Ledger.Money() or 0, blockCfg.useCoinColor == true and not hovered))
-        local red, green, blue = TextColour()
+        local red, green, blue = TextColor()
         label:SetTextColor(red, green, blue, 1)
         slots:SetTextColor(red, green, blue, 1)
         if iconTex:IsShown() then PaintIcon() end

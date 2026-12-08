@@ -147,7 +147,7 @@ end
 --  button; HighlightTexture ButtonHilight-Square ADD; CheckedTexture
 --  CheckButtonHilight ADD; equipped Border UI-ActionButton-Border ADD (62/36,
 --  CENTER 0,1/36). Square icon with full art: the stock IconMask is
---  neutralised the way HideBorder does it, the stock slot background kept
+--  neutralized the way HideBorder does it, the stock slot background kept
 --  transparent, the cooldown swipe spans the icon. Idempotent: a layout pass
 --  re-runs it per native size (our buttons' UpdateButtonArt is a noop, so
 --  nothing of Blizzard's repaints the ring behind it).

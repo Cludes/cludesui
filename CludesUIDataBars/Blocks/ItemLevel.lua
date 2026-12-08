@@ -69,7 +69,7 @@ mod.BlockFactories.ilvl = function(blockCfg, slot, contentFrame, barCtx)
     local function Text()
         local cfg = Settings()
         local all, equipped = Averages()
-        -- Shared with the options' "Band" colour swatch and its preview.
+        -- Shared with the options' "Band" color swatch and its preview.
         K.lastAvgIlvl = equipped or all
         local decimals = cfg.precision or 0
         local body
@@ -119,7 +119,7 @@ mod.BlockFactories.ilvl = function(blockCfg, slot, contentFrame, barCtx)
         mod.Tip_Show()
     end
 
-    -- Hovering only recolours the text; nothing moves, so nothing is laid out again.
+    -- Hovering only recolors the text; nothing moves, so nothing is laid out again.
     local function Enter()
         hovered = true
         PaintText()
@@ -193,7 +193,7 @@ mod.BlockFactories.ilvl = function(blockCfg, slot, contentFrame, barCtx)
         local iconSize = prefixIcon and fontSize + 2 or 0
         local barH = barCtx.GetThickness()
         if barCtx.IsVertical() then
-            -- Icon above the text, both centred in the bar's width.
+            -- Icon above the text, both centered in the bar's width.
             local slotW = K.VSlotW(inst)
             label:SetText(text)
             local height = 8

@@ -38,7 +38,7 @@ local function InitializeFrames()
 
     local classPowerStyle = saved.profile.player.classPowerStyle or "none"
     -- Forever has no Blizzard class resource bar to adopt (see the ComboFrame
-    -- note below) and the options page greys that entry out there: a stored
+    -- note below) and the options page grays that entry out there: a stored
     -- "blizzard" builds as the modern style (ns.UF_ForeverCPStyle), and the
     -- options page shows and gates it as Modern. Read-side only: the stored
     -- style is never rewritten, so a spec override or an import that carries
@@ -1402,7 +1402,7 @@ local function InitializeFrames()
     -- like the elite badge above. Mode "always" shows any Horde/Alliance unit;
     -- "opposite" (target) only one whose faction differs from the player's. Faction
     -- NPCs count unless Players Only is on. Neutral units and unreadable (secret)
-    -- factions show nothing. PvP flag: "dim" greys the badge on unflagged units,
+    -- factions show nothing. PvP flag: "dim" grays the badge on unflagged units,
     -- "only" hides it on them (Blizzard's own rule; the player frame's default, which
     -- makes it a PvP-flagged indicator there), "ignore" draws both alike.
     -- UNIT_FACTION also fires on PvP flag changes. Art: the Icon Style setting, drawn

@@ -8513,7 +8513,6 @@ L["Disabled while Custom Top Row Size is enabled"] = "启用自定义顶行大�
 L["Disintegrate"] = "裂解"
 L["Display separated raid groups in your chosen order."] = "按你选择的顺序显示分离的团队小组。"
 L["Distance Text Size"] = "距离文本大小"
-L["Dps"] = "DPS"
 L["Drag to Reorder Groups"] = "拖动以重新排序小组"
 L["Dragonriding Bar Texture"] = "驭龙术条纹理"
 L["Dragonriding speed bar texture"] = "驭龙术速度条纹理"

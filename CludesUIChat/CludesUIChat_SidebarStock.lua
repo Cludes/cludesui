@@ -4,7 +4,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --
 --  The chat sidebar under the stock styles (Global Settings > Style):
 --  Blizzard Style dresses it as Blizzard's own chat button column (the
---  ButtonFrame seat, a copy of its bordered backdrop in the window colour,
+--  ButtonFrame seat, a copy of its bordered backdrop in the window color,
 --  the chat button plates, the QuickJoin friends button, the voice plate, the
 --  chat menu bubble, the settings gear and the return-to-bottom arrow);
 --  Classic WoW UI dresses it as the vanilla column (bevelled square buttons,
@@ -311,7 +311,7 @@ end
 
 -- Blizzard Style: a copy of the chat window's bordered backdrop (the
 -- FloatingBorderedFrame template Blizzard hangs on its ButtonFrame) on a
--- child of our sidebar, under the buttons, in the window colour.
+-- child of our sidebar, under the buttons, in the window color.
 local BD = "Interface\\ChatFrame\\"
 function CHAT.SB_BuildBackdrop(sidebar, frameData)
     local edge = CreateFrame("Frame", nil, sidebar)
@@ -364,7 +364,7 @@ function CHAT.SB_BuildBackdrop(sidebar, frameData)
     if CHAT.SB_SyncBackdrop then CHAT.SB_SyncBackdrop(true) end
 end
 
--- The backdrop in the SELECTED window's stored colour and opacity (what
+-- The backdrop in the SELECTED window's stored color and opacity (what
 -- Blizzard paints its own column in); memoised, a secret read skips.
 function CHAT._SB_SyncBackdropImpl(force)
     local cf1 = _G.ChatFrame1
@@ -396,7 +396,7 @@ end
 
 -- Pressed glyph: Blizzard's (-1,-2) at 0.75 (vanilla -Down art moves the
 -- glyph the same way). Shared functions on our buttons, no closures.
--- _sbGYs = a kit glyph's own lift at the current Icon Size (nil = centred).
+-- _sbGYs = a kit glyph's own lift at the current Icon Size (nil = centered).
 function CHAT.SB_GlyphDown(self, btnFrame)
     if btnFrame and btnFrame ~= "LeftButton" then return end
     local ic = self._icon
@@ -632,7 +632,7 @@ function CHAT.SB_MakeCount(button, sidebar, key)
     local fontStr = button:CreateFontString(nil, "OVERLAY")
     CUI.PrimeFontShadow(fontStr, true)
     fontStr:SetFont(CHAT.GetFont(), 10, "")
-    -- A kit count colour (WoW Forever's tan), else white.
+    -- A kit count color (WoW Forever's tan), else white.
     local cc = CHAT.SB_KIT and CHAT.SB_KIT.countColor
     if cc then
         fontStr:SetTextColor(cc[1], cc[2], cc[3], 1)

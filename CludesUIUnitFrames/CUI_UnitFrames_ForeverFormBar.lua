@@ -101,7 +101,7 @@ local function Color()
     local op = s.powerBarOpacity or 100
     if op <= 1.0 then op = op * 100 end
     barFrame:SetStatusBarColor(red, green, blue, op / 100)
-    -- Form Text Color: power-coloured takes the form's color, else custom or
+    -- Form Text Color: power-colored takes the form's color, else custom or
     -- white. Neither set follows the power bar's Text Color.
     local pc, tc = s.foreverFormTextPowerColor, s.foreverFormTextColor
     if pc == nil and tc == nil then

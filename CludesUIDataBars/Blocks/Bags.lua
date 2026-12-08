@@ -22,7 +22,7 @@ local floor, max, min = math.floor, math.max, math.min
 local LAST_BAG = NUM_BAG_SLOTS or 4
 local REAGENT_BAG = Enum.BagIndex.ReagentBag
 
--- Low-space text colour default (soft red, as durability's low tint).
+-- Low-space text color default (soft red, as durability's low tint).
 local LOW = { 1, 0.35, 0.35 }
 mod.BAGS_LOW_COLOR = LOW
 
@@ -76,7 +76,7 @@ mod.BlockFactories.bags = function(blockCfg, slot, contentFrame, barCtx)
     local hovered = false
     local shownFree, shownTotal -- the counts on screen; a bag event that leaves them as they are skips the redraw
 
-    -- The text colour alone: hover, low space or the block's own colour.
+    -- The text color alone: hover, low space or the block's own color.
     local function PaintText()
         local cfg = Settings()
         if hovered then
@@ -113,7 +113,7 @@ mod.BlockFactories.bags = function(blockCfg, slot, contentFrame, barCtx)
         local text = (SHOW[cfg.value] or SHOW.free)(free, total)
 
         if barCtx.IsVertical() then
-            -- Icon above the number, both centred in the bar's width.
+            -- Icon above the number, both centered in the bar's width.
             local slotW = K.VSlotW(inst)
             label:SetText(text)
             local height = 8
@@ -188,7 +188,7 @@ mod.BlockFactories.bags = function(blockCfg, slot, contentFrame, barCtx)
         mod.Tip_Show()
     end
 
-    -- Hovering only recolours the text; nothing moves, so nothing is laid out again.
+    -- Hovering only recolors the text; nothing moves, so nothing is laid out again.
     button:SetScript("OnEnter", function()
         hovered = true
         PaintText()

@@ -790,7 +790,7 @@ initFrame:SetScript("OnEvent", function(self)
                         if chatFrame then CHAT.SeatStockBackground(chatFrame) end
                     end
                 end
-                -- The stored window colour, re-read once settled.
+                -- The stored window color, re-read once settled.
                 if CHAT.SB_SyncBackdrop then CHAT.SB_SyncBackdrop(true) end
             end)
         end)

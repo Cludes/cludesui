@@ -141,7 +141,7 @@ local function GetOrCreateSlot(position)
 end
 mod.GetOrCreateSlot = GetOrCreateSlot
 
--- A slot's desaturation (locked; grey items and Junk Marker junk while Junk
+-- A slot's desaturation (locked; gray items and Junk Marker junk while Junk
 -- Item Visuals' Desaturate is on) and its Junk Marker coin badge (its Show Coin
 -- Icon): the game's coin, cropped round, lifted past the bottom-left corner.
 local function PaintJunkState(button, details, markerJunk)

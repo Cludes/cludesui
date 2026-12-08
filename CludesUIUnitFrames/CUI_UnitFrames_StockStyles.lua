@@ -572,9 +572,9 @@ function mod.UF_CustomBorderOn(cfg)
     if texture == nil or texture == "" or texture == "solid" then return false end
     return (cfg.borderSize or 1) > 0
 end
--- Blizzard Style's coloured type strip over the target-family name ("Blizz
+-- Blizzard Style's colored type strip over the target-family name ("Blizz
 -- Colored Target Header", on unless the unit's settings turn it off, which
--- leaves the header uncoloured like the player frame's). Classic keeps its
+-- leaves the header uncolored like the player frame's). Classic keeps its
 -- name plaque either way.
 function mod.UF_BlizzHeaderOn(cfg)
     return not (mod.UF_Style() == "blizzard" and cfg and cfg.blizzColoredHeader == false)
@@ -1068,7 +1068,7 @@ function mod.UF_SetMask(texture, maskTex)
     texture:AddMaskTexture(maskTex)
 end
 -- Health + power bars: the user's own Bar Texture stays on the fills (the
--- stock fill art is pre-coloured and would darken every chosen color), so
+-- stock fill art is pre-colored and would darken every chosen color), so
 -- colors, gradients, opacity and textures render exactly as on the CUI
 -- look; the stock rounded masks shape the fills AND the CUI bar backgrounds,
 -- so Bar Background keeps working inside the stock track. Masks are
@@ -1963,7 +1963,7 @@ function mod.UF_SetBlizzCastFill(castbar, kind)
     castbar._blizzFillKind = kind
     castbar:GetStatusBarTexture():SetAtlas(atlasName)
 end
--- Spell name into the text box under the bar (honouring its side + offsets).
+-- Spell name into the text box under the bar (honoring its side + offsets).
 function mod.UF_BlizzCastText(castbar)
     local box = castbar and castbar._blizzTextBox
     if not box or not box:IsShown() or not castbar.Text then return end

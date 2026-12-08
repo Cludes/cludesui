@@ -85,8 +85,8 @@ mod.BlockFactories.audio = function(blockCfg, slot, contentFrame, barCtx)
 
     local hovered, dragging = false, false
 
-    -- Colours and the bar's value: red when the channel cannot be heard, the
-    -- accent on hover, else the block's icon colour (the bar is accent-filled).
+    -- Colors and the bar's value: red when the channel cannot be heard, the
+    -- accent on hover, else the block's icon color (the bar is accent-filled).
     local function Paint()
         local red, green, blue = mod.GetAccent()
         if not Audible(Channel()) then
@@ -207,7 +207,7 @@ mod.BlockFactories.audio = function(blockCfg, slot, contentFrame, barCtx)
         iconTex:ClearAllPoints()
         track:ClearAllPoints()
         if barCtx.IsVertical() then
-            -- Icon above the bar, both centred in the bar's width.
+            -- Icon above the bar, both centered in the bar's width.
             local slotW = K.VSlotW(inst)
             iconTex:SetPoint("TOP", button, "TOP", 0, -4)
             track:SetSize(max(30, slotW - 8), BAR_H)

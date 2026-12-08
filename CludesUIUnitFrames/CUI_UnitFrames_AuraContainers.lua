@@ -2982,7 +2982,7 @@ local function ApplyGroupConfig(boxHolder, unitToken, baseSet, cfg, filterChain,
                 end
             end
             -- Not while IncGate parks the include links (a friendly target or
-            -- focus): a never-secret tracked spell still honours the excludes
+            -- focus): a never-secret tracked spell still honors the excludes
             -- there and would show nowhere.
             if
                 incLink

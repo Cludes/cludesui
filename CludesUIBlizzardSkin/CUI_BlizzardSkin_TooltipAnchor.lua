@@ -58,7 +58,7 @@ end
 -- GameTooltip build their own GameTooltipTemplate frame and flag it
 -- LIKE_GLOBAL_GAMETOOLTIP -- the ecosystem convention asking to be treated
 -- as _G.GameTooltip. They still route through GameTooltip_SetDefaultAnchor,
--- so honour the flag for the ANCHOR decision only. The armed-state
+-- so honor the flag for the ANCHOR decision only. The armed-state
 -- bookkeeping stays strict-identity: it gates SetPoint enforcement hooked
 -- onto GameTooltip's OWN setters, so arming it for a stand-in would enforce
 -- against another frame's state. A stand-in needs no ongoing enforcement:

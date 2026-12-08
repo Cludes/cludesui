@@ -14,7 +14,7 @@ local CUI = CludesUI
 --      OnMouseWheel) is wrapped in pcall, so a plugin's error cannot break
 --      the bar;
 --    - the width is measured live, as the text has no predictable shape;
---      Max Width fixes it so a busy plugin cannot push its neighbours about.
+--      Max Width fixes it so a busy plugin cannot push its neighbors about.
 --
 --  Hover goes to the plugin's own OnEnter tooltip when it has one, else to
 --  OnTooltipShow (the broker contract's GameTooltip, which the plugin writes
@@ -47,9 +47,9 @@ local SHOWN_KEYS = {
     iconCoords = true,
 }
 
--- Plugins colour their text, which would beat the block's colour and its
--- hover accent; stripping (the default) gives the colour back to the block.
-local function StripColours(text)
+-- Plugins color their text, which would beat the block's color and its
+-- hover accent; stripping (the default) gives the color back to the block.
+local function StripColors(text)
     if not text then return text end
     text = text:gsub("|c%x%x%x%x%x%x%x%x", "")
     text = text:gsub("|cn[%a%d_]+:", "") -- the named form, |cnGREEN_FONT_COLOR:
@@ -120,7 +120,7 @@ mod.BlockFactories.ldb = function(blockCfg, slot, contentFrame, barCtx)
         if cfg.showLabel and type(name) == "string" and name ~= "" then
             text = body and (name .. ": " .. body) or name
         end
-        if cfg.stripColors ~= false then text = StripColours(text) end
+        if cfg.stripColors ~= false then text = StripColors(text) end
         return text or "", false
     end
 
@@ -209,7 +209,7 @@ mod.BlockFactories.ldb = function(blockCfg, slot, contentFrame, barCtx)
         mod.SetFont(label, fontSize, barCtx.cfg)
 
         if barCtx.IsVertical() then
-            -- Icon above the text, both centred in the bar's width.
+            -- Icon above the text, both centered in the bar's width.
             local slotW = K.VSlotW(self)
             local height = 8
             if iconSize > 0 then
@@ -352,12 +352,12 @@ mod.BlockFactories.ldb = function(blockCfg, slot, contentFrame, barCtx)
         local body = PluginText(object)
         if body then
             mod.Tip_AddLine(" ")
-            mod.Tip_AddLine(StripColours(body), 0.8, 0.8, 0.8)
+            mod.Tip_AddLine(StripColors(body), 0.8, 0.8, 0.8)
         end
         mod.Tip_Show()
     end
 
-    -- Hovering only recolours the text; nothing moves, so nothing is laid out again.
+    -- Hovering only recolors the text; nothing moves, so nothing is laid out again.
     button:SetScript("OnEnter", function()
         hovered = true
         PaintText(not Settings().source)

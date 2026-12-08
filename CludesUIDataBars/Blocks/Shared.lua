@@ -148,19 +148,19 @@ local function AttachTextOffset(block, text)
     end
 end
 
-local function ClassColour()
+local function ClassColor()
     local _, class = UnitClass("player")
     local color = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
     if color then return color.r, color.g, color.b end
 end
 
--- A block's text colour (the Text Color row: Custom, Class, Accent or
--- Dynamic; white by default). Hover and other state colours are applied
+-- A block's text color (the Text Color row: Custom, Class, Accent or
+-- Dynamic; white by default). Hover and other state colors are applied
 -- where they happen.
 local function BlockColorOf(b)
     if b.useDynamicColor then return mod.BlockTextDynamic(b.type) end
     if b.useClassColor then
-        local red, green, blue = ClassColour()
+        local red, green, blue = ClassColor()
         if red then return red, green, blue end
     elseif b.useAccentColor then
         return mod.GetAccent()
@@ -360,15 +360,15 @@ function mod.BlockTextDynamic(bType)
     return mod.BlockIconDefault(bType)
 end
 
--- A block's icon colour (the Icon Color row: Custom, Class, Accent or
+-- A block's icon color (the Icon Color row: Custom, Class, Accent or
 -- Default). Nothing chosen = the block type's default above.
 local function IconColorOf(b)
     if b.useIconDefaultColor then
-        -- Default chosen explicitly: a stored custom colour is kept, unused.
+        -- Default chosen explicitly: a stored custom color is kept, unused.
         return mod.BlockIconDefault(b.type, b.settings)
     end
     if b.useIconClassColor then
-        local red, green, blue = ClassColour()
+        local red, green, blue = ClassColor()
         if red then return red, green, blue end
     elseif b.useIconAccentColor then
         return mod.GetAccent()

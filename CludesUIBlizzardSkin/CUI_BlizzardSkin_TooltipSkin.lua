@@ -836,7 +836,7 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
         return hex, table.concat(parts, " ")
     end
     -- The level line's new text, or nil to leave it: a known level fills in the "??", then
-    -- the number (or "??") alone takes the color unless another addon already coloured it.
+    -- the number (or "??") alone takes the color unless another addon already colored it.
     local function _levelLineText(original, known, hex)
         local text, changed = original, false
         if known then
@@ -1270,7 +1270,7 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
     -- The hook only collects and schedules; skinning runs from our own timer after
     -- the secure execution finishes. While a menu is open the compositor replaces
     -- the frame's metatable and disallows CreateTexture/CreateFontString/CreateLine,
-    -- so only the EXISTING background region may be recoloured -- already how _menuSkinFrame operates.
+    -- so only the EXISTING background region may be recolored -- already how _menuSkinFrame operates.
     local _stylePending, _styleArmed = {}, false
     local function _styleFlush()
         _styleArmed = false
@@ -1463,7 +1463,7 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
     ---------------------------------------------------------------------------
     --  Resurrect Accept Glow (resurrectAcceptGlow, default OFF)
     --  Pulsating border around button1 of the RESURRECT StaticPopups. Runs only
-    --  while reskinPopupsMenus is on too (its options row greys out under it).
+    --  while reskinPopupsMenus is on too (its options row grays out under it).
     --  Zero cost until first enable: no hooks or frames exist before then. The
     --  overlay is our own frame (state in FFD); the pulse is a C-side Alpha AnimationGroup, so no per-frame Lua.
     ---------------------------------------------------------------------------

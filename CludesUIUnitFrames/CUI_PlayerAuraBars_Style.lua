@@ -355,7 +355,7 @@ local function BuildStyle(isBuff, conf)
             and PabSnap(mod.PAB_CroppedHeight(conf.iconSize or 32, conf))
         or iconSize
 
-    -- Negative Spacing / Row Spacing overlap neighbouring icons; AuraKit shrinks
+    -- Negative Spacing / Row Spacing overlap neighboring icons; AuraKit shrinks
     -- each mouse area by half the overlap so the icon being left cannot hide the
     -- tooltip of the one entered (see hitInsetX in CludesUI_AuraKit.lua).
     -- Same defaults and snap as ComputeGrid. In vertical growth the icon-to-icon

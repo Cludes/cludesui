@@ -2727,7 +2727,7 @@ function BankWin:RefreshBank()
     -- Shared slot render: updates a single button with item or empty state
     -- One reused data table for third-party overlay painters (CUI_Bags.RunItemOverlays).
     local overlayData = {}
-    -- Junk Item Visuals' Desaturate greys grey items and Junk Marker junk here
+    -- Junk Item Visuals' Desaturate grays gray items and Junk Marker junk here
     -- as on the bank's list rows (read once per refresh)
     local junkOn = _G.CUI_CategoryManager:IsJunkMarkerEnabled()
     local desatJunk = BagsProfile().bagDesaturateJunkItems == true

@@ -2,7 +2,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 local CUI = CludesUI
 if CUI.IS_FOREVER then return end -- one spec per class on WoW Forever, nothing to switch: no factory, no loadout hook (the main file drops the block from BLOCK_TYPES too)
 -------------------------------------------------------------------------------
---  Blocks\Spec.lua - Info Bar block: specialisation, loadout and loot spec.
+--  Blocks\Spec.lua - Info Bar block: specialization, loadout and loot spec.
 --
 --  Shows the spec's icon and the loadout name (or the spec name), and the
 --  loot spec in brackets when it differs. Hover opens the spec list (hover
@@ -624,7 +624,7 @@ mod.BlockFactories.spec = function(blockCfg, slot, contentFrame, barCtx)
         }, "|")
     end
 
-    -- Text and icon colours (the accent on hover).
+    -- Text and icon colors (the accent on hover).
     local function Paint()
         if mouseOver then
             local red, green, blue = mod.GetAccent()
@@ -798,7 +798,7 @@ mod.BlockFactories.spec = function(blockCfg, slot, contentFrame, barCtx)
 
     specButton:SetScript("OnEnter", function()
         mouseOver = true
-        Paint() -- hover only recolours; nothing is laid out again
+        Paint() -- hover only recolors; nothing is laid out again
         -- No combat gate: the hover popup is our own insecure frames, opens
         -- catcher-free and dismisses via the hover watcher; only swap clicks
         -- are gated. Never stomp a click-opened popup (loot spec / loadout).

@@ -4,7 +4,7 @@ if CUI.IS_FOREVER then return end -- Mythic+ Tools does not load on WoW Forever 
 -------------------------------------------------------------------------------
 --  Blocks\MythicSummary.lua - Info Bar block: the latest Mythic+ run.
 --
---  Shows the newest run (level in its keystone colour, then the dungeon).
+--  Shows the newest run (level in its keystone color, then the dungeon).
 --  Hover lists every recorded run with its time (green in time, red over);
 --  left-click opens the Run Summary (as /ov does), right-click clears the
 --  history after asking.
@@ -47,7 +47,7 @@ local function Newest()
     return runs and runs[1]
 end
 
--- "+12 Ara-Kara", the level in its keystone colour as in the Run Summary.
+-- "+12 Ara-Kara", the level in its keystone color as in the Run Summary.
 local function RunName(run)
     if not run then return CUI.L("No runs recorded yet") end
     local level = "+" .. (run.level or 0)
@@ -60,7 +60,7 @@ local function RunName(run)
     return level .. " " .. (run.mapName or "?")
 end
 
--- The run's time as m:ss, and its colour: green in time, red over.
+-- The run's time as m:ss, and its color: green in time, red over.
 local function RunTime(run)
     if not run.timeMS then return "-", 0.6, 0.6, 0.6 end
     local secs = floor(run.timeMS / 1000)
@@ -175,7 +175,7 @@ mod.BlockFactories.mplussummary = function(blockCfg, slot, contentFrame, barCtx)
         mod.Tip_Show()
     end
 
-    -- Hovering only recolours the text; nothing moves, so nothing is laid out again.
+    -- Hovering only recolors the text; nothing moves, so nothing is laid out again.
     button:SetScript("OnEnter", function()
         hovered = true
         PaintText()

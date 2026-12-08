@@ -5,7 +5,7 @@ local CUI = CludesUI
 --
 --  FPS and durability share one "single value" block: an optional icon and a
 --  number with its unit. Its width comes from a template ("888fps"), not the
---  live number, so neighbours never shift; it changes only when the number
+--  live number, so neighbors never shift; it changes only when the number
 --  gains or loses a digit. So a new value with the same number of digits just
 --  sets the text. FPS samples on the shared one-second ticker (every third
 --  tick); durability only on the game's durability events.
@@ -15,7 +15,7 @@ local CUI = CludesUI
 --  Combat shows "In Combat" / "Out of Combat" at the width of the wider one,
 --  optionally only while in combat.
 --
---  Hovering any of them only recolours: nothing is measured again.
+--  Hovering any of them only recolors: nothing is measured again.
 -------------------------------------------------------------------------------
 local _, mod = ...
 local Loc = mod.L
@@ -27,27 +27,27 @@ local format, floor, max, min = string.format, math.floor, math.max, math.min
 local function TextSize() return max(9, floor(K.CONTENT_BASE * 0.4333 + 0.5)) end
 
 -------------------------------------------------------------------------------
---  Colours
+--  Colors
 -------------------------------------------------------------------------------
 local FPS_GOOD = 60
-local function FPSColour(fps)
+local function FPSColor(fps)
     local half = FPS_GOOD * 0.5
     return mod.SlowColorGradient(fps < FPS_GOOD and (fps - half) / half or 1)
 end
 
 -- Latency in three bands (ms), in the client's own green / yellow / red.
 local LAT_GOOD, LAT_FAIR = 100, 250
-local function FontColour(color, red, green, blue)
+local function FontColor(color, red, green, blue)
     if color and color.GetRGB then return color:GetRGB() end
     return red, green, blue
 end
-local function LatencyColour(ms)
+local function LatencyColor(ms)
     if ms <= LAT_GOOD then
-        return FontColour(GREEN_FONT_COLOR, 0.1, 1.0, 0.1)
+        return FontColor(GREEN_FONT_COLOR, 0.1, 1.0, 0.1)
     elseif ms <= LAT_FAIR then
-        return FontColour(YELLOW_FONT_COLOR, 1.0, 0.82, 0.0)
+        return FontColor(YELLOW_FONT_COLOR, 1.0, 0.82, 0.0)
     end
-    return FontColour(RED_FONT_COLOR, 1.0, 0.1, 0.1)
+    return FontColor(RED_FONT_COLOR, 1.0, 0.1, 0.1)
 end
 
 local function Memory(kb)
@@ -180,7 +180,7 @@ local function SingleValueBlock(blockCfg, slot, contentFrame, barCtx, spec)
         value = v
         if digitsDrawn and Digits() == digitsDrawn and not barCtx.IsVertical() then
             label:SetText(value .. spec.suffix())
-            Paint() -- a dynamic colour (durability's icon tint) follows the value
+            Paint() -- a dynamic color (durability's icon tint) follows the value
         else
             inst:Refresh()
         end
@@ -310,7 +310,7 @@ mod.BlockFactories.fps = function(blockCfg, slot, contentFrame, barCtx)
     local function Tooltip(_, fromTick)
         mod.Tip_Begin(contentFrame)
         local fps = floor(GetFramerate())
-        local red, green, blue = FPSColour(fps)
+        local red, green, blue = FPSColor(fps)
         mod.Tip_AddDouble(Loc["FPS"], fps .. mod.GetFPSSuffix(), 0.6, 0.6, 0.6, red, green, blue)
         if not fromTick then ScanMemory() end
         if #memory > 0 then
@@ -397,14 +397,14 @@ mod.BlockFactories.ms = function(blockCfg, slot, contentFrame, barCtx)
         end
     end
 
-    -- The full read: the bar's values in their quality colours, and bandwidth.
+    -- The full read: the bar's values in their quality colors, and bandwidth.
     local function Tooltip()
         mod.Tip_Begin(contentFrame)
         local down, up, home, world = GetNetStats()
         home, world = floor(home), floor(world)
         local unit = mod.GetMSSuffix()
-        local hr, hg, hb = LatencyColour(home)
-        local wr, wg, wb = LatencyColour(world)
+        local hr, hg, hb = LatencyColor(home)
+        local wr, wg, wb = LatencyColor(world)
         mod.Tip_AddDouble(Loc["HOME"], home .. unit, 0.6, 0.6, 0.6, hr, hg, hb)
         mod.Tip_AddDouble(Loc["WORLD"], world .. unit, 0.6, 0.6, 0.6, wr, wg, wb)
         local rate = " " .. Loc["KB_PER_SEC"]
@@ -452,7 +452,7 @@ mod.BlockFactories.ms = function(blockCfg, slot, contentFrame, barCtx)
 
         local lineH = max(fontSize + 4, iconSize)
         if barCtx.IsVertical() then
-            -- One centred "icon value" line per link.
+            -- One centered "icon value" line per link.
             local slotW = K.VSlotW(self)
             local inner = max(24, slotW - 8)
             local y = -4

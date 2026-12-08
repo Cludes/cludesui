@@ -232,7 +232,7 @@ function CHAT.FV_BuildPanel(chatFrame, backdrop, inputH)
     PaintFill(frameData.fvIn.fill, p.tex, p.r, p.g, p.b, p.a)
 end
 
--- The chat background colour/texture (Chat page) fills both boxes.
+-- The chat background color/texture (Chat page) fills both boxes.
 function CHAT.FV_PaintFills(texture, red, green, blue, a)
     local p = ForeverChat._fill
     p.tex, p.r, p.g, p.b, p.a = texture, red, green, blue, a
@@ -253,8 +253,8 @@ end
 --  meeting the frame's rim). Built once per ghost; repainted only when its
 --  selected state flips.
 -------------------------------------------------------------------------------
-local tabCol -- colour objects (selected bottom, top, idle bottom, top)
-local function TabColours()
+local tabCol -- color objects (selected bottom, top, idle bottom, top)
+local function TabColors()
     local s, index = ForeverChat.tabSel, ForeverChat.tabIdle
     tabCol = {
         CreateColor(s[1], s[2], s[3], s[4]),
@@ -303,7 +303,7 @@ function CHAT.FV_StyleGhost(g, isActive)
         g._underline:Hide()
         g._sep:Hide()
         g._borderHost:Hide()
-        if not tabCol then TabColours() end
+        if not tabCol then TabColors() end
     end
     -- Relative levels, re-asserted: docked ghosts change parent between
     -- passes (strip / scroll clip).

@@ -94,8 +94,8 @@ do
             local a = region.GetAtlas and CUI.PlainString(region:GetAtlas())
             if a then
                 local la = a:lower()
-                for _, wid in ipairs(LFG_FADE) do
-                    if la:find(wid, 1, true) then
+                for _, part in ipairs(LFG_FADE) do
+                    if la:find(part, 1, true) then
                         region:SetAlpha(0)
                         break
                     end
@@ -179,13 +179,13 @@ do
     -- Blizzard anchors the browse ScrollBox about 24px below the list's bottom
     -- divider, so the last partial row overhangs the footer. Measured once the list
     -- is laid out, then re-asserted on each repaint pass.
-    local function ClampBrowseBottom(scrollBar)
-        local partData = GetFFD(scrollBar)
+    local function ClampBrowseBottom(scrollBox)
+        local partData = GetFFD(scrollBox)
         if not partData.clampPt then
-            local subFrame = _G.LFGBrowseFrame
-            if not subFrame then return end
+            local browse = _G.LFGBrowseFrame
+            if not browse then return end
             local line
-            local regionList = { subFrame:GetRegions() }
+            local regionList = { browse:GetRegions() }
             for idx = 1, #regionList do
                 local region = regionList[idx]
                 local a = region.GetAtlas and region:GetAtlas()
@@ -198,10 +198,10 @@ do
                 end
             end
             local target = line and line:GetTop()
-            local current = scrollBar:GetBottom()
+            local current = scrollBox:GetBottom()
             if not (target and current and (target - current) > 1) then return end
-            for idx = 1, scrollBar:GetNumPoints() do
-                local point, relTo, relPoint, posX, posY = scrollBar:GetPoint(idx)
+            for idx = 1, scrollBox:GetNumPoints() do
+                local point, relTo, relPoint, posX, posY = scrollBox:GetPoint(idx)
                 if point and point:find("BOTTOM", 1, true) and posY then
                     partData.clampPt = { point, relTo, relPoint, posX, posY + (target - current) }
                     break
@@ -209,7 +209,7 @@ do
             end
         end
         local c = partData.clampPt
-        if c then scrollBar:SetPoint(c[1], c[2], c[3], c[4], c[5]) end
+        if c then scrollBox:SetPoint(c[1], c[2], c[3], c[4], c[5]) end
     end
 
     -- The group-entry tooltip is its own frame, not a GameTooltip, so the tooltip
@@ -337,10 +337,10 @@ do
                 end
             end
         end
-        for _, vn in ipairs(FILL_VIEWS) do
-            local val = _G[vn]
-            if val then
-                local regionList = { val:GetRegions() }
+        for _, viewName in ipairs(FILL_VIEWS) do
+            local view = _G[viewName]
+            if view then
+                local regionList = { view:GetRegions() }
                 for idx = 1, #regionList do
                     local region = regionList[idx]
                     if
@@ -360,8 +360,8 @@ do
             Skin.White(titleText)
         end
 
-        for _, num in ipairs(DROPDOWNS) do
-            local dropdown = _G[num]
+        for _, name in ipairs(DROPDOWNS) do
+            local dropdown = _G[name]
             if dropdown then Skin.Dropdown(dropdown) end
         end
         -- The listing's Playstyle pick (a group needs one to post) and its Voice
@@ -369,8 +369,8 @@ do
         local av = _G.LFGListingFrameActivityView
         if av and av.PlayStyleDropdown then Skin.Dropdown(av.PlayStyleDropdown) end
         if av and av.VoiceChatDropdown then Skin.Dropdown(av.VoiceChatDropdown) end
-        for _, num in ipairs(BUTTONS) do
-            local button = _G[num]
+        for _, name in ipairs(BUTTONS) do
+            local button = _G[name]
             if button then
                 Skin.Button(button)
                 Skin.WhiteButtonLabel(button)
@@ -397,9 +397,9 @@ do
             end
         end
         if _G.LFGBrowseFrameScrollBar then Skin.ScrollBar(_G.LFGBrowseFrameScrollBar) end
-        for _, vn in ipairs(VIEWS) do
-            local val = _G[vn]
-            if val then Skin.ControlsIn(val) end
+        for _, viewName in ipairs(VIEWS) do
+            local view = _G[viewName]
+            if view then Skin.ControlsIn(view) end
         end
 
         -- Side view tabs.
@@ -444,30 +444,30 @@ do
         if _G.LFGListingFrameCategoryView then BorderTiles(_G.LFGListingFrameCategoryView, 0) end
         ApplyFont(frame, 0)
 
-        local scrollBar = _G.LFGBrowseFrameScrollBox
-        if scrollBar and scrollBar.ForEachFrame then
+        local scrollBox = _G.LFGBrowseFrameScrollBox
+        if scrollBox and scrollBox.ForEachFrame then
             -- Clip so the last partial row cannot bleed into the footer.
-            scrollBar:SetClipsChildren(true)
-            ClampBrowseBottom(scrollBar)
-            scrollBar:ForEachFrame(SkinBrowseFrame)
-            local partData = GetFFD(scrollBar)
+            scrollBox:SetClipsChildren(true)
+            ClampBrowseBottom(scrollBox)
+            scrollBox:ForEachFrame(SkinBrowseFrame)
+            local partData = GetFFD(scrollBox)
             if not partData.hooked then
                 partData.hooked = true
-                hooksecurefunc(scrollBar, "Update", function()
-                    if not partData.clampPt then ClampBrowseBottom(scrollBar) end
-                    scrollBar:ForEachFrame(SkinBrowseFrame)
+                hooksecurefunc(scrollBox, "Update", function()
+                    if not partData.clampPt then ClampBrowseBottom(scrollBox) end
+                    scrollBox:ForEachFrame(SkinBrowseFrame)
                 end)
             end
         end
 
-        local tipText = _G.LFGBrowseSearchEntryTooltip
-        if tipText then
-            local titleData = GetFFD(tipText)
-            if not titleData.hooked then
-                titleData.hooked = true
-                tipText:HookScript("OnShow", SkinLFGTooltip)
+        local tip = _G.LFGBrowseSearchEntryTooltip
+        if tip then
+            local tipData = GetFFD(tip)
+            if not tipData.hooked then
+                tipData.hooked = true
+                tip:HookScript("OnShow", SkinLFGTooltip)
             end
-            if tipText:IsShown() then SkinLFGTooltip(tipText) end
+            if tip:IsShown() then SkinLFGTooltip(tip) end
         end
 
         -- Repaint (debounced) on the window's show and on each view swap.
@@ -478,9 +478,9 @@ do
                 if frame:IsVisible() then Skin_LFGVanilla() end
             end)
             Skin.HookShow(frame, repaint)
-            for _, vn in ipairs(SHOW_VIEWS) do
-                local val = _G[vn]
-                if val then Skin.HookShow(val, repaint) end
+            for _, viewName in ipairs(SHOW_VIEWS) do
+                local view = _G[viewName]
+                if view then Skin.HookShow(view, repaint) end
             end
         end
     end

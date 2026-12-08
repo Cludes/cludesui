@@ -1045,7 +1045,7 @@ do
                 if button then
                     SkinNavButton(button)
                     -- Content-driven width: each crumb is exactly |pad|text (gap
-                    -- arrow)|pad| wide, butting its neighbour so the divider sits on
+                    -- arrow)|pad| wide, butting its neighbor so the divider sits on
                     -- the boundary with even spacing both sides.
                     local tw = (button.text and button.text.GetStringWidth and button.text:GetStringWidth())
                         or 0
@@ -14943,7 +14943,7 @@ do
         },
 
         -- The scoreboard's inset is eight separately-named corner/edge tiles
-        -- rather than a NineSlice, so FadeRegions cannot recognise them as a set.
+        -- rather than a NineSlice, so FadeRegions cannot recognize them as a set.
         INSET_KEYS = {
             "InsetBorderTopLeft",
             "InsetBorderTopRight",
@@ -15292,7 +15292,7 @@ do
         Skin.SquareIcon(btnFrame.Icon, btnFrame, true)
     end
 
-    -- Square the icons of a ScrollBox's currently-materialised rows.
+    -- Square the icons of a ScrollBox's currently-materialized rows.
     --
     -- NO border is added and Blizzard's is stripped: passing a parent to SquareIcon
     -- draws an CUI border, and .IconBorder is a rounded quality ring. Between them

@@ -108,7 +108,7 @@ mod.BlockFactories.clock = function(blockCfg, slot, contentFrame, barCtx)
         return timeText .. (ShowsRest() and "|r" or "|-") .. (ShowsMail() and "|m" or "|-")
     end
 
-    -- The text and the rest icon share one colour (the accent on hover).
+    -- The text and the rest icon share one color (the accent on hover).
     local function Paint()
         local red, green, blue
         if hovered then
@@ -123,7 +123,7 @@ mod.BlockFactories.clock = function(blockCfg, slot, contentFrame, barCtx)
     function inst:Refresh()
         local timeText = Now()
         drawnTime = timeText
-        -- In combat: the text, colour and icons only (none of them is
+        -- In combat: the text, color and icons only (none of them is
         -- protected); the layout waits for the end of combat.
         if InCombatLockdown() then
             owesLayout = true

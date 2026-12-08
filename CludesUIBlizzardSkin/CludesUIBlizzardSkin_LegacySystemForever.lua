@@ -113,8 +113,8 @@ do
             local a = region.GetAtlas and region:GetAtlas()
             if a then
                 local la = a:lower()
-                for _, wid in ipairs(FADE) do
-                    if la:find(wid, 1, true) then
+                for _, part in ipairs(FADE) do
+                    if la:find(part, 1, true) then
                         region:SetAlpha(0)
                         break
                     end

@@ -297,7 +297,7 @@ local function HideBlizzardBars()
     -- ActionBarController retains all events so Blizzard's vehicle/override
     -- transition (ValidateActionBarTransition) works. MainMenuBarPageNumber is
     -- a legacy global absent on current clients; the live pager is
-    -- MainActionBar's ActionBarPageNumber child, neutralised by KillPagerMouse.
+    -- MainActionBar's ActionBarPageNumber child, neutralized by KillPagerMouse.
     if MainMenuBarPageNumber then MainMenuBarPageNumber:Hide() end
 
     -- Replace ActionBar_PageUp/Down with versions that compute the target page

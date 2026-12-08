@@ -834,7 +834,7 @@ LayoutSockets = function()
 
     -- Arrows (one each side when paged) + icons + edge padding. On the
     -- CludesUI look the two arrows fill exactly one icon slot, so this is
-    -- the original six-slot width. A plate kept wider by MIN_W centres the row.
+    -- the original six-slot width. A plate kept wider by MIN_W centers the row.
     local contentW = 2 * EDGE_X
         + (paged and 2 * (PAGE_BUTTON_W + PAD) or 0)
         + (paged and perPage or visible) * (SIZE + PAD)
@@ -1231,7 +1231,7 @@ local function CreatePanelFrame(label)
         -- The plate is the tab art stretched 6px taller than its atlas so the
         -- icons get breathing room; the side pieces keep their atlas width, the
         -- center band stretches (it is uniform across). The row (ICON_Y)
-        -- centres on the part below the tuck.
+        -- centers on the part below the tuck.
         local linkInfo = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("uiframe-tab-left")
         local rInfo = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("uiframe-tab-right")
         local artH = (linkInfo and linkInfo.height and linkInfo.height > 0) and linkInfo.height or 32
@@ -1416,7 +1416,7 @@ RefreshSeasonPanel = function()
         local n = (vault and 1 or 0) + (gemPage and 1 or 0)
         local contentW = 2 * EDGE_X + n * SIZE + (n - 1) * PAD
         local panelW = math.max(MIN_W, contentW)
-        -- A plate kept wider by MIN_W centres the row, as the socket strip does.
+        -- A plate kept wider by MIN_W centers the row, as the socket strip does.
         local posX = (panelW - contentW) / 2 + EDGE_X
         if seasonPane.vault then
             seasonPane.vault:SetShown(vault)

@@ -72,7 +72,7 @@ function mod.UF_MiniAuraTables(unitKey)
 end
 
 -- The settings whose border keys paint the boss frames' unified border (and
--- its normal color between hover / target recolours): the boss table's own
+-- its normal color between hover / target recolors): the boss table's own
 -- once its Border Style leaves "Inherit (Main Frames)" (borderCustom), else the
 -- mini frame donor's. Boss1-5 share the one boss table.
 function mod.UF_BossBorderSettings()
@@ -249,12 +249,12 @@ local function ApplyClassColor(fontStr, unitToken, useClassColor, customR, custo
     fontStr:SetTextColor(customR or 1, customG or 1, customB or 1)
 end
 
--- Recolours every text slot on a frame from its settings: the four text
+-- Recolors every text slot on a frame from its settings: the four text
 -- positions, then the bottom text bar with its power color re-applied last so
--- power-coloured slots win (class -> power, same order as ApplyBTBTextPositions).
+-- power-colored slots win (class -> power, same order as ApplyBTBTextPositions).
 -- Shared by the target/focus-changed updater and the text painter's UNIT_FACTION
 -- branch (the painter only renders strings; color lives here). `s` optional:
--- resolved strictly from the unit token, so an unmapped token recolours nothing.
+-- resolved strictly from the unit token, so an unmapped token recolors nothing.
 -- On ns for the 200-locals cap.
 function mod.UF_RecolorTexts(widget, unitToken, cfg)
     if not widget or not unitToken then return end

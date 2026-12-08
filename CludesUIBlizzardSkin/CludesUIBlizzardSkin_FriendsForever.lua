@@ -19,7 +19,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --      Add Friend / Send Message buttons, the ignore list's own framed
 --      window, the raid and quick-join panels' art and buttons, and every
 --      thin scrollbar under the window;
---    - the pooled list rows keep Blizzard's own row colouring and icons and
+--    - the pooled list rows keep Blizzard's own row coloring and icons and
 --      take the house font; the category headers lose their art.
 --  The card also hosts what the Friends module gives retail's friends list,
 --  from the shared friends kit (CludesUI_FriendsKit.lua), with its own
@@ -34,8 +34,8 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --  starts for the list alone and Blizzard's cards stay Blizzard's own).
 --
 --  Cost: a one-time pass at login on frames that already exist, then one
---  font pass per row initialisation (Blizzard's own, on rows it recycles),
---  and the kit's paint per card initialisation; auto-accept's invite event
+--  font pass per row initialization (Blizzard's own, on rows it recycles),
+--  and the kit's paint per card initialization; auto-accept's invite event
 --  only while it is on. Under Blizz Default with the custom list off,
 --  nothing of the kit or the list starts. Nothing here runs on retail
 --  (IS_FOREVER is false).
@@ -71,7 +71,7 @@ local function SkinListRow(button)
 end
 
 -- The rows are recycled by the scroll box: the frames alive now, then every
--- initialisation from here on (the event hands owner, frame, elementData).
+-- initialization from here on (the event hands owner, frame, elementData).
 local function HookRows(box)
     if not box or GetFFD(box).hooked then return end
     GetFFD(box).hooked = true

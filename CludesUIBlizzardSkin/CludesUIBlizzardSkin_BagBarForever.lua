@@ -5,7 +5,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --  The bag bar's slot buttons (backpack, four bag slots, reagent bag, keyring)
 --  in the micro menu pack's cell look: bevel and icon-frame art faded, icon
 --  cropped square, a theme background and border, a white hover wash, and a
---  quality-coloured border for a coloured bag. The BagsBar strip art is faded.
+--  quality-colored border for a colored bag. The BagsBar strip art is faded.
 --  Alpha and our own child frames only: nothing is hidden, reparented or hooked
 --  on show inside the BagsBar tree (Blizzard shows and hides it on the way to
 --  protected calls). Forever only (IS_FOREVER is false everywhere else).
@@ -118,7 +118,7 @@ local function PaintBag(button)
             if atlas and atlas:lower():find("iconframe", 1, true) then region:SetAlpha(0) end
         end
     end
-    -- A coloured bag (uncommon and up) colors its border; the rest keep the theme border.
+    -- A colored bag (uncommon and up) colors its border; the rest keep the theme border.
     local id = button.GetID and button:GetID()
     local itemId = id and id > 0 and GetInventoryItemID("player", id)
     local q = itemId and C_Item.GetItemQualityByID(itemId)

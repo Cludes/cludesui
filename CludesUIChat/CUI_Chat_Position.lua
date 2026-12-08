@@ -196,7 +196,7 @@ local function ChatAnchorTarget(conf, cf1)
     local PPa = CUI and CUI.PP
     if PPa then
         local es = cf1:GetEffectiveScale()
-        -- Per axis: an offset that places the frame's middle (the centre, TOP
+        -- Per axis: an offset that places the frame's middle (the center, TOP
         -- and BOTTOM across, LEFT and RIGHT up) snaps against the dimension
         -- the rect carries, the saved size once there is one, so both edges
         -- land on pixels; an edge offset snaps to whole pixels.
@@ -486,7 +486,7 @@ local function PlaceChat()
     local n = 1
     local frac = POINT_FRAC[anchorPoint]
     if sizeLane and frac and not SIZE_CORNER[anchorPoint] then
-        -- Centre and edge-middle forms compose the rect around their point
+        -- Center and edge-middle forms compose the rect around their point
         -- outright. A lone anchor there would resolve on the frame's explicit
         -- size for a tick, and the canonicalize below would read the corner
         -- of THAT rect -- landing the chat half the size delta away from
@@ -989,7 +989,7 @@ mod._BuildMainChatResizeGrip = BuildMainChatResizeGrip
 -- element's onLiveMove after each placement: re-add the opposite corner
 -- from the anchor DEFINITION (GetPoint returns the SetPoint arguments, never
 -- a lagging rect) so the frame keeps its size through the whole session.
--- The placed anchor can be any corner, edge middle or the centre: a nudge
+-- The placed anchor can be any corner, edge middle or the center: a nudge
 -- re-places whichever anchor GetPoint lists first, the size corner included.
 -- Idempotent -- a frame already carrying two points is left alone.
 local function KeepMainChatSizeCorner()

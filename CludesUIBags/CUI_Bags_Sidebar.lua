@@ -908,7 +908,7 @@ end
 -- Controller cursor: a pad has no middle click and no drag, so while one is in
 -- use the category menu also offers unpinning, removing assigned items and
 -- moving the entry one place up or down. A move runs the drag's own drop
--- path (StopSidebarDrag) with the neighbour the sidebar shows.
+-- path (StopSidebarDrag) with the neighbor the sidebar shows.
 local function PadCategoryEntries(root, button, category, catIndex, isGroupHeader, isGroupMember)
     local entries = {}
 
@@ -965,7 +965,7 @@ local function PadCategoryEntries(root, button, category, catIndex, isGroupHeade
         entries.title = CludesUI.L("Remove Assigned Item")
     end
 
-    -- Move Up / Move Down against the neighbouring sidebar rows.
+    -- Move Up / Move Down against the neighboring sidebar rows.
     local me
     for i = 1, #_sidebarBtns do
         if _sidebarBtns[i] == button and button:IsShown() then
@@ -1002,7 +1002,7 @@ local function PadCategoryEntries(root, button, category, catIndex, isGroupHeade
             moveGroup = set
         else
             -- A plain category, or a group header moving its whole block past
-            -- the neighbouring entry (a whole group counts as one entry).
+            -- the neighboring entry (a whole group counts as one entry).
             local jdx = me - 1
             while Row(jdx) and (Row(jdx)._isEquipSet or Row(jdx)._isGroupMember) do
                 jdx = jdx - 1

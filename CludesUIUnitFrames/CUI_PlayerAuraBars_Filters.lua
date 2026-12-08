@@ -121,7 +121,7 @@ end
 
 -- Profiles travel between retail and WoW Forever. A preset filter only the
 -- other client offers stays stored untouched (bars and states intact for the
--- next visit there) but is hidden here. Seeded filters carry the catalogue's
+-- next visit there) but is hidden here. Seeded filters carry the catalog's
 -- preset name, so the name identifies the preset.
 function mod.PAB_OtherClientPreset(frame)
     return frame.preset and mod.PAB_OTHER_ONLY_PRESETS[frame.name] or false
@@ -129,7 +129,7 @@ end
 
 -- An id a preset filter keeps only for the other client: never shown or
 -- resolved here, its stored state waits for that client. On WoW Forever that
--- is every id only the retail catalogue curates under the preset. On retail
+-- is every id only the retail catalog curates under the preset. On retail
 -- it is an id the Forever seed added (f.foreverSeeded, see
 -- ns.PAB_ImportBM2Filters) that retail does not curate there: a retail user
 -- may add such an id by hand, so only the seed's own note tells them apart.
@@ -544,7 +544,7 @@ end
 --  Consumables) as a starting point for PAB Filters.
 --
 --  Both tables below derive AT LOAD from the parent's canonical
---  CludesUI.BUFF_PRESETS catalogue (CludesUI_BuffPresets.lua -- THE
+--  CludesUI.BUFF_PRESETS catalog (CludesUI_BuffPresets.lua -- THE
 --  single curation source, bound directly by the RF Buff Manager, so the two
 --  systems can never drift). PAB flattens `alts` into their own rows (PAB
 --  Filters have no primary/alt grouping: every id is its own checkbox row);
@@ -601,9 +601,9 @@ do
         end
     end
     mod.PAB_SPELL_FAMILY = fams
-    -- Preset name -> key across both clients' catalogues, and the names of the
+    -- Preset name -> key across both clients' catalogs, and the names of the
     -- presets only the other client offers (ns.PAB_OtherClientPreset,
-    -- ns.PAB_OtherClientSpell): seeded filters carry the catalogue's name.
+    -- ns.PAB_OtherClientSpell): seeded filters carry the catalog's name.
     local keyByName, offered, otherOnly = {}, {}, {}
     for i = 1, #BP.filters do
         keyByName[BP.filters[i].name] = BP.filters[i].key
@@ -654,7 +654,7 @@ function mod.PAB_ImportBM2Filters()
         byName[entries[i].name] = entries[i]
     end
 
-    -- WoW Forever: every id this seed adds that the retail catalogue does not
+    -- WoW Forever: every id this seed adds that the retail catalog does not
     -- curate under the preset is noted on the filter (f.foreverSeeded), so
     -- retail keeps it inert when the profile goes back there
     -- (ns.PAB_OtherClientSpell). Nothing is noted on retail.

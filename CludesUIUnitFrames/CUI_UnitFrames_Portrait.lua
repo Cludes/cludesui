@@ -693,7 +693,7 @@ mod.MASK_INSETS = MASK_INSETS
 
 -- Detached portrait shapes whose ring art draws OUTSIDE the mask (never
 -- clipped by it), with the ring's inset from the backdrop edge in px. Kept
--- here, not in the shared catalogue, so no other module's shape path changes.
+-- here, not in the shared catalog, so no other module's shape path changes.
 mod.UF_UNMASKED_RING = { pixelsCircle = 4 }
 -- Round shapes: the only ones that take the Outer Ring and the Inner Shadow.
 mod.UF_ROUND_SHAPES = { circle = true, pixelsCircle = true }
@@ -1035,7 +1035,7 @@ end
 -- unit's settings, shape = its resolved shape; s == nil hides both. Nothing
 -- exists until a first non-default value. The ring is laid out from the host
 -- size (Outer Ring Size percent, minus a 4px inset, edges snapped by PP.Point)
--- and tinted with the frame border color, which the hover path recolours in
+-- and tinted with the frame border color, which the hover path recolors in
 -- place. The ring's geometry is memoized on the texture (ring key, frame
 -- Border Style, ring size, host width and height, pixel grid) and its tint on
 -- the color (border r, g, b, alpha), so the per-target class-color re-run
@@ -1457,7 +1457,7 @@ local function ApplyDetachedPortraitShape(portraitBack, unitSettings, portraitUn
     -- === TGA BORDER OVERLAY ===
     -- Geometry (anchors, mask attach, art) re-applies only when one of its
     -- inputs changes -- shape, border size step, pixel grid, mask object -- so
-    -- the per-target class-color re-run only recolours. A shape listed in
+    -- the per-target class-color re-run only recolors. A shape listed in
     -- ns.UF_UNMASKED_RING (Pixels Circle) keeps its ring art outside the mask,
     -- inset from the backdrop by that many px at Size 7; each step below 7
     -- moves it 1px outward, as the size step expands every other shape's art.
@@ -1541,7 +1541,7 @@ local function ApplyDetachedPortraitShape(portraitBack, unitSettings, portraitUn
 end
 -- Whether a frame shows its portrait, the frame layout's rule: a stock style
 -- always carries one, otherwise Portrait Mode and Show Portrait decide. An
--- indicator set to Portrait centres on it only while it shows, never on a
+-- indicator set to Portrait centers on it only while it shows, never on a
 -- hidden backdrop (the options preview places them the same way).
 function mod.UF_PortraitShown(cfg)
     if mod.UF_Blizz() then return true end

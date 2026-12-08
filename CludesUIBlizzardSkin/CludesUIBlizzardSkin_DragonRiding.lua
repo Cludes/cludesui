@@ -18,7 +18,7 @@ local UnitAffectingCombat = UnitAffectingCombat
 local GetTime = GetTime
 
 -- Bar texture table (shared with options via ns); paths only -- the
--- options file builds its own names/order pair from the same catalogue.
+-- options file builds its own names/order pair from the same catalog.
 mod.EDR_BAR_TEXTURES = (CUI.BuildBarTextureTables())
 
 -- Constants

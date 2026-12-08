@@ -64,7 +64,7 @@ function SKIN._PositionAddonCompartment(button)
             local cal = _customIndicators.calendar
             local heading = GetFFD(Minimap).blizzHeader
             if cal and cal:IsShown() and heading and heading._fvBar then
-                -- WoW Forever's header: centred under the calendar, 1 up.
+                -- WoW Forever's header: centered under the calendar, 1 up.
                 button:SetPoint("TOP", cal, "BOTTOM", nx, 1 + ny)
                 placed = true
             elseif cal and cal:IsShown() then
@@ -344,7 +344,7 @@ SKIN._ZoomAnchor = function(button, isIn, minimap)
     local style = profile and SKIN._MinimapStyle() or "cui"
     if style == "classic" then
         -- Vanilla: MinimapZoomIn CENTER 69,-37 and MinimapZoomOut CENTER 43,-65
-        -- of the backdrop centred on the 140px map.
+        -- of the backdrop centered on the 140px map.
         local s = (profile.mapSize or 140) / 140
         if isIn then
             button:SetPoint("CENTER", minimap, "CENTER", 69 * s, -37 * s)
@@ -393,7 +393,7 @@ end
 -- On WoW Forever the same compass atlas draws that client's square ring, and
 -- Blizzard re-sizes the backdrop, the compass and its rotate-mode underlay to
 -- the atlas (unscaled) on every Rotate Minimap change: there the backdrop and
--- compass are pinned by two corners round the map centre, which no SetSize
+-- compass are pinned by two corners round the map center, which no SetSize
 -- can undo, and the underlay follows the compass rect.
 SKIN._ApplyBlizzMinimapChrome = function(minimap, mapSize)
     local s = mapSize / 198
@@ -444,9 +444,9 @@ SKIN._ApplyBlizzMinimapChrome = function(minimap, mapSize)
         compass:Show()
     end
     -- Top bar: the stock 175x16 kit, bottom edge 24px above the map's top,
-    -- centred 5px right of the map centre in the stock cluster; scaled, so
+    -- centered 5px right of the map center in the stock cluster; scaled, so
     -- the offsets stay unscaled. WoW Forever's bar is its header button art
-    -- (152x23) over the map's centre: its taller ring grows the stock
+    -- (152x23) over the map's center: its taller ring grows the stock
     -- container, which lifts the bar to (ring height / 2 - 92) above the map
     -- (34.5 for the 253px ring), clear of the north chevron. The zone text
     -- rides that bar's slot, 8 in from each end (the clock, Blizzard's tenant
@@ -622,7 +622,7 @@ SKIN._ApplyForeverSquare = function(minimap)
 end
 
 -- WoW Forever: the queue eye's stock spot on the ring (Blizzard's Forever
--- layout: 68 left of and 68 below the 198px map's centre, scaled with the
+-- layout: 68 left of and 68 below the 198px map's center, scaled with the
 -- map), for Action Bars to park the eye on. The map frame and the offsets;
 -- nil unless the map wears Blizzard's ring on that client (Blizzard Style or
 -- its WoW Forever variant) or a square frame (the variant's Forever Square,
@@ -646,8 +646,8 @@ CUI._ModuleNS[ADDON_NAME].MinimapQueueEyeSpot = SKIN._QueueEyeSpot
 
 -- WoW Forever look: the day/night orb Blizzard hangs on the ring's upper
 -- right (its own sits in the cluster this module hides). Stock geometry: a
--- 42px bronze rim over a 33px sun or moon disc, centred 55 right of and 86
--- above the 198px map's centre; always drawn at its native size, while the
+-- 42px bronze rim over a 33px sun or moon disc, centered 55 right of and 86
+-- above the 198px map's center; always drawn at its native size, while the
 -- offset scales with the map. Above the compass so the rotating chevron
 -- passes under it, below the ping blocker, mouse-transparent like the stock
 -- one; a child of the map, so it hides with it. Built once under the latch;
@@ -714,8 +714,8 @@ SKIN._ClassicZoomButton = function(button, isIn, s)
 end
 
 -- Classic WoW UI chrome: the vanilla UI-Minimap-Border file on two frames of
--- ours. The ring: the 192x192 region the vanilla MinimapBorder draws, centred
--- 8 left and 24 below the map centre (the art's circle sits on the map, the
+-- ours. The ring: the 192x192 region the vanilla MinimapBorder draws, centered
+-- 8 left and 24 below the map center (the art's circle sits on the map, the
 -- rest is the lower-left bulge), on a frame above the map like the vanilla
 -- backdrop, scaled by mapSize/140. The banner: the MinimapBorderTop strip
 -- (sheet rows 0..28, columns 80..256) on OUR header frame (the same header
@@ -724,7 +724,7 @@ end
 -- end, the 16-column right end and the middle stretched between them -- so
 -- it spans the map plus the vanilla 18 a side without growing taller on a
 -- big map; its bottom sits 4 above the map's top, under the map and ring as
--- the cluster's own region is; its zone-text slot is a 12-tall box centred
+-- the cluster's own region is; its zone-text slot is a 12-tall box centered
 -- on the banner between the ends. Created once, re-anchored per apply pass.
 SKIN._ApplyClassicMinimapChrome = function(minimap, mapSize)
     local s = mapSize / 140

@@ -363,7 +363,7 @@ do
                 if _friendsTT then _friendsTT:Hide() end
             end
         end)
-        -- Name/zone are centred on the first line (not the button), so a note row can grow
+        -- Name/zone are centered on the first line (not the button), so a note row can grow
         -- the button downward without moving them.
         local nameFS = button:CreateFontString(nil, "OVERLAY")
         FTTNameFont(nameFS, 10)

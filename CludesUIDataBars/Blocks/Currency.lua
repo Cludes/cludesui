@@ -5,7 +5,7 @@ local CUI = CludesUI
 --
 --  Shows the currency's icon and amount; until one is picked it says so, and
 --  a click opens the block's settings to pick it. Hover shows the name (in
---  its quality colour), the description (unless turned off), the total
+--  its quality color), the description (unless turned off), the total
 --  against any cap, and the click hint.
 --
 --  Settings (blockCfg.settings): currencyId, showIcon (default on),
@@ -50,7 +50,7 @@ mod.BlockFactories.currency = function(blockCfg, slot, contentFrame, barCtx)
 
     local hovered = false
 
-    -- The text colour alone: grey until a currency is picked, the accent on hover.
+    -- The text color alone: gray until a currency is picked, the accent on hover.
     local function PaintText()
         if not Settings().currencyId then
             label:SetTextColor(0.55, 0.55, 0.55, 1)
@@ -93,7 +93,7 @@ mod.BlockFactories.currency = function(blockCfg, slot, contentFrame, barCtx)
         mod.SetFont(label, fontSize, barCtx.cfg)
 
         if barCtx.IsVertical() then
-            -- Icon above the amount, both centred in the bar's width.
+            -- Icon above the amount, both centered in the bar's width.
             local slotW = K.VSlotW(inst)
             label:SetText(text)
             local height = 8
@@ -175,7 +175,7 @@ mod.BlockFactories.currency = function(blockCfg, slot, contentFrame, barCtx)
         mod.Tip_Show()
     end
 
-    -- Hovering only recolours the text; nothing moves, so nothing is laid out again.
+    -- Hovering only recolors the text; nothing moves, so nothing is laid out again.
     button:SetScript("OnEnter", function()
         hovered = true
         PaintText()

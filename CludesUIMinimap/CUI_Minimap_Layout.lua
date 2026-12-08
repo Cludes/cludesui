@@ -666,12 +666,12 @@ local MAIL_CORNER_POINTS = { TOPLEFT = true, TOPRIGHT = true, BOTTOMLEFT = true,
 -- button: a 31px button with the 53px ring-border texture hung from its
 -- top-left exactly as addon buttons hang it (its shadow falls bottom-right).
 -- Measured on that texture at the 53px draw size, the gold band's inner
--- opening spans x 7..26 and y 7..25 -- centre 16.6,-16.2 from the button's
+-- opening spans x 7..26 and y 7..25 -- center 16.6,-16.2 from the button's
 -- top-left, with the band's inner shadow on the top-left -- so the dark disc
--- and the icon are centred THERE, not at the addon-button icon slot (7,-6 at
+-- and the icon are centered THERE, not at the addon-button icon slot (7,-6 at
 -- 17px), which is drawn for icons with transparent margins; ours are
 -- full-bleed art. The icon is clipped round by a mask so a square icon reads
--- as a round button. `crop` trims an atlas icon to its centre fraction (the
+-- as a round button. `crop` trims an atlas icon to its center fraction (the
 -- group toggle's plate art carries a small glyph) through the sheet file and
 -- coords, since SetTexCoord on an atlas samples garbage. Extra args are the
 -- button's own icon textures; the CUI black box hides. Created once,
@@ -976,7 +976,7 @@ local function LayoutIndicatorFrames(mapFrame, profile, circleMode)
         -- and dresses the row's indicators as the vanilla round buttons (a
         -- corner-pinned mail renders bare). WoW Forever's bar takes its own
         -- header buttons (EBS._FvHeaderIndicator) where its client puts them:
-        -- tracking centred 8.5 past the bar's left end, the calendar
+        -- tracking centered 8.5 past the bar's left end, the calendar
         -- overlapping its right end by 4, the mail icon under its left end
         -- (a corner mail keeps that art). Corner mail and every hide toggle
         -- still apply.
@@ -1197,10 +1197,10 @@ local function LayoutIndicatorFrames(mapFrame, profile, circleMode)
         local rowY = Pix.SnapForES(rowBaseY, rowES)
         -- Round maps: the row follows the ring instead of the square's edge,
         -- starting at the row's corner and walking round in its growth
-        -- direction; Icon Spacing becomes the arc gap. Stock styles centre each
+        -- direction; Icon Spacing becomes the arc gap. Stock styles center each
         -- button on the circle just outside the map, as the stock map's addon
         -- buttons do (the stock addon-button radius, 5px scaled with the map,
-        -- plus Distance from Map). The CludesUI look's circle centres each
+        -- plus Distance from Map). The CludesUI look's circle centers each
         -- button on the map's edge, half over the map so it reads as attached,
         -- Distance from Map further out, with a base gap between buttons. With
         -- Free Move on it keeps the straight row: saved offsets are relative to
@@ -1226,7 +1226,7 @@ local function LayoutIndicatorFrames(mapFrame, profile, circleMode)
         -- dress, its circle too.
         local ringDress = (stockHeader or SKIN._fvSquare) and true or false
         -- Forever Square's straight row places each ring, not its box: a ring
-        -- sits off-centre in its button and at its own size (EBS._RingInsets),
+        -- sits off-center in its button and at its own size (EBS._RingInsets),
         -- so each ring's edge lands on the row's edge and the next ring
         -- follows EBS.FV_RING_GAP past it.
         local fvRings = ringDress and SKIN._fvSquare
@@ -1557,8 +1557,8 @@ local function PositionOmniumFolio(button)
     -- Anchor the button's chosen corner to the minimap's same corner; X/Y nudge from there (positive X = right, positive Y = up, regardless of corner).
     local corner = mapCfg.omniumFolioCorner or "BOTTOMLEFT"
     if SKIN._MinimapBlizz() then
-        -- Stock styles: the stock spot on the ring (the button's centre
-        -- 84 left and 63.5 below the map centre at the stock 198px map: the
+        -- Stock styles: the stock spot on the ring (the button's center
+        -- 84 left and 63.5 below the map center at the stock 198px map: the
         -- backdrop's TOPLEFT -3,-150 for the 53px button), mirrored to the chosen
         -- corner and scaled with the map. Anchor offsets are in the button's own
         -- scale, so the map units divide by it; the nudges stay as they were.

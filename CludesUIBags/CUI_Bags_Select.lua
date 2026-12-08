@@ -254,7 +254,7 @@ local function LeaveAssignMode()
         coinTex:SetFrameLevel(coinTex:GetParent():GetFrameLevel() + 1)
     end
     -- Marks repainted only their own slots: sort them into place now (an open
-    -- bank greys and regroups its copies too)
+    -- bank grays and regroups its copies too)
     if wasJunk and CUI_Bags._junkDirty then
         CUI_Bags._junkDirty = nil
         if CUI_Bags:IsShown() then CUI_Bags:RefreshInventory() end
@@ -635,7 +635,7 @@ do
     end
 
     -- The slots one Sell Junk sweep may sell, gathered once as bag * 1000 + slot
-    -- (ids holds each one's itemID): marked or grey junk worth something, outside
+    -- (ids holds each one's itemID): marked or gray junk worth something, outside
     -- WoW Forever's special bags, equipment sets and pins, and not still
     -- refundable (Blizzard's own right-click never sells those without asking, and
     -- a fresh purchase of a marked item would otherwise go unasked). Returns how

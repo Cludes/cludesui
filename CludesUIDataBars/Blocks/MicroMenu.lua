@@ -197,7 +197,7 @@ local function SetAtlasArt(iconTex, atlas)
 end
 
 -- Blizzard's guild button: in a guild with a tabard, the banner tinted with the
--- tabard's background colour (the block draws the emblem over it); otherwise
+-- tabard's background color (the block draws the emblem over it); otherwise
 -- the plain guild icon. The tint rides icon._edbTint for IconColor.
 local function SetGuildArt(iconTex)
     local tabard = select(10, GetGuildLogoInfo()) and C_GuildInfo.GetGuildTabardInfo("player")
@@ -721,7 +721,7 @@ local function MMBuildSocialTip()
             if issecretvalue(displayCharName) then displayCharName = nil end
             if issecretvalue(displayArea) then displayArea = nil end
             local secretFaction = issecretvalue(faction)
-            -- Character name in its class colour when the class reads plain, else gold.
+            -- Character name in its class color when the class reads plain, else gold.
             local nameText
             local classID = ga.classID
             local ci = displayCharName
@@ -766,7 +766,7 @@ local function MMBuildSocialTip()
                 if fi.afk then iconTex = FRIENDS_TEXTURE_AFK end
                 if fi.dnd then iconTex = FRIENDS_TEXTURE_DND end
                 -- No |c codes on the left (hover recolor needs a plain string); the class
-                -- colour rides the left-color args (white when the class is unknown).
+                -- color rides the left-color args (white when the class is unknown).
                 local leftX = format("|T%s:16|t %s  %s", iconTex, fi.name or "?", fi.level or "")
                 local cr, cg, callback = 1, 1, 1
                 local token = CUI.ClassTokenFromLocalized(fi.className)
@@ -1001,7 +1001,7 @@ mod.BlockFactories.micromenu = function(blockCfg, slot, contentFrame, barCtx)
     -- blocks seed them 8px above the icon) in both icon styles.
     -- The counters on the guild and social buttons. The roster events repeat
     -- every few seconds, so an unchanged count (at an unchanged size) only
-    -- has its colour checked.
+    -- has its color checked.
     local counterShown = {}
     local function SetCounterText(key, value)
         local fontStr = textFS[key]
@@ -1240,7 +1240,7 @@ mod.BlockFactories.micromenu = function(blockCfg, slot, contentFrame, barCtx)
         return widget
     end
 
-    -- Materialise buttons for every enabled key. Tolerates a nil/partial set in combat; the REGEN_ENABLED event retries.
+    -- Materialize buttons for every enabled key. Tolerates a nil/partial set in combat; the REGEN_ENABLED event retries.
     local function CreateFramesInner()
         local mm = BlockSettings()
         for _, def in ipairs(mmButtonDefs) do
@@ -1297,7 +1297,7 @@ mod.BlockFactories.micromenu = function(blockCfg, slot, contentFrame, barCtx)
 
         local mm = BlockSettings()
         wipe(counterShown) -- a full pass sets the counters' font again (it may have changed)
-        -- Materialise any buttons enabled after creation (options toggle).
+        -- Materialize any buttons enabled after creation (options toggle).
         CreateFramesInner()
         SyncStyleListeners()
         if not next(frameList) then return end

@@ -157,7 +157,7 @@ end
 
 -- Junk: always the last category (InitCategories puts it there, and drags and
 -- moves never pass it), so turning the Junk Marker on or off never shifts
--- another category's index (bagVisualOrder is index-keyed). No types: grey items
+-- another category's index (bagVisualOrder is index-keyed). No types: gray items
 -- and marks are its members. Its icon is the game's coin, as is the item badge
 -- (only the header button draws our own coin art).
 mod.JUNK_COIN = 133784
@@ -698,7 +698,7 @@ function CategoryManager:ClassifyItem(itemLink, itemId, bagId, slotId, quality)
         end
     end
 
-    -- Grey items go to Junk (no index while the Junk Marker is off); explicit
+    -- Gray items go to Junk (no index while the Junk Marker is off); explicit
     -- assignments and quest items are resolved above.
     if self._junkCatIdx then
         if quality == nil then quality = select(3, C_Item.GetItemInfo(itemLink)) end
@@ -1204,7 +1204,7 @@ CategoryManager.JUNK_KEY = "Junk"
 -- The Junk Icon of Bag Top Bar Icons switches the whole Junk Marker
 function CategoryManager:IsJunkMarkerEnabled() return BagsProfile().bagShowJunkIcon ~= false end
 
--- Marked, or grey and not filed in another category (a grey quest item files as
+-- Marked, or gray and not filed in another category (a gray quest item files as
 -- a quest item, so it is never junk unmarked). quality is optional.
 function CategoryManager:IsJunk(itemId, quality)
     if not self:IsJunkMarkerEnabled() or not itemId then return false end
@@ -1216,7 +1216,7 @@ function CategoryManager:IsJunk(itemId, quality)
     return quality == 0 and select(6, GetItemInfoInstant(itemId)) ~= IC_QUEST
 end
 
--- Flips an item's mark (a grey item stays junk unmarked). Marking remembers the
+-- Flips an item's mark (a gray item stays junk unmarked). Marking remembers the
 -- category the item was filed in, and unmarking files it back there (both in
 -- AssignItem / UnassignItem, so every other route does the same).
 function CategoryManager:ToggleJunk(itemId)
@@ -1255,7 +1255,7 @@ function CategoryManager:OnEquipmentSetsChanged() self._categories = nil end
 --    def.classify  function(itemLink, itemID, bag, slot, quality) -> true to
 --                  claim the item. bag and slot are nil for another character's
 --                  items; quality may be nil. The first claim by order wins.
---  Items the user filed or marked, junk (grey items while the Junk Marker is
+--  Items the user filed or marked, junk (gray items while the Junk Marker is
 --  on) and reagent / special bag items are not offered to providers. A change
 --  repaints the bags once, on the next frame. A provider cannot register,
 --  unregister or ask for a repaint from inside its own classify call.

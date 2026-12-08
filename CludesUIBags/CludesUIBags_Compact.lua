@@ -572,7 +572,7 @@ end
 -- that ends in "..." when cut off, then a divider to its block's right edge.
 -- Hovering a cut-off label shows the full name, and the hint when it has
 -- one; clicks and item drops pass through to the window. Only the drawn text
--- takes the hover, and the tooltip centres over it (one reused anchor table).
+-- takes the hover, and the tooltip centers over it (one reused anchor table).
 local labelTipOpts = { anchorPoint = "BOTTOM", anchorTo = "TOPLEFT", anchorX = 0, anchorY = 4 }
 local function LabelOnEnter(self)
     local tipText = self._cut and self._text or nil

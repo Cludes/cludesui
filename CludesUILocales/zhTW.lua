@@ -5543,7 +5543,6 @@ L["Display your Mythic+ rating above the item level on the character sheet."] = 
 L["Display your PvP item level above the Mythic+ rating on the character sheet."] = "在角色屬性視窗中，於傳奇+分數上方顯示你的 PvP 物品等級。"
 L["Divide"]                        = "分隔"
 L["Dodge"]                         = "閃躲"
-L["Dps"]                           = "每秒傷害"
 L["Dragon Riding"]                 = "飛龍騎術"
 L["Draws the item icons' quality border in the style and size below."] = "以下方的樣式與大小繪製物品圖示的品質邊框。"
 L["CludesUI's own friends list, with a tile height you choose and friend groups. Right click a friend to set its group."] = "CludesUI 自製的好友列表，可自選方塊高度並支援好友群組。右鍵點擊好友即可設定其群組。"

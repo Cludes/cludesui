@@ -75,8 +75,8 @@ local function Continent()
     end
 end
 
--- The game's own words for the zone's PvP state (the colour comes from
--- ZoneReactionColor, which the block's Dynamic colour also uses).
+-- The game's own words for the zone's PvP state (the color comes from
+-- ZoneReactionColor, which the block's Dynamic color also uses).
 local PVP_WORDS = {
     sanctuary = "SANCTUARY_TERRITORY",
     arena = "ARENA",
@@ -275,7 +275,7 @@ local function TextBlock(blockCfg, slot, contentFrame, barCtx, spec)
             label:ClearAllPoints()
             label:SetPoint("LEFT", widget, "LEFT", lead, 0)
             -- Manual width: exactly this wide whatever the name (longer ones
-            -- are cut off), the only mode that never moves neighbours. Not
+            -- are cut off), the only mode that never moves neighbors. Not
             -- taken from the slot: in automatic sizing the slot is this
             -- block's own width, which would shrink it on every pass.
             local width = spec.width and spec.width()
@@ -308,7 +308,7 @@ local function TextBlock(blockCfg, slot, contentFrame, barCtx, spec)
         if fixed and drawnText then
             label:SetText(text)
             drawnText = text
-            Paint() -- the Dynamic colour follows the zone
+            Paint() -- the Dynamic color follows the zone
         else
             inst:Refresh(text)
         end

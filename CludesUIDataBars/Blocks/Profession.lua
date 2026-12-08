@@ -194,7 +194,7 @@ local function MakeBlock(blockCfg, slot, contentFrame, barCtx, secondary)
             frame:SetScript("OnLeave", function(self)
                 local red, green, blue = K.BlockColorOf(blockCfg)
                 row.text:SetTextColor(red, green, blue, 1)
-                -- The icon goes back to the icon colour, not the text's.
+                -- The icon goes back to the icon color, not the text's.
                 local ir, ig, ib = K.IconColorOf(blockCfg)
                 row.icon:SetVertexColor(ir, ig, ib, 1)
                 mod.Tip_Hide(self)
@@ -249,7 +249,7 @@ local function MakeBlock(blockCfg, slot, contentFrame, barCtx, secondary)
         text:SetText(valuesOnly and (skinData.rank .. "/" .. skinData.maxRank) or (skinData.name or ""))
 
         if barCtx.IsVertical() then
-            -- Icon, text and bar stacked, centred in the bar's width.
+            -- Icon, text and bar stacked, centered in the bar's width.
             local width = K.VSlotW(inst)
             local inner = max(30, width - 8)
             local height = withIcon and (8 + iconSize + 2) or (8 + 2)

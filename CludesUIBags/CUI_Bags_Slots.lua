@@ -795,7 +795,7 @@ end
 --  Item border color (shared by bags and bank render paths)
 -------------------------------------------------------------------------------
 -- Quality Item Border: the item's quality color while the option is on (every
--- display), else the neutral grey an unknown quality gets.
+-- display), else the neutral gray an unknown quality gets.
 function mod.QualityBorderColor(quality)
     local c
     if BP().bagQualityBorder ~= false then

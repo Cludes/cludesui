@@ -263,7 +263,7 @@ end
 -- The slots ring the stock target portrait (58 wide at TOPRIGHT -26,-19, its
 -- center -55,-48 off the box's top right). A host on another kit's ring (the
 -- player's 60 at TOPLEFT 24,-19) moves every slot by the gap between the two
--- centres, in the slots' own frame before the mirror; 0,0 on the target kit.
+-- centers, in the slots' own frame before the mirror; 0,0 on the target kit.
 function mod.UF_ComboRingShift(G)
     local P = G and G.portrait
     if not (P and P.size) then return 0, 0 end
@@ -273,7 +273,7 @@ function mod.UF_ComboRingShift(G)
 end
 -- Which slots the arc uses (from the point cap, as the stock frame lays it
 -- out) and which empty pips show with the arc; re-run only on a cap or
--- colourblind change. A secret cap keeps the last layout.
+-- colorblind change. A secret cap keeps the last layout.
 function mod.UF_ComboArcLayout(arc)
     local mx = UnitPowerMax("player", Enum.PowerType.ComboPoints)
     if issecretvalue(mx) then
@@ -297,7 +297,7 @@ function mod.UF_ComboArcLayout(arc)
         if index >= 1 and index <= mx then
             gates[key]:SetMinMaxValues(index - 1, index)
             -- The empty pip shows with the arc, or only while filled (the
-            -- extra points; every point in colourblind mode).
+            -- extra points; every point in colorblind mode).
             local wanted = (colorblind or index >= extra) and pip._mask or arc._mask
             if pip._baseMask ~= wanted then
                 if pip._baseMask then pip._base:RemoveMaskTexture(pip._baseMask) end
@@ -439,7 +439,7 @@ function mod.UF_ApplyForeverComboArc()
     ev:RegisterEvent("PLAYER_ENTERING_WORLD")
     ev:RegisterUnitEvent("UNIT_POWER_UPDATE", "player")
     ev:RegisterUnitEvent("UNIT_MAXPOWER", "player")
-    -- Re-lays only on a cap or colourblind change (a colourblind change has
+    -- Re-lays only on a cap or colorblind change (a colorblind change has
     -- no event of its own, so every apply asks).
     mod.UF_ComboArcLayout(arc)
     arc:Show()

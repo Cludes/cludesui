@@ -411,7 +411,7 @@ mod._eabBuildSkippedBars = function()
         SetSecureRefsReady(false)
         SecureSetupHandler_PrepareRefs()
         -- Everything cosmetic (borders, shapes, fonts, backgrounds, button
-        -- art, cooldown visuals, range colouring) converges through the
+        -- art, cooldown visuals, range coloring) converges through the
         -- full apply. Next frame, not inline: ApplyAll calls back into
         -- RefreshRuntimeVisibility, and the marker is already cleared by then
         -- so it finds nothing to build. On ns, not on EAB, so the

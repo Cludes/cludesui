@@ -210,7 +210,7 @@ mod._ixStyle = function(button, fd, cfg)
 end
 
 -- The one painter: pressed > spell cast > hover (cast and hover share the
--- highlight tint). Recolours only on a real change, shows and hides only on an
+-- highlight tint). Recolors only on a real change, shows and hides only on an
 -- edge. Runs from hooks in and out of combat: our own frames only.
 mod._ixPaint = function(button, fd)
     local wid = fd.ixBorder

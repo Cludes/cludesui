@@ -64,7 +64,7 @@ local function SetupOptionsPanel()
     local reloadPending = false
     local reloadThrottle = CreateFrame("Frame")
     reloadThrottle:Hide()
-    -- Realise a classPowerStyle that changed through a path which never calls
+    -- Realize a classPowerStyle that changed through a path which never calls
     -- _toggleClassPower (a Spec Override applying at login, a profile switch, an
     -- import). Gated on an actual change because the toggle is a full teardown
     -- and rebuild; running it every reload would thrash the bar.
@@ -121,7 +121,7 @@ local function SetupOptionsPanel()
         -- ns.ReloadFrames is just the throttle-arming stub, so wrapping it
         -- from the container file is timing-unreliable).
         if mod.UF_ReloadAllAuraContainers then mod.UF_ReloadAllAuraContainers() end
-        -- Class power: _toggleClassPower is the only thing that honours a
+        -- Class power: _toggleClassPower is the only thing that honors a
         -- classPowerStyle change, and options + the spec watcher are its only
         -- other callers -- styles changed by overrides, profile switch, or
         -- import land here.

@@ -479,8 +479,8 @@ mod.BlockFactories.supplies = function(blockCfg, slot, contentFrame, barCtx)
         if hovered then ShowTooltip() end
     end
 
-    -- Hover recolours the drawn rows only (unless the counts are stale).
-    local function Recolour()
+    -- Hover recolors the drawn rows only (unless the counts are stale).
+    local function Recolor()
         local red, green, blue
         if hovered then
             red, green, blue = mod.GetAccent()
@@ -496,14 +496,14 @@ mod.BlockFactories.supplies = function(blockCfg, slot, contentFrame, barCtx)
         if stale or not used then
             inst:Refresh()
         else
-            Recolour()
+            Recolor()
             ShowTooltip()
         end
     end)
     button:SetScript("OnLeave", function()
         hovered = false
         mod.Tip_Hide(button)
-        Recolour()
+        Recolor()
     end)
     button:SetScript("OnClick", function(_, mouseButton)
         if mouseButton ~= "RightButton" then return end
@@ -526,7 +526,7 @@ mod.BlockFactories.supplies = function(blockCfg, slot, contentFrame, barCtx)
             return
         end
         if event == "PLAYER_EQUIPMENT_CHANGED" and arg ~= ammoSlot and arg ~= rangedSlot then return end
-        -- Armour wears too; only an equipped thrown weapon counts durability.
+        -- Armor wears too; only an equipped thrown weapon counts durability.
         if event == "UPDATE_INVENTORY_DURABILITY" and not (thrown and thrown.id) then return end
         if event == "GET_ITEM_INFO_RECEIVED" then
             if not success or (not loading[arg] and not byItem[arg] and not counts[arg]) then return end

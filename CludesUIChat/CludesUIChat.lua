@@ -84,7 +84,7 @@ local CHAT_DEFAULTS = {
             bgR = 0.03,
             bgG = 0.045,
             bgB = 0.05,
-            bgTexture = "none", -- chat background texture key (Unit Frames bar texture catalogue)
+            bgTexture = "none", -- chat background texture key (Unit Frames bar texture catalog)
             timestampFormat = "%I:%M ",
             timestampAll = false,
             font = "__global",
@@ -349,7 +349,7 @@ end
 local function TabAreaHeight() return GetTabHeight() + GetTabPadding() end
 
 -- Set<Name> for the locals this file shares with the CUI_Chat_*.lua files
--- (the background colour here, the sidebar fade state further down). Every
+-- (the background color here, the sidebar fade state further down). Every
 -- file that reads one keeps a copy, so a write goes through these; they are
 -- assigned at the end of this file, next to ns._internals.
 local SetBgR, SetBgG, SetBgB, SetBgA
@@ -389,7 +389,7 @@ end
 local function GetEditBoxFontSize(windowID) return CHAT.DB().editBoxFontSize or GetFrameFontSize(windowID) end
 -- Tab font size is hardcoded to 11 (no getter).
 
--- Chat background texture catalogue: same set as the Unit Frames bar texture
+-- Chat background texture catalog: same set as the Unit Frames bar texture
 -- dropdown (same shared media files), with SharedMedia statusbar textures
 -- appended through the shared CludesUI helper.
 mod.chatBgTextures, mod.chatBgTextureNames, mod.chatBgTextureOrder = CludesUI.BuildBarTextureTables(true)
@@ -448,13 +448,13 @@ function CHAT.ApplyBackground()
             end
         end
     end
-    -- WoW Forever: the colour and texture fill the kit's framed boxes instead.
+    -- WoW Forever: the color and texture fill the kit's framed boxes instead.
     if mod.ChatForever() then CHAT.FV_PaintFills(texPath, BG_R, BG_G, BG_B, BG_A) end
     local cf1 = _G.ChatFrame1
     if cf1 and CastFrameData(cf1).sidebar then
         local sbBg = CastFrameData(cf1).sidebar:GetRegions()
         if sbBg and sbBg.SetColorTexture then sbBg:SetColorTexture(BG_R, BG_G, BG_B, stock and 0 or BG_A) end
-        -- Blizzard Style column backdrop: the window colour, re-read.
+        -- Blizzard Style column backdrop: the window color, re-read.
         if CHAT.SB_SyncBackdrop then CHAT.SB_SyncBackdrop(true) end
     end
     -- Keep the behind-tabs extension in sync with the new color/opacity.
@@ -945,7 +945,7 @@ end
 -- mid-open, and if our first SetPoint lands while the dock is still dirty, that
 -- insecure write gets resolved inside Blizzard's own deferred dock pass and taints
 -- its isLocked/dock-selected writes. Deferring one tick moves us outside that pass.
--- Do NOT "optimise" by testing the rect synchronously and deferring only writes:
+-- Do NOT "optimize" by testing the rect synchronously and deferring only writes:
 -- GetLeft/Top/ Right/Bottom, GetEffectiveScale, and IsShown all force the layout
 -- engine to RESOLVE the frame, which taints exactly like writing does. Dedupe caps
 -- this to one queued placement per chat frame per frame; the closure is built once
@@ -1191,7 +1191,7 @@ end
 -- shows on a window our engine renders (ours rides inside the right edge),
 -- and its input box from 3px outside the background's left edge to 1px
 -- outside its right. Re-seat the background symmetric, STOCK_BG_X past each
--- side (about the same width, centred on the text), the input box with it
+-- side (about the same width, centered on the text), the input box with it
 -- (keeping Blizzard's box-to-background spacing), and the undocked window's
 -- size grabber (on the background's corner) out to the border's outer edge
 -- so it stays off the text. Only x offsets change: each anchor's point,
@@ -1458,7 +1458,7 @@ do
                 if CHAT.SB_FlashSync then CHAT.SB_FlashSync() end
             end
             -- Blizzard Style sidebar backdrop: the selected window's stored
-            -- colour (tab-menu colour and opacity edits land while armed).
+            -- color (tab-menu color and opacity edits land while armed).
             if CHAT.SB_SyncBackdrop then CHAT.SB_SyncBackdrop() end
         end
         -- Blizzard's tab menu writes the frame font directly and does not emit
