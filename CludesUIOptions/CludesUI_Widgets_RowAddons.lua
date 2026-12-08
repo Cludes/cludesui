@@ -637,6 +637,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     end
 
     function CUI.BuildUnlockJump(region, options)
+        if CUI._RegisterUnlockJump then CUI._RegisterUnlockJump(options.key, region) end
         if CUI._prebuilding then return end
         local key = options.key
         local button = BuildInlineCog(region, {
@@ -678,6 +679,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -- (20). Returns the button; nil during the search prebuild or without a
     -- titled header.
     function CUI.BuildSectionUnlockJump(heading, options)
+        if CUI._RegisterUnlockJump then CUI._RegisterUnlockJump(options.key, heading) end
         if CUI._prebuilding then return end
         local labelText = heading and heading._label
         if not labelText then return end

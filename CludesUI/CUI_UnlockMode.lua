@@ -956,6 +956,10 @@ CUI._unlockCoreInit = function()
             highlightText = "Size",
         },
 
+        -- Chat: the chat window and the Battle.net toast (no row of its own)
+        ["ECHAT_MainChat"] = { module = "CludesUIChat", page = "Chat", sectionName = "DISPLAY" },
+        ["ECHAT_BNToast"] = { module = "CludesUIChat", page = "Chat", sectionName = "DISPLAY" },
+
         -- Damage Meters: windows use dynamic "EDM_Win<i>" keys and resolve to the shared
         -- "EDM_Win" entry via the cog lookup's prefix fallback (top of the tab, like CDM_).
         ["EDM_Win"] = { module = "CludesUIDamageMeters", page = "Damage Meters" },

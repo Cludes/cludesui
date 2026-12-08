@@ -171,6 +171,7 @@ CUI_NS.unlockParts.Bar = function(LM)
             Line("Ctrl + Arrow Keys", "Move it 10px."),
             Line("Shift + Arrow Keys", "Move it 100px."),
             Line("Right Click", "Open the element's settings."),
+            Line("Ctrl + Right Click", "Go straight to the element's options page."),
             Line("Shift + Right Click", "Hide the element's overlay temporarily."),
             Line("Hold Shift", "Hide this bar."),
         }

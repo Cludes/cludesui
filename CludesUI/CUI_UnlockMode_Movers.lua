@@ -3138,6 +3138,11 @@ CUI_NS.unlockParts.Movers = function(LM)
                     self:Hide()
                     return
                 end
+                -- Ctrl+Right Click goes straight to the element's settings.
+                if IsControlKeyDown() then
+                    self._openElementOptions()
+                    return
+                end
                 SelectMover(self)
                 if self._openCogMenu then self._openCogMenu() end
             end
@@ -3677,6 +3682,46 @@ CUI_NS.unlockParts.Movers = function(LM)
             handle._syncCogSize = nil
         end
 
+        -- Element Options (the cog menu's top row, and Ctrl + Right Click): this
+        -- element's settings. A mapped deep link first; Queue Status, which is
+        -- Blizzard's, opens Blizzard Edit Mode (as clicking a Blizzard Edit Mode
+        -- overlay does); any other element opens the options section whose Edit
+        -- Layout button moves it, else the options row named like it.
+        -- Unlock mode closes first, keeping the changes.
+        handle._openElementOptions = function()
+            if barId == "QueueStatus" then
+                if InCombatLockdown() or not EditModeManagerFrame then return end
+                mod.RequestClose(false, function() ShowUIPanel(EditModeManagerFrame) end)
+                return
+            end
+            local settingsMap = CUI._ELEMENT_SETTINGS_MAP[barId]
+            -- Cooldown Manager bars use dynamic per-bar keys ("CDM_<key>" / "TBB_<idx>"),
+            -- so they miss the exact lookup; resolve them to their shared tab entry by prefix.
+            if not settingsMap then
+                if barId:sub(1, 4) == "CDM_" then
+                    settingsMap = CUI._ELEMENT_SETTINGS_MAP["CDM_"]
+                elseif barId:sub(1, 4) == "TBB_" or barId:sub(1, 5) == "TBBG_" then
+                    settingsMap = CUI._ELEMENT_SETTINGS_MAP["TBB_"]
+                elseif barId:sub(1, 7) == "EDM_Win" then
+                    settingsMap = CUI._ELEMENT_SETTINGS_MAP["EDM_Win"]
+                end
+            end
+            local name = LM.GetBarLabel(barId)
+            mod.RequestClose(true, function()
+                if settingsMap then
+                    CUI:NavigateToElementSettings(
+                        settingsMap.module,
+                        settingsMap.page,
+                        settingsMap.sectionName,
+                        settingsMap.preSelectFn,
+                        settingsMap.highlightText
+                    )
+                else
+                    CUI:OpenElementSettings(barId, element and element.folder, name ~= "" and name or nil)
+                end
+            end)
+        end
+
         local function BuildCogMenu()
             if handle._cogEdgeSub then handle._cogEdgeSub:Hide() end
             -- A fresh build shows the links as they stand (see CloseEdgeSub).
@@ -3731,23 +3776,7 @@ CUI_NS.unlockParts.Movers = function(LM)
             end
 
             -- "Element Options" -- navigate to this element's settings page (top of menu)
-            local settingsMap = CUI._ELEMENT_SETTINGS_MAP[barId]
-            -- Cooldown Manager bars use dynamic per-bar keys ("CDM_<key>" / "TBB_<idx>"),
-            -- so they miss the exact lookup; resolve them to their shared tab entry by prefix.
-            if not settingsMap then
-                if barId:sub(1, 4) == "CDM_" then
-                    settingsMap = CUI._ELEMENT_SETTINGS_MAP["CDM_"]
-                elseif barId:sub(1, 4) == "TBB_" or barId:sub(1, 5) == "TBBG_" then
-                    settingsMap = CUI._ELEMENT_SETTINGS_MAP["TBB_"]
-                elseif barId:sub(1, 7) == "EDM_Win" then
-                    settingsMap = CUI._ELEMENT_SETTINGS_MAP["EDM_Win"]
-                end
-            end
-            -- Queue Status is a Blizzard-owned element with no CUI settings page; its
-            -- "Element Options" opens Blizzard Edit Mode instead of navigating to a tab
-            -- (the same action as clicking a Blizzard Edit Mode overlay in unlock mode).
-            local opensEditMode = (barId == "QueueStatus")
-            if settingsMap or opensEditMode then
+            do
                 local optItem, optHl, optLbl = MenuPool.Item(gearMenu, rowOffset, ITEM_H)
                 optLbl:SetText(CUI.L("Element Options"))
                 optItem:SetScript("OnEnter", function()
@@ -3760,26 +3789,7 @@ CUI_NS.unlockParts.Movers = function(LM)
                 end)
                 optItem:SetScript("OnClick", function()
                     HideGearMenu()
-                    if opensEditMode then
-                        -- Open Blizzard Edit Mode, exactly as the Blizz-owned overlays do.
-                        if InCombatLockdown() then return end
-                        if EditModeManagerFrame then
-                            mod.RequestClose(false, function() ShowUIPanel(EditModeManagerFrame) end)
-                        end
-                    else
-                        mod.RequestClose(
-                            true,
-                            function()
-                                CUI:NavigateToElementSettings(
-                                    settingsMap.module,
-                                    settingsMap.page,
-                                    settingsMap.sectionName,
-                                    settingsMap.preSelectFn,
-                                    settingsMap.highlightText
-                                )
-                            end
-                        )
-                    end
+                    handle._openElementOptions()
                 end)
                 rowOffset = rowOffset - ITEM_H
 

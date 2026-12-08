@@ -634,6 +634,8 @@ end
 --  relative to the actual option code.
 -------------------------------------------------------------------------------
 local _prebuildDone = false
+local _prebuildFinished = false -- the pass has run to its end
+local _prebuildWaiters = {} -- run once the pass in progress finishes
 local _hiddenParent
 
 -- The main panel's content-header chrome is ONE real, shared frame -- not scoped to
@@ -976,6 +978,12 @@ local PREBUILD_BUDGET_MS = 4
 local function RunPrebuildPass(onComplete)
     if _prebuildDone then return end
     _prebuildDone = true
+    local function Finish()
+        _prebuildFinished = true
+        if onComplete then onComplete() end
+        for _, waiter in ipairs(_prebuildWaiters) do waiter() end
+        wipe(_prebuildWaiters)
+    end
 
     local jobs = {}
     for moduleFolder, moduleConfig in pairs(mod.modules or {}) do
@@ -1037,7 +1045,7 @@ local function RunPrebuildPass(onComplete)
             idx = idx + 1
             local task = jobs[idx]
             if not task then
-                if onComplete then onComplete() end
+                Finish()
                 return
             end
             PrebuildJob(task)
@@ -1048,8 +1056,8 @@ local function RunPrebuildPass(onComplete)
         -- Next frame, not synchronously: the trigger is a keystroke handler
         -- and the first page build should not lag the typing.
         C_Timer.After(0, StepJob)
-    elseif onComplete then
-        onComplete()
+    else
+        Finish()
     end
 end
 
@@ -1142,6 +1150,104 @@ local function JumpToResult(record, sidebarSearchBox)
     end
     if dialog then dialog:Hide() end
     if sidebarSearchBox then sidebarSearchBox:SetText("") end
+end
+
+-- Unlock mode element key -> where the options move it: the section or row
+-- whose Edit Layout jump button names that key, recorded as pages build (the
+-- index pass included). The first one built wins.
+local _unlockJumps = {}
+function CUI._RegisterUnlockJump(key, region)
+    if type(key) ~= "string" or _unlockJumps[key] then return end
+    local module, page = CUI._buildingModule, CUI._buildingPage
+    if not module or not page then return end
+    local jump = { module = module, page = page }
+    if CUI._prebuilding then
+        -- The pass builds no frames: the section is the one it is in.
+        jump.section = _absSection
+    else
+        jump.section, jump.label = region._sectionName, region._labelText
+    end
+    _unlockJumps[key] = jump
+end
+
+-- The options entry named like an unlock mode element, in the element's own
+-- module first: a row of that name, then a section of that name, then a row
+-- or section whose name contains it. Other modules count on exact names only.
+local function FindElementEntry(folder, name)
+    local want = name:lower()
+    local best, bestRank
+    for _, record in ipairs(_searchIndex) do
+        local own = not folder or record.module == folder
+        local rank
+        if record.lLabel == want then
+            rank = record.isSection and 2 or 1
+        elseif own and record.lLabel:find(want, 1, true) then
+            rank = record.isSection and 4 or 3
+        end
+        if rank and not own then rank = rank + 4 end
+        if rank and (not bestRank or rank < bestRank) then best, bestRank = record, rank end
+    end
+    return best
+end
+
+-- Opens the options at an unlock mode element's own settings when no deep
+-- link is mapped for it (unlock mode's Element Options): its module straight
+-- away, then, once the search index is built, the section or row whose jump
+-- button moves the element, else the entry named like it.
+function CUI:OpenElementSettings(key, folder, name)
+    if InCombatLockdown() then
+        CUI.PrintError("Cannot open options during combat.")
+        return
+    end
+    if self:_SplitFirstOpen(function() CUI:OpenElementSettings(key, folder, name) end) then return end
+    self:Show()
+    if folder and mod.modules and mod.modules[folder] then self:SelectModule(folder) end
+    local function Jump()
+        local jump = _unlockJumps[key]
+        if jump then
+            local section = jump.section
+            -- A row built live knows its label, not its section: the index does.
+            if not section and jump.label then
+                for _, record in ipairs(_searchIndex) do
+                    if record.module == jump.module and record.page == jump.page and record.label == jump.label then
+                        section = record.section
+                        break
+                    end
+                end
+            end
+            -- A section's jump: light the row named like the element in it (its switch).
+            local label = jump.label
+            if section and not label and name then
+                local record = FindElementEntry(jump.module, name)
+                if
+                    record
+                    and not record.isSection
+                    and record.module == jump.module
+                    and record.page == jump.page
+                    and record.section == section
+                then
+                    label = record.label
+                end
+            end
+            if section then
+                CUI:NavigateToElementSettings(jump.module, jump.page, section, nil, label)
+            else
+                CUI:SelectModule(jump.module)
+                CUI:SelectPage(jump.page)
+            end
+            return
+        end
+        -- "PvP Auras: Focus" falls back to "PvP Auras".
+        local record = name and (FindElementEntry(folder, name) or FindElementEntry(folder, name:match("^(.-):") or name))
+        if record then JumpToResult(record) end
+    end
+    if _prebuildFinished then
+        Jump()
+    elseif _prebuildDone then
+        _prebuildWaiters[#_prebuildWaiters + 1] = Jump
+    else
+        RunPrebuildPass(Jump)
+    end
 end
 
 local function EnsureSearchUI()
