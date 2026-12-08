@@ -149,12 +149,12 @@ local function FindBagSlotForItem(itemId)
             -- GetContainerItemID reads the slot directly and works before the
             -- item's data is cached; GetContainerItemInfo returns nil for an
             -- item this client has never seen (e.g. fresh from the mailbox).
-            local ident = C_Container.GetContainerItemID and C_Container.GetContainerItemID(bagId, slotId)
-            if not ident then
+            local itemID = C_Container.GetContainerItemID and C_Container.GetContainerItemID(bagId, slotId)
+            if not itemID then
                 local details = C_Container.GetContainerItemInfo(bagId, slotId)
-                ident = details and details.itemID
+                itemID = details and details.itemID
             end
-            if ident == itemId then return bagId, slotId end
+            if itemID == itemId then return bagId, slotId end
         end
     end
     return nil
@@ -345,17 +345,17 @@ end
 local Pix = CludesUI and CludesUI.PanelPP
 
 -- Stat letters on a socket icon ("VC" for a Versatility/Critical Strike gem,
--- largest first), centred along its bottom edge. Opt-in
+-- largest first), centered along its bottom edge. Opt-in
 -- (charSheetSocketPanelStats); "" for an empty socket, a gem with no
 -- secondary stat, or a gem whose data has not loaded yet (the load result
 -- repaints the strip).
 local function PaintStatLetters(button, gemLinkText)
-    local textValue = ""
+    local text = ""
     if gemLinkText and CludesUIDB and CludesUIDB.charSheetSocketPanelStats == true then
-        textValue = CludesUI.GetItemStatLetters(gemLinkText)
+        text = CludesUI.GetItemStatLetters(gemLinkText)
     end
     local fontStr = button.statLetters
-    if textValue == "" then
+    if text == "" then
         if fontStr then fontStr:SetText("") end
         return
     end
@@ -367,7 +367,7 @@ local function PaintStatLetters(button, gemLinkText)
         fontStr:SetTextColor(1, 1, 1, 1)
         button.statLetters = fontStr
     end
-    fontStr:SetText(textValue)
+    fontStr:SetText(text)
 end
 
 local function PaintFilledIcon(button, gemLinkText)
@@ -507,8 +507,8 @@ local function StartSlotGlow(slotID)
 end
 
 -- Both bottom strips share the socket icon's size, border and hover treatment.
-local function CreatePanelIcon(hostFrame)
-    local button = CreateFrame("Button", nil, hostFrame)
+local function CreatePanelIcon(parent)
+    local button = CreateFrame("Button", nil, parent)
     button:SetSize(SIZE, SIZE)
 
     local iconTex = button:CreateTexture(nil, "ARTWORK")
@@ -728,7 +728,7 @@ local function ChangeSocketPage(delta)
     LayoutSockets()
 end
 
-local function BuildPageButton(textValue, delta, tipText)
+local function BuildPageButton(text, delta, tipText)
     local button = CreateFrame("Button", nil, panelFrame)
     if STOCK then
         -- The gear flyout's own page arrows; their disabled art shows the ends.
@@ -743,7 +743,7 @@ local function BuildPageButton(textValue, delta, tipText)
         button:SetSize(PAGE_BUTTON_W, SIZE)
         local labelText = button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         labelText:SetAllPoints(button)
-        labelText:SetText(textValue)
+        labelText:SetText(text)
     end
     button:SetScript("OnClick", function() ChangeSocketPage(delta) end)
     button:SetScript("OnEnter", function(self) CludesUI.ShowWidgetTooltip(self, tipText) end)
@@ -948,7 +948,7 @@ local function FillFlyout()
     local n = #gemCache
     local isShown = 0
     if n == 0 then
-        -- Single greyed "no gems" row.
+        -- Single grayed "no gems" row.
         local line = AcquireGemRow(1)
         line.icon:SetTexture(nil)
         line.icon:SetColorTexture(0, 0, 0, 0)
@@ -1230,7 +1230,7 @@ local function CreatePanelFrame(label)
         panelFrame:SetPoint("TOPRIGHT", CharacterFrame, "BOTTOMRIGHT", -15, 2)
         -- The plate is the tab art stretched 6px taller than its atlas so the
         -- icons get breathing room; the side pieces keep their atlas width, the
-        -- centre band stretches (it is uniform across). The row (ICON_Y)
+        -- center band stretches (it is uniform across). The row (ICON_Y)
         -- centres on the part below the tuck.
         local linkInfo = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("uiframe-tab-left")
         local rInfo = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("uiframe-tab-right")
@@ -1244,13 +1244,13 @@ local function CreatePanelFrame(label)
         panelFrame:SetHitRectInsets(-3, -7, 0, 0)
         local lW = (linkInfo and linkInfo.width) or 12
         local rW = (rInfo and rInfo.width) or 12
-        -- Narrower than this and the end caps overlap (the centre band inverts).
+        -- Narrower than this and the end caps overlap (the center band inverts).
         MIN_W = lW + rW - 10
-        local leftX = panelFrame:CreateTexture(nil, "BACKGROUND")
-        leftX:SetAtlas("uiframe-tab-left")
-        leftX:SetWidth(lW)
-        leftX:SetPoint("TOPLEFT", panelFrame, "TOPLEFT", -3, 0)
-        leftX:SetPoint("BOTTOMLEFT", panelFrame, "BOTTOMLEFT", -3, 0)
+        local leftCap = panelFrame:CreateTexture(nil, "BACKGROUND")
+        leftCap:SetAtlas("uiframe-tab-left")
+        leftCap:SetWidth(lW)
+        leftCap:SetPoint("TOPLEFT", panelFrame, "TOPLEFT", -3, 0)
+        leftCap:SetPoint("BOTTOMLEFT", panelFrame, "BOTTOMLEFT", -3, 0)
         local right = panelFrame:CreateTexture(nil, "BACKGROUND")
         right:SetAtlas("uiframe-tab-right")
         right:SetWidth(rW)
@@ -1258,7 +1258,7 @@ local function CreatePanelFrame(label)
         right:SetPoint("BOTTOMRIGHT", panelFrame, "BOTTOMRIGHT", 7, 0)
         local mid = panelFrame:CreateTexture(nil, "BACKGROUND")
         mid:SetAtlas("_uiframe-tab-center")
-        mid:SetPoint("TOPLEFT", leftX, "TOPRIGHT")
+        mid:SetPoint("TOPLEFT", leftCap, "TOPRIGHT")
         mid:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
     else
         panelFrame:SetPoint("BOTTOMRIGHT", CharacterFrame, "BOTTOMRIGHT", -10, 6)
@@ -1326,11 +1326,11 @@ local function CreateSeasonIcon(isFolio)
     button:SetScript("OnClick", OpenSeasonShortcut)
     button:SetScript("OnEnter", function(self)
         self.tooltipShown = true
-        local textValue = self.isFolio and CludesUI.L("Omnium Folio") or CludesUI.L("Great Vault")
+        local text = self.isFolio and CludesUI.L("Omnium Folio") or CludesUI.L("Great Vault")
         if self.isFolio and not FolioUnlocked() then
-            textValue = textValue .. "\n" .. CludesUI.L("Unlock the Omnium Folio to use this shortcut.")
+            text = text .. "\n" .. CludesUI.L("Unlock the Omnium Folio to use this shortcut.")
         end
-        CludesUI.ShowWidgetTooltip(self, textValue, { anchor = "right" })
+        CludesUI.ShowWidgetTooltip(self, text, { anchor = "right" })
     end)
     local function HideTooltip(self)
         if self.tooltipShown then

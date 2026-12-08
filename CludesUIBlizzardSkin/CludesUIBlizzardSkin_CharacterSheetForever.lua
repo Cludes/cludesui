@@ -16,8 +16,8 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --      to the model area, and the retail sidebar's darker panel behind the
 --      stats (its left edge is the divider between the two panes);
 --    - the item slots as on retail: icons cropped by the Icon Zoom setting,
---      a grey square behind each and a 2px border in the item's quality
---      colour (dark grey when empty), recoloured through Blizzard's own
+--      a gray square behind each and a 2px border in the item's quality
+--      color (dark gray when empty), recoloured through Blizzard's own
 --      per-slot update;
 --    - text beside each slot where retail shows its item level and upgrade
 --      track (neither means much on Forever): the item's main and secondary
@@ -26,12 +26,12 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --      same per-slot update; retail's top-left eyeball hides it all for the
 --      session;
 --    - the character name and the "Level N Class" line in the house font,
---      as on retail (Blizzard keeps writing the text, so the class colour
+--      as on retail (Blizzard keeps writing the text, so the class color
 --      and the pvp title still come from the client);
 --    - the stats list stays Blizzard's list on Blizzard's scrollbar, whose
 --      track and thumb take the house thin style in place (arrows kept);
---      its category headers and values take the retail sidebar's colour
---      system (per-category colours, the user's overrides from the options
+--      its category headers and values take the retail sidebar's color
+--      system (per-category colors, the user's overrides from the options
 --      page, the thin header bars) through the scroll box's own frame
 --      callbacks, never by touching its data.
 --
@@ -49,7 +49,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --  Cost: a one-time pass at login on frames that already exist (under Blizz
 --  Default, a one-time text build at the slots' first show instead), then a
 --  recolour per element initialisation (what Blizzard does anyway on each
---  stats refresh) and one colour compare plus one item-link compare per slot
+--  stats refresh) and one color compare plus one item-link compare per slot
 --  update (Blizzard's own, only while the slots are shown). The one event of
 --  our own, GET_ITEM_INFO_RECEIVED, is registered only while a shown slot
 --  waits on item data the client has not cached yet. Nothing at all while the
@@ -119,7 +119,7 @@ if STAT_CATEGORY_COMBAT then CATEGORY_KEY[STAT_CATEGORY_COMBAT] = "Attack" end
 local function CategoryColor(categoryName)
     local key = categoryName and CATEGORY_KEY[categoryName]
     local saved = CludesUIDB
-    -- A custom colour applies only while its "use" flag is on, as on retail.
+    -- A custom color applies only while its "use" flag is on, as on retail.
     local custom = key
         and saved
         and saved.statCategoryUseColor
@@ -140,9 +140,9 @@ local function CategoryOf(box, elementData)
     if type(entries) ~= "table" then return nil end
     local current
     for i = 1, #entries do
-        local skinData = entries[i]
-        if skinData.isHeader then current = skinData.name end
-        if skinData == elementData then return current end
+        local entry = entries[i]
+        if entry.isHeader then current = entry.name end
+        if entry == elementData then return current end
     end
     return current
 end
@@ -159,32 +159,32 @@ local function OnePixel(widget)
 end
 
 local function SkinHeader(widget, red, green, blue)
-    local skinData = GetFFD(widget)
-    if not skinData.done then
-        skinData.done = true
+    local frameData = GetFFD(widget)
+    if not frameData.done then
+        frameData.done = true
         if widget.Background then widget.Background:SetAlpha(0) end
         if widget.Title then widget.Title:SetFont(FontPath(), 11, "") end
         local leftBar = widget:CreateTexture(nil, "ARTWORK")
         leftBar:SetPoint("LEFT", widget, "LEFT", 8, 0)
         leftBar:SetPoint("RIGHT", widget.Title, "LEFT", -6, 0)
-        skinData.leftBar = leftBar
+        frameData.leftBar = leftBar
         local rightBar = widget:CreateTexture(nil, "ARTWORK")
         rightBar:SetPoint("LEFT", widget.Title, "RIGHT", 6, 0)
         rightBar:SetPoint("RIGHT", widget, "RIGHT", -8, 0)
-        skinData.rightBar = rightBar
+        frameData.rightBar = rightBar
     end
     if widget.Title then widget.Title:SetTextColor(red, green, blue, 1) end
     local pixel = OnePixel(widget)
-    skinData.leftBar:SetColorTexture(red, green, blue, 0.8)
-    skinData.rightBar:SetColorTexture(red, green, blue, 0.8)
-    skinData.leftBar:SetHeight(pixel)
-    skinData.rightBar:SetHeight(pixel)
+    frameData.leftBar:SetColorTexture(red, green, blue, 0.8)
+    frameData.rightBar:SetColorTexture(red, green, blue, 0.8)
+    frameData.leftBar:SetHeight(pixel)
+    frameData.rightBar:SetHeight(pixel)
 end
 
 local function SkinRow(widget, red, green, blue)
-    local skinData = GetFFD(widget)
-    if not skinData.done then
-        skinData.done = true
+    local frameData = GetFFD(widget)
+    if not frameData.done then
+        frameData.done = true
         if widget.Background then widget.Background:SetAlpha(0) end
         if widget.Label then widget.Label:SetFont(FontPath(), 10, "") end
         if widget.Value then widget.Value:SetFont(FontPath(), 10, "") end
@@ -194,7 +194,7 @@ local function SkinRow(widget, red, green, blue)
         divider:SetPoint("BOTTOMLEFT", widget, "BOTTOMLEFT", 8, 0)
         divider:SetPoint("BOTTOMRIGHT", widget, "BOTTOMRIGHT", -8, 0)
         divider:SetHeight(OnePixel(widget))
-        skinData.divider = divider
+        frameData.divider = divider
     end
     if widget.Label then widget.Label:SetTextColor(0.7, 0.7, 0.7, 0.8) end
     if widget.Value then widget.Value:SetTextColor(red, green, blue, 1) end
@@ -230,7 +230,7 @@ local function HookStatsList(box)
     end
 end
 
--- Options-page refresh: colour overrides and their use flags land here, on
+-- Options-page refresh: color overrides and their use flags land here, on
 -- the frames alive in both lists. The retail sheet's refresher of the same
 -- name is replaced (it walks retail-only state), so the swatches reach this.
 local STAT_BOXES = { "CharacterStatsPaneScrollBox", "CharacterStatsPanePetScrollBox" }
@@ -287,7 +287,7 @@ local function FadeChildren(widget, Fade)
     end
 end
 
--- The equipped item's quality colour; nothing when the slot is empty.
+-- The equipped item's quality color; nothing when the slot is empty.
 local function QualityColor(slot)
     local quality = GetInventoryItemQuality("player", slot:GetID())
     if quality and not (issecretvalue and issecretvalue(quality)) then
@@ -301,7 +301,7 @@ local function QualityColor(slot)
     end
 end
 
--- The slot border colour: the equipped item's quality, dark grey when empty
+-- The slot border color: the equipped item's quality, dark gray when empty
 -- (the retail sheet's values).
 local function SlotBorderColor(slot)
     local red, green, blue = QualityColor(slot)
@@ -320,15 +320,15 @@ end
 --  Slot text where the retail sheet shows the item level and upgrade track:
 --  the item's main and secondary stat, or its armor when it has no stats,
 --  and the enchant name under it. It reads the retail upgrade track and
---  enchant settings keys, sizes and colours, so those options rows drive it
+--  enchant settings keys, sizes and colors, so those options rows drive it
 --  through the refreshers redefined below.
 --------------------------------------------------------------------------------
 local EX_LOOK = 5 -- the CludesUI look's text edge, off the slot edge
 local EX = EX_LOOK -- the text's near edge, off the slot edge
-local WY = 10 -- the outer weapon slots' first line, above the slot's centre
+local WY = 10 -- the outer weapon slots' first line, above the slot's center
 -- Under Blizz Default Blizzard's bronze slot frames stay: the 55px art round
 -- each 37px slot reaches 9px past its edges. The text sits 4px past that,
--- and the outer weapon slots' first line drops to the slot's centre so it
+-- and the outer weapon slots' first line drops to the slot's center so it
 -- clears the frames of the columns' bottom slots (set at the build, the
 -- style being latched for the session).
 local SLOT_FRAME = 9
@@ -429,8 +429,8 @@ end
 local statTextCache = {}
 local armorLabel
 local function StatText(itemLink)
-    local textValue = statTextCache[itemLink]
-    if textValue then return textValue end
+    local text = statTextCache[itemLink]
+    if text then return text end
     local stats = C_Item.GetItemStats(itemLink)
     if not stats then return "" end
     local entries = StatList()
@@ -457,20 +457,20 @@ local function StatText(itemLink)
         end
     end
     if main and second then
-        textValue = string.format("+%d %s / +%d %s", mainV, entries[main][2], secondV, entries[second][2])
+        text = string.format("+%d %s / +%d %s", mainV, entries[main][2], secondV, entries[second][2])
     elseif main or second then
-        textValue = string.format("+%d %s", main and mainV or secondV, entries[main or second][2])
+        text = string.format("+%d %s", main and mainV or secondV, entries[main or second][2])
     else
         local armor = stats.RESISTANCE0_NAME
         if armor and armor > 0 then
             armorLabel = armorLabel or CUI.L("Armor")
-            textValue = string.format("%d %s", armor, armorLabel)
+            text = string.format("%d %s", armor, armorLabel)
         else
-            textValue = ""
+            text = ""
         end
     end
-    statTextCache[itemLink] = textValue
-    return textValue
+    statTextCache[itemLink] = text
+    return text
 end
 
 -- "6.3 Dps" for a weapon (item class Weapon, so never a shield or a held-in
@@ -478,20 +478,20 @@ end
 local dpsTextCache = {}
 local dpsLabel
 local function DpsText(itemLink)
-    local textValue = dpsTextCache[itemLink]
-    if textValue then return textValue end
-    textValue = ""
+    local text = dpsTextCache[itemLink]
+    if text then return text end
+    text = ""
     if select(6, C_Item.GetItemInfoInstant(itemLink)) == Enum.ItemClass.Weapon then
         local stats = C_Item.GetItemStats(itemLink)
         if not stats then return "" end
         local dps = stats.ITEM_MOD_DAMAGE_PER_SECOND_SHORT
         if dps and dps > 0 then
             dpsLabel = dpsLabel or CUI.L("Dps")
-            textValue = string.format("%.1f %s", dps, dpsLabel)
+            text = string.format("%.1f %s", dps, dpsLabel)
         end
     end
-    dpsTextCache[itemLink] = textValue
-    return textValue
+    dpsTextCache[itemLink] = text
+    return text
 end
 
 local function SavedVal(key)
@@ -505,13 +505,13 @@ end
 -- "Enchanted: " prefix, where the client adds one, comes off. The inspect
 -- sheet names its enchants through the same function.
 local ENCHANT_PREFIX = ENCHANTED_TOOLTIP_LINE and ENCHANTED_TOOLTIP_LINE:match("^(.-)%%s")
-function mod.ForeverEnchantName(textValue)
-    if textValue == "" then return textValue end
-    if ENCHANT_PREFIX and ENCHANT_PREFIX ~= "" and textValue:sub(1, #ENCHANT_PREFIX) == ENCHANT_PREFIX then
-        textValue = textValue:sub(#ENCHANT_PREFIX + 1)
+function mod.ForeverEnchantName(text)
+    if text == "" then return text end
+    if ENCHANT_PREFIX and ENCHANT_PREFIX ~= "" and text:sub(1, #ENCHANT_PREFIX) == ENCHANT_PREFIX then
+        text = text:sub(#ENCHANT_PREFIX + 1)
     end
-    if textValue:find("^%d") then textValue = "+" .. textValue end
-    return textValue
+    if text:find("^%d") then text = "+" .. text end
+    return text
 end
 local function EnchantName(slotID) return mod.ForeverEnchantName(CUI.GetEnchantText(slotID)) end
 
@@ -522,36 +522,36 @@ local itemWatch -- GET_ITEM_INFO_RECEIVED, registered only while a slot waits
 -- The stats font (and the weapon slots' dps line): the retail upgrade
 -- track's size, outline and shadow keys. The enchant's font follows its
 -- name mode at paint.
-local function ApplyLabelFonts(skinData)
+local function ApplyLabelFonts(labels)
     local filePath = FontPath()
     local size = SavedVal("charSheetUpgradeTrackSize") or 11
     local flags = SavedVal("charSheetUpgradeTrackOutline") and CUI.SlugFlag("OUTLINE, SLUG") or ""
-    CUI.PrimeFontShadow(skinData.stats, SavedVal("charSheetUpgradeTrackShadow"))
-    skinData.stats:SetFont(filePath, size, flags)
-    if skinData.dps then
-        CUI.PrimeFontShadow(skinData.dps, SavedVal("charSheetUpgradeTrackShadow"))
-        skinData.dps:SetFont(filePath, size, flags)
+    CUI.PrimeFontShadow(labels.stats, SavedVal("charSheetUpgradeTrackShadow"))
+    labels.stats:SetFont(filePath, size, flags)
+    if labels.dps then
+        CUI.PrimeFontShadow(labels.dps, SavedVal("charSheetUpgradeTrackShadow"))
+        labels.dps:SetFont(filePath, size, flags)
     end
-    skinData.fontVer = textVer
+    labels.fontVer = textVer
 end
 
 -- Blizz Default: a weapon slot's lines capped at the room they have
 -- (the stats and dps take its width, justified to their anchored side; the
 -- enchant shrinks to it when wider), cut short rather than run past it.
-local function CapLines(skinData, room, justify)
+local function CapLines(labels, room, justify)
     if not room or room <= 0 then return end
-    skinData.stats:SetWidth(room)
-    skinData.stats:SetJustifyH(justify)
-    skinData.dps:SetWidth(room)
-    skinData.dps:SetJustifyH(justify)
-    if skinData.ench:GetWidth() > room then skinData.ench:SetWidth(room) end
+    labels.stats:SetWidth(room)
+    labels.stats:SetJustifyH(justify)
+    labels.dps:SetWidth(room)
+    labels.dps:SetJustifyH(justify)
+    if labels.ench:GetWidth() > room then labels.ench:SetWidth(room) end
 end
 
 -- The side weapon lines stop 6px inside the left pane (its frame border on
 -- the left, the stats pane's edge on the right: past the ammo slot the
 -- ranged text has about 90px).
 local PANE_PAD = 6
-local function CapToPane(skinData, anchor, anchorPoint)
+local function CapToPane(labels, anchor, anchorPoint)
     local room
     if anchorPoint == "LEFT" then
         local a, e = anchor:GetRight(), stockPane:GetRight()
@@ -560,83 +560,83 @@ local function CapToPane(skinData, anchor, anchorPoint)
         local a, e = anchor:GetLeft(), stockPane:GetLeft()
         room = a and e and a - EX - e - PANE_PAD
     end
-    CapLines(skinData, room, anchorPoint)
+    CapLines(labels, room, anchorPoint)
 end
 
 -- Weapon slots stack their lines from the top: the stats, the dps, then the
 -- enchant, a line moving up when the one above it is empty. Beside a slot
--- the first line sits where retail's item level does (at the slot's centre
+-- the first line sits where retail's item level does (at the slot's center
 -- under Blizz Default) and the enchant keeps its retail spot unless the dps
--- line pushes it down; below the middle weapon slot the lines stack centred
+-- line pushes it down; below the middle weapon slot the lines stack centered
 -- under it, stats and dps sharing a row; above it (Blizz Default) they stack
 -- upward, ending at its right edge. Re-run after each paint (the lines'
 -- contents and heights decide the stack).
 local LINE = 13
-local function StackWeaponText(skinData, anchor)
-    local stats, dps, ench = skinData.stats, skinData.dps, skinData.ench
+local function StackWeaponText(labels, anchor)
+    local stats, dps, ench = labels.stats, labels.dps, labels.ench
     stats:ClearAllPoints()
     dps:ClearAllPoints()
     ench:ClearAllPoints()
-    if skinData.side == "B" then
+    if labels.side == "B" then
         -- About 30px sit between the weapon row and the frame's bottom edge:
         -- three lines do not fit, so under the middle slot the stats and the
-        -- dps share one row, centred as a pair.
-        local topY = -3
-        if skinData.hasStats and skinData.hasDps then
+        -- dps share one row, centered as a pair.
+        local top = -3
+        if labels.hasStats and labels.hasDps then
             local gap = 6
             local wid = stats:GetStringWidth() + gap + dps:GetStringWidth()
-            stats:SetPoint("TOPLEFT", anchor, "BOTTOM", -wid / 2, topY)
+            stats:SetPoint("TOPLEFT", anchor, "BOTTOM", -wid / 2, top)
             dps:SetPoint("LEFT", stats, "RIGHT", gap, 0)
-            topY = topY - math.max(stats:GetStringHeight(), dps:GetStringHeight()) - 1
-        elseif skinData.hasStats then
-            stats:SetPoint("TOP", anchor, "BOTTOM", 0, topY)
-            topY = topY - stats:GetStringHeight() - 1
-        elseif skinData.hasDps then
-            dps:SetPoint("TOP", anchor, "BOTTOM", 0, topY)
-            topY = topY - dps:GetStringHeight() - 1
+            top = top - math.max(stats:GetStringHeight(), dps:GetStringHeight()) - 1
+        elseif labels.hasStats then
+            stats:SetPoint("TOP", anchor, "BOTTOM", 0, top)
+            top = top - stats:GetStringHeight() - 1
+        elseif labels.hasDps then
+            dps:SetPoint("TOP", anchor, "BOTTOM", 0, top)
+            top = top - dps:GetStringHeight() - 1
         end
-        ench:SetPoint("TOP", anchor, "BOTTOM", 0, topY)
+        ench:SetPoint("TOP", anchor, "BOTTOM", 0, top)
         ench:SetJustifyH("CENTER")
         return
     end
-    if skinData.side == "T" then
+    if labels.side == "T" then
         -- The enchant nearest the slot, then the dps, then the stats. The
         -- columns' bottom slots keep their inner lines within their own
         -- height, level with these, so the stack starts at those slots' top,
         -- else just past the bronze frame. Each line ends at the slot's right
         -- edge and runs left into the band beside the shirt and tabard (which
-        -- carry no text), capped at the left column's text edge: a centred
+        -- carry no text), capped at the left column's text edge: a centered
         -- stack or a shared stats and dps row would run into the right
         -- column's text.
         local posY = SLOT_FRAME + 2
-        local colour, topY = _G.CharacterWristSlot, anchor:GetTop()
-        local colTop = colour and colour:GetTop()
-        if topY and colTop and colTop - topY + 2 > posY then posY = colTop - topY + 2 end
-        local right, colRight = anchor:GetRight(), colour and colour:GetRight()
-        CapLines(skinData, right and colRight and right - colRight - EX, "RIGHT")
+        local wrist, top = _G.CharacterWristSlot, anchor:GetTop()
+        local colTop = wrist and wrist:GetTop()
+        if top and colTop and colTop - top + 2 > posY then posY = colTop - top + 2 end
+        local right, colRight = anchor:GetRight(), wrist and wrist:GetRight()
+        CapLines(labels, right and colRight and right - colRight - EX, "RIGHT")
         ench:SetJustifyH("RIGHT")
-        if skinData.hasEnch then
+        if labels.hasEnch then
             ench:SetPoint("BOTTOMRIGHT", anchor, "TOPRIGHT", 0, posY)
             posY = posY + ench:GetStringHeight() + 1
         end
-        if skinData.hasDps then
+        if labels.hasDps then
             dps:SetPoint("BOTTOMRIGHT", anchor, "TOPRIGHT", 0, posY)
             posY = posY + dps:GetStringHeight() + 1
         end
-        if skinData.hasStats then stats:SetPoint("BOTTOMRIGHT", anchor, "TOPRIGHT", 0, posY) end
+        if labels.hasStats then stats:SetPoint("BOTTOMRIGHT", anchor, "TOPRIGHT", 0, posY) end
         return
     end
     local anchorPoint, rel, posX = "LEFT", "RIGHT", EX
-    if skinData.side == "L" then
+    if labels.side == "L" then
         anchorPoint, rel, posX = "RIGHT", "LEFT", -EX
     end
-    if stockPane then CapToPane(skinData, anchor, anchorPoint) end
+    if stockPane then CapToPane(labels, anchor, anchorPoint) end
     local posY = WY
-    if skinData.hasStats then
+    if labels.hasStats then
         stats:SetPoint(anchorPoint, anchor, rel, posX, posY)
         posY = posY - LINE
     end
-    if skinData.hasDps then
+    if labels.hasDps then
         dps:SetPoint(anchorPoint, anchor, rel, posX, posY)
         posY = posY - LINE
     end
@@ -646,12 +646,12 @@ end
 
 -- The stats off the slot's edge where retail's item level sits, the
 -- enchant under them hugging the slot.
-local function PlaceText(skinData, anchor)
-    if skinData.dps then return StackWeaponText(skinData, anchor) end
-    local stats, ench = skinData.stats, skinData.ench
+local function PlaceText(labels, anchor)
+    if labels.dps then return StackWeaponText(labels, anchor) end
+    local stats, ench = labels.stats, labels.ench
     stats:ClearAllPoints()
     ench:ClearAllPoints()
-    if skinData.side == "R" then
+    if labels.side == "R" then
         stats:SetPoint("LEFT", anchor, "RIGHT", EX, 10)
         ench:SetPoint("LEFT", anchor, "RIGHT", EX, -5)
         ench:SetJustifyH("LEFT")
@@ -665,37 +665,37 @@ end
 -- One slot's text. Runs from Blizzard's per-slot update (only while the
 -- slots are shown), from the options refreshers and from item data landing.
 local function DrawSlotText(slot)
-    local skinData = FFD[slot]
-    local stats = skinData and skinData.stats
+    local frameData = FFD[slot]
+    local stats = frameData and frameData.stats
     if not stats then return end
     -- The ranged text sits past the ammo slot while that shows (checked
     -- ahead of the memo: the ammo slot comes and goes with the class).
-    local ammo = skinData.ammo
+    local ammo = frameData.ammo
     if ammo then
         local anchor = ammo:IsShown() and ammo or slot
-        if skinData.anchor ~= anchor then
-            skinData.anchor = anchor
-            PlaceText(skinData, anchor)
+        if frameData.anchor ~= anchor then
+            frameData.anchor = anchor
+            PlaceText(frameData, anchor)
         end
     end
     -- Memo: the equipped link and the settings version are every input.
     local slotID = slot:GetID()
     local itemLink = GetInventoryItemLink("player", slotID)
-    if skinData.paintLink == itemLink and skinData.paintVer == textVer then return end
-    skinData.paintLink, skinData.paintVer = itemLink, textVer
-    local position = skinData.idx
+    if frameData.paintLink == itemLink and frameData.paintVer == textVer then return end
+    frameData.paintLink, frameData.paintVer = itemLink, textVer
+    local position = frameData.idx
     if pending[position] then
         pending[position] = nil
         pendingN = pendingN - 1
         if pendingN == 0 then itemWatch:UnregisterEvent("GET_ITEM_INFO_RECEIVED") end
     end
-    if skinData.fontVer ~= textVer then ApplyLabelFonts(skinData) end
-    local ench = skinData.ench
+    if frameData.fontVer ~= textVer then ApplyLabelFonts(frameData) end
+    local ench = frameData.ench
     local itemId = itemLink and GetInventoryItemID("player", slotID)
     if not (itemId and C_Item.IsItemDataCachedByID(itemId)) then
         stats:SetText("")
         ench:SetText("")
-        if skinData.dps then skinData.dps:SetText("") end
+        if frameData.dps then frameData.dps:SetText("") end
         if itemId then
             -- Not cached yet: one repaint when it lands, watched only while
             -- the slot shows (and ahead of the request, whose answer can
@@ -705,14 +705,14 @@ local function DrawSlotText(slot)
                 pendingN = pendingN + 1
                 itemWatch:RegisterEvent("GET_ITEM_INFO_RECEIVED")
             else
-                skinData.paintLink = nil
+                frameData.paintLink = nil
             end
             C_Item.RequestLoadItemDataByID(itemId)
         end
         return
     end
 
-    -- The item's colour as retail colours its item level: the custom colour,
+    -- The item's color as retail colors its item level: the custom color,
     -- else the item's quality (unless turned off), else white.
     local red, green, blue = 1, 1, 1
     local custom = SavedVal("charSheetItemLevelUseColor") and SavedVal("charSheetItemLevelColor")
@@ -725,9 +725,9 @@ local function DrawSlotText(slot)
         end
     end
 
-    -- The upgrade track's key and colour override: the item's stats (or its
-    -- armor), else in the item's colour.
-    -- A weapon's damage per second rides the same key and colour.
+    -- The upgrade track's key and color override: the item's stats (or its
+    -- armor), else in the item's color.
+    -- A weapon's damage per second rides the same key and color.
     local showStats = SavedVal("showUpgradeTrack") ~= false
     local statText = showStats and StatText(itemLink) or ""
     stats:SetText(statText)
@@ -737,17 +737,17 @@ local function DrawSlotText(slot)
         sr, sg, scrollBar = sc.r, sc.g, sc.b
     end
     stats:SetTextColor(sr, sg, scrollBar, 0.8)
-    local dps = skinData.dps
+    local dps = frameData.dps
     if dps then
         local dpsText = showStats and DpsText(itemLink) or ""
         dps:SetText(dpsText)
         dps:SetTextColor(sr, sg, scrollBar, 0.8)
-        skinData.hasStats, skinData.hasDps = statText ~= "", dpsText ~= ""
+        frameData.hasStats, frameData.hasDps = statText ~= "", dpsText ~= ""
     end
 
     -- Vanilla enchants carry no icon, so the name always shows; Enchants set
     -- to Colored Text gives it retail's name look (outlined, tinted from the
-    -- item's colour). Capped at 45% of the gap between the columns, as on
+    -- item's color). Capped at 45% of the gap between the columns, as on
     -- retail, less Blizz Default's extra inset on each side (so the two
     -- columns' enchants keep a gap in the middle).
     local name = SavedVal("showEnchants") ~= false and EnchantName(slotID) or ""
@@ -775,8 +775,8 @@ local function DrawSlotText(slot)
         ench:SetWidth((lr and rl and rl > lr) and (rl - lr - 2 * (EX - EX_LOOK)) * 0.45 or 0)
     end
     if dps then
-        skinData.hasEnch = name ~= ""
-        StackWeaponText(skinData, skinData.anchor)
+        frameData.hasEnch = name ~= ""
+        StackWeaponText(frameData, frameData.anchor)
     end
 end
 
@@ -787,8 +787,8 @@ local function ClearPending()
     for i = 1, #SLOTS do
         if pending[i] then
             pending[i] = nil
-            local skinData = FFD[_G[SLOTS[i]]]
-            if skinData then skinData.paintLink = nil end
+            local frameData = FFD[_G[SLOTS[i]]]
+            if frameData then frameData.paintLink = nil end
         end
     end
     pendingN = 0
@@ -805,8 +805,8 @@ local function OnItemInfo(_, _, itemId, success)
             pendingN = pendingN - 1
             if success then
                 local slot = _G[SLOTS[i]]
-                local skinData = FFD[slot]
-                if skinData then skinData.paintLink = nil end
+                local frameData = FFD[slot]
+                if frameData then frameData.paintLink = nil end
                 DrawSlotText(slot)
             end
         end
@@ -851,22 +851,22 @@ local function BuildSlotText()
                     side = "T"
                 end
             end
-            local skinData = GetFFD(slot)
-            skinData.idx, skinData.side, skinData.anchor = i, side, slot
+            local frameData = GetFFD(slot)
+            frameData.idx, frameData.side, frameData.anchor = i, side, slot
             -- One line each: a capped width (Blizz Default) cuts the
             -- text short rather than wrapping it into the frames around.
-            skinData.stats = overlayFrame:CreateFontString(nil, "OVERLAY")
-            skinData.stats:SetWordWrap(false)
+            frameData.stats = overlayFrame:CreateFontString(nil, "OVERLAY")
+            frameData.stats:SetWordWrap(false)
             if WEAPON_SLOT[name] then
-                skinData.dps = overlayFrame:CreateFontString(nil, "OVERLAY")
-                skinData.dps:SetWordWrap(false)
+                frameData.dps = overlayFrame:CreateFontString(nil, "OVERLAY")
+                frameData.dps:SetWordWrap(false)
             end
-            skinData.ench = overlayFrame:CreateFontString(nil, "OVERLAY")
-            skinData.ench:SetFont(filePath, SavedVal("charSheetEnchantSize") or 9, "")
-            skinData.ench:SetWordWrap(false)
-            ApplyLabelFonts(skinData)
-            if slot == ranged then skinData.ammo = _G.CharacterAmmoSlot end
-            PlaceText(skinData, slot)
+            frameData.ench = overlayFrame:CreateFontString(nil, "OVERLAY")
+            frameData.ench:SetFont(filePath, SavedVal("charSheetEnchantSize") or 9, "")
+            frameData.ench:SetWordWrap(false)
+            ApplyLabelFonts(frameData)
+            if slot == ranged then frameData.ammo = _G.CharacterAmmoSlot end
+            PlaceText(frameData, slot)
         end
     end
     owner:HookScript("OnHide", ClearPending)
@@ -901,10 +901,10 @@ CUI._applyCharSheetTextSizes = RedrawSlotText
 -- on show; the border and the slot text follow. Foreign item buttons (bags)
 -- have no entry.
 local function OnSlotUpdate(slot)
-    local skinData = FFD[slot]
-    if not skinData then return end
-    if skinData.border then ColorSlotBorder(slot) end
-    if skinData.stats then DrawSlotText(slot) end
+    local frameData = FFD[slot]
+    if not frameData then return end
+    if frameData.border then ColorSlotBorder(slot) end
+    if frameData.stats then DrawSlotText(slot) end
 end
 
 -- Both looks follow that update through one hook, installed once.
@@ -921,7 +921,7 @@ local function SkinSlot(slotName, Fade)
     GetFFD(slot).done = true
     -- The bronze slot frame lives on a child frame; the button art is the
     -- named NormalTexture (hidden, not faded: the client rewrites its vertex
-    -- colour, and with it the alpha, on every item update).
+    -- color, and with it the alpha, on every item update).
     if slot.BorderFrame then
         Fade(slot.BorderFrame)
     else
@@ -981,7 +981,7 @@ end
 --------------------------------------------------------------------------------
 local IMG_ASPECT = 787 / 1030 -- character-bg.png
 
--- Cover crop: the image keeps its aspect and the box shows its centre.
+-- Cover crop: the image keeps its aspect and the box shows its center.
 local function CoverCrop(texture, wid, hgt)
     if issecretvalue and (issecretvalue(wid) or issecretvalue(hgt)) then return end
     if not wid or not hgt or wid <= 0 or hgt <= 0 then return end
@@ -1043,7 +1043,7 @@ local function SidebarPanel(widget, topBar)
     GetFFD(widget).sidebar = panelFrame
 end
 
--- The model's zoom / rotate / reset buttons: Blizzard's grey square art goes;
+-- The model's zoom / rotate / reset buttons: Blizzard's gray square art goes;
 -- a flat 22 px plate with a 1 px border (the buttons overlap by 6 px, so not
 -- the full 32), the icon white, a faint light on hover.
 local MODEL_BUTTONS = { "zoomInButton", "zoomOutButton", "rotateLeftButton", "rotateRightButton", "resetButton" }
@@ -1084,12 +1084,12 @@ local function SkinFrame()
     if not (widget and Skin and Skin.Shell) then return false end
     local Fade = Skin.FadeRegions
     if not Fade then return false end
-    local skinData = GetFFD(widget)
-    if skinData.done then return true end
-    skinData.done = true
+    local frameData = GetFFD(widget)
+    if frameData.done then return true end
+    frameData.done = true
 
     -- The ordinary window treatment: shell, border, top bar, house close
-    -- button, title centred on the bar. explicitControls keeps the engine
+    -- button, title centered on the bar. explicitControls keeps the engine
     -- away from the stats scrollbar, which stays Blizzard's.
     Skin.Shell("charsheet", widget)
     if Skin.CommonChrome then Skin.CommonChrome(widget, "CharacterFrame", true) end
@@ -1104,7 +1104,7 @@ local function SkinFrame()
         -- Blizzard spaces them unevenly away from the window: dock the shown
         -- ones in one even column against the right edge, under the top bar,
         -- again whenever the game moves, shows or hides one.
-        -- The house square (36 px) sits centred on the left of each tab button,
+        -- The house square (36 px) sits centered on the left of each tab button,
         -- and the buttons are taller than it: so each button is placed by its
         -- left middle, one square plus a 4 px gap apart, whatever its height.
         local SQUARE, GAP, TOP = 36, 4, 34
@@ -1187,7 +1187,7 @@ local function SkinFrame()
 
     -- Name in the top bar and the level lines (the player's and the pet
     -- view's): the house font on Blizzard's own font strings, so the text
-    -- (pvp title, class colour) stays theirs.
+    -- (pvp title, class color) stays theirs.
     local titleText = _G.CharacterFrameTitleText
         or (widget.TitleContainer and widget.TitleContainer.TitleText)
     if titleText and Skin.Font then Skin.Font(titleText, 1, 1, 1) end
@@ -1222,7 +1222,7 @@ local function SkinFrame()
     ModelButtons(Skin)
     SidebarPanel(widget, topBar)
 
-    -- Item slots: frames off, icons cropped, a grey square and a quality
+    -- Item slots: frames off, icons cropped, a gray square and a quality
     -- border on each, and the slot text beside them; both follow Blizzard's
     -- own slot refresh.
     for i = 1, #SLOTS do
@@ -1231,7 +1231,7 @@ local function SkinFrame()
     BuildSlotText()
     -- Top-left eyeball, as on retail: hides every slot's text for the
     -- session by fading their shared overlay.
-    if slotOverlay and not skinData.eyeBtn then
+    if slotOverlay and not frameData.eyeBtn then
         local EYE_VISIBLE, EYE_INVISIBLE = CUI.EYE_VISIBLE_ICON, CUI.EYE_INVISIBLE_ICON
         local hidden = false
         -- On the slots' own frame: it goes with the slot text (other tabs,
@@ -1260,11 +1260,11 @@ local function SkinFrame()
             self:SetAlpha(0.4)
             CUI.HideWidgetTooltip()
         end)
-        skinData.eyeBtn = eyeBtn
+        frameData.eyeBtn = eyeBtn
     end
     HookSlotUpdates()
 
-    -- Stats list colours.
+    -- Stats list colors.
     HookStatsList(_G.CharacterStatsPaneScrollBox)
     HookStatsList(_G.CharacterStatsPanePetScrollBox)
 

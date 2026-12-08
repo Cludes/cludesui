@@ -71,12 +71,12 @@ local GetFFD = Inner.GetFFD--
     -- Idempotent via FFD; drawn on OVERLAY so the fill cannot cover it.
     local function ThinBorder(widget, inset)
         if not widget then return end
-        local skinData = GetFFD(widget)
-        if skinData.thinBorder then return end
-        skinData.thinBorder = true
+        local frameData = GetFFD(widget)
+        if frameData.thinBorder then return end
+        frameData.thinBorder = true
         -- Recorded as OURS: StripBarArt clears every texture on the bar, and
         -- these live on the bar.
-        skinData.owned = skinData.owned or {}
+        frameData.owned = frameData.owned or {}
         local idx = inset or 0
         local edges = {
             { "TOPLEFT", -idx, idx, "TOPRIGHT", idx, idx, true },
@@ -95,7 +95,7 @@ local GetFFD = Inner.GetFFD--
             else
                 tex:SetWidth(1)
             end
-            skinData.owned[tex] = true
+            frameData.owned[tex] = true
         end
     end
 
@@ -168,8 +168,8 @@ local GetFFD = Inner.GetFFD--
                 t:SetAlpha(0)
             end
         end
-        local skinData = GetFFD(barFrame)
-        if not skinData.hudTrough then
+        local frameData = GetFFD(barFrame)
+        if not frameData.hudTrough then
             -- OPAQUE and lighter than the widget covers' trough. These sit on
             -- the tooltip's own dark backplate rather than over the world, so
             -- 0.12 at 85% was invisible against it: an EMPTY bar (a world quest
@@ -178,9 +178,9 @@ local GetFFD = Inner.GetFFD--
             local troughTex = barFrame:CreateTexture(nil, "BACKGROUND", nil, -1)
             troughTex:SetColorTexture(0.22, 0.22, 0.22, 1)
             troughTex:SetAllPoints(barFrame)
-            skinData.hudTrough = troughTex
-            skinData.owned = skinData.owned or {}
-            skinData.owned[troughTex] = true
+            frameData.hudTrough = troughTex
+            frameData.owned = frameData.owned or {}
+            frameData.owned[troughTex] = true
             -- Same 1px black edge as the widget covers. NOT WSkin.AddBorder:
             -- the themed border is what made these read as thick chrome.
             ThinBorder(barFrame)
@@ -494,7 +494,7 @@ local GetFFD = Inner.GetFFD--
         -- undo the scale as fast as it was applied -- the cover would render
         -- the same size as before with a bigger font in it. CENTER with zero
         -- offsets is the one anchor that needs no scale conversion, so the
-        -- cover stays centred on the bar it mirrors and grows symmetrically.
+        -- cover stays centered on the bar it mirrors and grows symmetrically.
         local okW, wid = pcall(barFrame.GetWidth, barFrame)
         local okH, hgt = pcall(barFrame.GetHeight, barFrame)
         if not (okW and okH) or type(wid) ~= "number" or type(hgt) ~= "number" or wid <= 0 or hgt <= 0 then
@@ -527,8 +527,8 @@ local GetFFD = Inner.GetFFD--
         -- SetParent on OUR OWN frame is still not a write into the widget tree;
         -- nothing on a Blizzard frame is modified. It also makes the cover
         -- inherit their scale and show/hide for free.
-        local pointOk, hostFrame = SafeRead(barFrame, "GetParent")
-        local c = CreateFrame("StatusBar", nil, (pointOk and hostFrame) or UIParent)
+        local pointOk, parent = SafeRead(barFrame, "GetParent")
+        local c = CreateFrame("StatusBar", nil, (pointOk and parent) or UIParent)
         -- Anchored, never re-parented: position needs no polling because the
         -- anchor does it, including when a nameplate moves.
         c.cuiPad = VPad(barFrame)
@@ -606,10 +606,10 @@ local GetFFD = Inner.GetFFD--
             local texOk, t = pcall(HUDGet, barFrame, ART[idx])
             if texOk and t then pcall(t.SetAlpha, t, 0) end
         end
-        local pointOk, hostFrame = SafeRead(barFrame, "GetParent")
-        if pointOk and hostFrame then
+        local pointOk, parent = SafeRead(barFrame, "GetParent")
+        if pointOk and parent then
             for idx = 1, #PARENT_ART do
-                local texOk, t = pcall(HUDGet, hostFrame, PARENT_ART[idx])
+                local texOk, t = pcall(HUDGet, parent, PARENT_ART[idx])
                 if texOk and t then pcall(t.SetAlpha, t, 0) end
             end
         end
@@ -1078,7 +1078,7 @@ local GetFFD = Inner.GetFFD--
             CUI._HUDWidgetAdopt = HUDWidgetAdopt
             -- The options cog's write-through. Published on the same terms as
             -- the adopt seam -- at login, only with the feature on -- so with
-            -- the reskin off it is nil and the cog is greyed out anyway.
+            -- the reskin off it is nil and the cog is grayed out anyway.
             -- Re-reads the setting and books one refresh; SyncCover notices the
             -- floor moved and re-anchors every live cover.
             HUD.minPx = ReadMinPx()
@@ -1208,7 +1208,7 @@ local GetFFD = Inner.GetFFD--
         -- button alone".
         if not (CludesUIDB and CludesUIDB.reskinExtraActionButton == true) then return end
 
-        local skinData = GetFFD(button)
+        local frameData = GetFFD(button)
         local look = button.style
         if look then
             if look.SetAtlas then look:SetAtlas("") end
@@ -1229,7 +1229,7 @@ local GetFFD = Inner.GetFFD--
             Unmask(button.icon)
             pcall(button.icon.SetTexCoord, button.icon, 0.08, 0.92, 0.08, 0.92)
         end
-        if not skinData.border then
+        if not frameData.border then
             -- 1px black edge on its own host frame above the icon, the same
             -- stacking every squared item tile uses. NOT AddBorder: its border
             -- container renders below same-level ARTWORK regions, and the icon
@@ -1237,7 +1237,7 @@ local GetFFD = Inner.GetFFD--
             local W = WindowSkinNS()
             if W and W.QualityBorder then
                 W.QualityBorder(button, button.icon or button, 0, 0, 0)
-                skinData.border = true
+                frameData.border = true
             end
         end
         -- Keybind and charge count are deliberately left in Blizzard's outlined
@@ -1310,7 +1310,7 @@ local GetFFD = Inner.GetFFD--
         if not (okIter and iter) then return end
         for button in iter do
             if button and button.IsForbidden and not button:IsForbidden() then
-                local skinData = GetFFD(button)
+                local frameData = GetFFD(button)
                 -- Both spellings: .NormalTexture is the parentKey, and
                 -- GetNormalTexture() is the button's own accessor. They are
                 -- normally the same object, but clearing whichever exists costs
@@ -1322,15 +1322,15 @@ local GetFFD = Inner.GetFFD--
                     nt:SetAlpha(0)
                 end
                 if button.Icon then
-                    if not skinData.iconAnchored then
-                        skinData.iconAnchored = true
+                    if not frameData.iconAnchored then
+                        frameData.iconAnchored = true
                         button.Icon:ClearAllPoints()
                         button.Icon:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)
                         button.Icon:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 0, 0)
                     end
                     pcall(button.Icon.SetTexCoord, button.Icon, 0.08, 0.92, 0.08, 0.92)
                 end
-                if not skinData.border then
+                if not frameData.border then
                     -- Same border as the extra action button, so the two
                     -- granted-ability buttons match. Guarded by d.border, which
                     -- matters here because these buttons are POOLED and this
@@ -1338,7 +1338,7 @@ local GetFFD = Inner.GetFFD--
                     local W = WindowSkinNS()
                     if W and W.QualityBorder then
                         W.QualityBorder(button, button.Icon or button, 0, 0, 0)
-                        skinData.border = true
+                        frameData.border = true
                     end
                 end
             end

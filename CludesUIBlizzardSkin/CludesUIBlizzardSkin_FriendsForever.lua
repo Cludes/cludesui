@@ -51,13 +51,13 @@ local WIN = "socialui"
 local FFD, GetFFD = CUI.NewFrameData()
 
 -- One pooled list frame: a category header (carries a Title) loses its art
--- and takes the house font; a friend or ignore row keeps Blizzard's colours
+-- and takes the house font; a friend or ignore row keeps Blizzard's colors
 -- and icons and only takes the font on its text.
 local function SkinListRow(button)
     if not button or (button.IsForbidden and button:IsForbidden()) then return end
-    local skinData = GetFFD(button)
-    if skinData.done then return end
-    skinData.done = true
+    local frameData = GetFFD(button)
+    if frameData.done then return end
+    frameData.done = true
     if button.Title then
         Skin.FadeRegions(button)
         Skin.Font(button.Title)
@@ -91,9 +91,9 @@ end
 local function SkinFriends()
     local frame = _G.FriendsFrame
     if not frame then return end
-    local skinData = GetFFD(frame)
-    if skinData.done then return end
-    skinData.done = true
+    local frameData = GetFFD(frame)
+    if frameData.done then return end
+    frameData.done = true
 
     Skin.Shell(WIN, frame)
     Skin.RemovePortrait(frame)

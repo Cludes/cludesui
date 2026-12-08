@@ -30,7 +30,7 @@ do
         "groupfinder-button-cover",
     }
     local VIEWS = { "LFGBrowseFrame", "LFGListingFrame", "LFGWhoListFrame" }
-    -- Views whose plain grey BACKGROUND fill (no atlas) sits over the shell.
+    -- Views whose plain gray BACKGROUND fill (no atlas) sits over the shell.
     local FILL_VIEWS = {
         "LFGListingFrame",
         "LFGBrowseFrame",
@@ -100,7 +100,7 @@ do
                         break
                     end
                 end
-                -- The gold ring behind a role glyph goes a neutral grey; the glyph stays.
+                -- The gold ring behind a role glyph goes a neutral gray; the glyph stays.
                 if la:find("roleicon", 1, true) and la:find("background", 1, true) then
                     region:SetVertexColor(0.32, 0.32, 0.34)
                 end
@@ -137,9 +137,9 @@ do
     -- and selection washes. Role, leader, class and newcomer glyphs stay stock.
     local function SkinBrowseFrame(row)
         if not row or row:IsForbidden() then return end
-        local skinData = GetFFD(row)
-        if skinData.skinned then return end
-        skinData.skinned = true
+        local frameData = GetFFD(row)
+        if frameData.skinned then return end
+        frameData.skinned = true
         local backdrop, highlight, sel = row.ResultBG, row.Highlight, row.Selected
         if row.CategoryLabel then
             if backdrop then
@@ -166,9 +166,9 @@ do
     -- A pooled who list row: house font, once.
     local function SkinWhoRow(row)
         if not row or row:IsForbidden() then return end
-        local skinData = GetFFD(row)
-        if skinData.skinned then return end
-        skinData.skinned = true
+        local frameData = GetFFD(row)
+        if frameData.skinned then return end
+        frameData.skinned = true
         local regionList = { row:GetRegions() }
         for idx = 1, #regionList do
             local region = regionList[idx]
@@ -245,16 +245,16 @@ do
     end
     -- A pooled dungeon row, once (a pooled frame keeps its template).
     local function SkinActivityRow(row)
-        local skinData = GetFFD(row)
-        if skinData.checksSkinned then return end
-        skinData.checksSkinned = true
+        local frameData = GetFFD(row)
+        if frameData.checksSkinned then return end
+        frameData.checksSkinned = true
         SkinChecksIn(row, 0)
     end
 
     -- 1px border hugging a tile's content (its Icon, else its largest visible art).
     local function BorderContent(button)
-        local skinData = GetFFD(button)
-        if skinData.contentBorder then return end
+        local frameData = GetFFD(button)
+        if frameData.contentBorder then return end
         local anchor = button.Icon
         if not anchor then
             local best, bestArea
@@ -282,7 +282,7 @@ do
         owner:SetPoint("TOPLEFT", anchor, "TOPLEFT", 0, 0)
         owner:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMRIGHT", 0, 0)
         Skin.AddBorder(owner)
-        skinData.contentBorder = owner
+        frameData.contentBorder = owner
     end
     -- Category tiles (the wide buttons only).
     local function BorderTiles(found, depth)
@@ -471,9 +471,9 @@ do
         end
 
         -- Repaint (debounced) on the window's show and on each view swap.
-        local skinData = GetFFD(frame)
-        if not skinData.hooked then
-            skinData.hooked = true
+        local frameData = GetFFD(frame)
+        if not frameData.hooked then
+            frameData.hooked = true
             local repaint = Skin.Debounce(function()
                 if frame:IsVisible() then Skin_LFGVanilla() end
             end)

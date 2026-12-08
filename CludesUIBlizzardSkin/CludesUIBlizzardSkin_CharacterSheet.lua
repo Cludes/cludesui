@@ -35,21 +35,21 @@ function mod.CharSheetStock() return mod.CharSheetStyle() ~= "cui" end
 -- False off Forever.
 function mod.CharSheetForever() return CludesUI.IS_FOREVER == true and mod.CharSheetStock() end
 -- Stock styles' "Blizzard UI Color" (on unless turned off): every stat
--- category in Blizzard's yellow in place of its own colour. nil when it does
+-- category in Blizzard's yellow in place of its own color. nil when it does
 -- not apply (always under the CludesUI look).
 -- Stock styles: Blizzard's stats pane parked off-screen (method calls, never
 -- Hide) so the CludesUI stats section, a child of the pane anchored over
 -- its InsetRight slot, replaces its list while the pane's own Show/Hide
 -- keeps driving visibility. Idempotent (compare-gated on the parked point).
 function mod.CharSheetParkStatsPane()
-    local panel, castFrame = _G.CharacterStatsPane, _G.CharacterFrame
-    if not (panel and castFrame) then return end
+    local panel, charFrame = _G.CharacterStatsPane, _G.CharacterFrame
+    if not (panel and charFrame) then return end
     if panel:GetNumPoints() == 1 then
         local _, relTo, _, _, posY = panel:GetPoint(1)
-        if relTo == castFrame and posY == -10000 then return end
+        if relTo == charFrame and posY == -10000 then return end
     end
     panel:ClearAllPoints()
-    panel:SetPoint("TOPLEFT", castFrame, "BOTTOMLEFT", 0, -10000)
+    panel:SetPoint("TOPLEFT", charFrame, "BOTTOMLEFT", 0, -10000)
 end
 function mod.CharSheetBlizzColor()
     if not mod.CharSheetStock() then return nil end
@@ -804,8 +804,8 @@ local function PreSkinCharacterSheet()
         local slotFrame = _G[slotKey]
         if slotFrame then
             slotFrame:Show()
-            local hostFrame = slotFrame:GetParent()
-            if hostFrame then hostFrame:Show() end
+            local parent = slotFrame:GetParent()
+            if parent then parent:Show() end
         end
     end
 
@@ -1760,7 +1760,7 @@ local function SkinCharacterSheet()
         local showLabel = CludesUIDB.charSheetDurabilityShowLabel ~= false
         local percent = GetDurabilityPercent()
         local red, green, blue = GetDurabilityTextColor(percent)
-        local textValue = FormatDurabilityText(percent, showLabel)
+        local text = FormatDurabilityText(percent, showLabel)
 
         HideAllDurabilityLabels()
 
@@ -1770,16 +1770,16 @@ local function SkinCharacterSheet()
                 headerLabel:ClearAllPoints()
                 headerLabel:SetPoint("TOP", anchorFrame, "BOTTOM", 0, -4)
             end
-            headerLabel:SetText(textValue)
+            headerLabel:SetText(text)
             headerLabel:SetTextColor(red, green, blue, 1)
             headerLabel:Show()
         elseif location == "footer" and footerText then
             AnchorDurabilityFooterLabel(footerText)
-            footerText:SetText(textValue)
+            footerText:SetText(text)
             footerText:SetTextColor(red, green, blue, 1)
             footerText:Show()
         elseif modelLabel then
-            modelLabel:SetText(textValue)
+            modelLabel:SetText(text)
             modelLabel:SetTextColor(red, green, blue, 1)
             modelLabel:Show()
             if overlayFrame then overlayFrame:Show() end
@@ -1824,7 +1824,7 @@ local function SkinCharacterSheet()
             local maxShow = math.min(#upgrades, 10)
             for i = 1, maxShow do
                 local entry = upgrades[i]
-                local leftText = string.format("|T%s:16|t  %s (iLvl %d)", entry.icon, entry.name, entry.level)
+                local leftText = string.format(L("|T%s:16|t  %s (Item Level %d)"), entry.icon, entry.name, entry.level)
                 GameTooltip:AddDoubleLine(leftText, L(entry.slot), 1, 1, 1, 0.7, 0.7, 0.7)
             end
 
@@ -1842,9 +1842,9 @@ local function SkinCharacterSheet()
             local maxShow = math.min(#upgrades, 10)
             for i = 1, maxShow do
                 local entry = upgrades[i]
-                local textValue = string.format("%s (iLvl %d) - %s", entry.name, entry.level, L(entry.slot))
+                local text = string.format(L("%s (Item Level %d) - %s"), entry.name, entry.level, L(entry.slot))
                 -- Rough estimate: ~6 pixels per character + icon space
-                local estimatedWidth = #textValue * 6 + 30
+                local estimatedWidth = #text * 6 + 30
                 if estimatedWidth > maxWidth then maxWidth = estimatedWidth end
             end
         end
@@ -1873,7 +1873,7 @@ local function SkinCharacterSheet()
         local pvpVisible = false
         if showPvP and avgItemLevelPvP and avgItemLevelPvP > 0 and GetFFD(widget).pvpIlvlText then
             GetFFD(widget).pvpIlvlText:SetText(
-                format("PvP iLvl: |cff00cc66%d|r", math.floor(avgItemLevelPvP))
+                format(L("PvP Item Level: |cff00cc66%d|r"), math.floor(avgItemLevelPvP))
             )
             GetFFD(widget).pvpIlvlText:SetShown(isCharTab)
             pvpVisible = isCharTab
@@ -2889,7 +2889,7 @@ local function SkinCharacterSheet()
 
                 local amount = sectionHolder:CreateFontString(nil, "OVERLAY")
                 amount:SetFont(fontFile, 10, "")
-                -- "Blizzard UI Color" colours only the titles; values take the label grey.
+                -- "Blizzard UI Color" colors only the titles; values take the label gray.
                 if mod.CharSheetBlizzColor() then
                     amount:SetTextColor(0.7, 0.7, 0.7, 0.8)
                 else
@@ -3630,17 +3630,17 @@ local function SkinCharacterSheet()
 
         local topButtonRegistry = {}
         local function _paintTopButton(btnFrame)
-            local textValue = btnFrame._text
-            if not textValue then return end
+            local text = btnFrame._text
+            if not text then return end
             if btnFrame._active then
                 local ACC = CludesUI.CLUDES_GREEN or { r = 0.51, g = 0.784, b = 1 }
-                textValue:SetTextColor(ACC.r, ACC.g, ACC.b, 1)
+                text:SetTextColor(ACC.r, ACC.g, ACC.b, 1)
             elseif btnFrame._disabled then
-                textValue:SetTextColor(1, 1, 1, 0.25)
+                text:SetTextColor(1, 1, 1, 0.25)
             elseif btnFrame._hover then
-                textValue:SetTextColor(1, 1, 1, 1)
+                text:SetTextColor(1, 1, 1, 1)
             else
-                textValue:SetTextColor(1, 1, 1, 0.6)
+                text:SetTextColor(1, 1, 1, 0.6)
             end
         end
         -- Mirrors Blizzard's sidebar state onto the labels and our panels: the
@@ -3677,13 +3677,13 @@ local function SkinCharacterSheet()
             btnFrame:SetSize(buttonWidth, buttonHeight)
             btnFrame:SetPoint("TOPLEFT", widget, "TOPLEFT", startX, startY)
 
-            local textValue = btnFrame:CreateFontString(nil, "OVERLAY")
-            textValue:SetFont(fontFile, 10, "")
+            local text = btnFrame:CreateFontString(nil, "OVERLAY")
+            text:SetFont(fontFile, 10, "")
             -- Anchor TOP (not CENTER) so the text sits flush with the top of the panel
             -- section instead of floating ~12px down inside a tall button.
-            textValue:SetPoint("TOP", btnFrame, "TOP", 0, 0)
-            textValue:SetText(caption)
-            btnFrame._text = textValue
+            text:SetPoint("TOP", btnFrame, "TOP", 0, 0)
+            text:SetText(caption)
+            btnFrame._text = text
             btnFrame._active = false
             btnFrame._hover = false
             btnFrame._paneIndex = paneIndex
@@ -4151,7 +4151,7 @@ local function SkinCharacterSheet()
                 -- longer names.
                 caption:SetPoint("RIGHT", btnFrame, "RIGHT", -24, 0)
                 -- Gold set names read white here; red (items missing) and the
-                -- green New Set label stay as Blizzard colours them.
+                -- green New Set label stay as Blizzard colors them.
                 if btnFrame.setID then
                     local _, _, _, _, _, _, _, numLost = C_EquipmentSet.GetEquipmentSetInfo(btnFrame.setID)
                     if (numLost or 0) == 0 then caption:SetTextColor(1, 1, 1, 1) end
@@ -4244,7 +4244,7 @@ local function SkinCharacterSheet()
     -- bronze slot frames, which reach about 8px past each slot, so their
     -- labels sit further out; they also keep Blizzard's own slot borders.
     do
-        local LX = mod.CharSheetStock() and 22 or 15 -- item level (centre)
+        local LX = mod.CharSheetStock() and 22 or 15 -- item level (center)
         local EX = mod.CharSheetStock() and 12 or 5 -- enchant (near edge)
         -- Stat letter labels in the slot icon's bottom-left corner ("MH", the
         -- tertiaries smaller above them: "L"), built for a slot the first time
@@ -4255,8 +4255,8 @@ local function SkinCharacterSheet()
         -- them with the other item text.
         local statLetterFrame
         GetFFD(widget).statLetterLabels = function(slotFrame)
-            local skinData = GetFFD(slotFrame)
-            if skinData.statLetterLabel then return skinData.statLetterLabel, skinData.statLetterTerLabel end
+            local frameData = GetFFD(slotFrame)
+            if frameData.statLetterLabel then return frameData.statLetterLabel, frameData.statLetterTerLabel end
             if not statLetterFrame then
                 statLetterFrame = CreateFrame("Frame", nil, textLayer)
                 local headSlot = _G.CharacterHeadSlot
@@ -4272,7 +4272,7 @@ local function SkinCharacterSheet()
             terLabel:SetFont(fontFile, 9, flag)
             terLabel:SetPoint("BOTTOMLEFT", statCaption, "TOPLEFT", 0, 0)
             terLabel:SetTextColor(0.94, 0.66, 0.94, 0.95)
-            skinData.statLetterLabel, skinData.statLetterTerLabel = statCaption, terLabel
+            frameData.statLetterLabel, frameData.statLetterTerLabel = statCaption, terLabel
             return statCaption, terLabel
         end
         for _, slotKey in ipairs(slotList) do
@@ -4665,8 +4665,8 @@ local function SkinCharacterSheet()
         for _, slotKey in ipairs(slotList) do
             local button = _G[slotKey]
             if button and button.GetID then
-                local ident = button:GetID()
-                if ident and ident > 0 then _invSlotToName[ident] = slotKey end
+                local id = button:GetID()
+                if id and id > 0 then _invSlotToName[id] = slotKey end
             end
         end
 
@@ -4995,7 +4995,7 @@ local function SkinCharacterSheet()
             return
         end
         if not (widget and widget:IsShown()) then return end
-        local nowTime
+        local now
         for _, slotKey in ipairs(slotList) do
             local linkText = GetInventoryItemLink("player", _G[slotKey]:GetID())
             if itemCache[slotKey] ~= linkText then
@@ -5003,9 +5003,9 @@ local function SkinCharacterSheet()
                     rereadOnShow[slotKey] = nil
                     itemCache[slotKey], waitLink[slotKey], waitSince[slotKey] = linkText, nil, nil
                 else
-                    nowTime = nowTime or GetTime()
-                    local since = waitLink[slotKey] == linkText and waitSince[slotKey] or nowTime
-                    if nowTime - since < MAX_WAIT then
+                    now = now or GetTime()
+                    local since = waitLink[slotKey] == linkText and waitSince[slotKey] or now
+                    if now - since < MAX_WAIT then
                         itemCache[slotKey], waitLink[slotKey], waitSince[slotKey] = false, linkText, since
                     else
                         rereadOnShow[slotKey] = true
@@ -5255,7 +5255,7 @@ end
 -- dropped. A post-hook on EquipmentFlyout_UpdateItems, so it re-applies after
 -- every fill (Blizzard re-shows and re-sizes its strips each time). Regions
 -- only, plus child frames: no key is ever written onto a flyout button, and
--- the rarity edge takes an explicit colour read off Blizzard's ring, so no
+-- the rarity edge takes an explicit color read off Blizzard's ring, so no
 -- method hook lands on the buttons either.
 do
     local function FlyoutSkinActive()
@@ -5269,15 +5269,15 @@ do
     local function SkinFlyoutButton(btnFrame)
         if not btnFrame or btnFrame:IsForbidden() then return end
         local Skin = mod.WSkin
-        local skinData = GetFFD(btnFrame)
-        if not skinData.cuiFlyoutSkinned then
-            skinData.cuiFlyoutSkinned = true
+        local frameData = GetFFD(btnFrame)
+        if not frameData.cuiFlyoutSkinned then
+            frameData.cuiFlyoutSkinned = true
             local nt = btnFrame.GetNormalTexture and btnFrame:GetNormalTexture()
             if nt then nt:SetAlpha(0) end
             if btnFrame.icon then Skin.SquareIcon(btnFrame.icon) end
         end
         -- The ring is Blizzard's quality cue, rounded: hidden by alpha, its
-        -- colour carried over to the square edge on every fill.
+        -- color carried over to the square edge on every fill.
         local ring = btnFrame.IconBorder
         if ring then ring:SetAlpha(0) end
         if btnFrame.icon then
@@ -5599,7 +5599,7 @@ function CludesUI._refreshCharacterSheetColors()
     end
 
     -- Stock styles' "Blizzard UI Color": titles in Blizzard's yellow, values in
-    -- the label grey (nil under the CludesUI look or with the toggle off).
+    -- the label gray (nil under the CludesUI look or with the toggle off).
     local blizzYellow = mod.CharSheetBlizzColor()
 
     -- Recolor each section by its persisted colorKey (DB key), not display title, so mismatches like "Secondary" vs "Secondary Stats" resolve correctly.

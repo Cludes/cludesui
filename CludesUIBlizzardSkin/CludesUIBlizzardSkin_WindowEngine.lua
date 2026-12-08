@@ -43,13 +43,13 @@ Skin.FFD = FFD
 -- a synchronous hook cannot enter the same control's unfinished setup.
 local setupInProgress = setmetatable({}, { __mode = "k" })
 function Skin.CompleteSetup(widget, key, applyFn, ...)
-    local skinData = GetFFD(widget)
-    if skinData[key] or setupInProgress[widget] then return end
+    local frameData = GetFFD(widget)
+    if frameData[key] or setupInProgress[widget] then return end
     setupInProgress[widget] = true
-    local success, err = pcall(applyFn, widget, skinData, ...)
+    local success, err = pcall(applyFn, widget, frameData, ...)
     setupInProgress[widget] = nil
     if not success then error(err, 0) end
-    skinData[key] = true
+    frameData[key] = true
 end
 
 -------------------------------------------------------------------------------
@@ -74,8 +74,8 @@ local function WindowTheme()
 end
 Skin.ResolveTheme = WindowTheme
 
-local function SolidTex(hostFrame, layer, red, green, blue, a, sublevel)
-    local tex = hostFrame:CreateTexture(nil, layer, nil, sublevel)
+local function SolidTex(parent, layer, red, green, blue, a, sublevel)
+    local tex = parent:CreateTexture(nil, layer, nil, sublevel)
     tex:SetColorTexture(red, green, blue, a)
     return tex
 end
@@ -237,11 +237,11 @@ local function Restrip(winKey)
         local keep = _restrip[widget]
         if widget and not widget:IsForbidden() then
             local keyName = (type(keep) == "table") and keep or nil
-            local skinData = FFD[widget]
-            if skinData then
+            local frameData = FFD[widget]
+            if frameData then
                 keyName = keyName or {}
                 for _, key in ipairs(PROTECT_KEYS) do
-                    if skinData[key] then keyName[skinData[key]] = true end
+                    if frameData[key] then keyName[frameData[key]] = true end
                 end
             end
             DimRegions(widget, keyName)
@@ -275,33 +275,33 @@ local function ApplyShellStyle(winKey)
     end
     opacity = (opacity or 100) / 100
     for widget in pairs(record) do
-        local skinData = FFD[widget]
-        if skinData then
+        local frameData = FFD[widget]
+        if frameData then
             local style = Skin.GetStyle(winKey)
             if style == "modern" then
-                if skinData.bg then skinData.bg:SetAlpha(0) end
-                if skinData.bgOverlay then skinData.bgOverlay:SetAlpha(0) end
-                if skinData.modernBg then
+                if frameData.bg then frameData.bg:SetAlpha(0) end
+                if frameData.bgOverlay then frameData.bgOverlay:SetAlpha(0) end
+                if frameData.modernBg then
                     local red, green, blue, a = Skin.GetModernBG()
                     if tint then
                         red, green, blue, a = tint.r, tint.g, tint.b, tint.a or a
                     end
-                    skinData.modernBg:SetColorTexture(red, green, blue, a)
+                    frameData.modernBg:SetColorTexture(red, green, blue, a)
                     -- Re-raise the region alpha too: a foreign restrip pass may
                     -- have zeroed it (color alpha and region alpha multiply).
-                    skinData.modernBg:SetAlpha(opacity)
+                    frameData.modernBg:SetAlpha(opacity)
                 end
             else
-                if skinData.bg then skinData.bg:SetAlpha(opacity) end
+                if frameData.bg then frameData.bg:SetAlpha(opacity) end
                 -- Region alpha is show/hide only; the darken strength lives in
                 -- the overlay's color alpha (they multiply).
-                if skinData.bgOverlay then
+                if frameData.bgOverlay then
                     if tint then
-                        skinData.bgOverlay:SetColorTexture(tint.r, tint.g, tint.b, tint.a or 0.62)
+                        frameData.bgOverlay:SetColorTexture(tint.r, tint.g, tint.b, tint.a or 0.62)
                     end
-                    skinData.bgOverlay:SetAlpha(opacity)
+                    frameData.bgOverlay:SetAlpha(opacity)
                 end
-                if skinData.modernBg then skinData.modernBg:SetColorTexture(0, 0, 0, 0) end
+                if frameData.modernBg then frameData.modernBg:SetColorTexture(0, 0, 0, 0) end
             end
         end
     end
@@ -329,13 +329,13 @@ if CUI then CUI._WSkinRefreshStyles = Skin.RefreshStyles end
 -- another file's own state table (Character Sheet, Inspect, LFG shell).
 function Skin.AdoptShell(winKey, widget, atlasTex, overlayTex)
     if not widget then return end
-    local skinData = GetFFD(widget)
-    if atlasTex then skinData.bg = atlasTex end
-    if overlayTex then skinData.bgOverlay = overlayTex end
-    if not skinData.modernBg then
-        skinData.modernBg = widget:CreateTexture(nil, "BACKGROUND", nil, -6)
-        skinData.modernBg:SetColorTexture(0, 0, 0, 0)
-        skinData.modernBg:SetAllPoints(widget)
+    local frameData = GetFFD(widget)
+    if atlasTex then frameData.bg = atlasTex end
+    if overlayTex then frameData.bgOverlay = overlayTex end
+    if not frameData.modernBg then
+        frameData.modernBg = widget:CreateTexture(nil, "BACKGROUND", nil, -6)
+        frameData.modernBg:SetColorTexture(0, 0, 0, 0)
+        frameData.modernBg:SetAllPoints(widget)
     end
     local record = _shells[winKey]
     if not record then
@@ -347,7 +347,7 @@ function Skin.AdoptShell(winKey, widget, atlasTex, overlayTex)
 end
 
 -- Cover-fit the shell backdrop into a fw x fh rect: native aspect 561x433,
--- centred crop of the overflow, never stretched. Pure, no hooks: Shell calls
+-- centered crop of the overflow, never stretched. Pure, no hooks: Shell calls
 -- it from its size hook; the Friends module calls it when it paints.
 function Skin.CoverFit(texture, fw, fh)
     -- SECRECY TEST FIRST. `fw == 0` is itself a COMPARISON, so on a frame
@@ -374,22 +374,22 @@ end
 -- border (for frames whose rect extends past their visible panel).
 function Skin.Shell(winKey, widget, options)
     if not widget or widget:IsForbidden() then return end
-    local skinData = GetFFD(widget)
+    local frameData = GetFFD(widget)
     local keep = {}
     for _, key in ipairs(PROTECT_KEYS) do
-        if skinData[key] then keep[skinData[key]] = true end
+        if frameData[key] then keep[frameData[key]] = true end
     end
     DimRegions(widget, keep)
     Register(widget, true)
-    if not skinData.bg then
+    if not frameData.bg then
         local backdrop = widget:CreateTexture(nil, "BACKGROUND", nil, -8)
         backdrop:SetTexture("Interface\\AddOns\\CludesUI\\media\\modern_blizz.png")
         backdrop:SetAllPoints(widget)
-        skinData.bg = backdrop
+        frameData.bg = backdrop
         local overlayFrame = widget:CreateTexture(nil, "BACKGROUND", nil, -7)
         overlayFrame:SetColorTexture(0, 0, 0, 0.62)
         overlayFrame:SetAllPoints(widget)
-        skinData.bgOverlay = overlayFrame
+        frameData.bgOverlay = overlayFrame
 
         -- Cover-fit: crop the atlas so it fills the frame without stretching.
         local function UpdateBgTexCoords() Skin.CoverFit(backdrop, widget:GetSize()) end
@@ -408,7 +408,7 @@ function Skin.Shell(winKey, widget, options)
             topBar:SetPoint("TOPLEFT")
             topBar:SetPoint("TOPRIGHT")
             topBar:SetHeight(25)
-            skinData.topBar = topBar
+            frameData.topBar = topBar
         end
         -- Matching bar along the BOTTOM, opt-in via opts.bottomBar (pass a
         -- number for a height other than the top bar's 25). For windows that
@@ -422,7 +422,7 @@ function Skin.Shell(winKey, widget, options)
             bottomBar:SetPoint("BOTTOMLEFT")
             bottomBar:SetPoint("BOTTOMRIGHT")
             bottomBar:SetHeight(type(bb) == "number" and bb or 25)
-            skinData.bottomBar = bottomBar
+            frameData.bottomBar = bottomBar
         end
     end
     if not (options and options.noBorder) then Skin.AtlasBorder(widget) end
@@ -436,9 +436,9 @@ end
 local BORDER_ATLAS = "AdventureMap_TopBorder"
 function Skin.AtlasBorder(widget)
     if not widget or widget:IsForbidden() then return end
-    local skinData = GetFFD(widget)
-    if skinData.atlasBorder then return end
-    skinData.atlasBorder = true
+    local frameData = GetFFD(widget)
+    if frameData.atlasBorder then return end
+    frameData.atlasBorder = true
     local details = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(BORDER_ATLAS)
     if not details then
         AddBorder(widget)
@@ -448,7 +448,7 @@ function Skin.AtlasBorder(widget)
     local ov = CreateFrame("Frame", nil, widget)
     ov:SetAllPoints(widget)
     ov:SetFrameLevel(widget:GetFrameLevel() + 6)
-    skinData.atlasBorderFrame = ov
+    frameData.atlasBorderFrame = ov
 
     local texture = ov:CreateTexture(nil, "OVERLAY", nil, 7)
     texture:SetAtlas(BORDER_ATLAS)
@@ -464,12 +464,12 @@ end
 function Skin.Panel(widget, options)
     if not widget or widget:IsForbidden() then return end
     options = options or {}
-    local skinData = GetFFD(widget)
+    local frameData = GetFFD(widget)
     local keep = {}
-    if skinData.bg then keep[skinData.bg] = true end
+    if frameData.bg then keep[frameData.bg] = true end
     DimRegions(widget, keep)
     Register(widget, true)
-    if not skinData.bg and not options.noBg then
+    if not frameData.bg and not options.noBg then
         local red, green, blue, a = Theme.bgR, Theme.bgG, Theme.bgB, Theme.bgA
         if options.inset then
             red, green, blue, a = Theme.insetR, Theme.insetG, Theme.insetB, Theme.insetA
@@ -480,7 +480,7 @@ function Skin.Panel(widget, options)
         local backdrop = widget:CreateTexture(nil, "BACKGROUND", nil, -6)
         backdrop:SetColorTexture(red, green, blue, a)
         backdrop:SetAllPoints(widget)
-        skinData.bg = backdrop
+        frameData.bg = backdrop
     end
     if not options.noBorder then AddBorder(widget) end
 end
@@ -530,10 +530,10 @@ end
 
 -- Generic action button -> flat dark block with a subtle white hover.
 -- keepKeys preserves named regions (e.g. {"Icon"}).
-local function ApplyButton(button, skinData, keepKeys)
+local function ApplyButton(button, frameData, keepKeys)
     local keep = {}
-    if skinData.bg then keep[skinData.bg] = true end
-    if skinData.hover then keep[skinData.hover] = true end
+    if frameData.bg then keep[frameData.bg] = true end
+    if frameData.hover then keep[frameData.hover] = true end
     if keepKeys then
         for _, keyName in ipairs(keepKeys) do
             local region = button[keyName]
@@ -556,19 +556,19 @@ local function ApplyButton(button, skinData, keepKeys)
         if region and not keep[region] and region.SetAlpha then region:SetAlpha(0) end
     end
 
-    local fillTex = skinData.bg
+    local fillTex = frameData.bg
     if not fillTex then
         fillTex = button:CreateTexture(nil, "BACKGROUND")
-        skinData.bg = fillTex
+        frameData.bg = fillTex
     end
     fillTex:SetColorTexture(Theme.bgR, Theme.bgG, Theme.bgB, Theme.bgA)
     fillTex:SetAllPoints(button)
     AddBorder(button)
 
-    local hover = skinData.hover
+    local hover = frameData.hover
     if not hover then
         hover = button:CreateTexture(nil, "HIGHLIGHT")
-        skinData.hover = hover
+        frameData.hover = hover
     end
     hover:SetColorTexture(1, 1, 1, 0.1)
     hover:SetAllPoints(button)
@@ -591,9 +591,9 @@ function Skin.WhiteButtonLabel(button)
     local labelText = button.Text or (button.GetFontString and button:GetFontString())
     if not labelText then return end
     Skin.White(labelText)
-    local skinData = GetFFD(button)
-    if not skinData.whiteHook then
-        skinData.whiteHook = true
+    local frameData = GetFFD(button)
+    if not frameData.whiteHook then
+        frameData.whiteHook = true
         if button.HookScript then button:HookScript("OnEnable", function() Skin.White(labelText) end) end
     end
 end
@@ -605,9 +605,9 @@ function Skin.StateButtonLabel(button)
     if not button or (button.IsForbidden and button:IsForbidden()) then return end
     local labelText = button.Text or (button.GetFontString and button:GetFontString())
     if not labelText then return end
-    local skinData = GetFFD(button)
-    if skinData.stateHook then return end
-    skinData.stateHook = true
+    local frameData = GetFFD(button)
+    if frameData.stateHook then return end
+    frameData.stateHook = true
     local function reflect()
         if button:IsEnabled() then
             Skin.White(labelText)
@@ -626,8 +626,8 @@ end
 -- opts.padInput = widen left + inset the text; opts.noBorder = skip border.
 function Skin.EditBox(editField, options)
     if not editField or editField:IsForbidden() then return end
-    local skinData = GetFFD(editField)
-    if skinData.bg then return end
+    local frameData = GetFFD(editField)
+    if frameData.bg then return end
     DimRegions(editField)
     for _, keyName in ipairs({ "Left", "Right", "Middle", "Mid" }) do
         local region = editField[keyName]
@@ -636,7 +636,7 @@ function Skin.EditBox(editField, options)
     if options and options.padInput and CludesUI._WSkinPadInput then CludesUI._WSkinPadInput(editField) end
     local fillTex = SolidTex(editField, "BACKGROUND", 0.02, 0.02, 0.02, 1)
     fillTex:SetAllPoints(editField)
-    skinData.bg = fillTex
+    frameData.bg = fillTex
     -- Same border as WSkin.Button (theme defaults).
     if not (options and options.noBorder) then AddBorder(editField) end
 end
@@ -647,9 +647,9 @@ end
 -- over the box (the highlight texture is cleared).
 function Skin.Checkbox(cb, options)
     if not cb or cb:IsForbidden() then return end
-    local skinData = GetFFD(cb)
-    if skinData.skinned then return end
-    skinData.skinned = true
+    local frameData = GetFFD(cb)
+    if frameData.skinned then return end
+    frameData.skinned = true
     if cb.SetNormalTexture then cb:SetNormalTexture("") end
     if cb.SetPushedTexture then cb:SetPushedTexture("") end
     if cb.SetHighlightTexture then cb:SetHighlightTexture("") end
@@ -675,12 +675,12 @@ function Skin.Checkbox(cb, options)
     local fillTex = SolidTex(cb, "BACKGROUND", 0.02, 0.02, 0.02, 1)
     fillTex:SetPoint("TOPLEFT", 4, -4)
     fillTex:SetPoint("BOTTOMRIGHT", -4, 4)
-    skinData.bg = fillTex
+    frameData.bg = fillTex
     if options and options.hover then
         local hover = SolidTex(cb, "HIGHLIGHT", 1, 1, 1, options.hover)
         hover:SetPoint("TOPLEFT", 4, -4)
         hover:SetPoint("BOTTOMRIGHT", -4, 4)
-        skinData.hover = hover
+        frameData.hover = hover
     end
     -- Border rides the checkbox frame by default; when the frame is larger
     -- than its visible box (opts.borderInset), put the border on an inset
@@ -692,7 +692,7 @@ function Skin.Checkbox(cb, options)
         bh:SetPoint("BOTTOMRIGHT", -bi, bi)
         bh:SetFrameLevel(cb:GetFrameLevel() + 1)
         AddBorder(bh, 0.25, 0.25, 0.25, 1)
-        skinData.borderHost = bh
+        frameData.borderHost = bh
     else
         AddBorder(cb, 0.25, 0.25, 0.25, 1)
     end
@@ -704,9 +704,9 @@ end
 -- Modern dropdown / legacy selector -> flat block. Nil-guarded per template.
 function Skin.Dropdown(dropdown)
     if not dropdown or dropdown:IsForbidden() then return end
-    local skinData = GetFFD(dropdown)
-    if skinData.skinned then return end
-    skinData.skinned = true
+    local frameData = GetFFD(dropdown)
+    if frameData.skinned then return end
+    frameData.skinned = true
     DimRegions(dropdown)
     local name = dropdown.GetName and dropdown:GetName()
     if name then
@@ -719,19 +719,19 @@ function Skin.Dropdown(dropdown)
     if dropdown.Texture then dropdown.Texture:SetAlpha(0) end
     local fillTex = SolidTex(dropdown, "BACKGROUND", Theme.bgR, Theme.bgG, Theme.bgB, Theme.bgA)
     fillTex:SetAllPoints(dropdown)
-    skinData.bg = fillTex
+    frameData.bg = fillTex
     AddBorder(dropdown, 0.25, 0.25, 0.25, 1)
     -- Slight lighten on hover.
     local hover = SolidTex(dropdown, "HIGHLIGHT", 1, 1, 1, 0.05)
     hover:SetAllPoints(dropdown)
-    skinData.hover = hover
+    frameData.hover = hover
     -- Our own arrow on the right (Blizzard's is faded with the rest).
     -- Sized to the atlas's native 62x44 aspect.
     local arrowTex = dropdown:CreateTexture(nil, "OVERLAY")
     arrowTex:SetAtlas("Azerite-PointingArrow")
     arrowTex:SetSize(14, 10)
     arrowTex:SetPoint("RIGHT", dropdown, "RIGHT", -6, 0)
-    skinData.arrow = arrowTex
+    frameData.arrow = arrowTex
     -- Label recolored white; the font itself stays Blizzard's.
     local label = dropdown.Text or (dropdown.GetFontString and dropdown:GetFontString())
     if label then Skin.White(label) end
@@ -764,33 +764,33 @@ function Skin.SortHeaderBar(entries)
     end
     local children = { hc:GetChildren() }
     for idx = 1, #children do
-        local colour = children[idx]
-        if colour and colour.GetObjectType and colour:GetObjectType() == "Button" then
-            local hd = GetFFD(colour)
+        local child = children[idx]
+        if child and child.GetObjectType and child:GetObjectType() == "Button" then
+            local hd = GetFFD(child)
             if not hd.bg then
                 for _, k2 in ipairs({ "Left", "Middle", "Right" }) do
-                    local t2 = colour[k2]
+                    local t2 = child[k2]
                     if t2 and t2.SetTexture then t2:SetTexture("") end
                 end
-                Skin.FadeRegions(colour)
-                local backdrop = SolidTex(colour, "BACKGROUND", 0.02, 0.02, 0.02, 0)
+                Skin.FadeRegions(child)
+                local backdrop = SolidTex(child, "BACKGROUND", 0.02, 0.02, 0.02, 0)
                 backdrop:SetPoint("TOPLEFT", 1, -1)
                 backdrop:SetPoint("BOTTOMRIGHT", -1, 1)
                 hd.bg = backdrop
-                local hoverTex = SolidTex(colour, "HIGHLIGHT", 1, 1, 1, 0.1)
-                hoverTex:SetAllPoints(colour)
+                local hoverTex = SolidTex(child, "HIGHLIGHT", 1, 1, 1, 0.1)
+                hoverTex:SetAllPoints(child)
                 hd.hover = hoverTex
             end
-            local fontStr = colour.GetFontString and colour:GetFontString()
+            local fontStr = child.GetFontString and child:GetFontString()
             if fontStr then Skin.White(fontStr) end
             local strip = partData.strip
             if hd.hover and strip and strip.GetTop then
                 local st, sbot = strip:GetTop(), strip:GetBottom()
-                local ct, cbot = colour:GetTop(), colour:GetBottom()
+                local ct, cbot = child:GetTop(), child:GetBottom()
                 if st and sbot and ct and cbot then
                     hd.hover:ClearAllPoints()
-                    hd.hover:SetPoint("TOPLEFT", colour, "TOPLEFT", 0, st - ct)
-                    hd.hover:SetPoint("BOTTOMRIGHT", colour, "BOTTOMRIGHT", 0, sbot - cbot)
+                    hd.hover:SetPoint("TOPLEFT", child, "TOPLEFT", 0, st - ct)
+                    hd.hover:SetPoint("BOTTOMRIGHT", child, "BOTTOMRIGHT", 0, sbot - cbot)
                 end
             end
         end
@@ -803,9 +803,9 @@ end
 -- track art and the thumb change, in place.
 function Skin.ScrollBar(scrollBar, keepSteppers)
     if not scrollBar or scrollBar:IsForbidden() then return end
-    local skinData = GetFFD(scrollBar)
-    if skinData.skinned then return end
-    skinData.skinned = true
+    local frameData = GetFFD(scrollBar)
+    if frameData.skinned then return end
+    frameData.skinned = true
     if not keepSteppers then
         for _, keyName in ipairs({ "Back", "Forward" }) do
             local button = scrollBar[keyName]
@@ -848,8 +848,8 @@ end
 -- Close (X) button -> strip art, draw the house close glyph.
 function Skin.CloseButton(button)
     if not button or button:IsForbidden() then return end
-    local skinData = GetFFD(button)
-    if skinData.x then return end
+    local frameData = GetFFD(button)
+    if frameData.x then return end
     if button.SetNormalTexture then button:SetNormalTexture("") end
     if button.SetPushedTexture then button:SetPushedTexture("") end
     if button.SetHighlightTexture then button:SetHighlightTexture("") end
@@ -860,12 +860,12 @@ function Skin.CloseButton(button)
     posX:SetSize(14, 14)
     posX:SetPoint("CENTER", -2, 0)
     posX:SetVertexColor(1, 1, 1, 0.75)
-    skinData.x = posX
+    frameData.x = posX
     button:HookScript("OnEnter", function()
-        if skinData.x then skinData.x:SetVertexColor(1, 1, 1, 1) end
+        if frameData.x then frameData.x:SetVertexColor(1, 1, 1, 1) end
     end)
     button:HookScript("OnLeave", function()
-        if skinData.x then skinData.x:SetVertexColor(1, 1, 1, 0.75) end
+        if frameData.x then frameData.x:SetVertexColor(1, 1, 1, 0.75) end
     end)
 end
 
@@ -902,8 +902,8 @@ end
 -- House, crafting orders and WoW Forever Looking For Group refresh buttons.
 function Skin.RefreshGlyph(rb)
     if not rb or rb:IsForbidden() then return end
-    local skinData = GetFFD(rb)
-    if skinData.refreshGlyph then return end
+    local frameData = GetFFD(rb)
+    if frameData.refreshGlyph then return end
     if not (C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("UI-RefreshButton")) then
         return
     end
@@ -927,7 +927,7 @@ function Skin.RefreshGlyph(rb)
     glyph:SetPoint("CENTER")
     glyph:SetDesaturated(true)
     glyph:SetVertexColor(1, 1, 1, 0.9)
-    skinData.refreshGlyph = glyph
+    frameData.refreshGlyph = glyph
     rb:HookScript("OnEnter", function() glyph:SetVertexColor(1, 1, 1, 1) end)
     rb:HookScript("OnLeave", function() glyph:SetVertexColor(1, 1, 1, 0.9) end)
 end
@@ -940,9 +940,9 @@ local PAGE_ARROWS = {
 }
 function Skin.PageButton(button, ch, size)
     if not button or button:IsForbidden() then return end
-    local skinData = GetFFD(button)
-    if skinData.block then return end
-    skinData.block = true
+    local frameData = GetFFD(button)
+    if frameData.block then return end
+    frameData.block = true
     for _, getter in ipairs({
         "GetNormalTexture",
         "GetPushedTexture",
@@ -955,7 +955,7 @@ function Skin.PageButton(button, ch, size)
     end
     local backdrop = SolidTex(button, "BACKGROUND", Theme.bgR, Theme.bgG, Theme.bgB, Theme.bgA)
     backdrop:SetAllPoints(button)
-    skinData.bg = backdrop
+    frameData.bg = backdrop
     AddBorder(button)
     local texture = PAGE_ARROWS[ch]
     if texture then
@@ -965,18 +965,18 @@ function Skin.PageButton(button, ch, size)
         arrowTex:SetSize(s, s)
         arrowTex:SetPoint("CENTER")
         arrowTex:SetAlpha(0.9)
-        skinData.arrow = arrowTex
+        frameData.arrow = arrowTex
     else
         local fontStr = button:CreateFontString(nil, "OVERLAY")
         fontStr:SetFont(Theme.fontPath, size or 14, Theme.fontFlag or "")
         fontStr:SetPoint("CENTER")
         fontStr:SetText(ch)
         fontStr:SetTextColor(1, 1, 1, 0.9)
-        skinData.arrow = fontStr
+        frameData.arrow = fontStr
     end
     local hover = SolidTex(button, "HIGHLIGHT", 1, 1, 1, 0.1)
     hover:SetAllPoints(button)
-    skinData.hover = hover
+    frameData.hover = hover
     -- Disabled (can't page further) -> whole block at half opacity.
     local function reflect() button:SetAlpha(button:IsEnabled() and 1 or 0.5) end
     button:HookScript("OnEnable", reflect)
@@ -998,13 +998,13 @@ function Skin.PagingIn(widget, depth)
 end
 
 -- 1px black frame around a texture region (squared icons).
-function Skin.BorderRegion(hostFrame, regionFrame)
-    if not (hostFrame and regionFrame) then return end
-    local skinData = GetFFD(regionFrame)
-    if skinData.bordered then return end
-    skinData.bordered = true
+function Skin.BorderRegion(parent, regionFrame)
+    if not (parent and regionFrame) then return end
+    local frameData = GetFFD(regionFrame)
+    if frameData.bordered then return end
+    frameData.bordered = true
     local function line()
-        local tex = hostFrame:CreateTexture(nil, "OVERLAY")
+        local tex = parent:CreateTexture(nil, "OVERLAY")
         tex:SetColorTexture(0, 0, 0, 1)
         return tex
     end
@@ -1045,7 +1045,7 @@ end
 -------------------------------------------------------------------------------
 
 -- Uncommon and up ONLY, matched to what the loot window already shipped so the
--- surfaces cannot drift apart. Poor and common rings are achromatic (grey,
+-- surfaces cannot drift apart. Poor and common rings are achromatic (gray,
 -- white) while every quality from green up is saturated, so a CHROMA test
 -- sorts them with no item-quality lookup at all. Returns nil for "no rarity to
 -- show", which the caller renders as the ordinary black edge.
@@ -1123,8 +1123,8 @@ function Skin.QualityBorder(ownerFrame, iconTex, red, green, blue)
         Skin.BorderRegion(ownerFrame, iconTex)
         return
     end
-    local skinData = GetFFD(ownerFrame)
-    local owner = skinData.qBorder
+    local frameData = GetFFD(ownerFrame)
+    local owner = frameData.qBorder
     if not owner then
         -- Its OWN frame, anchored to the ICON rather than the button: the
         -- button rect is larger than its icon on most of these templates, and
@@ -1142,7 +1142,7 @@ function Skin.QualityBorder(ownerFrame, iconTex, red, green, blue)
         -- raise their own level (trade calls RaiseFrameLevelByTwo).
         if ownerFrame.GetFrameLevel then owner:SetFrameLevel(ownerFrame:GetFrameLevel() + 6) end
         Pix.CreateBorder(owner, 0, 0, 0, 1, 1, "OVERLAY", 7)
-        skinData.qBorder = owner
+        frameData.qBorder = owner
     end
     if red then
         _qTiles[ownerFrame] = nil
@@ -1164,8 +1164,8 @@ function Skin.QualityBorder(ownerFrame, iconTex, red, green, blue)
     -- Hooking the instance covers both routes at once: the global's own
     -- delegation lands here too. Marked in FFD, since a pooled tile is
     -- re-skinned on every pass and must not stack hooks.
-    if type(ownerFrame.SetItemButtonQuality) == "function" and not skinData.qMethodHook then
-        skinData.qMethodHook = true
+    if type(ownerFrame.SetItemButtonQuality) == "function" and not frameData.qMethodHook then
+        frameData.qMethodHook = true
         pcall(hooksecurefunc, ownerFrame, "SetItemButtonQuality", OnItemButtonQuality)
     end
     -- Still needed for buttons with NO method, where the global does the work
@@ -1187,7 +1187,7 @@ end
 -- headroom for another file-scope local.
 --
 -- NameFrame is the box round the name; IconBorder is the ROUNDED quality ring,
--- stripped because it defeats the square crop, with its colour read back onto
+-- stripped because it defeats the square crop, with its color read back onto
 -- the square border by SquareIcon's `quality` flag.
 local REWARD_TILE_ART = { "NameFrame", "IconBorder", "IconOverlay", "IconOverlay2", "IconBorder2" }
 function Skin.QuestRewardTile(button)
@@ -1306,9 +1306,9 @@ function ItemCrop.Keep(button, iconTex)
     if ItemCrop.tiles[button] == iconTex then return end
     if (button.IsForbidden and button:IsForbidden()) or ItemCrop.OwnIcon(button) ~= iconTex then return end
     ItemCrop.tiles[button] = iconTex
-    local skinData = GetFFD(button)
-    if type(button.SetItemButtonTexture) == "function" and not skinData.cropMethodHook then
-        skinData.cropMethodHook = true
+    local frameData = GetFFD(button)
+    if type(button.SetItemButtonTexture) == "function" and not frameData.cropMethodHook then
+        frameData.cropMethodHook = true
         pcall(hooksecurefunc, button, "SetItemButtonTexture", ItemCrop.OnTexture)
     end
     -- Buttons with no method (quest reward tiles) go through the global alone.
@@ -1330,9 +1330,9 @@ end
 --
 -- Returns true when the crop actually happened, so a caller that needs to
 -- border a masked-icon surface itself can tell whether it may.
-function Skin.SquareIcon(iconTex, hostFrame, quality)
+function Skin.SquareIcon(iconTex, parent, quality)
     if not iconTex or not iconTex.SetTexCoord then return end
-    local button = hostFrame or (iconTex.GetParent and iconTex:GetParent())
+    local button = parent or (iconTex.GetParent and iconTex:GetParent())
     if button then ItemCrop.Unround(button, iconTex) end
     -- A texture with a MaskTexture rejects SetTexCoord outright (hard Lua
     -- error, e.g. the special first-catch loot toast masks its icon). Leave
@@ -1346,11 +1346,11 @@ function Skin.SquareIcon(iconTex, hostFrame, quality)
     -- native, same as the counted case.
     if not pcall(iconTex.SetTexCoord, iconTex, 0.08, 0.92, 0.08, 0.92) then return end
     if button then ItemCrop.Keep(button, iconTex) end
-    if hostFrame then
+    if parent then
         if quality then
-            Skin.QualityBorder(hostFrame, iconTex)
+            Skin.QualityBorder(parent, iconTex)
         else
-            Skin.BorderRegion(hostFrame, iconTex)
+            Skin.BorderRegion(parent, iconTex)
         end
     end
     return true
@@ -1373,9 +1373,9 @@ function Skin.ItemButton(button, options)
     if not button or (button.IsForbidden and button:IsForbidden()) then return end
     local iconTex = (options and options.icon) or ItemCrop.OwnIcon(button)
     if not (iconTex and iconTex.SetTexCoord) then return end
-    local skinData = GetFFD(button)
-    if not skinData.itemSlot then
-        skinData.itemSlot = true
+    local frameData = GetFFD(button)
+    if not frameData.itemSlot then
+        frameData.itemSlot = true
         local nt = button.GetNormalTexture and button:GetNormalTexture()
         ItemCrop.DropMasks(iconTex)
         ItemCrop.DropMasks(nt)
@@ -1428,30 +1428,30 @@ local function TabIsSelected(tabBtn)
     -- The tab system's selectedTabID is authoritative. Pool-rebuilt tab rows
     -- (housing content tabs) can carry a stale isSelected=false after their
     -- system re-inits them, so the per-button flag is only a fallback.
-    local hostFrame = tabBtn:GetParent()
-    if hostFrame and hostFrame.selectedTabID ~= nil and tabBtn.tabID ~= nil then
-        return hostFrame.selectedTabID == tabBtn.tabID
+    local parent = tabBtn:GetParent()
+    if parent and parent.selectedTabID ~= nil and tabBtn.tabID ~= nil then
+        return parent.selectedTabID == tabBtn.tabID
     end
     if tabBtn.isSelected ~= nil then return tabBtn.isSelected and true or false end
-    if hostFrame and PanelTemplates_GetSelectedTab and tabBtn.GetID then
-        local success, s = pcall(PanelTemplates_GetSelectedTab, hostFrame)
+    if parent and PanelTemplates_GetSelectedTab and tabBtn.GetID then
+        local success, s = pcall(PanelTemplates_GetSelectedTab, parent)
         if success and s ~= nil then return s == tabBtn:GetID() end
     end
     return false
 end
 
 local function UpdateTabVisual(tabBtn)
-    local skinData = FFD[tabBtn]
-    if not skinData or not skinData.underline then return end
+    local frameData = FFD[tabBtn]
+    if not frameData or not frameData.underline then return end
     local sel = TabIsSelected(tabBtn)
-    if skinData.label then skinData.label:SetTextColor(1, 1, 1, sel and 1 or 0.5) end
-    skinData.underline:SetShown(sel and Skin.AccentBarShown())
+    if frameData.label then frameData.label:SetTextColor(1, 1, 1, sel and 1 or 0.5) end
+    frameData.underline:SetShown(sel and Skin.AccentBarShown())
     -- darkActive tabs deepen the fill when selected instead of the additive
     -- lighten wash.
-    if skinData.activeHL then skinData.activeHL:SetShown(sel and not skinData.darkActive) end
-    if skinData.bg and skinData.darkActive then
+    if frameData.activeHL then frameData.activeHL:SetShown(sel and not frameData.darkActive) end
+    if frameData.bg and frameData.darkActive then
         local c = sel and TAB_BG_DARK or TAB_BG
-        skinData.bg:SetColorTexture(c[1], c[2], c[3], 1)
+        frameData.bg:SetColorTexture(c[1], c[2], c[3], 1)
     end
 end
 
@@ -1485,16 +1485,16 @@ end
 -- Works for PanelTabButtonTemplate and TabSystem buttons.
 function Skin.Tab(tabBtn, options)
     if not tabBtn or tabBtn:IsForbidden() then return end
-    local skinData = GetFFD(tabBtn)
-    if options and options.darkActive then skinData.darkActive = true end
-    if skinData.bg then
+    local frameData = GetFFD(tabBtn)
+    if options and options.darkActive then frameData.darkActive = true end
+    if frameData.bg then
         UpdateTabVisual(tabBtn)
-        if skinData.label and skinData.blizLabel and skinData.blizLabel.GetText then
-            skinData.label:SetText(skinData.blizLabel:GetText() or "")
+        if frameData.label and frameData.blizLabel and frameData.blizLabel.GetText then
+            frameData.label:SetText(frameData.blizLabel:GetText() or "")
         end
         return
     end
-    skinData.skinned = true -- keeps the generic ButtonsIn sweep off skinned tabs
+    frameData.skinned = true -- keeps the generic ButtonsIn sweep off skinned tabs
     -- TabSystem windows swap tabs with no PanelTemplates call, and keybind /
     -- programmatic swaps never click a tab either -- every one of those paths funnels
     -- through the system's SetTabVisuallySelected (it is also the writer of the
@@ -1529,15 +1529,15 @@ function Skin.Tab(tabBtn, options)
     local highlight = tabBtn.GetHighlightTexture and tabBtn:GetHighlightTexture()
     if highlight then highlight:SetTexture("") end
 
-    skinData.bg = SolidTex(tabBtn, "BACKGROUND", 0.068, 0.056, 0.052, 1)
-    skinData.bg:SetAllPoints()
+    frameData.bg = SolidTex(tabBtn, "BACKGROUND", 0.068, 0.056, 0.052, 1)
+    frameData.bg:SetAllPoints()
 
     local activeHL = tabBtn:CreateTexture(nil, "ARTWORK", nil, -6)
     activeHL:SetAllPoints()
     activeHL:SetColorTexture(1, 1, 1, 0.02)
     activeHL:SetBlendMode("ADD")
     activeHL:Hide()
-    skinData.activeHL = activeHL
+    frameData.activeHL = activeHL
 
     local blizLabel = tabBtn.Text or (tabBtn.GetFontString and tabBtn:GetFontString())
     local labelText = (blizLabel and blizLabel.GetText and blizLabel:GetText()) or ""
@@ -1548,15 +1548,15 @@ function Skin.Tab(tabBtn, options)
     label:SetFont(Theme.fontPath, 11, Theme.fontFlag or "")
     label:SetPoint("CENTER", tabBtn, "CENTER", 0, 0)
     label:SetText(labelText)
-    skinData.label = label
-    skinData.blizLabel = blizLabel
+    frameData.label = label
+    frameData.blizLabel = blizLabel
     -- Mirror the live Blizzard text onto our label. Read it back off the (hidden)
     -- original after each write so dynamic updates land -- some labels carry a trailing
     -- count like "Public Orders (4)" set via SetFormattedText or a direct
     -- FontString:SetText, neither of which routes through the button's SetText.
     local function SyncLabel()
-        if skinData.label and skinData.blizLabel and skinData.blizLabel.GetText then
-            skinData.label:SetText(skinData.blizLabel:GetText() or "")
+        if frameData.label and frameData.blizLabel and frameData.blizLabel.GetText then
+            frameData.label:SetText(frameData.blizLabel:GetText() or "")
         end
     end
     hooksecurefunc(tabBtn, "SetText", SyncLabel)
@@ -1579,7 +1579,7 @@ function Skin.Tab(tabBtn, options)
     local ur, ug, ub = Skin.AccentBarColor()
     underline:SetColorTexture(ur, ug, ub, 1)
     underline:Hide()
-    skinData.underline = underline
+    frameData.underline = underline
 
     _skinnedTabs[tabBtn] = true
     EnsureTabHooks()
@@ -1620,9 +1620,9 @@ function Skin.NormalizeTabRow(tabs)
     for idx = 1, #tabs do
         local t = tabs[idx]
         if t and t.IsForbidden and not t:IsForbidden() and (not t.IsShown or t:IsShown()) then
-            local skinData = GetFFD(t)
-            if not skinData.heightTrimmed and t.SetHeight and t.GetHeight then
-                skinData.heightTrimmed = true
+            local frameData = GetFFD(t)
+            if not frameData.heightTrimmed and t.SetHeight and t.GetHeight then
+                frameData.heightTrimmed = true
                 local hgt = t:GetHeight() or 0
                 if hgt > TAB_TRIM_H then t:SetHeight(hgt - TAB_TRIM_H) end
             end
@@ -1645,9 +1645,9 @@ function Skin.TabSystem(tsys, options)
     if not tsys then return end
     -- Programmatic tab switches (SetTab) never pass through the
     -- PanelTemplates hooks or a tab's OnClick; repaint on them directly.
-    local skinData = GetFFD(tsys)
-    if tsys.SetTab and not skinData.setTabHook then
-        skinData.setTabHook = true
+    local frameData = GetFFD(tsys)
+    if tsys.SetTab and not frameData.setTabHook then
+        frameData.setTabHook = true
         hooksecurefunc(tsys, "SetTab", RestyleTabs)
     end
     local children = { tsys:GetChildren() }
@@ -1683,8 +1683,8 @@ end
 function Skin.AccentBarColor()
     local c = CludesUIDB and CludesUIDB.blizzWinAccentBar
     if c and c.useCustom then
-        local colour = c.color
-        if colour then return colour.r or 1, colour.g or 1, colour.b or 1 end
+        local col = c.color
+        if col then return col.r or 1, col.g or 1, col.b or 1 end
         return 1, 1, 1
     end
     return LiveAccent()
@@ -1694,8 +1694,8 @@ function Skin.BarFillColor()
     local c = CludesUIDB and CludesUIDB.blizzWinBarFill
     local a = (c and c.alpha) or 0.95
     if c and c.useCustom then
-        local colour = c.color
-        if colour then return colour.r or 1, colour.g or 1, colour.b or 1, a end
+        local col = c.color
+        if col then return col.r or 1, col.g or 1, col.b or 1, a end
         return 1, 1, 1, a
     end
     local red, green, blue = LiveAccent()
@@ -1705,8 +1705,8 @@ end
 function Skin.LinkColor()
     local c = CludesUIDB and CludesUIDB.blizzWinLinks
     if c and c.useCustom then
-        local colour = c.color
-        if colour then return colour.r or 1, colour.g or 1, colour.b or 1 end
+        local col = c.color
+        if col then return col.r or 1, col.g or 1, col.b or 1 end
         return 1, 1, 1
     end
     return LiveAccent()
@@ -1745,8 +1745,8 @@ function Skin.OnLooksChanged(func) _lookCallbacks[#_lookCallbacks + 1] = func en
 function Skin.RefreshLooks()
     local ur, ug, ub = Skin.AccentBarColor()
     for tabBtn in pairs(_skinnedTabs) do
-        local skinData = FFD[tabBtn]
-        if skinData and skinData.underline then skinData.underline:SetColorTexture(ur, ug, ub, 1) end
+        local frameData = FFD[tabBtn]
+        if frameData and frameData.underline then frameData.underline:SetColorTexture(ur, ug, ub, 1) end
         if not tabBtn:IsForbidden() then UpdateTabVisual(tabBtn) end
     end
     for texture in pairs(_extUnderlines) do
@@ -1779,8 +1779,8 @@ function Skin.ExemptArt(widget)
     if widget then GetFFD(widget).artExempt = true end
 end
 function Skin.IsArtExempt(widget)
-    local skinData = FFD[widget]
-    return skinData and skinData.artExempt or false
+    local frameData = FFD[widget]
+    return frameData and frameData.artExempt or false
 end
 
 -- Frame provenance: is this frame Blizzard's, or was it parented into the window by
@@ -1797,7 +1797,7 @@ end
 -- (a frame could gain its addon-written reference key after we first see it).
 local _foreign = setmetatable({}, { __mode = "k" })
 
-function Skin.IsForeignFrame(widget, hostFrame)
+function Skin.IsForeignFrame(widget, parent)
     if _foreign[widget] then return true end
     local name = widget.GetName and widget:GetName()
     if name and _G[name] == widget then
@@ -1805,12 +1805,12 @@ function Skin.IsForeignFrame(widget, hostFrame)
         _foreign[widget] = true
         return true
     end
-    hostFrame = hostFrame or (widget.GetParent and widget:GetParent())
-    if not hostFrame then return false end
+    parent = parent or (widget.GetParent and widget:GetParent())
+    if not parent then return false end
     local insecureRef = false
-    for keyName, val in pairs(hostFrame) do
+    for keyName, val in pairs(parent) do
         if type(keyName) == "string" and not issecretvalue(val) and val == widget then
-            if issecurevariable(hostFrame, keyName) then return false end
+            if issecurevariable(parent, keyName) then return false end
             insecureRef = true
         end
     end
@@ -2014,15 +2014,15 @@ function Skin.CommonChrome(widget, prefixText, explicitControls)
     -- Re-center the title: PortraitFrameTemplate anchors it relative to the
     -- (removed) portrait + close button, so it lands a few px off the frame's
     -- true center. Center it on the shell top bar instead. One-shot.
-    local skinData = GetFFD(widget)
-    if not skinData.titleCentered and skinData.topBar then
+    local frameData = GetFFD(widget)
+    if not frameData.titleCentered and frameData.topBar then
         local titleText = (widget.TitleContainer and widget.TitleContainer.TitleText)
             or widget.TitleText
             or (prefixText and _G[prefixText .. "TitleText"])
         if titleText and titleText.ClearAllPoints then
-            skinData.titleCentered = true
+            frameData.titleCentered = true
             titleText:ClearAllPoints()
-            titleText:SetPoint("CENTER", skinData.topBar, "CENTER", 0, 0)
+            titleText:SetPoint("CENTER", frameData.topBar, "CENTER", 0, 0)
             if titleText.SetJustifyH then titleText:SetJustifyH("CENTER") end
         end
     end
@@ -2030,9 +2030,9 @@ end
 
 -- One-time re-skin hook on a frame's Show (visual repaint catch-all).
 function Skin.HookShow(widget, func)
-    local skinData = GetFFD(widget)
-    if skinData.showHook then return end
-    skinData.showHook = true
+    local frameData = GetFFD(widget)
+    if frameData.showHook then return end
+    frameData.showHook = true
     widget:HookScript("OnShow", func)
 end
 
@@ -2073,15 +2073,15 @@ function Skin.SideTab(tabBtn)
     if not tabBtn or (tabBtn.IsForbidden and tabBtn:IsForbidden()) then return end
     if tabBtn.Background then tabBtn.Background:SetAlpha(0) end
     if tabBtn.TabGlow then tabBtn.TabGlow:SetAlpha(0) end
-    local skinData = GetFFD(tabBtn)
-    if not skinData.sideSquare then
+    local frameData = GetFFD(tabBtn)
+    if not frameData.sideSquare then
         local square = CreateFrame("Frame", nil, tabBtn)
         square:SetSize(SIDE_TAB_SIZE, SIDE_TAB_SIZE)
         square:SetPoint("LEFT", tabBtn, "LEFT", 2, 0)
         square:SetFrameLevel(math.max(0, tabBtn:GetFrameLevel() - 1))
         square.fill = square:CreateTexture(nil, "BACKGROUND")
         square.fill:SetAllPoints()
-        skinData.sideSquare = square
+        frameData.sideSquare = square
         if tabBtn.Mask and tabBtn.Icon and tabBtn.Icon.RemoveMaskTexture then
             tabBtn.Icon:RemoveMaskTexture(tabBtn.Mask)
         end

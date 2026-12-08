@@ -107,9 +107,9 @@ end
 
 local function SuppressTexture(artTexture)
     if not artTexture or artTexture._cuiOwned then return end
-    local skinData = GetFFD(artTexture)
-    if skinData.suppressed then return end
-    skinData.suppressed = true
+    local frameData = GetFFD(artTexture)
+    if frameData.suppressed then return end
+    frameData.suppressed = true
 
     if artTexture.Hide then artTexture:Hide() end
     if artTexture.SetAlpha then artTexture:SetAlpha(0) end
@@ -134,19 +134,19 @@ local function EnsureBackdrop(widget, skinName, alpha)
     if not widget then return end
 
     local rs = skinName.reskin
-    local skinData = GetFFD(widget)
-    if not skinData.bg then
-        skinData.bg = widget:CreateTexture(nil, "BACKGROUND", nil, -8)
-        skinData.bg:SetAllPoints()
-        skinData.bg._cuiOwned = true
+    local frameData = GetFFD(widget)
+    if not frameData.bg then
+        frameData.bg = widget:CreateTexture(nil, "BACKGROUND", nil, -8)
+        frameData.bg:SetAllPoints()
+        frameData.bg._cuiOwned = true
     end
 
-    skinData.bg:SetColorTexture(rs.BG_R, rs.BG_G, rs.BG_B, alpha or rs.QT_ALPHA)
-    skinData.bg:Show()
+    frameData.bg:SetColorTexture(rs.BG_R, rs.BG_G, rs.BG_B, alpha or rs.QT_ALPHA)
+    frameData.bg:Show()
 
     local progressPct = skinName.borderAPI
-    if progressPct and progressPct.CreateBorder and not skinData.borderCreated then
-        skinData.borderCreated = true
+    if progressPct and progressPct.CreateBorder and not frameData.borderCreated then
+        frameData.borderCreated = true
         progressPct.CreateBorder(widget, 1, 1, 1, rs.BRD_ALPHA, 1, "OVERLAY", 7)
     end
 end
@@ -156,14 +156,14 @@ local function EnsureInsetBackdrop(widget, skinName, padding)
 
     local pad = padding or STYLE.paddings.inset
     local progressPct = skinName.borderAPI
-    local skinData = GetFFD(widget)
+    local frameData = GetFFD(widget)
 
-    if not skinData.skinFrame then
+    if not frameData.skinFrame then
         local skinnedFrame = CreateFrame("Frame", nil, widget)
-        skinData.skinFrame = skinnedFrame
+        frameData.skinFrame = skinnedFrame
     end
 
-    local skinnedFrame = skinData.skinFrame
+    local skinnedFrame = frameData.skinFrame
     skinnedFrame:ClearAllPoints()
     skinnedFrame:SetPoint("TOPLEFT", widget, "TOPLEFT", pad, -pad)
     skinnedFrame:SetPoint("BOTTOMRIGHT", widget, "BOTTOMRIGHT", -pad, pad)
@@ -181,15 +181,15 @@ end
 local function EnsureSelectionGlow(widget, anchorFrame)
     if not widget then return nil end
 
-    local skinData = GetFFD(widget)
-    if not skinData.selectedGlow then
+    local frameData = GetFFD(widget)
+    if not frameData.selectedGlow then
         local glowTex = widget:CreateTexture(nil, "ARTWORK", nil, -5)
         glowTex._cuiOwned = true
         glowTex:Hide()
-        skinData.selectedGlow = glowTex
+        frameData.selectedGlow = glowTex
     end
 
-    local glowTex = skinData.selectedGlow
+    local glowTex = frameData.selectedGlow
     local anchorFrame = anchorFrame or widget
     glowTex:ClearAllPoints()
     glowTex:SetPoint("TOPLEFT", anchorFrame, "TOPLEFT", 0, 0)
@@ -200,8 +200,8 @@ end
 local function EnsureProgressBar(widget, anchorFrame)
     if not widget then return nil end
 
-    local skinData = GetFFD(widget)
-    if not skinData.progressBarFrame then
+    local frameData = GetFFD(widget)
+    if not frameData.progressBarFrame then
         local progressFrame = CreateFrame("Frame", nil, widget)
         local track = progressFrame:CreateTexture(nil, "BACKGROUND", nil, -4)
         local fillTex = progressFrame:CreateTexture(nil, "ARTWORK", nil, -3)
@@ -223,10 +223,10 @@ local function EnsureProgressBar(widget, anchorFrame)
             end
         end)
 
-        skinData.progressBarFrame = progressFrame
+        frameData.progressBarFrame = progressFrame
     end
 
-    local progressFrame = skinData.progressBarFrame
+    local progressFrame = frameData.progressBarFrame
     local anchorFrame = anchorFrame or widget
     local progressPct = CUI.PP or CUI.PanelPP
     local pixel = progressPct and progressPct.Scale and progressPct.Scale(1) or 1
@@ -240,15 +240,15 @@ end
 local function EnsureLockIcon(widget, anchorFrame)
     if not widget then return nil end
 
-    local skinData = GetFFD(widget)
-    if not skinData.lockIcon then
+    local frameData = GetFFD(widget)
+    if not frameData.lockIcon then
         local lockIcon = widget:CreateTexture(nil, "OVERLAY", nil, 3)
         lockIcon:SetTexture(LOCK_TEXTURE)
         lockIcon._cuiOwned = true
-        skinData.lockIcon = lockIcon
+        frameData.lockIcon = lockIcon
     end
 
-    local lockIcon = skinData.lockIcon
+    local lockIcon = frameData.lockIcon
     local anchorFrame = anchorFrame or widget
     lockIcon:SetSize(STYLE.sizes.lockIcon, STYLE.sizes.lockIcon)
     lockIcon:ClearAllPoints()
@@ -310,29 +310,29 @@ local function EnsureIconChrome(rewardFrame, skinName, borderColor)
     local iconTex = rewardFrame.Icon
     local pad = STYLE.paddings.icon
     local progressPct = skinName.borderAPI
-    local skinData = GetFFD(rewardFrame)
+    local frameData = GetFFD(rewardFrame)
 
-    if not skinData.iconBg then
+    if not frameData.iconBg then
         local backdrop = rewardFrame:CreateTexture(nil, "BACKGROUND", nil, -6)
         backdrop._cuiOwned = true
-        skinData.iconBg = backdrop
+        frameData.iconBg = backdrop
     end
 
-    skinData.iconBg:ClearAllPoints()
-    skinData.iconBg:SetPoint("TOPLEFT", iconTex, "TOPLEFT", -pad, pad)
-    skinData.iconBg:SetPoint("BOTTOMRIGHT", iconTex, "BOTTOMRIGHT", pad, -pad)
-    ApplyColorTexture(skinData.iconBg, STYLE.colors.itemSlotBackground)
+    frameData.iconBg:ClearAllPoints()
+    frameData.iconBg:SetPoint("TOPLEFT", iconTex, "TOPLEFT", -pad, pad)
+    frameData.iconBg:SetPoint("BOTTOMRIGHT", iconTex, "BOTTOMRIGHT", pad, -pad)
+    ApplyColorTexture(frameData.iconBg, STYLE.colors.itemSlotBackground)
 
-    if not skinData.iconBorder then
+    if not frameData.iconBorder then
         local borderHost = CreateFrame("Frame", nil, rewardFrame)
-        skinData.iconBorder = borderHost
+        frameData.iconBorder = borderHost
 
         if progressPct and progressPct.CreateBorder then
             progressPct.CreateBorder(borderHost, 1, 1, 1, 1, 2, "OVERLAY", 7)
         end
     end
 
-    local borderHost = skinData.iconBorder
+    local borderHost = frameData.iconBorder
     borderHost:ClearAllPoints()
     borderHost:SetPoint("TOPLEFT", iconTex, "TOPLEFT", -pad, pad)
     borderHost:SetPoint("BOTTOMRIGHT", iconTex, "BOTTOMRIGHT", pad, -pad)
@@ -381,9 +381,9 @@ end
 local function ApplyStoredAnchorOffset(widget, cacheKey, offsetX, offsetY)
     if not widget then return end
 
-    local skinData = GetFFD(widget)
+    local frameData = GetFFD(widget)
     local appliedOffsetKey = cacheKey .. "AppliedOffset"
-    local appliedOffset = skinData[appliedOffsetKey] or { x = 0, y = 0 }
+    local appliedOffset = frameData[appliedOffsetKey] or { x = 0, y = 0 }
     local cachedPoints = {}
 
     for idx = 1, widget:GetNumPoints() do
@@ -397,8 +397,8 @@ local function ApplyStoredAnchorOffset(widget, cacheKey, offsetX, offsetY)
         }
     end
 
-    skinData[cacheKey] = cachedPoints
-    skinData[appliedOffsetKey] = { x = offsetX or 0, y = offsetY or 0 }
+    frameData[cacheKey] = cachedPoints
+    frameData[appliedOffsetKey] = { x = offsetX or 0, y = offsetY or 0 }
 
     if #cachedPoints == 0 then return end
 
@@ -428,10 +428,10 @@ local function RefreshButtonState(btnFrame)
     Skin.StateButtonLabel(btnFrame)
     -- Fully opaque fill: the engine block carries the theme backdrop's
     -- translucency, which reads washed out over the vault scene.
-    local skinData = Skin.GetFFD and Skin.GetFFD(btnFrame)
+    local frameData = Skin.GetFFD and Skin.GetFFD(btnFrame)
     local skinName = Skin.Theme
-    if skinData and skinData.bg and skinName then
-        skinData.bg:SetColorTexture(skinName.bgR or 0, skinName.bgG or 0, skinName.bgB or 0, 1)
+    if frameData and frameData.bg and skinName then
+        frameData.bg:SetColorTexture(skinName.bgR or 0, skinName.bgG or 0, skinName.bgB or 0, 1)
     end
 end
 
@@ -441,9 +441,9 @@ local function RefreshTypeFrameState(widget, skinName)
         local color = STYLE.colors.typeName
         widget.Name:SetTextColor(color.r, color.g, color.b, 1)
 
-        local skinData = GetFFD(widget)
-        if not skinData.nameRaised then
-            skinData.nameRaised = true
+        local frameData = GetFFD(widget)
+        if not frameData.nameRaised then
+            frameData.nameRaised = true
             local raiseFrame = CreateFrame("Frame", nil, widget)
             raiseFrame:SetAllPoints()
             raiseFrame:SetFrameLevel(widget:GetFrameLevel() + 20)
@@ -465,9 +465,9 @@ local function RefreshActivityItemState(rewardFrame, activityFrame, skinName)
 
     -- Blizzard resolves the displayed reward asynchronously (ContinueOnLoad ->
     -- SetDisplayedItem), often after our refresh pass; recolor on that edge.
-    local skinData = GetFFD(rewardFrame)
-    if not skinData.displayHooked and rewardFrame.SetDisplayedItem then
-        skinData.displayHooked = true
+    local frameData = GetFFD(rewardFrame)
+    if not frameData.displayHooked and rewardFrame.SetDisplayedItem then
+        frameData.displayHooked = true
         hooksecurefunc(rewardFrame, "SetDisplayedItem", function(self)
             if not IsGreatVaultSkinEnabled() then return end
             local owner = GetFFD(self).iconBorder
@@ -507,10 +507,10 @@ local function GetActivityState(widget, selectedActivity)
 end
 
 local function SetActivityProgressBar(widget, ratio, color, alpha, trackAlpha)
-    local skinData = GetFFD(widget)
-    if not widget or not skinData.progressBarFrame then return end
+    local frameData = GetFFD(widget)
+    if not widget or not frameData.progressBarFrame then return end
 
-    local progressFrame = skinData.progressBarFrame
+    local progressFrame = frameData.progressBarFrame
     local clampedRatio = math.max(0, math.min(1, ratio or 0))
     progressFrame._cuiRatio = clampedRatio
 
@@ -629,8 +629,8 @@ local function RefreshActivityVisualState(widget, selectedActivity, skinName)
         )
     end
 
-    local skinData = GetFFD(widget)
-    if skinData.lockIcon then skinData.lockIcon:SetShown(not activity.isComplete) end
+    local frameData = GetFFD(widget)
+    if frameData.lockIcon then frameData.lockIcon:SetShown(not activity.isComplete) end
 
     if widget.Threshold then
         local thresholdAlpha = activity.isComplete and STYLE.alpha.thresholdUnlocked
@@ -780,12 +780,12 @@ local RefreshGreatVaultFrame
 
 local function ScheduleGreatVaultRefresh(widget)
     if not widget then return end
-    local skinData = GetFFD(widget)
-    if skinData.refreshQueued then return end
+    local frameData = GetFFD(widget)
+    if frameData.refreshQueued then return end
 
-    skinData.refreshQueued = true
+    frameData.refreshQueued = true
     C_Timer.After(0, function()
-        skinData.refreshQueued = nil
+        frameData.refreshQueued = nil
         if widget and not widget:IsForbidden() then RefreshGreatVaultFrame(widget) end
     end)
 end
@@ -800,8 +800,8 @@ RefreshGreatVaultFrame = function(widget)
     -- Window border: the engine's shared atlas frame, so the vault carries the
     -- same soft-edged border as every other Window Skins pack. The 0.2 darken
     -- wash that tames the vault scene stays, on our own overlay frame.
-    local skinData = GetFFD(widget)
-    if not skinData.borderOverlay then
+    local frameData = GetFFD(widget)
+    if not frameData.borderOverlay then
         local overlayFrame = CreateFrame("Frame", nil, widget)
         overlayFrame:SetPoint("TOPLEFT", widget, "TOPLEFT", 10, -8)
         overlayFrame:SetPoint("BOTTOMRIGHT", widget, "BOTTOMRIGHT", -10, 8)
@@ -812,14 +812,14 @@ RefreshGreatVaultFrame = function(widget)
         darken:SetColorTexture(0, 0, 0, 0.2)
         darken._cuiOwned = true
 
-        skinData.borderOverlay = overlayFrame
+        frameData.borderOverlay = overlayFrame
     end
     -- The atlas border hangs on the inset overlay, not the frame: the vault frame's
     -- bounds extend ~10px past its visible panel, so a border on the frame itself draws
     -- off the panel edge. At half opacity so it sits back against the vault scene.
     if mod.WSkin and mod.WSkin.AtlasBorder then
-        mod.WSkin.AtlasBorder(skinData.borderOverlay)
-        local ab = mod.WSkin.GetFFD and mod.WSkin.GetFFD(skinData.borderOverlay).atlasBorderFrame
+        mod.WSkin.AtlasBorder(frameData.borderOverlay)
+        local ab = mod.WSkin.GetFFD and mod.WSkin.GetFFD(frameData.borderOverlay).atlasBorderFrame
         if ab then ab:SetAlpha(0.65) end
     end
 
@@ -902,10 +902,10 @@ end
 local function HookGreatVault()
     local widget = _G.WeeklyRewardsFrame
     if not widget or not IsGreatVaultSkinEnabled() then return end
-    local skinData = GetFFD(widget)
-    if skinData.hooked then return end
+    local frameData = GetFFD(widget)
+    if frameData.hooked then return end
 
-    skinData.hooked = true
+    frameData.hooked = true
 
     -- Window-style system: treat Blizzard's vault scene as this window's CUI
     -- backdrop, so picking Modern fades the scene and shows the flat user

@@ -98,7 +98,7 @@ local DEFAULTS = {
     nameOffsetX = 0,
     nameOffsetY = 0,
     textColor = { r = 1, g = 1, b = 1 },
-    -- On, the bubble takes the per-channel colour the engine already gave it.
+    -- On, the bubble takes the per-channel color the engine already gave it.
     followBlizzardColor = false,
 }
 
@@ -228,8 +228,8 @@ local function RawMeasure()
     _measureFS:SetWidth(textW)
     -- Poking the parent's height forces the widget to re-resolve its layout; without it the
     -- height read below can still answer for the width from before.
-    local hostFrame = _measureFS:GetParent()
-    if hostFrame then hostFrame:SetHeight(10) end
+    local parent = _measureFS:GetParent()
+    if parent then parent:SetHeight(10) end
     local hgt = _measureFS:GetStringHeight()
     if hgt < 1 then hgt = 1 end
     -- The same pixel of slack as the width above, for the same reason: PP.Size snaps the
@@ -310,7 +310,7 @@ local function RawReadColor()
     _colorR, _colorG, _colorB = _colorFS:GetTextColor()
 end
 
--- The colour the engine itself put on this bubble, which is how "follow Blizzard" answers per
+-- The color the engine itself put on this bubble, which is how "follow Blizzard" answers per
 -- channel without us mapping chat events to chat types. Guarded like every other read of a
 -- Blizzard frame, and secret-tested because a restricted one answers with numbers that cannot
 -- be handed to SetTextColor.
@@ -428,20 +428,20 @@ end
 -- clipped inside a frame still sized for the old settings.
 local function Layout(frame, conf)
     -- One place decides what a missing setting is worth.
-    local skinData = DEFAULTS
+    local defaults = DEFAULTS
 
-    local bgc = conf.bgColor or skinData.bgColor
+    local bgc = conf.bgColor or defaults.bgColor
     frame.bg:SetVertexColor(
         (bgc and bgc.r) or 0,
         (bgc and bgc.g) or 0,
         (bgc and bgc.b) or 0,
-        conf.background == false and 0 or (conf.bgAlpha or skinData.bgAlpha or 0)
+        conf.background == false and 0 or (conf.bgAlpha or defaults.bgAlpha or 0)
     )
 
-    local bc = conf.borderColor or skinData.borderColor
+    local bc = conf.borderColor or defaults.borderColor
     local br, backdrop, bb = (bc and bc.r) or 0, (bc and bc.g) or 0, (bc and bc.b) or 0
     local ba = (bc and bc.a) or 1
-    local size = conf.borderSize or skinData.borderSize or 0
+    local size = conf.borderSize or defaults.borderSize or 0
     if size > 0 then
         Pix.CreateBorder(frame, br, backdrop, bb, ba, size, "OVERLAY", 7)
         Pix.UpdateBorder(frame, size, br, backdrop, bb, ba)
@@ -450,23 +450,23 @@ local function Layout(frame, conf)
         Pix.HideBorder(frame)
     end
 
-    local fontKey = conf.font or skinData.font
+    local fontKey = conf.font or defaults.font
     local filePath = fontKey ~= "__global" and CUI.ResolveFontName(fontKey)
     filePath = filePath or CUI.GetFontPath() or "Fonts\\FRIZQT__.TTF"
-    local outline = conf.outline or skinData.outline
+    local outline = conf.outline or defaults.outline
     local flag
     if outline == "__global" then
         flag = CUI.GetFontOutlineFlag() or ""
     else
         flag = CUI.OutlineFlagForMode(outline)
     end
-    local fontSize = conf.fontSize or skinData.fontSize or 12
+    local fontSize = conf.fontSize or defaults.fontSize or 12
     BubbleFont(frame.text, filePath, fontSize, flag)
-    local textColor = conf.textColor or skinData.textColor
+    local textColor = conf.textColor or defaults.textColor
     local tr, tg, tb =
         (textColor and textColor.r) or 1, (textColor and textColor.g) or 1, (textColor and textColor.b) or 1
-    -- Blizzard's own colour when it was asked for AND we managed to read it; the configured
-    -- one otherwise, so a bubble whose colour would not come back is still readable.
+    -- Blizzard's own color when it was asked for AND we managed to read it; the configured
+    -- one otherwise, so a bubble whose color would not come back is still readable.
     if conf.followBlizzardColor == true and frame.blizzR then
         tr, tg, tb = frame.blizzR, frame.blizzG, frame.blizzB
     end
@@ -477,7 +477,7 @@ local function Layout(frame, conf)
     local nameW, nameH = 0, 0
     local nameList = conf.showName
     if frame.speaker and type(nameList) == "table" and nameList[frame.channel] == true then
-        local nameSize = conf.nameFontSize or skinData.nameFontSize
+        local nameSize = conf.nameFontSize or defaults.nameFontSize
         BubbleFont(frame.name, filePath, nameSize, flag)
         frame.name:SetTextColor(tr, tg, tb, 0.8)
         frame.name:SetText(frame.speaker)
@@ -490,8 +490,8 @@ local function Layout(frame, conf)
 
     -- Config numbers that end up as frame geometry go through the pixel grid. maxWidth is a
     -- real width (it clamps the FontString), so it is snapped before the measurement.
-    local pad = conf.padding or skinData.padding or 0
-    local maxWidth = Pix.Scale(conf.maxWidth or skinData.maxWidth or 260)
+    local pad = conf.padding or defaults.padding or 0
+    local maxWidth = Pix.Scale(conf.maxWidth or defaults.maxWidth or 260)
 
     -- Three lines, not one: a secret string cannot be measured, and a single-line fallback
     -- cuts a wrapped sentence off. MeasureText leaves the FontString at the width it measured
@@ -499,7 +499,7 @@ local function Layout(frame, conf)
     local wid, hgt = MeasureText(frame.text, maxWidth, fontSize * 1.4 * 3)
     if nameW > maxWidth then nameW = maxWidth end
     if nameW > wid then wid = nameW end
-    local anchor = conf.nameAnchor or skinData.nameAnchor
+    local anchor = conf.nameAnchor or defaults.nameAnchor
     local bottom = anchor:find("BOTTOM") ~= nil
     local nx = anchor:find("LEFT") and pad or (anchor:find("RIGHT") and -pad or 0)
     local ny = bottom and pad or -pad
@@ -530,8 +530,8 @@ local function RawAnchor() Pix.Point(_anchorFrame, "CENTER", _anchorTo, "CENTER"
 -- already run, so a caller that carried on would leave a shown frame with no point at all and,
 -- in Claim's case, blank Blizzard's chrome behind it. Both callers hand the bubble back instead.
 local function Anchor(frame, conf)
-    local skinData = DEFAULTS
-    local off = conf.offsetY or skinData.offsetY or 0
+    local defaults = DEFAULTS
+    local off = conf.offsetY or defaults.offsetY or 0
     frame:ClearAllPoints()
     _anchorFrame, _anchorTo, _anchorOff = frame, childOf[frame.outer] or frame.outer, off
     local success = pcall(RawAnchor)
@@ -549,19 +549,19 @@ local function OnBlizzHide(bubble) ReleaseBlizz(bubble) end
 -- before containment, which is the fallback for formats Blizzard fills in itself. A bubble
 -- already standing when a line arrived cannot be the bubble that line produced, and a line of
 -- a channel switched off since claims nothing, so an older line of one still on can.
-local function MatchRecent(textValue, at, conf)
+local function MatchRecent(text, at, conf)
     for i = #recentList, 1, -1 do
         local e = recentList[i]
-        if e.at <= at and conf[e.channel] == true and SafeEq(textValue, e.text) then return i end
+        if e.at <= at and conf[e.channel] == true and SafeEq(text, e.text) then return i end
     end
     for i = #recentList, 1, -1 do
         local e = recentList[i]
-        if e.at <= at and conf[e.channel] == true and SafeContains(textValue, e.text) then return i end
+        if e.at <= at and conf[e.channel] == true and SafeContains(text, e.text) then return i end
     end
     return nil
 end
 
-local function Draw(bubble, childFrame, fontStr, textValue, line)
+local function Draw(bubble, childFrame, fontStr, text, line)
     local conf = Cfg()
     if not conf then return end
 
@@ -574,7 +574,7 @@ local function Draw(bubble, childFrame, fontStr, textValue, line)
     ours[bubble] = frame
     frame.blizzR, frame.blizzG, frame.blizzB = BlizzTextColor(fontStr)
     frame.speaker, frame.channel = line.speaker, line.channel
-    frame.text:SetText(textValue)
+    frame.text:SetText(text)
     -- Shown at alpha 0 BEFORE Layout, never after: font geometry on a HIDDEN frame is wrong
     -- (the shared tooltip measures the same way for the same reason), and a wrapped line
     -- would land in a frame sized for one.
@@ -598,26 +598,26 @@ local function TryClaim(bubble)
     if ours[bubble] then return true end
     local childFrame, fontStr = BlizzParts(bubble)
     if not childFrame then return false end
-    local textValue = BlizzText(fontStr)
+    local text = BlizzText(fontStr)
     -- type() first, then the secret guard, then the compares. See SafeEq for why the nil
     -- test cannot lead here. A secret string can be shown but never matched.
-    if type(textValue) ~= "string" then return false, true end
-    if IsSecret(textValue) then return false end
-    if textValue == "" then return false, true end
+    if type(text) ~= "string" then return false, true end
+    if IsSecret(text) then return false end
+    if text == "" then return false, true end
     local conf = Cfg()
-    local position = MatchRecent(textValue, shownTime[bubble] or 0, conf)
+    local position = MatchRecent(text, shownTime[bubble] or 0, conf)
     local line
     if position then
         line = table.remove(recentList, position)
         -- Blizzard's own text, not the chat event's: the client has already formatted it, and
         -- it is what a re-show of this bubble is compared against.
-        line.text = textValue
+        line.text = text
         isBound[bubble] = line
     else
         line = isBound[bubble]
-        if not (line and SafeEq(textValue, line.text)) or conf[line.channel] ~= true then return false end
+        if not (line and SafeEq(text, line.text)) or conf[line.channel] ~= true then return false end
     end
-    Draw(bubble, childFrame, fontStr, textValue, line)
+    Draw(bubble, childFrame, fontStr, text, line)
     return true
 end
 
@@ -911,7 +911,7 @@ local function OnEvent(_, evt, ...)
     local conf = Cfg()
     if not conf or conf[channel] ~= true then return end
 
-    local textValue, senderName = ...
+    local message, senderName = ...
     -- Every one of the fourteen events above is declared SecretInChatMessagingLockdown in
     -- Blizzard's own ChatInfoDocumentation, and their "text" payload carries no NeverSecret,
     -- so arg1 IS a secret string whenever that lockdown is in effect -- which is a state of
@@ -919,7 +919,7 @@ local function OnEvent(_, evt, ...)
     -- world where "suspended" is false. type() first for that reason, then the secret guard;
     -- a "== nil" belt in front of either would raise on exactly the lines it is meant to
     -- protect. See SafeEq.
-    if type(textValue) ~= "string" or IsSecret(textValue) then return end
+    if type(message) ~= "string" or IsSecret(message) then return end
 
     -- Sender shares the lockdown; a secret one is dropped, never compared or shown.
     local speaker
@@ -927,7 +927,7 @@ local function OnEvent(_, evt, ...)
         speaker = Ambiguate(senderName, "short")
     end
     if #recentList >= RECENT_MAX then table.remove(recentList, 1) end
-    local line = { text = textValue, speaker = speaker, channel = channel, at = GetTime() }
+    local line = { text = message, speaker = speaker, channel = channel, at = GetTime() }
     recentList[#recentList + 1] = line
     -- Claimed right here when the engine built the bubble before dispatching this event,
     -- including the first message of a session, before any frame of theirs is hooked.
@@ -1040,16 +1040,16 @@ local function RepaintPreview(force)
 end
 
 -- Built lazily the first time the options page asks. onResize gets the bubble height.
-function CB.ShowPreview(hostFrame, onResize)
+function CB.ShowPreview(parent, onResize)
     if not previewFrame then
         previewFrame = NewBubble()
         previewFrame.text:SetText(CludesUI.L("The quick brown fox jumps over the lazy dog."))
     end
-    previewFrame:SetParent(hostFrame)
-    previewFrame:SetFrameStrata(hostFrame:GetFrameStrata())
-    previewFrame:SetFrameLevel(hostFrame:GetFrameLevel() + 5)
+    previewFrame:SetParent(parent)
+    previewFrame:SetFrameStrata(parent:GetFrameStrata())
+    previewFrame:SetFrameLevel(parent:GetFrameLevel() + 5)
     previewFrame:ClearAllPoints()
-    previewFrame:SetPoint("CENTER", hostFrame, "CENTER", 0, 0)
+    previewFrame:SetPoint("CENTER", parent, "CENTER", 0, 0)
     previewFrame:Show()
     previewOnResize = nil
     RepaintPreview(true)

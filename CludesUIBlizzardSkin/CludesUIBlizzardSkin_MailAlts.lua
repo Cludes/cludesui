@@ -71,7 +71,7 @@ local SHELL_ART = "Interface\\AddOns\\CludesUI\\media\\modern_blizz.png"
 local eventFrame = CreateFrame("Frame")
 local panelFrame, titleText, emptyNote
 local bgArt, bgShade, bgFlat -- the CludesUI look's backdrop layers
-local rowList = {}
+local rows = {}
 local dirty = true -- the shown list needs a repaint
 local hooked = false
 local blizzLook -- latched at login: the mail window wears Blizzard's look
@@ -83,7 +83,7 @@ local mailable = 0 -- characters this page could mail before the card's filters
 local sortRoster -- the roster the comparators read during one sort
 local menuGuid -- the row the right-click menu was opened on
 local myGuid -- this character, read at login (never in its own list)
-local paintedGen, paintedFaction -- the class colour palette and faction the list was painted with
+local paintedGen, paintedFaction -- the class color palette and faction the list was painted with
 local MENU
 
 -------------------------------------------------------------------------------
@@ -150,10 +150,10 @@ end
 -- Characters entries, in Blizzard's own strings.
 local function Describe(e)
     local class = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[e.class]) or e.class or ""
-    local textValue = e.level and UNIT_TYPE_LEVEL_TEMPLATE:format(e.level, class) or class
+    local text = e.level and UNIT_TYPE_LEVEL_TEMPLATE:format(e.level, class) or class
     local faction = e.faction and _G["FACTION_" .. e.faction:upper()]
-    if faction then textValue = textValue .. ", " .. faction end
-    return textValue
+    if faction then text = text .. ", " .. faction end
+    return text
 end
 
 -------------------------------------------------------------------------------
@@ -235,13 +235,13 @@ local function RowEnter(self)
     local color = CUI.GetClassColor(e.class)
     local head = e.name
     if self._foreign then head = head .. " - " .. (e.realm or e.realmKey) end
-    local textValue = CUI.HexColor(color.r, color.g, color.b) .. head .. "|r\n" .. Describe(e)
+    local text = CUI.HexColor(color.r, color.g, color.b) .. head .. "|r\n" .. Describe(e)
     if self._limited then
-        textValue = textValue .. "\n" .. CludesUI.L("Only Warbound items can be mailed to this character.")
+        text = text .. "\n" .. CludesUI.L("Only Warbound items can be mailed to this character.")
     end
     CUI.ShowWidgetTooltip(
         self,
-        textValue
+        text
             .. "\n"
             .. CUI.COLOR_CODES.DIM
             .. CludesUI.L("Click to mail, right-click for options.")
@@ -299,7 +299,7 @@ local function NewRow(idx)
     region:SetScript("OnLeave", RowLeave)
     region:SetPoint("TOPLEFT", panelFrame, "TOPLEFT", inset, -(topH + LIST_PAD + (idx - 1) * ROW_H))
     region:SetPoint("TOPRIGHT", panelFrame, "TOPRIGHT", -inset, -(topH + LIST_PAD + (idx - 1) * ROW_H))
-    rowList[idx] = region
+    rows[idx] = region
     return region
 end
 
@@ -359,7 +359,7 @@ local function Build()
         topH, inset, gap = CUI_TOP, CUI_INSET, CUI_GAP
         panelFrame = CreateFrame("Frame", "CludesUIMailAltList", SendMailFrame)
         -- The mail window's own shell layers: the atlas under a black wash
-        -- (CludesUI), or the one Modern colour. Built here rather than through
+        -- (CludesUI), or the one Modern color. Built here rather than through
         -- WSkin.Shell, which hooks OnSizeChanged: no script of ours may sit in
         -- SendMailFrame's subtree.
         bgArt = panelFrame:CreateTexture(nil, "BACKGROUND", nil, -8)
@@ -409,7 +409,7 @@ Paint = function()
     for idx = 1, num do
         local unitGuid = isShown[idx]
         local e = roster[unitGuid]
-        local row = rowList[idx] or NewRow(idx)
+        local row = rows[idx] or NewRow(idx)
         local foreign = e.realmKey ~= own
         -- Any mail reaches this realm or a connected one, either faction;
         -- another realm takes Warbound items only and shows dimmed.
@@ -426,8 +426,8 @@ Paint = function()
         row:Show()
     end
     local ownerFrame = CUI._WidgetTooltipOwner()
-    for idx = num + 1, #rowList do
-        local row = rowList[idx]
+    for idx = num + 1, #rows do
+        local row = rows[idx]
         if ownerFrame == row then CUI.HideWidgetTooltip(true) end
         row:Hide()
         row._guid, row._target, row._limited = nil, nil, nil
@@ -485,15 +485,15 @@ Place = function()
     if mr then
         local s = panelFrame:GetEffectiveScale()
         local wid, hgt, g = PANEL_W * s, panelFrame:GetHeight() * s, gap * s
-        local leftX = mr + g
+        local left = mr + g
         if letter and letter:IsShown() then
             local ll, lr, lt, lb = ScreenRect(letter)
-            if ll and leftX < lr and leftX + wid > ll and mt - hgt < lt and mt > lb then
-                to, leftX = letter, lr + g
+            if ll and left < lr and left + wid > ll and mt - hgt < lt and mt > lb then
+                to, left = letter, lr + g
             end
         end
         local screen = UIParent:GetRight() * UIParent:GetEffectiveScale()
-        if leftX + wid > screen and ml - g - wid >= 0 then
+        if left + wid > screen and ml - g - wid >= 0 then
             to, side = mf, "left"
         end
     end
@@ -501,7 +501,7 @@ Place = function()
 end
 
 -- Shown before the paint: a font string measures its height only while visible.
--- Repainted when the list changed, a class colour was edited since (the colour
+-- Repainted when the list changed, a class color was edited since (the color
 -- palette's generation) or this character has picked its faction since.
 local function ShowPanel()
     if not panelFrame then Build() end

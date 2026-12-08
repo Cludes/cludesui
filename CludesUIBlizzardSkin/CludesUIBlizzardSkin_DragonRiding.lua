@@ -569,7 +569,7 @@ local STYLE_ROWS_GEMS = { "speed", "sw" }
 
 -- Stock style art (ns.EDR_Style). Both stock looks match the Resource Bars'
 -- ones so the HUD and the class resource bar read as one UI; the bars keep
--- the user's texture and colours in every style, and the column is framed as
+-- the user's texture and colors in every style, and the column is framed as
 -- one box with dividers (see ApplyColumnChrome).
 --
 -- Blizzard: the Cooldown Manager bar panel (the personal resource display's
@@ -608,7 +608,7 @@ local function SnapPx(val)
     return floor(val + 0.5)
 end
 -- Round a frame dimension UP to a whole number of physical pixel PAIRS. The HUD
--- is centre-anchored, so an odd pixel count (or a fraction, which the classic
+-- is center-anchored, so an odd pixel count (or a fraction, which the classic
 -- gems' half-unit art sizes produced) puts every edge inside it half a pixel
 -- off the grid.
 local function SnapEven(val)
@@ -638,10 +638,10 @@ end
 
 -- Height a list of rows occupies stacked with gaps, including the frame rim
 -- (ov, from ArtOverhang).
-local function StackHeight(profile, rowList, overlay)
-    if #rowList == 0 then return 0 end
+local function StackHeight(profile, rows, overlay)
+    if #rows == 0 then return 0 end
     local total = 2 * overlay
-    for idx, key in ipairs(rowList) do
+    for idx, key in ipairs(rows) do
         total = total + profile[ROW_FIELD[key]] + (idx > 1 and profile.gap or 0)
     end
     return total
@@ -656,7 +656,7 @@ end
 
 -- Where everything goes for the current settings. The bar column stacks bottom
 -- to top (speed, charges, Second Wind) and the Whirling Surge icon sits on its
--- right, the shorter of the two centred on the taller; the classic gem row sits
+-- right, the shorter of the two centered on the taller; the classic gem row sits
 -- above both. The icon is as tall as the full column (every bar of the style)
 -- unless given its own size. Classic gems replace the charge row rather than
 -- sitting in the column, and the Blizzard and Classic WoW UI bar styles frame
@@ -667,14 +667,14 @@ local function ComputeLayout(profile)
     local chromeFrame = style ~= "cui" and style or nil
     local keyName = chromeFrame == "classic" and ClassicFrameK(profile) or 1
 
-    local rowList = {}
-    if profile.showSpeed ~= false then rowList[#rowList + 1] = "speed" end
-    if not classic then rowList[#rowList + 1] = "sky" end
-    if profile.showSecondWind ~= false then rowList[#rowList + 1] = "sw" end
+    local layoutRows = {}
+    if profile.showSpeed ~= false then layoutRows[#layoutRows + 1] = "speed" end
+    if not classic then layoutRows[#layoutRows + 1] = "sky" end
+    if profile.showSecondWind ~= false then layoutRows[#layoutRows + 1] = "sw" end
 
     local overlay, padX = ArtOverhang(chromeFrame, keyName)
-    local colH = StackHeight(profile, rowList, overlay)
-    local colW = #rowList > 0 and (profile.width + 2 * padX) or 0
+    local colH = StackHeight(profile, layoutRows, overlay)
+    local colW = #layoutRows > 0 and (profile.width + 2 * padX) or 0
 
     local iconTex = profile.showWhirlingSurge ~= false
     local iconSize = 0
@@ -699,7 +699,7 @@ local function ComputeLayout(profile)
     local even = chromeFrame or classic
 
     return {
-        rows = rowList,
+        rows = layoutRows,
         classic = classic,
         chrome = chromeFrame,
         frameK = keyName,
@@ -735,8 +735,8 @@ local function ApplyFont(fontStr, size)
     fontStr:SetFont(font, size or 12, flag)
 end
 
-local function CreateSolidTexture(hostFrame, layer, sublevel, red, green, blue, a)
-    local texture = hostFrame:CreateTexture(nil, layer or "BACKGROUND", nil, sublevel or 0)
+local function CreateSolidTexture(parent, layer, sublevel, red, green, blue, a)
+    local texture = parent:CreateTexture(nil, layer or "BACKGROUND", nil, sublevel or 0)
     texture:SetColorTexture(red or 0, green or 0, blue or 0, a or 1)
     texture:SetSnapToPixelGrid(false)
     texture:SetTexelSnappingBias(0)
@@ -795,15 +795,15 @@ local function ApplyBordersAll(Set, Lay)
         local gapTouch = profile.gap == 0
         local stackTouch = profile.stackSpacing == 0
         local iconLo, iconHi = Lay.iconY - 0.01, Lay.iconY + Lay.iconSize + 0.01
-        local rowList = Lay.rows
+        local rows = Lay.rows
         local posY = Lay.colY + Lay.ov
-        for idx, key in ipairs(rowList) do
+        for idx, key in ipairs(rows) do
             local hgt = profile[ROW_FIELD[key]]
             local iconTouch = gapTouch and Lay.icon and posY >= iconLo and posY + hgt <= iconHi
             posY = posY + hgt + profile.gap
-            local hideB = gapTouch and idx > 1 and rowList[idx - 1] ~= "speed"
+            local hideB = gapTouch and idx > 1 and rows[idx - 1] ~= "speed"
             if key == "speed" then
-                ApplyBorderEdges(Set.speed, false, iconTouch, gapTouch and idx < #rowList, hideB)
+                ApplyBorderEdges(Set.speed, false, iconTouch, gapTouch and idx < #rows, hideB)
             else
                 local pips, num = Set.stack.pips, SKYRIDING_PIPS
                 if key == "sw" then
@@ -822,8 +822,8 @@ local function ApplyBordersAll(Set, Lay)
     end
 end
 
-local function CreateSpeedBar(hostFrame)
-    local frame = CreateFrame("StatusBar", nil, hostFrame)
+local function CreateSpeedBar(parent)
+    local frame = CreateFrame("StatusBar", nil, parent)
     frame:SetMinMaxValues(0, 1)
     frame:SetValue(0)
     frame:SetStatusBarTexture("Interface\\Buttons\\WHITE8x8")
@@ -844,8 +844,8 @@ local function CreateSpeedBar(hostFrame)
     return frame
 end
 
-local function CreateStackFrame(hostFrame, pipCount)
-    local frame = CreateFrame("Frame", nil, hostFrame)
+local function CreateStackFrame(parent, pipCount)
+    local frame = CreateFrame("Frame", nil, parent)
     frame.pips = {}
     for idx = 1, pipCount do
         local pipTex = CreateFrame("StatusBar", nil, frame)
@@ -859,8 +859,8 @@ local function CreateStackFrame(hostFrame, pipCount)
     return frame
 end
 
-local function CreateWhirlingSurgeIcon(hostFrame)
-    local frame = CreateFrame("Frame", nil, hostFrame)
+local function CreateWhirlingSurgeIcon(parent)
+    local frame = CreateFrame("Frame", nil, parent)
     frame.tex = frame:CreateTexture(nil, "ARTWORK")
     frame.tex:SetAllPoints(frame)
     local details = C_Spell.GetSpellInfo(SPELL.WHIRLING_SURGE)
@@ -972,7 +972,7 @@ end
 -- Blizzard panel as a nine-slice round the whole column (the Resource Bars'
 -- Border Around All panel). The atlas is 132x19 with the fill area at columns
 -- 2..126 and rows 3..12; only the middle stretches, so the rims keep their
--- size however tall the column is. The centre is the rows' backdrop and sits
+-- size however tall the column is. The center is the rows' backdrop and sits
 -- under them; the border pieces sit ABOVE the rows, or bars that rounded a
 -- pixel outward covered the one- and two-pixel rims. The pieces are cut on
 -- the fill area's edges, as the Resource Bars cut it; the rim's rounded
@@ -1056,56 +1056,56 @@ local PANEL_PIECES = {
         { "TOPRIGHT", 0, -PANEL_RADIUS },
         { "BOTTOMRIGHT", 6, PANEL_RADIUS },
     },
-    -- centre (backdrop)
+    -- center (backdrop)
     { 2, 126, 3, 12, true, { "TOPLEFT", 0, 0 }, { "BOTTOMRIGHT", 0, 0 } },
 }
 
 -- The Blizzard and Classic WoW UI styles frame the bar column as ONE box: the
 -- panel (Blizzard) or the vanilla frame (Classic) round every shown row, plus
--- a one-pixel black divider centred in each gap, between the rows and between
+-- a one-pixel black divider centered in each gap, between the rows and between
 -- the pips of a pip row (the Resource Bars' group separators). geo = the shown
 -- rows bottom to top, { key, x, y, h } from the root's bottom-left; w = row
 -- width; gap = Element Spacing; spacing = Stack Spacing. Nothing is built for
 -- the modern style.
 local function ApplyColumnChrome(Set, Lay, geo, wid, gap, spacing)
     local rootTbl = Set.root
-    local colour = rootTbl._edrCol
+    local col = rootTbl._edrCol
     local chromeFrame = Lay.chrome
     if not chromeFrame or #geo == 0 then
-        if colour then colour:Hide() end
+        if col then col:Hide() end
         return
     end
-    if not colour then
-        colour = CreateFrame("Frame", nil, rootTbl)
-        colour:EnableMouse(false)
+    if not col then
+        col = CreateFrame("Frame", nil, rootTbl)
+        col:EnableMouse(false)
         -- Art over every row's fill, pips and borders; under the speed text.
-        colour.art = CreateFrame("Frame", nil, colour)
-        colour.art:EnableMouse(false)
-        colour.art:SetAllPoints(colour)
-        colour.seps = {}
-        rootTbl._edrCol = colour
+        col.art = CreateFrame("Frame", nil, col)
+        col.art:EnableMouse(false)
+        col.art:SetAllPoints(col)
+        col.seps = {}
+        rootTbl._edrCol = col
     end
     -- Under the rows (the panel is their backdrop); the art level above them.
     local rowLevel = Set.speed:GetFrameLevel()
-    colour:SetFrameLevel(max(0, rowLevel - 1))
-    colour.art:SetFrameLevel(rowLevel + 9)
+    col:SetFrameLevel(max(0, rowLevel - 1))
+    col.art:SetFrameLevel(rowLevel + 9)
 
     local first, last = geo[1], geo[#geo]
-    colour:ClearAllPoints()
-    colour:SetPoint("BOTTOMLEFT", rootTbl, "BOTTOMLEFT", first.x, first.y)
-    colour:SetSize(wid, last.y + last.h - first.y)
-    colour:Show()
+    col:ClearAllPoints()
+    col:SetPoint("BOTTOMLEFT", rootTbl, "BOTTOMLEFT", first.x, first.y)
+    col:SetSize(wid, last.y + last.h - first.y)
+    col:Show()
 
     -- Blizzard panel.
-    local details = chromeFrame == "blizzard" and not colour.panel and C_Texture.GetAtlasInfo(BLIZZ_CHROME.bg)
+    local details = chromeFrame == "blizzard" and not col.panel and C_Texture.GetAtlasInfo(BLIZZ_CHROME.bg)
     if details then
-        colour.panel = {}
+        col.panel = {}
         local file = details.file or details.filename
         local left, right, top, bottom =
             details.leftTexCoord, details.rightTexCoord, details.topTexCoord, details.bottomTexCoord
         for _, pc in ipairs(PANEL_PIECES) do
-            local texture = pc[5] and colour:CreateTexture(nil, "BACKGROUND", nil, -2)
-                or colour.art:CreateTexture(nil, "OVERLAY", nil, 0)
+            local texture = pc[5] and col:CreateTexture(nil, "BACKGROUND", nil, -2)
+                or col.art:CreateTexture(nil, "OVERLAY", nil, 0)
             texture:SetSnapToPixelGrid(false)
             texture:SetTexelSnappingBias(0)
             texture:SetTexture(file)
@@ -1116,41 +1116,41 @@ local function ApplyColumnChrome(Set, Lay, geo, wid, gap, spacing)
                 top + (bottom - top) * pc[4] / 19
             )
             local p1, p2 = pc[6], pc[7]
-            texture:SetPoint("TOPLEFT", colour, p1[1], p1[2], p1[3])
-            texture:SetPoint("BOTTOMRIGHT", colour, p2[1], p2[2], p2[3])
-            colour.panel[#colour.panel + 1] = texture
+            texture:SetPoint("TOPLEFT", col, p1[1], p1[2], p1[3])
+            texture:SetPoint("BOTTOMRIGHT", col, p2[1], p2[2], p2[3])
+            col.panel[#col.panel + 1] = texture
         end
     end
-    if colour.panel then
-        for idx = 1, #colour.panel do
-            colour.panel[idx]:SetShown(chromeFrame == "blizzard")
+    if col.panel then
+        for idx = 1, #col.panel do
+            col.panel[idx]:SetShown(chromeFrame == "blizzard")
         end
     end
 
     -- Classic WoW UI frame.
     local CF = CUI.ClassicFrame
-    if chromeFrame == "classic" and CF and not colour.classic then
-        colour.classic = CF.Create(colour.art, "OVERLAY", 2)
+    if chromeFrame == "classic" and CF and not col.classic then
+        col.classic = CF.Create(col.art, "OVERLAY", 2)
     end
-    if colour.classic then
-        CF.SetShown(colour.classic, chromeFrame == "classic")
-        if chromeFrame == "classic" then CF.Seat(colour.classic, colour, Lay.frameK, false) end
+    if col.classic then
+        CF.SetShown(col.classic, chromeFrame == "classic")
+        if chromeFrame == "classic" then CF.Seat(col.classic, col, Lay.frameK, false) end
     end
 
     -- Dividers, one physical pixel thick, snapped to whole pixels.
     local PPdr = CUI.PP
-    local pixel = ((PPdr and PPdr.perfect) or 1) / colour:GetEffectiveScale()
+    local pixel = ((PPdr and PPdr.perfect) or 1) / col:GetEffectiveScale()
     local function Centre(span) return floor(((span - pixel) / 2) / pixel + 0.5) * pixel end
     local num = 0
     local function Sep(posX, posY, sw, shine)
         num = num + 1
-        local t = colour.seps[num]
+        local t = col.seps[num]
         if not t then
-            t = colour.art:CreateTexture(nil, "OVERLAY", nil, 3)
+            t = col.art:CreateTexture(nil, "OVERLAY", nil, 3)
             t:SetColorTexture(0, 0, 0, 1)
             t:SetSnapToPixelGrid(false)
             t:SetTexelSnappingBias(0)
-            colour.seps[num] = t
+            col.seps[num] = t
         end
         t:ClearAllPoints()
         t:SetPoint("BOTTOMLEFT", rootTbl, "BOTTOMLEFT", posX, posY)
@@ -1170,8 +1170,8 @@ local function ApplyColumnChrome(Set, Lay, geo, wid, gap, spacing)
             end
         end
     end
-    for idx = num + 1, #colour.seps do
-        colour.seps[idx]:Hide()
+    for idx = num + 1, #col.seps do
+        col.seps[idx]:Hide()
     end
 end
 
@@ -1282,9 +1282,9 @@ end
 
 -- One gem. Frame levels stand in for the template's draw layers: background on
 -- the cell, fill bar one level up, frame/spark/flash one above that.
-local function CreateClassicCell(hostFrame)
+local function CreateClassicCell(parent)
     local C = CLASSIC
-    local pipCell = CreateFrame("Frame", nil, hostFrame)
+    local pipCell = CreateFrame("Frame", nil, parent)
     pipCell:SetSize(C.cellW, C.cellH)
 
     pipCell.bg = pipCell:CreateTexture(nil, "BACKGROUND")
@@ -1487,7 +1487,7 @@ end
 local function LayoutSet(Set, profile, Lay)
     Set.root:SetSize(Lay.totalW, Lay.totalH)
 
-    -- Column rows, bottom to top, the column centred on the icon. Rows not in
+    -- Column rows, bottom to top, the column centered on the icon. Rows not in
     -- the layout are hidden; rows that stay are never hidden and re-shown.
     -- Every frame here is SHOWN BEFORE it is anchored, sized and has its pips
     -- laid out: a row or icon re-anchored while hidden and shown afterwards
@@ -1552,7 +1552,7 @@ local function LayoutSet(Set, profile, Lay)
     end
 end
 
--- Textures, colours, texts, borders and bevels of one set.
+-- Textures, colors, texts, borders and bevels of one set.
 local function PaintSet(Set, profile, Lay)
     -- Apply bar texture to all StatusBars
     local texPath = CUI.ResolveTexturePath(
@@ -1750,8 +1750,8 @@ local function PaintSample()
     end
     ApplyPipRow(Set.sw.pips, SECONDWIND_PIPS, 2, SECONDWIND_PIPS, 0.6, -1, -1, profile.secondWindFilled, 0.4)
 
-    local nowTime = GetTime()
-    Set.icon.cd:SetCooldown(nowTime - 8, 20)
+    local now = GetTime()
+    Set.icon.cd:SetCooldown(now - 8, 20)
     Set.icon.cd:Pause()
     Set.icon.text:SetText(FormatCooldownText(12))
 end
@@ -1763,13 +1763,13 @@ end
 -- Shows the sample under parent and paints it. place(root, w, h) runs before
 -- every paint with the HUD's size in its own units, to scale and anchor the
 -- root. Returns the root, or nil before the profile exists.
-function mod.EDR_ShowSample(hostFrame, place)
+function mod.EDR_ShowSample(parent, place)
     if not (saved and saved.profile) then return nil end
-    if not sampleSet then sampleSet = NewSet(CreateFrame("Frame", nil, hostFrame), {}) end
+    if not sampleSet then sampleSet = NewSet(CreateFrame("Frame", nil, parent), {}) end
     local rootTbl = sampleSet.root
-    rootTbl:SetParent(hostFrame)
-    rootTbl:SetFrameStrata(hostFrame:GetFrameStrata())
-    rootTbl:SetFrameLevel(hostFrame:GetFrameLevel() + 5)
+    rootTbl:SetParent(parent)
+    rootTbl:SetFrameStrata(parent:GetFrameStrata())
+    rootTbl:SetFrameLevel(parent:GetFrameLevel() + 5)
     rootTbl:Show()
     samplePlace = place
     PaintSample()
@@ -1884,16 +1884,16 @@ function RegisterUnlockElements()
                 if Lay.icon and profile.iconSize then
                     profile.iconSize = max(16, min(80, floor(Lay.iconSize * scale + 0.5)))
                 end
-                local rowList = Lay.rows
-                if #rowList == 0 then
+                local rows = Lay.rows
+                if #rows == 0 then
                     RebuildBar()
                     return
                 end
                 -- Bars top to bottom (Second Wind, charges, speed): the order
                 -- the leftover pass below hands a remainder out in.
                 local barList, loSum = {}, 0
-                for idx = #rowList, 1, -1 do
-                    local field = ROW_FIELD[rowList[idx]]
+                for idx = #rows, 1, -1 do
+                    local field = ROW_FIELD[rows[idx]]
                     local lo = ROW_RANGE[field][1]
                     barList[#barList + 1] = { field = field, lo = lo, hi = ROW_RANGE[field][2] }
                     loSum = loSum + lo
@@ -1905,7 +1905,7 @@ function RegisterUnlockElements()
                 -- the exact pixel-snapped height, as they always have.
                 local whole = Lay.colH == Lay.clusterH
                 local colTarget = whole and (newTotalH - classicPart) or Lay.colH * scale
-                local targetSum = colTarget - (#rowList - 1) * profile.gap - 2 * Lay.ov
+                local targetSum = colTarget - (#rows - 1) * profile.gap - 2 * Lay.ov
                 if Lay.chrome or Lay.classic or not whole then targetSum = floor(targetSum + 0.5) end
                 targetSum = max(loSum, targetSum)
 

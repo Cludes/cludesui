@@ -183,9 +183,9 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
         -- on the family is left alone.
         local SetFamily = CUI.SetFontFamily
         for i = (startFrom or 1), nLines do
-            local leftX = _G[label .. "TextLeft" .. i]
-            if not leftX then break end
-            SetFamily(leftX, fp, (i == 1) and titleSize or bodySize, ol, false)
+            local leftLine = _G[label .. "TextLeft" .. i]
+            if not leftLine then break end
+            SetFamily(leftLine, fp, (i == 1) and titleSize or bodySize, ol, false)
             local right = _G[label .. "TextRight" .. i]
             if right then SetFamily(right, fp, bodySize, ol, false) end
         end
@@ -335,20 +335,20 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
                 if value and not (_isSecret and _isSecret(value)) and value > 0 then
                     -- One request fires a burst of 10+ events; update in place instead of allocating per event.
                     local record = _ilvlCache[unitGuid]
-                    local nowTime = GetTime()
+                    local now = GetTime()
                     if record then
                         record.ilvl = math.floor(value)
-                        record.time = nowTime
+                        record.time = now
                     else
                         -- Every inspect source feeds the cache now, so sweep expired
                         -- entries at most once per TTL, only when a new one is added.
-                        if nowTime >= _insp.pruneAt then
-                            _insp.pruneAt = nowTime + _ilvlCacheTTL
+                        if now >= _insp.pruneAt then
+                            _insp.pruneAt = now + _ilvlCacheTTL
                             for g, entry in pairs(_ilvlCache) do
-                                if (nowTime - entry.time) >= _ilvlCacheTTL then _ilvlCache[g] = nil end
+                                if (now - entry.time) >= _ilvlCacheTTL then _ilvlCache[g] = nil end
                             end
                         end
-                        _ilvlCache[unitGuid] = { ilvl = math.floor(value), time = nowTime }
+                        _ilvlCache[unitGuid] = { ilvl = math.floor(value), time = now }
                     end
                 end
             end
@@ -431,7 +431,7 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
     -- inspect window is open or waiting on this player, or the talent frame is inspecting
     -- someone (ClearInspectPlayer would retarget it). Timed hold-offs, passive mode
     -- included, are not blocks; _dwellTick waits them out.
-    local function _inspBlocked(unitGuid, nowTime)
+    local function _inspBlocked(unitGuid, now)
         local psf = PlayerSpellsFrame
         if psf and psf.IsInspecting and psf:IsInspecting() then return true end
         local frame = InspectFrame
@@ -470,13 +470,13 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
             _insp.dwellGUID = nil
             return
         end
-        local nowTime = GetTime()
+        local now = GetTime()
         local cachedValue = _ilvlCache[unitGuid]
-        if cachedValue and (nowTime - cachedValue.time) < _ilvlCacheTTL then
+        if cachedValue and (now - cachedValue.time) < _ilvlCacheTTL then
             _insp.dwellGUID = nil
             return
         end
-        if _inspBlocked(unitGuid, nowTime) then
+        if _inspBlocked(unitGuid, now) then
             _insp.dwellGUID = nil
             return
         end
@@ -492,9 +492,9 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
         -- group is never polled by it, so they keep the plain MIN_GAP pacing.
         local unitToken = _CleanTokenForGUID(unitGuid)
         if unitToken then readyAt = math.max(readyAt, _insp.lastForeign + _insp.FOREIGN_WINDOW) end
-        if readyAt > nowTime then
+        if readyAt > now then
             _insp.dwellArmed = true
-            C_Timer.After(readyAt - nowTime, _dwellTick)
+            C_Timer.After(readyAt - now, _dwellTick)
             return
         end
         _insp.dwellGUID = nil
@@ -509,8 +509,8 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
         end
         if not unitToken or not UnitExists(unitToken) or not CanInspect(unitToken) then return end
         _inspectPendingGUID = unitGuid
-        _insp.pendingAt = nowTime
-        _insp.ourAt = nowTime
+        _insp.pendingAt = now
+        _insp.ourAt = now
         ClearInspectPlayer()
         NotifyInspect(unitToken)
     end
@@ -518,13 +518,13 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
     local function _requestTooltipInspect(unitGuid)
         -- The pending dwell re-checks every gate itself; skip them on each refresh meanwhile.
         if _insp.dwellArmed and _insp.dwellGUID == unitGuid then return end
-        local nowTime = GetTime()
+        local now = GetTime()
         -- Hard-blocked now: arm nothing; a later tooltip refresh or re-hover asks again.
-        if _inspBlocked(unitGuid, nowTime) then return end
+        if _inspBlocked(unitGuid, now) then return end
         -- Always track the latest unit; a running timer picks up the retarget.
         if _insp.dwellGUID ~= unitGuid then
             _insp.dwellGUID = unitGuid
-            _insp.dwellAt = nowTime
+            _insp.dwellAt = now
         end
         if not _insp.dwellArmed then
             _insp.dwellArmed = true
@@ -589,11 +589,11 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
                     tName = num
                     red, green, blue = 0.9, 0.9, 0.9
                     if UnitIsPlayer(tu) then
-                        local _, castFrame = UnitClass(tu)
-                        local classColor = castFrame
-                            and not (_isSecret and _isSecret(castFrame))
+                        local _, classFile = UnitClass(tu)
+                        local classColor = classFile
+                            and not (_isSecret and _isSecret(classFile))
                             and _RAID_CC
-                            and _RAID_CC[castFrame]
+                            and _RAID_CC[classFile]
                         if classColor then
                             red, green, blue = classColor.r, classColor.g, classColor.b
                         end
@@ -764,12 +764,12 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
             table.insert(_LEVEL_PATTERNS, "^" .. escaped:gsub("%%%%%d?%%?%$?[sd]", ".-"))
         end
     end
-    -- The game draws a hidden ("??") or hard level in a difficulty colour, so the line can
-    -- start with a colour escape ("|cffff2020Level ??|r Undead"); the patterns are anchored
+    -- The game draws a hidden ("??") or hard level in a difficulty color, so the line can
+    -- start with a color escape ("|cffff2020Level ??|r Undead"); the patterns are anchored
     -- at the start, so the escapes come off before matching.
-    local function _isLevelText(textValue)
-        if not textValue:find("[%d%?]") then return false end
-        local bare = textValue:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    local function _isLevelText(text)
+        if not text:find("[%d%?]") then return false end
+        local bare = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
         for i = 1, #_LEVEL_PATTERNS do
             if bare:find(_LEVEL_PATTERNS[i]) then return true end
         end
@@ -777,9 +777,9 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
     end
     -- The guild line is the guild name, optionally followed by "-Realm", " (Rank)" or
     -- Guild Rank's " [Rank]"; matching the start keeps a guild named "Or" off "Level 80 Orc".
-    local function _isGuildText(textValue, guildName)
-        if textValue:sub(1, #guildName) ~= guildName then return false end
-        local rest = textValue:sub(#guildName + 1)
+    local function _isGuildText(text, guildName)
+        if text:sub(1, #guildName) ~= guildName then return false end
+        local rest = text:sub(#guildName + 1)
         return rest == "" or rest:find("^%-") ~= nil or rest:find("^ [%(%[]") ~= nil
     end
     local function _isClean(value) return not (_isSecret and _isSecret(value)) end
@@ -796,18 +796,18 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
             end
         end
         for i = 2, math.min(nLines, 4) do
-            local textValue = _G["GameTooltipTextLeft" .. i]:GetText()
+            local text = _G["GameTooltipTextLeft" .. i]:GetText()
             if
-                textValue
-                and _isClean(textValue)
-                and not (guildName and _isGuildText(textValue, guildName))
+                text
+                and _isClean(text)
+                and not (guildName and _isGuildText(text, guildName))
             then
-                if _isLevelText(textValue) then return i end
+                if _isLevelText(text) then return i end
             end
         end
     end
-    -- The level's difficulty colour (as a "%0" wrap for gsub) and the compact line: "90 Tauren"
-    -- for players, "90 Elite Humanoid" for NPCs. Friendly units get a colour too; battle pet
+    -- The level's difficulty color (as a "%0" wrap for gsub) and the compact line: "90 Tauren"
+    -- for players, "90 Elite Humanoid" for NPCs. Friendly units get a color too; battle pet
     -- levels are not comparable to the player's, so pets keep Blizzard's line.
     local function _levelLook(unitToken, saved, known)
         if not (saved.tooltipLevelColor or saved.tooltipCompactLevel) then return end
@@ -836,9 +836,9 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
         return hex, table.concat(parts, " ")
     end
     -- The level line's new text, or nil to leave it: a known level fills in the "??", then
-    -- the number (or "??") alone takes the colour unless another addon already coloured it.
-    local function _levelLineText(textValue, known, hex)
-        local text, changed = textValue, false
+    -- the number (or "??") alone takes the color unless another addon already coloured it.
+    local function _levelLineText(original, known, hex)
+        local text, changed = original, false
         if known then
             local hits
             text, hits = text:gsub("%?%?", tostring(known), 1)
@@ -858,7 +858,7 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
     local function _ttLineColors(tip, payload, unitToken, classColor)
         local saved = CludesUIDB
         -- Forever: a hidden ("??") player level the PvP feature knows. Looked up first so
-        -- it is written in even when none of the tooltip colour options is on.
+        -- it is written in even when none of the tooltip color options is on.
         local knownLevel = unitToken and CUI.KnownHiddenLevel and CUI.KnownHiddenLevel(unitToken)
         if not saved then return end
         local anyOption = saved.tooltipLevelColor
@@ -884,23 +884,23 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
         if not (hex or compact or known or doClass or guildColor or saved.tooltipFactionColor) then return end
         for i = 2, nLines do
             local line = _G["GameTooltipTextLeft" .. i]
-            local textValue = line and line:GetText()
-            if textValue and _isClean(textValue) then
+            local text = line and line:GetText()
+            if text and _isClean(text) then
                 if i == levelIdx then
-                    local newText = compact or _levelLineText(textValue, known, hex)
+                    local newText = compact or _levelLineText(text, known, hex)
                     if newText then line:SetText(newText) end
                 elseif
                     guildColor
                     and (not levelIdx or i < levelIdx)
-                    and _isGuildText(textValue, guildName)
+                    and _isGuildText(text, guildName)
                 then
                     line:SetTextColor(guildColor.r, guildColor.g, guildColor.b)
                     guildColor = nil
-                elseif _FACTION_CC[textValue] then
-                    local tint = saved.tooltipFactionColor and _FACTION_CC[textValue]
+                elseif _FACTION_CC[text] then
+                    local tint = saved.tooltipFactionColor and _FACTION_CC[text]
                     if tint then line:SetTextColor(tint.r, tint.g, tint.b) end
                 -- The spec/class line directly follows the level line on player tooltips.
-                elseif doClass and i == levelIdx + 1 and textValue ~= PVP_ENABLED then
+                elseif doClass and i == levelIdx + 1 and text ~= PVP_ENABLED then
                     line:SetTextColor(classColor.r, classColor.g, classColor.b)
                 end
             end
@@ -933,9 +933,9 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
                 _ttFonts(tip, nLinesBefore)
                 return
             end
-            local _, castFrame = UnitClass(unitToken)
-            if castFrame and not (_isSecret and _isSecret(castFrame)) then
-                classFile = castFrame
+            local _, token = UnitClass(unitToken)
+            if token and not (_isSecret and _isSecret(token)) then
+                classFile = token
                 pname, prealm = UnitName(unitToken)
             end
         end
@@ -995,13 +995,13 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
                 local suffix = " [" .. guildRankName .. "]"
                 for i = 2, nLinesBefore do
                     local line = _G["GameTooltipTextLeft" .. i]
-                    local textValue = line and line:GetText()
+                    local text = line and line:GetText()
                     if
-                        textValue
-                        and not (_isSecret and _isSecret(textValue))
-                        and string.find(textValue, guildName, 1, true)
+                        text
+                        and not (_isSecret and _isSecret(text))
+                        and string.find(text, guildName, 1, true)
                     then
-                        if textValue:sub(-#suffix) ~= suffix then line:SetText(textValue .. suffix) end
+                        if text:sub(-#suffix) ~= suffix then line:SetText(text .. suffix) end
                         break
                     end
                 end
@@ -1043,27 +1043,27 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
         then
             local mountLabel, mountCollected
             local cachedValue = _mountCache[unitGuid]
-            local nowTime = GetTime()
-            if cachedValue and (nowTime - cachedValue.time) < _mountCacheTTL then
+            local now = GetTime()
+            if cachedValue and (now - cachedValue.time) < _mountCacheTTL then
                 mountLabel = cachedValue.name
                 mountCollected = cachedValue.collected
             else
-                local nm, colour = _getMountedAuraName(unitToken)
+                local nm, color = _getMountedAuraName(unitToken)
                 mountLabel = nm or false
-                mountCollected = colour
+                mountCollected = color
                 -- Expired entries are dropped, so only the last few seconds of hovers stay
                 -- cached and this loop stays tiny; this player's stale entry is refreshed
                 -- in place rather than replaced.
                 for g, entry in pairs(_mountCache) do
-                    if entry ~= cachedValue and (nowTime - entry.time) >= _mountCacheTTL then
+                    if entry ~= cachedValue and (now - entry.time) >= _mountCacheTTL then
                         _mountCache[g] = nil
                     end
                 end
                 if cachedValue then
                     cachedValue.name, cachedValue.collected, cachedValue.time =
-                        mountLabel, mountCollected, nowTime
+                        mountLabel, mountCollected, now
                 else
-                    _mountCache[unitGuid] = { name = mountLabel, collected = mountCollected, time = nowTime }
+                    _mountCache[unitGuid] = { name = mountLabel, collected = mountCollected, time = now }
                 end
             end
             if mountLabel then
@@ -1486,8 +1486,8 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
 
     -- Addon-owned overlay 3px outside the button, built once per button on first glow; state lives in FFD, never on the Blizzard frame.
     local function _resGlowGet(button)
-        local skinData = GetFFD(button)
-        if not skinData.resGlow then
+        local frameData = GetFFD(button)
+        if not frameData.resGlow then
             local shade = CreateFrame("Frame", nil, button)
             shade:SetPoint("TOPLEFT", button, "TOPLEFT", -3, 3)
             shade:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 3, -3)
@@ -1502,10 +1502,10 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
             pulse:SetToAlpha(0.15)
             pulse:SetDuration(0.7)
             pulse:SetSmoothing("IN_OUT")
-            skinData.resGlow = shade
-            skinData.resGlowAG = anim
+            frameData.resGlow = shade
+            frameData.resGlowAG = anim
         end
-        return skinData.resGlow, skinData.resGlowAG
+        return frameData.resGlow, frameData.resGlowAG
     end
 
     local function _resGlowStart(button)
@@ -1527,10 +1527,10 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
 
     -- Raw FFD read (not GetFFD): stopping must never allocate state for a button that never glowed.
     local function _resGlowStop(button)
-        local skinData = button and FFD[button]
-        local shade = skinData and skinData.resGlow
+        local frameData = button and FFD[button]
+        local shade = frameData and frameData.resGlow
         if shade then
-            if skinData.resGlowAG then skinData.resGlowAG:Stop() end
+            if frameData.resGlowAG then frameData.resGlowAG:Stop() end
             shade:Hide()
         end
     end
@@ -1616,16 +1616,16 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
     local _PV_SCORE = 2850
     local _PV_MOUNT_SPELL = 458 -- Brown Horse
 
-    local function _pvLine(tip, textValue, color)
+    local function _pvLine(tip, text, color)
         if color then
-            tip:AddLine(textValue, color.r, color.g, color.b)
+            tip:AddLine(text, color.r, color.g, color.b)
         else
-            tip:AddLine(textValue, 1, 1, 1)
+            tip:AddLine(text, 1, 1, 1)
         end
     end
 
     local function _pvPaint()
-        local tip, hostFrame = _pv.tt, _pv.parent
+        local tip, parent = _pv.tt, _pv.parent
         if not tip then return end
         local saved = CludesUIDB or {}
         local on = _tipsOn()
@@ -1634,7 +1634,7 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
         local Loc = CUI.L
         if _pv.place then _pv.place(tip) end
         -- SetOwner clears the lines and re-owns the tooltip after the header was hidden.
-        tip:SetOwner(hostFrame, "ANCHOR_NONE")
+        tip:SetOwner(parent, "ANCHOR_NONE")
 
         local _, classFile = UnitClass("player")
         local classColor = classFile and _RAID_CC and _RAID_CC[classFile]
@@ -1666,9 +1666,9 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
         if posX.tooltipCompactLevel then
             _pvLine(tip, CUI.ColorText(lvl, red, green, blue) .. " " .. race)
         else
-            local textValue = UNIT_TYPE_LEVEL_TEMPLATE:format(lvl, race)
-            if red then textValue = textValue:gsub("%d+", CUI.ColorText("%0", red, green, blue), 1) end
-            _pvLine(tip, textValue)
+            local text = UNIT_TYPE_LEVEL_TEMPLATE:format(lvl, race)
+            if red then text = text:gsub("%d+", CUI.ColorText("%0", red, green, blue), 1) end
+            _pvLine(tip, text)
         end
 
         local className = UnitClass("player") or ""
@@ -1743,8 +1743,8 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
             if payload.configBorder then payload.configBorder:Hide() end
             local nm = tip:GetName()
             for i = 1, tip:NumLines() do
-                local leftX, right = _G[nm .. "TextLeft" .. i], _G[nm .. "TextRight" .. i]
-                if leftX then leftX:SetFontObject(i == 1 and GameTooltipHeaderText or GameTooltipText) end
+                local leftLine, right = _G[nm .. "TextLeft" .. i], _G[nm .. "TextRight" .. i]
+                if leftLine then leftLine:SetFontObject(i == 1 and GameTooltipHeaderText or GameTooltipText) end
                 if right then right:SetFontObject(GameTooltipText) end
             end
         end
@@ -1797,16 +1797,16 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
 
     -- Shows the sample under parent and paints it. place(tt) runs before the
     -- paint (scale it), place(tt, w, h) after it (anchor it, size the header).
-    function CUI.ShowTooltipPreview(hostFrame, place)
+    function CUI.ShowTooltipPreview(parent, place)
         if not _pv.tt then
-            _pv.tt = CreateFrame("GameTooltip", "CludesUITooltipPreview", hostFrame, "SharedTooltipTemplate")
+            _pv.tt = CreateFrame("GameTooltip", "CludesUITooltipPreview", parent, "SharedTooltipTemplate")
             _pv.tt:SetClampedToScreen(false)
         end
         local tip = _pv.tt
-        tip:SetParent(hostFrame)
-        tip:SetFrameStrata(hostFrame:GetFrameStrata())
-        tip:SetFrameLevel(hostFrame:GetFrameLevel() + 5)
-        _pv.parent, _pv.place = hostFrame, place
+        tip:SetParent(parent)
+        tip:SetFrameStrata(parent:GetFrameStrata())
+        tip:SetFrameLevel(parent:GetFrameLevel() + 5)
+        _pv.parent, _pv.place = parent, place
         _pvPaint()
         return tip
     end
@@ -1817,14 +1817,14 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
     -- dims, as the live popups wait for the reload.
     local _pp = {} -- f, place
 
-    local function _ppButton(frame, textValue)
+    local function _ppButton(frame, text)
         local widget = CreateFrame("Button", nil, frame)
         widget:SetSize(128, 21)
         widget:EnableMouse(false)
         widget:SetNormalTexture("Interface\\Buttons\\UI-DialogBox-Button-Up")
         widget:GetNormalTexture():SetTexCoord(0, 1, 0, 0.71875)
         widget:SetNormalFontObject(GameFontNormal)
-        widget:SetText(textValue)
+        widget:SetText(text)
         return widget
     end
 
@@ -1846,10 +1846,10 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
     end
 
     -- Same contract as ShowTooltipPreview. Named: _popupSkin builds child names from it.
-    function CUI.ShowPopupPreview(hostFrame, place)
+    function CUI.ShowPopupPreview(parent, place)
         local frame = _pp.f
         if not frame then
-            frame = CreateFrame("Frame", "CludesUIPopupPreview", hostFrame)
+            frame = CreateFrame("Frame", "CludesUIPopupPreview", parent)
             frame.which = "RESURRECT"
             local backdrop = frame:CreateTexture(nil, "BACKGROUND")
             backdrop:SetAtlas("UI-DialogBox-Background-Dark")
@@ -1865,9 +1865,9 @@ local FFD, GetFFD = Inner.FFD, Inner.GetFFD; -----------------------------------
             frame:SetSize(320, 16 + frame.text:GetStringHeight() + 16 + 21 + 16)
             _pp.f = frame
         end
-        frame:SetParent(hostFrame)
-        frame:SetFrameStrata(hostFrame:GetFrameStrata())
-        frame:SetFrameLevel(hostFrame:GetFrameLevel() + 5)
+        frame:SetParent(parent)
+        frame:SetFrameStrata(parent:GetFrameStrata())
+        frame:SetFrameLevel(parent:GetFrameLevel() + 5)
         _pp.place = place
         _ppPaint()
         return frame

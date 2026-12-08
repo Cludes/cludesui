@@ -65,26 +65,26 @@ local slotGrid = {
 -- client never frees frames or font strings, so recreating them on every
 -- pass would grow the widget count for the rest of the session.
 local function CUI_ClearSlotLabels(slotFrame)
-    local skinData = GetFFD(slotFrame)
-    if skinData.iLvlText then
-        skinData.iLvlText:Hide()
-        skinData.cachedILvlText = skinData.iLvlText
-        skinData.iLvlText = nil
+    local frameData = GetFFD(slotFrame)
+    if frameData.iLvlText then
+        frameData.iLvlText:Hide()
+        frameData.cachedILvlText = frameData.iLvlText
+        frameData.iLvlText = nil
     end
-    if skinData.enchantText then
-        skinData.enchantText:Hide()
-        skinData.cachedEnchantText = skinData.enchantText
-        skinData.enchantText = nil
+    if frameData.enchantText then
+        frameData.enchantText:Hide()
+        frameData.cachedEnchantText = frameData.enchantText
+        frameData.enchantText = nil
     end
-    if skinData.enchantHoverFrame then
-        skinData.enchantHoverFrame:Hide()
-        skinData.cachedEnchantHover = skinData.enchantHoverFrame
-        skinData.enchantHoverFrame = nil
+    if frameData.enchantHoverFrame then
+        frameData.enchantHoverFrame:Hide()
+        frameData.cachedEnchantHover = frameData.enchantHoverFrame
+        frameData.enchantHoverFrame = nil
     end
-    if skinData.upgradeText then
-        skinData.upgradeText:Hide()
-        skinData.cachedUpgradeText = skinData.upgradeText
-        skinData.upgradeText = nil
+    if frameData.upgradeText then
+        frameData.upgradeText:Hide()
+        frameData.cachedUpgradeText = frameData.upgradeText
+        frameData.upgradeText = nil
     end
 end
 
@@ -772,8 +772,8 @@ local function SkinInspectSheet()
                 CUI.PanelPP.CreateBorder(slotFrame, borderR, borderG, borderB, 1, 2, "OVERLAY", 7)
             end
 
-            local hostFrame = slotFrame:GetParent()
-            if hostFrame then hostFrame:Show() end
+            local parent = slotFrame:GetParent()
+            if parent then parent:Show() end
         end
     end
 
@@ -1229,18 +1229,18 @@ end
 -- If the user has pinned the character sheet with the Shifter, that is respected (it
 -- stays put) and the inspect window yields instead; if both are pinned, neither moves.
 local function SyncDock()
-    local insp, castFrame = InspectFrame, _G.CharacterFrame
-    if not insp or not castFrame then return end
+    local insp, charFrame = InspectFrame, _G.CharacterFrame
+    if not insp or not charFrame then return end
     if CludesUIDB and (CludesUIDB.themedInspectSheet == false or CUI.BlizzWindowSkinsKilled()) then
         return
     end
 
-    if not (insp:IsShown() and castFrame:IsShown()) then
+    if not (insp:IsShown() and charFrame:IsShown()) then
         _ignoreSP = true
-        if _moved[castFrame] then
-            _moved[castFrame] = nil
-            RestorePoint(castFrame)
-            _savedPoint[castFrame] = nil
+        if _moved[charFrame] then
+            _moved[charFrame] = nil
+            RestorePoint(charFrame)
+            _savedPoint[charFrame] = nil
         end
         if _moved[insp] then
             _moved[insp] = nil
@@ -1253,9 +1253,9 @@ local function SyncDock()
 
     local dragHandle, anchorFrame
     if not ShifterPinned("CharacterFrame") then
-        dragHandle, anchorFrame = castFrame, insp
+        dragHandle, anchorFrame = charFrame, insp
     elseif not ShifterPinned("InspectFrame") then
-        dragHandle, anchorFrame = insp, castFrame
+        dragHandle, anchorFrame = insp, charFrame
     else
         return
     end
@@ -1431,9 +1431,9 @@ if CUI then
                 end
             end
         end
-        local nowTime = GetTime()
-        if waiting and nowTime - (waitStart or nowTime) < WAIT_SECS then
-            waitStart = waitStart or nowTime
+        local now = GetTime()
+        if waiting and now - (waitStart or now) < WAIT_SECS then
+            waitStart = waitStart or now
             dataWatch:RegisterEvent("GET_ITEM_INFO_RECEIVED")
             dataWatch:RegisterEvent("TOOLTIP_DATA_UPDATE")
         else

@@ -390,20 +390,20 @@ do
         gmBg:SetAllPoints()
         gmBg:SetColorTexture(RS.BG_R, RS.BG_G, RS.BG_B, RS.QT_ALPHA)
         local function ApplyButtonStyle(button)
-            local skinData = GetFFD(button)
+            local frameData = GetFFD(button)
             -- Blizzard's pooled buttons keep skin data in this addon's FFD; CUI's two custom
             -- Game Menu buttons are created by the parent addon and keep theirs in ITS FFD. Fall back to that store so live option changes also reach the CludesUI button.
-            if not skinData.gameMenuInset and CUI._GetFFD then skinData = CUI._GetFFD(button) end
-            if not skinData.gameMenuInset then return end
+            if not frameData.gameMenuInset and CUI._GetFFD then frameData = CUI._GetFFD(button) end
+            if not frameData.gameMenuInset then return end
             local color = CludesUIDB and CludesUIDB.popupMenuButtonBackgroundColor
                 or { r = 0.1, g = 0.1, b = 0.1, a = 0.8 }
-            skinData.gameMenuButtonBg:SetColorTexture(
+            frameData.gameMenuButtonBg:SetColorTexture(
                 color.r,
                 color.g,
                 color.b,
                 color.a == nil and 0.8 or color.a
             )
-            CUI._applyBlizzardConfiguredBorder(skinData.gameMenuInset, "popupMenuButton", 1)
+            CUI._applyBlizzardConfiguredBorder(frameData.gameMenuInset, "popupMenuButton", 1)
             local fontStr = button:GetFontString()
             -- Native mode keeps Blizzard's own gold on our dark inset.
             if fontStr and CUI._getPopupMenuElementMode() ~= "native" then

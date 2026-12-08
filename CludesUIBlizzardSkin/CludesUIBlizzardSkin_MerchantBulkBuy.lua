@@ -57,10 +57,10 @@ local function BagRoom(itemId, stackSize)
         end
         if fits then
             for slot = 1, C_Container.GetContainerNumSlots(bag) do
-                local ident = C_Container.GetContainerItemID(bag, slot)
-                if not ident then
+                local itemID = C_Container.GetContainerItemID(bag, slot)
+                if not itemID then
                     room = room + stackSize
-                elseif ident == itemId then
+                elseif itemID == itemId then
                     local details = C_Container.GetContainerItemInfo(bag, slot)
                     local free = max(stackSize - (details and details.stackCount or stackSize), 0)
                     room = room + free
@@ -195,11 +195,11 @@ end
 
 -- The window's onChange: the total for the amount, Buy only with one to buy.
 local function ShowCost(qty)
-    local skinData = dialog
-    skinData._extra:SetText(
-        CludesUI.Lf("Total: %s", CostText(skinData._index, skinData._info, qty / skinData._step))
+    local dlg = dialog
+    dlg._extra:SetText(
+        CludesUI.Lf("Total: %s", CostText(dlg._index, dlg._info, qty / dlg._step))
     )
-    local buy = skinData._buttons.buy
+    local buy = dlg._buttons.buy
     buy:SetEnabled(qty > 0)
     buy:SetAlpha(qty > 0 and 1 or 0.3)
 end
@@ -207,38 +207,38 @@ end
 -- Re-reads the item after a merchant repaint (paging, the Buyback tab, stock
 -- or money changes) and closes the window once its button moved on.
 local function Refresh()
-    local skinData = dialog
-    local index, ownerFrame = skinData._index, skinData._owner
+    local dlg = dialog
+    local index, ownerFrame = dlg._index, dlg._owner
     local details = (MerchantFrame.selectedTab or 1) == 1 and C_MerchantFrame.GetItemInfo(index)
     if
         not details
-        or GetMerchantItemID(index) ~= skinData._itemID
+        or GetMerchantItemID(index) ~= dlg._itemID
         or not ownerFrame:IsVisible()
         or ownerFrame:GetID() ~= index
     then
-        skinData:Hide()
+        dlg:Hide()
         return
     end
-    skinData._info = details
+    dlg._info = details
     local step = max(details.stackCount, 1)
-    skinData:SetRange(
+    dlg:SetRange(
         step,
-        MaxBundles(index, details, skinData._itemID, step, skinData._stackSize) * step,
-        skinData._chunk
+        MaxBundles(index, details, dlg._itemID, step, dlg._stackSize) * step,
+        dlg._chunk
     )
-    if skinData._eb:HasFocus() and skinData._eb:GetNumber() <= skinData._max then
-        ShowCost(skinData:Current())
+    if dlg._eb:HasFocus() and dlg._eb:GetNumber() <= dlg._max then
+        ShowCost(dlg:Current())
     else
-        skinData:SetValue(skinData:Current())
+        dlg:SetValue(dlg:Current())
     end
 end
 
 local function DoBuy()
-    local skinData = dialog
-    local qty = skinData:Current()
+    local dlg = dialog
+    local qty = dlg:Current()
     local index, itemId, step, chunk, details =
-        skinData._index, skinData._itemID, skinData._step, skinData._chunk, skinData._info
-    skinData:Hide()
+        dlg._index, dlg._itemID, dlg._step, dlg._chunk, dlg._info
+    dlg:Hide()
     if qty < step then return end
     local bundles = qty / step
     local function start()
@@ -285,10 +285,10 @@ end
 
 -- +1 Stack: up to the next full stack, at least one more purchase.
 local function NextStack()
-    local skinData = dialog
-    local current = skinData:Current()
-    local num = (floor(current / skinData._stackSize) + 1) * skinData._stackSize
-    if floor(num / skinData._step) * skinData._step <= current then num = current + skinData._step end
+    local dlg = dialog
+    local current = dlg:Current()
+    local num = (floor(current / dlg._stackSize) + 1) * dlg._stackSize
+    if floor(num / dlg._step) * dlg._step <= current then num = current + dlg._step end
     return num
 end
 
@@ -299,23 +299,23 @@ local function Accent(s)
 end
 
 -- A Max tooltip amount: purchases shown in items, in the accent when it is the limit.
-local function LimitAmount(bundles, topY)
+local function LimitAmount(bundles, cap)
     local s = tostring(bundles * dialog._step)
-    return bundles == topY and Accent(s) or s
+    return bundles == cap and Accent(s) or s
 end
 
 -- Max's tooltip: what the bags, the money and the stock each allow.
 local function MaxTip()
-    local skinData, lim = dialog, limits
-    local topY = floor(skinData._max / skinData._step)
-    local text = CludesUI.Lf("You can buy: %s", Accent(skinData._max))
+    local dlg, lim = dialog, limits
+    local cap = floor(dlg._max / dlg._step)
+    local text = CludesUI.Lf("You can buy: %s", Accent(dlg._max))
         .. "\n"
-        .. CludesUI.Lf("You can fit: %s", LimitAmount(lim.fit, topY))
+        .. CludesUI.Lf("You can fit: %s", LimitAmount(lim.fit, cap))
     if lim.afford ~= math.huge then
-        text = text .. "\n" .. CludesUI.Lf("You can afford: %s", LimitAmount(lim.afford, topY))
+        text = text .. "\n" .. CludesUI.Lf("You can afford: %s", LimitAmount(lim.afford, cap))
     end
     if lim.stock >= 0 then
-        text = text .. "\n" .. CludesUI.Lf("Vendor has: %s", LimitAmount(lim.stock, topY))
+        text = text .. "\n" .. CludesUI.Lf("Vendor has: %s", LimitAmount(lim.stock, cap))
     end
     return text
 end
@@ -323,11 +323,11 @@ end
 -- +1 Stack's tooltip: where a click takes the amount, the stack size, and the
 -- room left in the partial stacks already in the bags.
 local function StackTip()
-    local skinData = dialog
-    local num = floor(min(NextStack(), skinData._max) / skinData._step) * skinData._step
+    local dlg = dialog
+    local num = floor(min(NextStack(), dlg._max) / dlg._step) * dlg._step
     local text = CludesUI.Lf("+1 Stack goes to: %s", Accent(max(num, 0)))
         .. "\n"
-        .. CludesUI.Lf("Stack size: %d", skinData._stackSize)
+        .. CludesUI.Lf("Stack size: %d", dlg._stackSize)
     if limits.partial > 0 then
         text = text .. "\n" .. CludesUI.Lf("Room in partial stacks: %d", limits.partial)
     end
@@ -343,16 +343,16 @@ end
 -- Blizzard Skins+' look on the shared quantity window: the theme's surface,
 -- border, close button and edit box, popup buttons in the theme's font.
 local SKIN = {
-    frame = function(skinData)
-        Skin.SolidTex(skinData, "BACKGROUND", Theme.bgR, Theme.bgG, Theme.bgB, 1):SetAllPoints()
-        Skin.AddBorder(skinData)
+    frame = function(dlg)
+        Skin.SolidTex(dlg, "BACKGROUND", Theme.bgR, Theme.bgG, Theme.bgB, 1):SetAllPoints()
+        Skin.AddBorder(dlg)
     end,
     font = function(fontStr, size) Skin.Font(fontStr, nil, nil, nil, size) end,
-    button = function(hostFrame, wid, hgt, labelText)
+    button = function(parent, wid, hgt, labelText)
         local button = CUI.MakePopupButton(
-            hostFrame,
+            parent,
             "CENTER",
-            hostFrame,
+            parent,
             "CENTER",
             0,
             0,

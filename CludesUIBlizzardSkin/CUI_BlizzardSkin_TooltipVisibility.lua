@@ -445,9 +445,9 @@ do
                         end
                     end
                     if not widget.GetParent then break end
-                    local okParent, hostFrame = pcall(widget.GetParent, widget)
-                    if not okParent or IsFrameForbidden(hostFrame) then break end
-                    widget = hostFrame
+                    local okParent, parent = pcall(widget.GetParent, widget)
+                    if not okParent or IsFrameForbidden(parent) then break end
+                    widget = parent
                 end
             end
         end

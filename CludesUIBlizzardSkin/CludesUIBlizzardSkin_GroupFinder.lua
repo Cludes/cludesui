@@ -78,19 +78,19 @@ local function StripAgain()
     for widget, keep in pairs(_restrip) do
         if widget and not widget:IsForbidden() then
             local keyName = (type(keep) == "table") and keep or nil
-            local skinData = FFD[widget]
+            local frameData = FFD[widget]
             -- Protect every texture we created ourselves: the backdrop pieces,
             -- the hover highlight, and state bars. Without this the re-strip
             -- pass zeroes our own hover/selection art along with Blizzard's.
-            if skinData then
+            if frameData then
                 keyName = keyName or {}
-                if skinData.bg then keyName[skinData.bg] = true end
-                if skinData.bgOverlay then keyName[skinData.bgOverlay] = true end
-                if skinData.topBar then keyName[skinData.topBar] = true end
-                if skinData.hover then keyName[skinData.hover] = true end
-                if skinData.selWash then keyName[skinData.selWash] = true end
-                if skinData.leftWash then keyName[skinData.leftWash] = true end
-                if skinData.leftSep then keyName[skinData.leftSep] = true end
+                if frameData.bg then keyName[frameData.bg] = true end
+                if frameData.bgOverlay then keyName[frameData.bgOverlay] = true end
+                if frameData.topBar then keyName[frameData.topBar] = true end
+                if frameData.hover then keyName[frameData.hover] = true end
+                if frameData.selWash then keyName[frameData.selWash] = true end
+                if frameData.leftWash then keyName[frameData.leftWash] = true end
+                if frameData.leftSep then keyName[frameData.leftSep] = true end
             end
             -- AdoptShell's Modern flat backdrop (the style's only background)
             -- lives in the ENGINE's table.
@@ -113,26 +113,26 @@ end
 local BG_ASPECT = 561 / 433
 local function SkinAtlasPanel(widget)
     if not widget or widget:IsForbidden() then return end
-    local skinData = GetFFD(widget)
+    local frameData = GetFFD(widget)
     local keep = {}
-    if skinData.bg then keep[skinData.bg] = true end
-    if skinData.bgOverlay then keep[skinData.bgOverlay] = true end
-    if skinData.topBar then keep[skinData.topBar] = true end
-    if skinData.leftWash then keep[skinData.leftWash] = true end
-    if skinData.leftSep then keep[skinData.leftSep] = true end
+    if frameData.bg then keep[frameData.bg] = true end
+    if frameData.bgOverlay then keep[frameData.bgOverlay] = true end
+    if frameData.topBar then keep[frameData.topBar] = true end
+    if frameData.leftWash then keep[frameData.leftWash] = true end
+    if frameData.leftSep then keep[frameData.leftSep] = true end
     local ed = EngineFFD[widget]
     if ed and ed.modernBg then keep[ed.modernBg] = true end
     FadeRegions(widget, keep)
     Register(widget, true)
-    if not skinData.bg then
+    if not frameData.bg then
         local backdrop = widget:CreateTexture(nil, "BACKGROUND", nil, -8)
         backdrop:SetTexture("Interface\\AddOns\\CludesUI\\media\\modern_blizz.png")
         backdrop:SetAllPoints(widget)
-        skinData.bg = backdrop
+        frameData.bg = backdrop
         local overlayFrame = widget:CreateTexture(nil, "BACKGROUND", nil, -7)
         overlayFrame:SetColorTexture(0, 0, 0, 0.62)
         overlayFrame:SetAllPoints(widget)
-        skinData.bgOverlay = overlayFrame
+        frameData.bgOverlay = overlayFrame
 
         -- Black top bar behind the window title, matching the engine shell's
         -- strip. Sits above both style backdrops (-8/-7/-6) and below content.
@@ -141,7 +141,7 @@ local function SkinAtlasPanel(widget)
         topBar:SetPoint("TOPLEFT")
         topBar:SetPoint("TOPRIGHT")
         topBar:SetHeight(25)
-        skinData.topBar = topBar
+        frameData.topBar = topBar
 
         local BASE_L, BASE_R, BASE_T, BASE_B = 0.25, 1, 0, 0.75
         local BASE_U, BASE_V = BASE_R - BASE_L, BASE_B - BASE_T
@@ -177,7 +177,7 @@ local function SkinAtlasPanel(widget)
     -- Register with the window-style system so the Modern flat backdrop can
     -- live-swap in for the atlas when the user picks Modern for this window.
     if mod.WSkin and mod.WSkin.AdoptShell then
-        mod.WSkin.AdoptShell("lfg", widget, skinData.bg, skinData.bgOverlay)
+        mod.WSkin.AdoptShell("lfg", widget, frameData.bg, frameData.bgOverlay)
     end
 end
 
@@ -186,12 +186,12 @@ end
 local function SkinFinderPanel(widget, options)
     if not widget or widget:IsForbidden() then return end
     options = options or {}
-    local skinData = GetFFD(widget)
+    local frameData = GetFFD(widget)
     local keep = {}
-    if skinData.bg then keep[skinData.bg] = true end
+    if frameData.bg then keep[frameData.bg] = true end
     FadeRegions(widget, keep)
     Register(widget, true)
-    if not skinData.bg and not options.noBg then
+    if not frameData.bg and not options.noBg then
         local red, green, blue, a = Theme.bgR, Theme.bgG, Theme.bgB, Theme.bgA
         if options.inset then
             red, green, blue, a = Theme.insetR, Theme.insetG, Theme.insetB, Theme.insetA
@@ -199,7 +199,7 @@ local function SkinFinderPanel(widget, options)
         local backdrop = widget:CreateTexture(nil, "BACKGROUND", nil, -7)
         backdrop:SetColorTexture(red, green, blue, a)
         backdrop:SetAllPoints(widget)
-        skinData.bg = backdrop
+        frameData.bg = backdrop
     end
     if not options.noBorder then AddBorder(widget) end
 end
@@ -218,9 +218,9 @@ end
 -- regions (e.g. {"Icon"}); never reads any data.
 local function StyleButton(button, keepKeys)
     if not button or button:IsForbidden() then return end
-    local skinData = GetFFD(button)
-    if skinData.skinned then return end
-    skinData.skinned = true
+    local frameData = GetFFD(button)
+    if frameData.skinned then return end
+    frameData.skinned = true
 
     local keep = {}
     if keepKeys then
@@ -247,12 +247,12 @@ local function StyleButton(button, keepKeys)
 
     local fillTex = SolidTex(button, "BACKGROUND", Theme.bgR, Theme.bgG, Theme.bgB, Theme.bgA)
     fillTex:SetAllPoints(button)
-    skinData.bg = fillTex
+    frameData.bg = fillTex
     AddBorder(button)
 
     local hover = SolidTex(button, "HIGHLIGHT", 1, 1, 1, 0.1)
     hover:SetAllPoints(button)
-    skinData.hover = hover
+    frameData.hover = hover
 
     -- Button labels keep Blizzard's font (no-font widget policy).
     Register(button, keep)
@@ -263,8 +263,8 @@ end
 -- lifting every point, not just the first.
 local function LiftButton(button)
     if not button or button:IsForbidden() then return end
-    local skinData = GetFFD(button)
-    if skinData.lifted then return end
+    local frameData = GetFFD(button)
+    if frameData.lifted then return end
     local num = button:GetNumPoints() or 0
     if num < 1 then return end
     local pts = {}
@@ -273,7 +273,7 @@ local function LiftButton(button)
         if not point then return end
         pts[idx] = { point, relTo, relPoint, posX or 0, (posY or 0) + 5 }
     end
-    skinData.lifted = true
+    frameData.lifted = true
     button:ClearAllPoints()
     for idx = 1, #pts do
         local anchor = pts[idx]
@@ -284,8 +284,8 @@ end
 -- Search / input box -> flat block, keep the magnifier + clear button art.
 local function StyleEditBox(editField)
     if not editField or editField:IsForbidden() then return end
-    local skinData = GetFFD(editField)
-    if skinData.bg then return end
+    local frameData = GetFFD(editField)
+    if frameData.bg then return end
     FadeRegions(editField)
     for _, keyName in ipairs({ "Left", "Right", "Middle" }) do
         local region = editField[keyName]
@@ -293,7 +293,7 @@ local function StyleEditBox(editField)
     end
     local fillTex = SolidTex(editField, "BACKGROUND", 0.02, 0.02, 0.02, 1)
     fillTex:SetAllPoints(editField)
-    skinData.bg = fillTex
+    frameData.bg = fillTex
     AddBorder(editField, 0.25, 0.25, 0.25, 1)
 end
 
@@ -304,9 +304,9 @@ end
 -- always mirrors the real value (no writing to the Blizzard frame's table).
 local function SkinCheckbox(checkBtn)
     if not checkBtn or checkBtn:IsForbidden() then return end
-    local skinData = GetFFD(checkBtn)
-    if skinData.skinned then return end
-    skinData.skinned = true
+    local frameData = GetFFD(checkBtn)
+    if frameData.skinned then return end
+    frameData.skinned = true
     local regionList = { checkBtn:GetRegions() }
     for idx = 1, #regionList do
         local region = regionList[idx]
@@ -329,7 +329,7 @@ local function SkinCheckbox(checkBtn)
     boxF:SetPoint("LEFT", checkBtn, "LEFT", 4, 0)
     local fillTex = SolidTex(boxF, "BACKGROUND", 0.02, 0.02, 0.02, 1)
     fillTex:SetAllPoints(boxF)
-    skinData.bg = fillTex
+    frameData.bg = fillTex
     AddBorder(boxF, 0.25, 0.25, 0.25, 1)
     local tickTex = boxF:CreateTexture(nil, "OVERLAY")
     tickTex:SetPoint("TOPLEFT", 3, -3)
@@ -375,9 +375,9 @@ end
 -- dropdown template changes shape across builds; a mismatch simply no-ops.
 local function SkinDropdown(dropdown)
     if not dropdown or dropdown:IsForbidden() then return end
-    local skinData = GetFFD(dropdown)
-    if skinData.skinned then return end
-    skinData.skinned = true
+    local frameData = GetFFD(dropdown)
+    if frameData.skinned then return end
+    frameData.skinned = true
     FadeRegions(dropdown)
     -- Legacy UIDropDownMenu textures, if present.
     local name = dropdown.GetName and dropdown:GetName()
@@ -391,28 +391,28 @@ local function SkinDropdown(dropdown)
     if dropdown.Texture then dropdown.Texture:SetAlpha(0) end
     local fillTex = SolidTex(dropdown, "BACKGROUND", Theme.bgR, Theme.bgG, Theme.bgB, Theme.bgA)
     fillTex:SetAllPoints(dropdown)
-    skinData.bg = fillTex
+    frameData.bg = fillTex
     AddBorder(dropdown, 0.25, 0.25, 0.25, 1)
     -- Slight lighten on hover.
     local hover = SolidTex(dropdown, "HIGHLIGHT", 1, 1, 1, 0.05)
     hover:SetAllPoints(dropdown)
-    skinData.hover = hover
+    frameData.hover = hover
     -- Our own arrow on the right (Blizzard's is faded with the rest).
     -- Sized to the atlas's native 62x44 aspect.
     local arrowTex = dropdown:CreateTexture(nil, "OVERLAY")
     arrowTex:SetAtlas("Azerite-PointingArrow")
     arrowTex:SetSize(14, 10)
     arrowTex:SetPoint("RIGHT", dropdown, "RIGHT", -6, 0)
-    skinData.arrow = arrowTex
+    frameData.arrow = arrowTex
 end
 
 -- MinimalScrollBar -> strip track/arrows; the thumb becomes a slim 5px white
 -- strip centered in the thumb's hit area (the house scrollbar look).
 local function StyleScrollBar(scrollBar)
     if not scrollBar or scrollBar:IsForbidden() then return end
-    local skinData = GetFFD(scrollBar)
-    if skinData.skinned then return end
-    skinData.skinned = true
+    local frameData = GetFFD(scrollBar)
+    if frameData.skinned then return end
+    frameData.skinned = true
     for _, keyName in ipairs({ "Back", "Forward" }) do
         local b = scrollBar[keyName]
         if b then
@@ -440,8 +440,8 @@ local SkinCloseButton = Skin.CloseButton
 -- active). Visuals driven by UpdateTabVisuals (reads PVEFrame.selectedTab).
 local function SkinTab(tabBtn)
     if not tabBtn or tabBtn:IsForbidden() then return end
-    local skinData = GetFFD(tabBtn)
-    if skinData.bg then return end
+    local frameData = GetFFD(tabBtn)
+    if frameData.bg then return end
     local regionList = { tabBtn:GetRegions() }
     for jdx = 1, #regionList do
         local region = regionList[jdx]
@@ -456,15 +456,15 @@ local function SkinTab(tabBtn)
     local highlight = tabBtn.GetHighlightTexture and tabBtn:GetHighlightTexture()
     if highlight then highlight:SetTexture("") end
 
-    skinData.bg = SolidTex(tabBtn, "BACKGROUND", 0.068, 0.056, 0.052, 1)
-    skinData.bg:SetAllPoints()
+    frameData.bg = SolidTex(tabBtn, "BACKGROUND", 0.068, 0.056, 0.052, 1)
+    frameData.bg:SetAllPoints()
 
     local activeHL = tabBtn:CreateTexture(nil, "ARTWORK", nil, -6)
     activeHL:SetAllPoints()
     activeHL:SetColorTexture(1, 1, 1, 0.02)
     activeHL:SetBlendMode("ADD")
     activeHL:Hide()
-    skinData.activeHL = activeHL
+    frameData.activeHL = activeHL
 
     local blizLabel = tabBtn.GetFontString and tabBtn:GetFontString()
     local labelText = (blizLabel and blizLabel:GetText()) or ""
@@ -475,9 +475,9 @@ local function SkinTab(tabBtn)
     label:SetFont(Theme.fontPath, 11, "")
     label:SetPoint("CENTER", tabBtn, "CENTER", 0, 0)
     label:SetText(labelText)
-    skinData.label = label
+    frameData.label = label
     hooksecurefunc(tabBtn, "SetText", function(_, newText)
-        if newText and skinData.label then skinData.label:SetText(newText) end
+        if newText and frameData.label then frameData.label:SetText(newText) end
     end)
 
     local underlineTex = tabBtn:CreateTexture(nil, "OVERLAY", nil, 6)
@@ -502,7 +502,7 @@ local function SkinTab(tabBtn)
         CUI.RegAccent({ type = "solid", obj = underlineTex, a = 1 })
     end
     underlineTex:Hide()
-    skinData.underline = underlineTex
+    frameData.underline = underlineTex
 end
 
 local _gfLooksHooked = false
@@ -511,13 +511,13 @@ local _gfLooksHooked = false
 -- is anchored to PVEFrame, so without this it persists onto the Mythic+ tab
 -- (which has no rail). Gate its visibility on a rail-owning frame being shown.
 local function UpdateRailZone()
-    local skinData = PVEFrame and FFD[PVEFrame]
-    if not skinData then return end
+    local frameData = PVEFrame and FFD[PVEFrame]
+    if not frameData then return end
     local show = (GroupFinderFrame and GroupFinderFrame:IsShown())
         or (_G.PVPUIFrame and _G.PVPUIFrame:IsShown())
         or false
-    if skinData.leftWash then skinData.leftWash:SetShown(show and true or false) end
-    if skinData.leftSep then skinData.leftSep:SetShown(show and true or false) end
+    if frameData.leftWash then frameData.leftWash:SetShown(show and true or false) end
+    if frameData.leftSep then frameData.leftSep:SetShown(show and true or false) end
 end
 
 local function PaintTabs()
@@ -527,12 +527,12 @@ local function PaintTabs()
     local barsOn = not (mod.WSkin and mod.WSkin.AccentBarShown) or mod.WSkin.AccentBarShown()
     for idx = 1, 4 do
         local tabBtn = _G["PVEFrameTab" .. idx]
-        local skinData = tabBtn and FFD[tabBtn]
-        if skinData then
+        local frameData = tabBtn and FFD[tabBtn]
+        if frameData then
             local isActive = (sel == idx)
-            if skinData.label then skinData.label:SetTextColor(1, 1, 1, isActive and 1 or 0.5) end
-            if skinData.underline then skinData.underline:SetShown(isActive and barsOn) end
-            if skinData.activeHL then skinData.activeHL:SetShown(isActive) end
+            if frameData.label then frameData.label:SetTextColor(1, 1, 1, isActive and 1 or 0.5) end
+            if frameData.underline then frameData.underline:SetShown(isActive and barsOn) end
+            if frameData.activeHL then frameData.activeHL:SetShown(isActive) end
         end
     end
     if not _gfLooksHooked and mod.WSkin and mod.WSkin.OnLooksChanged then
@@ -554,8 +554,8 @@ end
 -- Re-apply a rail button's converted anchors from its stored spec. Chained
 -- buttons hang off the previous button; the chain root pins to the rail wash.
 local function ApplyRailAnchors(button)
-    local skinData = FFD[button]
-    local a = skinData and skinData.railAnchors
+    local frameData = FFD[button]
+    local a = frameData and frameData.railAnchors
     if not a then return end
     button:ClearAllPoints()
     if a.rel then
@@ -569,35 +569,35 @@ end
 
 local function SkinCategoryButton(button, options)
     if not button or button:IsForbidden() then return end
-    local skinData = GetFFD(button)
-    skinData.isRail = true
+    local frameData = GetFFD(button)
+    frameData.isRail = true
     -- Full-width cards: pin both side edges to the rail-column wash so every
     -- card runs edge-to-edge (offset guesses always left a gap against the
     -- stock insets). One-shot per button, retries until laid out. The chain
     -- root keeps its exact vertical seat; chained buttons keep their vertical
     -- gap (closed 10px) and ride the 12px-taller previous button down.
-    if not skinData.railWide then
+    if not frameData.railWide then
         local hgt = button:GetHeight()
         local pd = PVEFrame and FFD[PVEFrame]
         local washTex = pd and pd.leftWash
         if hgt and hgt > 10 and washTex and button:GetTop() and washTex:GetTop() then
-            skinData.railWide = true
+            frameData.railWide = true
             button:SetHeight(hgt + 12)
             local point, relTo, relPoint, posX, posY = button:GetPoint(1)
             if point and relTo and FFD[relTo] and FFD[relTo].isRail then
-                skinData.railAnchors = { rel = relTo, y = (posY or 0) + 10 }
+                frameData.railAnchors = { rel = relTo, y = (posY or 0) + 10 }
             else
-                skinData.railAnchors = { wash = washTex, y = button:GetTop() - washTex:GetTop() }
+                frameData.railAnchors = { wash = washTex, y = button:GetTop() - washTex:GetTop() }
             end
             ApplyRailAnchors(button)
             -- Blizzard re-anchors these buttons from its own layout passes
             -- (the PvP rail re-seats on every show), stomping a one-shot
             -- conversion: re-assert ours synchronously, reentry-guarded.
             hooksecurefunc(button, "SetPoint", function()
-                if skinData.inPin then return end
-                skinData.inPin = true
+                if frameData.inPin then return end
+                frameData.inPin = true
                 ApplyRailAnchors(button)
-                skinData.inPin = false
+                frameData.inPin = false
             end)
         end
     end
@@ -634,8 +634,8 @@ local function SkinCategoryButton(button, options)
             end
         end
     end
-    if skinData.skinned then return end
-    skinData.skinned = true
+    if frameData.skinned then return end
+    frameData.skinned = true
 
     local keep = {}
     -- D&R buttons use lowercase keys (icon/ring); the PvP queue buttons use
@@ -669,7 +669,7 @@ local function SkinCategoryButton(button, options)
     -- VISIBLE art reads edge-to-edge (user-measured offsets).
     cardFrame:SetPoint("TOPLEFT", button, "TOPLEFT", -6, -2)
     cardFrame:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 2, 2)
-    skinData.bg = cardFrame
+    frameData.bg = cardFrame
 
     -- Hover + active wash: subtle white clamped 3px inside the card rect
     -- (the card atlas bakes in soft transparent edges, so a wash on the full
@@ -677,14 +677,14 @@ local function SkinCategoryButton(button, options)
     local hover = SolidTex(button, "HIGHLIGHT", 1, 1, 1, 0.05)
     hover:SetPoint("TOPLEFT", cardFrame, "TOPLEFT", 3, -3)
     hover:SetPoint("BOTTOMRIGHT", cardFrame, "BOTTOMRIGHT", -3, 3)
-    skinData.hover = hover
+    frameData.hover = hover
 
     -- Held on while this category is selected.
     local selWash = SolidTex(button, "ARTWORK", 1, 1, 1, 0.05)
     selWash:SetPoint("TOPLEFT", cardFrame, "TOPLEFT", 3, -3)
     selWash:SetPoint("BOTTOMRIGHT", cardFrame, "BOTTOMRIGHT", -3, 3)
     selWash:Hide()
-    skinData.selWash = selWash
+    frameData.selWash = selWash
 
     -- Re-derive the selection visuals after Blizzard's own click handler has
     -- processed the category change.
@@ -732,9 +732,9 @@ local function SyncCategorySelection()
     local sel = ResolveRailSelection(CategoryButton, _gfSelIndex, _G.GroupFinderFrame)
     for idx = 1, 4 do
         local button = CategoryButton(idx)
-        local skinData = button and FFD[button]
-        if skinData and skinData.selWash then
-            skinData.selWash:SetShown((sel == idx or sel == button) and true or false)
+        local frameData = button and FFD[button]
+        if frameData and frameData.selWash then
+            frameData.selWash:SetShown((sel == idx or sel == button) and true or false)
         end
     end
 end
@@ -771,8 +771,8 @@ local function Skin_PVEFrame()
     -- Rail zone: 10% black wash over the LEFT sidebar column + a
     -- 1-physical-px divider on its right edge, between the rail tabs and the
     -- content. Rides the left inset's rect (the definitive rail column).
-    local skinData = GetFFD(PVEFrame)
-    if not skinData.leftWash then
+    local frameData = GetFFD(PVEFrame)
+    if not frameData.leftWash then
         local pixel = 1
         local PPx = CUI and CUI.PP
         local es = PVEFrame:GetEffectiveScale()
@@ -785,13 +785,13 @@ local function Skin_PVEFrame()
             washTex:SetPoint("TOPLEFT", PVEFrame, "TOPLEFT", 7, -62)
             washTex:SetPoint("BOTTOMRIGHT", PVEFrame, "BOTTOMLEFT", 206, 7)
         end
-        skinData.leftWash = washTex
+        frameData.leftWash = washTex
         local sep = PVEFrame:CreateTexture(nil, "ARTWORK")
         sep:SetColorTexture(0.15, 0.15, 0.15, 1)
         sep:SetWidth(pixel)
         sep:SetPoint("TOPLEFT", washTex, "TOPRIGHT", 0, 0)
         sep:SetPoint("BOTTOMLEFT", washTex, "BOTTOMRIGHT", 0, 0)
-        skinData.leftSep = sep
+        frameData.leftSep = sep
     end
 
     local pveTabs = {}
@@ -839,16 +839,16 @@ end
 local function SkinLFGCategoryButton(button)
     if not button or button:IsForbidden() then return end
     StyleButton(button)
-    local skinData = GetFFD(button)
-    if not skinData.selWash then
+    local frameData = GetFFD(button)
+    if not frameData.selWash then
         -- ARTWORK below the button label (sublevel -1) and above the fill.
         local selWash = SolidTex(button, "ARTWORK", 1, 1, 1, 0.05, -1)
         selWash:SetAllPoints(button)
         selWash:Hide()
-        skinData.selWash = selWash
+        frameData.selWash = selWash
     end
     -- Match the sidebar rail: hover + active both 0.05 white.
-    if skinData.hover then skinData.hover:SetColorTexture(1, 1, 1, 0.05) end
+    if frameData.hover then frameData.hover:SetColorTexture(1, 1, 1, 0.05) end
 end
 
 -- Is this category button the active pick? Blizzard's authoritative state is
@@ -867,9 +867,9 @@ local function UpdateLFGCategorySelection()
     local CS = LFGListFrame and LFGListFrame.CategorySelection
     if not (CS and CS.CategoryButtons) then return end
     for _, button in ipairs(CS.CategoryButtons) do
-        local skinData = FFD[button]
-        if skinData and skinData.selWash then
-            skinData.selWash:SetShown(IsLFGCategorySelected(CS, button) and true or false)
+        local frameData = FFD[button]
+        if frameData and frameData.selWash then
+            frameData.selWash:SetShown(IsLFGCategorySelected(CS, button) and true or false)
         end
     end
 end
@@ -901,11 +901,11 @@ local function Skin_LFGList()
                         and checkSkin.CategoryButtons[btnIndex]
                     if not widget or widget:IsForbidden() then return end
                     SkinLFGCategoryButton(widget)
-                    local skinData = FFD[widget]
-                    if skinData and skinData.selWash then
+                    local frameData = FFD[widget]
+                    if frameData and frameData.selWash then
                         local sel = (checkSkin.selectedCategory == categoryID)
                             and (checkSkin.selectedFilters == filters)
-                        skinData.selWash:SetShown(sel and true or false)
+                        frameData.selWash:SetShown(sel and true or false)
                     end
                 end
             )
@@ -1072,8 +1072,8 @@ local REWARD_ART = { "IconBorder", "IconOverlay", "IconOverlay2", "IconBorder2",
 -- SetID(rewardIndex) + .dungeonID / .shortageIndex identify the reward.
 local function RewardQualityColor(button)
     local did, si = button.dungeonID, button.shortageIndex
-    local ident = button.GetID and button:GetID()
-    if type(did) ~= "number" or type(ident) ~= "number" or ident <= 0 then return end
+    local id = button.GetID and button:GetID()
+    if type(did) ~= "number" or type(id) ~= "number" or id <= 0 then return end
     -- `_` is declared LOCAL rather than left to fall through to the global of
     -- that name: this runs inside Blizzard's own call stack from a hook, and a
     -- stray global write from there is exactly the kind of thing this file's
@@ -1082,10 +1082,10 @@ local function RewardQualityColor(button)
     if si ~= nil then
         if type(GetLFGDungeonShortageRewardInfo) ~= "function" then return end
         success, _, _, numItems, _, rewardType, rewardID, quality =
-            pcall(GetLFGDungeonShortageRewardInfo, did, si, ident)
+            pcall(GetLFGDungeonShortageRewardInfo, did, si, id)
     else
         if type(GetLFGDungeonRewardInfo) ~= "function" then return end
-        success, _, _, numItems, _, rewardType, rewardID, quality = pcall(GetLFGDungeonRewardInfo, did, ident)
+        success, _, _, numItems, _, rewardType, rewardID, quality = pcall(GetLFGDungeonRewardInfo, did, id)
     end
     if not success then return end
     -- Currency CONTAINERS carry their own quality, not the raw currency's.
@@ -1106,15 +1106,15 @@ local function RewardQualityColor(button)
         end
     end
     if quality == nil or issecretvalue(quality) or type(quality) ~= "number" then return end
-    local colour = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
-    if not (colour and colour.r) then return end
-    -- Achromatic qualities (poor grey, common white) are not a cue -- they read
-    -- as a colored border that happens to be grey. Same chroma test the engine
+    local qualityColor = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
+    if not (qualityColor and qualityColor.r) then return end
+    -- Achromatic qualities (poor gray, common white) are not a cue -- they read
+    -- as a colored border that happens to be gray. Same chroma test the engine
     -- applies when it reads a ring, so the two surfaces agree on what counts.
-    local hi = math.max(colour.r, colour.g, colour.b)
-    local lo = math.min(colour.r, colour.g, colour.b)
+    local hi = math.max(qualityColor.r, qualityColor.g, qualityColor.b)
+    local lo = math.min(qualityColor.r, qualityColor.g, qualityColor.b)
     if (hi - lo) <= 0.1 then return end
-    return colour.r, colour.g, colour.b
+    return qualityColor.r, qualityColor.g, qualityColor.b
 end
 
 -- One reward tile, treated exactly like a quest reward: strip the rings and the
@@ -1168,8 +1168,8 @@ end
 -- change: FadeRegions (icon kept) is the only way to reach it.
 local _iconKeep = {}
 local function SquareDungeonIcons()
-    local castFrame = _G.ChallengesFrame
-    local icons = castFrame and castFrame.DungeonIcons
+    local challenges = _G.ChallengesFrame
+    local icons = challenges and challenges.DungeonIcons
     if type(icons) ~= "table" then return end
     for idx = 1, #icons do
         local frame = icons[idx]
@@ -1195,24 +1195,24 @@ local _challengesHooked = false
 
 local function Skin_Challenges()
     if not _G.ChallengesFrame then return end
-    local castFrame = _G.ChallengesFrame
+    local challenges = _G.ChallengesFrame
     -- ChallengesFrameMixin:Update rebuilds the icon row on show and on every
     -- C_MythicPlus data refresh (icons created after the panel-skin pass would
     -- otherwise stay round), so square from the updater.
-    if not _challengesHooked and type(castFrame.Update) == "function" then
+    if not _challengesHooked and type(challenges.Update) == "function" then
         _challengesHooked = true
-        hooksecurefunc(castFrame, "Update", function()
+        hooksecurefunc(challenges, "Update", function()
             if LfgSkinOn() then SquareDungeonIcons() end
         end)
     end
-    SkinFinderPanel(castFrame, { noBg = true, noBorder = true })
+    SkinFinderPanel(challenges, { noBg = true, noBorder = true })
     -- The M+ main-area scenic backdrop (ChallengesFrame.Background + an anon
     -- BG texture) defeated every ALPHA approach we tried -- Blizzard re-raises
     -- their alpha from paths we never caught. Disabling the whole BACKGROUND
     -- draw LAYER kills them regardless of alpha (Blizzard would have to
     -- re-ENABLE the layer to bring them back, which it doesn't). Re-asserted
     -- each pass as a belt-and-braces against a future re-enable.
-    if castFrame.DisableDrawLayer then castFrame:DisableDrawLayer("BACKGROUND") end
+    if challenges.DisableDrawLayer then challenges:DisableDrawLayer("BACKGROUND") end
     if _G.ChallengesFrameInset then HideInset(_G.ChallengesFrameInset) end
     local kf = _G.ChallengesKeystoneFrame
     if kf then
@@ -1232,9 +1232,9 @@ local function SyncPvpCategory()
     local sel = ResolveRailSelection(PVPCategoryButton, _pvpSel, _G.PVPQueueFrame)
     for idx = 1, 4 do
         local button = PVPCategoryButton(idx)
-        local skinData = button and FFD[button]
-        if skinData and skinData.selWash then
-            skinData.selWash:SetShown((sel == idx or sel == button) and true or false)
+        local frameData = button and FFD[button]
+        if frameData and frameData.selWash then
+            frameData.selWash:SetShown((sel == idx or sel == button) and true or false)
         end
     end
 end
@@ -1282,14 +1282,14 @@ local function Skin_PVP()
         if hf.BonusFrame then SkinFinderPanel(hf.BonusFrame, { noBg = true, noBorder = true }) end
     end
     -- Rated (Conquest) panel.
-    local castFrame = _G.ConquestFrame
-    if castFrame then
-        SkinFinderPanel(castFrame, { noBg = true, noBorder = true })
-        local insetPx = castFrame.Inset or _G.ConquestFrameInset
+    local conquest = _G.ConquestFrame
+    if conquest then
+        SkinFinderPanel(conquest, { noBg = true, noBorder = true })
+        local insetPx = conquest.Inset or _G.ConquestFrameInset
         if insetPx then HideInset(insetPx) end
-        if castFrame.JoinButton then
-            StyleButton(castFrame.JoinButton)
-            LiftButton(castFrame.JoinButton)
+        if conquest.JoinButton then
+            StyleButton(conquest.JoinButton)
+            LiftButton(conquest.JoinButton)
         end
     end
     -- Training Grounds panel (PvP practice queue; mirrors the Honor panel).
@@ -1556,10 +1556,10 @@ local _dockingCharacterFrame = false
 
 local function DockCharacter()
     if _dockingCharacterFrame then return end
-    local castFrame = _G.CharacterFrame
+    local charFrame = _G.CharacterFrame
     local pveFrame = PVEFrame
-    if not castFrame or not pveFrame then return end
-    if not castFrame:IsShown() or not pveFrame:IsShown() then return end
+    if not charFrame or not pveFrame then return end
+    if not charFrame:IsShown() or not pveFrame:IsShown() then return end
     -- No pin check here: PVEFrame is protected, so it can never get even the
     -- strata-only fallback Shifter gives its other managed windows (that
     -- write would taint it -- see CludesUIQoL_Shifter.lua). Repositioning
@@ -1568,9 +1568,9 @@ local function DockCharacter()
     -- -pinned CharacterFrame -- their chosen SCALE is untouched, only the
     -- anchor point moves.
 
-    local checkSkin = castFrame:GetEffectiveScale() or 1
+    local checkSkin = charFrame:GetEffectiveScale() or 1
     local ues = UIParent:GetEffectiveScale() or 1
-    local wAbs = (castFrame:GetWidth() or 0) * checkSkin
+    local wAbs = (charFrame:GetWidth() or 0) * checkSkin
     local leftFrame, leftEdgeAbs = FindOutermostFrame(pveFrame, "left")
     local rightFrame, rightEdgeAbs = FindOutermostFrame(pveFrame, "right")
     local leftRoom = leftEdgeAbs
@@ -1597,7 +1597,7 @@ local function DockCharacter()
     -- decision (Shifter's scale step can reposition CharacterFrame away from our dock
     -- via ITS OWN saved-position math without leftFrame/rightFrame/ dockLeft ever
     -- changing, which a decision-only cache can't detect).
-    local curEdgeAbs = (dockLeft and (castFrame:GetRight() or 0) or (castFrame:GetLeft() or 0)) * checkSkin
+    local curEdgeAbs = (dockLeft and (charFrame:GetRight() or 0) or (charFrame:GetLeft() or 0)) * checkSkin
     if math.abs(curEdgeAbs - expectedEdgeAbs) < 1 then return end
 
     _dockingCharacterFrame = true
@@ -1612,11 +1612,11 @@ local function DockCharacter()
     -- the flag already true) -- restore the PRIOR value rather than hardcoding false,
     -- or we'd clear it while still nested inside that call, letting Shifter's own
     -- SetPoint hook see it false and recurse.
-    local shifterFFD = CludesUI._GetFFD(castFrame)
+    local shifterFFD = CludesUI._GetFFD(charFrame)
     local prevIgnoreSP = shifterFFD and shifterFFD._shIgnoreSP
     if shifterFFD then shifterFFD._shIgnoreSP = true end
-    castFrame:ClearAllPoints()
-    castFrame:SetPoint(targetPoint, targetRel, targetRelPoint, targetX, targetY)
+    charFrame:ClearAllPoints()
+    charFrame:SetPoint(targetPoint, targetRel, targetRelPoint, targetX, targetY)
     if shifterFFD then shifterFFD._shIgnoreSP = prevIgnoreSP end
     _dockingCharacterFrame = false
 end

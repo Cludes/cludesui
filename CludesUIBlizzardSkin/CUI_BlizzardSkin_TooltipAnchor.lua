@@ -47,10 +47,10 @@ end
 -- frame, so both anchor modes must leave Blizzard's anchoring alone there;
 -- IsForbidden is the only method safe to call on such a frame, so it is asked
 -- first and nothing else is touched. File scope on purpose: the cursor and fixed anchor modes (separate do-blocks) both need it.
-local function TooltipOwnerUsable(hostFrame)
-    if not hostFrame then return false end
-    local func = hostFrame.IsForbidden
-    if type(func) == "function" and func(hostFrame) then return false end
+local function TooltipOwnerUsable(owner)
+    if not owner then return false end
+    local func = owner.IsForbidden
+    if type(func) == "function" and func(owner) then return false end
     return true
 end
 
@@ -109,32 +109,32 @@ do
 
     -- Show + position the tracking frame at the pointer NOW: the OnUpdate alone only
     -- repositions it next frame, so a tooltip anchored to it and shown synchronously this frame (as the custom CDM frames do) would have no valid rect yet and render nothing.
-    local function PositionCursorFrameNow(castFrame)
-        castFrame:Show()
+    local function PositionCursorFrameNow(cursorFrame)
+        cursorFrame:Show()
         local scale = UIParent:GetEffectiveScale()
         if scale > 0 then
             local posX, posY = GetCursorPosition()
-            castFrame:ClearAllPoints()
-            castFrame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", posX / scale, posY / scale)
+            cursorFrame:ClearAllPoints()
+            cursorFrame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", posX / scale, posY / scale)
         end
     end
 
-    local function ApplyCursorAnchor(tipFrame, hostFrame)
+    local function ApplyCursorAnchor(tipFrame, owner)
         if not TooltipIsGlobalLike(tipFrame) then return end
         -- Gated by the customTooltips master (matches the grayed-out option), so disabling the reskin restores the default tooltip position.
         if CludesUIDB and CludesUIDB.customTooltips == false then return end
         if not (CludesUIDB and CludesUIDB.tooltipAnchorCursor) then return end
         -- Owner checked as well as the tooltip: a forbidden owner cannot be passed to SetOwner below. See TooltipOwnerUsable.
-        if not TooltipOwnerUsable(hostFrame) or tipFrame:IsForbidden() then return end
+        if not TooltipOwnerUsable(owner) or tipFrame:IsForbidden() then return end
         -- "Show Tooltips" suppression parks the tip in a hidden host (CUI_BlizzardSkin_TooltipVisibility.lua): it stays alive and invisible so the peek modifier can reveal it, so anchor it normally -- it must already ride the cursor when revealed.
-        local castFrame = EnsureCursorFrame()
-        PositionCursorFrameNow(castFrame)
+        local cursorFrame = EnsureCursorFrame()
+        PositionCursorFrameNow(cursorFrame)
         local anchorPoint = POINT_FOR_POS[CludesUIDB.tooltipCursorPosition or "top"] or "BOTTOM"
-        tipFrame:SetOwner(hostFrame, "ANCHOR_NONE")
+        tipFrame:SetOwner(owner, "ANCHOR_NONE")
         tipFrame:ClearAllPoints()
         tipFrame:SetPoint(
             anchorPoint,
-            castFrame,
+            cursorFrame,
             "CENTER",
             CludesUIDB.tooltipCursorOffsetX or 0,
             CludesUIDB.tooltipCursorOffsetY or 0
@@ -152,13 +152,13 @@ do
         if CludesUIDB and CludesUIDB.customTooltips == false then return end
         if not (CludesUIDB and CludesUIDB.tooltipAnchorCursor) then return end
         if tipFrame:IsForbidden() then return end
-        local castFrame = EnsureCursorFrame()
-        PositionCursorFrameNow(castFrame)
+        local cursorFrame = EnsureCursorFrame()
+        PositionCursorFrameNow(cursorFrame)
         local anchorPoint = POINT_FOR_POS[CludesUIDB.tooltipCursorPosition or "top"] or "BOTTOM"
         tipFrame:ClearAllPoints()
         tipFrame:SetPoint(
             anchorPoint,
-            castFrame,
+            cursorFrame,
             "CENTER",
             CludesUIDB.tooltipCursorOffsetX or 0,
             CludesUIDB.tooltipCursorOffsetY or 0
@@ -345,7 +345,7 @@ do
         _fixedEnforcing = false
     end
 
-    local function ApplyFixedAnchor(tipFrame, hostFrame)
+    local function ApplyFixedAnchor(tipFrame, owner)
         if not TooltipIsGlobalLike(tipFrame) then return end
         if not WantFixed() then return end
         if tipFrame:IsForbidden() then return end
@@ -353,7 +353,7 @@ do
         -- leave Blizzard's anchoring alone AND disarm SetPoint enforcement.
         -- Arming happens in the SetDefaultAnchor hook before this runs; leaving
         -- it armed would let EnforceFixed yank the tooltip into our box with no matching SetOwner. See TooltipOwnerUsable.
-        if not TooltipOwnerUsable(hostFrame) then
+        if not TooltipOwnerUsable(owner) then
             _fixedArmed = false
             return
         end
@@ -364,16 +364,16 @@ do
         elseif not CUI.IsUnlockAnchored("CUI_TooltipAnchor") then
             PlaceFromSaved()
         end
-        tipFrame:SetOwner(hostFrame, "ANCHOR_NONE")
+        tipFrame:SetOwner(owner, "ANCHOR_NONE")
         EnforceFixed(tipFrame)
     end
 
-    hooksecurefunc("GameTooltip_SetDefaultAnchor", function(tipFrame, hostFrame)
+    hooksecurefunc("GameTooltip_SetDefaultAnchor", function(tipFrame, parent)
         if not TooltipIsGlobalLike(tipFrame) then return end
         -- Only the global tooltip can be armed: the SetPoint enforcement below
         -- is hooked onto GameTooltip's own setters. See TooltipIsGlobalLike.
         if tipFrame == GameTooltip then _fixedArmed = true end
-        ApplyFixedAnchor(tipFrame, hostFrame)
+        ApplyFixedAnchor(tipFrame, parent)
     end)
     -- Every explicit tooltip build starts with SetOwner, which runs BEFORE the SetDefaultAnchor post-hook re-arms the flag, so explicitly-anchored uses (bags, other addons) never get their anchors rewritten.
     hooksecurefunc(GameTooltip, "SetOwner", function(self)

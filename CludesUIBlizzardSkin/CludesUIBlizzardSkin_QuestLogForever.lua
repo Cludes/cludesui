@@ -6,7 +6,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --  quest rows stock. On Forever that keeps three gold pieces in the CludesUI
 --  look: the track checkbox on each quest (questlog-icon-ticksquare plus a
 --  yellow tick), the headers' +/- buttons and the "Quests: N/M" box. This
---  repaints them, visual only (alpha, colour and child textures, no scripts
+--  repaints them, visual only (alpha, color and child textures, no scripts
 --  touched): a flat dark square with a 1 px border and an accent tick, a white
 --  +/-, and a flat box with white text. Forever only.
 --------------------------------------------------------------------------------
@@ -53,7 +53,7 @@ function QLF.Checkbox(box)
 end
 
 -- A header's +/-: white instead of gold (SetAtlas on each toggle keeps the
--- colour, the hook covers a pooled button that never painted).
+-- color, the hook covers a pooled button that never painted).
 local function WhiteIcon(button)
     local icon = button and button.Icon
     if not icon then return end

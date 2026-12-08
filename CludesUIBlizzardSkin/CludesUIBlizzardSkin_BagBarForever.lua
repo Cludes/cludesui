@@ -39,24 +39,24 @@ local function BorderPP() return CUI.PanelPP or CUI.PP end
 -- One-time cell chrome: a box frame of ours with the theme border, the cell
 -- background behind the icon, and the highlight turned into a white wash.
 local function EnsureChrome(button)
-    local skinData = GetFFD(button)
-    if skinData.box then return skinData end
+    local frameData = GetFFD(button)
+    if frameData.box then return frameData end
     local box = CreateFrame("Frame", nil, button)
     box:SetAllPoints(button)
     box:EnableMouse(false)
     Skin.AddBorder(box)
     OURS[box] = true
-    skinData.box = box
+    frameData.box = box
     local backdrop = button:CreateTexture(nil, "BACKGROUND", nil, -8)
     backdrop:SetColorTexture(Theme.bgR, Theme.bgG, Theme.bgB, CELL_BG_A)
     backdrop:SetAllPoints(button)
-    skinData.bg = backdrop
+    frameData.bg = backdrop
     local highlight = button.GetHighlightTexture and button:GetHighlightTexture()
     if highlight and highlight.SetColorTexture then
         highlight:SetColorTexture(1, 1, 1, 0.1)
         if highlight.SetTexCoord then highlight:SetTexCoord(0, 1, 0, 1) end
     end
-    return skinData
+    return frameData
 end
 
 -- The keyring's frame art sits in its child frames (a NineSlice border built
@@ -79,10 +79,10 @@ local function FadeKeyRingArt(frame, depth)
     end
 end
 
--- Per pass: icon crop, bevel art, masks and the border colour (bag quality).
+-- Per pass: icon crop, bevel art, masks and the border color (bag quality).
 local function PaintBag(button)
-    local skinData = FFD[button]
-    if not (skinData and skinData.box) then return end
+    local frameData = FFD[button]
+    if not (frameData and frameData.box) then return end
     local isKeyRing = (button == _G.KeyRingButton)
     local iconTex = button.icon or (button.GetName and _G[button:GetName() .. "IconTexture"])
     local nt = (button.GetNormalTexture and button:GetNormalTexture()) or button.NormalTexture
@@ -118,9 +118,9 @@ local function PaintBag(button)
             if atlas and atlas:lower():find("iconframe", 1, true) then region:SetAlpha(0) end
         end
     end
-    -- A coloured bag (uncommon and up) colours its border; the rest keep the theme border.
-    local ident = button.GetID and button:GetID()
-    local itemId = ident and ident > 0 and GetInventoryItemID("player", ident)
+    -- A coloured bag (uncommon and up) colors its border; the rest keep the theme border.
+    local id = button.GetID and button:GetID()
+    local itemId = id and id > 0 and GetInventoryItemID("player", id)
     local q = itemId and C_Item.GetItemQualityByID(itemId)
     local red, green, blue
     if q and q >= 2 then
@@ -128,9 +128,9 @@ local function PaintBag(button)
     end
     local Pix = BorderPP()
     if red then
-        Pix.SetBorderColor(skinData.box, red, green, blue, 1)
+        Pix.SetBorderColor(frameData.box, red, green, blue, 1)
     else
-        Pix.SetBorderColor(skinData.box, Theme.brdR, Theme.brdG, Theme.brdB, Theme.brdA)
+        Pix.SetBorderColor(frameData.box, Theme.brdR, Theme.brdG, Theme.brdB, Theme.brdA)
     end
 end
 
