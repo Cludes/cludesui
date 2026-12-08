@@ -147,17 +147,17 @@ mod.ApplyDataBarBorder = function(holderFrame, cfg)
         nil,
         px
     )
-    local topY = lvl + 2
+    local edgeLevel = lvl + 2
     if texture ~= "" and texture ~= "solid" then
         local edge = CUI._bdBorderData[owner]
         if edge then
-            if cfg.borderBehind then topY = lvl end
-            edge:SetFrameLevel(topY)
+            if cfg.borderBehind then edgeLevel = lvl end
+            edge:SetFrameLevel(edgeLevel)
         end
     end
     local textHost = holderFrame._textHost
     if textHost then
-        local wanted = max(lvl + 3, topY + 1)
+        local wanted = max(lvl + 3, edgeLevel + 1)
         if textHost:GetFrameLevel() ~= wanted then textHost:SetFrameLevel(wanted) end
     end
 end
@@ -166,21 +166,21 @@ end
 -- edge (4 in from a left or right end), nudged by the offsets. rotateText on
 -- a vertical bar turns it to run along the bar (textReadDown: reading down),
 -- the offsets turning with it (X along the reading direction, Y across it),
--- placed by its drawn centre: a rotated string pivots about the top centre of
+-- placed by its drawn center: a rotated string pivots about the top center of
 -- its unrotated region, so the anchor is moved back by that displacement.
 -- Text Background (showTextBg): on the text itself while unrotated, so it
 -- follows every SetText; rotated, an upright box on the holder. _textPost:
 -- a rotated placement is measured from the string, so the bar's update
 -- re-places it after every SetText.
 function mod.DataBarPlaceText(widget, cfg)
-    local textValue = widget._text
+    local text = widget._text
     local rot = 0
     if cfg.rotateText and cfg.orientation == "VERTICAL" then
         rot = cfg.textReadDown and -math.pi / 2 or math.pi / 2
     end
     -- SetRotation only while rotated, and once more on the way back.
     if rot ~= 0 or widget._textRotated then
-        textValue:SetRotation(rot)
+        text:SetRotation(rot)
         widget._textRotated = (rot ~= 0) or nil
     end
     local anchor = cfg.textAnchor
@@ -191,7 +191,7 @@ function mod.DataBarPlaceText(widget, cfg)
         backdrop = widget._textHost:CreateTexture(nil, "ARTWORK")
         widget._textBg = backdrop
     end
-    textValue:ClearAllPoints()
+    text:ClearAllPoints()
     if rot == 0 then
         local ap, padX = "CENTER", 0
         if anchor == "top" then
@@ -203,21 +203,21 @@ function mod.DataBarPlaceText(widget, cfg)
         elseif anchor == "right" then
             ap, padX = "RIGHT", -4
         end
-        textValue:SetPoint(ap, widget._textHost, ap, ox + padX, oy)
+        text:SetPoint(ap, widget._textHost, ap, ox + padX, oy)
         if bgOn then
             -- 3 past the text's ends and 1 above and below it, none past the
             -- edge a top or bottom anchor sets it flush with (the border's).
             backdrop:ClearAllPoints()
-            backdrop:SetPoint("TOPLEFT", textValue, "TOPLEFT", -3, ap == "TOP" and 0 or 1)
-            backdrop:SetPoint("BOTTOMRIGHT", textValue, "BOTTOMRIGHT", 3, ap == "BOTTOM" and 0 or -1)
+            backdrop:SetPoint("TOPLEFT", text, "TOPLEFT", -3, ap == "TOP" and 0 or 1)
+            backdrop:SetPoint("BOTTOMRIGHT", text, "BOTTOMRIGHT", 3, ap == "BOTTOM" and 0 or -1)
         end
         widget._textPost = nil
     else
-        -- Drawn box: sw along the bar by sh across it; its centre (vx, vy)
-        -- from the holder's centre, inside the border.
-        local sw = textValue:GetStringWidth()
-        local sh = textValue:GetStringHeight()
-        if not sh or sh <= 0 then sh = textValue:GetLineHeight() end
+        -- Drawn box: sw along the bar by sh across it; its center (vx, vy)
+        -- from the holder's center, inside the border.
+        local sw = text:GetStringWidth()
+        local sh = text:GetStringHeight()
+        if not sh or sh <= 0 then sh = text:GetLineHeight() end
         if not sh or sh <= 0 then sh = cfg.textSize or 9 end
         local vx, vy = 0, 0
         if anchor == "top" or anchor == "bottom" then
@@ -231,7 +231,7 @@ function mod.DataBarPlaceText(widget, cfg)
         vx = vx + ox * cs - oy * sn
         vy = vy + ox * sn + oy * cs
         local hh = sh / 2
-        textValue:SetPoint("CENTER", widget, "CENTER", vx - hh * sn, vy - hh * (1 - cs))
+        text:SetPoint("CENTER", widget, "CENTER", vx - hh * sn, vy - hh * (1 - cs))
         if bgOn then
             -- No pad across the bar at a left or right anchor, where the
             -- text sits flush with the border.
@@ -343,12 +343,12 @@ end
 
 -- parent: a preview frame for the options (its own parent, no global names,
 -- not in dataBarFrames, holder._preview set); nil builds the live bar.
-local function CreateDataBarFrame(barId, updateFunc, hostFrame)
+local function CreateDataBarFrame(barId, updateFunc, parent)
     local holderFrame =
-        CreateFrame("Frame", not hostFrame and "CludesEAB_" .. barId or nil, hostFrame or UIParent)
+        CreateFrame("Frame", not parent and "CludesEAB_" .. barId or nil, parent or UIParent)
     holderFrame:SetSize(400, 18)
-    if not hostFrame then holderFrame:SetClampedToScreen(true) end
-    holderFrame._preview = hostFrame and true or nil
+    if not parent then holderFrame:SetClampedToScreen(true) end
+    holderFrame._preview = parent and true or nil
     holderFrame._isXP = (barId == "XPBar") or nil
 
     -- Pixel-perfect background
@@ -369,7 +369,7 @@ local function CreateDataBarFrame(barId, updateFunc, hostFrame)
     end
 
     local barFrame =
-        CreateFrame("StatusBar", not hostFrame and "CludesEAB_" .. barId .. "_Bar" or nil, holderFrame)
+        CreateFrame("StatusBar", not parent and "CludesEAB_" .. barId .. "_Bar" or nil, holderFrame)
     barFrame:SetStatusBarTexture("Interface\\BUTTONS\\WHITE8X8")
     if Pix then
         Pix.SetInside(barFrame, holderFrame, 1, 1)
@@ -395,22 +395,22 @@ local function CreateDataBarFrame(barId, updateFunc, hostFrame)
     -- Kept for Custom Border, which holds it above its own backdrop.
     holderFrame._textHost = textHost
 
-    local textValue = textHost:CreateFontString(nil, "OVERLAY")
-    CUI.PrimeFontShadow(textValue, CUI.GetFontUseShadow("actionBars"))
+    local text = textHost:CreateFontString(nil, "OVERLAY")
+    CUI.PrimeFontShadow(text, CUI.GetFontUseShadow("actionBars"))
     local sInit = ABAR.db and ABAR.db.profile and ABAR.db.profile.bars and ABAR.db.profile.bars[barId]
-    textValue:SetFont(
+    text:SetFont(
         CUI.GetFontPath("actionBars"),
         sInit and sInit.textSize or 9,
         CUI.GetFontOutlineFlag("actionBars")
     )
-    textValue:SetPoint("CENTER", sInit and sInit.textOffsetX or 0, sInit and sInit.textOffsetY or 0)
-    textValue:SetTextColor(1, 1, 1, 1)
+    text:SetPoint("CENTER", sInit and sInit.textOffsetX or 0, sInit and sInit.textOffsetY or 0)
+    text:SetTextColor(1, 1, 1, 1)
 
     holderFrame._bar = barFrame
-    holderFrame._text = textValue
+    holderFrame._text = text
     holderFrame._updateFunc = updateFunc
 
-    if not hostFrame then dataBarFrames[barId] = holderFrame end
+    if not parent then dataBarFrames[barId] = holderFrame end
     return holderFrame
 end
 -- The XP bar (CUI_ActionBars_XPBar.lua) builds its frame through this too.
@@ -472,7 +472,7 @@ local function UpdateRepBar()
     if not widget then return end
 
     local barFrame = widget._bar
-    local textValue = widget._text
+    local text = widget._text
 
     local payload = C_Reputation
         and C_Reputation.GetWatchedFactionData
@@ -578,12 +578,12 @@ local function UpdateRepBar()
     -- factions (negative reputation, wrong standing), so stash the resolved
     -- values for the OnEnter handler below.
     widget._tipStanding, widget._tipCurrent, widget._tipMaximum = standing, current, maximum
-    textValue:SetText(format("%s: %.0f%% [%s]", name, pct, standing))
+    text:SetText(format("%s: %.0f%% [%s]", name, pct, standing))
 
     -- Auto-size text if bar is too narrow (too short, for text rotated to
     -- run along a vertical bar)
     local room = (s.rotateText and s.orientation == "VERTICAL") and widget:GetHeight() or widget:GetWidth()
-    if textValue:GetStringWidth() > room - 4 then textValue:SetText(format("%.0f%%", pct)) end
+    if text:GetStringWidth() > room - 4 then text:SetText(format("%.0f%%", pct)) end
     if widget._textPost then mod.DataBarPlaceText(widget, s) end
 
     EAB_VTABLE.ExtraBars.FinishManagedDataBarUpdate("RepBar", widget, s)
@@ -697,7 +697,7 @@ if not CUI.IS_FOREVER then
         if not widget then return end
 
         local barFrame = widget._bar
-        local textValue = widget._text
+        local text = widget._text
 
         -- No house / no data yet / max house level (no next-level requirement).
         local st = favorState
@@ -726,7 +726,7 @@ if not CUI.IS_FOREVER then
         )
 
         local pct = (current / st.needed) * 100
-        textValue:SetText(
+        text:SetText(
             format(CUI.L("House Level %d: %d / %d"), st.displayLevel or 1, current, st.needed)
         )
 
@@ -734,7 +734,7 @@ if not CUI.IS_FOREVER then
         -- run along a vertical bar)
         local room = (s.rotateText and s.orientation == "VERTICAL") and widget:GetHeight()
             or widget:GetWidth()
-        if textValue:GetStringWidth() > room - 4 then textValue:SetText(format("%.0f%%", pct)) end
+        if text:GetStringWidth() > room - 4 then text:SetText(format("%.0f%%", pct)) end
         if widget._textPost then mod.DataBarPlaceText(widget, s) end
 
         EAB_VTABLE.ExtraBars.FinishManagedDataBarUpdate("FavorBar", widget, s)

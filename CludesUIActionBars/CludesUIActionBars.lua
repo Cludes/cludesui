@@ -259,12 +259,12 @@ local C_Timer_After = C_Timer.After
 -- Stored on ns, not in a file-scope local.
 mod._eabFD = setmetatable({}, { __mode = "k" })
 function mod.EFD(widget)
-    local skinData = mod._eabFD[widget]
-    if not skinData then
-        skinData = {}
-        mod._eabFD[widget] = skinData
+    local frameData = mod._eabFD[widget]
+    if not frameData then
+        frameData = {}
+        mod._eabFD[widget] = frameData
     end
-    return skinData
+    return frameData
 end
 
 -- Local alias for hot-path EFD access
@@ -277,8 +277,8 @@ local EFD = mod.EFD
 -- on every hidden->shown edge, so the button is parked only while hidden. Our
 -- own Show() keeps alpha, so each Lua Show site turns a surfaced 2 into 1.
 function mod._eabParked(button)
-    local skinData = mod._eabFD[button]
-    local p = skinData and skinData.parkA0
+    local frameData = mod._eabFD[button]
+    local p = frameData and frameData.parkA0
     if p == 2 then return not button:IsShown() end
     return p == 1
 end
@@ -761,7 +761,7 @@ local defaultSet = {
         -- 100 = disabled (zero cost); below 100 dims the icon to that opacity
         -- while on a real cooldown, same detection as Desaturate on Cooldown.
         alphaWhenOnCD = 100,
-        -- Cooldown swipe colour+opacity; defaults mirror Blizzard (black, 80%)
+        -- Cooldown swipe color+opacity; defaults mirror Blizzard (black, 80%)
         -- so applying them is a no-op until customized.
         cdSwipeColor = { r = 0, g = 0, b = 0 },
         cdSwipeAlpha = 80,
@@ -957,20 +957,20 @@ for _, details in ipairs(EXTRA_BARS) do
         clickThrough = false,
     }
     if details.isDataBar then
-        local skinData = defaultSet.profile.bars[details.key]
-        skinData.width = 400
-        skinData.height = 18
-        skinData.orientation = "HORIZONTAL"
-        skinData.clickThrough = true -- default on for data bars
+        local barDefaults = defaultSet.profile.bars[details.key]
+        barDefaults.width = 400
+        barDefaults.height = 18
+        barDefaults.orientation = "HORIZONTAL"
+        barDefaults.clickThrough = true -- default on for data bars
         -- Custom Border (opt-in): off keeps the built-in 1px black line. The
         -- style keys below are what the option starts from (solid, thin, black)
         -- and render that same line. Offsets, shifts and borderThicknessPx have
         -- no default (nil = the style's own).
-        skinData.customBorder = false
-        skinData.borderTexture = "solid"
-        skinData.borderThickness = "thin"
-        skinData.borderColor = { r = 0, g = 0, b = 0, a = 1 }
-        skinData.borderBehind = false
+        barDefaults.customBorder = false
+        barDefaults.borderTexture = "solid"
+        barDefaults.borderThickness = "thin"
+        barDefaults.borderColor = { r = 0, g = 0, b = 0, a = 1 }
+        barDefaults.borderBehind = false
     end
 end
 -- House Favor bar ships opt-in: hidden until the user turns it on.
@@ -1176,30 +1176,30 @@ end
 mod.ResolveBorderThickness = ResolveBorderThickness
 
 -- Condense keybind text (CTRL-2 C2, Mouse Button 4 M4, etc.)
-local function FormatHotkeyText(textValue)
-    if not textValue or textValue == "" then return "" end
+local function FormatHotkeyText(text)
+    if not text or text == "" then return "" end
     -- Gamepad binds resolve to glyph markup (no atlas name matches a substitution
     -- below); keyboard binds keep the raw tokens the substitutions are written against.
-    local resolved = GetBindingText(textValue, 1)
-    if resolved and resolved:find("|A:", 1, true) then textValue = resolved end
-    textValue = textValue:gsub("CTRL%-", "C")
-    textValue = textValue:gsub("ALT%-", "A")
-    textValue = textValue:gsub("SHIFT%-", "S")
-    textValue = textValue:gsub("META%-", "M") -- Mac Command key (CMD-E -> ME)
-    textValue = textValue:gsub("Mouse Button ", "M")
-    textValue = textValue:gsub("MOUSEWHEELUP", "MwU")
-    textValue = textValue:gsub("MOUSEWHEELDOWN", "MwD")
-    textValue = textValue:gsub("CAPSLOCK", "Caps")
+    local resolved = GetBindingText(text, 1)
+    if resolved and resolved:find("|A:", 1, true) then text = resolved end
+    text = text:gsub("CTRL%-", "C")
+    text = text:gsub("ALT%-", "A")
+    text = text:gsub("SHIFT%-", "S")
+    text = text:gsub("META%-", "M") -- Mac Command key (CMD-E -> ME)
+    text = text:gsub("Mouse Button ", "M")
+    text = text:gsub("MOUSEWHEELUP", "MwU")
+    text = text:gsub("MOUSEWHEELDOWN", "MwD")
+    text = text:gsub("CAPSLOCK", "Caps")
     -- Specific NUMPAD keys must be handled before the generic NUMPAD prefix,
     -- or the prefix replacement makes them unmatchable (N. showed as NDECIMAL).
-    textValue = textValue:gsub("NUMPADDECIMAL", "N.")
-    textValue = textValue:gsub("NUMPADPLUS", "N+")
-    textValue = textValue:gsub("NUMPADMINUS", "N-")
-    textValue = textValue:gsub("NUMPADMULTIPLY", "N*")
-    textValue = textValue:gsub("NUMPADDIVIDE", "N/")
-    textValue = textValue:gsub("NUMPAD", "N")
-    textValue = textValue:gsub("BUTTON", "M")
-    return textValue
+    text = text:gsub("NUMPADDECIMAL", "N.")
+    text = text:gsub("NUMPADPLUS", "N+")
+    text = text:gsub("NUMPADMINUS", "N-")
+    text = text:gsub("NUMPADMULTIPLY", "N*")
+    text = text:gsub("NUMPADDIVIDE", "N/")
+    text = text:gsub("NUMPAD", "N")
+    text = text:gsub("BUTTON", "M")
+    return text
 end
 
 -- Check if a button has an action assigned

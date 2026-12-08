@@ -1,7 +1,7 @@
 -- Action bar glows and cooldown edges (CUI_ActionBars_Glows.lua, Events.lua):
 -- the cooldown edge color in default, class and custom modes, the misc
 -- texture tint, the proc glow scan and refresh, the assist glow color, and
--- the combat and cooldown events. Logs each SetEdgeColor and tint call.
+-- the combat and cooldown events, hotkey text, pushed and highlight textures.
 local CUI = rawget(_G, "CludesUI")
 local mod = CUI._ModuleNS.CludesUIActionBars
 local ABAR = mod and mod.EAB
@@ -71,4 +71,19 @@ for _, evt in ipairs({ "PLAYER_REGEN_DISABLED", "SPELL_UPDATE_COOLDOWN", "ACTION
     HARNESS_FIRE_EVENT(evt)
     HARNESS_TICK(0.1, 5)
     OUT:write("== fired " .. evt .. "\n")
+end
+
+local Inner = mod._internals
+if Inner and Inner.FormatHotkeyText then
+    for _, key in ipairs({ "CTRL-SHIFT-1", "ALT-MOUSEWHEELUP", "NUMPADPLUS", "BUTTON4", "" }) do
+        OUT:write(("hotkey %s -> %s\n"):format(key, Inner.FormatHotkeyText(key)))
+    end
+end
+for _, cc in ipairs({ false, true }) do
+    profile.pushedUseClassColor = cc
+    OUT:write("== pushed and highlight class " .. tostring(cc) .. "\n")
+    for _, name in ipairs({ "ApplyPushedTextures", "ApplyHighlightTextures" }) do
+        local ok, err = pcall(ABAR[name], ABAR)
+        OUT:write(name .. " " .. (ok and "ok" or tostring(err):gsub("^.-([%w_]+%.lua:%d+)", "%1")) .. "\n")
+    end
 end

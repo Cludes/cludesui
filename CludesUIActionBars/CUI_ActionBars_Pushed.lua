@@ -67,12 +67,12 @@ do
         return edges
     end
 
-    local function _applyBorderEdges(edges, button, brdSize, cr, cg, callback)
+    local function _applyBorderEdges(edges, button, brdSize, cr, cg, cb)
         edges._active = true
         local anchor = button.icon or button.Icon or button
         local Pix = CUI.PP
         for jdx = 1, 4 do
-            edges[jdx]:SetVertexColor(cr, cg, callback, 1)
+            edges[jdx]:SetVertexColor(cr, cg, cb, 1)
         end
         edges[1]:ClearAllPoints()
         edges[1]:SetPoint("TOPLEFT", anchor)
@@ -302,8 +302,8 @@ end
 mod._ixHookChecked = function(button, fd)
     fd.ixCheckHooked = true
     hooksecurefunc(button, "SetChecked", function()
-        local skinData = mod._eabFD[button]
-        if skinData and skinData.ixCast then mod._ixSampleChecked(button, skinData) end
+        local frameData = mod._eabFD[button]
+        if frameData and frameData.ixCast then mod._ixSampleChecked(button, frameData) end
     end)
 end
 
@@ -367,24 +367,24 @@ function ABAR:ApplyPushedTextures()
     local customC = profile.pushedCustomColor or { r = 0.973, g = 0.839, b = 0.604, a = 1 }
     local brdSize = profile.pushedBorderSize or 4
 
-    local cr, cg, callback = customC.r, customC.g, customC.b
+    local cr, cg, cb = customC.r, customC.g, customC.b
     if useCC then
         local _, classTok = UnitClass("player")
         if classTok then
             local classColor = RAID_CLASS_COLORS[classTok]
             if classColor then
-                cr, cg, callback = classColor.r, classColor.g, classColor.b
+                cr, cg, cb = classColor.r, classColor.g, classColor.b
             end
         end
     end
 
     -- Match Bar Border (pushed): eligible bars trade the flat edges for the
-    -- button's own border copy, tinted with this colour and its alpha. Once a
+    -- button's own border copy, tinted with this color and its alpha. Once a
     -- copy exists (ixEver), every path that does not arm the role disarms it.
     local ixOn = abStyle == "cui" and (mod._ixRolesOn(profile))
     if ixOn then
         local tbl = mod._ixPushC
-        tbl[1], tbl[2], tbl[3], tbl[4] = cr, cg, callback, customC.a or 1
+        tbl[1], tbl[2], tbl[3], tbl[4] = cr, cg, cb, customC.a or 1
     end
     local ixEver = mod._ixEver
 
@@ -423,7 +423,7 @@ function ABAR:ApplyPushedTextures()
                             mod._hideBorderEdges(button, "_pushedBorder")
                         else
                             local edges = mod._setupBorderEdges(button, "_pushedBorder", button.PushedTexture)
-                            mod._applyBorderEdges(edges, button, brdSize, cr, cg, callback)
+                            mod._applyBorderEdges(edges, button, brdSize, cr, cg, cb)
                         end
                     else
                         button.PushedTexture:SetAlpha(1)
@@ -433,9 +433,9 @@ function ABAR:ApplyPushedTextures()
                                 button.PushedTexture,
                                 HIGHLIGHT_TEXTURES[pType] or HIGHLIGHT_TEXTURES[2]
                             )
-                            button.PushedTexture:SetVertexColor(cr, cg, callback, 1)
+                            button.PushedTexture:SetVertexColor(cr, cg, cb, 1)
                         elseif pType == 4 then
-                            button.PushedTexture:SetColorTexture(cr, cg, callback, 0.35)
+                            button.PushedTexture:SetColorTexture(cr, cg, cb, 0.35)
                         end
                     end
                     -- Stock styles, other pushed types, the option off and
@@ -536,8 +536,8 @@ do
         -- ActionButtonDown/MultiActionButtonDown fire on key press regardless
         -- of "cast on key down" CVar. This ensures pushed texture shows while
         -- the key is held for both key-down and key-up casting modes.
-        hooksecurefunc("ActionButtonDown", function(ident) ShowPushedForSlot(ident) end)
-        hooksecurefunc("ActionButtonUp", function(ident) HidePushedForSlot(ident) end)
+        hooksecurefunc("ActionButtonDown", function(id) ShowPushedForSlot(id) end)
+        hooksecurefunc("ActionButtonUp", function(id) HidePushedForSlot(id) end)
         if MultiActionButtonDown then
             local multiBarPage = {
                 MultiBarBottomLeft = 6,
@@ -548,16 +548,16 @@ do
                 MultiBar6 = 14,
                 MultiBar7 = 15,
             }
-            hooksecurefunc("MultiActionButtonDown", function(barName, ident)
+            hooksecurefunc("MultiActionButtonDown", function(barName, id)
                 local page = multiBarPage[barName]
                 if not page then return end
-                local slot = (page - 1) * 12 + ident
+                local slot = (page - 1) * 12 + id
                 ShowPushedForSlot(slot)
             end)
             if MultiActionButtonUp then
-                hooksecurefunc("MultiActionButtonUp", function(barName, ident)
+                hooksecurefunc("MultiActionButtonUp", function(barName, id)
                     local page = multiBarPage[barName]
-                    if page then HidePushedForSlot((page - 1) * 12 + ident) end
+                    if page then HidePushedForSlot((page - 1) * 12 + id) end
                 end)
             end
         end
@@ -572,28 +572,28 @@ function ABAR:ApplyHighlightTextures()
     local customC = profile.highlightCustomColor or { r = 0.973, g = 0.839, b = 0.604, a = 1 }
     local brdSize = profile.highlightBorderSize or 4
 
-    local cr, cg, callback = customC.r, customC.g, customC.b
+    local cr, cg, cb = customC.r, customC.g, customC.b
     if useCC then
         local _, classTok = UnitClass("player")
         if classTok then
             local classColor = RAID_CLASS_COLORS[classTok]
             if classColor then
-                cr, cg, callback = classColor.r, classColor.g, classColor.b
+                cr, cg, cb = classColor.r, classColor.g, classColor.b
             end
         end
     end
 
     -- Match Bar Border (hover), plus the tint the spell-cast copy shares with
-    -- it (this colour and its alpha). Once a copy exists (ixEver), every path
+    -- it (this color and its alpha). Once a copy exists (ixEver), every path
     -- that does not arm the hover role disarms it, and a lit cast copy picks
-    -- up a colour change here. The tint is refreshed on every pass, options
+    -- up a color change here. The tint is refreshed on every pass, options
     -- off included: the Spell Cast Highlight toggles arm the cast role through
     -- ApplyCheckedTextures alone, which paints with this slot as it stands.
     local _, ixOn, ixCast = mod._ixRolesOn(profile)
     ixOn = ixOn and not abStock
     do
         local tbl = mod._ixHlC
-        tbl[1], tbl[2], tbl[3], tbl[4] = cr, cg, callback, customC.a or 1
+        tbl[1], tbl[2], tbl[3], tbl[4] = cr, cg, cb, customC.a or 1
     end
     local ixEver = mod._ixEver
 
@@ -625,7 +625,7 @@ function ABAR:ApplyHighlightTextures()
                                 mod._hideBorderEdges(button, "_highlightBorder")
                             else
                                 local edges = mod._setupBorderEdges(button, "_highlightBorder")
-                                mod._applyBorderEdges(edges, button, brdSize, cr, cg, callback)
+                                mod._applyBorderEdges(edges, button, brdSize, cr, cg, cb)
                             end
                             if not EFD(button).hlBorderHooked then
                                 EFD(button).hlBorderHooked = true
@@ -667,9 +667,9 @@ function ABAR:ApplyHighlightTextures()
                                     button.HighlightTexture,
                                     HIGHLIGHT_TEXTURES[hType] or HIGHLIGHT_TEXTURES[1]
                                 )
-                                button.HighlightTexture:SetVertexColor(cr, cg, callback, 1)
+                                button.HighlightTexture:SetVertexColor(cr, cg, cb, 1)
                             elseif hType == 4 then
-                                button.HighlightTexture:SetColorTexture(cr, cg, callback, 0.35)
+                                button.HighlightTexture:SetColorTexture(cr, cg, cb, 0.35)
                             end
                         end
                         if ixEver and not ixBar then mod._ixRole(button, s, "ixHover", false) end
