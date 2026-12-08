@@ -152,7 +152,7 @@ BuildPopup = function()
     title:SetPoint("TOPRIGHT", -(PAD + 16), -8)
     title:SetJustifyH("LEFT")
     title:SetWordWrap(false)
-    title:SetText("LFG Reminder")
+    title:SetText(CUI.L("LFG Reminder"))
 
     -- Joined dungeon's full name, centered above the teleport button. Set in
     -- ShowPrompt; the name may be a secret string and SetText accepts secrets.
@@ -202,7 +202,7 @@ BuildPopup = function()
     btnLabel:SetPoint("RIGHT", -6, 0)
     btnLabel:SetJustifyH("LEFT")
     btnLabel:SetWordWrap(false)
-    btnLabel:SetText("Teleport")
+    btnLabel:SetText(CUI.L("Teleport"))
     secureBtn._label = btnLabel
 
     local hover = secureBtn:CreateTexture(nil, "HIGHLIGHT")
@@ -244,7 +244,7 @@ BuildPopup = function()
     local disableLbl = MakeLabel(disableBtn, 10, 0.6, 0.6, 0.6, 1)
     disableLbl:SetAllPoints()
     disableLbl:SetJustifyH("CENTER")
-    disableLbl:SetText("Disable Feature")
+    disableLbl:SetText(CUI.L("Disable Feature"))
     disableBtn:SetScript("OnEnter", function() disableLbl:SetTextColor(1, 0.3, 0.3, 1) end)
     disableBtn:SetScript("OnLeave", function() disableLbl:SetTextColor(0.6, 0.6, 0.6, 1) end)
     disableBtn:SetScript("OnClick", function()

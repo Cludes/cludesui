@@ -140,13 +140,13 @@ local function Command(msg)
         if job then
             Finish("stopped.")
         else
-            Say("nothing is being sorted.")
+            Say(CUI.L("nothing is being sorted."))
         end
         return
     end
     if cmd == "break" then return mod.StartBreak((msg or ""):match("^%s*%S+%s+(%S+)") or "") end
     if cmd == "" then
-        if InCombatLockdown() then return Say("the settings panel cannot open in combat.") end
+        if InCombatLockdown() then return Say(CUI.L("the settings panel cannot open in combat.")) end
         C_Timer.After(0, function()
             if InCombatLockdown() then return end
             if CUI.EnsureOptionsLoaded and not CUI.EnsureOptionsLoaded() then return end
@@ -155,20 +155,20 @@ local function Command(msg)
         return
     end
     if cmd ~= "roles" and cmd ~= "split" and cmd ~= "undo" then
-        Say("commands:")
-        Say("/raidlead roles  -  tanks, melee, ranged, healers, from group 1 up")
-        Say("/raidlead split  -  two balanced halves")
-        Say("/raidlead undo   -  back to how the groups were before the last sort")
-        Say("/raidlead stop   -  stop a sort that is under way")
-        Say("/raidlead break 5  -  a 5 minute break for the group (0 ends it)")
+        Say(CUI.L("commands:"))
+        Say(CUI.L("/raidlead roles  -  tanks, melee, ranged, healers, from group 1 up"))
+        Say(CUI.L("/raidlead split  -  two balanced halves"))
+        Say(CUI.L("/raidlead undo   -  back to how the groups were before the last sort"))
+        Say(CUI.L("/raidlead stop   -  stop a sort that is under way"))
+        Say(CUI.L("/raidlead break 5  -  a 5 minute break for the group (0 ends it)"))
         return
     end
-    if job then return Say("a sort is already under way. Type /raidlead stop first.") end
+    if job then return Say(CUI.L("a sort is already under way. Type /raidlead stop first.")) end
     local success, why = CanSort()
     if not success then return Say("cannot sort: " .. why) end
     local members = Roster()
     if cmd == "undo" then
-        if not lastLayout then return Say("there is no earlier layout to go back to.") end
+        if not lastLayout then return Say(CUI.L("there is no earlier layout to go back to.")) end
         local target = lastLayout
         lastLayout = nil
         Start("Undo", target, members, true)

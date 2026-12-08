@@ -238,7 +238,7 @@ local function RefreshCopyHelper(dialog)
             copyBox:Show()
             copyBox:SetFocus()
             copyBox:HighlightText()
-            buttonText:SetText("Ctrl+C")
+            buttonText:SetText(CUI.L("Ctrl+C"))
         end)
 
         helper.button = btnFrame

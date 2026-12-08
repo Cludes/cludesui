@@ -2352,7 +2352,7 @@ local function SkinFriendsFrame()
         sPh:SetFont(fontFile, 10, "")
         sPh:SetTextColor(0.5, 0.5, 0.5, 0.6)
         sPh:SetPoint("LEFT", searchBox, "LEFT", 6, 0)
-        sPh:SetText("Invite Friend...")
+        sPh:SetText(CUI.L("Invite Friend..."))
 
         local clearBtn = CreateFrame("Button", nil, searchBox)
         clearBtn:SetSize(14, 14)

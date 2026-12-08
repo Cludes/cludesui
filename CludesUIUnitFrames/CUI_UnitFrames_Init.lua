@@ -192,7 +192,7 @@ local function InitializeFrames()
                 local restText = popFrame._restHolder:CreateFontString(nil, "OVERLAY")
                 SetFSFont(restText, 9)
                 restText:SetTextColor(1, 1, 1)
-                restText:SetText("ZZZ")
+                restText:SetText(CUI.L("ZZZ"))
                 restText:Hide()
                 popFrame._restText = restText
 

@@ -69,13 +69,13 @@ end
 --- Invites everyone on the saved list who is not in the group yet.
 function mod.InviteList()
     if IsInGroup() and not (UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")) then
-        return Say("only the leader or an assistant can invite.")
+        return Say(CUI.L("only the leader or an assistant can invite."))
     end
     wipe(pending)
     for _, name in ipairs(mod.SplitNames(Settings().list)) do
         if not InGroup(name) then pending[#pending + 1] = name end
     end
-    if #pending == 0 then return Say("everyone on the list is already in the group.") end
+    if #pending == 0 then return Say(CUI.L("everyone on the list is already in the group.")) end
     Say("inviting " .. #pending .. " player" .. (#pending == 1 and "" or "s") .. ".")
     InviteSome()
 end
@@ -85,7 +85,7 @@ local promoted = {}
 --- Makes everyone on the assistant list who is in the raid an assistant.
 function mod.PromoteList(quiet)
     if not (IsInRaid() and UnitIsGroupLeader("player")) then
-        if not quiet then Say("only the raid leader can promote assistants.") end
+        if not quiet then Say(CUI.L("only the raid leader can promote assistants.")) end
         return
     end
     local num = 0

@@ -4263,7 +4263,7 @@ local function LayoutEntryFields()
     end
     -- shorter placeholders (voice chat says discord).
     local vc = EntryCreate.VoiceChat and EntryCreate.VoiceChat.EditBox
-    if vc and type(vc.Instructions) == "table" then vc.Instructions:SetText("Discord") end
+    if vc and type(vc.Instructions) == "table" then vc.Instructions:SetText(CUI.L("Discord")) end
     local il = EntryCreate.ItemLevel and EntryCreate.ItemLevel.EditBox
     if il and type(il.Instructions) == "table" then il.Instructions:SetAlpha(0) end
     local style = EntryCreate.PlayStyleDropdown

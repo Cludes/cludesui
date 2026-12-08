@@ -1248,7 +1248,7 @@ local function BuildBarWindow()
         local title = heading:CreateFontString(nil, "OVERLAY")
         title:SetPoint("LEFT", heading, "LEFT", 6, mod.DMHdrLift(22))
         SetFont(title, 11)
-        title:SetText("Spell History")
+        title:SetText(CUI.L("Spell History"))
         widget._title = title
 
         -- Header icons (right-aligned, matching DM window style)

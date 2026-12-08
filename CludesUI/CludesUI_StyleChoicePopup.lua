@@ -78,7 +78,7 @@ local function PickOtherLook(styleKey, labelText, dimmer)
         )
         return
     end
-    CUI.Print("|cff4cc9f0CludesUI:|r " .. labelText .. " can be switched on under Core Settings > Style.")
+    CUI.Print("|cff4cc9f0CludesUI:|r " .. CUI.Lf("%s can be switched on under Core Settings > Style.", labelText))
     if dimmer then dimmer:Hide() end
     ReleasePending()
 end

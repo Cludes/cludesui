@@ -641,14 +641,14 @@ local function BuildWindow()
     local title = window:CreateFontString(nil, "OVERLAY")
     CUI.Kit.Font(title, 15, nil)
     title:SetPoint("TOPLEFT", 10, -8)
-    title:SetText("Boss Timeline")
+    title:SetText(CUI.L("Boss Timeline"))
     CUI.Kit.AccentText(title)
     local close = CUI.Kit.Glyph(window, "x", function() window:Hide() end, nil, nil)
     close:SetPoint("TOPRIGHT", -5, -5)
     local pick = CUI.Kit.Button(window, "", 90, 22, nil, { key = nil })
     pick:SetSize(220, 22)
     pick:SetPoint("TOPLEFT", 10, -32)
-    pick:SetText("Pick a boss")
+    pick:SetText(CUI.L("Pick a boss"))
     pick:SetScript("OnClick", function(self)
         CUI.Kit.ContextMenu(self, function(_, root)
             local seen = {}
@@ -683,7 +683,7 @@ local function BuildWindow()
     local diff = CUI.Kit.Button(window, "", 90, 22, nil, { key = nil })
     diff:SetSize(90, 22)
     diff:SetPoint("LEFT", pick, "RIGHT", 6, 0)
-    diff:SetText("Mythic")
+    diff:SetText(CUI.L("Mythic"))
     diff:SetScript("OnClick", function(self)
         shownDiff = shownDiff == "Heroic" and "Mythic" or "Heroic"
         self:SetText(shownDiff)
@@ -692,11 +692,11 @@ local function BuildWindow()
     local test = CUI.Kit.Button(window, "", 90, 22, nil, { key = nil })
     test:SetSize(90, 22)
     test:SetPoint("LEFT", diff, "RIGHT", 6, 0)
-    test:SetText("Test")
+    test:SetText(CUI.L("Test"))
     test:SetScript("OnClick", function()
         local d = shownDiff == "Heroic" and 15 or 16
         if mod.StartTimeline(shownBoss, d, d) then
-            Say("running this timeline as if pulled now. /cbt stop ends it.")
+            Say(CUI.L("running this timeline as if pulled now. /cbt stop ends it."))
         end
     end)
     window.boss = window:CreateFontString(nil, "OVERLAY")
@@ -729,7 +729,7 @@ SlashCmdList.CUIBOSSTIMELINE = function(msg)
     end
     local phase = tonumber((msg or ""):match("^%s*phase%s+([%d.]+)"))
     if phase then
-        if not mod.TimelinePhase(phase) then Say("no boss timeline is running.") end
+        if not mod.TimelinePhase(phase) then Say(CUI.L("no boss timeline is running.")) end
         return
     end
     if window and window:IsShown() then

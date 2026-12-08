@@ -214,7 +214,7 @@ eventFrame:SetScript("OnEvent", function(_, evt)
         gateText = gate:CreateFontString(nil, "OVERLAY")
         CUI.Kit.Font(gateText, 18, nil)
         gateText:SetPoint("CENTER")
-        gateText:SetText("|cffb070ffGateway usable|r")
+        gateText:SetText(CUI.L("|cffb070ffGateway usable|r"))
         gate:Hide()
         stats = Movable(
             "CludesUIRaidLeadStats",

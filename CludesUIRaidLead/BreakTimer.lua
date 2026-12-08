@@ -68,13 +68,13 @@ local function Update()
     local leftX = current.ends - GetTime()
     if leftX <= 0 then
         Stop()
-        Say("the break is over.")
+        Say(CUI.L("the break is over."))
         if mod.BreakSettings().sound then PlaySound(SOUNDKIT.RAID_WARNING, "Master") end
         return
     end
     if leftX <= 60 and not current.warned then
         current.warned = true
-        if current.total > 90 then Say("one minute of break left.") end
+        if current.total > 90 then Say(CUI.L("one minute of break left.")) end
     end
     bar:SetValue(leftX)
     labelText:SetText(
@@ -113,7 +113,7 @@ function mod.StartBreak(minutes)
         return Say("give the break in minutes, 1 to " .. MAX_MINUTES .. ", or 0 to end it.")
     end
     if IsInGroup() and not (UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")) then
-        return Say("only the leader or an assistant can start a break.")
+        return Say(CUI.L("only the leader or an assistant can start a break."))
     end
     local seconds = math.floor(minutes * 60 + 0.5)
     -- In a group the message comes back to us too, which starts our own bar.

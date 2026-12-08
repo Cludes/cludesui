@@ -127,13 +127,13 @@ local function Paint()
     num:SetText(rot.count)
     if rot.count == rot.mine and rot.casting then
         box._kitBg:SetColorTexture(0.80, 0.15, 0.12, 0.95)
-        labelText:SetText("KICK NOW")
+        labelText:SetText(CUI.L("KICK NOW"))
     elseif rot.count == rot.mine then
         box._kitBg:SetColorTexture(0.85, 0.65, 0.10, 0.95)
-        labelText:SetText("You are next")
+        labelText:SetText(CUI.L("You are next"))
     elseif nextUp == rot.mine then
         box._kitBg:SetColorTexture(0.10, 0.11, 0.14, 0.92)
-        labelText:SetText(display .. "  |cffffd060then you|r")
+        labelText:SetText(display .. "  |cffffd060" .. CUI.L("then you") .. "|r")
     else
         box._kitBg:SetColorTexture(0.10, 0.11, 0.14, 0.92)
         labelText:SetText(display)

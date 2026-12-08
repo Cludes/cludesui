@@ -2896,7 +2896,7 @@ local function BuildSidebar()
                 CUI.COLOR_CODES.WHITE .. string.format("%.3f MS (%.1f%%)", cpuVal, pct) .. "|r"
             )
         else
-            resCpuText:SetText("|cffffffffN/A|r")
+            resCpuText:SetText(CUI.L("|cffffffffN/A|r"))
         end
     end
 
@@ -3898,7 +3898,7 @@ local function BuildFooter(rightW, rightX)
                     TEXT_SECTION.a
                 )
                 hintText:SetPoint("TOP", linkDialog, "TOP", 0, -10)
-                hintText:SetText("Press Ctrl+C to copy, then Escape to close")
+                hintText:SetText(CUI.L("Press Ctrl+C to copy, then Escape to close"))
 
                 local eb = CreateFrame("EditBox", nil, linkDialog)
                 eb:SetSize(340, 26)

@@ -134,7 +134,7 @@ local function Rebuild()
     end)
     if not success then
         built = nil
-        CUI.Print("|cffff4040Aura Glows could not be set up:|r " .. tostring(err))
+        CUI.Print("|cffff4040" .. CUI.L("Aura Glows could not be set up:") .. "|r " .. tostring(err))
     end
 end
 mod.RebuildAuraGlows = function()

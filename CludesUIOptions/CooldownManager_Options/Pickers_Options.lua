@@ -728,7 +728,7 @@ local SLOT_POPUP = {
             line:SetText(slotName .. " - " .. (itemName or EMPTY or ""))
         elseif slot then
             line:SetTextColor(1, 0.4, 0.4, 0.9)
-            line:SetText("Enter a slot ID from 1 to 19")
+            line:SetText(CUI.L("Enter a slot ID from 1 to 19"))
         else
             line:SetText("")
         end

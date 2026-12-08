@@ -53,7 +53,7 @@ local function BuildSortByControl(region, options)
     local function UpdateSortLabel()
         local mode = options.readMode()
         if mode == "FRAMESORT" then
-            sLabel:SetText("FrameSort")
+            sLabel:SetText(CUI.L("FrameSort"))
         else
             sLabel:SetText(mode == "ROLE" and CUI.L("Role") or CUI.L("Group"))
         end

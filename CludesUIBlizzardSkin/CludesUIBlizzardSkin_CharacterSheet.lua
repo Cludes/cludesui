@@ -5142,7 +5142,7 @@ local function EnsureCalcTab(widget)
     caption:SetFont(fontFile, 9, "")
     caption:SetPoint("CENTER", calcTabBtn, "CENTER", 0, 0)
     caption:SetJustifyH("CENTER")
-    caption:SetText("Upgrades")
+    caption:SetText(L("Upgrades"))
 
     local ACC = CludesUI.CLUDES_GREEN or { r = 0.30, g = 0.79, b = 0.94 }
     local underlineTex = calcTabBtn:CreateTexture(nil, "OVERLAY", nil, 6)

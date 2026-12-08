@@ -247,7 +247,7 @@ local function MakePopup()
 
     local title = MakeLabel(dialog, 11, "OUTLINE", 1, 1, 1, 1)
     title:SetPoint("TOPLEFT", PAD, -8)
-    title:SetText("CludesUI Keystones")
+    title:SetText(CUI.L("CludesUI Keystones"))
 
     local ICON_SZ = 14
     local ICON_ALPHA = 0.5
@@ -464,7 +464,7 @@ local function PopulateRow(region, e, ccMap)
             region._tpBtn:Hide()
         end
     else
-        region._dungeonFS:SetText("No keystone")
+        region._dungeonFS:SetText(CUI.L("No keystone"))
         region._dungeonFS:SetTextColor(0.5, 0.5, 0.5, 0.7)
         region._levelFS:SetText("")
         if region._tpBtn then region._tpBtn:Hide() end
@@ -566,7 +566,7 @@ ShowKeystonePopup = function()
     -- Party section
     hdrIdx = hdrIdx + 1
     local partyHdr = AcquireSecHeader(hdrIdx)
-    partyHdr._label:SetText("PARTY")
+    partyHdr._label:SetText(CUI.L("PARTY"))
     partyHdr:ClearAllPoints()
     partyHdr:SetPoint("TOPLEFT", body, "TOPLEFT", 0, curY)
     partyHdr:SetWidth(contentW)
@@ -576,7 +576,7 @@ ShowKeystonePopup = function()
     if #partyEntries == 0 then
         rowIdx = rowIdx + 1
         local row = AcquireRow(rowIdx)
-        row._nameFS:SetText("No keystones found")
+        row._nameFS:SetText(CUI.L("No keystones found"))
         row._nameFS:SetWidth(contentW)
         row._nameFS:SetTextColor(0.5, 0.5, 0.5, 0.7)
         row._ratingFS:SetText("")
@@ -605,7 +605,7 @@ ShowKeystonePopup = function()
     curY = curY - SEC_GAP
     hdrIdx = hdrIdx + 1
     local guildHdr = AcquireSecHeader(hdrIdx)
-    guildHdr._label:SetText("GUILD")
+    guildHdr._label:SetText(CUI.L("GUILD"))
     guildHdr:ClearAllPoints()
     guildHdr:SetPoint("TOPLEFT", body, "TOPLEFT", 0, curY)
     guildHdr:SetWidth(contentW)
@@ -615,7 +615,7 @@ ShowKeystonePopup = function()
     if #guildEntries == 0 then
         rowIdx = rowIdx + 1
         local row = AcquireRow(rowIdx)
-        row._nameFS:SetText("Waiting for data...")
+        row._nameFS:SetText(CUI.L("Waiting for data..."))
         row._nameFS:SetWidth(contentW)
         row._nameFS:SetTextColor(0.5, 0.5, 0.5, 0.5)
         row._ratingFS:SetText("")

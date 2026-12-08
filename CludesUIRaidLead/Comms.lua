@@ -84,7 +84,7 @@ mod.versions = versions
 
 --- Asks the group for CludesUI versions and prints the result after a few seconds.
 function mod.VersionCheck()
-    if not Channel() then return Say("you are not in a group.") end
+    if not Channel() then return Say(CUI.L("you are not in a group.")) end
     wipe(versions)
     versions[UnitName("player")] = MyVersion()
     Send("V?")
@@ -120,9 +120,9 @@ local incoming = {} -- id -> { boss, n, parts = {} }
 
 --- Sends a reminder note to every CludesUI user in the group.
 function mod.ShareNote(boss, textValue)
-    if not Channel() then return Say("you are not in a group.") end
+    if not Channel() then return Say(CUI.L("you are not in a group.")) end
     if not (UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")) then
-        return Say("only the leader or an assistant can send reminders.")
+        return Say(CUI.L("only the leader or an assistant can send reminders."))
     end
     boss = (boss or "any"):gsub("|", "")
     textValue = (textValue or ""):gsub("|", "||") -- keep colour codes literal in transit

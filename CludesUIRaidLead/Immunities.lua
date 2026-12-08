@@ -96,7 +96,7 @@ local function Build()
     if not added then
         rejected = true
         c:Hide()
-        CUI.Print("|cff4cc9f0Raid Lead:|r Immunities on You could not be set up: " .. tostring(err))
+        CUI.Print("|cff4cc9f0Raid Lead:|r " .. CUI.Lf("Immunities on You could not be set up: %s", tostring(err)))
         return
     end
     boxHolder = c

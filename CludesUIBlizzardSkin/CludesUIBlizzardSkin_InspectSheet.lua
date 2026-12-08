@@ -935,7 +935,7 @@ local function SkinInspectSheet()
         local gearLine = mpScore <= 0 and CUI.GearScoreLine and CUI.GearScoreLine(inspectUnit)
         if mpScore > 0 then
             local hex = mod.GetMPScoreHex(mpScore)
-            GetFFD(widget).mPlusScoreText:SetFormattedText("M+ Score: |cff%s%d|r", hex, math.floor(mpScore))
+            GetFFD(widget).mPlusScoreText:SetFormattedText(CUI.L("M+ Score: |cff%s%d|r"), hex, math.floor(mpScore))
             GetFFD(widget).mPlusScoreText:Show()
         elseif gearLine then
             GetFFD(widget).mPlusScoreText:SetText(gearLine)

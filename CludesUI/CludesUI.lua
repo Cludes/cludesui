@@ -4858,7 +4858,7 @@ do
                 end
             end,
             OnTooltipShow = function(tt)
-                tt:AddLine("|cff4cc9f0CludesUI|r")
+                tt:AddLine(CUI.L("|cff4cc9f0CludesUI|r"))
                 tt:AddLine(CUI.L("|cff4cc9f0Left-click:|r |cffE0E0E0Toggle CludesUI|r"))
                 tt:AddLine(CUI.L("|cff4cc9f0Right-click:|r |cffE0E0E0Enter Layout Mode|r"))
                 tt:AddLine(CUI.L("|cff4cc9f0Middle-click:|r |cffE0E0E0Hide Minimap Button|r"))
@@ -4900,7 +4900,7 @@ do
     function CludesUI_OnAddonCompartmentClick(_, button, menuButton) CUI.LauncherClick(button, menuButton) end
     function CludesUI_OnAddonCompartmentEnter(_, menuButton)
         GameTooltip:SetOwner(menuButton, "ANCHOR_LEFT")
-        GameTooltip:AddLine("|cff4cc9f0CludesUI|r")
+        GameTooltip:AddLine(CUI.L("|cff4cc9f0CludesUI|r"))
         GameTooltip:AddLine(CUI.L("|cff4cc9f0Left-click:|r |cffE0E0E0Toggle CludesUI|r"))
         GameTooltip:AddLine(CUI.L("|cff4cc9f0Right-click:|r |cffE0E0E0Enter Layout Mode|r"))
         GameTooltip:Show()
@@ -5348,7 +5348,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                 if brandHex then
                     button:SetText(brandHex .. "Cludes|r|cffffffffUI|r")
                 else
-                    button:SetText("CludesUI")
+                    button:SetText(CUI.L("CludesUI"))
                 end
                 if _reskinMenu then
                     local fontStr = button:GetFontString()
@@ -5370,7 +5370,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                 if brandHex then
                     unlockButton:SetText(brandHex .. "CUI|r |cffffffffEdit Layout|r")
                 else
-                    unlockButton:SetText("CUI Edit Layout")
+                    unlockButton:SetText(CUI.L("CUI Edit Layout"))
                 end
                 if _reskinMenu then
                     local fs2 = unlockButton:GetFontString()
@@ -5557,10 +5557,10 @@ initFrame:SetScript("OnEvent", function(self, evt)
             local success, label = pcall(tipText.GetName, tipText)
             if not success or not label then return end
             if hasDupLine(tipText, label, "SpellID") then return end
-            tipText:AddDoubleLine("SpellID", tostring(info.id), 1, 1, 1, 1, 1, 1)
+            tipText:AddDoubleLine(CUI.L("SpellID"), tostring(info.id), 1, 1, 1, 1, 1, 1)
             if CludesUIDB.showIconID ~= false then
                 local iconID = C_Spell.GetSpellTexture(info.id)
-                if iconID then tipText:AddDoubleLine("IconID", tostring(iconID), 1, 1, 1, 1, 1, 1) end
+                if iconID then tipText:AddDoubleLine(CUI.L("IconID"), tostring(iconID), 1, 1, 1, 1, 1, 1) end
             end
             tipText:Show()
         end
@@ -5579,11 +5579,11 @@ initFrame:SetScript("OnEvent", function(self, evt)
             local showItem = CludesUIDB.showItemID ~= false
             local showIcon = CludesUIDB.showIconID ~= false
             if not showItem and not showIcon then return end
-            if showItem then tipText:AddDoubleLine("ItemID", tostring(info.id), 1, 1, 1, 1, 1, 1) end
+            if showItem then tipText:AddDoubleLine(CUI.L("ItemID"), tostring(info.id), 1, 1, 1, 1, 1, 1) end
             if showIcon then
                 local iconID = C_Item.GetItemIconByID and C_Item.GetItemIconByID(info.id)
                     or (GetItemIcon and GetItemIcon(info.id))
-                if iconID then tipText:AddDoubleLine("IconID", tostring(iconID), 1, 1, 1, 1, 1, 1) end
+                if iconID then tipText:AddDoubleLine(CUI.L("IconID"), tostring(iconID), 1, 1, 1, 1, 1, 1) end
             end
             tipText:Show()
         end
@@ -5602,7 +5602,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
             -- 8th return of GetItemInfo is the native max stack size; nil while the item is uncached (the line then appears on the next hover).
             local _, _, _, _, _, _, _, maxStack = C_Item.GetItemInfo(info.id)
             if maxStack and maxStack > 1 then
-                tipText:AddDoubleLine("Max Stack", tostring(maxStack), 1, 1, 1, 1, 1, 1)
+                tipText:AddDoubleLine(CUI.L("Max Stack"), tostring(maxStack), 1, 1, 1, 1, 1, 1)
                 tipText:Show()
             end
         end
@@ -5623,10 +5623,10 @@ initFrame:SetScript("OnEvent", function(self, evt)
             local okN, label = pcall(tipText.GetName, tipText)
             if not okN or not label then return end
             if hasDupLine(tipText, label, "SpellID") then return end
-            tipText:AddDoubleLine("SpellID", tostring(spellId), 1, 1, 1, 1, 1, 1)
+            tipText:AddDoubleLine(CUI.L("SpellID"), tostring(spellId), 1, 1, 1, 1, 1, 1)
             if CludesUIDB.showIconID ~= false then
                 local iconID = C_Spell.GetSpellTexture(spellId)
-                if iconID then tipText:AddDoubleLine("IconID", tostring(iconID), 1, 1, 1, 1, 1, 1) end
+                if iconID then tipText:AddDoubleLine(CUI.L("IconID"), tostring(iconID), 1, 1, 1, 1, 1, 1) end
             end
             tipText:Show()
         end
@@ -5676,7 +5676,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
     local button = CreateFrame("Button", nil, panelFrame, "UIPanelButtonTemplate")
     button:SetSize(200, 30)
     button:SetPoint("CENTER", panelFrame, "CENTER", 0, 0)
-    button:SetText("Open CludesUI")
+    button:SetText(CUI.L("Open CludesUI"))
     button:SetScript("OnClick", function()
         if InCombatLockdown() then
             CUI.PrintError("Cannot open options during combat.")

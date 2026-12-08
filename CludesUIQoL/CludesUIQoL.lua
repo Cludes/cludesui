@@ -1035,7 +1035,7 @@ qolFrame:SetScript("OnEvent", function(self)
 
             trainButton =
                 CreateFrame("Button", "CUI_TrainAllButton", ClassTrainerFrame, "MagicButtonTemplate")
-            trainButton:SetText("Train All")
+            trainButton:SetText(CUI.L("Train All"))
             trainButton:SetHeight(ClassTrainerTrainButton:GetHeight() or 22)
             trainButton:SetWidth(80)
             trainButton:SetPoint("RIGHT", ClassTrainerTrainButton, "LEFT", -2, 0)
@@ -2337,7 +2337,7 @@ do
             backdrop:SetColorTexture(0.133, 0.133, 0.133, 1)
             local txt = overlayFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
             txt:SetPoint("CENTER")
-            txt:SetText("Click to Show")
+            txt:SetText(CUI.L("Click to Show"))
             txt:SetTextColor(0.7, 0.7, 0.7, 1)
             overlayFrame:SetScript("OnClick", function(self) self:Hide() end)
         end
@@ -3092,7 +3092,7 @@ do
                     worldLabelText:Hide()
                     anchorFrame = worldValueText
                 else
-                    worldLabelText:SetText("(world)")
+                    worldLabelText:SetText(CUI.L("(world)"))
                     worldLabelText:ClearAllPoints()
                     worldLabelText:SetPoint("LEFT", worldValueText, "RIGHT", 3, 0)
                     worldLabelText:Show()
@@ -3116,7 +3116,7 @@ do
                     localLabelText:Hide()
                     anchorFrame = localValueText
                 else
-                    localLabelText:SetText("(local)")
+                    localLabelText:SetText(CUI.L("(local)"))
                     localLabelText:ClearAllPoints()
                     localLabelText:SetPoint("LEFT", localValueText, "RIGHT", 3, 0)
                     localLabelText:Show()
@@ -4729,7 +4729,7 @@ do
         local c = classFile and RAID_CLASS_COLORS and RAID_CLASS_COLORS[classFile]
         if c then colored = "|c" .. (c.colorStr or "ffffffff") .. label .. "|r" end
         local skull = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_8:0|t"
-        alertFrame._text:SetText(skull .. " " .. colored .. " |cffff2020DIED!|r")
+        alertFrame._text:SetText(skull .. " " .. colored .. " |cffff2020" .. CUI.L("DIED!") .. "|r")
 
         alertFrame._ag:Stop()
         alertFrame:SetAlpha(1)

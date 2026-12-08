@@ -9310,7 +9310,7 @@ function addon:RegisterSettingsPanel()
     panel.name = "Forever Trinket Menu"
     local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, -16)
-    title:SetText("Forever Trinket Menu")
+    title:SetText(L("Forever Trinket Menu"))
     local text = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     text:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -10)
     text:SetWidth(560)
