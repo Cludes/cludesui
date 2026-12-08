@@ -35,7 +35,7 @@ local XP_BAR_COLORS = {
 }
 
 -- Fill Style's gradients (s.fillGradient = "HORIZONTAL" | "VERTICAL"; nil = a
--- flat colour): the direction and both colours (s.fillGradStart /
+-- flat color): the direction and both colors (s.fillGradStart /
 -- s.fillGradEnd, the defaults above until set). Direction nil = no gradient.
 function mod.XPBarGradient(cfg)
     local direction = cfg and cfg.fillGradient
@@ -45,9 +45,9 @@ function mod.XPBarGradient(cfg)
     return direction, a.r or 1, a.g or 1, a.b or 1, a.a or 1, b.r or 1, b.g or 1, b.b or 1, b.a or 1
 end
 
--- Paints the fill texture from the start colour to the end colour
+-- Paints the fill texture from the start color to the end color
 -- (Horizontal: left to right; Vertical: bottom to top), only when the
--- direction, a colour or the texture changed. A flat colour (the fill's
+-- direction, a color or the texture changed. A flat color (the fill's
 -- SetStatusBarColor) overwrites it and drops the memo, as does a layout pass.
 local _xpGradA, _xpGradB = CreateColor(1, 1, 1, 1), CreateColor(1, 1, 1, 1)
 local function XPPaintGradient(barFrame, direction, sr, sg, scrollBar, sa, er, eg, eb, ea)
@@ -221,11 +221,11 @@ end
 
 -- The flipbook's idle frame (frame 0 of 2 columns x `rows`), drawn from the
 -- sheet file: an atlas-mode texture does not take sheet coords in SetTexCoord.
-function mod._XPFlipStatic(texture, details, rowList)
+function mod._XPFlipStatic(texture, details, rows)
     texture:SetTexture(details.file or details.filename)
     local left, right, top, bottom =
         details.leftTexCoord, details.rightTexCoord, details.topTexCoord, details.bottomTexCoord
-    texture:SetTexCoord(left, left + (right - left) / 2, top, top + (bottom - top) / rowList)
+    texture:SetTexCoord(left, left + (right - left) / 2, top, top + (bottom - top) / rows)
 end
 
 -- Flipbooks whose first frames start abruptly: their pass fades in as slowly
@@ -346,13 +346,13 @@ function mod.ApplyXPFlipFill(widget, cfg)
     mask:SetSize(widget:GetSize())
 
     -- Rows differ per atlas (Enchanting 37, Jewelcrafting 22, the rest 30).
-    local rowList = max(1, floor(details.height / 34 + 0.5))
+    local rows = max(1, floor(details.height / 34 + 0.5))
     -- Tile width: a frame's width at the bar's height, snapped to whole
-    -- pixels so neighbours meet exactly; one bar-wide copy to stretch.
+    -- pixels so neighbors meet exactly; one bar-wide copy to stretch.
     local bw, bh = barFrame:GetSize()
     local num, tw = 1, bw
     if not cfg.fvFillStretch and bh > 0 then
-        tw = max(1, Pix.Scale(bh * (details.width / 2) / (details.height / rowList)))
+        tw = max(1, Pix.Scale(bh * (details.width / 2) / (details.height / rows)))
         num = max(1, math.ceil(bw / tw))
         if num > FLIP_MAX_TILES then
             num = FLIP_MAX_TILES
@@ -375,13 +375,13 @@ function mod.ApplyXPFlipFill(widget, cfg)
             tbl.loop:Stop()
         end
         if tbl.atlas ~= atlasName then
-            tbl.once._fb:SetFlipBookRows(rowList)
-            tbl.once._fb:SetFlipBookFrames(rowList * 2)
-            tbl.loop._fb:SetFlipBookRows(rowList)
-            tbl.loop._fb:SetFlipBookFrames(rowList * 2)
+            tbl.once._fb:SetFlipBookRows(rows)
+            tbl.once._fb:SetFlipBookFrames(rows * 2)
+            tbl.loop._fb:SetFlipBookRows(rows)
+            tbl.loop._fb:SetFlipBookFrames(rows * 2)
             tbl.once._fadeIn:SetDuration(fadeIn)
             tbl.flip:SetAtlas(atlasName)
-            mod._XPFlipStatic(tbl.idle, details, rowList)
+            mod._XPFlipStatic(tbl.idle, details, rows)
             tbl.atlas = atlasName
         end
         local posX = (index - 1) * tw
@@ -431,7 +431,7 @@ end
 -- Damage Meters windows, so size matching and snapping are unchanged. The
 -- fill, rested bar and trough start FOREVER_BORDER.fill in from that edge
 -- (under the line's inner shadow, their square corners inside the chamfers)
--- and keep the bar's own texture and colours. Built once on its own child
+-- and keep the bar's own texture and colors. Built once on its own child
 -- above the fill (holder+1) and the ticks (holder+2).
 local function ApplyXPForeverBorder(widget, barFrame, backdrop, rb)
     local owner = widget._fvRingHost
@@ -528,7 +528,7 @@ local function ApplyXPArt(widget, cfg)
 end
 
 -- The bar's background: the XP Bar tab's Background slider (s.barBgOpacity,
--- 0-100) and its colour (s.barBgColor). Unset keeps each style's own: the
+-- 0-100) and its color (s.barBgColor). Unset keeps each style's own: the
 -- dark CludesUI body at 85%, the Professions trough untinted at 100%.
 -- Returns r, g, b and the opacity (0-100).
 function mod.XPBarBackground(cfg)
@@ -547,7 +547,7 @@ function mod.XPBarBackground(cfg)
 end
 
 -- The Professions trough is art, so it is tinted and faded; every other
--- style's background is a flat colour.
+-- style's background is a flat color.
 local function PaintXPBackground(widget, s)
     local backdrop = widget._bg
     local red, green, blue, op = mod.XPBarBackground(s)
@@ -574,19 +574,19 @@ end
 -- (s.questOverlayColor, gold; ARTWORK 2) under completed ones
 -- (s.questOverlayDoneColor, green; ARTWORK 3). Built on first enable; off,
 -- built ones hide.
--- A colour, its unset fields at the default (green / gold at 60%); the
+-- A color, its unset fields at the default (green / gold at 60%); the
 -- options swatches read it too.
 local QUEST_DONE = { r = 0, g = 127 / 255, b = 0, a = 0.6 }
 local QUEST_INC = { r = 1, g = 0.82, b = 0, a = 0.6 }
 function mod.XPQuestColor(cfg, done)
-    local skinData, c
+    local fallback, c
     if done then
-        skinData, c = QUEST_DONE, cfg.questOverlayDoneColor
+        fallback, c = QUEST_DONE, cfg.questOverlayDoneColor
     else
-        skinData, c = QUEST_INC, cfg.questOverlayColor
+        fallback, c = QUEST_INC, cfg.questOverlayColor
     end
-    c = c or skinData
-    return c.r or skinData.r, c.g or skinData.g, c.b or skinData.b, c.a or skinData.a
+    c = c or fallback
+    return c.r or fallback.r, c.g or fallback.g, c.b or fallback.b, c.a or fallback.a
 end
 
 local function StyleQuestBar(questBar, cfg, texture, sub, done)
@@ -631,9 +631,9 @@ end
 -- inside its border (left to right on a horizontal bar, bottom to top on a
 -- vertical one), one physical pixel thick on whole pixels, over the fill
 -- and under the text. Divider Text labels the 10% lines (10%..90%), each
--- centred on its line, drawn above it and nudged by the offsets (X along the
+-- centered on its line, drawn above it and nudged by the offsets (X along the
 -- label's reading direction, Y across it); rotateDividerText turns them to
--- run along a vertical bar. A rotated string pivots about the top centre of
+-- run along a vertical bar. A rotated string pivots about the top center of
 -- its unrotated region, so a label's anchor is moved back by that
 -- displacement. Pooled on a child host built the first time the option is
 -- on; off, a built host hides.
@@ -751,7 +751,7 @@ function mod.AB_DataBarDividers(holderFrame, wid, hgt, orient, cfg)
                     if not hh or hh <= 0 then hh = fontStr:GetLineHeight() end
                     if not hh or hh <= 0 then hh = lsz end
                     hh = hh / 2
-                    -- The line's centre along the bar (it spans pos to pos + one).
+                    -- The line's center along the bar (it spans pos to pos + one).
                     local mid = place + onePx / 2
                     local posX, posY = mid, across
                     if isVertical then
@@ -790,8 +790,8 @@ function mod.AB_DataBarDividers(holderFrame, wid, hgt, orient, cfg)
                 t._pct = percent
                 t:Show()
             else
-                -- Dashes/dots across the bar, the run centred.
-                for skinData = 0, count - 1 do
+                -- Dashes/dots across the bar, the run centered.
+                for k = 0, count - 1 do
                     tickCount = tickCount + 1
                     local t = tick[tickCount]
                     if not t then
@@ -802,10 +802,10 @@ function mod.AB_DataBarDividers(holderFrame, wid, hgt, orient, cfg)
                     t:ClearAllPoints()
                     if isVertical then
                         t:SetSize(dash, onePx)
-                        t:SetPoint("BOTTOMLEFT", holderFrame, "BOTTOMLEFT", dash0 + skinData * step, place)
+                        t:SetPoint("BOTTOMLEFT", holderFrame, "BOTTOMLEFT", dash0 + k * step, place)
                     else
                         t:SetSize(onePx, dash)
-                        t:SetPoint("BOTTOMLEFT", holderFrame, "BOTTOMLEFT", place, dash0 + skinData * step)
+                        t:SetPoint("BOTTOMLEFT", holderFrame, "BOTTOMLEFT", place, dash0 + k * step)
                     end
                     t._pct = percent
                     t:Show()
@@ -1113,16 +1113,16 @@ local function XPTextItems(val, cfg, result)
         end
         return "top", nil, old.drawn and val or nil
     end
-    for ident in val:gmatch("[^,]+") do
-        if XP_ITEM_TOP[ident] then
+    for item in val:gmatch("[^,]+") do
+        if XP_ITEM_TOP[item] then
             local dup
             for index = 1, #result do
-                if result[index] == ident then
+                if result[index] == item then
                     dup = true
                     break
                 end
             end
-            if not dup then result[#result + 1] = ident end
+            if not dup then result[#result + 1] = item end
         end
     end
     if result[1] then return "top" end
@@ -1234,11 +1234,11 @@ end
 
 -- XP per hour since the rate started: 0 until a minute has passed with XP
 -- gained.
-local function XPRate(nowTime)
+local function XPRate(now)
     local entry = XPCharEntry(false)
     local start, gained = entry and entry.rStart, entry and entry.gained
-    if not (start and gained) or gained <= 0 or nowTime - start < 60 then return 0 end
-    return gained * 3600 / (nowTime - start)
+    if not (start and gained) or gained <= 0 or now - start < 60 then return 0 end
+    return gained * 3600 / (now - start)
 end
 
 -- A value saved before the items existed, drawn exactly as the bar drew it
@@ -1276,59 +1276,59 @@ end
 
 -- One item's string; rest: the rested XP after it (Show Rested, while there
 -- is some). Rested and remaining XP always carry their label.
-local function XPItemText(widget, ident, current, mx, rested, level, nowTime, rest)
-    if ident == "pct" then
+local function XPItemText(widget, item, current, mx, rested, level, now, rest)
+    if item == "pct" then
         local text = FmtPct(current / mx * 100)
         if rest then text = text .. format(CUI.L(" (Rested: %s)"), FmtPct(rested / mx * 100)) end
         return text
-    elseif ident == "cur" then
+    elseif item == "cur" then
         local text = FmtNum(current)
         if rest then text = text .. format(CUI.L(" (Rested: %s)"), FmtNum(rested)) end
         return text
-    elseif ident == "curMax" then
+    elseif item == "curMax" then
         local text = FmtNum(current) .. " / " .. FmtNum(mx)
         if rest then text = text .. format(CUI.L(" (Rested: %s)"), FmtNum(rested)) end
         return text
-    elseif ident == "curMaxRem" then
+    elseif item == "curMaxRem" then
         return format(
             "%s / %s (%s)",
             FmtNum(current),
             FmtNum(mx),
             format(CUI.L("Remaining: %s"), FmtNum(mx - current))
         )
-    elseif ident == "restVal" then
+    elseif item == "restVal" then
         return format(CUI.L("Rested: %s"), FmtNum(rested))
-    elseif ident == "restPct" then
+    elseif item == "restPct" then
         return format(CUI.L("Rested: %s"), FmtPct(rested / mx * 100))
-    elseif ident == "questVal" then
+    elseif item == "questVal" then
         return format(CUI.L("Completed: %s"), FmtNum(widget._xpQuestXP or 0))
-    elseif ident == "questPct" then
+    elseif item == "questPct" then
         return format(CUI.L("Completed: %s"), FmtPct((widget._xpQuestXP or 0) / mx * 100))
-    elseif ident == "level" then
+    elseif item == "level" then
         return format("%s %d", LEVEL, level)
-    elseif ident == "xpPerHour" then
-        return format(CUI.L("%s XP/Hour"), FmtNum(XPRate(nowTime)))
-    elseif ident == "levelingIn" then
-        local rate = XPRate(nowTime)
+    elseif item == "xpPerHour" then
+        return format(CUI.L("%s XP/Hour"), FmtNum(XPRate(now)))
+    elseif item == "levelingIn" then
+        local rate = XPRate(now)
         return format(
             CUI.L("Leveling in: %s (%s XP/Hour)"),
             rate > 0 and FmtDur((mx - current) / rate * 3600) or "--",
             FmtNum(rate)
         )
-    elseif ident == "timeLevel" then
+    elseif item == "timeLevel" then
         return format(
             CUI.L("Time this level: %s"),
-            xpLvlBase and FmtDur(xpLvlBase + (nowTime - xpLvlStamp)) or "--"
+            xpLvlBase and FmtDur(xpLvlBase + (now - xpLvlStamp)) or "--"
         )
-    elseif ident == "timeSession" then
+    elseif item == "timeSession" then
         local entry = XPCharEntry(false)
         local start = entry and entry.sStart or xpLoginAt
-        return format(CUI.L("Time this session: %s"), start and FmtDur(nowTime - start) or "--")
-    elseif ident == "timePlayed" then
+        return format(CUI.L("Time this session: %s"), start and FmtDur(now - start) or "--")
+    elseif item == "timePlayed" then
         return format(
             CUI.L("Played: %s (this level %s)"),
-            xpTotalBase and FmtDur(xpTotalBase + (nowTime - xpTotalStamp)) or "--",
-            xpLvlBase and FmtDur(xpLvlBase + (nowTime - xpLvlStamp)) or "--"
+            xpTotalBase and FmtDur(xpTotalBase + (now - xpTotalStamp)) or "--",
+            xpLvlBase and FmtDur(xpLvlBase + (now - xpLvlStamp)) or "--"
         )
     end
     return ""
@@ -1336,7 +1336,7 @@ end
 
 -- A text's string: its items, " - " between them ("" for nothing). The parts
 -- table is the frame's own, refilled.
-local function XPTextString(widget, record, current, mx, rested, level, nowTime)
+local function XPTextString(widget, record, current, mx, rested, level, now)
     local kindName, itemList = record.kind, record.items
     if not kindName then return "" end
     if record.render then return XPLegacyText(widget, record, current, mx, rested, level) end
@@ -1350,16 +1350,16 @@ local function XPTextString(widget, record, current, mx, rested, level, nowTime)
             mx,
             rested,
             level,
-            nowTime,
+            now,
             rest and XP_ITEM_RESTED[itemList[1]]
         )
     end
     local parts = widget._xpParts
     for index = 1, num do
-        local ident = itemList[index]
-        local region = rest and XP_ITEM_RESTED[ident]
-        if region then rest = false end
-        parts[index] = XPItemText(widget, ident, current, mx, rested, level, nowTime, region)
+        local item = itemList[index]
+        local showRest = rest and XP_ITEM_RESTED[item]
+        if showRest then rest = false end
+        parts[index] = XPItemText(widget, item, current, mx, rested, level, now, showRest)
     end
     return table.concat(parts, " - ", 1, num)
 end
@@ -1369,10 +1369,10 @@ end
 -- changed. A rotated Center is placed again after a new string (its
 -- placement is measured from it).
 local function XPPaintText(widget, s, filter, current, mx, rested, level)
-    local nowTime = GetTime()
+    local now = GetTime()
     local c = widget._xpC
     if c and (not filter or c[filter]) then
-        local text = XPTextString(widget, c, current, mx, rested, level, nowTime)
+        local text = XPTextString(widget, c, current, mx, rested, level, now)
         if text ~= c.str then
             c.str = text
             widget._text:SetText(text)
@@ -1387,7 +1387,7 @@ local function XPPaintText(widget, s, filter, current, mx, rested, level)
     for index = 1, #recs do
         local record = recs[index]
         if not filter or record[filter] then
-            local text = XPTextString(widget, record, current, mx, rested, level, nowTime)
+            local text = XPTextString(widget, record, current, mx, rested, level, now)
             if text ~= record.str then
                 record.str = text
                 record.fs:SetText(text)
@@ -1520,8 +1520,8 @@ local function XPSyncClock(widget, vis)
         if xpClock then return end
         local entry = XPCharEntry(false)
         local start = entry and entry.sStart or xpLoginAt
-        local nowTime = GetTime()
-        xpClock = C_Timer.NewTimer(start and (60 - (nowTime - start) % 60) or 60, OnXPClockAlign)
+        local now = GetTime()
+        xpClock = C_Timer.NewTimer(start and (60 - (now - start) % 60) or 60, OnXPClockAlign)
     elseif xpClock then
         xpClock:Cancel()
         xpClock = nil
@@ -1622,11 +1622,11 @@ local function XPTextTake(record, kindName, legacy, cfg, restedKey, render)
     record.lvl, record.raw, record.pcts = cfg.showLevel, cfg.showRawValues, cfg.showPercent
     local nq, nr, nc, nl = false, false, false, false
     for index = 1, #itemList do
-        local ident = itemList[index]
-        if XP_ITEM_QUEST[ident] then nq = true end
-        if XP_ITEM_RATE[ident] then nr = true end
-        if XP_ITEM_CLOCK[ident] then nc = true end
-        if ident == "timeLevel" or ident == "timePlayed" then nl = true end
+        local item = itemList[index]
+        if XP_ITEM_QUEST[item] then nq = true end
+        if XP_ITEM_RATE[item] then nr = true end
+        if XP_ITEM_CLOCK[item] then nc = true end
+        if item == "timeLevel" or item == "timePlayed" then nl = true end
     end
     record.nq, record.nr, record.nc, record.nl = nq, nr, nc, nl
 end
@@ -1637,7 +1637,7 @@ end
 -- Center's first text.
 function mod.XPBarTextSlots(widget, cfg)
     widget._xpPaintDirty = true
-    -- A layout pass (Bar Texture, style) can reset the fill's colours: the
+    -- A layout pass (Bar Texture, style) can reset the fill's colors: the
     -- update that follows repaints the gradient.
     local gm = widget._bar and widget._bar._xpGrad
     if gm then gm.on = nil end
@@ -1670,17 +1670,17 @@ function mod.XPBarTextSlots(widget, cfg)
     -- lines up after (Center's: the kit's text while it shows).
     local lastPos, previous
     for index = 1, #XP_SLOTS do
-        local skinData = XP_SLOTS[index]
-        local p = skinData.pos
+        local slot = XP_SLOTS[index]
+        local p = slot.pos
         if p ~= lastPos then
             lastPos = p
             previous = (p.stem == "Center" and c.kind) and widget._text or nil
         end
         local tk, tl, tr
         if horizontal then
-            tk, tl, tr = XPTextItems(cfg[skinData.key], cfg, xpScratch)
+            tk, tl, tr = XPTextItems(cfg[slot.key], cfg, xpScratch)
         end
-        local record = slots and slots[skinData.key]
+        local record = slots and slots[slot.key]
         if tk then
             if not record then
                 if not slots then
@@ -1688,24 +1688,24 @@ function mod.XPBarTextSlots(widget, cfg)
                     widget._xpSlot = slots
                 end
                 record = { fs = owner:CreateFontString(nil, "OVERLAY"), items = {} }
-                slots[skinData.key] = record
+                slots[slot.key] = record
             end
             if not recs then
                 recs = {}
                 widget._xpRecs = recs
             end
             recs[#recs + 1] = record
-            XPTextTake(record, tk, tl, cfg, skinData.rested, tr)
+            XPTextTake(record, tk, tl, cfg, slot.rested, tr)
             if record.nq then quest = true end
             if record.nr then rate = true end
             if record.nc then clock = true end
             if record.nl then levelTime = true end
             local fontStr = record.fs
-            CUI.ApplyModuleFont(fontStr, nil, cfg[skinData.size] or size, "actionBars")
+            CUI.ApplyModuleFont(fontStr, nil, cfg[slot.size] or size, "actionBars")
             fontStr:SetTextColor(1, 1, 1, 1)
             fontStr:SetJustifyH(p.justify)
             fontStr:ClearAllPoints()
-            local ox, oy = cfg[skinData.x] or 0, cfg[skinData.y] or 0
+            local ox, oy = cfg[slot.x] or 0, cfg[slot.y] or 0
             if previous then
                 fontStr:SetPoint(p.cPoint, previous, p.cRel, p.cx + ox, p.cy + oy)
             else
@@ -1770,8 +1770,8 @@ function mod.XPBarTextSlots(widget, cfg)
     if clock then
         local entry = XPCharEntry(true)
         if entry then
-            local nowTime = GetTime()
-            if type(entry.sStart) ~= "number" or entry.sStart > nowTime then entry.sStart = nowTime end
+            local now = GetTime()
+            if type(entry.sStart) ~= "number" or entry.sStart > now then entry.sStart = now end
             if rate and (wasRate == false or not entry.rStart) then XPRateBaseline(entry) end
         end
     end
@@ -1804,28 +1804,28 @@ end
 -- or the player's own /played. The bar can be built before this (its build
 -- waits on a timer), so what it armed is brought up to date here.
 local function XPOnFirstWorld(isInitialLogin)
-    local nowTime = GetTime()
+    local now = GetTime()
     xpWorldSeen = true
-    if isInitialLogin then xpLoginAt = nowTime end
+    if isInitialLogin then xpLoginAt = now end
     local entry = XPCharEntry(false)
     local widget = dataBarFrames.XPBar
     if entry then
         if isInitialLogin then
-            entry.sStart = nowTime
+            entry.sStart = now
             entry.rStart, entry.gained, entry.lastXP, entry.lastMax, entry.lastLevel = nil, nil, nil, nil, nil
             if widget and widget._xpNeedRate then XPRateBaseline(entry) end
         end
         local t, at = entry.lvlTime, entry.lvlAt
         entry.lvlTime, entry.lvlAt = nil, nil
         if type(t) == "number" and entry.lvl == UnitLevel("player") then
-            if not isInitialLogin and type(at) == "number" and at <= nowTime then t = t + (nowTime - at) end
-            xpLvl, xpLvlBase, xpLvlStamp = entry.lvl, t, nowTime
+            if not isInitialLogin and type(at) == "number" and at <= now then t = t + (now - at) end
+            xpLvl, xpLvlBase, xpLvlStamp = entry.lvl, t, now
         end
         local tot, totAt = entry.totTime, entry.totAt
         entry.totTime, entry.totAt = nil, nil
         if type(tot) == "number" then
-            if not isInitialLogin and type(totAt) == "number" and totAt <= nowTime then tot = tot + (nowTime - totAt) end
-            xpTotalBase, xpTotalStamp = tot, nowTime
+            if not isInitialLogin and type(totAt) == "number" and totAt <= now then tot = tot + (now - totAt) end
+            xpTotalBase, xpTotalStamp = tot, now
         end
     end
     if widget then
@@ -1850,9 +1850,9 @@ xpTextEv:SetScript("OnEvent", function(self, evt, arg1, arg2)
         if xpLvlBase then
             local entry = XPCharEntry(true)
             if entry then
-                local nowTime = GetTime()
-                entry.lvl, entry.lvlTime, entry.lvlAt = xpLvl, xpLvlBase + (nowTime - xpLvlStamp), nowTime
-                if xpTotalBase then entry.totTime, entry.totAt = xpTotalBase + (nowTime - xpTotalStamp), nowTime end
+                local now = GetTime()
+                entry.lvl, entry.lvlTime, entry.lvlAt = xpLvl, xpLvlBase + (now - xpLvlStamp), now
+                if xpTotalBase then entry.totTime, entry.totAt = xpTotalBase + (now - xpTotalStamp), now end
             end
         end
     else
@@ -1863,7 +1863,7 @@ end)
 xpTextEv:RegisterEvent("PLAYER_ENTERING_WORLD")
 
 -- The fill at these values: the bar's value and Smart Ticks, a gradient (Fill
--- Style) or the flat colour, which overwrites a gradient painted before it,
+-- Style) or the flat color, which overwrites a gradient painted before it,
 -- the rested overlay and the Quest XP Overlay. UpdateXPBar paints the live bar
 -- with the player's XP; the options preview paints its own frame with sample
 -- values. On ns.
@@ -1978,9 +1978,9 @@ end
 -- The XP bar's frame: the data bar frame plus its rested overlay bar (behind
 -- the main bar). parent: the options preview's frame (CreateDataBarFrame),
 -- nil the live bar. On ns.
-function mod.CreateXPBarFrame(updateFunc, hostFrame)
-    local holderFrame = CreateDataBarFrame("XPBar", updateFunc, hostFrame)
-    local restBar = CreateFrame("StatusBar", not hostFrame and "CludesEAB_XPBar_Rested" or nil, holderFrame)
+function mod.CreateXPBarFrame(updateFunc, parent)
+    local holderFrame = CreateDataBarFrame("XPBar", updateFunc, parent)
+    local restBar = CreateFrame("StatusBar", not parent and "CludesEAB_XPBar_Rested" or nil, holderFrame)
     restBar:SetStatusBarTexture("Interface\\BUTTONS\\WHITE8X8")
     local Pix = CUI and CUI.PP
     if Pix then
