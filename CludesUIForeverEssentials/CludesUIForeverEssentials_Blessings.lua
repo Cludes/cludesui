@@ -121,14 +121,14 @@ local function Register(record, untracked)
     FROM_KEY[record.key] = record
     if record.code then FROM_CODE[record.code] = record end
     SPELL_IDS[record.key] = {}
-    for _, ident in ipairs(record.ranks) do
-        if not untracked then SPELL_FAMILY[ident] = record.key end
-        SPELL_IDS[record.key][ident] = true
+    for _, spellID in ipairs(record.ranks) do
+        if not untracked then SPELL_FAMILY[spellID] = record.key end
+        SPELL_IDS[record.key][spellID] = true
     end
-    for _, ident in ipairs(record.greater or {}) do
-        SPELL_FAMILY[ident] = record.key
-        SPELL_IDS[record.key][ident] = true
-        GREATER_OF[ident] = true
+    for _, spellID in ipairs(record.greater or {}) do
+        SPELL_FAMILY[spellID] = record.key
+        SPELL_IDS[record.key][spellID] = true
+        GREATER_OF[spellID] = true
     end
 end
 for _, record in ipairs(BLESSING_SPELLS) do
@@ -364,12 +364,12 @@ do
             spotted[unitGuid] = nil
             return false
         end
-        local leftX = ends - GetTime()
-        if leftX <= 0 then
+        local remaining = ends - GetTime()
+        if remaining <= 0 then
             mine[key] = nil
             return false
         end
-        return true, leftX ~= math.huge and leftX or nil
+        return true, remaining ~= math.huge and remaining or nil
     end
 
     function DropIfDead(unitToken)
@@ -415,8 +415,8 @@ do
                 guids[#guids + 1] = member.guid
             end
         end
-        for ident, old in pairs(casts) do
-            if GetTime() - old.at >= CAST_GRACE then casts[ident] = nil end
+        for spellID, old in pairs(casts) do
+            if GetTime() - old.at >= CAST_GRACE then casts[spellID] = nil end
         end
         casts[cast.guid] = { key = key, guids = guids, at = GetTime() }
     end
@@ -503,12 +503,12 @@ do
                 s.ended = "none"
                 return false
             end
-            local ident = aura.spellId
-            if Secret(ident) then
+            local spellID = aura.spellId
+            if Secret(spellID) then
                 s.ended = "secret"
                 return nil
             end
-            local family = SPELL_FAMILY[ident]
+            local family = SPELL_FAMILY[spellID]
             if family and s[family] == nil then
                 local expires = aura.expirationTime
                 s[family] = (Secret(expires) or not expires or expires == 0) and true or expires
@@ -558,7 +558,7 @@ do
             classMissing = 0,
             queue = {},
         }
-        local rank, leftX
+        local rank, soonest
         local queue = cfg.queue
         local players = MyPlan().players
         local spells = {}
@@ -598,8 +598,8 @@ do
                     local l = remaining or math.huge
                     if member.targetable then
                         queue[#queue + 1] = { names = member.names, spell = spell, rank = region, left = l }
-                        if not cfg.target or region < rank or (region == rank and l < leftX) then
-                            cfg.target, cfg.spell, rank, leftX = member, spell, region, l
+                        if not cfg.target or region < rank or (region == rank and l < soonest) then
+                            cfg.target, cfg.spell, rank, soonest = member, spell, region, l
                         end
                     end
                 end
@@ -616,7 +616,7 @@ do
             queue[index] = nil
         end
         if due == 0 and keep == 0 then cfg.target = nil end
-        cfg.rank, cfg.left = rank, leftX
+        cfg.rank, cfg.left = rank, soonest
         return cfg
     end
 
@@ -647,8 +647,8 @@ do
     local LOH_SPELL, DI_SPELL = { 633, 2800, 10310 }, { 19752 }
     STATUS_SPELLS = {}
     for _, ranks in ipairs({ LOH_SPELL, DI_SPELL }) do
-        for _, ident in ipairs(ranks) do
-            STATUS_SPELLS[ident] = true
+        for _, spellID in ipairs(ranks) do
+            STATUS_SPELLS[spellID] = true
         end
     end
 
@@ -689,18 +689,18 @@ do
         return table.concat(result)
     end
 
-    local function UnpackPlan(textValue)
-        if #textValue ~= #CLASS_ORDER + 1 then return end
+    local function UnpackPlan(text)
+        if #text ~= #CLASS_ORDER + 1 then return end
         local classes = {}
         for index, class in ipairs(CLASS_ORDER) do
-            local c = textValue:sub(index, index)
+            local c = text:sub(index, index)
             if c ~= CODE_NONE then
                 local record = FROM_CODE[c]
                 if not (record and record.blessing) then return end
                 classes[class] = record.key
             end
         end
-        local c = textValue:sub(-1)
+        local c = text:sub(-1)
         if c == CODE_NONE then return classes, nil end
         local record = FROM_CODE[c]
         if record and not record.blessing then return classes, record.key end
@@ -803,10 +803,10 @@ do
     local function StatusReceived(who, symbols, loh, di)
         local from = others[who]
         if not from then return end
-        local nowTime = GetTime()
-        local function ExpiresAt(leftX)
-            leftX = tonumber(leftX)
-            return leftX >= 0 and nowTime + leftX or nil
+        local now = GetTime()
+        local function ExpiresAt(remaining)
+            remaining = tonumber(remaining)
+            return remaining >= 0 and now + remaining or nil
         end
         from.status = { symbols = math.min(tonumber(symbols), SYMBOLS_MAX), loh = ExpiresAt(loh), di = ExpiresAt(di) }
         RefreshPage()
@@ -953,9 +953,9 @@ do
         end
     end
 
-    local function ReadPPExpiry(leftX)
-        leftX = tonumber(leftX)
-        return leftX and leftX >= 0 and leftX <= PP_MAX_COOLDOWN and GetTime() + leftX or nil
+    local function ReadPPExpiry(remaining)
+        remaining = tonumber(remaining)
+        return remaining and remaining >= 0 and remaining <= PP_MAX_COOLDOWN and GetTime() + remaining or nil
     end
 
     local function ResolvePPTarget(name, from)
@@ -979,8 +979,8 @@ do
         end
         local name, class, index = message:match("^ASSIGN (.+) (%d+) (%d+)$")
         if name then
-            local plan, colour = ResolvePPTarget(name, from), PP_CLASSES[tonumber(class)]
-            if plan and colour then plan.classes[colour] = ReadPPPick(plan, PP_BLESSINGS, index) end
+            local plan, classKey = ResolvePPTarget(name, from), PP_CLASSES[tonumber(class)]
+            if plan and classKey then plan.classes[classKey] = ReadPPPick(plan, PP_BLESSINGS, index) end
             return
         end
         local given
@@ -995,8 +995,8 @@ do
             local plan = ResolvePPTarget(name, from)
             if not plan then return end
             local key = ReadPPPick(plan, PP_BLESSINGS, index)
-            for _, colour in ipairs(PP_CLASSES) do
-                plan.classes[colour] = key
+            for _, classKey in ipairs(PP_CLASSES) do
+                plan.classes[classKey] = key
             end
             return
         end
@@ -1113,13 +1113,13 @@ do
         return #parts > 0 and table.concat(parts, ", ") or "Nothing"
     end
 
-    local function SplitLines(textValue, result)
-        while #textValue > CHAT_LINE_MAX do
-            local comma = textValue:sub(1, CHAT_LINE_MAX):match("^.*(), ")
-            result[#result + 1] = textValue:sub(1, comma and comma - 1 or CHAT_LINE_MAX)
-            textValue = "  " .. textValue:sub(comma and comma + 2 or CHAT_LINE_MAX + 1)
+    local function SplitLines(text, result)
+        while #text > CHAT_LINE_MAX do
+            local comma = text:sub(1, CHAT_LINE_MAX):match("^.*(), ")
+            result[#result + 1] = text:sub(1, comma and comma - 1 or CHAT_LINE_MAX)
+            text = "  " .. text:sub(comma and comma + 2 or CHAT_LINE_MAX + 1)
         end
-        result[#result + 1] = textValue
+        result[#result + 1] = text
     end
 
     local function ReportText()
@@ -1325,13 +1325,13 @@ do
         AdoptPlans(plans)
     end
 
-    function AssignFor(who, colour, key)
+    function AssignFor(who, classKey, key)
         local plan = others[who]
         if not plan then return end
-        if colour == AURA_COL then
+        if classKey == AURA_COL then
             plan.aura = key
         else
-            plan.classes[colour] = key
+            plan.classes[classKey] = key
         end
         TransmitPlan(who, plan.classes, plan.aura)
     end
@@ -1424,13 +1424,13 @@ local function MinutesText(seconds)
     return math.ceil(seconds / 60) .. "m"
 end
 
-local function StyleClassCell(cell, colour, reachable, missing, shortest)
+local function StyleClassCell(cell, classKey, reachable, missing, shortest)
     local status = Style.border == "status"
-    local tint = not status and colour
+    local tint = not status and classKey
     cell.icon:SetDesaturated(not reachable)
     cell.icon:SetVertexColor(tint and tint.r or 1, tint and tint.g or 1, tint and tint.b or 1)
     if status then
-        local edge = colour or { r = 0, g = 0, b = 0 }
+        local edge = classKey or { r = 0, g = 0, b = 0 }
         cell.edge:SetColorTexture(edge.r, edge.g, edge.b, 1)
     else
         cell.edge:SetColorTexture(0, 0, 0, 1)
@@ -1483,11 +1483,11 @@ local function WatchAuras(widget)
                 iconTex:SetAllPoints()
                 iconTex:SetTexCoord(ICON_TRIM, 1 - ICON_TRIM, ICON_TRIM, 1 - ICON_TRIM)
                 btnFrame:SetIcon(iconTex)
-                local textValue = btnFrame:CreateFontString(nil, "OVERLAY")
-                CUI.Kit.Font(textValue, Get("timerSize"), "essentials")
-                widget.watchText, widget.watchSize = textValue, Get("timerSize")
-                textValue:SetPoint("BOTTOM", 0, 1)
-                btnFrame:SetDurationText(textValue, {})
+                local label = btnFrame:CreateFontString(nil, "OVERLAY")
+                CUI.Kit.Font(label, Get("timerSize"), "essentials")
+                widget.watchText, widget.watchSize = label, Get("timerSize")
+                label:SetPoint("BOTTOM", 0, 1)
+                btnFrame:SetDurationText(label, {})
             end,
         })
         c:SetEnabled(false)
@@ -1513,8 +1513,8 @@ end
 --  A secure button that follows one named player through raid reordering,
 --  even in combat
 -------------------------------------------------------------------------------
-local function FollowButton(hostFrame, name)
-    local header = CreateFrame("Frame", name, hostFrame, "SecureGroupHeaderTemplate")
+local function FollowButton(parent, name)
+    local header = CreateFrame("Frame", name, parent, "SecureGroupHeaderTemplate")
     header:SetAttribute("template", "CludesUIBlessButtonTemplate")
     header:SetAttribute("showPlayer", true)
     header:SetAttribute("showParty", true)
@@ -1525,7 +1525,7 @@ local function FollowButton(hostFrame, name)
     header:SetAttribute("point", "TOPLEFT")
     header:SetAttribute("unitsPerColumn", 1)
     header:SetAttribute("maxColumns", 1)
-    header:SetPoint("TOPLEFT", hostFrame, "TOPLEFT")
+    header:SetPoint("TOPLEFT", parent, "TOPLEFT")
     header:Show()
     local btnFrame = header:GetAttribute("child1")
     btnFrame:RegisterForClicks("AnyUp", "AnyDown")
@@ -1548,12 +1548,12 @@ end
 -------------------------------------------------------------------------------
 local ShowWindow, PlayerNames
 
-local function AssignOwn(colour, key)
+local function AssignOwn(classKey, key)
     local storage = MyPlan()
-    if colour == AURA_COL then
+    if classKey == AURA_COL then
         storage.aura = key
     else
-        storage.classes[colour] = key
+        storage.classes[classKey] = key
     end
     SendStatusSoon()
     OnChange()
@@ -1626,7 +1626,7 @@ local function ShowClassMenu(ownerFrame, class)
             root:CreateDivider()
             root:CreateTitle(
                 #own == 1 and "1 player has their own blessing"
-                    or ("%d players have their own blessing"):format(#own)
+                    or CUI.Lf("%d players have their own blessing", #own)
             )
             root:CreateButton("Give them the class blessing", function()
                 local players = MyPlan().players
@@ -1654,9 +1654,9 @@ local function AddTooltip(widget, title, body)
         if not Get("tooltips") then return end
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetText(title, 1, 1, 1)
-        local textValue = type(body) == "function" and body() or body
+        local text = type(body) == "function" and body() or body
         local ar, ag, ab = CUI.Kit.Accent()
-        if textValue and textValue ~= "" then GameTooltip:AddLine(textValue, ar, ag, ab, true) end
+        if text and text ~= "" then GameTooltip:AddLine(text, ar, ag, ab, true) end
         GameTooltip:Show()
     end)
     widget:HookScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1668,7 +1668,7 @@ do
     --  Player list: a class's players above the bar, to bless one person or give
     --  them their own blessing
     -------------------------------------------------------------------------------
-    local flyout, rowList, flyoutClass
+    local flyout, rows, flyoutClass
     local listMembers = {}
     PlayerNames = {}
 
@@ -1762,7 +1762,7 @@ do
         close:SetSize(22, 22)
         close:SetPoint("TOPRIGHT", -4, -4)
         close:SetScript("OnClick", function() PlayerNames.Toggle(flyoutClass) end)
-        rowList = {}
+        rows = {}
         flyout:Hide()
     end
 
@@ -1779,17 +1779,17 @@ do
         local storage = MyPlan()
         flyout:Show()
         for index, member in ipairs(listMembers) do
-            local row = rowList[index] or CreateRow(index)
-            rowList[index] = row
+            local row = rows[index] or CreateRow(index)
+            rows[index] = row
             RenderRow(row, member, storage)
             row:ClearAllPoints()
             row:SetPoint("TOPLEFT", 6, -26 - (index - 1) * 32)
             row:Show()
         end
-        for index = #listMembers + 1, #rowList do
-            SetHeaderNames(rowList[index].header, NO_ONE)
-            WatchUnit(rowList[index].slot, nil, nil)
-            rowList[index]:Hide()
+        for index = #listMembers + 1, #rows do
+            SetHeaderNames(rows[index].header, NO_ONE)
+            WatchUnit(rows[index].slot, nil, nil)
+            rows[index]:Hide()
         end
         flyout.title:SetText(ClassLabel(flyoutClass))
         flyout:SetSize(242, 30 + #listMembers * 32)
@@ -1852,9 +1852,9 @@ do
             local key = AssignedBlessing(member)
             if key ~= shared then shared = nil end
             local spell = key and HighestRank(FROM_KEY[key].ranks)
-            local rank, leftX = NeedsBlessing(member, key, spell)
+            local rank, remaining = NeedsBlessing(member, key, spell)
             if rank then
-                single[#single + 1] = { unit = member.unit, spell = spell, rank = rank, left = leftX }
+                single[#single + 1] = { unit = member.unit, spell = spell, rank = rank, left = remaining }
             end
         end
         return shared
@@ -1865,9 +1865,9 @@ do
         if spell and not WaitedLongEnough(members, spell) then spell = nil end
         local best
         for _, member in ipairs(spell and members or {}) do
-            local rank, leftX = NeedsBlessing(member, shared, spell)
-            if rank and (not best or MostUrgentFirst({ rank = rank, left = leftX }, best)) then
-                best = { unit = member.unit, spell = spell, rank = rank, left = leftX }
+            local rank, remaining = NeedsBlessing(member, shared, spell)
+            if rank and (not best or MostUrgentFirst({ rank = rank, left = remaining }, best)) then
+                best = { unit = member.unit, spell = spell, rank = rank, left = remaining }
             end
         end
         return best
@@ -1986,7 +1986,7 @@ local function ArmCell(cell) RenderCell(cell, SurveyGroup(cell.members), MyPlan(
 
 local function ShowCellTip(cell)
     local target = cell.target and Ambiguate(cell.target.who, "short")
-    return (target and ("Left-click: bless %s.\n"):format(target) or "")
+    return (target and CUI.Lf("Left-click: bless %s.\n", target) or "")
         .. ((cell.queued or 0) > 1 and "In combat each click blesses the next who needed it.\n" or "")
         .. "Right-click: choose the blessing, the player list or assignments."
 end
@@ -2090,9 +2090,9 @@ local function CreateAutoButton(name)
 end
 
 local function ArmSeal(btn, key)
-    local ident = FROM_KEY[key].ranks[1]
-    btn:SetAttribute("spell1", C_Spell.GetSpellName(ident))
-    btn.icon:SetTexture(C_Spell.GetSpellTexture(ident))
+    local spellID = FROM_KEY[key].ranks[1]
+    btn:SetAttribute("spell1", C_Spell.GetSpellName(spellID))
+    btn.icon:SetTexture(C_Spell.GetSpellTexture(spellID))
     WatchUnit(btn, "player", key)
     StyleSelfButton(btn, false)
 end
@@ -2450,8 +2450,8 @@ do
             if payload then payload() end
         end,
     }
-    local function AskConfirm(textValue, func)
-        local dialog = StaticPopup_Show("CUI_BLESS_CONFIRM", textValue)
+    local function AskConfirm(text, func)
+        local dialog = StaticPopup_Show("CUI_BLESS_CONFIRM", text)
         if dialog then dialog.data = func end
     end
 
@@ -2497,14 +2497,14 @@ do
         return entry
     end
 
-    local function WindowText(posX, posY, textValue, size, colour, width)
+    local function WindowText(posX, posY, text, size, color, width)
         local entry = WindowItem("text")
         entry:SetPoint("TOPLEFT", winContent, "TOPLEFT", posX, posY)
         CUI.Kit.Font(entry.text, size or 12, "essentials")
-        entry.text:SetTextColor(unpack(colour or { 1, 1, 1 }))
+        entry.text:SetTextColor(unpack(color or { 1, 1, 1 }))
         entry.text:SetWidth(width or 0)
         entry.text:SetWordWrap(width ~= nil)
-        entry.text:SetText(textValue)
+        entry.text:SetText(text)
         return entry.text:GetStringHeight()
     end
 
@@ -2521,9 +2521,9 @@ do
         btn:SetScript("OnClick", onClick)
     end
 
-    local function TimeLeft(leftX)
-        if not leftX then return end
-        return leftX > 0 and (math.ceil(leftX / 60) .. "m") or "ready"
+    local function TimeLeft(seconds)
+        if not seconds then return end
+        return seconds > 0 and (math.ceil(seconds / 60) .. "m") or "ready"
     end
 
     local function StatusLabel(row)
@@ -2533,10 +2533,10 @@ do
             if loh < 0 then loh = nil end
             if di < 0 then di = nil end
         elseif row.plan.status then
-            local status, nowTime = row.plan.status, GetTime()
+            local status, now = row.plan.status, GetTime()
             symbols = status.symbols
-            loh = status.loh and status.loh - nowTime
-            di = status.di and status.di - nowTime
+            loh = status.loh and status.loh - now
+            di = status.di and status.di - now
         else
             return ""
         end
@@ -2573,8 +2573,8 @@ do
                 plan = plan,
                 players = plan.players,
                 can = function(record) return plan.known[record.key] end,
-                set = not plan.pallyPower and (lead or (mayFree and plan.free)) and function(colour, key)
-                    AssignFor(who, colour, key)
+                set = not plan.pallyPower and (lead or (mayFree and plan.free)) and function(classKey, key)
+                    AssignFor(who, classKey, key)
                     RefreshPage()
                 end,
             }
@@ -2610,15 +2610,15 @@ do
             columns[#columns + 1] = class
         end
         columns[#columns + 1] = AURA_COL
-        for index, colour in ipairs(columns) do
-            local aura = colour == AURA_COL
+        for index, classKey in ipairs(columns) do
+            local aura = classKey == AURA_COL
             WindowCell(
                 NAME_WIDTH + (index - 1) * (CELL_SIZE + SPACING),
                 posY,
                 aura and BlessingIcon("devotion")
-                    or ("Interface\\Icons\\ClassIcon_" .. colour:lower():gsub("^%l", string.upper)),
+                    or ("Interface\\Icons\\ClassIcon_" .. classKey:lower():gsub("^%l", string.upper)),
                 true,
-                aura and "Aura" or ClassLabel(colour)
+                aura and "Aura" or ClassLabel(classKey)
             )
         end
         posY = posY - CELL_SIZE - 10
@@ -2638,22 +2638,22 @@ do
             )
             if row.plan then
                 WindowText(0, posY - 20, StatusLabel(row), 10, { 0.6, 0.65, 0.7 }, NAME_WIDTH - 10)
-                for index, colour in ipairs(columns) do
-                    local aura = colour == AURA_COL
-                    local key = aura and row.plan.aura or row.plan.classes[colour]
-                    local title = aura and "Aura" or ClassLabel(colour)
+                for index, classKey in ipairs(columns) do
+                    local aura = classKey == AURA_COL
+                    local key = aura and row.plan.aura or row.plan.classes[classKey]
+                    local title = aura and "Aura" or ClassLabel(classKey)
                     local onClick = row.set
                         and function(btn)
                             local function Castable(record)
                                 return row.can(record)
-                                    and (aura or key == record.key or BlessingSuits(colour, record.key))
+                                    and (aura or key == record.key or BlessingSuits(classKey, record.key))
                             end
                             ShowMenuFor(
                                 btn,
                                 title,
                                 aura and AURA_SPELLS or BLESSING_SPELLS,
-                                function() return aura and row.plan.aura or row.plan.classes[colour] end,
-                                function(choice) row.set(colour, choice) end,
+                                function() return aura and row.plan.aura or row.plan.classes[classKey] end,
+                                function(choice) row.set(classKey, choice) end,
                                 "None",
                                 Castable
                             )
@@ -2665,7 +2665,7 @@ do
                         key ~= nil,
                         title,
                         (key and BlessingName(key) or "Nothing assigned")
-                            .. (aura and "" or MyList(roster, row.players, colour))
+                            .. (aura and "" or MyList(roster, row.players, classKey))
                             .. (
                                 onClick and "\nClick to change."
                                 or row.plan.pallyPower and "\nPlanned in PallyPower."
@@ -2706,9 +2706,9 @@ do
         C_Timer.After(0, Repaint)
     end
 
-    local function WindowButton(hostFrame, textValue, posX, onClick, tipText)
+    local function WindowButton(parent, text, posX, onClick, tipText)
         local b =
-            CUI.Kit.Button(hostFrame, textValue, 96, 22, onClick, { key = "essentials", tip = tipText })
+            CUI.Kit.Button(parent, text, 96, 22, onClick, { key = "essentials", tip = tipText })
         b:SetPoint("TOPLEFT", posX, -34)
         return b
     end

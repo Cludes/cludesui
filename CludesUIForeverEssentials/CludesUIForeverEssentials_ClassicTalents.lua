@@ -191,8 +191,8 @@ local function Piece(pool, num, parent, sheet, coords, lit)
         texture:SetTexture(ART .. sheet)
         pool[num] = texture
     end
-    local topY = coords[3] + (lit and 0 or 0.5)
-    texture:SetTexCoord(coords[1], coords[2], topY, topY + 0.5)
+    local top = coords[3] + (lit and 0 or 0.5)
+    texture:SetTexCoord(coords[1], coords[2], top, top + 0.5)
     texture:ClearAllPoints()
     texture:Show()
     return texture

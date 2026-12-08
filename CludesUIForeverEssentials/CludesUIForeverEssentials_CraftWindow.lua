@@ -9,7 +9,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  tabs are moved beside ours, and on its overview page its profession cards
 --  (with their spell and unlearn buttons) are moved into ours.
 --    Left:   search, Filter, Learned / Not learned, the recipe list
---            (categories, difficulty colours, how many you can make, favourites)
+--            (categories, difficulty colors, how many you can make, favorites)
 --    Right:  the picked recipe (reagents with bags and bank, requirements,
 --            cooldown, room in your bags, Track, Create, Create All) or, for a
 --            recipe not learned yet, what it needs and where to learn it
@@ -34,7 +34,7 @@ local COLOUR = {
     line = Kit.Palette.line,
     panel = { 0.11, 0.12, 0.135 },
     sidebar = { 0.085, 0.093, 0.105 },
-    -- the game's recipe difficulty colours: optimal, medium, easy, trivial
+    -- the game's recipe difficulty colors: optimal, medium, easy, trivial
     difficulty = {
         [0] = { 1, 0.5, 0.25 },
         [1] = { 1, 0.82, 0 },
@@ -56,22 +56,22 @@ local win -- the window, built on first use
 
 local function On() return F.Enabled() and Get("craftWindow") end
 
-local function CreateText(parent, size, colour, layer)
+local function CreateText(parent, size, color, layer)
     local fs = parent:CreateFontString(nil, layer or "OVERLAY")
     Kit.Font(fs, size, "essentials")
-    local c = colour or COLOUR.text
+    local c = color or COLOUR.text
     fs:SetTextColor(c[1], c[2], c[3])
     fs:SetWordWrap(false)
     return fs
 end
 
-local function Fill(parent, colour, alpha, layer)
+local function Fill(parent, color, alpha, layer)
     local tex = parent:CreateTexture(nil, layer or "BACKGROUND")
-    tex:SetColorTexture(colour[1], colour[2], colour[3], alpha or 1)
+    tex:SetColorTexture(color[1], color[2], color[3], alpha or 1)
     return tex
 end
 
-local function Paint(fs, colour) fs:SetTextColor(colour[1], colour[2], colour[3]) end
+local function Paint(fs, color) fs:SetTextColor(color[1], color[2], color[3]) end
 
 -------------------------------------------------------------------------------
 --  The open profession and its recipes
@@ -95,7 +95,7 @@ function RecipeInfo.Linked()
 end
 
 -- The profession on show: its id, name, skill and cap (a child profession
--- such as a specialisation counts when it has a cap of its own).
+-- such as a specialization counts when it has a cap of its own).
 function RecipeInfo.Profession()
     local child, base = C_TradeSkillUI.GetChildProfessionInfo(), C_TradeSkillUI.GetBaseProfessionInfo()
     local src = (child and (child.maxSkillLevel or 0) > 0) and child or base
@@ -279,7 +279,7 @@ function RecipeInfo.Unlearned(line, prof)
 end
 
 -------------------------------------------------------------------------------
---  Favourites (per character, by spell) and the Filter menu (account-wide)
+--  Favorites (per character, by spell) and the Filter menu (account-wide)
 -------------------------------------------------------------------------------
 local function IsFavourite(spell, info)
     local own = Profession.CharStore("favorites")[spell]
@@ -356,9 +356,9 @@ local function IsCollapsed(key)
 end
 
 -------------------------------------------------------------------------------
---  Skill-ups: a recipe's chance to raise your skill, from its yellow and grey
---  levels in the recipe data (the game's own grey level wins when it gives
---  one). Bands are the game's: 0 orange, 1 yellow, 2 green, 3 grey.
+--  Skill-ups: a recipe's chance to raise your skill, from its yellow and gray
+--  levels in the recipe data (the game's own gray level wins when it gives
+--  one). Bands are the game's: 0 orange, 1 yellow, 2 green, 3 gray.
 -------------------------------------------------------------------------------
 local SkillUpChances = {}
 
@@ -385,7 +385,7 @@ function SkillUpChances.Skill()
     return prof and prof.skill + (prof.modifier or 0)
 end
 
--- learn, yellow, grey for a recipe the data knows.
+-- learn, yellow, gray for a recipe the data knows.
 function SkillUpChances.Range(spell, liveGrey)
     local region = SkillUpChances.Entry(spell)
     if not (region and region.yellow) then return end
@@ -394,8 +394,8 @@ function SkillUpChances.Range(spell, liveGrey)
     return Profession.Skill(region), region.yellow, grey
 end
 
--- yellow, grey for a recipe you know, only when the data agrees with the
--- colour the game gives it (the game is right when they differ).
+-- yellow, gray for a recipe you know, only when the data agrees with the
+-- color the game gives it (the game is right when they differ).
 function SkillUpChances.Levels(info)
     if state.linked then return end
     local _, yellow, grey = SkillUpChances.Range(info.recipeID, info.maxTrivialLevel)
@@ -414,7 +414,7 @@ function SkillUpChances.ForRecipe(info)
     return chance, info.relativeDifficulty
 end
 
--- "Skill-ups: yellow 100, green 112, grey 125  (now 60%)", each level in its colour.
+-- "Skill-ups: yellow 100, green 112, gray 125  (now 60%)", each level in its color.
 function SkillUpChances.Thresholds(info)
     local yellow, grey, chance = SkillUpChances.Levels(info)
     if not yellow then return end
@@ -428,7 +428,7 @@ function SkillUpChances.Thresholds(info)
         .. RecipeLevel(2, "green", math.floor((yellow + grey) / 2))
         .. ", "
         .. RecipeLevel(3, "grey", grey)
-    return text .. ("  (now %d%%)"):format(math.floor(chance * 100 + 0.5))
+    return text .. CUI.Lf("  (now %d%%)", math.floor(chance * 100 + 0.5))
 end
 
 function SkillUpChances.ForUnlearned(entry)
@@ -1176,7 +1176,7 @@ function Window.RowTip(row)
     else
         GameTooltip:SetSpellByID(entry.unlearned.r.spell)
         GameTooltip:AddLine(
-            ("Requires skill %d  (%s)"):format(
+            CUI.Lf("Requires skill %d  (%s)", 
                 entry.unlearned.need,
                 Profession.SOURCE_TAG[entry.unlearned.r.source] or "?"
             ),
@@ -1307,7 +1307,7 @@ local function RequirementText(info, output, made, can)
         lines[#lines + 1] = "|cffff6060Cooldown: " .. tostring(left) .. "|r"
     end
     local room = output and RecipeInfo.BagRoom(info.recipeID, can) or can
-    if room < can then lines[#lines + 1] = ("|cffff6060Bags: room for %d of %d.|r"):format(room, can) end
+    if room < can then lines[#lines + 1] = CUI.Lf("|cffff6060Bags: room for %d of %d.|r", room, can) end
     return table.concat(lines, "\n"), unmet, math.min(can, room)
 end
 
@@ -1370,7 +1370,7 @@ function Window.RenderDetail()
     pane.track:SetShown(okTrack and C_TradeSkillUI.SetRecipeTracked ~= nil and not state.linked)
     pane.track:SetChecked(okTrack and tracked == true)
     pane.createAll.count = allowed
-    pane.createAll:SetText(("Create All (%d)"):format(allowed))
+    pane.createAll:SetText(CUI.Lf("Create All (%d)", allowed))
     pane.createAll:SetEnabled(not unmet and allowed > 0)
     pane.create:SetEnabled(not unmet)
     pane.createAll:SetAlpha((not unmet and allowed > 0) and 1 or 0.45)
@@ -1397,7 +1397,7 @@ function Window.RenderLearn()
     pane.name:SetText(C_Spell.GetSpellName(region.spell) or ("Recipe " .. region.spell))
     Paint(pane.name, UnlearnedColour(entry))
     local prof = state.prof
-    pane.req:SetText(("Requires %s %d   (you: %d/%d)"):format(prof.name, entry.need, prof.skill, prof.max))
+    pane.req:SetText(CUI.Lf("Requires %s %d   (you: %d/%d)", prof.name, entry.need, prof.skill, prof.max))
     local collected = {}
     local sink = {
         AddLine = function(_, text, red, green, blue)
@@ -1497,7 +1497,7 @@ function Window.RenderHeader(prof)
     banner:SetShown(ready ~= nil and Get("rankAlert") ~= false)
     if ready then
         banner.text:SetText(
-            ("|cffffd100%s is ready to learn.|r  %s%s"):format(
+            CUI.Lf("|cffffd100%s is ready to learn.|r  %s%s", 
                 ready.rankName,
                 ready.how,
                 ready.npc and (", " .. ready.npc[2]) or ""
@@ -1521,7 +1521,7 @@ function Window.RenderTabs()
         tab:SetWidth(tab.text:GetStringWidth() + 5 + tab.count:GetStringWidth())
     end
     local n = ActiveFilterCount()
-    win.filter:SetText(n > 0 and ("Filter (%d)"):format(n) or "Filter")
+    win.filter:SetText(n > 0 and CUI.Lf("Filter (%d)", n) or "Filter")
 end
 
 -- Reread the profession when it changed, then draw everything.
@@ -1594,7 +1594,7 @@ function Window.RenderBook()
             if ready then
                 card.rank.npc = ready.npc
                 card.rank.text:SetText(
-                    ("|cffffd100%s is ready to learn.|r %s.%s"):format(
+                    CUI.Lf("|cffffd100%s is ready to learn.|r %s.%s", 
                         ready.rankName,
                         ready.how,
                         ready.npc and ("  " .. Profession.NpcText(ready.npc)) or ""

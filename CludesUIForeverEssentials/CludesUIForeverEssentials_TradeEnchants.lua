@@ -199,7 +199,7 @@ function TradeRules.Render()
     end
     local note = not list and "Open Enchanting to list your enchants for this item."
         or n == 0 and "None of your enchants go on this item."
-        or n > ROWS_MAX and ("%d enchants: scroll for more."):format(n)
+        or n > ROWS_MAX and CUI.Lf("%d enchants: scroll for more.", n)
         or ""
     panel.note:SetText(note)
     panel.note:ClearAllPoints()

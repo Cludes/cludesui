@@ -110,11 +110,11 @@ local function CountMail()
     mailPending = nil
     if not RosterOn() then return end
     local shown, sum = GetInboxNumItems()
-    local items, soonest, nowTime = {}, nil, time()
+    local items, soonest, now = {}, nil, time()
     for index = 1, shown do
         local _, _, _, _, _, _, daysLeft, itemCount = GetInboxHeaderInfo(index)
         if daysLeft then
-            local expires = nowTime + math.floor(daysLeft * DAY)
+            local expires = now + math.floor(daysLeft * DAY)
             if not soonest or expires < soonest then soonest = expires end
         end
         if itemCount and itemCount > 0 then
@@ -254,7 +254,7 @@ local function ShowAltsMenu(owner)
         local firstOnly = false
         for _, alt in ipairs(entries) do
             root:CreateButton(
-                ("%s  |cff808080%d|r  %s"):format(ClassLabel(alt.name, alt.class), alt.level, Coins(alt.money)),
+                CUI.Lf("%s  |cff808080%d|r  %s", ClassLabel(alt.name, alt.class), alt.level, Coins(alt.money)),
                 function()
                     SendMailNameEditBox:SetText(alt.name)
                     SendMailSubjectEditBox:SetFocus()
@@ -329,7 +329,7 @@ local function AttachNext()
         if not slot then
             local unplaced = qCount - qHead + 1
             Say(
-                ("%d stack%s didn't fit, all %d attachment slots are full. Send this one and attach again."):format(
+                CUI.Lf("%d stack%s didn't fit, all %d attachment slots are full. Send this one and attach again.", 
                     unplaced,
                     unplaced == 1 and "" or "s",
                     SEND_SLOTS
@@ -453,11 +453,11 @@ local function PlaceButtons()
 end
 
 local function WarnExpiringMail()
-    local nowTime, soon = time(), {}
+    local now, soon = time(), {}
     for _, realm in pairs(All()) do
         for name, c in pairs(realm) do
-            if c.mailExpires and (c.mailCount or 0) > 0 and c.mailExpires - nowTime < EXPIRY_WARN then
-                local remaining = c.mailExpires - nowTime
+            if c.mailExpires and (c.mailCount or 0) > 0 and c.mailExpires - now < EXPIRY_WARN then
+                local remaining = c.mailExpires - now
                 local when = remaining <= 0 and "may have expired"
                     or (remaining < DAY and "less than a day" or (math.floor(remaining / DAY) .. "d"))
                 soon[#soon + 1] = ClassLabel(name, c.class) .. " (" .. when .. ")"

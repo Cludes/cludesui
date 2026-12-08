@@ -161,8 +161,8 @@ local function ShowPinTip(pin)
     GameTooltip:Show()
 end
 
-local function CreatePin(hostFrame)
-    local pin = CreateFrame("Frame", nil, hostFrame)
+local function CreatePin(parent)
+    local pin = CreateFrame("Frame", nil, parent)
     pin:SetMouseMotionEnabled(true)
     pin:SetMouseClickEnabled(false)
     pin.border = pin:CreateTexture(nil, "BACKGROUND")

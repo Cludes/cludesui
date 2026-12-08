@@ -92,7 +92,7 @@ function Alts.Open(alt)
     SetItemRef(target, alt.link, "LeftButton")
     C_Timer.After(OPEN_WAIT, function()
         if mine == opens and not RW.Data.Linked() then
-            CUI.Print(("%s's %s did not open."):format(alt.who, alt.prof))
+            CUI.Print(CUI.Lf("%s's %s did not open.", alt.who, alt.prof))
         end
     end)
 end
@@ -306,7 +306,7 @@ function Orders.Messages(o, prefix)
         end
         local tip = o.tip or Orders.Suggest(o)
         if index == #o.list and tip and tip > 0 then
-            pieces[#pieces + 1] = ("Tip: %s%s."):format(Orders.Money(tip), #o.list > 1 and " for the lot" or "")
+            pieces[#pieces + 1] = CUI.Lf("Tip: %s%s.", Orders.Money(tip), #o.list > 1 and " for the lot" or "")
         end
         for _, message in ipairs(Split(pieces)) do
             messages[#messages + 1] = message
@@ -388,7 +388,7 @@ function Orders.Send()
             send(message, channel, nil, channel == "WHISPER" and o.who or nil)
         end)
     end
-    o.sent = ("Asked %s %sfor %s."):format(
+    o.sent = CUI.Lf("Asked %s %sfor %s.", 
         short,
         channel == "WHISPER" and "" or channel == "PARTY" and "in party chat " or "in instance chat ",
         #o.list == 1 and "1 craft" or (#o.list .. " crafts")
@@ -413,10 +413,10 @@ end
 -------------------------------------------------------------------------------
 local Panel = {}
 
-local function Label(parent, size, colour)
+local function Label(parent, size, color)
     local fs = parent:CreateFontString(nil, "OVERLAY")
     CUI.Kit.Font(fs, size, "essentials")
-    fs:SetTextColor(colour[1], colour[2], colour[3])
+    fs:SetTextColor(color[1], color[2], color[3])
     fs:SetWordWrap(false)
     return fs
 end
@@ -509,7 +509,7 @@ local function Profit(pane, info)
     local lines = {
         value and (Muted("Sells for ") .. Orders.Money(value) .. Muted(" after the auction cut"))
             or Muted("No auction price for what it makes"),
-        Muted("Materials ") .. Orders.Money(cost) .. (unpriced > 0 and Muted((" (+%d unpriced)"):format(unpriced)) or ""),
+        Muted("Materials ") .. Orders.Money(cost) .. (unpriced > 0 and Muted(CUI.Lf(" (+%d unpriced)", unpriced)) or ""),
     }
     if value and unpriced == 0 then
         local gain = value - cost
@@ -668,7 +668,7 @@ function Panel.Render()
             row.sub:SetText(
                 total == 0 and "" or brought == 0 and "Their materials"
                     or brought == total and "You bring all materials"
-                    or ("You bring %d of %d materials"):format(brought, total)
+                    or CUI.Lf("You bring %d of %d materials", brought, total)
             )
         end
     end
@@ -911,11 +911,11 @@ function Plan.Render()
     pane:Show()
     local plan, colours = Plan.Build(), RW.Colour.difficulty
     if plan.skill >= plan.max then
-        pane.sub:SetText(("At your cap of %d."):format(plan.max))
+        pane.sub:SetText(CUI.Lf("At your cap of %d.", plan.max))
     elseif plan.stuck and #plan.steps == 0 then
-        pane.sub:SetText(("Nothing you know or can train raises you past %d."):format(plan.stuck))
+        pane.sub:SetText(CUI.Lf("Nothing you know or can train raises you past %d.", plan.stuck))
     else
-        pane.sub:SetText(("From %d to your cap of %d"):format(plan.skill, plan.max))
+        pane.sub:SetText(CUI.Lf("From %d to your cap of %d", plan.skill, plan.max))
     end
     for index, row in ipairs(pane.rows) do
         local step = plan.steps[index]
@@ -926,24 +926,24 @@ function Plan.Render()
             row.icon:SetTexture(c.icon or 134400)
             if c.train then
                 local ready = c.from <= plan.skill
-                row.name:SetText((ready and "Train: " or ("Train at %d: "):format(c.from)) .. c.name)
-                local colour = ready and { 0.37, 0.77, 0.42 } or MUTED
-                row.name:SetTextColor(colour[1], colour[2], colour[3])
+                row.name:SetText((ready and "Train: " or CUI.Lf("Train at %d: ", c.from)) .. c.name)
+                local color = ready and { 0.37, 0.77, 0.42 } or MUTED
+                row.name:SetTextColor(color[1], color[2], color[3])
             else
                 row.name:SetText(c.name)
-                local colour = colours[step.band] or TEXT
-                row.name:SetTextColor(colour[1], colour[2], colour[3])
+                local color = colours[step.band] or TEXT
+                row.name:SetTextColor(color[1], color[2], color[3])
             end
             row.range:SetText(step.from .. "-" .. step.to)
             row.crafts:SetText("x" .. math.ceil(step.crafts))
         end
     end
     local extra = #plan.steps - PLAN_ROWS
-    pane.more:SetText(extra > 0 and ("+%d more steps"):format(extra) or "")
+    pane.more:SetText(extra > 0 and CUI.Lf("+%d more steps", extra) or "")
     local reach = plan.stuck or plan.max
     pane.total:SetText(
         #plan.steps == 0 and ""
-            or ("%d skill-ups: about %d crafts%s"):format(
+            or CUI.Lf("%d skill-ups: about %d crafts%s", 
                 reach - plan.skill,
                 math.ceil(plan.crafts),
                 plan.stuck and (", then stuck at " .. plan.stuck) or ""

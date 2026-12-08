@@ -184,7 +184,7 @@ end
 function Library.Title(book)
     if Library.Done(book) then return CHECK .. " " .. Muted(book.name) end
     local color = GetQuestDifficultyColor(book.tier)
-    return ("|cff%02x%02x%02x(%d)|r %s"):format(
+    return CUI.Lf("|cff%02x%02x%02x(%d)|r %s", 
         color.r * 255,
         color.g * 255,
         color.b * 255,
@@ -350,9 +350,9 @@ function Field.Where(page, record)
             if how == "vendor" and not (record.A or record.H) then return "Sold by a vendor" end
             return "Only for the other faction"
         end
-        if how == "vendor" then return ("Sold by %s, %s"):format(from[1], ZoneName(from[2])) end
-        if how == "quest" then return ("From the quest %s"):format(from[1]) end
-        return ("Drops from %s"):format(from[1])
+        if how == "vendor" then return CUI.Lf("Sold by %s, %s", from[1], ZoneName(from[2])) end
+        if how == "quest" then return CUI.Lf("From the quest %s", from[1]) end
+        return CUI.Lf("Drops from %s", from[1])
     end
     if page == "herbs" then return FieldZones(record, false) end
     if not record.zones then return "Caught from schools of fish" end
@@ -465,7 +465,7 @@ local function NearCheck()
             if Get("nearbyChat") then
                 local place = target[2][SPOT_PLACE]
                 Print(
-                    ("library book nearby: %s, %d yards away%s."):format(
+                    CUI.Lf("library book nearby: %s, %d yards away%s.", 
                         target[1].name,
                         math.floor(dist),
                         place and (" (" .. place .. ")") or ""
@@ -579,7 +579,7 @@ local function NewRows(contentFrame)
         self.used, self.y = 0, 0
     end
 
-    -- A line of text; options: size, colour, indent, icon, right, onClick, tip.
+    -- A line of text; options: size, color, indent, icon, right, onClick, tip.
     function R:Line(text, options)
         options = options or {}
         local row = Acquire()
@@ -749,7 +749,7 @@ local function GoalLine(goal, done)
     elseif status == "ready" then
         words, color = "Ready to hand in", READY
     elseif status == "level" then
-        words, color = ("At level %d"):format(goal.level), GOLD
+        words, color = CUI.Lf("At level %d", goal.level), GOLD
     else
         words, color = ("%d to go"):format(goal.books - done), { 1, 1, 1 }
     end
@@ -764,14 +764,14 @@ local function BookTip(book, spot)
     return function(tooltip)
         tooltip:SetText(book.name, 1, 1, 1)
         local color = GetQuestDifficultyColor(book.tier)
-        tooltip:AddLine(("Level %d"):format(book.tier), color.r, color.g, color.b)
+        tooltip:AddLine(CUI.Lf("Level %d", book.tier), color.r, color.g, color.b)
         if spot then
             tooltip:AddLine(ZoneName(spot[SPOT_MAP]) .. ", " .. Library.Where(spot), unpack(MUTED))
             if spot[SPOT_NOTE] then tooltip:AddLine(spot[SPOT_NOTE], 1, 1, 1, true) end
         end
         local npc = Library.TurnIn(book)
         tooltip:AddLine(
-            ("Hand in to %s, %s"):format(npc.name, npc.place),
+            CUI.Lf("Hand in to %s, %s", npc.name, npc.place),
             ACCENT[1],
             ACCENT[2],
             ACCENT[3],
@@ -784,11 +784,11 @@ end
 local function DrawBooks(R)
     local done, sum = Library.Progress()
     R:Line(
-        ("Library Books  %s"):format(Muted(("%d of %d handed in"):format(done, sum))),
+        CUI.Lf("Library Books  %s", Muted(CUI.Lf("%d of %d handed in", done, sum))),
         { size = 16, color = ACCENT }
     )
     local librarian = Library.Librarian()
-    R:Line(("Hand them in to %s, %s."):format(librarian.name, librarian.place), {
+    R:Line(CUI.Lf("Hand them in to %s, %s.", librarian.name, librarian.place), {
         color = MUTED,
         onClick = function() Link(librarian.name, librarian.map, librarian.x, librarian.y) end,
     })
@@ -811,7 +811,7 @@ local function DrawBooks(R)
     table.sort(sequence)
     for _, tier in ipairs(sequence) do
         R:Gap(6)
-        R:Line(("Level %d books"):format(tier), { size = 14, color = GOLD })
+        R:Line(CUI.Lf("Level %d books", tier), { size = 14, color = GOLD })
         for _, book in ipairs(tiers[tier]) do
             local stored = Library.Stored(book)
             local right = Library.Done(book) and "Handed in"
@@ -847,12 +847,12 @@ end
 -------------------------------------------------------------------------------
 local function DrawBag(R)
     local SB = Data().SleepingBag
-    R:Line("Cozy Sleeping Bag", { size = 16, colour = ACCENT })
+    R:Line(CUI.L("Cozy Sleeping Bag"), { size = 16, colour = ACCENT })
     local owned = Bag.Owned()
     local current = Bag.Current()
     R:Line(
         owned and "You have the Cozy Sleeping Bag."
-            or (not Bag.Level() and ("The chain opens at level %d."):format(SB.level))
+            or (not Bag.Level() and CUI.Lf("The chain opens at level %d.", SB.level))
             or "A hidden chain of things to click across Azeroth. Click a step to link its map pin in chat.",
         { colour = MUTED }
     )
@@ -967,7 +967,7 @@ local function DrawField(R, tools)
     end
     if byRank[0] then
         R:Gap(6)
-        R:Line("Schools of fish", { size = 14, colour = GOLD })
+        R:Line(CUI.L("Schools of fish"), { size = 14, colour = GOLD })
         for _, record in ipairs(byRank[0]) do
             local count = Field.Count(page, record)
             R:Line(
@@ -1045,14 +1045,14 @@ local function FillTracker(zone)
         if #find > 0 or carried > 0 or CUI._unlockActive then
             any = true
             local done, sum = Library.Progress()
-            R:Line(("Library Books  %s"):format(Muted(("%d / %d"):format(done, sum))), { colour = GOLD })
+            R:Line(CUI.Lf("Library Books  %s", Muted(("%d / %d"):format(done, sum))), { colour = GOLD })
             if carried > 0 then
                 local npc = Library.Librarian()
-                R:Line(("%d in your bags or bank"):format(carried), {
+                R:Line(CUI.Lf("%d in your bags or bank", carried), {
                     indent = 6,
                     colour = GOLD,
                     tip = function(tooltip)
-                        tooltip:SetText(("Hand in to %s, %s"):format(npc.name, npc.place), 1, 1, 1, 1, true)
+                        tooltip:SetText(CUI.Lf("Hand in to %s, %s", npc.name, npc.place), 1, 1, 1, 1, true)
                     end,
                     onClick = function() Link(npc.name, npc.map, npc.x, npc.y) end,
                 })
@@ -1078,7 +1078,7 @@ local function FillTracker(zone)
             any = true
             R:Gap(4)
             R:Line(
-                ("Sleeping Bag  %s"):format(Muted(("step %d of %d"):format(index, #Bag.Steps()))),
+                CUI.Lf("Sleeping Bag  %s", Muted(CUI.Lf("step %d of %d", index, #Bag.Steps()))),
                 { colour = GOLD }
             )
             R:Line(Bag.Name(step) .. "\n" .. Muted(Bag.Where(step)), {
@@ -1215,7 +1215,7 @@ local function DrawPins()
                         tooltip:SetText(npc.name, 1, 1, 1)
                         tooltip:AddLine(
                             num == 1 and "Takes the book you carry."
-                                or ("Takes the %d books you carry."):format(num),
+                                or CUI.Lf("Takes the %d books you carry.", num),
                             unpack(GOLD)
                         )
                     end, function() Link(npc.name, npc.map, npc.x, npc.y) end)

@@ -186,7 +186,7 @@ eventFrame:SetScript("OnEvent", function(_, evt, newLevel)
         end
         if fresh > 0 then
             CUI.Print(
-                ("|cff4cc9f0Training:|r Level %d brings %d new spell%s (%s). %d in all to train now (%s)."):format(
+                CUI.Lf("|cff4cc9f0Training:|r Level %d brings %d new spell%s (%s). %d in all to train now (%s).", 
                     newLevel,
                     fresh,
                     fresh == 1 and "" or "s",

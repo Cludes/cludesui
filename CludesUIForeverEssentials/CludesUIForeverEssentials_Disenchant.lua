@@ -320,8 +320,8 @@ function Window.Redraw()
     window.grid:SetHeight(math.max(math.ceil(#list / COLUMNS) * (ICON + GAP) - GAP, 1))
     window.empty:SetShown(#list == 0)
     local ready, kept = D.Counts()
-    window.summary:SetText(("%d to disenchant, %d kept"):format(ready, kept))
-    all.label:SetText(waiting and "Disenchanting..." or ready > 0 and ("Disenchant All (%d)"):format(ready) or "Disenchant All")
+    window.summary:SetText(CUI.Lf("%d to disenchant, %d kept", ready, kept))
+    all.label:SetText(waiting and "Disenchanting..." or ready > 0 and CUI.Lf("Disenchant All (%d)", ready) or "Disenchant All")
 end
 
 local function StopWaiting()
@@ -332,7 +332,7 @@ end
 local function SkipItem()
     if not trying.key then return end
     D.failed[trying.key] = true
-    Say(("%s could not be disenchanted. It is skipped until you reload."):format(trying.link or "That item"))
+    Say(CUI.Lf("%s could not be disenchanted. It is skipped until you reload.", trying.link or "That item"))
     trying.key = nil
 end
 

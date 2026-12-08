@@ -84,7 +84,7 @@ local function KillsText(cardRec)
         total = total + cardRec.killList[i]
     end
     if total == 0 then return "First time" end
-    return total == 1 and "1 boss kill" or ("%d boss kills"):format(total)
+    return total == 1 and "1 boss kill" or CUI.Lf("%d boss kills", total)
 end
 
 local function QuestsText(cardRec)
@@ -253,7 +253,7 @@ local function PaintBrowseRow(row, lst)
     local tip = {}
     local groupInfo = cardRec and cardRec.group
     if groupInfo then
-        if groupInfo.min > 0 then tip[#tip + 1] = ("Minimum Gear Score %.1f"):format(groupInfo.min / 10) end
+        if groupInfo.min > 0 then tip[#tip + 1] = CUI.Lf("Minimum Gear Score %.1f", groupInfo.min / 10) end
         tip[#tip + 1] = NeedsText(groupInfo)
         if groupInfo.memo ~= "" then tip[#tip + 1] = groupInfo.memo end
     end
@@ -425,7 +425,7 @@ local function PaintYours()
     local mineInfo = Group.Info()
     if mineInfo then
         if Group.style and STYLES[Group.style] then facts[#facts + 1] = STYLES[Group.style] end
-        if Group.min > 0 then facts[#facts + 1] = ("Minimum Gear Score %.1f"):format(Group.min / 10) end
+        if Group.min > 0 then facts[#facts + 1] = CUI.Lf("Minimum Gear Score %.1f", Group.min / 10) end
         if Group.listedAt then facts[#facts + 1] = "Listed " .. Age(GetTime() - Group.listedAt) end
     end
     facts[#facts + 1] = #Comms.incomingApps == 1 and "1 applied" or ("%d applied"):format(#Comms.incomingApps)

@@ -222,7 +222,7 @@ local function Pick(unit)
         if fits and control.beforePull and inCombat and not Secret(inCombat) then fits = false end
         if fits and Immune(npc, control) then
             fits = false
-            blocked = ("It is immune to %s."):format(control.name)
+            blocked = CUI.Lf("It is immune to %s.", control.name)
         end
         if fits then
             for _, member in ipairs(roster) do
@@ -233,7 +233,7 @@ local function Pick(unit)
             end
         end
     end
-    return nil, blocked or ("Nobody free in your group can crowd control a %s."):format(kind or "creature")
+    return nil, blocked or CUI.Lf("Nobody free in your group can crowd control a %s.", kind or "creature")
 end
 CUI._CCPick = Pick
 
@@ -388,7 +388,7 @@ local function BuildBar()
             return
         end
         if unsure then
-            CUI.Print(("|cff4cc9f0CC:|r The game hides what this mob is. Check that %s works on it."):format(control.name))
+            CUI.Print(CUI.Lf("|cff4cc9f0CC:|r The game hides what this mob is. Check that %s works on it.", control.name))
         end
         local already = guid and MarkOf(guid)
         if already then assigned[already] = nil end
@@ -407,13 +407,13 @@ local function BuildBar()
         GameTooltip:SetText(CUI.L("Assign Crowd Control"))
         local control, player, mark, _, _, unsure = Pick("target")
         if control then
-            GameTooltip:AddLine(("%s from %s, marked %s"):format(control.name, player, MARK_NAMES[mark]), 1, 1, 1)
+            GameTooltip:AddLine(CUI.Lf("%s from %s, marked %s", control.name, player, MARK_NAMES[mark]), 1, 1, 1)
             if unsure then GameTooltip:AddLine(CUI.L("The game hides what this mob is: check it fits."), 1, 0.8, 0.4, true) end
         else
             GameTooltip:AddLine(player, 1, 0.6, 0.6, true)
         end
         if chosen then
-            GameTooltip:AddLine(("Picked by hand: %s from %s"):format(chosen.control.name, chosen.player), 0.3, 0.8, 0.95, true)
+            GameTooltip:AddLine(CUI.Lf("Picked by hand: %s from %s", chosen.control.name, chosen.player), 0.3, 0.8, 0.95, true)
         end
         GameTooltip:AddLine(CUI.L("Right-click: choose the control and player yourself."), 0.6, 0.6, 0.6, true)
         GameTooltip:Show()

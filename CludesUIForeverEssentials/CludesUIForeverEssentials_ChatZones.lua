@@ -145,7 +145,7 @@ local function FromWhoList()
             local who = PlainName(w.fullName)
             if who and awaitingWho[who] and w.area then
                 awaitingWho[who] = nil
-                CUI.Print(("|cff4cc9f0Chat Zones:|r %s is in %s, level %s."):format(who, w.area, tostring(w.level)))
+                CUI.Print(CUI.Lf("|cff4cc9f0Chat Zones:|r %s is in %s, level %s.", who, w.area, tostring(w.level)))
             end
         end
     end

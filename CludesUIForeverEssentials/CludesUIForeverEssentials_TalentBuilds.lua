@@ -274,7 +274,7 @@ local function BuildWindow()
     window.nextName:SetPoint("RIGHT", -150, 0)
     window.learn = K.Button(window, "Learn", 130, 26, function()
         local n = Builds.Learn(picked)
-        if n > 0 then Say(("learned %d talent %s from %s."):format(n, n == 1 and "point" or "points", picked.name)) end
+        if n > 0 then Say(CUI.Lf("learned %d talent %s from %s.", n, n == 1 and "point" or "points", picked.name)) end
         Render()
     end, { key = "essentials", tip = "Spends your unspent talent points along this build, in its order. Not in combat." })
     window.learn:SetPoint("TOPRIGHT", -12, -264)
@@ -318,7 +318,7 @@ local function BuildWindow()
         Builds.Add(build)
         picked = build
         window.line:SetText("")
-        Say(("added %s (%d points)."):format(build.name, #build.points))
+        Say(CUI.Lf("added %s (%d points).", build.name, #build.points))
         Render()
     end, { key = "essentials", tip = "Adds the build line in the box above." })
     window.import:SetPoint("LEFT", window.save, "RIGHT", 6, 0)
@@ -330,7 +330,7 @@ Render = function()
     local list, followed = Builds.List(), Builds.Followed()
     local ar, ag, ab = CUI.Kit.Accent()
     local unspent = Builds.Unspent()
-    window.sub:SetText(("%s builds, on this account. %d unspent %s."):format(
+    window.sub:SetText(CUI.Lf("%s builds, on this account. %d unspent %s.", 
         UnitClass("player"),
         unspent,
         unspent == 1 and "point" or "points"
@@ -368,7 +368,7 @@ Render = function()
         end
         local points = Builds.Unspent()
         local can = node ~= nil and points > 0 and not InCombatLockdown()
-        window.learn:SetText(can and ("Learn %d"):format(points) or "Learn")
+        window.learn:SetText(can and CUI.Lf("Learn %d", points) or "Learn")
         window.learn:SetEnabled(can)
         window.learn:SetAlpha(can and 1 or 0.45)
     end
@@ -411,7 +411,7 @@ events:SetScript("OnEvent", function(_, event)
             local configID = Trees()
             local node = build and Builds.Next(build, configID)
             if node and Get("levelUpLine") then
-                Say(("next from %s: %s. Type /cbuilds to learn it."):format(build.name, (Builds.TalentName(configID, node))))
+                Say(CUI.Lf("next from %s: %s. Type /cbuilds to learn it.", build.name, (Builds.TalentName(configID, node))))
             end
         end)
     end

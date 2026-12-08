@@ -667,10 +667,10 @@ local function PlaceSeparators(seps)
             local slotIndex = dm.growUp and (seps.count - index + 1) or index
             local above = slotIndex == 1 and seps.headerLine or seps.lines[slotIndex - 1]
             local below = seps.lines[slotIndex]
-            local topY, bottom = 0, 0
+            local top, bottom = 0, 0
             -- The flipped horizontal strip's solid stroke spans texels 3-7 of 32.
             if above and above:IsShown() then
-                topY = Pix.SnapForES(
+                top = Pix.SnapForES(
                     math.max(0, above:GetHeight() / 32 - (slotIndex == 1 and 0 or dm.barSpacing / 2)),
                     es
                 )
@@ -678,15 +678,15 @@ local function PlaceSeparators(seps)
             if below and below:IsShown() then
                 bottom = Pix.SnapForES(math.max(0, below:GetHeight() * 3 / 32 - dm.barSpacing / 2), es)
             end
-            topY = topY - Pix.perfect / es
-            if topY + bottom >= dm.barHeight then
+            top = top - Pix.perfect / es
+            if top + bottom >= dm.barHeight then
                 texture:Hide()
             else
                 local lead = Pix.SnapForES(
                     texture:GetWidth() * 2 / CUI.GetBorderCompanion(dm.borderTexture, "sepSize"),
                     es
                 )
-                texture:SetPoint("TOPLEFT", row.fill, "TOPLEFT", -lead, -topY)
+                texture:SetPoint("TOPLEFT", row.fill, "TOPLEFT", -lead, -top)
                 texture:SetPoint("BOTTOMLEFT", row.fill, "BOTTOMLEFT", -lead, bottom)
             end
             texture:SetVertexColor(dm.borderR, dm.borderG, dm.borderB, dm.borderA)
@@ -1523,15 +1523,15 @@ end
 -- A resize keeps the top-left corner. A saved point-format spot (unlock
 -- mode's, or the default) is rewritten as that corner first: a size change
 -- re-applies a saved center, which would pull the window back mid-drag.
-local function PinPosition(left, topY)
+local function PinPosition(left, top)
     local p = Get("position")
-    if left and topY and type(p) == "table" and p.point then Cfg().position = { x = left, y = topY } end
+    if left and top and type(p) == "table" and p.point then Cfg().position = { x = left, y = top } end
 end
 
 -- A header drag: the corner is the saved spot, and it replaces any unlock-mode
 -- anchor on the meter (elements anchored to the meter follow it).
-local function SaveMove(left, topY)
-    Cfg().position = { x = left, y = topY }
+local function SaveMove(left, top)
+    Cfg().position = { x = left, y = top }
     local anchors = CludesUIDB and CludesUIDB.unlockAnchors
     if anchors then anchors[UNLOCK_KEY] = nil end
     CUI.ScheduleSettleReapply()
@@ -1638,12 +1638,12 @@ end
 
 -- The menu's Width and Height boxes keep the top-left corner, as the grip does.
 local function ResizeTo(width, height, key)
-    local left, topY = mod.WindowCorner(widget)
-    PinPosition(left, topY)
+    local left, top = mod.WindowCorner(widget)
+    PinPosition(left, top)
     widget:SetSize(width, height)
     if left then
         widget:ClearAllPoints()
-        widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, topY)
+        widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
     end
     local dim = key == "width" and widget:GetWidth() or widget:GetHeight()
     Cfg()[key] = math.floor(dim + 0.5)

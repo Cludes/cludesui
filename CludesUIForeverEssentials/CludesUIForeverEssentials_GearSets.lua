@@ -11,7 +11,7 @@ if not (C_EquipmentSet and C_EquipmentSet.UseEquipmentSet) then return end
 --  back when you dismount or leave the inn: the set you were wearing, or,
 --  when your gear was not a saved set, each piece you had on.
 --
---  The game will not change armour in combat, so a swap asked for in combat
+--  The game will not change armor in combat, so a swap asked for in combat
 --  waits for the fight to end.
 -------------------------------------------------------------------------------
 local _, module = ...
@@ -27,15 +27,15 @@ local queuedSet -- a set to wear once combat ends
 local previous -- before an automatic swap: the set worn, or { [slot] = item link } when no set was
 local queuedPieces -- pieces to put back once combat ends
 
-local function Say(textValue) CUI.Print("|cff4cc9f0Gear Sets:|r " .. CUI.SentenceCase(textValue)) end
+local function Say(text) CUI.Print("|cff4cc9f0Gear Sets:|r " .. CUI.SentenceCase(text)) end
 
 --- { {id, name, icon, equipped}, ... } sorted by name.
 function module.GearSetList()
     local result = {}
-    for _, ident in ipairs(C_EquipmentSet.GetEquipmentSetIDs() or {}) do
-        local name, iconTex, _, equipped = C_EquipmentSet.GetEquipmentSetInfo(ident)
+    for _, setID in ipairs(C_EquipmentSet.GetEquipmentSetIDs() or {}) do
+        local name, iconTex, _, equipped = C_EquipmentSet.GetEquipmentSetInfo(setID)
         if name then
-            result[#result + 1] = { id = ident, name = name, icon = iconTex, equipped = equipped }
+            result[#result + 1] = { id = setID, name = name, icon = iconTex, equipped = equipped }
         end
     end
     table.sort(result, function(lhs, rhs) return lhs.name < rhs.name end)
@@ -53,14 +53,14 @@ local function SetByName(name)
     return C_EquipmentSet.GetEquipmentSetID(name)
 end
 
-local function Wear(ident)
-    if not ident then return end
+local function Wear(setID)
+    if not setID then return end
     if InCombatLockdown() then
-        queuedSet = ident
+        queuedSet = setID
         return
     end
     queuedSet = nil
-    C_EquipmentSet.UseEquipmentSet(ident)
+    C_EquipmentSet.UseEquipmentSet(setID)
 end
 
 -- What you wear, slot by slot (shirt and tabard left out): for gear that is
@@ -232,9 +232,9 @@ function module.SaveGearSet(name)
     name = (name or ""):match("^%s*(.-)%s*$")
     if name == "" then return Say(CUI.L("give the set a name.")) end
     if InCombatLockdown() then return Say(CUI.L("sets cannot be saved in combat.")) end
-    local ident = C_EquipmentSet.GetEquipmentSetID(name)
-    if ident then
-        C_EquipmentSet.SaveEquipmentSet(ident)
+    local setID = C_EquipmentSet.GetEquipmentSetID(name)
+    if setID then
+        C_EquipmentSet.SaveEquipmentSet(setID)
         Say("saved what you wear over " .. name .. ".")
     else
         C_EquipmentSet.CreateEquipmentSet(name)

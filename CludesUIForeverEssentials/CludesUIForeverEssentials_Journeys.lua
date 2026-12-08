@@ -816,7 +816,7 @@ function Draw()
         known = known + 1
     end
     if plan then
-        totalText:SetText(("About %s in all%s"):format(Duration(plan.seconds), known == 0 and ". Open a flight master's map to plan with your flights." or ""))
+        totalText:SetText(CUI.Lf("About %s in all%s", Duration(plan.seconds), known == 0 and ". Open a flight master's map to plan with your flights." or ""))
     else
         totalText:SetText(known == 0 and "Open a flight master's map to plan with your flights." or "")
     end

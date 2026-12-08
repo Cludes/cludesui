@@ -179,7 +179,7 @@ local function LevelNote(dungeon)
     local low, high = levels and levels[1], levels and levels[#levels]
     local mine = UnitLevel("player")
     if not (low and high and mine) or (mine >= low and mine <= high) then return "" end
-    return (" (levels %d-%d, you are %d)"):format(low, high, mine)
+    return CUI.Lf(" (levels %d-%d, you are %d)", low, high, mine)
 end
 
 -- " Below its level range: Sneaky (15), Holy (16)." for group members under

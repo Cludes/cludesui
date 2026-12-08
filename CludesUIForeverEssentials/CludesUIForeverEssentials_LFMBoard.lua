@@ -176,7 +176,7 @@ local function Note(message, author, guid)
     if not wanted then return end
     local dungeon = DungeonOf(lower)
     if not dungeon then return end
-    -- The poster's class from the line's sender GUID (for the colour).
+    -- The poster's class from the line's sender GUID (for the color).
     local class
     guid = Plain(guid)
     if type(guid) == "string" and guid ~= "" and GetPlayerInfoByGUID then
@@ -204,7 +204,7 @@ local function List()
     return out
 end
 
--- The poster's name in their class colour, with their level when Chat Zones
+-- The poster's name in their class color, with their level when Chat Zones
 -- has seen it: "Tanky (58)".
 function Poster(ad)
     local name = ad.name
@@ -369,8 +369,8 @@ function Refresh()
         end
         local roles = ad.roles and not ad.seeking and ("|cff5ec46b[" .. CUI.L(ad.roles) .. "]|r ") or ""
         line.text:SetText(roles .. Poster(ad) .. ": " .. ad.text)
-        local colour = ad.seeking and P.muted or P.text
-        line.text:SetTextColor(colour[1], colour[2], colour[3])
+        local color = ad.seeking and P.muted or P.text
+        line.text:SetTextColor(color[1], color[2], color[3])
         line.age:SetText(Ago(now - ad.at))
         line.age:SetTextColor(P.muted[1], P.muted[2], P.muted[3])
         line:Show()

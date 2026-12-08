@@ -5,7 +5,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --  Every spell each class learns at its trainer on WoW Forever, by level,
 --  with the trainer's base price in copper and the ranks it needs first.
 --  Converted from What's Training (github.com/fusionpit/WhatsTraining,
---  Classes/Camelot), MIT licence, Copyright (c) 2019 its authors.
+--  Classes/Camelot), MIT license, Copyright (c) 2019 its authors.
 --
 --  Row: { spellID, cost, requiredSpellIDs or nil [, skillLineID, skillLevel] }
 -------------------------------------------------------------------------------

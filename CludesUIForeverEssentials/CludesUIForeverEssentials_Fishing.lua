@@ -91,23 +91,23 @@ local worldHooked = false
 local function ResolveFishing()
     fishingID, fishingName = nil, nil
     for index = 1, #FISHING_SPELLS do
-        local ident = FISHING_SPELLS[index]
-        if IsPlayerSpell(ident) then
-            fishingID, fishingName = ident, C_Spell.GetSpellName(ident)
+        local spellID = FISHING_SPELLS[index]
+        if IsPlayerSpell(spellID) then
+            fishingID, fishingName = spellID, C_Spell.GetSpellName(spellID)
             return
         end
     end
 end
 
-local function IsPole(ident)
-    local _, _, _, _, _, classID, subClassID = C_Item.GetItemInfoInstant(ident)
+local function IsPole(itemID)
+    local _, _, _, _, _, classID, subClassID = C_Item.GetItemInfoInstant(itemID)
     return classID == Enum.ItemClass.Weapon and subClassID == Enum.ItemWeaponSubclass.Fishingpole
 end
 
 -- WoW Forever fishes with the pole in the main hand.
 local function PoleInHand()
-    local ident = GetInventoryItemID("player", INVSLOT_MAINHAND)
-    return ident ~= nil and IsPole(ident)
+    local itemID = GetInventoryItemID("player", INVSLOT_MAINHAND)
+    return itemID ~= nil and IsPole(itemID)
 end
 
 -- The best fishing pole in the bags (highest item level), or nil.
@@ -115,11 +115,11 @@ local function PoleInBags()
     local best, bestLevel
     for bag = 0, NUM_BAG_SLOTS do
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
-            local ident = C_Container.GetContainerItemID(bag, slot)
-            if ident and IsPole(ident) then
-                local level = select(4, C_Item.GetItemInfo(ident)) or 0
+            local itemID = C_Container.GetContainerItemID(bag, slot)
+            if itemID and IsPole(itemID) then
+                local level = select(4, C_Item.GetItemInfo(itemID)) or 0
                 if not best or level > bestLevel then
-                    best, bestLevel = ident, level
+                    best, bestLevel = itemID, level
                 end
             end
         end
@@ -349,9 +349,9 @@ end
 -- button just for this click.
 local function OnWorldMouseDown(_, btnFrame)
     if btnFrame ~= "RightButton" or not F.Get("doubleClick") or CUI.PadGamepadUI() then return end
-    local nowTime = GetTime()
-    local double = nowTime - lastRightClick < DOUBLE_CLICK_DELAY
-    lastRightClick = double and 0 or nowTime
+    local now = GetTime()
+    local double = now - lastRightClick < DOUBLE_CLICK_DELAY
+    lastRightClick = double and 0 or now
     if
         not double
         or not castButton

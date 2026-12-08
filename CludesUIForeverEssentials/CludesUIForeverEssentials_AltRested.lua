@@ -98,7 +98,7 @@ local function Lines(now)
         local name = cc and ("|cff%02x%02x%02x%s|r"):format(cc.r * 255, cc.g * 255, cc.b * 255, alt.name or "?") or (alt.name or "?")
         local state = entry.left <= 0 and CUI.L("fully rested")
             or CUI.Lf("full in %s", Duration(entry.left)) .. (alt.resting and "" or (" " .. CUI.L("(not at an inn)")))
-        lines[#lines + 1] = ("%s %d: %d%% of a level rested, %s"):format(name, alt.level or 0, math.floor(entry.share * 100 + 0.5), state)
+        lines[#lines + 1] = CUI.Lf("%s %d: %d%% of a level rested, %s", name, alt.level or 0, math.floor(entry.share * 100 + 0.5), state)
     end
     return lines
 end

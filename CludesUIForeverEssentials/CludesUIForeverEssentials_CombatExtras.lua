@@ -16,8 +16,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 local _, module = ...
 
 
-local function Text(hostFrame, size)
-    local fontStr = hostFrame:CreateFontString(nil, "OVERLAY")
+local function Text(parent, size)
+    local fontStr = parent:CreateFontString(nil, "OVERLAY")
     CUI.Kit.Font(fontStr, size, "essentials")
     fontStr:SetPoint("CENTER")
     return fontStr

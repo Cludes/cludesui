@@ -361,7 +361,7 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
         end
         if rec and Enabled() and (rec.groups or 0) > 0 then
             tooltip:AddLine(
-                ("Grouped %d time%s, %d dungeon%s, %d raid%s"):format(
+                CUI.Lf("Grouped %d time%s, %d dungeon%s, %d raid%s", 
                     rec.groups,
                     rec.groups == 1 and "" or "s",
                     rec.dungeons,
@@ -530,7 +530,7 @@ local function RefreshList()
         local tag = note and TAG_BY_KEY[note.tag]
         row:SetPoint("TOPLEFT", 0, -(i - 1) * 16)
         row:SetText(
-            ("%s  |cff9aa6b2%s, %s, %s, %s ago|r%s%s"):format(
+            CUI.Lf("%s  |cff9aa6b2%s, %s, %s, %s ago|r%s%s", 
                 name,
                 Count(rec.groups or 0, "group", "groups"),
                 Count(rec.dungeons or 0, "dungeon", "dungeons"),

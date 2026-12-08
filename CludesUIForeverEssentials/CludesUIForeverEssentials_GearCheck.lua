@@ -38,7 +38,7 @@ local function Check()
     if #worn == 0 then return end
     local parts = {}
     for _, piece in ipairs(worn) do
-        parts[#parts + 1] = piece.pct == 0 and ("|cffff4040%s broken|r"):format(piece.name) or ("%s %d%%"):format(piece.name, piece.pct)
+        parts[#parts + 1] = piece.pct == 0 and CUI.Lf("|cffff4040%s broken|r", piece.name) or ("%s %d%%"):format(piece.name, piece.pct)
     end
     CUI.Print("|cff4cc9f0" .. CUI.L("Repair Check:") .. "|r " .. table.concat(parts, ", ") .. ". " .. CUI.L("Repair before the first pull."))
 end

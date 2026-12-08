@@ -85,7 +85,7 @@ function mod.Feature(dbKey, defaultSet, defaultPos)
     -- A frame whose settings fix its whole size gives u.size() instead; unlock
     -- mode then moves it but never resizes it:
     --   u.size()         the frame's width and height
-    --   u.snap           every placement snaps its centre (see Place)
+    --   u.snap           every placement snaps its center (see Place)
     --   u.noAnchorTarget, u.noSizeMatchTarget  as MakeUnlockElement takes them
     --   u.shown()        whether the frame is in use (default: the "enabled" setting)
     -- Nothing is built while the feature is off (the unlock core calls getFrame

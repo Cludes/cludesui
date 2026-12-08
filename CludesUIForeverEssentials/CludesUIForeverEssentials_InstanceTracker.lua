@@ -43,9 +43,9 @@ local function Store()
 end
 
 local function Prune()
-    local nowTime, keep = time(), {}
+    local now, keep = time(), {}
     for _, entry in ipairs(Store().entries) do
-        if nowTime - entry.t < HOUR then keep[#keep + 1] = entry end
+        if now - entry.t < HOUR then keep[#keep + 1] = entry end
     end
     Store().entries = keep
     return keep
@@ -133,13 +133,13 @@ local function StartVisit(reload)
         local cap = Get("cap")
         if num >= cap then
             Say(
-                ("|cffff6040%d of %d instances this hour.|r You may be locked out of new ones."):format(
+                CUI.Lf("|cffff6040%d of %d instances this hour.|r You may be locked out of new ones.", 
                     num,
                     cap
                 )
             )
         elseif num >= cap - 2 then
-            Say(("%d of %d instances this hour."):format(num, cap))
+            Say(CUI.Lf("%d of %d instances this hour.", num, cap))
         end
     end
     for _, event in ipairs({ "UPDATE_MOUSEOVER_UNIT", "PLAYER_TARGET_CHANGED", "NAME_PLATE_UNIT_ADDED" }) do
@@ -160,8 +160,8 @@ function PastRuns(name)
     end
     if count == 0 then return nil end
     local function M(s) return ("%dm"):format(math.floor(s / 60 + 0.5)) end
-    if count == 1 then return ("Your last run of %s took %s."):format(name, M(best)) end
-    return ("Your best run of %s took %s, and %s on average over %d runs."):format(name, M(best), M(total / count), count)
+    if count == 1 then return CUI.Lf("Your last run of %s took %s.", name, M(best)) end
+    return CUI.Lf("Your best run of %s took %s, and %s on average over %d runs.", name, M(best), M(total / count), count)
 end
 -- Item link colors worth naming in a run's summary: rare, epic, legendary.
 local NOTABLE = { ["0070dd"] = true, ["a335ee"] = true, ["ff8000"] = true }
@@ -226,7 +226,7 @@ local function EndVisit()
     end
     if Get("summary") then
         local num, frees = module.InstanceCount()
-        Say(("%s. %d of %d this hour%s."):format(
+        Say(CUI.Lf("%s. %d of %d this hour%s.", 
             module.RunSummaryText(run.name, seconds, run),
             num,
             Get("cap"),
@@ -265,11 +265,11 @@ local function PaintHud()
     local cap = Get("cap")
     local color = num >= cap and "|cffff6040"
         or (num >= cap - 2 and "|cffffb040" or CUI.Kit.AccentHex())
-    local line = ("%sInstances %d/%d|r"):format(color, num, cap)
-    if frees and num > 0 then line = line .. ("  |cff9aa6b2next in %dm|r"):format(math.ceil(frees / 60)) end
+    local line = CUI.Lf("%sInstances %d/%d|r", color, num, cap)
+    if frees and num > 0 then line = line .. CUI.Lf("  |cff9aa6b2next in %dm|r", math.ceil(frees / 60)) end
     if visit then
         local s = time() - visit.start
-        line = line .. ("\n%s  |cff9aa6b2%d:%02d|r"):format(visit.name or "", math.floor(s / 60), s % 60)
+        line = line .. CUI.Lf("\n%s  |cff9aa6b2%d:%02d|r", visit.name or "", math.floor(s / 60), s % 60)
     end
     hudText:SetText(line)
 end

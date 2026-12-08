@@ -20,7 +20,7 @@ local MAX_SLOT = 180
 local F = module.Feature("actionBarProfiles", { enabled = true, bindings = false })
 local Get = F.Get
 
-local function Say(textValue) CUI.Print("|cff4cc9f0Action Bars:|r " .. CUI.SentenceCase(textValue)) end
+local function Say(text) CUI.Print("|cff4cc9f0Action Bars:|r " .. CUI.SentenceCase(text)) end
 local function Plain(val, kind)
     if not (issecretvalue and issecretvalue(val)) and type(val) == (kind or "number") then return val end
 end
@@ -46,14 +46,14 @@ function module.ActionProfileNames()
 end
 
 local function ReadSlot(slot)
-    local kind, ident, sub = GetActionInfo(slot)
+    local kind, actionID, sub = GetActionInfo(slot)
     if not kind then return nil end
-    local row = { kind = kind, id = Plain(ident), sub = sub }
+    local row = { kind = kind, id = Plain(actionID), sub = sub }
     if kind == "macro" and row.id then
         local name, iconTex, body = GetMacroInfo(row.id)
         row.name, row.icon, row.body = name, iconTex, body
     elseif kind == "equipmentset" then
-        row.name = ident
+        row.name = actionID
     end
     return row
 end
@@ -73,7 +73,7 @@ function module.SaveActionProfile(name)
         end
     end
     Profiles()[name] = p
-    Say(("saved %s."):format(name))
+    Say(CUI.Lf("saved %s.", name))
 end
 
 function module.DeleteActionProfile(name)
@@ -111,9 +111,9 @@ local function Pickup(row, topRanks)
         if not index or index == 0 then return false end
         PickupMacro(index)
     elseif row.kind == "equipmentset" and row.name then
-        local ident = C_EquipmentSet.GetEquipmentSetID(row.name)
-        if not ident then return false end
-        C_EquipmentSet.PickupEquipmentSet(ident)
+        local setID = C_EquipmentSet.GetEquipmentSetID(row.name)
+        if not setID then return false end
+        C_EquipmentSet.PickupEquipmentSet(setID)
     else
         return false
     end
@@ -161,7 +161,7 @@ function module.LoadActionProfile(name)
         SaveBindings(GetCurrentBindingSet())
     end
     Say(
-        ("loaded %s: %d slot%s changed%s."):format(
+        CUI.Lf("loaded %s: %d slot%s changed%s.", 
             name,
             placed,
             placed == 1 and "" or "s",

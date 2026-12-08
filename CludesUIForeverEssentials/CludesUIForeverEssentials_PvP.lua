@@ -233,7 +233,7 @@ local function Detected(name, acted, fromShare)
             Warn("Kill on Sight: " .. Label(name), 1, 0.35, 0.35, true)
             if Get("announceKoS") and IsInGroup() then
                 SendChatMessage(
-                    ("Kill on Sight nearby: %s%s"):format(
+                    CUI.Lf("Kill on Sight nearby: %s%s", 
                         name:gsub("%-", " "),
                         p.level and (" (" .. p.level .. ")") or ""
                     ),
@@ -245,7 +245,7 @@ local function Detected(name, acted, fromShare)
                 local other = Data(key)
                 if other and other.guild == p.guild and key ~= name then
                     Warn(
-                        ("%s of <%s> (a Kill on Sight guild)"):format(Label(name), p.guild),
+                        CUI.Lf("%s of <%s> (a Kill on Sight guild)", Label(name), p.guild),
                         1,
                         0.6,
                         0.2,
@@ -464,7 +464,7 @@ local function OnPartyKill(attacker, victim)
         p.wins = (p.wins or 0) + 1
         if module.PvPRecordFight then module.PvPRecordFight(name, "W") end
         Say(
-            ("you killed %s (%d win%s, %d loss%s)."):format(
+            CUI.Lf("you killed %s (%d win%s, %d loss%s).", 
                 Label(name),
                 p.wins,
                 p.wins == 1 and "" or "s",
@@ -509,7 +509,7 @@ local function OnDeath()
             p.losses = (p.losses or 0) + 1
             if module.PvPRecordFight then module.PvPRecordFight(killer, "L", where) end
             Say(
-                ("%s killed you (%d win%s, %d loss%s)."):format(
+                CUI.Lf("%s killed you (%d win%s, %d loss%s).", 
                     Label(killer),
                     p.wins or 0,
                     (p.wins or 0) == 1 and "" or "s",
@@ -554,7 +554,7 @@ function module.PvPToggleKoS(name, on)
         cfg.ignore[name] = nil
         Data(name, true)
     end
-    Say(("%s %s Kill on Sight."):format(Label(name), on and "added to" or "removed from"))
+    Say(CUI.Lf("%s %s Kill on Sight.", Label(name), on and "added to" or "removed from"))
     if Refresh then Refresh() end
 end
 
@@ -572,7 +572,7 @@ end
 local function Announce(name, channel)
     local p = Data(name) or {}
     local zone, sub = Here()
-    local text = ("Enemy: %s%s%s%s at %s%s"):format(
+    local text = CUI.Lf("Enemy: %s%s%s%s at %s%s", 
         name:gsub("%-", " "),
         p.level and (" " .. (p.guess and "~" or "") .. p.level) or "",
         p.class and (" " .. (LOCALIZED_CLASS_NAMES_MALE[p.class] or p.class)) or "",
@@ -733,7 +733,7 @@ local function Row(i)
                 0.7
             )
         end
-        GameTooltip:AddLine(("Wins %d   Losses %d"):format(p.wins or 0, p.losses or 0), 0.4, 0.9, 0.5)
+        GameTooltip:AddLine(CUI.Lf("Wins %d   Losses %d", p.wins or 0, p.losses or 0), 0.4, 0.9, 0.5)
         local reasons = Store().reasons[self.player]
         if reasons and next(reasons) then
             local list = {}
@@ -937,7 +937,7 @@ local function StatsRefresh()
         local p = entry.p
         row:SetPoint("TOPLEFT", 0, -(i - 1) * 16)
         row:SetText(
-            ("%s%s  |cff9aa6b2%s%s|r  |cff60d080W %d|r |cffff6060L %d|r  |cff9aa6b2%s ago|r"):format(
+            CUI.Lf("%s%s  |cff9aa6b2%s%s|r  |cff60d080W %d|r |cffff6060L %d|r  |cff9aa6b2%s ago|r", 
                 s.kos[entry.name] and "|cffff5959KoS|r " or "",
                 Label(entry.name),
                 p.level and ((p.guess and "~" or "") .. p.level .. " ") or "",

@@ -976,7 +976,7 @@ do
                 unpack(MUTED)
             )
         end
-        if loot.more then tooltip:AddLine(("And %d more"):format(loot.more), unpack(MUTED)) end
+        if loot.more then tooltip:AddLine(CUI.Lf("And %d more", loot.more), unpack(MUTED)) end
     end
 
     function R.OnMap(mapID)
@@ -1196,7 +1196,7 @@ do
         if level then bits[#bits + 1] = "Level " .. level end
         local record = sighting.npc and R.Known(sighting.npc) and R.Record(sighting.npc)
         if record then
-            bits[#bits + 1] = record.n > 1 and ("Killed %d times"):format(record.n) or "Killed before"
+            bits[#bits + 1] = record.n > 1 and CUI.Lf("Killed %d times", record.n) or "Killed before"
         end
         if sighting.tapped then bits[#bits + 1] = "|cffff6060Tapped by someone else|r" end
         if sighting.map then
@@ -1456,7 +1456,7 @@ local function QuestTooltip(questID)
     return function(tooltip)
         local color = GetQuestDifficultyColor(Q.Level(questID))
         tooltip:SetText(Q.Name(questID), color.r, color.g, color.b)
-        local bits = { ("Level %d"):format(Q.Level(questID)) }
+        local bits = { CUI.Lf("Level %d", Q.Level(questID)) }
         if Q.Dungeon(questID) then bits[#bits + 1] = Q.Battleground(questID) and "Battleground" or "Dungeon" end
         if Q.Repeatable(questID) then bits[#bits + 1] = "Repeatable" end
         tooltip:AddLine(table.concat(bits, ", "), unpack(MUTED))
@@ -1470,7 +1470,7 @@ local function QuestTooltip(questID)
         end
         local step, steps = Q.ChainStep(questID)
         if step then
-            tooltip:AddLine(("Step %d of %d in %s"):format(step, steps, Q.Chain(questID).name), unpack(ACCENT))
+            tooltip:AddLine(CUI.Lf("Step %d of %d in %s", step, steps, Q.Chain(questID).name), unpack(ACCENT))
         end
     end
 end
@@ -1482,7 +1482,7 @@ local function RareTooltip(npc)
         local record = R.Record(npc)
         if record then
             tooltip:AddLine(
-                record.n > 1 and ("Killed %d times"):format(record.n) or "Killed",
+                record.n > 1 and CUI.Lf("Killed %d times", record.n) or "Killed",
                 0.38,
                 0.85,
                 0.5
@@ -1649,15 +1649,15 @@ local function Tools(toolbar, key, onZone, onSearch, extra)
 end
 
 local function MatchLine(count, one, many)
-    local line = count == 1 and ("1 %s matches"):format(one) or ("%d %s match"):format(count, many)
-    if count > SEARCH_LIMIT then line = line .. (", showing the first %d"):format(SEARCH_LIMIT) end
+    local line = count == 1 and CUI.Lf("1 %s matches", one) or ("%d %s match"):format(count, many)
+    if count > SEARCH_LIMIT then line = line .. CUI.Lf(", showing the first %d", SEARCH_LIMIT) end
     return line
 end
 
 local function AddQuestRow(rows, questID, indent)
     local status = Q.State(questID)
     local color = GetQuestDifficultyColor(Q.Level(questID))
-    local name = ("|cff%02x%02x%02x[%d]|r %s"):format(
+    local name = CUI.Lf("|cff%02x%02x%02x[%d]|r %s", 
         color.r * 255,
         color.g * 255,
         color.b * 255,
@@ -1695,7 +1695,7 @@ local function DrawZoneQuests(rows, zone)
     rows:Line(
         ("%s  %s"):format(
             zone.name,
-            Grey(("%d of %d done%s"):format(num, sum, low and ("  levels %d-%d"):format(low, high) or ""))
+            Grey(("%d of %d done%s"):format(num, sum, low and CUI.Lf("  levels %d-%d", low, high) or ""))
         ),
         { size = 15, colour = ACCENT }
     )
@@ -1703,14 +1703,14 @@ local function DrawZoneQuests(rows, zone)
     local hide = Get("hideDone")
     if #chains > 0 then
         rows:Gap(4)
-        rows:Line("Chains", { size = 13, colour = GOLD })
+        rows:Line(CUI.L("Chains"), { size = 13, colour = GOLD })
         for _, chain in ipairs(chains) do
             local at, steps = Q.ChainAt(chain)
             if not (hide and at > steps) then
                 rows:Line(
                     ("%s  %s"):format(
                         chain.name,
-                        Grey(at > steps and "done" or ("step %d of %d"):format(at, steps))
+                        Grey(at > steps and "done" or CUI.Lf("step %d of %d", at, steps))
                     ),
                     { indent = 4, colour = at > steps and MUTED or { 1, 1, 1 } }
                 )
@@ -1730,7 +1730,7 @@ local function DrawZoneQuests(rows, zone)
         if not (hide and status == "done") then
             if not headed then
                 rows:Gap(4)
-                rows:Line("Quests", { size = 13, colour = GOLD })
+                rows:Line(CUI.L("Quests"), { size = 13, colour = GOLD })
                 headed = true
             end
             AddQuestRow(rows, questID, 4)
@@ -1775,7 +1775,7 @@ local function DrawQuestList(rows, toolbar)
     if questZone == false then
         tbl.zone:SetText(CUI.L("All zones"))
         rows:Line(
-            ("Quest List  %s"):format(Grey(("%d of %d done"):format(num, sum))),
+            CUI.Lf("Quest List  %s", Grey(("%d of %d done"):format(num, sum))),
             { size = 16, colour = ACCENT }
         )
         for _, zone in ipairs(Q.Zones()) do
@@ -1796,7 +1796,7 @@ local function DrawQuestList(rows, toolbar)
     local zone = questZone or Q.CurrentZone()
     if not zone then
         tbl.zone:SetText(CUI.L("Pick a zone"))
-        rows:Line("This place has no quests in the list. Pick a zone above.", { colour = MUTED })
+        rows:Line(CUI.L("This place has no quests in the list. Pick a zone above."), { colour = MUTED })
         return
     end
     tbl.zone:SetText(zone.name)
@@ -1865,7 +1865,7 @@ local function DrawRareList(rows, toolbar)
     if rareZone == false then
         tbl.zone:SetText(CUI.L("All zones"))
         rows:Line(
-            ("Rares  %s"):format(Grey(("%d of %d killed"):format(num, sum))),
+            CUI.Lf("Rares  %s", Grey(("%d of %d killed"):format(num, sum))),
             { size = 16, colour = ACCENT }
         )
         for _, zone in ipairs(R.Zones()) do
@@ -1886,7 +1886,7 @@ local function DrawRareList(rows, toolbar)
     local zone = rareZone or R.CurrentZone()
     if not zone then
         tbl.zone:SetText(CUI.L("Pick a zone"))
-        rows:Line("This place has no rares in the list. Pick a zone above.", { colour = MUTED })
+        rows:Line(CUI.L("This place has no rares in the list. Pick a zone above."), { colour = MUTED })
         return
     end
     tbl.zone:SetText(zone.name)

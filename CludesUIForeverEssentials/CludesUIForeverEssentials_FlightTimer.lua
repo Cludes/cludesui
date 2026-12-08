@@ -104,7 +104,7 @@ local function BoxHeight()
     return math.max(PIN_SIZE, Get("trackHeight"), separator - 4) + 2 * (Get("destSize") + 8)
 end
 
--- How much further a label must sit from a mark of this height, centred on
+-- How much further a label must sit from a mark of this height, centered on
 -- the track, to clear a track taller than the mark.
 local function Rise(size) return math.max(0, (Get("trackHeight") - size) / 2) end
 

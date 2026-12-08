@@ -24,7 +24,7 @@ local _, module = ...
 local F = module.Feature("bis", { enabled = true, tooltip = true, alert = true })
 local Get = F.Get
 
-local function Say(textValue) CUI.Print("|cff4cc9f0BiS:|r " .. CUI.SentenceCase(textValue)) end
+local function Say(text) CUI.Print("|cff4cc9f0BiS:|r " .. CUI.SentenceCase(text)) end
 local function Secret(val) return issecretvalue and issecretvalue(val) end
 
 local SLOTS = { -- inventory slot, name, in window order
@@ -99,8 +99,8 @@ end
 
 --- The slot this item has on the list, if any.
 function module.BisSlotOf(itemId)
-    for slot, ident in pairs(List()) do
-        if ident == itemId then return slot end
+    for slot, itemID in pairs(List()) do
+        if itemID == itemId then return slot end
     end
 end
 
@@ -110,16 +110,16 @@ end
 
 --- Adds an item to its slot (or takes it off when it is already listed).
 function module.ToggleBis(itemLink)
-    local ident = IDFrom(itemLink)
-    if not ident then return Say(CUI.L("that is not an item.")) end
-    local slot = module.BisSlotOf(ident)
+    local itemID = IDFrom(itemLink)
+    if not itemID then return Say(CUI.L("that is not an item.")) end
+    local slot = module.BisSlotOf(itemID)
     if slot then
         List()[slot] = nil
-        Say(("took %s off your list."):format(select(2, C_Item.GetItemInfo(ident)) or ("item " .. ident)))
+        Say(CUI.Lf("took %s off your list.", select(2, C_Item.GetItemInfo(itemID)) or ("item " .. itemID)))
         if Refresh then Refresh() end
         return
     end
-    local _, _, _, equipLoc = C_Item.GetItemInfoInstant(ident)
+    local _, _, _, equipLoc = C_Item.GetItemInfoInstant(itemID)
     local slots = BY_EQUIP[equipLoc or ""]
     if not slots then return Say(CUI.L("that item is not gear.")) end
     local target = slots[1]
@@ -130,11 +130,11 @@ function module.ToggleBis(itemLink)
         end
     end
     local replaced = List()[target]
-    List()[target] = ident
+    List()[target] = itemID
     local function Name(id) return select(2, C_Item.GetItemInfo(id)) or ("item " .. id) end
     Say(
-        ("%s is your BiS for %s%s."):format(
-            Name(ident),
+        CUI.Lf("%s is your BiS for %s%s.", 
+            Name(itemID),
             SLOT_NAME[target],
             replaced and (", in place of " .. Name(replaced)) or ""
         )
@@ -145,27 +145,27 @@ end
 function module.ExportBis()
     local parts = {}
     for _, slot in ipairs(SLOTS) do
-        local ident = List()[slot[1]]
-        if ident then parts[#parts + 1] = slot[1] .. "=" .. ident end
+        local itemID = List()[slot[1]]
+        if itemID then parts[#parts + 1] = slot[1] .. "=" .. itemID end
     end
     return "CUIBIS1:" .. CLASS .. ":" .. table.concat(parts, ",")
 end
 
-function module.ImportBis(textValue)
-    local class, body = (textValue or ""):match("^%s*CUIBIS1:(%u+):([%d=,]*)%s*$")
+function module.ImportBis(text)
+    local class, body = (text or ""):match("^%s*CUIBIS1:(%u+):([%d=,]*)%s*$")
     if not class then return Say(CUI.L("that is not a CludesUI BiS line.")) end
     if class ~= CLASS then return Say(CUI.L("that list is for another class.")) end
     local entries, num = {}, 0
-    for slot, ident in body:gmatch("(%d+)=(%d+)") do
-        slot, ident = tonumber(slot), tonumber(ident)
+    for slot, itemID in body:gmatch("(%d+)=(%d+)") do
+        slot, itemID = tonumber(slot), tonumber(itemID)
         if SLOT_NAME[slot] then
-            entries[slot] = ident
+            entries[slot] = itemID
             num = num + 1
         end
     end
     List() -- makes the lists table on a first import
     F.Cfg().lists[CLASS] = entries
-    Say(("imported %d pick%s."):format(num, num == 1 and "" or "s"))
+    Say(CUI.Lf("imported %d pick%s.", num, num == 1 and "" or "s"))
     if Refresh then Refresh() end
 end
 
@@ -186,15 +186,15 @@ end
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, payload)
         if not (Get("enabled") and Get("tooltip")) or not payload then return end
-        local ident = payload.id
-        if type(ident) ~= "number" or Secret(ident) then return end
-        local slot = module.BisSlotOf(ident)
+        local itemID = payload.id
+        if type(itemID) ~= "number" or Secret(itemID) then return end
+        local slot = module.BisSlotOf(itemID)
         if slot then
             tooltip:AddLine(
-                ("|cffff9933*|r %sBiS for %s|r%s"):format(
+                CUI.Lf("|cffff9933*|r %sBiS for %s|r%s", 
                     CUI.Kit.AccentHex(),
                     SLOT_NAME[slot],
-                    module.Owned(ident) and "  |cff60d080(yours)|r" or ""
+                    module.Owned(itemID) and "  |cff60d080(yours)|r" or ""
                 )
             )
         end
@@ -207,22 +207,22 @@ end
 local said = {}
 local function Announce(itemLink)
     if not (Get("enabled") and Get("alert")) then return end
-    local ident = IDFrom(itemLink)
-    if not ident or module.Owned(ident) then return end
-    local slot = module.BisSlotOf(ident)
+    local itemID = IDFrom(itemLink)
+    if not itemID or module.Owned(itemID) then return end
+    local slot = module.BisSlotOf(itemID)
     if not slot then return end
-    if said[ident] and GetTime() - said[ident] < 30 then return end
-    said[ident] = GetTime()
-    local textValue = ("BiS dropped: %s (%s)"):format(itemLink, SLOT_NAME[slot])
+    if said[itemID] and GetTime() - said[itemID] < 30 then return end
+    said[itemID] = GetTime()
+    local text = CUI.Lf("BiS dropped: %s (%s)", itemLink, SLOT_NAME[slot])
     if RaidNotice_AddMessage and RaidWarningFrame then
         RaidNotice_AddMessage(
             RaidWarningFrame,
-            textValue,
+            text,
             ChatTypeInfo and ChatTypeInfo.RAID_WARNING or { r = 1, g = 0.6, b = 0.2 }
         )
     end
     PlaySound(SOUNDKIT.RAID_WARNING, "Master")
-    Say(textValue)
+    Say(text)
 end
 
 local eventFrame = CreateFrame("Frame")
@@ -254,7 +254,7 @@ end)
 --  Window
 -------------------------------------------------------------------------------
 local ROW_H = 22
-local window, rowList = nil, {}
+local window, rows = nil, {}
 
 local function Build()
     if window then return end
@@ -306,24 +306,24 @@ local function Build()
         highlight:SetAllPoints()
         highlight:SetColorTexture(1, 1, 1, 0.05)
         region:SetScript("OnClick", function(self, btnFrame)
-            local ident = List()[self.slot]
-            if btnFrame == "RightButton" and ident then
+            local itemID = List()[self.slot]
+            if btnFrame == "RightButton" and itemID then
                 List()[self.slot] = nil
                 Refresh()
-            elseif ident and IsModifiedClick("CHATLINK") then
-                local itemLink = select(2, C_Item.GetItemInfo(ident))
+            elseif itemID and IsModifiedClick("CHATLINK") then
+                local itemLink = select(2, C_Item.GetItemInfo(itemID))
                 if itemLink then ChatEdit_InsertLink(itemLink) end
             end
         end)
         region:SetScript("OnEnter", function(self)
-            local ident = List()[self.slot]
-            if not ident then return end
+            local itemID = List()[self.slot]
+            if not itemID then return end
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetItemByID(ident)
+            GameTooltip:SetItemByID(itemID)
             GameTooltip:Show()
         end)
         region:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        rowList[index] = region
+        rows[index] = region
     end
     window:Hide()
     tinsert(UISpecialFrames, "CludesUIBiSWindow")
@@ -332,20 +332,20 @@ end
 Refresh = function()
     if not (window and window:IsShown()) then return end
     local have, sum = 0, 0
-    for _, region in ipairs(rowList) do
-        local ident = List()[region.slot]
-        if ident then
+    for _, region in ipairs(rows) do
+        local itemID = List()[region.slot]
+        if itemID then
             sum = sum + 1
-            local name, itemLink, quality = C_Item.GetItemInfo(ident)
-            region.icon:SetTexture(C_Item.GetItemIconByID(ident))
+            local name, itemLink, quality = C_Item.GetItemInfo(itemID)
+            region.icon:SetTexture(C_Item.GetItemIconByID(itemID))
             region.icon:Show()
-            local mine = module.Owned(ident)
+            local mine = module.Owned(itemID)
             if mine then have = have + 1 end
-            local gain = not mine and module.ItemGain and module.ItemGain(ident, itemLink)
+            local gain = not mine and module.ItemGain and module.ItemGain(itemID, itemLink)
             region.text:SetText(
-                (itemLink or name or ("item " .. ident))
+                (itemLink or name or ("item " .. itemID))
                     .. (mine and "  |cff60d080yours|r" or "  |cff9aa6b2needed|r")
-                    .. (gain and ("  |cff60d080+%.1f%%|r"):format(gain) or "")
+                    .. (gain and CUI.Lf("  |cff60d080+%.1f%%|r", gain) or "")
             )
         else
             region.icon:Hide()
@@ -353,7 +353,7 @@ Refresh = function()
         end
     end
     window.title:SetText(
-        ("%sBest in Slot|r  |cff9aa6b2%d of %d yours|r"):format(CUI.Kit.AccentHex(), have, sum)
+        CUI.Lf("%sBest in Slot|r  |cff9aa6b2%d of %d yours|r", CUI.Kit.AccentHex(), have, sum)
     )
 end
 

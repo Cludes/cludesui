@@ -247,7 +247,7 @@ end
 local function RankName(rank, prof)
     if rank.name then return rank.name end
     if RANK_TITLE[rank.cap] then return RANK_TITLE[rank.cap] .. " " .. prof end
-    return ("the next rank of %s (cap %d)"):format(prof, rank.cap)
+    return CUI.Lf("the next rank of %s (cap %d)", prof, rank.cap)
 end
 
 -- How to get a rank: a line of text and the nearest NPC for it.
@@ -255,14 +255,14 @@ local function RankWhere(data, rank)
     if rank.item then
         local npc = Nearest(rank.vendors, 1)[1]
         return npc,
-            ("Buy and read %s (%s)"):format(ItemName(rank.item, "its book"), Money(npc and npc[NPC_PRICE]))
+            CUI.Lf("Buy and read %s (%s)", ItemName(rank.item, "its book"), Money(npc and npc[NPC_PRICE]))
     elseif rank.quest then
         local questID = rank.quest[Faction()]
         local title = questID and C_QuestLog.GetTitleForQuestID(questID) or rank.questName or "its quest"
-        return Nearest(rank.teachers, 1)[1], ("Do the quest %s"):format(title)
+        return Nearest(rank.teachers, 1)[1], CUI.Lf("Do the quest %s", title)
     end
     return Nearest(rank.t and Rows(rank.t, data) or data.trainers, 1)[1],
-        ("Train it for %s"):format(Money(rank.cost))
+        CUI.Lf("Train it for %s", Money(rank.cost))
 end
 
 local function RankReady(line, skill, max, prof)
@@ -297,7 +297,7 @@ local function CheckRanks(force)
         if a and (force or announced[p.line] ~= a.cap) then
             announced[p.line] = a.cap
             Print(
-                ("%s is ready for |cff4cc9f0%s|r. %s%s. Type /cprof to see where."):format(
+                CUI.Lf("%s is ready for |cff4cc9f0%s|r. %s%s. Type /cprof to see where.", 
                     p.name,
                     a.rankName,
                     a.how,
@@ -333,7 +333,7 @@ local function Describe(recipe, data, tooltip)
     local npc
     if recipe.source == "trainer" then
         Line(
-            ("Trainer: %s.%s"):format(
+            CUI.Lf("Trainer: %s.%s", 
                 Money(Cost(recipe)),
                 recipe.quest and (" Also a reward from the quest " .. recipe.quest .. ".") or ""
             ),
@@ -345,7 +345,7 @@ local function Describe(recipe, data, tooltip)
             Line(NpcText(npc2))
         end
     elseif recipe.source == "teacher" then
-        Line("Taught for free by the Artisan doctor:", { 1, 1, 1 })
+        Line(CUI.L("Taught for free by the Artisan doctor:"), { 1, 1, 1 })
         for _, rank in ipairs(data.ranks) do
             if rank.teachers then
                 local npc2 = Nearest(rank.teachers, 1)[1]
@@ -370,7 +370,7 @@ local function Describe(recipe, data, tooltip)
         else
             local price = sellers[1] and sellers[1][NPC_PRICE] or unplaced[1] and unplaced[1][4]
             Line(
-                ("%s, sold for %s%s by:"):format(
+                CUI.Lf("%s, sold for %s%s by:", 
                     ItemName(recipe.recipe, "Recipe"),
                     Money(price),
                     recipe.rep and (" (needs " .. recipe.rep .. ")") or ""
@@ -392,7 +392,7 @@ local function Describe(recipe, data, tooltip)
         end
     elseif recipe.source == "drop" and recipe.world then
         Line(
-            ("%s: a world drop%s. Also try the Auction House."):format(
+            CUI.Lf("%s: a world drop%s. Also try the Auction House.", 
                 ItemName(recipe.recipe, "Recipe"),
                 recipe.world > 1 and (", from mobs around level " .. recipe.world) or ""
             ),
@@ -405,7 +405,7 @@ local function Describe(recipe, data, tooltip)
         if recipe.pickpocket then extra[#extra + 1] = "pickpocketing" end
         local kinds = #extra > 0 and table.concat(extra, ", ") or nil
         local from = (recipe.mobs or 0) > 0
-                and (("a world drop from %d kinds of mob"):format(recipe.mobs) .. (kinds and (", " .. kinds) or ""))
+                and (CUI.Lf("a world drop from %d kinds of mob", recipe.mobs) .. (kinds and (", " .. kinds) or ""))
             or (kinds and ("found through " .. kinds) or "found")
         Line(
             ("%s: %s.%s"):format(
@@ -486,7 +486,7 @@ local function Color(recipe, skill)
 end
 
 local function RecipeNameOf(recipe)
-    return C_Spell.GetSpellName(recipe.spell) or ItemName(recipe.item, ("recipe %d"):format(recipe.spell))
+    return C_Spell.GetSpellName(recipe.spell) or ItemName(recipe.item, CUI.Lf("recipe %d", recipe.spell))
 end
 
 local function RecipeIconOf(recipe)
@@ -535,7 +535,7 @@ local function DrawList()
         end
     end
     if not prof then
-        rows:Line("You have no professions yet.", { colour = MUTED })
+        rows:Line(CUI.L("You have no professions yet."), { colour = MUTED })
         contentFrame:SetHeight(rows:Height() + 10)
         return
     end
@@ -546,7 +546,7 @@ local function DrawList()
         { size = 16, colour = ACCENT, icon = prof.icon }
     )
     if not data then
-        rows:Line("No recipe data for this profession.", { colour = MUTED })
+        rows:Line(CUI.L("No recipe data for this profession."), { colour = MUTED })
         contentFrame:SetHeight(rows:Height() + 10)
         return
     end
@@ -557,10 +557,10 @@ local function DrawList()
         local ready = prof.skill >= rank.skill
             and UnitLevel("player") >= (rank.level or RANK_LEVEL[rank.cap] or 0)
         rows:Gap(4)
-        rows:Line(("Next rank: %s"):format(RankName(rank, prof.name)), {
+        rows:Line(CUI.Lf("Next rank: %s", RankName(rank, prof.name)), {
             size = 13,
             colour = GOLD,
-            right = ready and "Ready" or ("At skill %d"):format(rank.skill),
+            right = ready and "Ready" or CUI.Lf("At skill %d", rank.skill),
             rightColour = ready and { 0.38, 0.85, 0.5 } or MUTED,
         })
         rows:Line(how .. (npc and (Grey("\n" .. NpcText(npc))) or ""), {
@@ -582,7 +582,7 @@ local function DrawList()
     table.sort(ups, function(a, b) return (a.grey or 0) < (b.grey or 0) end)
     if #ups > 0 then
         rows:Gap(6)
-        rows:Line("Skill-ups", { size = 13, colour = GOLD })
+        rows:Line(CUI.L("Skill-ups"), { size = 13, colour = GOLD })
         for _, recipe in ipairs(ups) do
             local c = Color(recipe, prof.skill)
             rows:Line(RecipeNameOf(recipe), {
@@ -600,7 +600,7 @@ local function DrawList()
                         tooltip:SetSpellByID(recipe.spell)
                     end
                     tooltip:AddLine(
-                        ("Yellow at %d, green at %d, gray at %d."):format(
+                        CUI.Lf("Yellow at %d, green at %d, gray at %d.", 
                             recipe.yellow or recipe.skill,
                             math.floor(((recipe.yellow or recipe.skill) + (recipe.grey or 0)) / 2),
                             recipe.grey or 0
@@ -642,12 +642,12 @@ local function DrawList()
                 tip = function(tooltip)
                     tooltip:SetText(RecipeNameOf(recipe), 1, 1, 1)
                     tooltip:AddLine(
-                        ("Requires %s %d (you: %d/%d)"):format(prof.name, Skill(recipe), prof.skill, prof.max),
+                        CUI.Lf("Requires %s %d (you: %d/%d)", prof.name, Skill(recipe), prof.skill, prof.max),
                         unpack(GOLD)
                     )
                     if recipe.yellow and recipe.grey then
                         tooltip:AddLine(
-                            ("Yellow at %d, green at %d, gray at %d."):format(
+                            CUI.Lf("Yellow at %d, green at %d, gray at %d.", 
                                 recipe.yellow,
                                 math.floor((recipe.yellow + recipe.grey) / 2),
                                 recipe.grey
@@ -667,21 +667,21 @@ local function DrawList()
     end
     if #canLearn > 0 then
         rows:Gap(6)
-        rows:Line(("You can learn now  %s"):format(Grey(#canLearn)), { size = 13, colour = GOLD })
+        rows:Line(CUI.Lf("You can learn now  %s", Grey(#canLearn)), { size = 13, colour = GOLD })
         for _, recipe in ipairs(canLearn) do
             FinderRow(recipe, true)
         end
     end
     if #later > 0 then
         rows:Gap(6)
-        rows:Line(("Later  %s"):format(Grey(#later)), { size = 13, colour = GOLD })
+        rows:Line(CUI.Lf("Later  %s", Grey(#later)), { size = 13, colour = GOLD })
         for _, recipe in ipairs(later) do
             FinderRow(recipe, false)
         end
     end
     if #canLearn == 0 and #later == 0 and #data.recipes > 0 then
         rows:Gap(6)
-        rows:Line("You know every recipe the data has for this profession.", { colour = MUTED })
+        rows:Line(CUI.L("You know every recipe the data has for this profession."), { colour = MUTED })
     end
     contentFrame:SetHeight(rows:Height() + 10)
 end

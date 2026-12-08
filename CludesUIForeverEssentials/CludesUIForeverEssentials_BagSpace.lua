@@ -20,7 +20,7 @@ local F = module.Feature(
 local Get, Enabled = F.Get, F.Enabled
 
 local CHEAPEST = 6
-local widget, textValue
+local widget, countText
 local warnedAt
 
 
@@ -63,10 +63,10 @@ local function Paint()
         return
     end
     local free, sum = Space()
-    local colour = free == 0 and "|cffff4040"
+    local color = free == 0 and "|cffff4040"
         or (free < sum / 10 and "|cffffb040" or CUI.Kit.AccentHex())
-    textValue:SetText(("%sBags %d/%d|r"):format(colour, free, sum))
-    widget:SetWidth(textValue:GetStringWidth() + 8)
+    countText:SetText(CUI.Lf("%sBags %d/%d|r", color, free, sum))
+    widget:SetWidth(countText:GetStringWidth() + 8)
     widget:Show()
     if Get("warn") then
         if free <= 2 and warnedAt ~= free then
@@ -87,9 +87,9 @@ local function Build()
     if widget then return widget end
     widget = CreateFrame("Button", "CludesUIBagSpace", UIParent)
     widget:SetSize(90, 20)
-    textValue = widget:CreateFontString(nil, "OVERLAY")
-    CUI.Kit.Font(textValue, 13, "essentials")
-    textValue:SetPoint("CENTER")
+    countText = widget:CreateFontString(nil, "OVERLAY")
+    CUI.Kit.Font(countText, 13, "essentials")
+    countText:SetPoint("CENTER")
     widget:SetScript("OnClick", function()
         if ToggleAllBags then ToggleAllBags() end
     end)

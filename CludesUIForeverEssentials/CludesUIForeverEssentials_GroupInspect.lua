@@ -193,7 +193,7 @@ Refresh = function()
         if color then name = color:WrapTextInColorCode(name) end
         local text
         if c then
-            text = ("%s  |cff9aa6b2%d|r  %s"):format(
+            text = CUI.Lf("%s  |cff9aa6b2%d|r  %s", 
                 name,
                 c.level or 0,
                 c.ilvl and CUI.Lf("Item Level %.1f", c.ilvl) or ("|cff9aa6b2" .. CUI.L("Item Level ?") .. "|r")

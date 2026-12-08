@@ -171,7 +171,7 @@ local function ListSpells(tip, spells)
         end
     end
     if Get("hint") then
-        tip:AddLine(("Hold %s for ability details"):format(KEY_LABEL[Get("key")] or "Ctrl"),
+        tip:AddLine(CUI.Lf("Hold %s for ability details", KEY_LABEL[Get("key")] or "Ctrl"),
             DIM_RGB[1], DIM_RGB[2], DIM_RGB[3])
     end
 end
@@ -237,7 +237,7 @@ local function ListPetFamily(tip, unit, creature)
     elseif level <= 0 then
         text, rgb = "Untameable at your level", NO_RGB
     elseif level > UnitLevel("player") then
-        text, rgb = ("Untameable until level %d"):format(level), NO_RGB
+        text, rgb = CUI.Lf("Untameable until level %d", level), NO_RGB
     end
     tip:AddDoubleLine(CUI.L("Pet Family"), petFamily .. ", " .. text, DIM_RGB[1], DIM_RGB[2], DIM_RGB[3], rgb[1], rgb[2], rgb[3])
     local swing = tameByNpc[creature]

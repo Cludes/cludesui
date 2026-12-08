@@ -91,7 +91,7 @@ local function FloorImage(n)
     if not image and map.image then image = n > 1 and map.image .. n or map.image end
     return image
 end
-local function FloorName(n) return map.names and map.names[n] or ("Floor %d"):format(n) end
+local function FloorName(n) return map.names and map.names[n] or CUI.Lf("Floor %d", n) end
 
 -------------------------------------------------------------------------------
 --  Drawing
@@ -190,7 +190,7 @@ local function Draw()
         end
     end
 
-    -- The pins: route bosses numbered, the rest (rares, chests) small and grey.
+    -- The pins: route bosses numbered, the rest (rares, chests) small and gray.
     local shown = 0
     for _, entry in ipairs(route) do
         if entry.floor == floor then

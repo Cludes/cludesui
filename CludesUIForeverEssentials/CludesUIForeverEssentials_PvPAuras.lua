@@ -216,7 +216,7 @@ local function StyleAuraButton(button)
         local opts, sig = CountdownOptions()
         if r.timerSig ~= sig then
             r.timerSig = sig
-            -- A fresh copy: the safe setter strips a refused colour off what it is given.
+            -- A fresh copy: the safe setter strips a refused color off what it is given.
             local copy = {}
             for k, v in pairs(opts) do
                 copy[k] = v
@@ -476,7 +476,7 @@ local function CountdownFrame()
 end
 
 -- Blizzard's tracker spans the screen and stacks its bars from 155 below
--- its top, its big digits on its centre: on, it keeps that size and hangs
+-- its top, its big digits on its center: on, it keeps that size and hangs
 -- from the holder; off, it goes back over the screen.
 local function ConfigureCountdown()
     local tracker = _G.TimerTracker

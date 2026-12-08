@@ -370,8 +370,8 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
         if itemLink and Secret(itemLink) then itemLink = nil end
         local gain, specName = module.ItemGain(itemID, itemLink)
         if gain then
-            local spec = specName and (" |cff9aa6b2(%s)|r"):format(specName) or ""
-            tooltip:AddLine(("|cff60d080+%.1f%% upgrade|r"):format(gain) .. spec)
+            local spec = specName and CUI.Lf(" |cff9aa6b2(%s)|r", specName) or ""
+            tooltip:AddLine(CUI.Lf("|cff60d080+%.1f%% upgrade|r", gain) .. spec)
         end
     end)
 end

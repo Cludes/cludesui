@@ -146,8 +146,8 @@ local function TrackSplits(newLevel)
     end
 end
 
-local function Btn(hostFrame, label, tip, func)
-    local button = CreateFrame("Button", nil, hostFrame)
+local function Btn(parent, label, tip, func)
+    local button = CreateFrame("Button", nil, parent)
     button:SetSize(16, 16)
     button.t = button:CreateFontString(nil, "OVERLAY")
     CUI.Kit.Font(button.t, 12, "essentials")
@@ -256,10 +256,10 @@ RefreshCard = function()
     end
     local kills, each
     if X.Get("kills") then kills, each = KillsToLevel() end
-    if kills then lines[#lines + 1] = ("~%d kills to level |cff9aa6b2(%d XP each)|r"):format(kills, each) end
+    if kills then lines[#lines + 1] = CUI.Lf("~%d kills to level |cff9aa6b2(%d XP each)|r", kills, each) end
     lines[#lines + 1] = (paused and "|cffffb040Paused|r  " or "") .. "Session " .. Clock(elapsed)
     if current then
-        lines[#lines + 1] = ("Level %d  %s%s"):format(
+        lines[#lines + 1] = CUI.Lf("Level %d  %s%s", 
             current.level,
             Clock(TimeThisLevel()),
             current.partial and "+" or ""
@@ -275,7 +275,7 @@ RefreshCard = function()
         end
         table.sort(levels, function(a, b) return a > b end)
         for index = 1, math.min(#levels, X.Get("history")) do
-            lines[#lines + 1] = ("|cff9aa6b2Level %d  %s|r"):format(
+            lines[#lines + 1] = CUI.Lf("|cff9aa6b2Level %d  %s|r", 
                 levels[index],
                 Clock(cfg.levels[levels[index]].total)
             )
@@ -556,7 +556,7 @@ local function GRefresh()
         else
             local pct = data.xp / data.max
             row.bar:SetValue(pct)
-            row.text:SetText(("Level %d  %.1f%%"):format(data.level, pct * 100))
+            row.text:SetText(CUI.Lf("Level %d  %.1f%%", data.level, pct * 100))
         end
         row:Show()
     end

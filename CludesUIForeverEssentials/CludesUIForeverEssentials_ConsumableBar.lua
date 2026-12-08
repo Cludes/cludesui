@@ -71,14 +71,14 @@ local function Collect()
     local wanted, seen, entries = WantedSubs(), {}, {}
     for bag = 0, NUM_BAG_SLOTS or 4 do
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
-            local ident = C_Container.GetContainerItemID(bag, slot)
-            if ident and not seen[ident] then
-                seen[ident] = true
-                local _, _, _, _, _, classID, subID = C_Item.GetItemInfoInstant(ident)
+            local itemID = C_Container.GetContainerItemID(bag, slot)
+            if itemID and not seen[itemID] then
+                seen[itemID] = true
+                local _, _, _, _, _, classID, subID = C_Item.GetItemInfoInstant(itemID)
                 local sequence = classID == Enum.ItemClass.Consumable and wanted[subID]
-                if sequence and (subID ~= SUB.other or C_Item.GetItemSpell(ident)) then
-                    local level = select(5, C_Item.GetItemInfo(ident)) -- nil until the item has loaded
-                    entries[#entries + 1] = { id = ident, order = sequence, level = level or 0 }
+                if sequence and (subID ~= SUB.other or C_Item.GetItemSpell(itemID)) then
+                    local level = select(5, C_Item.GetItemInfo(itemID)) -- nil until the item has loaded
+                    entries[#entries + 1] = { id = itemID, order = sequence, level = level or 0 }
                 end
             end
         end
@@ -150,11 +150,11 @@ local function Layout()
     local entries = Enabled() and Collect() or {}
     local num = math.min(#entries, max)
     for index = 1, num do
-        local ident = entries[index].id
+        local itemID = entries[index].id
         local widget = Button(index)
-        widget.itemID = ident
-        widget:SetAttribute("item", "item:" .. ident)
-        widget.icon:SetTexture(C_Item.GetItemIconByID(ident))
+        widget.itemID = itemID
+        widget:SetAttribute("item", "item:" .. itemID)
+        widget.icon:SetTexture(C_Item.GetItemIconByID(itemID))
         widget:SetSize(size, size)
         widget:ClearAllPoints()
         widget:SetPoint("LEFT", holderFrame, "LEFT", (index - 1) * (size + GAP), 0)

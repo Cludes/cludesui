@@ -5,9 +5,9 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  CludesUIForeverEssentials_QuestLevels.lua  (WoW Forever only)
 --  Quest Level in Quest Window: when a character offers you a quest (and on
 --  its progress and reward pages), the title shows the quest's level from
---  CludesUI's quest data, coloured by how hard it is for you:
+--  CludesUI's quest data, colored by how hard it is for you:
 --  "Red Leather Bandanas [18]". The quest log is left alone.
---  Quest Levels in NPC Lists (off by default): the same coloured level after
+--  Quest Levels in NPC Lists (off by default): the same colored level after
 --  each quest in a character's chat window (gossip) and in the quest list a
 --  character with several quests greets you with.
 -------------------------------------------------------------------------------
@@ -19,7 +19,7 @@ local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
 local function Hex(r, g, b) return ("%02x%02x%02x"):format(r * 255, g * 255, b * 255) end
 local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) and v or nil end
 
--- "[18]" coloured for a level, or nil.
+-- "[18]" colored for a level, or nil.
 local function LevelTag(level)
     level = tonumber(Plain(level))
     if not level or level <= 0 then return nil end

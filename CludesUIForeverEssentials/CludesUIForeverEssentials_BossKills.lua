@@ -75,7 +75,7 @@ local function DaysAgo(at)
     local days = math.floor((time() - at) / DAY)
     if days <= 0 then return "today" end
     if days == 1 then return "yesterday" end
-    return ("%d days ago"):format(days)
+    return CUI.Lf("%d days ago", days)
 end
 
 local function Team()
@@ -100,7 +100,7 @@ local function RecordKill(boss, took)
     local length = took and math.floor(took + 0.5) or nil
     if length and (not record.best or length < record.best) then
         if record.best then
-            CUI.Print(("|cff4cc9f0Boss Kills:|r New best on %s: %s, was %s."):format(boss.name, Length(length), Length(record.best)))
+            CUI.Print(CUI.Lf("|cff4cc9f0Boss Kills:|r New best on %s: %s, was %s.", boss.name, Length(length), Length(record.best)))
         end
         record.best, record.bestAt = length, now
     end
@@ -120,7 +120,7 @@ local function Summary(boss)
     if not Enabled() then return nil end
     local record = KillRecord(boss)
     if not record or record.n == 0 then return nil end
-    local parts = { record.n == 1 and "Killed once" or ("Killed %d times"):format(record.n) }
+    local parts = { record.n == 1 and "Killed once" or CUI.Lf("Killed %d times", record.n) }
     local last = record.at[#record.at]
     if last then parts[#parts + 1] = "last " .. DaysAgo(last) end
     if record.best then parts[#parts + 1] = "best " .. Length(record.best) end

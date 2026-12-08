@@ -38,7 +38,7 @@ local DEFAULTS = {
     maxQuality = 0, -- Enum.ItemQuality: stacks up to this quality list
     oneClickQuality = 0, -- stacks up to this quality (Uncommon at most) delete without asking
 }
--- The screen's centre until unlock mode moves it.
+-- The screen's center until unlock mode moves it.
 local F = module.Feature("junkList", DEFAULTS, { point = "CENTER", relPoint = "CENTER", x = 0, y = 0 })
 local Get, Read, Enabled = F.Get, F.Read, F.Enabled
 
@@ -93,8 +93,8 @@ local function Limit() return Clamp(Get("itemCount"), 1, MAX_CELLS) end
 -------------------------------------------------------------------------------
 local function SetJunkFont(fontStr, size) CUI.ApplyModuleFont(fontStr, nil, size, "essentials") end
 
-local function NewText(hostFrame, size, alpha)
-    local fontStr = hostFrame:CreateFontString(nil, "OVERLAY")
+local function NewText(parent, size, alpha)
+    local fontStr = parent:CreateFontString(nil, "OVERLAY")
     SetJunkFont(fontStr, size)
     fontStr:SetTextColor(1, 1, 1, alpha or 1)
     return fontStr
@@ -133,12 +133,12 @@ end
 -- while its item data is not cached yet; false when it must never list (quest
 -- items, battle pets, soulbound items with no vendor value, unknown quality).
 local function Classify(details)
-    local ident = details.itemID
-    local _, _, _, _, _, classID = GetItemInfoInstant(ident)
+    local itemID = details.itemID
+    local _, _, _, _, _, classID = GetItemInfoInstant(itemID)
     if classID == QUEST_CLASS or classID == BATTLEPET_CLASS then return false end
     local itemLink = details.hyperlink
     if itemLink and itemLink:find("|Hbattlepet:", 1, true) then return false end
-    local _, _, itemQuality, _, _, _, _, _, _, _, sell = GetItemInfo(ident)
+    local _, _, itemQuality, _, _, _, _, _, _, _, sell = GetItemInfo(itemID)
     if sell == nil then return nil end
     -- Fail closed: the higher of the slot's and the item's quality, and never an
     -- item that reports neither.
@@ -165,9 +165,9 @@ end
 -- Anything up to Maximum Quality, and anything marked with the Bags Junk
 -- Marker: above Poor, IsJunk reports exactly the marks. cm is nil while Bags
 -- is not loaded, and then nothing counts as marked.
-local function Listable(q, ident, maxQuality, cm)
+local function Listable(q, itemID, maxQuality, cm)
     if q <= maxQuality then return true end
-    return cm ~= nil and cm:IsJunk(ident, q) == true
+    return cm ~= nil and cm:IsJunk(itemID, q) == true
 end
 
 -------------------------------------------------------------------------------
@@ -176,9 +176,9 @@ end
 local function ReadSlot(region)
     region.quality, region.pending, region.quest, region.inSet, region.total = nil, false, nil, nil, nil
     local details = GetContainerItemInfo(region.bag, region.slot)
-    local ident = details and details.itemID
-    region.id = ident or false
-    if not ident then return end
+    local itemID = details and details.itemID
+    region.id = itemID or false
+    if not itemID then return end
     region.count, region.icon, region.link = details.stackCount or 1, details.iconFileID, details.hyperlink
     local q, sum = Classify(details)
     if q then
@@ -218,12 +218,12 @@ local function DirtyAll()
 end
 
 -- An item finished loading: re-read the bags it sits in.
-local function DirtyHolders(ident)
+local function DirtyHolders(itemID)
     for bagId = 0, NUM_BAG_SLOTS do
         local entries = recs[bagId]
         for slotId = 1, slotsToScan[bagId] or 0 do
             local region = entries[slotId]
-            if region.pending and region.id == ident then
+            if region.pending and region.id == itemID then
                 isStale[bagId] = true
                 break
             end
@@ -283,13 +283,13 @@ local function Select(cap)
         local entries = recs[bagId]
         for slotId = 1, slotsToScan[bagId] or 0 do
             local region = entries[slotId]
-            local ident, q = region.id, region.quality
+            local itemID, q = region.id, region.quality
             if region.pending then
-                if not failed[ident] then pending[ident] = true end
+                if not failed[itemID] then pending[itemID] = true end
             elseif
                 q
-                and not (excludedItems and excludedItems[ident])
-                and Listable(q, ident, maxQuality, cm)
+                and not (excludedItems and excludedItems[itemID])
+                and Listable(q, itemID, maxQuality, cm)
             then
                 if region.quest == nil then region.quest = IsQuestSlot(bagId, slotId) end
                 if not region.quest then
@@ -367,9 +367,9 @@ end
 -- The slot still holds the stack the player chose and it still qualifies: same
 -- item and count, not locked, no better than the quality they saw, and still no
 -- quest item, battle pet, keeper or equipment-set item.
-local function StillJunk(bagId, slotId, ident, count, maxQuality)
+local function StillJunk(bagId, slotId, itemID, count, maxQuality)
     local details = GetContainerItemInfo(bagId, slotId)
-    if not details or details.itemID ~= ident or details.isLocked or (details.stackCount or 1) ~= count then
+    if not details or details.itemID ~= itemID or details.isLocked or (details.stackCount or 1) ~= count then
         return false
     end
     local q = Classify(details)
@@ -380,12 +380,12 @@ end
 -- DeleteCursorItem needs a hardware event, and the game refuses it from a
 -- confirmation popup's click: this runs only inside the stack's own Ctrl +
 -- Left Click. Never in combat or with anything already on the cursor.
-local function DeleteStack(bagId, slotId, ident, count, maxQuality)
+local function DeleteStack(bagId, slotId, itemID, count, maxQuality)
     if InCombatLockdown() or GetCursorInfo() then return end
-    if not StillJunk(bagId, slotId, ident, count, maxQuality) then return end
+    if not StillJunk(bagId, slotId, itemID, count, maxQuality) then return end
     C_Container.PickupContainerItem(bagId, slotId)
     local kind, cursorID = GetCursorInfo()
-    if kind == "item" and cursorID == ident then
+    if kind == "item" and cursorID == itemID then
         DeleteCursorItem()
     elseif CursorHasItem() then
         ClearCursor()
@@ -435,7 +435,7 @@ end
 -- does; confirming arms the stack for its final Ctrl + Left Click.
 local function AskDelete(junkCell)
     CloseConfirm()
-    local bagId, slotId, ident, count, q =
+    local bagId, slotId, itemID, count, q =
         junkCell.bag, junkCell.slot, junkCell.id, junkCell.count, junkCell.quality
     local labelText = count > 1 and (junkCell.link .. " x" .. count) or junkCell.link
     local handle
@@ -451,7 +451,7 @@ local function AskDelete(junkCell)
             if confirmHandle ~= handle then return end
             CloseConfirm()
             if
-                junkCell.id == ident
+                junkCell.id == itemID
                 and junkCell.bag == bagId
                 and junkCell.slot == slotId
                 and junkCell.count == count
@@ -468,13 +468,13 @@ local function AskDelete(junkCell)
     watcher:RegisterEvent("PLAYER_REGEN_DISABLED")
 end
 
-local function Exclude(ident)
+local function Exclude(itemID)
     local excludedItems = CludesUIDB.junkListExcluded
     if not excludedItems then
         excludedItems = {}
         CludesUIDB.junkListExcluded = excludedItems
     end
-    excludedItems[ident] = true
+    excludedItems[itemID] = true
     RequestRefresh()
 end
 
@@ -485,7 +485,7 @@ ShowCellTooltip = function(junkCell)
     GameTooltip:SetOwner(junkCell, "ANCHOR_RIGHT")
     GameTooltip:SetBagItem(junkCell.bag, junkCell.slot)
     GameTooltip:AddLine(" ")
-    -- No deletes in combat: the hint greys out there.
+    -- No deletes in combat: the hint grays out there.
     if InCombatLockdown() then
         GameTooltip:AddLine(CUI.L("Ctrl + Left Click: delete"), 0.5, 0.5, 0.5)
     elseif armedCell == junkCell then
@@ -498,10 +498,10 @@ ShowCellTooltip = function(junkCell)
 end
 
 local function OnCellClick(self, btnFrame)
-    local ident = self.id
-    if not ident then return end
+    local itemID = self.id
+    if not itemID then return end
     if btnFrame == "MiddleButton" then
-        Exclude(ident)
+        Exclude(itemID)
         return
     end
     if btnFrame ~= "LeftButton" or not IsControlKeyDown() then return end
@@ -513,7 +513,7 @@ local function OnCellClick(self, btnFrame)
         or (armedCell == self and GetTime() <= (self.armedUntil or 0))
     then
         Disarm()
-        DeleteStack(self.bag, self.slot, ident, self.count, q)
+        DeleteStack(self.bag, self.slot, itemID, self.count, q)
     elseif q >= RARE then
         AskDelete(self)
     else
@@ -601,7 +601,7 @@ end
 -------------------------------------------------------------------------------
 --  Layout
 -------------------------------------------------------------------------------
--- The centre snaps to the pixel grid for the window's size.
+-- The center snaps to the pixel grid for the window's size.
 local function ApplyPosition() F.Place(widget, true) end
 
 -- Width of the widest title, measured once ("Bag Slots - 888/888"), so the window
@@ -631,35 +631,35 @@ local lay = {} -- the geometry last applied
 local function Layout(cap)
     local iconSize = Get("iconSize")
     local pitch = iconSize + Get("iconSpacing")
-    local topY = Get("priceSide") == "top"
+    local priceOnTop = Get("priceSide") == "top"
     local titled = Get("showFreeSlots") and true or false
-    local mult = Pix.mult -- the pixel grid the size and the centre snap to (moves with the UI scale)
+    local mult = Pix.mult -- the pixel grid the size and the center snap to (moves with the UI scale)
     if
         iconSize == lay.icon
         and pitch == lay.pitch
-        and topY == lay.top
+        and priceOnTop == lay.top
         and cap == lay.limit
         and titled == lay.titled
         and mult == lay.mult
     then
         return
     end
-    lay.icon, lay.pitch, lay.top, lay.limit, lay.titled, lay.mult = iconSize, pitch, topY, cap, titled, mult
+    lay.icon, lay.pitch, lay.top, lay.limit, lay.titled, lay.mult = iconSize, pitch, priceOnTop, cap, titled, mult
     -- each price may use its icon's width plus the spacing (less 2 px of air) before it is shortened
     priceFitW = pitch - 2
     local wid, hgt, rowW = WindowSize(cap)
     widget:SetSize(wid, hgt)
-    -- The row centred in the window (wider only for the title).
+    -- The row centered in the window (wider only for the title).
     local x0 = math.floor((wid - rowW) / 2 + 0.5)
     local titleH = titled and TITLE_H or 0
-    local y0 = -(titleH + (topY and (PRICE_H + 3) or 0))
+    local y0 = -(titleH + (priceOnTop and (PRICE_H + 3) or 0))
     for index = 1, cap do
         local junkCell = AcquireCell(index)
         junkCell:SetSize(iconSize, iconSize)
         junkCell:ClearAllPoints()
         junkCell:SetPoint("TOPLEFT", widget, "TOPLEFT", x0 + (index - 1) * pitch, y0)
         junkCell._price:ClearAllPoints()
-        if topY then
+        if priceOnTop then
             junkCell._price:SetPoint("BOTTOM", junkCell, "TOP", 0, 3)
         else
             junkCell._price:SetPoint("TOP", junkCell, "BOTTOM", 0, -3)
@@ -667,7 +667,7 @@ local function Layout(cap)
     end
     emptyFS:ClearAllPoints()
     emptyFS:SetPoint("CENTER", widget, "CENTER", 0, -titleH / 2)
-    -- The centre snap follows the size; Unlock Mode owns the spot while it is open.
+    -- The center snap follows the size; Unlock Mode owns the spot while it is open.
     if not CUI._unlockActive then ApplyPosition() end
 end
 

@@ -93,8 +93,8 @@ local function BuffIcon()
     for index = 1, 40 do
         local aura = C_UnitAuras.GetAuraDataByIndex("player", index, "HELPFUL|PLAYER")
         if not aura then break end
-        local ident = aura.spellId
-        if not IsSecret(ident) and ident and buffIDs[ident] then
+        local spellID = aura.spellId
+        if not IsSecret(spellID) and spellID and buffIDs[spellID] then
             buffIcon = aura.icon
             local iid = aura.auraInstanceID
             if not IsSecret(iid) then buffInstance = iid end
@@ -120,8 +120,8 @@ local function AuraChangeMatters(details)
         for index = 1, #added do
             local aura = added[index]
             if aura == nil or IsSecret(aura) then return true end
-            local ident = aura.spellId
-            if not IsSecret(ident) and ident and buffIDs[ident] then return true end
+            local spellID = aura.spellId
+            if not IsSecret(spellID) and spellID and buffIDs[spellID] then return true end
         end
     end
     local removed = details.removedAuraInstanceIDs

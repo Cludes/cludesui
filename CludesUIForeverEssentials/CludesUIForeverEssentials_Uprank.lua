@@ -131,11 +131,11 @@ local function SpecRanks(known)
 end
 
 -- Marks every name whose highest rank is not the remembered one, then remembers it.
-local function Diff(nowTime, was, into)
-    for name, ident in pairs(nowTime) do
-        if was[name] ~= ident then
+local function Diff(current, was, into)
+    for name, spellID in pairs(current) do
+        if was[name] ~= spellID then
             into[name] = true
-            was[name] = ident
+            was[name] = spellID
         end
     end
 end
@@ -143,17 +143,17 @@ end
 -- The spells learned since the last check, each on its own; false when one is
 -- not in the spellbook yet, so the check reads the whole book instead.
 local function ProbeLearned(ranks)
-    for ident in pairs(learned) do
-        local name = C_Spell.GetSpellName(ident)
-        local slot, bank = C_SpellBook.FindSpellBookSlotForSpell(ident)
+    for spellID in pairs(learned) do
+        local name = C_Spell.GetSpellName(spellID)
+        local slot, bank = C_SpellBook.FindSpellBookSlotForSpell(spellID)
         if not (name and slot) then return false end
         if
             bank == PLAYER
             and not C_SpellBook.IsSpellBookItemPassive(slot, PLAYER)
             and not C_SpellBook.IsSpellBookItemLowRank(slot, PLAYER)
-            and ranks[name] ~= ident
+            and ranks[name] ~= spellID
         then
-            ranks[name] = ident
+            ranks[name] = spellID
             pending.player[name] = true
         end
     end
@@ -164,10 +164,10 @@ end
 --  Swapping
 -------------------------------------------------------------------------------
 local function Report()
-    for ident, total in pairs(counts) do
-        local name = C_Spell.GetSpellName(ident)
-        local rank = C_Spell.GetSpellSubtext(ident)
-        local spell = (C_Spell.GetSpellLink(ident) or name or "?")
+    for spellID, total in pairs(counts) do
+        local name = C_Spell.GetSpellName(spellID)
+        local rank = C_Spell.GetSpellSubtext(spellID)
+        local spell = (C_Spell.GetSpellLink(spellID) or name or "?")
             .. (rank and rank ~= "" and " (" .. rank .. ")" or "")
         local message = total == 1 and CUI.Lf("Upranked %s on 1 action slot.", spell)
             or CUI.Lf("Upranked %1$s on %2$d action slots.", spell, total)
@@ -185,18 +185,18 @@ local function UprankPending()
     wipe(counts)
 
     for action = 1, MAX_ACTION_SLOT do
-        local kind, ident = GetActionInfo(action)
-        ident = kind == "spell" and Plain(ident)
-        local name = ident and C_Spell.GetSpellName(ident)
+        local kind, id = GetActionInfo(action)
+        id = kind == "spell" and Plain(id)
+        local name = id and C_Spell.GetSpellName(id)
         if name then
             local petNew = hasPet and pending.pet[name] and petTop[name]
             local playerNew = hasPlayer and pending.player[name] and playerTop[name]
-            if petNew and petNew ~= ident and not C_SpellBook.IsSpellKnown(ident) then
+            if petNew and petNew ~= id and not C_SpellBook.IsSpellKnown(id) then
                 C_SpellBook.PickupSpellBookItem(petSlots[petNew], PET)
                 PlaceAction(action)
                 ClearCursor()
                 counts[petNew] = (counts[petNew] or 0) + 1
-            elseif playerNew and playerNew ~= ident and C_SpellBook.IsSpellKnown(ident) then
+            elseif playerNew and playerNew ~= id and C_SpellBook.IsSpellKnown(id) then
                 C_Spell.PickupSpell(playerNew)
                 PlaceAction(action)
                 ClearCursor()
@@ -237,8 +237,8 @@ local function Check()
         wipe(learned)
     end
     if wantAll then
-        for name, ident in pairs(ReadPlayerTop()) do
-            ranks[name] = ident
+        for name, spellID in pairs(ReadPlayerTop()) do
+            ranks[name] = spellID
             pending.player[name] = true
         end
     elseif wantPlayer then

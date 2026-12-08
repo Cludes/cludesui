@@ -378,7 +378,7 @@ local function PostDone(ok)
         local entry = posting.entry
         Panel.posted = (Panel.posted or 0) + posting.quantity * posting.price
         Sell.priceSet[entry.key], Sell.quantitySet[entry.key] = nil, nil
-        Panel.message = ("Posted %dx %s at %s each."):format(
+        Panel.message = CUI.Lf("Posted %dx %s at %s each.", 
             posting.quantity,
             C_Item.GetItemNameByID(entry.itemID) or "item",
             Money(posting.price)
@@ -731,10 +731,10 @@ RenderDeals = function()
     if Deals.state == "noscan" then
         status = "Scan Prices first: deals come from your last scan."
     elseif Deals.state == "working" then
-        status = ("Working through %d of %d prices..."):format(Deals.done or 0, Deals.total or 0)
+        status = CUI.Lf("Working through %d of %d prices...", Deals.done or 0, Deals.total or 0)
     elseif Deals.state == "done" then
         status = (#Deals.list == 0 and "No deals in your last scan." or (Count(#Deals.list, "deal", "deals") .. ", best first."))
-            .. ((Deals.loading or 0) > 0 and (" %d items still loading: Find again in a moment."):format(Deals.loading) or "")
+            .. ((Deals.loading or 0) > 0 and CUI.Lf(" %d items still loading: Find again in a moment.", Deals.loading) or "")
     else
         status = "Find Deals goes through your last price scan."
     end
@@ -872,7 +872,7 @@ local function RenderShop()
     Shop.Read()
     page.status:SetText(#Shop.list == 0
         and "Nothing to buy: no RestedXP buy step or quest item is waiting."
-        or ("%d to buy for your guide and quests. Click one to search for it."):format(#Shop.list))
+        or CUI.Lf("%d to buy for your guide and quests. Click one to search for it.", #Shop.list))
     local shown = math.max(0, math.floor((PAGE_H - 40) / ROW))
     for index = 1, math.max(shown, #page.rows) do
         local entry = index <= shown and Shop.list[index] or nil
@@ -889,7 +889,7 @@ local function RenderShop()
             if entry then
                 row.icon:SetTexture(entry.icon)
                 row.name:SetText(entry.name)
-                row.right:SetText(("|cff8a8f98%s|r  %d/%d"):format(entry.from, entry.have, entry.need))
+                row.right:SetText(CUI.Lf("|cff8a8f98%s|r  %d/%d", entry.from, entry.have, entry.need))
             end
         end
     end
@@ -1113,7 +1113,7 @@ local function RenderSell()
     if entry then
         card.icon:SetTexture(entry.icon)
         card.name:SetText(C_Item.GetItemNameByID(entry.itemID) or entry.link or "")
-        card.sub:SetText(("%d in your bags%s"):format(entry.count, entry.scan and (", scan " .. Money(entry.scan) .. " each") or ""))
+        card.sub:SetText(CUI.Lf("%d in your bags%s", entry.count, entry.scan and (", scan " .. Money(entry.scan) .. " each") or ""))
         local price, why, from = Sell.Price(entry)
         local other = Listings.Cheapest(Sell.rows)
         local reason

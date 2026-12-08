@@ -114,7 +114,7 @@ local function Fit(label, list)
     for index, name in ipairs(list) do
         local piece = (index > 1 and ", " or " ") .. name
         if #text + #piece + #(" and 99 more.") > LINE_ROOM then
-            return text .. (" and %d more."):format(#list - index + 1)
+            return text .. CUI.Lf(" and %d more.", #list - index + 1)
         end
         text = text .. piece
     end

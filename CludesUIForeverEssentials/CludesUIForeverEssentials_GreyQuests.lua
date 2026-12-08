@@ -3,7 +3,7 @@ local CUI = CludesUI
 if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 --  CludesUIForeverEssentials_GreyQuests.lua  (WoW Forever only)
---  Grey Quest Note: after each new level, a chat line names the quests in
+--  Gray Quest Note: after each new level, a chat line names the quests in
 --  your log that have just turned gray (they now give little experience),
 --  so you can hand them in or drop them before the log fills up. Quests
 --  that were gray already are not named again, and finished ones are left

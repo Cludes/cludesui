@@ -261,13 +261,13 @@ local function Lines()
     end
     local food, junk, free, drink = CountBagItems()
     local below = R.Get("foodBelow")
-    if R.Get("food") and food < below then lines[#lines + 1] = ("Food  %d left"):format(food) end
+    if R.Get("food") and food < below then lines[#lines + 1] = CUI.Lf("Food  %d left", food) end
     if R.Get("food") and not NO_DRINK[CLASS] and drink < below then
-        lines[#lines + 1] = ("Drink  %d left"):format(drink)
+        lines[#lines + 1] = CUI.Lf("Drink  %d left", drink)
     end
     if R.Get("vendor") then
-        if junk > 0 then lines[#lines + 1] = ("Junk to sell  %d"):format(junk) end
-        if free < R.Get("bagsBelow") then lines[#lines + 1] = ("Bags nearly full  %d free"):format(free) end
+        if junk > 0 then lines[#lines + 1] = CUI.Lf("Junk to sell  %d", junk) end
+        if free < R.Get("bagsBelow") then lines[#lines + 1] = CUI.Lf("Bags nearly full  %d free", free) end
     end
     return lines
 end

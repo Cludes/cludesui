@@ -11,7 +11,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --                    Most Valuable (off by default) is on: then it takes
 --                    the choice that sells for most, and still stops when
 --                    an item's price is not known yet.
---    Skip Grey       leaves quests far below your level (grey) alone.
+--    Skip Gray       leaves quests far below your level (gray) alone.
 --    Party Progress  says your objective progress ("Kobold Vermin slain:
 --                    4/10") in party chat. Party only, never raid.
 --  Hold Shift while talking to an NPC to do it all yourself. A hand-in that

@@ -125,7 +125,7 @@ local function KickOrder()
     for i, entry in ipairs(live) do
         local part = ("%d %s (%s)"):format(i, Ambiguate(entry.name, "short"), INTERRUPTS[entry.kick].name)
         if #parts > 0 and length + 2 + #part + #(" and 99 more") > 250 then
-            parts[#parts] = parts[#parts] .. (" and %d more"):format(#live - #parts)
+            parts[#parts] = parts[#parts] .. CUI.Lf(" and %d more", #live - #parts)
             break
         end
         parts[#parts + 1] = part

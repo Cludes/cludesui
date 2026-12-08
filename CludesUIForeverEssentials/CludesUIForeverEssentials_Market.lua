@@ -96,7 +96,7 @@ function Market.Summary()
     for _ in pairs(house.prices) do
         count = count + 1
     end
-    return ("Last scan %s ago: %s items priced."):format(
+    return CUI.Lf("Last scan %s ago: %s items priced.", 
         Market.Age(GetServerTime() - house.time),
         BreakUpLargeNumbers and BreakUpLargeNumbers(count) or count
     )
@@ -120,7 +120,7 @@ local function ShowScanAge()
     if not (button and button.age) then return end
     local house = Market.House(false)
     button.age:SetText(
-        house and house.time and ("Last scan %s ago"):format(Market.Age(GetServerTime() - house.time))
+        house and house.time and CUI.Lf("Last scan %s ago", Market.Age(GetServerTime() - house.time))
             or "No scan yet"
     )
 end
@@ -164,7 +164,7 @@ local function ReadPrices()
         end
         index = last + 1
         if index < total then
-            Label(("Scanning %d%%"):format(math.floor(index * 100 / total)))
+            Label(CUI.Lf("Scanning %d%%", math.floor(index * 100 / total)))
             C_Timer.After(0, Step)
         else
             Finish(prices, listed)
@@ -183,7 +183,7 @@ function Market.Scan()
     if state.scanning or not state.open then return end
     local wait = Market.Wait()
     if wait > 0 then
-        return Say(("The game allows the next full scan in %d min."):format(math.ceil(wait / 60)))
+        return Say(CUI.Lf("The game allows the next full scan in %d min.", math.ceil(wait / 60)))
     end
     state.scanning, state.own, state.gen = true, true, (state.gen or 0) + 1
     Market.House(true).requested = GetServerTime()
@@ -260,7 +260,7 @@ end
 function Market.TooltipLine(itemID)
     local price, at = Market.Price(itemID)
     if not price then return end
-    return Coins(price) .. (" |cff808080each, %s ago|r"):format(Market.Age(GetServerTime() - at))
+    return Coins(price) .. CUI.Lf(" |cff808080each, %s ago|r", Market.Age(GetServerTime() - at))
 end
 
 local tooltipHooked = false

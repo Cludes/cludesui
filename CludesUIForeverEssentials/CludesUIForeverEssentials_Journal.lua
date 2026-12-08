@@ -353,7 +353,7 @@ local function Walked(map, n)
     return n
 end
 
-local function FloorName(map, n) return map.names and map.names[n] or ("Floor %d"):format(Walked(map, n)) end
+local function FloorName(map, n) return map.names and map.names[n] or CUI.Lf("Floor %d", Walked(map, n)) end
 
 local function Round(frame, texture)
     local mask = frame:CreateMaskTexture()
@@ -580,7 +580,7 @@ Show = function(dungeon)
         if qm then
             local mapInfo = qm.map and C_Map.GetMapInfo(qm.map)
             Line(
-                ("Quartermaster: %s%s"):format(
+                CUI.Lf("Quartermaster: %s%s", 
                     qm.name,
                     mapInfo and (" (" .. mapInfo.name .. " " .. qm.x .. ", " .. qm.y .. ")") or ""
                 ),
@@ -594,12 +594,12 @@ Show = function(dungeon)
         local mySide = SIDE[UnitFactionGroup("player") or ""]
         if shown.turnins and #shown.turnins > 0 then
             y = y + 4
-            Line("Turn-ins", 14, 0, { 1, 0.82, 0 })
+            Line(CUI.L("Turn-ins"), 14, 0, { 1, 0.82, 0 })
             for _, t in ipairs(shown.turnins) do
                 local takes = t.takes and t.takes[1]
                 local itemName = takes and (select(1, C_Item.GetItemInfo(takes)) or ("item " .. takes))
                 Line(
-                    ("%s  |cff9aa6b2+%d rep%s%s|r"):format(
+                    CUI.Lf("%s  |cff9aa6b2+%d rep%s%s|r", 
                         t.name,
                         t.rep or 0,
                         t.level and (", level " .. t.level) or "",
@@ -647,7 +647,7 @@ Show = function(dungeon)
     if shown.levels then facts[#facts + 1] = "Levels " .. LevelText(shown) end
     if shown.zone then facts[#facts + 1] = shown.zone end
     if shown.territory then facts[#facts + 1] = shown.territory end
-    if shown.entrance then facts[#facts + 1] = ("Entrance %.1f, %.1f"):format(shown.entrance.x, shown.entrance.y) end
+    if shown.entrance then facts[#facts + 1] = CUI.Lf("Entrance %.1f, %.1f", shown.entrance.x, shown.entrance.y) end
     Line(table.concat(facts, "   "), 12, 0, { 0.6, 0.65, 0.7 })
     if shown.note then Line(shown.note, 12, 0, { 1, 0.8, 0.3 }) end
     y = y + 6
@@ -679,7 +679,7 @@ Show = function(dungeon)
     local quests = shown.questInfo and shown.questInfo.quests
     if quests and #quests > 0 then
         y = y + 4
-        Line("Quests", 14, 0, { 1, 0.82, 0 })
+        Line(CUI.L("Quests"), 14, 0, { 1, 0.82, 0 })
         local mySide = SIDE[UnitFactionGroup("player") or ""]
         for _, q in ipairs(quests) do
             local side = q[QUEST_SIDE]
@@ -692,7 +692,7 @@ Show = function(dungeon)
                     state = "|cffffd060in your log|r  "
                 end
                 local pre = q[QUEST_SHARE] == "pre" and " |cff9aa6b2(needs earlier quests)|r" or ""
-                Line(("%s|cff9aa6b2%d|r  %s%s"):format(state, q[QUEST_LEVEL] or 0, q[QUEST_NAME], pre), 12, 0)
+                Line(CUI.Lf("%s|cff9aa6b2%d|r  %s%s", state, q[QUEST_LEVEL] or 0, q[QUEST_NAME], pre), 12, 0)
                 if q[QUEST_WHERE] then Line(q[QUEST_WHERE], 11, 14, { 0.55, 0.6, 0.65 }) end
             end
         end

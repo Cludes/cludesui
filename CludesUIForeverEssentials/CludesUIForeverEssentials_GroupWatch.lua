@@ -43,7 +43,7 @@ local UNIT_EVENTS =
     { "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER", "UNIT_CONNECTION", "UNIT_AURA" }
 
 local hmFrame, drinkName, shareCurve
-local rowList, members, list, tracked, rank, units, watchers = {}, {}, {}, {}, {}, {}, {}
+local rows, members, list, tracked, rank, units, watchers = {}, {}, {}, {}, {}, {}, {}
 local RAID, PARTY = {}, {}
 for index = 1, 40 do
     RAID[index] = "raid" .. index
@@ -133,10 +133,10 @@ local function DrinkingChanged(m, details)
             m.drinking, m.drinkID = true, a.auraInstanceID
         end
     end
-    local ident = m.drinkID
-    if ident then
+    local drinkID = m.drinkID
+    if drinkID then
         for _, region in ipairs(details.removedAuraInstanceIDs or {}) do
-            if region == ident then
+            if region == drinkID then
                 m.drinking, m.drinkID = false, nil
             end
         end
@@ -203,7 +203,7 @@ local SAMPLE = {
 }
 
 local function HealerRow(index)
-    local row = rowList[index]
+    local row = rows[index]
     if row then return row end
     row = CreateFrame("Frame", nil, hmFrame)
     row.icon = row:CreateTexture(nil, "ARTWORK")
@@ -216,7 +216,7 @@ local function HealerRow(index)
     row.name = row:CreateFontString(nil, "OVERLAY")
     row.name:SetJustifyH("LEFT")
     row.name:SetWordWrap(false)
-    rowList[index] = row
+    rows[index] = row
     return row
 end
 
@@ -269,8 +269,8 @@ local function FillRows(entries)
         end
         region:Show()
     end
-    for index = #entries + 1, #rowList do
-        rowList[index]:Hide()
+    for index = #entries + 1, #rows do
+        rows[index]:Hide()
     end
 end
 
@@ -505,8 +505,8 @@ local PT_EVENTS = {
 local ptFrame, curve, mounted, dismountTimer, sacrificed
 local _, CLASS = UnitClass("player")
 
-local function KnowsSpell(ident)
-    return C_SpellBook and C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(ident)
+local function KnowsSpell(spellID)
+    return C_SpellBook and C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(spellID)
 end
 
 local function BuildPetWarning()
@@ -558,8 +558,8 @@ end
 local function SacrificeActive()
     if CLASS ~= "WARLOCK" or AurasSecret() then return end
     sacrificed = false
-    for _, ident in ipairs(SACRIFICE_BUFFS) do
-        if C_UnitAuras.GetPlayerAuraBySpellID(ident) then
+    for _, spellID in ipairs(SACRIFICE_BUFFS) do
+        if C_UnitAuras.GetPlayerAuraBySpellID(spellID) then
             sacrificed = true
             return
         end

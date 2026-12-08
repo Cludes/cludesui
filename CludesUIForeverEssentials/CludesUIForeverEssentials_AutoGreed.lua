@@ -23,13 +23,13 @@ local function Say(text) CUI.Print("|cff4cc9f0" .. CUI.L("Auto Greed:") .. "|r "
 
 -- Why you may want to Need a green: the line chat gives, or nil to Greed it.
 local function WantedByYou(link)
-    local ident = link and tonumber(link:match("item:(%d+)"))
-    if not ident then return nil end
+    local itemID = link and tonumber(link:match("item:(%d+)"))
+    if not itemID then return nil end
     local bis = CUI._BiS
-    if bis and bis.Get("enabled") and module.BisSlotOf and module.BisSlotOf(ident) then
+    if bis and bis.Get("enabled") and module.BisSlotOf and module.BisSlotOf(itemID) then
         return CUI.Lf("%s is on your BiS list, so the roll is yours.", link)
     end
-    if module.ItemGain and module.ItemGain(ident, link) ~= nil then
+    if module.ItemGain and module.ItemGain(itemID, link) ~= nil then
         return CUI.Lf("%s is an upgrade for you, so the roll is yours.", link)
     end
 end

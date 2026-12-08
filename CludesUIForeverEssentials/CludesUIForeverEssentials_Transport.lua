@@ -69,8 +69,8 @@ local function Sharpen(elapsed, loopSecs)
     return elapsed / loops
 end
 
-function TimesFor.Prune(nowTime)
-    local reset = nowTime + (C_DateAndTime.GetSecondsUntilWeeklyReset() or 0) - 7 * 86400
+function TimesFor.Prune(now)
+    local reset = now + (C_DateAndTime.GetSecondsUntilWeeklyReset() or 0) - 7 * 86400
     for key, row in pairs(Sightings()) do
         if row.last < reset or not Data[key] then Sightings()[key] = nil end
     end
@@ -111,9 +111,9 @@ function TimesFor.Ride(name, since)
     return true
 end
 
-function TimesFor.Shared(name, at, loopSecs, nowTime)
+function TimesFor.Shared(name, at, loopSecs, now)
     local route = RouteList[name]
-    if not route or at > nowTime + BOARD_MISS then return false end
+    if not route or at > now + BOARD_MISS then return false end
     if loopSecs and not WithinBand(loopSecs, route) then return false end
     local row = Rides()[name]
     if row and row.at >= at then return false end
@@ -125,54 +125,54 @@ function TimesFor.Latest(name)
     if row and not row.shared then return row.at, row.period end
 end
 
-function TimesFor.Dock(name, index, nowTime)
+function TimesFor.Dock(name, index, now)
     local route = RouteList[name]
     local ride = route and Rides()[name]
     local row = ride or (route and Timetable[name])
     if not row then return nil, "new" end
-    if nowTime < row.at then return nil, "stale" end
+    if now < row.at then return nil, "stale" end
     local dock = route.docks[index]
     local loopSecs = row.period or route.period
-    if not ride and nowTime - row.at > TIMETABLE_CYCLES * loopSecs then return nil, "expired" end
-    local offset = (nowTime - row.at) % loopSecs
+    if not ride and now - row.at > TIMETABLE_CYCLES * loopSecs then return nil, "expired" end
+    local offset = (now - row.at) % loopSecs
     if offset >= dock.arrive and offset < dock.leave then return dock.leave - offset, DEPART_EVENT end
     return (dock.arrive - offset) % loopSecs, ARRIVE_EVENT
 end
 
-function TimesFor.Record(key, kind, nowTime)
+function TimesFor.Record(key, kind, now)
     local timing = Data[key]
     if not timing or (kind ~= ARRIVE_EVENT and kind ~= DEPART_EVENT) then return false end
     local name, index = TimesFor.RouteAt(key)
     if name then
         local dock = RouteList[name].docks[index]
-        return TimesFor.Ride(name, nowTime - (kind == ARRIVE_EVENT and dock.arrive or dock.leave))
+        return TimesFor.Ride(name, now - (kind == ARRIVE_EVENT and dock.arrive or dock.leave))
     end
     local sightings = Sightings()
     local row = sightings[key]
-    if row and nowTime == row.last then return false end
+    if row and now == row.last then return false end
     local loopSecs = row and row.period
-    if row and row.kind == kind and nowTime > row.last then
-        loopSecs = Sharpen(nowTime - row.last, timing.period) or loopSecs
+    if row and row.kind == kind and now > row.last then
+        loopSecs = Sharpen(now - row.last, timing.period) or loopSecs
     end
     sightings[key] = {
-        arrival = kind == ARRIVE_EVENT and nowTime or nowTime - timing.dwell,
-        last = nowTime,
+        arrival = kind == ARRIVE_EVENT and now or now - timing.dwell,
+        last = now,
         kind = kind,
         period = loopSecs,
     }
     return true
 end
 
-function TimesFor.Next(key, nowTime)
+function TimesFor.Next(key, now)
     local name, index = TimesFor.RouteAt(key)
-    if name then return TimesFor.Dock(name, index, nowTime) end
+    if name then return TimesFor.Dock(name, index, now) end
     local timing = Data[key]
     local row = timing and Sightings()[key]
     if not row then return nil, "new" end
-    if nowTime < row.last then return nil, "stale" end
+    if now < row.last then return nil, "stale" end
     local loopSecs = row.period or timing.period
-    if nowTime - row.last > OLD_CYCLES * loopSecs then return nil, "expired" end
-    local offset = (nowTime - row.arrival) % loopSecs
+    if now - row.last > OLD_CYCLES * loopSecs then return nil, "expired" end
+    local offset = (now - row.arrival) % loopSecs
     if offset < timing.dwell then return timing.dwell - offset, DEPART_EVENT end
     return loopSecs - offset, ARRIVE_EVENT
 end
@@ -191,11 +191,11 @@ end
 local rideTimer, last
 local timed = {}
 
-local function CheckDock(posX, posY, continent, dx, dy, elapsed, nowTime)
+local function CheckDock(posX, posY, continent, dx, dy, elapsed, now)
     local moved = math.sqrt(dx * dx + dy * dy)
     if moved <= 0 then return end
     for name, route in pairs(RouteList) do
-        if not timed[name] or nowTime - timed[name] >= QUIET_SECONDS then
+        if not timed[name] or now - timed[name] >= QUIET_SECONDS then
             for _, t in ipairs(route.triggers) do
                 local sx, sy = t.bx - t.ax, t.by - t.ay
                 local length = math.sqrt(sx * sx + sy * sy)
@@ -212,7 +212,7 @@ local function CheckDock(posX, posY, continent, dx, dy, elapsed, nowTime)
                         math.abs(moved / elapsed - speed) <= PACE_BAND * speed
                         and (dx * sx + dy * sy) / (moved * length) >= HEADING_SLACK
                     then
-                        timed[name] = nowTime
+                        timed[name] = now
                         TimesFor.Ride(name, GetServerTime() - (t.at + t.span * along))
                         return
                     end
@@ -232,12 +232,12 @@ local function OnRideTick()
         last = nil
         return
     end
-    local nowTime = GetTime()
-    if last and last.continent == continent and nowTime > last.time then
-        CheckDock(posX, posY, continent, posX - last.x, posY - last.y, nowTime - last.time, nowTime)
+    local now = GetTime()
+    if last and last.continent == continent and now > last.time then
+        CheckDock(posX, posY, continent, posX - last.x, posY - last.y, now - last.time, now)
     end
     last = last or {}
-    last.x, last.y, last.continent, last.time = posX, posY, continent, nowTime
+    last.x, last.y, last.continent, last.time = posX, posY, continent, now
 end
 
 local function WatchRide(map)
@@ -438,7 +438,7 @@ local shareFrame = CreateFrame("Frame")
 shareFrame:SetScript("OnEvent", function(_, evt, prefixValue, message, channel, sender)
     if evt == "CHAT_MSG_ADDON" then
         if Secret(prefixValue) or Secret(message) or Secret(channel) or Secret(sender) then return end
-        local nowTime = GetServerTime()
+        local now = GetServerTime()
         if prefixValue == PREFIX and SHARE_TO[channel] then
             if message == ASK_TAG then return ReplyShortly(channel) end
             local guid, at, loopSecs, name = message:match(TIMES_PATTERN)
@@ -453,7 +453,7 @@ shareFrame:SetScript("OnEvent", function(_, evt, prefixValue, message, channel, 
             then
                 return
             end
-            TimesFor.Shared(name, at, loopSecs ~= 0 and loopSecs or nil, nowTime)
+            TimesFor.Shared(name, at, loopSecs ~= 0 and loopSecs or nil, now)
             for _, entries in pairs(pending) do
                 local ours = TimesFor.Latest(name)
                 if entries[name] and (not ours or ours <= at) then entries[name] = nil end
@@ -467,7 +467,7 @@ shareFrame:SetScript("OnEvent", function(_, evt, prefixValue, message, channel, 
                     name,
                     SecondsBefore(name, tonumber(arrival) - dock.arrive, tonumber(seenAt)),
                     nil,
-                    nowTime
+                    now
                 )
             end
         elseif PEER_FRESH[channel] and prefixValue == NT_PREFIX then
@@ -481,9 +481,9 @@ shareFrame:SetScript("OnEvent", function(_, evt, prefixValue, message, channel, 
                 if name and since and since <= 3.2e10 then
                     TimesFor.Shared(
                         name,
-                        nowTime - ((since + (lag or 0)) / 1000) % RouteList[name].period,
+                        now - ((since + (lag or 0)) / 1000) % RouteList[name].period,
                         nil,
-                        nowTime
+                        now
                     )
                 end
             end
@@ -675,8 +675,8 @@ local function TintedText(text, color)
     return ("|cff%02x%02x%02x%s|r"):format(color[1] * 255, color[2] * 255, color[3] * 255, text)
 end
 
-local function ClockText(key, nowTime)
-    local seconds, kind = TimesFor.Next(key, nowTime)
+local function ClockText(key, now)
+    local seconds, kind = TimesFor.Next(key, now)
     if seconds then return CountdownText(seconds, kind), TintFor(kind, seconds) end
     local text = kind == "stale" and "Server clock changed: time it again"
         or kind == "expired" and "Estimate out of date"
@@ -685,7 +685,7 @@ local function ClockText(key, nowTime)
 end
 
 local function ShowTimesTip(pin)
-    local nowTime = GetServerTime()
+    local now = GetServerTime()
     GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
     local name = TimesFor.RouteAt(pin.key)
     if name then
@@ -694,7 +694,7 @@ local function ShowTimesTip(pin)
         for index, dock in ipairs(RouteList[name].docks) do
             local zone = Data[dock.stop] and C_Map.GetMapInfo(Data[dock.stop].map)
             GameTooltip:AddLine(zone and (dock.place .. ", " .. zone.name) or dock.place, 1, 1, 1)
-            local seconds, kind = TimesFor.Dock(name, index, nowTime)
+            local seconds, kind = TimesFor.Dock(name, index, now)
             if seconds then
                 any = true
                 local c = TintFor(kind, seconds)
@@ -724,7 +724,7 @@ local function ShowTimesTip(pin)
         for index = 2, #routes do
             GameTooltip:AddLine(routes[index], 1, 1, 1)
         end
-        local text, c = ClockText(pin.key, nowTime)
+        local text, c = ClockText(pin.key, now)
         GameTooltip:AddLine(text, c[1], c[2], c[3])
     end
     GameTooltip:AddLine(CUI.L("Left-click when it arrives, right-click when it leaves."), 0.6, 0.6, 0.6)
@@ -804,10 +804,10 @@ function module.TransportDrawZone()
         board:Hide()
         return
     end
-    local names, times, nowTime = {}, {}, GetServerTime()
+    local names, times, now = {}, {}, GetServerTime()
     for index, key in ipairs(zoneDocks) do
         names[index] = table.concat(Data[key].routes, " / ")
-        local text, c = ClockText(key, nowTime)
+        local text, c = ClockText(key, now)
         times[index] = TintedText(text, c)
     end
     if #names == 0 then
