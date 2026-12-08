@@ -236,7 +236,7 @@ CUI.GetRegionIcon = GetRegionIcon
 CUI.MINI_TO_FULL = MINI_TO_FULL
 
 -------------------------------------------------------------------------------
---  Class colour escape per class file (lazy-built cache)
+--  Class color escape per class file (lazy-built cache)
 -------------------------------------------------------------------------------
 local classColorCodes = {}
 function Kit.ClassColorCode(class)
@@ -359,7 +359,7 @@ local TILE_LINE_GAP = -5
 -- view's extent calculator -- which is provider-adjacent, and provider contact
 -- is what taints whispers. So the text block is anchored to the row's vertical
 -- CENTRE rather than pinned to the top: it then sits correctly at any height
--- Blizzard picks. The block is centred per paint from its measured height (the
+-- Blizzard picks. The block is centered per paint from its measured height (the
 -- line count varies), so there is no fixed vertical offset any more.
 
 local MODERN_BLIZZ_TEX = "Interface\\AddOns\\CludesUI\\media\\modern_blizz.png"
@@ -617,7 +617,7 @@ local function BuildName(account)
     return account.accountName or ""
 end
 
--- The colour Blizzard uses for the location line, so the level suffix can match
+-- The color Blizzard uses for the location line, so the level suffix can match
 -- it rather than the character name.
 local function LocationColor(account)
     local gameInfo = account.gameAccountInfo
@@ -626,7 +626,7 @@ local function LocationColor(account)
     return DARKGRAY_COLOR or GRAY_FONT_COLOR
 end
 
--- Line 2: character name (class-coloured) plus the level, the level tinted to
+-- Line 2: character name (class-colored) plus the level, the level tinted to
 -- match the location line below it. Empty when the friend is not on a character
 -- in this project, which collapses the row to two lines.
 local function BuildCharLine(account)
@@ -687,41 +687,41 @@ local function ForeverRuleset(account)
 end
 
 local function BuildInfo(account)
-    local textValue = ""
+    local text = ""
     if FriendsListUtil and FriendsListUtil.BuildLocationDisplayText then
-        textValue = FriendsListUtil.BuildLocationDisplayText(account) or ""
+        text = FriendsListUtil.BuildLocationDisplayText(account) or ""
     end
     -- A WoW Forever friend on our own client: the ruleset after the zone, in
-    -- the zone's colour. Where Blizzard's line is the friend's rich presence
+    -- the zone's color. Where Blizzard's line is the friend's rich presence
     -- instead (seen from another client, or no zone yet), that names the
     -- ruleset already.
     local gameInfo = account.gameAccountInfo
     if gameInfo and gameInfo.areaName and IsSameProjectOnline(gameInfo) then
         local rules = ForeverRuleset(account)
         if rules then
-            textValue = textValue
+            text = text
                 .. LocationColor(account):WrapTextInColorCode(
                     (gameInfo.areaName ~= "" and " - " or "") .. rules
                 )
         end
     end
-    if textValue == "" then
+    if text == "" then
         local cp = gameInfo and gameInfo.clientProgram
         if gameInfo and gameInfo.isOnline and (cp == "App" or cp == "BSAp") then
             local loc = GetLocale()
-            textValue = (loc == "enUS" or loc == "enGB") and "In App" or "Battle.Net"
+            text = (loc == "enUS" or loc == "enGB") and "In App" or "Battle.Net"
         end
     end
     -- Legacy ||<tag>:Group|| tags are stripped from any note we display.
     local note = CUI.StripFriendNoteTag(account.note)
     if note then
-        if textValue ~= "" then
-            textValue = textValue .. "  |cff888888|  " .. note .. "|r"
+        if text ~= "" then
+            text = text .. "  |cff888888|  " .. note .. "|r"
         else
-            textValue = CUI.COLOR_CODES.DIM .. note .. "|r"
+            text = CUI.COLOR_CODES.DIM .. note .. "|r"
         end
     end
-    return textValue
+    return text
 end
 
 -- The chosen Class Icon Theme's art for one class on `icon`. Shared by the
@@ -849,7 +849,7 @@ end
 -- Stock styles: a plain region mark (no mouse, so the row keeps every click
 -- and hover; Blizzard's own tooltip already names a friend's region) in the
 -- free corner above the 12.1 card's party button, or in the legacy row's
--- empty left gutter under its status icon (clear of the name, the favourite
+-- empty left gutter under its status icon (clear of the name, the favorite
 -- star, the info line and the logo).
 local STOCK_REGION_SIZE = 14
 local function UpdateStockRegion(cardFrame, cardData, account)
@@ -975,7 +975,7 @@ local function PaintCard(cardFrame)
     cardData.charLine:SetShown(hasChar)
     cardData.info:SetText(BuildInfo(account))
 
-    -- Every string arrives pre-wrapped in Blizzard colour codes, so the
+    -- Every string arrives pre-wrapped in Blizzard color codes, so the
     -- FontStrings stay white or they would tint the markup.
     cardData.name:SetTextColor(1, 1, 1, 1)
     cardData.charLine:SetTextColor(1, 1, 1, 1)
@@ -992,7 +992,7 @@ local function PaintCard(cardFrame)
         TILE_LINE_GAP
     )
 
-    -- Centre the block vertically. Its height depends on the line count, so it
+    -- Center the block vertically. Its height depends on the line count, so it
     -- is measured rather than assumed -- Blizzard's row is 70 and the block is
     -- far shorter, and a fixed offset would sit wrong on two-line rows.
     local rowH = cardFrame:GetHeight()
@@ -1031,7 +1031,7 @@ end
 -- its own rows with, so the two never drift apart. Skin builds the tile art,
 -- the three text lines and the status orb on any frame (a row of ours
 -- included); its state is the kit's frame data for that frame. LevelColor is
--- the colour the character line's level takes.
+-- the color the character line's level takes.
 Kit._tile = {
     Host = function() return host end,
     FontPath = FontPath,
@@ -1114,7 +1114,7 @@ local function DecorateStockCard(cardFrame)
         end
     end
 
-    -- Class-coloured character name: our string over Blizzard's (same font
+    -- Class-colored character name: our string over Blizzard's (same font
     -- object and rect, so its truncation still holds). Blizzard never resets
     -- the name's alpha itself, so it is restored here whenever ours stands down.
     local name = cardFrame.Name
@@ -1171,7 +1171,7 @@ end
 --    class icon  -> over Blizzard's 24px game logo (same-project friends; an
 --                   online character friend's logo slot is empty and takes it)
 --    class name  -> our string over Blizzard's name, built from the same
---                   pieces Blizzard uses, the character part class-coloured
+--                   pieces Blizzard uses, the character part class-colored
 --    region mark -> under the status icon (Show Region Icons)
 --  Runs from a post-hook on Blizzard's row update, after it has filled the
 --  row. A row updated while the list is hidden (or skipped by an options pass
@@ -1263,11 +1263,11 @@ local function DecorateStockRow(btnFrame, restore)
         end
     end
 
-    -- Class-coloured name: our string over Blizzard's (same font object and
-    -- rect, Blizzard's own colour as the base), so the favourite star Blizzard
+    -- Class-colored name: our string over Blizzard's (same font object and
+    -- rect, Blizzard's own color as the base), so the favorite star Blizzard
     -- anchors at the end of its name still lines up. Blizzard never resets
     -- the name's alpha itself, so it is restored whenever ours stands down.
-    -- A friend Blizzard greys out as unable to group keeps its grey.
+    -- A friend Blizzard grays out as unable to group keeps its gray.
     local name = btnFrame.name
     if name then
         local regionCode = class and parts and parts.classColorNames and ClassColorCode(class)
@@ -1279,7 +1279,7 @@ local function DecorateStockRow(btnFrame, restore)
         then
             regionCode = nil
         end
-        local textValue
+        local text
         if regionCode and isBNet then
             local acct = FriendsFrame_GetBNetAccountNameAndStatus
                 and FriendsFrame_GetBNetAccountNameAndStatus(account, true)
@@ -1293,16 +1293,16 @@ local function DecorateStockRow(btnFrame, restore)
                 )
             end
             if acct and charName and charName ~= "" then
-                textValue = acct .. " " .. regionCode .. "(" .. charName .. ")|r"
+                text = acct .. " " .. regionCode .. "(" .. charName .. ")|r"
             end
         elseif regionCode and details and details.name and details.level and FRIENDS_LEVEL_TEMPLATE then
-            textValue = regionCode
+            text = regionCode
                 .. details.name
                 .. "|r, "
                 .. format(FRIENDS_LEVEL_TEMPLATE, details.level, details.className)
         end
         local shade = cardData.stockName
-        if textValue then
+        if text then
             if not shade then
                 shade = btnFrame:CreateFontString(nil, "OVERLAY")
                 local fo = name:GetFontObject()
@@ -1317,13 +1317,13 @@ local function DecorateStockRow(btnFrame, restore)
                 shade:SetWordWrap(name:CanWordWrap())
                 cardData.stockName = shade
             end
-            -- Colour only: a region's alpha and its colour alpha are one
+            -- Color only: a region's alpha and its color alpha are one
             -- channel on this client, and Blizzard's name sits at our alpha 0
             -- from the last pass (its 3-arg SetTextColor keeps it), so a full
             -- copy would hand ours alpha 0 from the second update on.
             local red, green, blue = name:GetTextColor()
             shade:SetTextColor(red, green, blue, 1)
-            shade:SetText(textValue)
+            shade:SetText(text)
             shade:Show()
             name:SetAlpha(0)
             cardData.stockNameHidden = true
@@ -1407,9 +1407,9 @@ function Kit.StartTiles(hgt)
     activeDecorator = PaintCard
     hooksecurefunc(FriendsListSocialCardMixin, "Initialize", function(cardFrame) PaintCard(cardFrame) end)
 
-    -- Selection state comes from Blizzard's own selection behaviour, which
+    -- Selection state comes from Blizzard's own selection behavior, which
     -- routes through SetSelected on the card. Post-hooking it means we never
-    -- read the provider or the selection behaviour ourselves.
+    -- read the provider or the selection behavior ourselves.
     hooksecurefunc(FriendsListSocialCardMixin, "SetSelected", function(cardFrame, selected)
         local cardData = GetFFD(cardFrame)
         cardData.selected = selected and true or false
@@ -1432,7 +1432,7 @@ function Kit.RedecorateTiles()
         if cardData.legacy then
             -- A row kept shown under a hidden list (another Friends sub-tab)
             -- is caught up when the list shows; a released row is
-            -- re-initialised by Blizzard when the pool reuses it.
+            -- re-initialized by Blizzard when the pool reuses it.
             if widget:IsVisible() then
                 DecorateStockRow(widget, true)
             elseif widget:IsShown() then

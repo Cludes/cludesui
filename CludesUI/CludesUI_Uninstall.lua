@@ -604,12 +604,12 @@ end
 
 -- The rows of one system that go back, as row -> value (nil: none).
 local function SystemRestores(sys, bySys)
-    local rowList = {}
+    local rows = {}
     for _, row in ipairs(sys.settings) do
-        rowList[row.setting] = row
+        rows[row.setting] = row
     end
     local function Ours(setting)
-        local e, row = bySys[setting], rowList[setting]
+        local e, row = bySys[setting], rows[setting]
         return e ~= nil and row ~= nil and row.value == e.a
     end
     local result
@@ -617,9 +617,9 @@ local function SystemRestores(sys, bySys)
         if Ours(setting) and (entry.p == nil or Ours(entry.p)) then
             local wanted = entry.b
             if wanted == nil then wanted = entry.f end
-            if wanted ~= nil and wanted ~= rowList[setting].value then
+            if wanted ~= nil and wanted ~= rows[setting].value then
                 result = result or {}
-                result[rowList[setting]] = wanted
+                result[rows[setting]] = wanted
             end
         end
     end

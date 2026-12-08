@@ -14,7 +14,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --  even from a secure menu, is blocked at C_Housing.VisitHouse).
 --
 --  Everything applies to THAT menu only. Set Focus / Follow / Raid Target /
---  View Houses entries are greyed out so they cannot throw or poison, and a
+--  View Houses entries are grayed out so they cannot throw or poison, and a
 --  "View Houses" button docked beside the menu opens our own house list. Each
 --  row's Visit is a SecureActionButton WE own running the stock "visithouse"
 --  secure action from string attributes set out of combat -- the same channel
@@ -56,8 +56,8 @@ local function ResolveTheme()
         and (not CUI.GetFontUseShadow or CUI.GetFontUseShadow("blizzardSkin"))
 end
 
-local function SolidTex(hostFrame, layer, red, green, blue, a, sublevel)
-    local tex = hostFrame:CreateTexture(nil, layer, nil, sublevel)
+local function SolidTex(parent, layer, red, green, blue, a, sublevel)
+    local tex = parent:CreateTexture(nil, layer, nil, sublevel)
     tex:SetColorTexture(red, green, blue, a)
     return tex
 end
@@ -82,8 +82,8 @@ end
 
 -- family: a text that shows other players' writing (house and owner names)
 -- takes the font as a font family, which draws the scripts the font lacks.
-local function MakeText(hostFrame, size, red, green, blue, family)
-    local fontStr = hostFrame:CreateFontString(nil, "OVERLAY")
+local function MakeText(parent, size, red, green, blue, family)
+    local fontStr = parent:CreateFontString(nil, "OVERLAY")
     if family then
         CUI.SetFontFamily(fontStr, Fallbacks.fontPath, size, Fallbacks.fontFlag or "", Fallbacks.fontShadow)
     else
@@ -107,8 +107,8 @@ end
 
 -- Flat dark block with a subtle white hover and a white label; secure = a
 -- SecureActionButton whose attributes the caller sets.
-local function MakeButton(hostFrame, name, labelText, wid, hgt, secure)
-    local widget = CreateFrame("Button", name, hostFrame, secure and "SecureActionButtonTemplate" or nil)
+local function MakeButton(parent, name, labelText, wid, hgt, secure)
+    local widget = CreateFrame("Button", name, parent, secure and "SecureActionButtonTemplate" or nil)
     widget:SetSize(wid, hgt)
     widget:RegisterForClicks("AnyUp")
     if secure then widget:SetAttribute("useOnKeyDown", false) end
@@ -124,8 +124,8 @@ local function MakeButton(hostFrame, name, labelText, wid, hgt, secure)
     return widget
 end
 
-local function MakeCloseButton(hostFrame)
-    local button = CreateFrame("Button", nil, hostFrame)
+local function MakeCloseButton(parent)
+    local button = CreateFrame("Button", nil, parent)
     button:SetSize(22, 22)
     local posX = button:CreateTexture(nil, "OVERLAY")
     posX:SetAtlas("uitools-icon-close")
@@ -213,7 +213,7 @@ local ROW_GAP = 4
 local FRAME_W = 440
 local HEADER_H = 32
 
-local listFrame, rowList, statusText, title
+local listFrame, rows, statusText, title
 local pendingHouses -- last received house list, re-applied after combat
 local listEv = CreateFrame("Frame")
 
@@ -269,7 +269,7 @@ local function BuildList()
     statusText:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -12, -(HEADER_H + 12))
     statusText:SetJustifyH("LEFT")
 
-    rowList = {}
+    rows = {}
     for idx = 1, MAX_ROWS do
         local row = CreateFrame("Frame", nil, frame)
         row:SetHeight(ROW_H)
@@ -295,7 +295,7 @@ local function BuildList()
         row.visit = visit
 
         row:Hide()
-        rowList[idx] = row
+        rows[idx] = row
     end
 
     if CUI.RegisterEscapeClose then CUI.RegisterEscapeClose(frame) end
@@ -305,7 +305,7 @@ end
 
 local function ClearRows()
     for idx = 1, MAX_ROWS do
-        rowList[idx]:Hide()
+        rows[idx]:Hide()
     end
 end
 
@@ -326,7 +326,7 @@ local function ApplyHouses(houses)
     statusText:Hide()
     for idx = 1, math.min(#houses, MAX_ROWS) do
         local hgt = houses[idx]
-        local row = rowList[idx]
+        local row = rows[idx]
         row.name:SetText(hgt.houseName or CUI.L("House"))
         local where = hgt.neighborhoodName or ""
         if hgt.plotID then
@@ -420,18 +420,18 @@ local function ModifyReopenedMenu(ownerFrame, rootDescription, contextData)
     local petDuel = PET_BATTLE_PVP_DUEL or "Pet Battle Duel"
     local achievements = COMPARE_ACHIEVEMENTS or "Compare Achievements"
     for _, d in rootDescription:EnumerateElementDescriptions() do
-        local textValue = MenuUtil.GetElementText(d)
+        local text = MenuUtil.GetElementText(d)
         if
             d.SetEnabled
             and (
-                textValue == setFocus
-                or textValue == follow
-                or textValue == raidTarget
-                or textValue == trade
-                or textValue == duel
-                or textValue == petDuel
-                or textValue == achievements
-                or (HOUSING_OK and textValue == viewHouses)
+                text == setFocus
+                or text == follow
+                or text == raidTarget
+                or text == trade
+                or text == duel
+                or text == petDuel
+                or text == achievements
+                or (HOUSING_OK and text == viewHouses)
             )
         then
             -- Range-gated entries call CheckInteractDistance from Blizzard's

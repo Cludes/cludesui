@@ -198,7 +198,7 @@ local strlen = strlenutf8 or string.len
 --- one %s per tag, keys the schema key of each, has / reads sets of the keys
 --- and value classes used, literalChars the UTF-8 length outside the tags,
 --- unknown the bracketed text that is no bound key (left as typed, no repeats).
---- "%" is escaped and "|" doubled: no colour or texture escape can be typed.
+--- "%" is escaped and "|" doubled: no color or texture escape can be typed.
 --- Cached and shared by every reader (read-only); transient (the popup's
 --- per-keystroke preview) reads the cache but never fills it.
 function TextTags.Parse(category, template, transient)
@@ -264,8 +264,8 @@ local function Descs(category)
 end
 local DIM, MOD, UNKNOWN = CludesUI.COLOR_CODES.DIM, "|cffffd27a", "|cffffa633"
 
---- The parse filled with the schema's samples. mark (a colour escape such as
---- "|cffffa633"), when given, colours the unknown tags left as text.
+--- The parse filled with the schema's samples. mark (a color escape such as
+--- "|cffffa633"), when given, colors the unknown tags left as text.
 function TextTags.Preview(category, parsed, mark)
     local keyList, defs = parsed.keys, category.schema.keys
     for idx = 1, #keyList do
@@ -368,7 +368,7 @@ function TextTags.HelpText(category, options)
                 lines[#lines + 1] = head .. CludesUI.L("Examples") .. "|r"
             end
             isShown = isShown + 1
-            -- Modifiers in their legend colour; "|" doubled before any colour escape is added.
+            -- Modifiers in their legend color; "|" doubled before any color escape is added.
             local shownText =
                 sgsub(sgsub(examples[idx], "|", "||"), "%[(%w+)(:[%w:]+)%]", "[%1" .. MOD .. "%2|r]")
             lines[#lines + 1] = shownText
@@ -384,15 +384,15 @@ end
 
 --- Completion for the tag being typed: text up to cursor (in bytes, as
 --- EditBox:GetCursorPosition counts) ending in "[" plus an unclosed partial
---- tag. Returns nil, or (items, from, to): items { text = "hp:abr]", label (modifiers coloured),
+--- tag. Returns nil, or (items, from, to): items { text = "hp:abr]", label (modifiers colored),
 --- desc, detail = sample } in schema order, and the text[from..to] range an
 --- item replaces (a "]" right after the caret included). A bare tag name lists
 --- its variants, a partial name one entry per matching tag. An item with longer
 --- variants inserts without "]" (its variants are listed next), unless it is
 --- already typed in full.
-function TextTags.Complete(category, textValue, cursor)
-    if type(textValue) ~= "string" then return nil end
-    local before = ssub(textValue, 1, cursor)
+function TextTags.Complete(category, input, cursor)
+    if type(input) ~= "string" then return nil end
+    local before = ssub(input, 1, cursor)
     local open = before:match(".*()%[")
     if not open then return nil end
     local partial = slower(ssub(before, open + 1))
@@ -487,7 +487,7 @@ function TextTags.Complete(category, textValue, cursor)
     end
     if #itemList == 0 then return nil end
     local to = cursor
-    if ssub(textValue, cursor + 1, cursor + 1) == "]" then to = cursor + 1 end
+    if ssub(input, cursor + 1, cursor + 1) == "]" then to = cursor + 1 end
     return itemList, open + 1, to
 end
 
@@ -497,11 +497,11 @@ end
 --- on hover) and infoTooltipOpts. helpOpts goes to TextTags.HelpText.
 function TextTags.PopupOpts(category, options, helpOpts)
     options = options or {}
-    options.preview = function(textValue)
+    options.preview = function(text)
         -- The edit box doubles a typed "|"; templates are stored with single ones.
         local parsed = TextTags.Parse(
             category,
-            type(textValue) == "string" and sgsub(textValue, "||", "|") or textValue,
+            type(text) == "string" and sgsub(text, "||", "|") or text,
             true
         )
         if not parsed then return nil, nil end
@@ -515,7 +515,7 @@ function TextTags.PopupOpts(category, options, helpOpts)
         return TextTags.Preview(category, parsed, UNKNOWN), hint
     end
     options.previewLabel = CludesUI.L("Preview")
-    options.complete = function(textValue, cursor) return TextTags.Complete(category, textValue, cursor) end
+    options.complete = function(text, cursor) return TextTags.Complete(category, text, cursor) end
     options.infoTooltip = function() return TextTags.HelpText(category, helpOpts) end
     options.infoTooltipOpts =
         { width = 360, justify = "LEFT", anchorPoint = "TOPRIGHT", anchorTo = "TOPLEFT", anchorX = -8 }
@@ -532,7 +532,7 @@ local CLOSE_ICON = "Interface\\AddOns\\CludesUI\\media\\icons\\cui-close.png"
 TextTags.EDIT_ICON = EDIT_ICON
 
 --- The template popup. o: cat (the module's catalog), get() / set(text) (the stored
---- template, single pipes), color (the preview's text colour; nil = white), tagNotes
+--- template, single pipes), color (the preview's text color; nil = white), tagNotes
 --- (as TextTags.HelpText's), onSave (after the template is stored). Spaces only opens
 --- the popup again with a hint instead of closing unsaved.
 function TextTags.EditPopup(o, warning)

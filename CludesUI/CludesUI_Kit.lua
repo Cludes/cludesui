@@ -41,14 +41,14 @@ end
 
 function Kit.AccentHex() return CUI.HexColor(Kit.Accent()) end
 
---- Copies the accent into an { r, g, b } array the caller keeps (for colour
+--- Copies the accent into an { r, g, b } array the caller keeps (for color
 --- tables a feature passes around); returns it.
 function Kit.SyncAccent(tbl)
     tbl[1], tbl[2], tbl[3] = Kit.Accent()
     return tbl
 end
 
---- Colours a font string in the accent now and each time its frame shows.
+--- Colors a font string in the accent now and each time its frame shows.
 function Kit.AccentText(fontStr, alpha)
     local function Paint()
         local red, green, blue = Kit.Accent()
@@ -86,13 +86,13 @@ function Kit.Panel(widget, alpha)
     return widget
 end
 
-function Kit.Glyph(hostFrame, textValue, onClick, tipText, key)
-    local widget = CreateFrame("Button", nil, hostFrame)
+function Kit.Glyph(parent, text, onClick, tipText, key)
+    local widget = CreateFrame("Button", nil, parent)
     widget:SetSize(18, 18)
     widget.t = widget:CreateFontString(nil, "OVERLAY")
     Kit.Font(widget.t, 14, key)
     widget.t:SetPoint("CENTER")
-    widget.t:SetText(textValue)
+    widget.t:SetText(text)
     widget.t:SetTextColor(IDLE[1], IDLE[2], IDLE[3])
     widget:SetScript("OnClick", onClick)
     widget:SetScript("OnEnter", function(self)
@@ -157,7 +157,7 @@ function Kit.Header(frame, title, onClose, options)
     frame:HookScript("OnShow", Paint)
 end
 
---- The colours tool windows share (their text, hints, good and bad
+--- The colors tool windows share (their text, hints, good and bad
 --- numbers, warnings, rules), so every window reads the same.
 Kit.Palette = {
     text = { 0.9, 0.91, 0.92 },
@@ -174,25 +174,25 @@ Kit.TEXT_SIZE, Kit.SMALL_SIZE = 12.5, 11.5
 --- A flat square button. opts: key (font), size (text size), tip. Methods:
 --- SetText, GetText, GetTextWidth, SetActive(bool) (the picked tab).
 local StyleButton
-function Kit.Button(hostFrame, textValue, wid, hgt, onClick, options)
-    return StyleButton(CreateFrame("Button", nil, hostFrame), textValue, wid, hgt, onClick, options)
+function Kit.Button(parent, text, wid, hgt, onClick, options)
+    return StyleButton(CreateFrame("Button", nil, parent), text, wid, hgt, onClick, options)
 end
 
 --- Kit.Button's look on a SecureActionButtonTemplate button (for actions
 --- only the game's secure buttons may do: casting on an item, a macro). The
 --- caller sets its attributes and PreClick / PostClick.
-function Kit.SecureButton(hostFrame, name, textValue, wid, hgt, options)
-    local widget = CreateFrame("Button", name, hostFrame, "SecureActionButtonTemplate")
+function Kit.SecureButton(parent, name, text, wid, hgt, options)
+    local widget = CreateFrame("Button", name, parent, "SecureActionButtonTemplate")
     widget:RegisterForClicks("LeftButtonUp")
     -- Act on the up-click whatever the "cast on key down" setting: with it on
     -- (the default) the secure action otherwise waits for a down-click this
     -- button never registers, and nothing happens. A caller that registers
     -- down-clicks instead sets useOnKeyDown back to true.
     widget:SetAttribute("useOnKeyDown", false)
-    return StyleButton(widget, textValue, wid, hgt, nil, options)
+    return StyleButton(widget, text, wid, hgt, nil, options)
 end
 
-function StyleButton(widget, textValue, wid, hgt, onClick, options)
+function StyleButton(widget, text, wid, hgt, onClick, options)
     options = options or {}
     widget:SetSize(wid or 90, hgt or 22)
     local backdrop = widget:CreateTexture(nil, "BACKGROUND")
@@ -202,7 +202,7 @@ function StyleButton(widget, textValue, wid, hgt, onClick, options)
     widget.label = widget:CreateFontString(nil, "OVERLAY")
     Kit.Font(widget.label, options.size or 12, options.key)
     widget.label:SetPoint("CENTER")
-    widget.label:SetText(textValue or "")
+    widget.label:SetText(text or "")
     local function Paint(hovered)
         local red, green, blue = Kit.Accent()
         local lit = hovered or widget._active
@@ -243,8 +243,8 @@ end
 
 --- A square checkbox with its label. Methods: SetChecked, GetChecked,
 --- SetLabel. onClick(self) runs after the box flips.
-function Kit.Check(hostFrame, labelText, onClick, key)
-    local c = CreateFrame("Button", nil, hostFrame)
+function Kit.Check(parent, labelText, onClick, key)
+    local c = CreateFrame("Button", nil, parent)
     c:SetSize(16, 16)
     local backdrop = c:CreateTexture(nil, "BACKGROUND")
     backdrop:SetAllPoints()
@@ -278,9 +278,9 @@ function Kit.Check(hostFrame, labelText, onClick, key)
     return c
 end
 
---- A flat edit box with a grey placeholder while empty and unfocused.
-function Kit.Input(hostFrame, wid, hgt, placeholder, key)
-    local e = CreateFrame("EditBox", nil, hostFrame)
+--- A flat edit box with a gray placeholder while empty and unfocused.
+function Kit.Input(parent, wid, hgt, placeholder, key)
+    local e = CreateFrame("EditBox", nil, parent)
     e:SetSize(wid or 160, hgt or 22)
     e:SetAutoFocus(false)
     e:SetTextInsets(6, 6, 0, 0)
@@ -311,12 +311,12 @@ end
 --- A scroll frame filling parent between insets, with a thin accent bar on
 --- its right that shows only when there is more to scroll. Returns scroll,
 --- content (content's width follows the scroll frame's).
-function Kit.Scroll(hostFrame)
-    local scroll = CreateFrame("ScrollFrame", nil, hostFrame)
+function Kit.Scroll(parent)
+    local scroll = CreateFrame("ScrollFrame", nil, parent)
     local contentFrame = CreateFrame("Frame", nil, scroll)
     contentFrame:SetSize(1, 1)
     scroll:SetScrollChild(contentFrame)
-    local track = CreateFrame("Frame", nil, hostFrame)
+    local track = CreateFrame("Frame", nil, parent)
     track:SetWidth(4)
     track:SetPoint("TOPLEFT", scroll, "TOPRIGHT", 6, 0)
     track:SetPoint("BOTTOMLEFT", scroll, "BOTTOMRIGHT", 6, 0)
@@ -395,9 +395,9 @@ Node.__index = Node
 
 local function NewNode() return setmetatable({ items = {} }, Node) end
 
-function Node:CreateTitle(textValue)
+function Node:CreateTitle(title)
     table.insert(self.items, {
-        text = textValue,
+        text = title,
         noLoc = true,
         isDisabled = function() return true end,
     })
@@ -405,17 +405,17 @@ end
 function Node:CreateDivider()
     if #self.items > 0 then table.insert(self.items, "---") end
 end
-function Node:CreateButton(textValue, func)
+function Node:CreateButton(title, func)
     local childFrame = NewNode()
-    local item = { text = textValue, noLoc = true, onClick = func }
+    local item = { text = title, noLoc = true, onClick = func }
     item._node = childFrame
     table.insert(self.items, item)
     return childFrame
 end
-function Node:CreateRadio(textValue, isOn, func)
+function Node:CreateRadio(title, isOn, func)
     table.insert(
         self.items,
-        { text = textValue, noLoc = true, isActive = isOn and isOn() or false, onClick = func }
+        { text = title, noLoc = true, isActive = isOn and isOn() or false, onClick = func }
     )
 end
 Node.CreateCheckbox = Node.CreateRadio

@@ -661,18 +661,18 @@ end
 -- Drives the hard-couple checkbox auto-toggle. k2f/stale may be passed in.
 function CUI.BuildModuleComponents(layout, keyToFolder)
     if not keyToFolder then keyToFolder = CUI.BuildLayoutKeyToFolder(layout) end
-    local hostFrame = {}
+    local parent = {}
     local function find(posX)
-        while hostFrame[posX] and hostFrame[posX] ~= posX do
-            posX = hostFrame[posX]
+        while parent[posX] and parent[posX] ~= posX do
+            posX = parent[posX]
         end
         return posX
     end
     local function union(lhs, rhs)
-        if not hostFrame[lhs] then hostFrame[lhs] = lhs end
-        if not hostFrame[rhs] then hostFrame[rhs] = rhs end
+        if not parent[lhs] then parent[lhs] = lhs end
+        if not parent[rhs] then parent[rhs] = rhs end
         local ra, rb = find(lhs), find(rhs)
-        if ra ~= rb then hostFrame[ra] = rb end
+        if ra ~= rb then parent[ra] = rb end
     end
     local function edge(c, t)
         if type(c) ~= "string" or type(t) ~= "string" then return end
@@ -699,7 +699,7 @@ function CUI.BuildModuleComponents(layout, keyToFolder)
         end
     end
     local rootList = {}
-    for f in pairs(hostFrame) do
+    for f in pairs(parent) do
         local r = find(f)
         rootList[r] = rootList[r] or {}
         rootList[r][f] = true
@@ -892,7 +892,7 @@ local IsAddonLoaded = C_AddOns.IsAddOnLoaded
 --- Is the module behind this profile folder actually installed/loaded?
 --- Resolves through hostAddon for sub-modules (e.g. Dragon Riding lives inside
 --- the BlizzardSkin addon, so its folder is never a loadable addon on its own).
---- Unknown folders fall back to a direct check so behaviour is unchanged.
+--- Unknown folders fall back to a direct check so behavior is unchanged.
 function CUI.IsModuleAddonLoaded(moduleFolder) return IsAddonLoaded(FOLDER_HOST[moduleFolder] or moduleFolder) end
 
 --- Builds a profile unlockLayout snapshot (anchors + size matches + phantom
@@ -1102,12 +1102,12 @@ local function RepointAllDBs(profName)
     -- re-apply when any section is per-profile. GetCustomColorsDB() resolves the
     -- right tables LIVE (edits write straight to the profiles' own customColors --
     -- never a wipe/restore, which is what once let a combat-end spec switch reset
-    -- colours). ApplyColorsToOUF self-guards combat on its action-bar branch.
+    -- colors). ApplyColorsToOUF self-guards combat on its action-bar branch.
     if CludesUIDB and CUI.AnyColorSectionPerProfile() and CUI.ApplyColorsToOUF then CUI.ApplyColorsToOUF() end
     -- Dark Mode settings are ALWAYS per-profile, so the active profile's dark
     -- palette + darken amounts change on every repoint. Re-read and repaint.
     -- RefreshDarkMode() also runs ApplyColorsToOUF, so the (possibly different)
-    -- darken propagates to class/power colours even in global colour mode.
+    -- darken propagates to class/power colors even in global color mode.
     CUI.RefreshDarkMode()
     -- Number Format is per-profile too: drop the resolved configs and redraw.
     CUI.RefreshNumberFormat()
@@ -1356,7 +1356,7 @@ function CUI.ApplyProfileData(profileRec)
                 -- resolver as a key -- which used to abort unit frame init outright.
                 -- The resolver now refuses non-string keys, so this is no longer fatal,
                 -- but without the conversion the absorb still renders as a fallback
-                -- texture instead of honouring the setting. Normalise on the way in,
+                -- texture instead of honoring the setting. Normalize on the way in,
                 -- matching the mapping the migrations use.
                 if record.folder == "CludesUIUnitFrames" then
                     for _, unitCfg in pairs(activeProfile) do
@@ -1524,8 +1524,8 @@ function CUI.ApplyProfileData(profileRec)
     -- snapshot. A partial import nils profileData.fonts to keep the recipient's
     -- own fonts -- wiping unconditionally here reset them to the default
     -- (Expressway/shadow) instead. Mirrors SwitchProfile's guarded restore.
-    -- Custom colours are getter-redirected (GetCustomColorsDB) and must NEVER be
-    -- wiped/restored here (see the custom-colours global-mode design).
+    -- Custom colors are getter-redirected (GetCustomColorsDB) and must NEVER be
+    -- wiped/restored here (see the custom-colors global-mode design).
     if profileRec.fonts then
         local fontsDB = CUI.GetFontsDB()
         for key in pairs(fontsDB) do
@@ -2795,7 +2795,7 @@ function CUI.ExportProfile(
     -- fonts/customColors/darkMode/cuiAccent are profile-GLOBAL appearance and are
     -- not separable per-addon, so a subset export must not carry them (they'd
     -- clobber the recipient's). Only a full-profile export carries them.
-    -- Profile-global appearance (fonts, custom colours, dark mode, accent,
+    -- Profile-global appearance (fonts, custom colors, dark mode, accent,
     -- number format) and the account UI scale ride only when "Global Settings" is included
     -- (default ON) -- full and subset exports alike, since the unified export
     -- flow offers the toggle for both (2026-07-20 redesign; the old subset
@@ -2940,7 +2940,7 @@ end
 --    classBuffByChar      and the class buff lines each character last had up
 --    spellUprankChars     Forever Essentials' Auto Uprank Spells on Bars: the
 --                         highest spell ranks each character and pet has had
---    global               friend groups: the groups, their order and colours,
+--    global               friend groups: the groups, their order and colors,
 --                         and each friend's group by BattleTag
 --  (The upgrade-calc and gold blobs are what PRIVATE_ADDON_KEYS strips from
 --  normal strings, at their current top-level homes. The three legacy gold
@@ -3304,11 +3304,11 @@ function CUI.ForeverCDMSelection(assignments, options, output)
         if val then Opened(key) end
     end
     local done = {}
-    for ident in pairs(assignments) do
-        local nameToken = CUI.SpecClassOf(ident)
+    for id in pairs(assignments) do
+        local nameToken = CUI.SpecClassOf(id)
         local ids = CUI.ForeverClassSpecIDs(nameToken)
         if not ids then
-            output[tostring(ident)] = true
+            output[tostring(id)] = true
         elseif not done[nameToken] then
             done[nameToken] = true
             local any = false
@@ -4284,12 +4284,12 @@ function CUI.ImportProfile(importText, profName)
         -- apply of any later session; value harvests are never suppressed.
         saved.profiles[profName]._importEstablishPending = true
         CUI._importGuardArmedNow = true
-        -- Custom colours resolve live via GetCustomColorsDB. A GLOBAL-mode colour
+        -- Custom colors resolve live via GetCustomColorsDB. A GLOBAL-mode color
         -- section takes its palette from its Pull Colors From (or the first profile); a
         -- recipient who pinned a specific source would store the imported palette but
-        -- keep seeing their own. When the import actually carries colours, point every
+        -- keep seeing their own. When the import actually carries colors, point every
         -- global-mode section at the imported profile so its palette is what shows.
-        -- Getter-redirect only -- never wipes or restores a live colour table (that is
+        -- Getter-redirect only -- never wipes or restores a live color table (that is
         -- banned). Per-profile sections read the active (now imported) profile already.
         if incoming.customColors and CludesUIDB then CUI.PointColorSectionsAt(profName) end
         -- Apply imported data into the live db.profile tables. We MUST pass
@@ -4462,9 +4462,9 @@ function CUI.DeleteProfile(label)
             if type(syncTargets) == "table" then syncTargets[label] = nil end
         end
     end
-    -- Colour sources: deleting a source profile must not leave a dangling pointer
+    -- Color sources: deleting a source profile must not leave a dangling pointer
     -- (the stale name showed in Pull Colors From, the shared palette silently fell
-    -- back, and colour editing locked because the user could never be "on" the
+    -- back, and color editing locked because the user could never be "on" the
     -- deleted source). nil = default (first profile), per section too.
     if CUI.ColorSourcesProfileRemoved(label) then CUI.ApplyColorsToOUF() end
     -- Clean up keybind
@@ -4523,8 +4523,8 @@ function CUI.RenameProfile(previousName, nextName)
             end
         end
     end
-    -- Keep every colour source following the renamed profile (same palette
-    -- tables, so no colour refresh is needed).
+    -- Keep every color source following the renamed profile (same palette
+    -- tables, so no color refresh is needed).
     CUI.ColorSourcesProfileRenamed(previousName, nextName)
     if saved.activeProfile == previousName then
         -- Rename repoints the SAME profile table: unlockLayout rides it, so

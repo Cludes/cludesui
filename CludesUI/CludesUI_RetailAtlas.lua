@@ -87,7 +87,7 @@ if not CUI then return end
 --    CludesUI.ForeverBorderShown(ring, shown)
 --    CludesUI.ForeverBorderDivider(frame, layer, sub)   one straight
 --        piece of the shipped line, for a box split in two under one ring
---  Callers build a ring once per frame; a repaint is colour or shown only.
+--  Callers build a ring once per frame; a repaint is color or shown only.
 -------------------------------------------------------------------------------
 local RING_ATLAS = "UI-HUD-ActionBar-Frame"
 -- The shipped art: its file and its box's edges as texcoords (the same on
@@ -338,7 +338,7 @@ end
 --    CludesUI.ForeverHeavyTitle(ring, on)   keeps the title bar under the
 --        top rim (FOREVER_HEAVY.title: its band and divider below the rim's
 --        outer edge; the bar's drop shadow falls on the box below it)
---  Callers build a frame once per surface; a repaint is colour or shown only.
+--  Callers build a frame once per surface; a repaint is color or shown only.
 -------------------------------------------------------------------------------
 local HEAVY_ART = {
     tl = "UI-Frame-Metal-CornerTopLeft",
@@ -422,28 +422,28 @@ end
 local function HeavyLayout(box, wid, hgt)
     local ring = box._fvHeavy
     local Inner, p = heavyInfo, ring.p
-    local topY = ring.top
+    local top = ring.top
     local cw, th, bh0 = Inner.tl.width, Inner.tl.height, Inner.bl.height
     local cl = min(cw, wid / 2 + HML)
     local cr = min(cw, wid / 2 + HMR)
-    local bh = min(bh0, hgt + HMT + HMB - topY)
+    local bh = min(bh0, hgt + HMT + HMB - top)
     local gx = wid + HML + HMR - cl - cr
-    local gy = hgt + HMT + HMB - topY - bh
-    p.tl:SetSize(cl, topY)
-    HeavyCut(p.tl, Inner.tl, 0, cl / cw, 0, topY / th)
-    p.tr:SetSize(cr, topY)
-    HeavyCut(p.tr, Inner.tr, 1 - cr / cw, 1, 0, topY / th)
+    local gy = hgt + HMT + HMB - top - bh
+    p.tl:SetSize(cl, top)
+    HeavyCut(p.tl, Inner.tl, 0, cl / cw, 0, top / th)
+    p.tr:SetSize(cr, top)
+    HeavyCut(p.tr, Inner.tr, 1 - cr / cw, 1, 0, top / th)
     p.bl:SetSize(cl, bh)
     HeavyCut(p.bl, Inner.bl, 0, cl / cw, 1 - bh / bh0, 1)
     p.br:SetSize(cr, bh)
     HeavyCut(p.br, Inner.br, 1 - cr / cw, 1, 1 - bh / bh0, 1)
     local te, be, le, re = Inner.te, Inner.be, Inner.le, Inner.re
-    p.te:SetHeight(topY)
+    p.te:SetHeight(top)
     p.te:SetTexCoord(
         0,
         gx / te.width,
         te.topTexCoord,
-        te.topTexCoord + (te.bottomTexCoord - te.topTexCoord) * topY / te.height
+        te.topTexCoord + (te.bottomTexCoord - te.topTexCoord) * top / te.height
     )
     p.be:SetHeight(bh)
     p.be:SetTexCoord(
@@ -557,9 +557,9 @@ end
 -- The top pieces cut below the window title bar they carry (on) or at the
 -- rim (off); a box already sized is laid out again at once.
 function CUI.ForeverHeavyTitle(ring, enabled)
-    local topY = enabled and HTITLE or HTOP
-    if ring.top == topY then return end
-    ring.top = topY
+    local top = enabled and HTITLE or HTOP
+    if ring.top == top then return end
+    ring.top = top
     if ring.sized then
         local box = ring.box
         HeavyLayout(box, box:GetWidth(), box:GetHeight())

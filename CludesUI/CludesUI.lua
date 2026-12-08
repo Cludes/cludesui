@@ -21,11 +21,11 @@ if IS_STANDALONE then
     sharedMedia.__cuiCoreNS = CUI_NS
 end
 -------------------------------------------------------------------------------
---  Constants & Colours
+--  Constants & Colors
 -------------------------------------------------------------------------------
 --  Visual Settings  (edit these to adjust the look -- values only, no tables)
 -------------------------------------------------------------------------------
--- Accent colour -- canonical default: #4CC9F0 teal. The Forever client opens
+-- Accent color -- canonical default: #4CC9F0 teal. The Forever client opens
 -- on #DCA77F (soft bronze) instead; a chosen accent always wins over this.
 local DEFAULT_ACCENT_R, DEFAULT_ACCENT_G, DEFAULT_ACCENT_B = 76 / 255, 201 / 255, 240 / 255
 if CUI_CLIENT_FOREVER == true then
@@ -47,7 +47,7 @@ local THEME_PRESETS = {
     ["Pixels"] = { r = 1, g = 1, b = 1 }, -- white accent
     ["Ember"] = { r = 240 / 255, g = 100 / 255, b = 60 / 255 }, -- #F0643C glowing ember (red-orange, apart from Forever's bronze)
     ["Blood"] = { r = 215 / 255, g = 38 / 255, b = 61 / 255 }, -- #D7263D crimson
-    ["Frost"] = { r = 76 / 255, g = 201 / 255, b = 240 / 255 }, -- #4CC9F0 ice blue (now the house colour; not listed, kept for saved settings)
+    ["Frost"] = { r = 76 / 255, g = 201 / 255, b = 240 / 255 }, -- #4CC9F0 ice blue (now the house color; not listed, kept for saved settings)
     ["Arcane"] = { r = 169 / 255, g = 139 / 255, b = 255 / 255 }, -- #A98BFF soft violet
     ["Fel"] = { r = 93 / 255, g = 211 / 255, b = 158 / 255 }, -- #5DD39E fel green
     ["Gold"] = { r = 230 / 255, g = 180 / 255, b = 80 / 255 }, -- #E6B450 muted gold
@@ -68,8 +68,8 @@ local THEME_ORDER = {
 }
 -- Names shown in the theme picker where they differ from the saved name.
 CludesUI.THEME_LABELS = { ["CludesUI"] = "Frost (CludesUI)" }
--- Each listed theme also tints the window: the frame art goes grey, then takes
--- this colour (a multiplier on its shade), and the rail and sidebar fills follow.
+-- Each listed theme also tints the window: the frame art goes gray, then takes
+-- this color (a multiplier on its shade), and the rail and sidebar fills follow.
 CludesUI.THEME_TINTS = {
     ["CludesUI"] = { 0.82, 0.94, 1.00 }, -- cool slate
     ["CludesUI Forever"] = { 1.00, 0.86, 0.70 }, -- warm bronze
@@ -84,7 +84,7 @@ if CUI_CLIENT_FOREVER ~= true then table.remove(THEME_ORDER, 2) end
 CludesUI.DEFAULT_THEME = (CUI_CLIENT_FOREVER == true) and "CludesUI Forever" or "CludesUI"
 -- Background file paths per theme (relative to MEDIA_PATH, in backgrounds/ subfolder)
 -- Every theme draws the one flat CludesUI frame (square corners, 1px rules, no
--- glow); a theme is its accent colour (CludesUI Forever: bronze), which the logo
+-- glow); a theme is its accent color (CludesUI Forever: bronze), which the logo
 -- overlay (THEME_ACCENT_OVERLAYS below) and the controls take. "CludesUI Clean"
 -- and "CludesUI Original" are not listed; kept for saved settings.
 local CLEAN_BG = "backgrounds\\cui-bg-clean.png"
@@ -116,7 +116,7 @@ end
 -- open. A theme loads on its first pick (the crossfade starts the new layer at
 -- alpha 0, so nothing flashes), or at PLAYER_LOGIN for the player whose saved
 -- theme it is (CludesUI._PreloadLazyThemeBG).
--- Accent overlay per theme: its accent-coloured pieces (logo mark, rules, close X)
+-- Accent overlay per theme: its accent-colored pieces (logo mark, rules, close X)
 -- as white art, cropped to their band of the 1500x1154 canvas (x, y = top-left
 -- offset; w, h = size, all in canvas units). Drawn above the theme art and tinted
 -- with the live UI accent; built on the theme's first apply (CreateMainFrame).
@@ -131,11 +131,11 @@ end
 -- The close box painted into each theme art file, in canvas units: x, y, w, h =
 -- tight rect around its border; bx, by, bw, bh = outer rect of the border line
 -- itself and bd = its depth (the hover glow lights only that ring); gx, gy =
--- centre of its X; gs = glyph size drawn over a copy (16 when absent); r, g, b =
--- the X colour; sh = alpha of the dark rim under a glyph; acc = alpha of a
+-- center of its X; gs = glyph size drawn over a copy (16 when absent); r, g, b =
+-- the X color; sh = alpha of the dark rim under a glyph; acc = alpha of a
 -- live-accent glyph stacked on top (art whose X comes from its accent overlay);
 -- ex, ey = top-left of the 76 unit square around the painted logo emblem; rr, rg,
--- rb = the logo badge ring colour. The collapse button and the collapsed mini
+-- rb = the logo badge ring color. The collapse button and the collapsed mini
 -- window rebuild their boxes and badge from these rects of the art on screen.
 CludesUI.THEME_CLOSE_BOX = {
     ["backgrounds\\cui-bg-clean.png"] = {
@@ -242,7 +242,7 @@ local LOOK = {
     SL_TRACK_G = 1,
     SL_TRACK_B = 1, -- track bg (white + alpha)
     SL_TRACK_A = 0.16, -- track bg alpha
-    SL_FILL_A = 0.75, -- filled portion alpha (colour = accent)
+    SL_FILL_A = 0.75, -- filled portion alpha (color = accent)
     SL_INPUT_R = 0.030,
     SL_INPUT_G = 0.023,
     SL_INPUT_B = 0.018, -- input box background (darker than bg, stays as-is)
@@ -258,7 +258,7 @@ local LOOK = {
     TG_OFF_G = 0.267,
     TG_OFF_B = 0.267, -- track when OFF (#444)
     TG_OFF_A = 0.65, -- track OFF alpha
-    TG_ON_A = 0.75, -- track alpha at full ON (colour = accent)
+    TG_ON_A = 0.75, -- track alpha at full ON (color = accent)
     TG_KNOB_OFF_R = 1,
     TG_KNOB_OFF_G = 1,
     TG_KNOB_OFF_B = 1, -- knob when OFF (white + alpha)
@@ -281,9 +281,9 @@ local LOOK = {
     BTN_BG_B = 0.072, -- background
     BTN_BG_A = 0.6,
     BTN_BG_HA = 0.65, -- background alpha hovered
-    BTN_BRD_A = 0.3, -- border alpha (colour = white)
+    BTN_BRD_A = 0.3, -- border alpha (color = white)
     BTN_BRD_HA = 0.45, -- border alpha hovered
-    BTN_TXT_A = 0.55, -- text alpha (colour = white)
+    BTN_TXT_A = 0.55, -- text alpha (color = white)
     BTN_TXT_HA = 0.70, -- text alpha hovered
 
     -- Dropdown
@@ -292,9 +292,9 @@ local LOOK = {
     DD_BG_B = 0.088, -- background
     DD_BG_A = 0.9,
     DD_BG_HA = 0.98, -- background alpha hovered
-    DD_BRD_A = 0.20, -- border alpha (colour = white)
+    DD_BRD_A = 0.20, -- border alpha (color = white)
     DD_BRD_HA = 0.30, -- border alpha hovered
-    DD_TXT_A = 0.50, -- selected value text alpha (colour = white)
+    DD_TXT_A = 0.50, -- selected value text alpha (color = white)
     DD_TXT_HA = 0.60, -- selected value text alpha hovered
     DD_ITEM_HL_A = 0.12, -- menu item highlight alpha (hover)
     DD_ITEM_SEL_A = 0.08, -- menu item highlight alpha (active selection)
@@ -361,7 +361,7 @@ local TEXT_DIM = { r = LOOK.TEXT_DIM_R, g = LOOK.TEXT_DIM_G, b = LOOK.TEXT_DIM_B
 local TEXT_SECTION =
     { r = LOOK.TEXT_SECTION_R, g = LOOK.TEXT_SECTION_G, b = LOOK.TEXT_SECTION_B, a = LOOK.TEXT_SECTION_A }
 
--- Dropdown widget colours: widgets reference DD_BG_*, DD_BRD_*, DD_TXT_* directly
+-- Dropdown widget colors: widgets reference DD_BG_*, DD_BRD_*, DD_TXT_* directly
 
 local CONTENT_PAD = 45
 local CONTENT_HEADER_TOP_PAD = 10 -- extra top padding on scroll content when header is present
@@ -722,9 +722,9 @@ function CludesUI.CreatePortalFlyout(options)
     -- Swipe-only refresh (SPELL_UPDATE_COOLDOWN); never re-resolves toys.
     local function RefreshHearthCooldowns()
         for _, button in ipairs(hearthBtns) do
-            local auraType, ident = button._hsType, button._hsID
+            local auraType, id = button._hsType, button._hsID
             if auraType == "spell" and C_Spell and C_Spell.GetSpellCooldown then
-                local cooldown = C_Spell.GetSpellCooldown(ident)
+                local cooldown = C_Spell.GetSpellCooldown(id)
                 if cooldown and cooldown.startTime and cooldown.duration and cooldown.duration > 0 then
                     button.cooldown:SetCooldown(cooldown.startTime, cooldown.duration)
                 else
@@ -733,7 +733,7 @@ function CludesUI.CreatePortalFlyout(options)
             -- The namespaced call (as IsHearthOnCD uses): the global only exists
             -- behind Blizzard's deprecation fallbacks, and never on Forever.
             elseif auraType == "item" and C_Container and C_Container.GetItemCooldown then
-                local success, start, dur = pcall(C_Container.GetItemCooldown, ident)
+                local success, start, dur = pcall(C_Container.GetItemCooldown, id)
                 if success and start and dur and dur > 0 then
                     button.cooldown:SetCooldown(start, dur)
                 else
@@ -755,9 +755,9 @@ function CludesUI.CreatePortalFlyout(options)
             CludesUI.ResolveHousingSlot,
         }
         for i, button in ipairs(hearthBtns) do
-            local auraType, ident, iconTex = resolvers[i]()
+            local auraType, id, iconTex = resolvers[i]()
             button._hsType = auraType
-            button._hsID = ident
+            button._hsID = id
             button.icon:SetTexture(iconTex)
             button.icon:SetTexCoord(
                 auraType == "housing" and 0 or 6 / 64,
@@ -770,22 +770,22 @@ function CludesUI.CreatePortalFlyout(options)
                 button:SetAttribute("macrotext", nil)
             elseif auraType == "spell" then
                 button:SetAttribute("type", "macro")
-                local details = C_Spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(ident)
+                local details = C_Spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(id)
                 local label = details and details.name or ""
                 button:SetAttribute("macrotext", "/cast " .. label)
             else
                 button:SetAttribute("type", "macro")
-                if ident == 6948 then
-                    button:SetAttribute("macrotext", "/use item:" .. ident)
+                if id == 6948 then
+                    button:SetAttribute("macrotext", "/use item:" .. id)
                 else
                     local toyName
                     if C_ToyBox and C_ToyBox.GetToyInfo then
-                        local _, tn = C_ToyBox.GetToyInfo(ident)
+                        local _, tn = C_ToyBox.GetToyInfo(id)
                         toyName = tn
                     end
                     button:SetAttribute(
                         "macrotext",
-                        toyName and ("/use " .. toyName) or ("/use item:" .. ident)
+                        toyName and ("/use " .. toyName) or ("/use item:" .. id)
                     )
                 end
             end
@@ -1424,15 +1424,15 @@ end
 -------------------------------------------------------------------------------
 --  Utilities
 -------------------------------------------------------------------------------
-local function MakeFont(hostFrame, px, flags, red, green, blue, a)
-    local fontStr = hostFrame:CreateFontString(nil, "OVERLAY")
+local function MakeFont(parent, px, flags, red, green, blue, a)
+    local fontStr = parent:CreateFontString(nil, "OVERLAY")
     fontStr:SetFont(LOCALE_FONT_FALLBACK or EXPRESSWAY, px, flags or "")
     if red then fontStr:SetTextColor(red, green, blue, a or 1) end
     return fontStr
 end
 
-local function SolidTex(hostFrame, layer, red, green, blue, a)
-    local texture = hostFrame:CreateTexture(nil, layer or "BACKGROUND")
+local function SolidTex(parent, layer, red, green, blue, a)
+    local texture = parent:CreateTexture(nil, layer or "BACKGROUND")
     texture:SetColorTexture(red, green, blue, a or 1)
     return texture
 end
@@ -1449,15 +1449,15 @@ local function DisablePixelSnap(object)
 end
 
 -- Dropdown arrow: square canvas, arrow centered, two-point anchored so it inherits the parent's pixel-aligned bounds.
-local function MakeDropdownArrow(hostFrame, xPad, ppOverride)
+local function MakeDropdownArrow(parent, xPad, ppOverride)
     local pp = ppOverride or Pix
-    local arrow = hostFrame:CreateTexture(nil, "ARTWORK")
+    local arrow = parent:CreateTexture(nil, "ARTWORK")
     pp.DisablePixelSnap(arrow)
     arrow:SetTexture(ICONS_PATH .. "cui-arrow.png")
     local pad = (xPad or 12) + 5
     local sz = 26
-    pp.Point(arrow, "TOPRIGHT", hostFrame, "RIGHT", -(pad - sz / 2), sz / 2)
-    pp.Point(arrow, "BOTTOMLEFT", hostFrame, "RIGHT", -(pad + sz / 2), -sz / 2)
+    pp.Point(arrow, "TOPRIGHT", parent, "RIGHT", -(pad - sz / 2), sz / 2)
+    pp.Point(arrow, "BOTTOMLEFT", parent, "RIGHT", -(pad + sz / 2), -sz / 2)
     return arrow
 end
 
@@ -1478,7 +1478,7 @@ if type(POOL) ~= "table" then
     CUI._Pool = POOL
 end
 
-local function MakeBorder(hostFrame, red, green, blue, a, ppOverride)
+local function MakeBorder(parent, red, green, blue, a, ppOverride)
     -- PP.CreateBorder wrapper returning the MakeBorder API. ppOverride: PanelPP for panel context, else real PP (game context).
     local pp = ppOverride or Pix
     local alpha = a or 1
@@ -1487,9 +1487,9 @@ local function MakeBorder(hostFrame, red, green, blue, a, ppOverride)
     blue = blue or 0
     -- On a page-pool host the border frame is pooled with it (PP.CreateBorder
     -- dresses its kept strips again); anywhere else a plain new frame.
-    local bf = POOL.CreateFrame("Frame", nil, hostFrame)
-    bf:SetAllPoints(hostFrame)
-    bf:SetFrameLevel(hostFrame:GetFrameLevel() + 1)
+    local bf = POOL.CreateFrame("Frame", nil, parent)
+    bf:SetAllPoints(parent)
+    bf:SetFrameLevel(parent:GetFrameLevel() + 1)
     bf:EnableMouse(false)
 
     -- PP.CreateBorder's four strips. A border inside the options panel re-snaps with
@@ -1506,11 +1506,11 @@ end
 -- Alternating row backgrounds, counted per parent so each section resets independently. In
 -- a split column (parent._splitParent) the bg lives on splitParent so it spans full width, anchored to the widget frame's top/bottom edges.
 local rowCounters = {}
-local function RowBg(widget, hostFrame)
-    if not rowCounters[hostFrame] then rowCounters[hostFrame] = 0 end
-    rowCounters[hostFrame] = rowCounters[hostFrame] + 1
-    local alpha = (rowCounters[hostFrame] % 2 == 0) and LOOK.ROW_BG_EVEN or LOOK.ROW_BG_ODD
-    local splitParent = hostFrame._splitParent
+local function RowBg(widget, parent)
+    if not rowCounters[parent] then rowCounters[parent] = 0 end
+    rowCounters[parent] = rowCounters[parent] + 1
+    local alpha = (rowCounters[parent] % 2 == 0) and LOOK.ROW_BG_EVEN or LOOK.ROW_BG_ODD
+    local splitParent = parent._splitParent
     local bgParent = splitParent or widget
     local backdrop = bgParent:CreateTexture(nil, "BACKGROUND")
     backdrop:SetColorTexture(0, 0, 0, alpha)
@@ -1527,7 +1527,7 @@ local function RowBg(widget, hostFrame)
         backdrop:SetAllPoints()
     end
     -- Center divider (1px vertical at row midpoint); only when parent._showRowDivider is set
-    if hostFrame._showRowDivider and not widget._skipRowDivider then
+    if parent._showRowDivider and not widget._skipRowDivider then
         local div = widget:CreateTexture(nil, "ARTWORK")
         div:SetColorTexture(1, 1, 1, 0.06)
         if div.SetSnapToPixelGrid then
@@ -1553,11 +1553,11 @@ do
     local widget, pendingAt, sum, level, at, charLevel
 
     function CUI.RequestTimePlayed()
-        local nowTime = GetTime()
+        local now = GetTime()
         if sum and charLevel == UnitLevel("player") then
-            return sum + (nowTime - at), level + (nowTime - at)
+            return sum + (now - at), level + (now - at)
         end
-        if not RequestTimePlayed or (pendingAt and nowTime - pendingAt < PENDING_SECONDS) then return end
+        if not RequestTimePlayed or (pendingAt and now - pendingAt < PENDING_SECONDS) then return end
         if not widget then
             widget = CreateFrame("Frame")
             widget:SetScript("OnEvent", function(self, _, totalTime, levelTime)
@@ -1567,7 +1567,7 @@ do
                 self:UnregisterEvent("TIME_PLAYED_MSG")
             end)
         end
-        pendingAt = nowTime
+        pendingAt = now
         widget:RegisterEvent("TIME_PLAYED_MSG")
         RequestTimePlayed()
     end
@@ -1708,7 +1708,7 @@ CUI.EYE_VISIBLE_ICON = MEDIA_PATH .. "icons\\cui-visible.png"
 CUI.EYE_INVISIBLE_ICON = MEDIA_PATH .. "icons\\cui-invisible.png"
 CUI.UNLOCK_ICON = MEDIA_PATH .. "icons\\unlockmode.png"
 
--- Shared chat/tooltip colour escapes. Leave codes inside L()/Lf() literals alone:
+-- Shared chat/tooltip color escapes. Leave codes inside L()/Lf() literals alone:
 -- that text is the translation key.
 CUI.COLOR_CODES = {
     WHITE = "|cffffffff",
@@ -1777,7 +1777,7 @@ CUI.GROW_DIR_ORDER_FULL = { "RIGHT", "LEFT", "UP", "DOWN", "CENTER" }
 CUI.GROW_DIR_VALUES_BASE = { RIGHT = "Right", LEFT = "Left", UP = "Up", DOWN = "Down" }
 CUI.GROW_DIR_ORDER_BASE = { "RIGHT", "LEFT", "UP", "DOWN" }
 
--- Alert sound catalogue: shared LITERAL data only. Every consumer takes its OWN tables from
+-- Alert sound catalog: shared LITERAL data only. Every consumer takes its OWN tables from
 -- BuildAlertSoundTables() -- SM appenders mutate in place and cache by table identity, so a shared table collapses two dropdowns into one and loses SM entries.
 CUI.ALERT_SOUND_FILES = {
     airhorn = "AirHorn.ogg",
@@ -1835,7 +1835,7 @@ CUI.ALERT_SOUND_ORDER = {
     "water",
     "wilhelm",
 }
--- FRESH paths/names/order tables from the catalogue ("none" = name-only, no path). Safe for the SM appenders.
+-- FRESH paths/names/order tables from the catalog ("none" = name-only, no path). Safe for the SM appenders.
 function CUI.BuildAlertSoundTables()
     local dir = MEDIA_PATH .. "sounds\\"
     local paths, nameList, sequence = {}, {}, {}
@@ -1848,8 +1848,8 @@ function CUI.BuildAlertSoundTables()
     return paths, nameList, sequence
 end
 
--- Plays one catalogue path: a file path, a SoundKit id (1 = silent), or a
--- FileDataID when isFile is set (a number the catalogue cannot tell apart).
+-- Plays one catalog path: a file path, a SoundKit id (1 = silent), or a
+-- FileDataID when isFile is set (a number the catalog cannot tell apart).
 function CUI.PlaySoundPath(filePath, isFile)
     if type(filePath) == "number" then
         if isFile then
@@ -1862,7 +1862,7 @@ function CUI.PlaySoundPath(filePath, isFile)
     end
 end
 
--- Statusbar texture catalogue: same contract as the sound catalogue above.
+-- Statusbar texture catalog: same contract as the sound catalog above.
 CUI.BAR_TEXTURE_FILES = {
     melli = "melli.tga",
     beautiful = "beautiful.tga",
@@ -1950,7 +1950,7 @@ function CUI.BuildBarTextureTables(includeExtras)
     return texture, nameList, sequence
 end
 
--- Absorb bar style catalogue (Unit Frames absorbs, the Resource Bars health bar
+-- Absorb bar style catalog (Unit Frames absorbs, the Resource Bars health bar
 -- overlays): key -> file, the styles drawn as repeating tiles (every other style
 -- stretches; striped3 is a stretch texture, never add "striped"), the dropdown
 -- names and the shield / heal absorb orders. Readers copy the names and orders
@@ -2311,8 +2311,8 @@ do
 
         function CUI.GetUpgradeTrack(itemLinkStr)
             local entryKey, cur, maxL = CUI.GetUpgradeTrackKey(itemLinkStr)
-            local textValue = (cur and maxL and maxL > 0) and (cur .. "/" .. maxL) or ""
-            return textValue, map[entryKey or ""] or W
+            local text = (cur and maxL and maxL > 0) and (cur .. "/" .. maxL) or ""
+            return text, map[entryKey or ""] or W
         end
 
         -- Crest bonuses identify the crafting tier independently of quality and
@@ -2453,15 +2453,15 @@ do
         local nameList = StatNames()
         local statList
         for _, line in ipairs(lines) do
-            local textValue = line.leftText
-            if type(textValue) == "string" and textValue ~= "" then
-                local low = textValue:lower()
+            local text = line.leftText
+            if type(text) == "string" and text ~= "" then
+                local low = text:lower()
                 for jdx = 1, #nameList do
                     local entryKey = nameList[jdx][1]
                     if not (statList and statList[entryKey]) then
                         local place = low:find(nameList[jdx][2], 1, true)
                         if place then
-                            local num = textValue:sub(1, place - 1):match("(%d[%d%.,]*)%D*$")
+                            local num = text:sub(1, place - 1):match("(%d[%d%.,]*)%D*$")
                             local v = num and tonumber((num:gsub("%D", "")))
                             if v and v > 0 then
                                 statList = statList or {}
@@ -2524,7 +2524,7 @@ do
     end
 
     -- Paints an item's letters into `main`, with its tertiaries in `small`,
-    -- the smaller label the caller hung off main's right; the pair is centred
+    -- the smaller label the caller hung off main's right; the pair is centered
     -- along `anchor`'s bottom edge. Returns GetItemStatLetters' pending flag.
     function CUI.PaintStatLetters(main, small, link, withTertiary, anchor)
         local secondary, tertiary, loading = StatLetterPair(link, withTertiary)
@@ -2985,12 +2985,12 @@ do
     local HOUSING_ICON = MEDIA_PATH .. "icons\\housing-teleport.png"
 
     -- Get the correct icon for a toy (not the base "learn" item icon)
-    local function ToyIcon(ident)
+    local function ToyIcon(toyID)
         if C_ToyBox and C_ToyBox.GetToyInfo then
-            local _, _, glyph = C_ToyBox.GetToyInfo(ident)
+            local _, _, glyph = C_ToyBox.GetToyInfo(toyID)
             if glyph then return glyph end
         end
-        return C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(ident) or 134414
+        return C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(toyID) or 134414
     end
 
     -- M+/raid/PvP instance check -- guards against tainted execution.
@@ -3015,10 +3015,10 @@ do
 
     -- Check if a toy/item hearthstone is on cooldown.
     -- Skips in M+/raid combat to avoid secret value errors.
-    local function IsHearthOnCD(ident)
+    local function IsHearthOnCD(toyID)
         if InProtectedInstance() then return true end
         if C_Container and C_Container.GetItemCooldown then
-            local success, start, dur = pcall(C_Container.GetItemCooldown, ident)
+            local success, start, dur = pcall(C_Container.GetItemCooldown, toyID)
             if success and start and dur and dur > 1.5 then return true end
         end
         return false
@@ -3026,8 +3026,8 @@ do
 
     -- Hearthstone toys are account-wide, but the Draenic Hologem works only for
     -- draenei and lightforged draenei: owning it is not enough on other races.
-    local function CanUseHearthToy(ident)
-        if ident ~= 210455 then return true end
+    local function CanUseHearthToy(toyID)
+        if toyID ~= 210455 then return true end
         local _, race = UnitRace("player")
         if issecretvalue(race) then return false end
         return race == "Draenei" or race == "LightforgedDraenei"
@@ -3051,15 +3051,15 @@ do
 
         -- Collect owned hearthstone toys (6948 is always in bags, not a toy)
         local owned = {}
-        for _, ident in ipairs(HEARTH_TOYS) do
-            local hasToy = PlayerHasToy and PlayerHasToy(ident)
-            if hasToy and CanUseHearthToy(ident) then owned[#owned + 1] = ident end
+        for _, toyID in ipairs(HEARTH_TOYS) do
+            local hasToy = PlayerHasToy and PlayerHasToy(toyID)
+            if hasToy and CanUseHearthToy(toyID) then owned[#owned + 1] = toyID end
         end
 
         if isShaman and #owned > 0 then
             local anyOnCD = false
-            for _, ident in ipairs(owned) do
-                if IsHearthOnCD(ident) then
+            for _, toyID in ipairs(owned) do
+                if IsHearthOnCD(toyID) then
                     anyOnCD = true
                     break
                 end
@@ -3083,8 +3083,8 @@ do
     -- Resolve slot 2: Dalaran HS 253629 > fallback 140192
     function CUI.ResolveDalaranSlot()
         local hasPrimary = PlayerHasToy and PlayerHasToy(DALARAN_HS)
-        local ident = hasPrimary and DALARAN_HS or DALARAN_HS_FALLBACK
-        return "item", ident, ToyIcon(ident)
+        local itemID = hasPrimary and DALARAN_HS or DALARAN_HS_FALLBACK
+        return "item", itemID, ToyIcon(itemID)
     end
 
     -- Resolve slot 3: Housing dashboard (click handler, not a spell)
@@ -3127,16 +3127,16 @@ function CUI.AttachSmoothScrollbar(scrollFrame, options)
     if options.thumb ~= false then
         local wid, thumbMin, tp =
             options.width or 4, options.thumbMin or 30, options.trackParent or scrollFrame
-        local topY = options.topInset or 4
+        local topInset = options.topInset or 4
         rail = Pool.CreateFrame("Frame", nil, tp)
         rail:SetWidth(wid)
-        rail:SetPoint("TOPRIGHT", tp, "TOPRIGHT", -(options.rightInset or 2), -topY)
+        rail:SetPoint("TOPRIGHT", tp, "TOPRIGHT", -(options.rightInset or 2), -topInset)
         rail:SetPoint(
             "BOTTOMRIGHT",
             tp,
             "BOTTOMRIGHT",
             -(options.rightInset or 2),
-            options.bottomInset or topY
+            options.bottomInset or topInset
         )
         rail:SetFrameLevel(tp:GetFrameLevel() + (options.level or 2))
         rail:Hide()
@@ -4467,12 +4467,12 @@ SlashCmdList.CUIPERF = function()
         CUI.PrintError("The addon profiler is not available on this client.")
         return
     end
-    local rowList, totalRecent = {}, 0
+    local rows, totalRecent = {}, 0
     for i = 1, C_AddOns.GetNumAddOns() do
         local label = C_AddOns.GetAddOnInfo(i)
         if type(label) == "string" and label:find("^CludesUI") and C_AddOns.IsAddOnLoaded(label) then
             local recent = P.GetAddOnMetric(label, M.RecentAverageTime) or 0
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 name = label,
                 recent = recent,
                 peak = P.GetAddOnMetric(label, M.PeakTime) or 0,
@@ -4481,18 +4481,18 @@ SlashCmdList.CUIPERF = function()
             totalRecent = totalRecent + recent
         end
     end
-    table.sort(rowList, function(posX, posY) return posX.recent > posY.recent end)
+    table.sort(rows, function(posX, posY) return posX.recent > posY.recent end)
     local fps = GetFramerate() or 0
     CUI.Print(
         ("CPU per frame, %d addons, %.3f ms recent total (a frame at %d fps is %.1f ms):"):format(
-            #rowList,
+            #rows,
             totalRecent,
             fps,
             fps > 0 and 1000 / fps or 0
         )
     )
-    for i = 1, math.min(10, #rowList) do
-        local r = rowList[i]
+    for i = 1, math.min(10, #rows) do
+        local r = rows[i]
         local labelText = r.name:gsub("^CludesUI", "")
         if labelText == "" then labelText = "Core" end
         print(
@@ -4707,11 +4707,11 @@ end
 --  tooltip (a string, or a function returning one or nil) shows beside it; the
 --  caller turns the mouse off (EnableMouse) while a click would do nothing.
 -------------------------------------------------------------------------------
-function CUI.BuildStatusBadge(hostFrame, textValue, label, options)
+function CUI.BuildStatusBadge(parent, text, label, options)
     local accentColor = CLUDES_GREEN
     local dotted = not (options and options.dot == false)
     local onClick = options and options.onClick
-    local frame = POOL.CreateFrame(onClick and "Button" or "Frame", label, hostFrame)
+    local frame = POOL.CreateFrame(onClick and "Button" or "Frame", label, parent)
     frame:SetHeight(26)
     frame:EnableMouse(onClick and true or false)
     frame:Hide()
@@ -4728,7 +4728,7 @@ function CUI.BuildStatusBadge(hostFrame, textValue, label, options)
 
     local labelText = frame:CreateFontString(nil, "OVERLAY")
     labelText:SetFont(CUI.EXPRESSWAY, 11, (CUI.SlugFlag("OUTLINE, SLUG")) or "OUTLINE")
-    labelText:SetText(textValue)
+    labelText:SetText(text)
     labelText:SetTextColor(accentColor.r, accentColor.g, accentColor.b, 1)
 
     if dotted then
@@ -5311,11 +5311,11 @@ initFrame:SetScript("OnEvent", function(self, evt)
             -- Find the Shop button to anchor below (fall back to Options)
             local anchorButton
             for menuBtn in GameMenuFrame.buttonPool:EnumerateActive() do
-                local textValue = menuBtn:GetText()
-                if textValue == BLIZZARD_STORE then
+                local text = menuBtn:GetText()
+                if text == BLIZZARD_STORE then
                     anchorButton = menuBtn
                     break
-                elseif textValue == GAMEMENU_OPTIONS then
+                elseif text == GAMEMENU_OPTIONS then
                     anchorButton = menuBtn
                 end
             end
@@ -5391,8 +5391,8 @@ initFrame:SetScript("OnEvent", function(self, evt)
             local anchorBottom = anchorButton:GetBottom()
             if anchorBottom then
                 for menuBtn in GameMenuFrame.buttonPool:EnumerateActive() do
-                    local topY = menuBtn:GetTop()
-                    if topY and topY < anchorBottom + 2 then
+                    local top = menuBtn:GetTop()
+                    if top and top < anchorBottom + 2 then
                         local point, relTo, relPoint, posX, posY = menuBtn:GetPoint(1)
                         if point then
                             menuBtn:ClearAllPoints()
@@ -5736,15 +5736,15 @@ initFrame:SetScript("OnEvent", function(self, evt)
                 title = conf.title,
                 description = conf.desc,
                 pages = conf.pages,
-                buildPage = function(pageName, hostFrame, yOffset)
+                buildPage = function(pageName, parent, yOffset)
                     local W = CUI.Widgets
                     local posY = yOffset
                     local _, hgt
 
-                    _, hgt = W:SectionHeader(hostFrame, "APPEARANCE", posY)
+                    _, hgt = W:SectionHeader(parent, "APPEARANCE", posY)
                     posY = posY - hgt
                     _, hgt = W:Toggle(
-                        hostFrame,
+                        parent,
                         "Enable Modern Styling",
                         posY,
                         function() return dT[k].opt1 end,
@@ -5752,7 +5752,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     )
                     posY = posY - hgt
                     _, hgt = W:Slider(
-                        hostFrame,
+                        parent,
                         "Icon Size",
                         posY,
                         16,
@@ -5763,7 +5763,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     )
                     posY = posY - hgt
                     _, hgt = W:Dropdown(
-                        hostFrame,
+                        parent,
                         "Proc Glow Effect",
                         posY,
                         { pulse = "Pulse", flash = "Flash", none = "None" },
@@ -5772,7 +5772,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     )
                     posY = posY - hgt
                     _, hgt = W:Toggle(
-                        hostFrame,
+                        parent,
                         "Show Border",
                         posY,
                         function() return dT[k].opt3 end,
@@ -5780,7 +5780,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     )
                     posY = posY - hgt
                     _, hgt = W:Slider(
-                        hostFrame,
+                        parent,
                         "Border Opacity",
                         posY,
                         0,
@@ -5790,13 +5790,13 @@ initFrame:SetScript("OnEvent", function(self, evt)
                         function(v) dS[k].opacity = v end
                     )
                     posY = posY - hgt
-                    _, hgt = W:Spacer(hostFrame, posY, 20)
+                    _, hgt = W:Spacer(parent, posY, 20)
                     posY = posY - hgt
 
-                    _, hgt = W:SectionHeader(hostFrame, "KEY BINDING TEXT", posY)
+                    _, hgt = W:SectionHeader(parent, "KEY BINDING TEXT", posY)
                     posY = posY - hgt
                     _, hgt = W:Toggle(
-                        hostFrame,
+                        parent,
                         "Show Keybind Text",
                         posY,
                         function() return dT[k].opt2 end,
@@ -5804,7 +5804,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     )
                     posY = posY - hgt
                     _, hgt = W:Slider(
-                        hostFrame,
+                        parent,
                         "Font Size",
                         posY,
                         8,
@@ -5814,7 +5814,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                         function(v) dS[k].font = v end
                     )
                     posY = posY - hgt
-                    _, hgt = W:Dropdown(hostFrame, "Text Position", posY, {
+                    _, hgt = W:Dropdown(parent, "Text Position", posY, {
                         center = "Center",
                         topleft = "Top Left",
                         topright = "Top Right",
@@ -5824,20 +5824,20 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     end)
                     posY = posY - hgt
                     _, hgt = W:Toggle(
-                        hostFrame,
+                        parent,
                         "Abbreviate Text",
                         posY,
                         function() return dT[k].opt4 end,
                         function(v) dT[k].opt4 = v end
                     )
                     posY = posY - hgt
-                    _, hgt = W:Spacer(hostFrame, posY, 20)
+                    _, hgt = W:Spacer(parent, posY, 20)
                     posY = posY - hgt
 
-                    _, hgt = W:SectionHeader(hostFrame, "LAYOUT", posY)
+                    _, hgt = W:SectionHeader(parent, "LAYOUT", posY)
                     posY = posY - hgt
                     _, hgt = W:Slider(
-                        hostFrame,
+                        parent,
                         "Button Spacing",
                         posY,
                         0,
@@ -5850,7 +5850,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     )
                     posY = posY - hgt
                     _, hgt = W:Slider(
-                        hostFrame,
+                        parent,
                         "Global Scale",
                         posY,
                         50,
@@ -5861,7 +5861,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     )
                     posY = posY - hgt
                     _, hgt = W:Toggle(
-                        hostFrame,
+                        parent,
                         "Lock Position",
                         posY,
                         function() return dT[k].opt5 end,
@@ -5869,7 +5869,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     )
                     posY = posY - hgt
                     _, hgt = W:Dropdown(
-                        hostFrame,
+                        parent,
                         "Frame Style",
                         posY,
                         { modern = "Modern", classic = "Classic", minimal = "Minimal" },
@@ -5878,20 +5878,20 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     )
                     posY = posY - hgt
                     _, hgt = W:Toggle(
-                        hostFrame,
+                        parent,
                         "Show in Combat",
                         posY,
                         function() return dT[k].opt6 end,
                         function(v) dT[k].opt6 = v end
                     )
                     posY = posY - hgt
-                    _, hgt = W:Spacer(hostFrame, posY, 20)
+                    _, hgt = W:Spacer(parent, posY, 20)
                     posY = posY - hgt
 
-                    _, hgt = W:SectionHeader(hostFrame, "ADVANCED", posY)
+                    _, hgt = W:SectionHeader(parent, "ADVANCED", posY)
                     posY = posY - hgt
                     _, hgt = W:Toggle(
-                        hostFrame,
+                        parent,
                         "Enable Mouseover Mode",
                         posY,
                         function() return dT[k].opt7 end,
@@ -5899,7 +5899,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     )
                     posY = posY - hgt
                     _, hgt = W:Slider(
-                        hostFrame,
+                        parent,
                         "Border Thickness",
                         posY,
                         1,
@@ -5909,13 +5909,13 @@ initFrame:SetScript("OnEvent", function(self, evt)
                         function(v) dS[k].thickness = v end
                     )
                     posY = posY - hgt
-                    _, hgt = W:Spacer(hostFrame, posY, 20)
+                    _, hgt = W:Spacer(parent, posY, 20)
                     posY = posY - hgt
 
-                    _, hgt = W:SectionHeader(hostFrame, "VISIBILITY", posY)
+                    _, hgt = W:SectionHeader(parent, "VISIBILITY", posY)
                     posY = posY - hgt
                     _, hgt = W:Checkbox(
-                        hostFrame,
+                        parent,
                         "Show in Raids",
                         posY,
                         function() return dC.showInRaid end,
@@ -5923,7 +5923,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     )
                     posY = posY - hgt
                     _, hgt = W:Checkbox(
-                        hostFrame,
+                        parent,
                         "Show in Dungeons",
                         posY,
                         function() return dC.showInDungeon end,
@@ -5931,7 +5931,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     )
                     posY = posY - hgt
                     _, hgt = W:Checkbox(
-                        hostFrame,
+                        parent,
                         "Show in Arena",
                         posY,
                         function() return dC.showInArena end,
@@ -5939,7 +5939,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     )
                     posY = posY - hgt
                     _, hgt = W:Checkbox(
-                        hostFrame,
+                        parent,
                         "Show in Battlegrounds",
                         posY,
                         function() return dC.showInBG end,
@@ -5947,7 +5947,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     )
                     posY = posY - hgt
                     _, hgt = W:Checkbox(
-                        hostFrame,
+                        parent,
                         "Show in Open World",
                         posY,
                         function() return dC.showInWorld end,
@@ -5955,7 +5955,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     )
                     posY = posY - hgt
                     _, hgt = W:Checkbox(
-                        hostFrame,
+                        parent,
                         "Show While Mounted",
                         posY,
                         function() return dC.showWhileMounted end,

@@ -833,7 +833,7 @@ end
 --  color for its level against yours.
 -------------------------------------------------------------------------------
 -- A chat message after a "Name:" prefix starts with a capital letter: the first
--- letter is raised if it is a lower-case ASCII one (links, colour codes and
+-- letter is raised if it is a lower-case ASCII one (links, color codes and
 -- slash commands are left as they are).
 function CUI.SentenceCase(text)
     if type(text) ~= "string" then return text end
@@ -850,7 +850,7 @@ function CUI.GetLevelDifficultyColor(lvl, attackable)
     local mine = UnitEffectiveLevel("player")
     if issecretvalue and issecretvalue(mine) then return nil end
     if CUI.IS_FOREVER then
-        -- WoW Forever's own nameplate rule (the vanilla one): grey past the
+        -- WoW Forever's own nameplate rule (the vanilla one): gray past the
         -- trivial range, green 3+ below, yellow within 2, orange 3-4 above, red 5+.
         local diff = lvl - mine
         local fc
@@ -882,13 +882,13 @@ function CUI.GetLevelColor(unitToken, lvl, includeFriendly)
     if sv and sv(attackable) then return nil end
     return CUI.GetLevelDifficultyColor(lvl, attackable)
 end
-function CUI.ColorText(textValue, red, green, blue)
-    if not red then return textValue end
+function CUI.ColorText(text, red, green, blue)
+    if not red then return text end
     return ("|cff%02x%02x%02x%s|r"):format(
         math.floor(red * 255 + 0.5),
         math.floor(green * 255 + 0.5),
         math.floor(blue * 255 + 0.5),
-        textValue
+        text
     )
 end
 
@@ -1272,32 +1272,32 @@ do
             f._craftExtra, f._craftLeft = nil, nil
             return
         end
-        local leftX = getLeft() or 0
+        local left = getLeft() or 0
         if castID and castID == f._craftCast then
-            leftX = f._craftLeft or leftX
-        elseif f._craftLeft and spellId == f._craftSpell and leftX == f._craftLeft - 1 then
+            left = f._craftLeft or left
+        elseif f._craftLeft and spellId == f._craftSpell and left == f._craftLeft - 1 then
             f._craftDone = f._craftDone + 1
         else
             f._craftDone = 0
         end
-        f._craftLeft, f._craftSpell, f._craftCast = leftX, spellId, castID
-        if leftX == 0 and f._craftDone == 0 then
+        f._craftLeft, f._craftSpell, f._craftCast = left, spellId, castID
+        if left == 0 and f._craftDone == 0 then
             f._craftExtra = nil
             return
         end
         local done = f._craftDone
-        local sum = floor((done + 1 + leftX) * castDur)
-        f._craftExtra = leftX * castDur
+        local sum = floor((done + 1 + left) * castDur)
+        f._craftExtra = left * castDur
         f._craftTotal = sum
         f._craftTotalSuffix = format(" / %d:%02d", floor(sum / 60), sum % 60)
-        f._craftCountSuffix = format(" (%d/%d)", done + 1, done + 1 + leftX)
+        f._craftCountSuffix = format(" (%d/%d)", done + 1, done + 1 + left)
         f._craftSecs = nil
     end
 
     -- Whole batch left (or elapsed / total), repainted once per second.
     function CUI.SetCraftTimerText(f, fontStr, remaining, totalMode)
-        local leftX = (remaining > 0 and remaining or 0) + f._craftExtra
-        local secs = floor(totalMode and (f._craftTotal - leftX) or leftX)
+        local secondsLeft = (remaining > 0 and remaining or 0) + f._craftExtra
+        local secs = floor(totalMode and (f._craftTotal - secondsLeft) or secondsLeft)
         if secs < 0 then secs = 0 end
         if secs ~= f._craftSecs then
             f._craftSecs = secs
@@ -1484,7 +1484,7 @@ do
 
     -- One axis of a tree's grid from its node positions: the first line, the
     -- step, and the last line before any position far beyond the rest. The step
-    -- is the smallest gap between neighbouring positions above a quarter of the
+    -- is the smallest gap between neighboring positions above a quarter of the
     -- median gap: some nodes sit a few units off their line (the hunter's,
     -- paladin's and warlock's trees), and a gap that small is the same line, never
     -- a step of its own (taken as one, it spread a tree over hundreds of rows).
@@ -1547,15 +1547,15 @@ do
         end
         local x0, dx, xLast = GridAxis(xs)
         local y0, dy, yLast = GridAxis(ys)
-        local cells, rowList = {}, 0
+        local cells, rows = {}, 0
         for _, nodeId in ipairs(nodes) do
             local details = infos[nodeId]
             local col = Line(details.posX, x0, dx, xLast)
             local row = Line(details.posY, y0, dy, yLast)
             cells[nodeId] = { col = col, row = row, info = details }
-            rowList = math.max(rowList, row)
+            rows = math.max(rows, row)
         end
-        return cells, rowList + 1
+        return cells, rows + 1
     end
 end
 

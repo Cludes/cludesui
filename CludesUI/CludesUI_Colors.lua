@@ -1,7 +1,7 @@
 if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_ClientGate.lua)
 -------------------------------------------------------------------------------
 --  CludesUI_Colors.lua
---  Class, power and resource colour defaults, the custom-colour cache and
+--  Class, power and resource color defaults, the custom-color cache and
 --  getters, Dark Mode palette and toggles. Loads right after CludesUI_Popups.lua.
 -------------------------------------------------------------------------------
 local CUI = _G.CludesUI
@@ -119,9 +119,9 @@ function CUI.DarkenColor(red, green, blue, frac)
     return red * (1 - frac), green * (1 - frac), blue * (1 - frac)
 end
 
--- Effective in-game custom colours for all rendering consumers (lazy-init). Stored PER
+-- Effective in-game custom colors for all rendering consumers (lazy-init). Stored PER
 -- PROFILE (db.profiles[name].customColors: class / power / classResource / resource).
--- Each colour SECTION of the Colors page picks its own palette source (class, power,
+-- Each color SECTION of the Colors page picks its own palette source (class, power,
 -- classResource; resource rides classResource):
 --   "Apply to All Profiles" ON (default): ONE chosen profile's section (its "Pull
 --        Colors From", default the first profile) shared across EVERY profile.
@@ -131,7 +131,7 @@ end
 -- / colorsPullFrom), which a section with no key of its own still reads -- an account
 -- from before the split resolves exactly as it did, nothing migrated.
 -- Nothing is wiped/restored on a profile switch (the getter just resolves different
--- tables), so a spec-switch colour wipe cannot happen. Missing tables -> defaults.
+-- tables), so a spec-switch color wipe cannot happen. Missing tables -> defaults.
 CUI.COLOR_SECTIONS = { "class", "power", "classResource" }
 CUI._COLOR_SECTION_OF =
     { class = "class", power = "power", classResource = "classResource", resource = "classResource" }
@@ -183,7 +183,7 @@ function CUI.SetColorSectionPullFrom(section, name)
     CludesUIDB.colorsSectionPullFrom[section] = name
 end
 
--- True while any section reads the active profile's own colours (a profile switch
+-- True while any section reads the active profile's own colors (a profile switch
 -- then changes what renders).
 function CUI.AnyColorSectionPerProfile()
     for _, s in ipairs(CUI.COLOR_SECTIONS) do
@@ -192,7 +192,7 @@ function CUI.AnyColorSectionPerProfile()
     return false
 end
 
--- Point every global-mode section at profile `name` (an import that carries colours
+-- Point every global-mode section at profile `name` (an import that carries colors
 -- shows them): its own pointer when it has one, else the shared pointer it reads.
 -- Per-profile sections already read the active profile.
 function CUI.PointColorSectionsAt(name)
@@ -278,7 +278,7 @@ function CUI.GetCustomColorsDB()
     return result
 end
 
--- A section's colour editing locks ONLY in global mode while viewing a profile other
+-- A section's color editing locks ONLY in global mode while viewing a profile other
 -- than its source (editing a dormant palette would mislead). Per-profile mode is always
 -- editable; global mode is editable on the source profile. No section = Class.
 function CUI.IsColorEditingLocked(section)
@@ -294,7 +294,7 @@ end
 --  Dark Mode (per-profile)
 --  One shared palette feeds the Dark Mode look of Unit Frames, Raid Frames and
 --  Resource Bars, plus "darken" amounts that blacken class/power/class-resource
---  colours inside the colour getters below (every consumer gets adjusted values,
+--  colors inside the color getters below (every consumer gets adjusted values,
 --  no per-module logic). Stored at CludesUIDB.profiles[name].darkMode (sibling
 --  of customColors) and ALWAYS the ACTIVE profile's own table -- no "Apply to All
 --  Profiles" redirect. Defaults: #111111 fill @ 90%, #4f4f4f bg @ 100%, zero darken.
@@ -357,7 +357,7 @@ function CUI._RebuildDarkModeCache()
     c.gen = CUI._dmGen
 end
 
--- Dark Mode fill colour (r, g, b, a). Opacity is honoured by Unit Frames and
+-- Dark Mode fill color (r, g, b, a). Opacity is honored by Unit Frames and
 -- Raid Frames; Resource Bars ignore the alpha and keep their own.
 function CUI.GetDarkModeFill()
     local c = CUI._dmCache
@@ -365,18 +365,18 @@ function CUI.GetDarkModeFill()
     return c.fr, c.fg, c.fb, c.fa
 end
 
--- Dark Mode background colour (r, g, b, a). Same opacity rules as the fill.
+-- Dark Mode background color (r, g, b, a). Same opacity rules as the fill.
 function CUI.GetDarkModeBg()
     local c = CUI._dmCache
     if c.gen ~= CUI._dmGen then CUI._RebuildDarkModeCache() end
     return c.br, c.bg, c.bb, c.ba
 end
 
--- Effective-colour cache. Class/power/resource getters run in hot render paths, so the FINAL
--- colours (palette + darken) are precomputed once and served as cached {r,g,b} tables: rebuilt
+-- Effective-color cache. Class/power/resource getters run in hot render paths, so the FINAL
+-- colors (palette + darken) are precomputed once and served as cached {r,g,b} tables: rebuilt
 -- lazily on first read after invalidation, reads are one lookup with zero allocation.
--- Invalidation inputs: ApplyColorsToOUF (the universal "colours changed" chokepoint -- swatch
--- edits, resets, mode toggles, profile switches) and RefreshDarkMode. READ-ONLY derived cache: worst failure is a stale colour.
+-- Invalidation inputs: ApplyColorsToOUF (the universal "colors changed" chokepoint -- swatch
+-- edits, resets, mode toggles, profile switches) and RefreshDarkMode. READ-ONLY derived cache: worst failure is a stale color.
 CUI._colorCache =
     { class = {}, classRaw = {}, power = {}, classResource = {}, resource = {}, classCustomized = {} }
 CUI._colorCacheDirty = true
@@ -435,7 +435,7 @@ function CUI._RebuildColorCache()
     -- BG Power Color Darken: extra blacken for power-COLORED bar backgrounds, kept as a multiplier (not a palette) so it stacks on whatever power color a consumer resolved.
     local bgd = (dm and dm.powerBgDarken) or 0
     CUI._powerBgDarkenFactor = bgd > 0 and math.max(0, 1 - bgd / 100) or 1
-    -- Classes whose effective colour no longer matches Blizzard's default (a swatch edit, or any
+    -- Classes whose effective color no longer matches Blizzard's default (a swatch edit, or any
     -- nonzero class darken). Only these need the restricted-unit recovery below; an untouched
     -- palette leaves the table empty, so that path costs one next() and stops.
     local customized = cache.classCustomized
@@ -457,13 +457,13 @@ function CUI._RebuildColorCache()
     CUI._colorCacheDirty = false
 end
 
--- Modules register a callback re-reading the dark palette and repainting their frames; RefreshDarkMode() runs them all and re-pushes class/power colours via ApplyColorsToOUF.
+-- Modules register a callback re-reading the dark palette and repainting their frames; RefreshDarkMode() runs them all and re-pushes class/power colors via ApplyColorsToOUF.
 CUI._darkModeRefreshers = CUI._darkModeRefreshers or {}
 function CUI.RegisterDarkModeRefresh(func)
     if type(func) == "function" then CUI._darkModeRefreshers[#CUI._darkModeRefreshers + 1] = func end
 end
 function CUI.RefreshDarkMode()
-    -- Darken amounts feed the colour cache; drop it so refreshers + the OUF push below resolve freshly darkened colours.
+    -- Darken amounts feed the color cache; drop it so refreshers + the OUF push below resolve freshly darkened colors.
     CUI.InvalidateColorCache()
     for _, func in ipairs(CUI._darkModeRefreshers) do
         pcall(func)
@@ -514,7 +514,7 @@ function CUI.SetDarkModeAll(enabled, filter)
     if CUI.Conditions_Recheck then CUI.Conditions_Recheck() end
 end
 
--- Class color (custom or default) with Class Color Darken baked in by the cache, so every consumer gets the adjusted colour with no per-module logic. Unknown -> white.
+-- Class color (custom or default) with Class Color Darken baked in by the cache, so every consumer gets the adjusted color with no per-module logic. Unknown -> white.
 function CUI.GetClassColor(classToken)
     if CUI._colorCacheDirty then CUI._RebuildColorCache() end
     return CUI._colorCache.class[classToken] or CUI._COLOR_WHITE
@@ -549,14 +549,14 @@ function CUI.ClassTokenFromLocalized(name)
     return map[name]
 end
 
--- Custom class colour for a unit whose identity is RESTRICTED (target-of-target, focus-target):
+-- Custom class color for a unit whose identity is RESTRICTED (target-of-target, focus-target):
 -- UnitClass hands back a SECRET token there, and a secret cannot be a table key, so the palette
 -- above is unreachable and callers fall back to C_ClassColor.GetClassColor(secretToken) -- right
 -- class, but Blizzard's default shade instead of the user's.
 -- Such a unit is nearly always someone in the group, whose own token IS readable, so the class
 -- can be recovered without ever naming the unit: UnitIsUnit does the identity compare in C (its
 -- answer is itself secret when the comparison is restricted) and C_CurveUtil picks between two
--- colour components from that secret boolean, also in C. Lua only ever handles opaque values.
+-- color components from that secret boolean, also in C. Lua only ever handles opaque values.
 -- Returns ok, r, g, b -- ok is a PLAIN boolean, r/g/b may be SECRET numbers: feed them straight
 -- to a setter, never inspect or do arithmetic on them.
 --
@@ -564,13 +564,13 @@ end
 -- this unit me?" (CanCompareUnitTokens true, UnitIsUnit a SECRET boolean) and REFUSES every
 -- other pairing (CanCompareUnitTokens false, UnitIsUnit returns nil, both argument orders).
 -- Refuses by returning nothing, not by erroring, which is why the loop below type-checks the
--- answer instead of trusting it. So in practice this recovers the colour when the restricted
+-- answer instead of trusting it. So in practice this recovers the color when the restricted
 -- unit is the player, and other group members keep Blizzard's shade -- knowing WHICH other
 -- player an enemy is on is the exact fact the restriction exists to hide. The roster loop is
 -- kept general rather than hardcoded to "player" so it starts working if that ever relaxes.
 --
 -- Which group members are worth comparing against only changes on a roster or palette edit, so
--- the list is cached as a flat unit/colour array (no per-call allocation, no per-call UnitClass
+-- the list is cached as a flat unit/color array (no per-call allocation, no per-call UnitClass
 -- or token concat). Only the compares themselves have to run live.
 CUI._restrictedCandidates = {}
 CUI._restrictedCandidatesDirty = true
@@ -617,7 +617,7 @@ function CUI.GetClassColorForRestrictedUnit(unitToken, secretClassToken)
     if CUI._restrictedCandidatesDirty then CUI._RebuildRestrictedCandidates() end
     local candidates = CUI._restrictedCandidates
     local total = #candidates
-    -- Nobody around wears a customised colour: let the caller take Blizzard's shade unchanged.
+    -- Nobody around wears a customized color: let the caller take Blizzard's shade unchanged.
     if total == 0 then return false end
     local base = C_ClassColor.GetClassColor(secretClassToken)
     if not base then return false end
@@ -727,7 +727,7 @@ end
 -- its frames spawn, where repainting every module would change nothing (each paints
 -- the current palette as it builds).
 function CUI.SyncUFColors()
-    -- Drop the effective-colour cache; the GetClassColor/GetPowerColor reads below
+    -- Drop the effective-color cache; the GetClassColor/GetPowerColor reads below
     -- rebuild it from the palette + darken.
     CUI.InvalidateColorCache()
     -- NEVER modify _G.RAID_CLASS_COLORS: taint.
@@ -759,7 +759,7 @@ end
 
 -- Apply custom class colors to oUF (call after settings change)
 function CUI.ApplyColorsToOUF()
-    -- Universal "colours changed" entry point (swatch edits, resets, global-mode toggle,
+    -- Universal "colors changed" entry point (swatch edits, resets, global-mode toggle,
     -- Pull Colors From, profile switches).
     -- 1. The unit-frame engine's shared color objects, then a repaint of its frames.
     CUI.SyncUFColors()
@@ -774,7 +774,7 @@ function CUI.ApplyColorsToOUF()
             end
         end
         -- Friendly full plates repaint through the module, which respects Class
-        -- Colored Health Bar being off and repaints class-coloured names and
+        -- Colored Health Bar being off and repaints class-colored names and
         -- guild lines too.
         if ns_NP.RefreshFriendlyColors then ns_NP.RefreshFriendlyColors(true) end
     end

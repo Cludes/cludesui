@@ -76,7 +76,7 @@ function CUI.ClampPopupToScreen(dialog, w, h)
     dialog:SetScale(dialog:GetScale() * fit)
 end
 
--- Announcement popup shell: full-screen dimmer (name.."Dimmer") and a centred panel
+-- Announcement popup shell: full-screen dimmer (name.."Dimmer") and a centered panel
 -- (name.."Popup") with a rounded 1 px outline (popup._brd) and Escape handling. opts: w, h;
 -- bump (PopupBump mult; nil = caller scales both frames later); strata; dimAlpha; bg {r,g,b};
 -- edge {r,g,b,a}; clamp (ClampPopupToScreen); onEscape (nil = Escape is only swallowed);
@@ -145,7 +145,7 @@ end
 
 -- Announcement action button, 38 tall: primary is bright, secondary dim. opts: w;
 -- secondary; hoverA (secondary border alpha on hover); hoverRGB {r,g,b} (secondary
--- hovers to that colour instead, border alpha 0.95); square (the square outline,
+-- hovers to that color instead, border alpha 0.95); square (the square outline,
 -- for a window that is square by design). The caller anchors it.
 function CUI.MakeActionButton(parent, font, text, red, green, blue, options)
     local secondary, hoverRGB = options.secondary, options.hoverRGB
@@ -187,12 +187,12 @@ end
 
 -- Dialog button (confirm and input dialogs, and a few windows that match
 -- them): 125 x 27, a label and an outline that ease from their resting
--- colours to their hover colours in 0.1 s, over a faint wash of the outline's
--- colour that brightens with them. Colours are given as four RGBA groups:
+-- colors to their hover colors in 0.1 s, over a faint wash of the outline's
+-- color that brightens with them. Colors are given as four RGBA groups:
 -- label, label on hover, outline, outline on hover. square (optional): a
 -- square outline, for a window that is square by design.
 -- Exposes btn._lbl, btn._resetAnim() (snap back to resting) and
--- btn._setColors(...) (new colours, same order; repaints where it is).
+-- btn._setColors(...) (new colors, same order; repaints where it is).
 local POPUP_BTN_W, POPUP_BTN_H, POPUP_BTN_FADE = 125, 27, 0.1
 
 function CUI.MakePopupButton(parent, point, relTo, relPoint, x, y, ...)
@@ -227,7 +227,7 @@ function CUI.MakePopupButton(parent, point, relTo, relPoint, x, y, ...)
             lerp(col[11], col[15], t),
             lerp(col[12], col[16], t)
         )
-        -- A dark base with the outline's colour coming through as it lights up.
+        -- A dark base with the outline's color coming through as it lights up.
         wash:SetColorTexture(
             lerp(0, col[13], 0.08 * t),
             lerp(0, col[14], 0.08 * t),
@@ -398,7 +398,7 @@ local function MakePopupCheckbox(dialog, width)
     dialog._cbLabel = cbLabel
 end
 
--- Shows the checkbox row unchecked with its label, its centre y above the
+-- Shows the checkbox row unchecked with its label, its center y above the
 -- popup's bottom edge (the confirm dialog's layout then places it again).
 local function ShowPopupCheckbox(dialog, label, y)
     local EG = CLUDES_GREEN
@@ -1103,7 +1103,7 @@ end
 --          in previewColor) and a hint line. complete(text, cursor) returns
 --          items { text, label, desc, detail }, from, to: a suggestion list under the input
 --          (Up/Down select, Tab inserts, Esc closes it). messageSize sets the message size,
---          messageColor { r, g, b[, a] } its colour (a red note). warning adds an
+--          messageColor { r, g, b[, a] } its color (a red note). warning adds an
 --          orange line under the input, redWarning a red one below it. numeric takes digits
 --          only. validate(text) runs on a confirm: a message it returns shows in red under
 --          the input and keeps the popup open. checkbox (a label) adds a box above the
@@ -1357,7 +1357,7 @@ function CUI:ShowInputPopup(options)
         statusLabel:SetWordWrap(false)
         dialog._statusLabel = statusLabel
 
-        -- Optional checkbox (above the buttons, centred)
+        -- Optional checkbox (above the buttons, centered)
         MakePopupCheckbox(dialog, POPUP_W - 60)
 
         -- Optional scale/resolution mismatch warning (red, shown below the orange warning)
@@ -1569,10 +1569,10 @@ function CUI:ShowInputPopup(options)
     dialog._info._tip = options.infoTooltip
     dialog._info._tipOpts = options.infoTooltipOpts
     dialog._info:SetShown(options.infoTooltip ~= nil)
-    -- Optional colour swatch left of the input (opts.swatch = { get, onClick,
+    -- Optional color swatch left of the input (opts.swatch = { get, onClick,
     -- tooltip }), built on its first use. It is painted from get() -> r, g, b
     -- as the popup shows and each time the caller's onClick(swatch, repaint)
-    -- calls repaint(). The caller opens the colour picker, and an open one
+    -- calls repaint(). The caller opens the color picker, and an open one
     -- closes with the popup: before a confirm runs its callback, and when the
     -- popup is dismissed (so the picker's own cancel comes first).
     local sw = options.swatch
@@ -1628,7 +1628,7 @@ function CUI:ShowInputPopup(options)
     dialog._placeholder:SetText(CUI.L(options.placeholder or "Enter name..."))
     dialog._cancelBtn._lbl:SetText(CUI.L(options.cancelText or "Cancel"))
     dialog._confirmBtn._lbl:SetText(CUI.L(options.confirmText or "Save"))
-    -- Single-button mode (a copy box): hide Cancel, centre the confirm button.
+    -- Single-button mode (a copy box): hide Cancel, center the confirm button.
     dialog._cancelBtn:SetShown(not options.hideCancel)
     dialog._confirmBtn:ClearAllPoints()
     if options.hideCancel then
@@ -1691,7 +1691,7 @@ function CUI:ShowInputPopup(options)
     dialog._msg:SetFont(CUI.EXPRESSWAY, options.messageSize or 12, "")
     local mc = options.messageColor or DIM_TEXT
     dialog._msg:SetTextColor(mc.r, mc.g, mc.b, mc.a or 1)
-    -- Optional preview block under the input (opts.preview), centred, one line
+    -- Optional preview block under the input (opts.preview), centered, one line
     -- each at a fixed height so typing never re-lays out the popup; the
     -- suggestion list (opts.complete) floats over it.
     local belowH = 0

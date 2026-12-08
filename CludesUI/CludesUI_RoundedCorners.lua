@@ -24,8 +24,8 @@ local CUI = CludesUI
 --                  bars that join one above the other)
 --  The opts tables are only read during the call, so callers may reuse them;
 --  at radius 0 no opts are needed.
---  CludesUI.RoundedBorderColor(border, r, g, b, a) recolours the ring of a
---  border painted without CludesUI.SetBorderStyleColor (which recolours it
+--  CludesUI.RoundedBorderColor(border, r, g, b, a) recolors the ring of a
+--  border painted without CludesUI.SetBorderStyleColor (which recolors it
 --  on its own).
 --  CludesUI.RoundedSetCorners(owner, corners) moves only the round corners
 --  of an owner whose other inputs (radius, style, rect, border, clip, roots,
@@ -146,10 +146,10 @@ function CUI.RoundedStyleOK(style) return STYLE_OK[style or "solid"] == true end
 -- Options: appends the four corner toggles of a Corner Radius cog to rows.
 -- get / set read and write the round corners bits (nil reads as all).
 local CORNER_LABELS = { "Top Left", "Top Right", "Bottom Left", "Bottom Right" }
-function CUI.RoundedCornerRows(rowList, get, set)
+function CUI.RoundedCornerRows(rows, get, set)
     for idx = 1, 4 do
         local b = CORNERS[idx].bit
-        rowList[#rowList + 1] = {
+        rows[#rows + 1] = {
             type = "toggle",
             label = CORNER_LABELS[idx],
             get = function() return bit.band(get() or ALL_CORNERS, b) ~= 0 end,
@@ -159,14 +159,14 @@ function CUI.RoundedCornerRows(rowList, get, set)
             end,
         }
     end
-    return rowList
+    return rows
 end
 
 -- Options: the Join toggle for a bar that can sit right above or below its
 -- partner (a detached power bar, a nameplate cast bar). applies() returns
 -- true while the toggle applies; nil = always.
-function CUI.RoundedJoinRow(rowList, labelText, tooltip, get, set, applies, need)
-    rowList[#rowList + 1] = {
+function CUI.RoundedJoinRow(rows, labelText, tooltip, get, set, applies, need)
+    rows[#rows + 1] = {
         type = "toggle",
         label = labelText,
         tooltip = tooltip,
@@ -175,7 +175,7 @@ function CUI.RoundedJoinRow(rowList, labelText, tooltip, get, set, applies, need
         disabled = applies and function() return not applies() end or nil,
         disabledTooltip = need,
     }
-    return rowList
+    return rows
 end
 
 -- Two bars joined one above the other share one outline: the upper bar takes
@@ -330,15 +330,15 @@ local function SolidParts(state, container)
     -- frame, at the body's scale.
     local host = container
     if container.IsIgnoringParentScale and container:IsIgnoringParentScale() then
-        local hostFrame = container:GetParent()
-        host = CreateFrame("Frame", nil, hostFrame)
+        local parent = container:GetParent()
+        host = CreateFrame("Frame", nil, parent)
         host:SetAllPoints(container)
         host:EnableMouse(false)
         -- Kept with its container: on a frame of the options page pool it
         -- rides that frame as the container does (CludesUI_PixelPerfect.lua),
         -- hidden at its reset and never handed out; SolidOn shows it again.
         local attach = POOL.Attach
-        if attach then attach(hostFrame, host) end
+        if attach then attach(parent, host) end
         shadow.layer = host
     end
     local fillTex = host:CreateTexture(nil, "OVERLAY", nil, 7)
@@ -540,19 +540,19 @@ local function GlowOn(state, edgeTex, backdrop, cornerRadius)
         -- The sides: band wide, centered on the outline (E / 2 in from the
         -- glow's edge), from one corner's run to the other's.
         local e, o = glowTex.edge, (E - band) / 2
-        local topY, bottom, leftX, right = e[1], e[2], e[3], e[4]
-        topY:ClearAllPoints()
-        topY:SetPoint("TOPLEFT", frame, "TOPLEFT", runs[1], -o)
-        topY:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -runs[2], -o)
-        topY:SetHeight(band)
+        local top, bottom, left, right = e[1], e[2], e[3], e[4]
+        top:ClearAllPoints()
+        top:SetPoint("TOPLEFT", frame, "TOPLEFT", runs[1], -o)
+        top:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -runs[2], -o)
+        top:SetHeight(band)
         bottom:ClearAllPoints()
         bottom:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", runs[3], o)
         bottom:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -runs[4], o)
         bottom:SetHeight(band)
-        leftX:ClearAllPoints()
-        leftX:SetPoint("TOPLEFT", frame, "TOPLEFT", o, -runs[1])
-        leftX:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", o, runs[3])
-        leftX:SetWidth(band)
+        left:ClearAllPoints()
+        left:SetPoint("TOPLEFT", frame, "TOPLEFT", o, -runs[1])
+        left:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", o, runs[3])
+        left:SetWidth(band)
         right:ClearAllPoints()
         right:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -o, -runs[2])
         right:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -o, runs[4])
@@ -796,7 +796,7 @@ end
 -- stadium h px tall with round ends of radius h / 2, sliced, so drawn on a
 -- pixel layer at any width; CludesUI.SetCircleArt(tex, d), a circle d px
 -- across, unsliced, so on any frame where the region is d px square. White:
--- the colour is the texture's vertex colour.
+-- the color is the texture's vertex color.
 local WEAK_K = { __mode = "k" }
 local layers = setmetatable({}, WEAK_K) -- layer frame -> layer object
 local PILL = PathTable("pill-%d.tga")
@@ -824,7 +824,7 @@ function CUI.SetCircleArt(texture, d)
     texture:SetTexture(CIRCLE[d])
 end
 
--- The layer's edges on whole pixels: a parent centred on its row or header
+-- The layer's edges on whole pixels: a parent centered on its row or header
 -- can sit half a pixel off the grid, which spread a 1 px outline over two.
 -- Each edge moves to its nearest pixel (offsets in layer units = pixels).
 local function SeatLayer(Lay, drawLayer, scale)
@@ -886,14 +886,14 @@ local function FitNewLayers()
     end
 end
 
-function CUI.MakePixelLayer(hostFrame, fit)
-    local drawLayer = POOL.CreateFrame("Frame", nil, hostFrame)
+function CUI.MakePixelLayer(host, fit)
+    local drawLayer = POOL.CreateFrame("Frame", nil, host)
     drawLayer:SetIgnoreParentScale(true)
-    drawLayer:SetAllPoints(hostFrame)
-    drawLayer:SetFrameLevel(hostFrame:GetFrameLevel() + 1)
+    drawLayer:SetAllPoints(host)
+    drawLayer:SetFrameLevel(host:GetFrameLevel() + 1)
     drawLayer:EnableMouse(false)
     local Lay =
-        { _frame = drawLayer, parent = hostFrame, fit = fit, gen = PoolDress(drawLayer), Fit = FitLayer }
+        { _frame = drawLayer, parent = host, fit = fit, gen = PoolDress(drawLayer), Fit = FitLayer }
     layers[drawLayer] = Lay
     drawLayer:SetScript("OnShow", LayerOnShow)
     newLayers[#newLayers + 1] = Lay
@@ -939,7 +939,7 @@ end
 
 local function OutlineSetColor(self, red, green, blue, a) self._fill:SetVertexColor(red, green, blue, a or 1) end
 
--- o:SetCover(r, g, b): an opaque fill in the colour the control sits on,
+-- o:SetCover(r, g, b): an opaque fill in the color the control sits on,
 -- under the outline, over its band and the corners outside it. A control of
 -- stacked layers drawn square below it then reads rounded with its edge
 -- blended once, where masks on each layer let the lower ones show through.
@@ -957,8 +957,8 @@ end
 -- The radius in whole pixels from the parent's scale (at most what the height
 -- holds) and the body's radius in the parent's units.
 local function FitOutline(o, scale)
-    local hostFrame = o.parent
-    local halfSize = HalfSide(hostFrame)
+    local parent = o.parent
+    local halfSize = HalfSide(parent)
     -- No radius named: the house corner for this size, read at each fit (the
     -- parent may not have been laid out when the outline was made).
     if o.autoRadius then o.radius = HouseRadius(halfSize) end
@@ -1136,7 +1136,7 @@ local function MaskWhenLoaded(texture, m)
 end
 
 -- The outline's inner shape in the parent's units, made once: 1 unit in
--- with a radius 1 unit smaller, the same arc centres, so what it masks
+-- with a radius 1 unit smaller, the same arc centers, so what it masks
 -- follows the outline's corners as its sides do.
 local function InnerMask(o)
     local innerMask = o.innerMask
@@ -1151,8 +1151,8 @@ local function InnerMask(o)
     return innerMask
 end
 
-function CUI.MakeRoundedBorder(hostFrame, red, green, blue, a, body, cornerRadius, clip, width)
-    local o = CUI.MakePixelLayer(hostFrame, FitOutline)
+function CUI.MakeRoundedBorder(parent, red, green, blue, a, body, cornerRadius, clip, width)
+    local o = CUI.MakePixelLayer(parent, FitOutline)
     local drawLayer = o._frame
     local fillTex = drawLayer:CreateTexture(nil, "BORDER", nil, 7)
     fillTex:SetAllPoints(drawLayer)
@@ -1168,8 +1168,8 @@ function CUI.MakeRoundedBorder(hostFrame, red, green, blue, a, body, cornerRadiu
     o.radius = cornerRadius or (clip and OUTLINE_RADIUS or CONTROL_RADIUS)
     o.autoRadius = (cornerRadius == nil and not clip) or nil
     if body then
-        local bm = hostFrame:CreateMaskTexture()
-        bm:SetAllPoints(hostFrame)
+        local bm = parent:CreateMaskTexture()
+        bm:SetAllPoints(parent)
         o.body, o.bodyMask = body, bm
     end
     if clip then
@@ -1187,7 +1187,7 @@ end
 -- 1 x 1 and takes the radius as given). The mask is the parent's, so body
 -- is the parent's texture or a descendant's; it keeps the mask through
 -- SetColorTexture. Returns the mask.
-function CUI.RoundBody(hostFrame, body, cornerRadius)
+function CUI.RoundBody(parent, body, cornerRadius)
     local halfSize = HalfSide(body)
     cornerRadius = cornerRadius or HouseRadius(halfSize)
     if halfSize and halfSize > 1 then
@@ -1195,7 +1195,7 @@ function CUI.RoundBody(hostFrame, body, cornerRadius)
         if cornerRadius > cap then cornerRadius = cap end
     end
     if cornerRadius < 1 then return end
-    local mask = hostFrame:CreateMaskTexture()
+    local mask = parent:CreateMaskTexture()
     mask:SetAllPoints(body)
     SetRounded(mask, cornerRadius, ALL_CORNERS, "CLAMPTOBLACKADDITIVE")
     AddMask(body, mask)
@@ -1206,7 +1206,7 @@ end
 -- settings card. A fill (default 0.062, 0.070, 0.082 at bgA 0.5) under a
 -- rounded 1 px white outline at brdA (0.12). accentH: an accent bar down the
 -- card's left edge, accentH thick, on the outline's pixel layer under its
--- inner shape (sharp, ends follow the corners); the caller colours it. Returns the outline with o.bg, o.accent
+-- inner shape (sharp, ends follow the corners); the caller colors it. Returns the outline with o.bg, o.accent
 -- and o:Clip(tex), masking a texture of parent or a descendant to the
 -- inside of the outline (a side strip, a hover fill).
 local CARD_R, CARD_G, CARD_B = 0.062, 0.070, 0.082
@@ -1226,11 +1226,11 @@ end
 
 local function CardClip(o, texture) MaskWhenLoaded(texture, InnerMask(o)) end
 
-function CUI.MakeRoundedCard(hostFrame, brdA, bgA, accentH, red, green, blue)
-    local backdrop = hostFrame:CreateTexture(nil, "BACKGROUND")
+function CUI.MakeRoundedCard(parent, brdA, bgA, accentH, red, green, blue)
+    local backdrop = parent:CreateTexture(nil, "BACKGROUND")
     backdrop:SetAllPoints()
     backdrop:SetColorTexture(red or CARD_R, green or CARD_G, blue or CARD_B, bgA or 0.5)
-    local o = CUI.MakeRoundedBorder(hostFrame, 1, 1, 1, brdA or 0.12, backdrop)
+    local o = CUI.MakeRoundedBorder(parent, 1, 1, 1, brdA or 0.12, backdrop)
     o.bg, o.Clip = backdrop, CardClip
     if accentH then
         -- One unit is one pixel on the layer, as the outline's hole.
@@ -1252,9 +1252,9 @@ end
 --  manager pages and popups that draw their own.
 --
 --  OutlineButton(btn, bg, primary): a square button, dark with an outline and
---  text in the accent colour (primary) or grey; hover adds a faint wash and
+--  text in the accent color (primary) or gray; hover adds a faint wash and
 --  brightens the outline. Takes over the button's OnEnter/OnLeave, so call it
---  only on a button whose hover did nothing but recolour it. The label is the
+--  only on a button whose hover did nothing but recolor it. The label is the
 --  button's first FontString.
 --
 --  CardSidebar(outer, bg): a manager sidebar as a card: faint body, an

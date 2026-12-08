@@ -204,7 +204,7 @@ CUI_NS.unlockParts.Movers = function(LM)
     end
 
     -- Clickable row: a highlight texture and a left label. Comes back with no
-    -- scripts, the highlight clear, the label idle grey, anchored on its left only
+    -- scripts, the highlight clear, the label idle gray, anchored on its left only
     -- and wrapping, and the arrow, check box and flyout of an earlier use hidden.
     function MenuPool.Item(dropMenu, posY, hgt)
         local pool = dropMenu._pool
@@ -246,7 +246,7 @@ CUI_NS.unlockParts.Movers = function(LM)
 
     -- Check box on a pooled row's left (the suite's checkbox look, filled in the
     -- menu's linked orange while checked); the label moves to its right. dim
-    -- greys the box on a row that cannot be picked.
+    -- grays the box on a row that cannot be picked.
     function MenuPool.Check(entry, checked, dim)
         local checkBox = entry._check
         if not checkBox then
@@ -293,7 +293,7 @@ CUI_NS.unlockParts.Movers = function(LM)
     end
 
     -- Label row with an optional edit box on its right. The label comes back idle
-    -- grey and wrapping; the box enabled, white, unfocused and without hover
+    -- gray and wrapping; the box enabled, white, unfocused and without hover
     -- scripts. The caller sets the box's numeric mode, letter cap, value and keys.
     function MenuPool.Field(dropMenu, posY, hgt, withBox)
         local pool = dropMenu._pool
@@ -1017,7 +1017,7 @@ CUI_NS.unlockParts.Movers = function(LM)
             AnimateHoverTo(0)
         end
 
-        local function ShowPickText(textValue)
+        local function ShowPickText(text)
             wmBtn:Hide()
             hmBtn:Hide()
             atBtn:Hide()
@@ -1031,7 +1031,7 @@ CUI_NS.unlockParts.Movers = function(LM)
             nameText:ClearAllPoints()
             nameText:SetPoint("CENTER", handle, "CENTER", 0, LABEL_Y_NORMAL)
             nameText:SetAlpha(0)
-            pickText:SetText(CUI.L(textValue))
+            pickText:SetText(CUI.L(text))
             pickText:Show()
         end
 
@@ -3363,12 +3363,12 @@ CUI_NS.unlockParts.Movers = function(LM)
             titleDiv:SetPoint("TOPRIGHT", snapList, "TOPRIGHT", -1, rowOffset - 2)
             rowOffset = rowOffset - 5
 
-            local function MakeItem(hostFrame, textValue, onClick, isSelected)
-                local menuItem = CreateFrame("Button", nil, hostFrame)
+            local function MakeItem(parent, text, onClick, isSelected)
+                local menuItem = CreateFrame("Button", nil, parent)
                 menuItem:SetHeight(ITEM_H)
-                menuItem:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", 1, rowOffset)
-                menuItem:SetPoint("TOPRIGHT", hostFrame, "TOPRIGHT", -1, rowOffset)
-                menuItem:SetFrameLevel(hostFrame:GetFrameLevel() + 2)
+                menuItem:SetPoint("TOPLEFT", parent, "TOPLEFT", 1, rowOffset)
+                menuItem:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -1, rowOffset)
+                menuItem:SetFrameLevel(parent:GetFrameLevel() + 2)
                 menuItem:RegisterForClicks("AnyUp")
                 local highlight = menuItem:CreateTexture(nil, "ARTWORK")
                 highlight:SetAllPoints()
@@ -3378,7 +3378,7 @@ CUI_NS.unlockParts.Movers = function(LM)
                 labelFS:SetTextColor(0.75, 0.75, 0.75, 0.9)
                 labelFS:SetJustifyH("LEFT")
                 labelFS:SetPoint("LEFT", menuItem, "LEFT", 10, 0)
-                labelFS:SetText(CUI.L(textValue))
+                labelFS:SetText(CUI.L(text))
                 if isSelected then
                     highlight:SetColorTexture(1, 1, 1, 0.04)
                     labelFS:SetTextColor(1, 1, 1, 1)
@@ -4070,10 +4070,10 @@ CUI_NS.unlockParts.Movers = function(LM)
                 then
                     local XROW_H = 22
                     local function ExtraText(dim) return tostring(CUI.GetMatchExtra(dim, barId) or 0) end
-                    local function MakeExtraRow(textValue, dim)
+                    local function MakeExtraRow(text, dim)
                         local _, labelFS, checkBox = MenuPool.Field(gearMenu, rowOffset, XROW_H, true)
                         labelFS:SetWordWrap(false)
-                        labelFS:SetText(textValue)
+                        labelFS:SetText(text)
                         checkBox:SetNumeric(false)
                         checkBox:SetMaxLetters(4)
                         checkBox:SetText(ExtraText(dim))
@@ -4114,11 +4114,11 @@ CUI_NS.unlockParts.Movers = function(LM)
                 if aiM and aiM.target and not InCombatLockdown() then
                     local AROW_H = 22
                     local tgtName = LM.GetBarLabel(aiM.target) or aiM.target
-                    local function MakeAnchorRow(textValue, withBox)
+                    local function MakeAnchorRow(text, withBox)
                         local rowFrame, labelFS, checkBox =
                             MenuPool.Field(gearMenu, rowOffset, AROW_H, withBox)
                         labelFS:SetWordWrap(false)
-                        labelFS:SetText(textValue)
+                        labelFS:SetText(text)
                         rowOffset = rowOffset - AROW_H
                         return rowFrame, labelFS, checkBox
                     end
@@ -4146,8 +4146,8 @@ CUI_NS.unlockParts.Movers = function(LM)
                         return math.floor(v + 0.5)
                     end
                     local function OffsetLabel(key) return tostring(OffsetPx(key)) end
-                    local function MakeOffsetRow(textValue, key)
-                        local _, _, checkBox = MakeAnchorRow(textValue, true)
+                    local function MakeOffsetRow(text, key)
+                        local _, _, checkBox = MakeAnchorRow(text, true)
                         checkBox:SetNumeric(false)
                         checkBox:SetMaxLetters(6)
                         checkBox:SetText(OffsetLabel(key))
@@ -4231,13 +4231,13 @@ CUI_NS.unlockParts.Movers = function(LM)
             rowOffset = rowOffset - ITEM_H
 
             -- Helper: menu action item
-            local function NewActionLink(textValue, onClick, hoverFullText)
+            local function NewActionLink(text, onClick, hoverFullText)
                 local menuItem, highlight, labelFS = MenuPool.Item(gearMenu, rowOffset, ITEM_H)
                 -- Cap the label at the row width, ending 5px before the row edge,
                 -- so long dynamic labels truncate instead of spilling past the menu.
                 labelFS:SetPoint("RIGHT", menuItem, "RIGHT", -5, 0)
                 labelFS:SetWordWrap(false)
-                labelFS:SetText(CUI.L(textValue))
+                labelFS:SetText(CUI.L(text))
                 menuItem:SetScript("OnEnter", function()
                     highlight:SetColorTexture(1, 1, 1, 0.08)
                     labelFS:SetTextColor(1, 1, 1, 1)
@@ -4408,7 +4408,7 @@ CUI_NS.unlockParts.Movers = function(LM)
                 end
                 -- The side says where the element sits relative to the strip, so it is
                 -- the opposite of the edge it hugs; opp is the edge across the screen,
-                -- which a checked edge greys out. The last row carries no key: it
+                -- which a checked edge grays out. The last row carries no key: it
                 -- clears the links, which is what centered means here -- the element
                 -- follows the screen center again, like every unanchored element.
                 local EDGE_ITEMS = {
@@ -4763,9 +4763,9 @@ CUI_NS.unlockParts.Movers = function(LM)
                     local OV_ARROW = "Interface\\AddOns\\CludesUI\\media\\icons\\right-arrow.png"
                     local ovOpenSub -- only one override subnav open at a time
 
-                    local function OvSubRow(flyout, rsY, textValue, onClick)
+                    local function OvSubRow(flyout, rsY, text, onClick)
                         local subItem, subHighlight, subLabel = MenuPool.Item(flyout, rsY, ITEM_H)
-                        subLabel:SetText(textValue)
+                        subLabel:SetText(text)
                         subItem:SetScript("OnEnter", function()
                             subHighlight:SetColorTexture(1, 1, 1, 0.08)
                             subLabel:SetTextColor(1, 1, 1, 1)
@@ -4783,11 +4783,11 @@ CUI_NS.unlockParts.Movers = function(LM)
 
                     -- Parent row with a right arrow; entries rebuilt on every
                     -- hover ({ text, fn } rows, { text, title = true } headers).
-                    local function OvSubnavItem(textValue, buildEntries)
+                    local function OvSubnavItem(text, buildEntries)
                         local menuItem, highlight, labelFS = MenuPool.Item(gearMenu, rowOffset, ITEM_H)
                         labelFS:SetPoint("RIGHT", menuItem, "RIGHT", -20, 0)
                         labelFS:SetWordWrap(false)
-                        labelFS:SetText(CUI.L(textValue))
+                        labelFS:SetText(CUI.L(text))
                         local arrow = MenuPool.Arrow(menuItem, OV_ARROW, 0.5)
                         local function ShowSub()
                             local flyout = menuItem._sub

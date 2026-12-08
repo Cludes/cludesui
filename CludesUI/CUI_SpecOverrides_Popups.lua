@@ -202,7 +202,7 @@ function CUI.SpecOverrides_SetupButton(button)
     specButton = button
     -- A square chip the height of the search field beside it, drawn in code:
     -- one sheet laid over another (an override sits on top of a setting), the
-    -- top sheet in the accent colour.
+    -- top sheet in the accent color.
     button:SetSize(28, 28)
     local backing = CUI.SolidTex(button, "BACKGROUND", 1, 1, 1, 0.04)
     backing:SetAllPoints()
@@ -437,11 +437,11 @@ local function ShowNameIconPopup(specIDs, isEditing)
                 dialog:Hide()
                 return
             end
-            local ident = NextGroupId()
+            local groupID = NextGroupId()
             local label = dialog._nameBox:GetText()
-            if not label or label == "" then label = L("Group") .. " " .. ident end
+            if not label or label == "" then label = L("Group") .. " " .. groupID end
             local group = {
-                id = ident,
+                id = groupID,
                 name = label,
                 icon = dialog._selectedIcon or { kind = "role", key = "DAMAGER" },
                 specs = specList,
@@ -526,17 +526,17 @@ local cardsDialog
 
 -- Card rows are pooled by position on the popup (parent._cards; parent._cardN is the
 -- next one RefreshCardsPopup lays out), and every per-card piece is re-applied here.
-local function BuildCardRow(hostFrame, posY, options)
-    local cards = hostFrame._cards
+local function BuildCardRow(parent, posY, options)
+    local cards = parent._cards
     if not cards then
         cards = {}
-        hostFrame._cards = cards
+        parent._cards = cards
     end
-    local num = (hostFrame._cardN or 0) + 1
-    hostFrame._cardN = num
+    local num = (parent._cardN or 0) + 1
+    parent._cardN = num
     local line = cards[num]
     if not line then
-        line = CreateFrame("Button", nil, hostFrame)
+        line = CreateFrame("Button", nil, parent)
         local highlight = line:CreateTexture(nil, "HIGHLIGHT")
         highlight:SetAllPoints()
         highlight:SetColorTexture(1, 1, 1, 0.05)
@@ -550,9 +550,9 @@ local function BuildCardRow(hostFrame, posY, options)
         line._nameFS = label
         cards[num] = line
     end
-    line:SetSize(hostFrame:GetWidth() - 20, 40)
+    line:SetSize(parent:GetWidth() - 20, 40)
     line:ClearAllPoints()
-    line:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", 10, posY)
+    line:SetPoint("TOPLEFT", parent, "TOPLEFT", 10, posY)
     line:SetAlpha(1)
     line:Show()
     local brd = line._brd
@@ -745,11 +745,11 @@ local function SetGroupSpecs(group, newSpecs)
     CUI.SpecOverrides_HarvestBmLayout()
     CUI.SpecOverrides_HarvestDmLayout()
     local oldSet, newSet = {}, {}
-    for _, ident in ipairs(group.specs or {}) do
-        oldSet[ident] = true
+    for _, specID in ipairs(group.specs or {}) do
+        oldSet[specID] = true
     end
-    for _, ident in ipairs(newSpecs) do
-        newSet[ident] = true
+    for _, specID in ipairs(newSpecs) do
+        newSet[specID] = true
     end
     local seed = group.specs and group.specs[1]
     for _, record in ipairs(GetStore() or {}) do
@@ -757,18 +757,18 @@ local function SetGroupSpecs(group, newSpecs)
             -- capture the group's canonical values BEFORE removals (the seed
             -- member itself may be leaving)
             local seedMap = seed and record.values[seed]
-            for ident in pairs(oldSet) do
-                if not newSet[ident] then record.values[ident] = nil end
+            for specID in pairs(oldSet) do
+                if not newSet[specID] then record.values[specID] = nil end
             end
-            for _, ident in ipairs(newSpecs) do
-                if not oldSet[ident] then
+            for _, specID in ipairs(newSpecs) do
+                if not oldSet[specID] then
                     -- Seed ONLY from a real member map: a verbatim copy of
                     -- values.default would pin the new member at the CURRENT
                     -- default forever (the sticky harvest retains held values).
                     -- With no map, WriteSpecValues' per-key default fallback
                     -- gives the same live result and keeps following future
                     -- default edits. Match-owned keys are filtered out.
-                    record.values[ident] = CopySeedMap(seedMap)
+                    record.values[specID] = CopySeedMap(seedMap)
                 end
             end
         end
@@ -790,12 +790,12 @@ local function SetGroupSpecs(group, newSpecs)
         if record.group ~= group.id and record.values and not ConflictSpec(record, group) then
             local seedMap = seed and record.values[seed]
             if seedMap and next(seedMap) ~= nil then
-                for _, ident in ipairs(newSpecs) do
-                    if not oldSet[ident] then
+                for _, specID in ipairs(newSpecs) do
+                    if not oldSet[specID] then
                         -- Fresh filtered copy PER id; nil when only
                         -- match-owned keys existed.
                         local copy = CopySeedMap(seedMap)
-                        if copy then record.values[ident] = copy end
+                        if copy then record.values[specID] = copy end
                     end
                 end
             end
@@ -809,10 +809,10 @@ local function SetGroupSpecs(group, newSpecs)
     -- spec still in another group keeps its maps (that group's flows re-derive
     -- them). LEGACY entries (group == nil) are exempt: their per-spec values are
     -- user data this group never owned.
-    for ident in pairs(oldSet) do
-        if not newSet[ident] and not SpecInAnyGroup(ident) then
+    for specID in pairs(oldSet) do
+        if not newSet[specID] and not SpecInAnyGroup(specID) then
             for _, record in ipairs(GetStore() or {}) do
-                if record.values and record.group ~= nil then record.values[ident] = nil end
+                if record.values and record.group ~= nil then record.values[specID] = nil end
             end
         end
     end
@@ -828,21 +828,21 @@ local function SetGroupSpecs(group, newSpecs)
     -- still reach are kept. Pre-existing strays this group never could reach are
     -- untouched -- the management list surfaces those with a Remove control.
     local oldGroupView = { id = group.id, specs = {} }
-    for ident in pairs(oldSet) do
-        oldGroupView.specs[#oldGroupView.specs + 1] = ident
+    for specID in pairs(oldSet) do
+        oldGroupView.specs[#oldGroupView.specs + 1] = specID
     end
-    for ident in pairs(oldSet) do
-        if not newSet[ident] and SpecInAnyGroup(ident) then
+    for specID in pairs(oldSet) do
+        if not newSet[specID] and SpecInAnyGroup(specID) then
             for _, record in ipairs(GetStore() or {}) do
                 if
                     record.values
-                    and record.values[ident] ~= nil
+                    and record.values[specID] ~= nil
                     and record.group ~= nil
                     and record.group ~= group.id
                     and not ConflictSpec(record, oldGroupView)
-                    and SpecStrandedOnEntry(record, ident)
+                    and SpecStrandedOnEntry(record, specID)
                 then
-                    record.values[ident] = nil
+                    record.values[specID] = nil
                 end
             end
         end
@@ -868,8 +868,8 @@ local function EditGroupSpecs(group)
     if not CUI.ShowSpecAssignPopup then return end
     if cardsDialog then cardsDialog:Hide() end
     local preChecked = {}
-    for _, ident in ipairs(group.specs or {}) do
-        preChecked[ident] = true
+    for _, specID in ipairs(group.specs or {}) do
+        preChecked[specID] = true
     end
     local dummyDB = { _specOv = { _specs = {} } }
     CUI:ShowSpecAssignPopup({
@@ -949,9 +949,9 @@ RefreshCardsPopup = function()
     for _, group in ipairs(GetGroups() or {}) do
         local nameList = {}
         local isMember = false
-        for _, ident in ipairs(group.specs or {}) do
-            nameList[#nameList + 1] = SpecName(ident)
-            if ident == curSpec then isMember = true end
+        for _, specID in ipairs(group.specs or {}) do
+            nameList[#nameList + 1] = SpecName(specID)
+            if specID == curSpec then isMember = true end
         end
         if CUI.IS_FOREVER then nameList = CUI._SO_ForeverGroupNames(group.specs, curSpec) end
         local ownerLocked = (isMember and curOwnerGid and curOwnerGid ~= group.id) or false
@@ -1434,8 +1434,8 @@ function Cond.ShowNameIconPopup(conds, keyStr, current)
                     dialog:Hide()
                     return
                 end
-                local ident = CUI.Conditions_NewGroupId()
-                if not label or label == "" then label = L("Conditional") .. " " .. ident end
+                local groupID = CUI.Conditions_NewGroupId()
+                if not label or label == "" then label = L("Conditional") .. " " .. groupID end
                 -- Default icon: the first checked condition (ladder order).
                 local defIcon = dialog._selectedIcon
                 if not defIcon then
@@ -1447,7 +1447,7 @@ function Cond.ShowNameIconPopup(conds, keyStr, current)
                     end
                 end
                 newGroup = {
-                    id = ident,
+                    id = groupID,
                     name = label,
                     icon = defIcon or { kind = "cond", key = "dungeon" },
                     conds = conds2,

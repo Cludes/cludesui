@@ -1877,14 +1877,14 @@ CUI_NS.unlockParts.Positions = function(LM)
                 -- Follow frame: the child hangs off a frame whose edge the engine
                 -- moves -- a Blizzard Style unit frame's aura block, whose bottom
                 -- rides the aura stack. Under aura restriction that geometry is a
-                -- secret value no Lua may read, so the centre math above is
+                -- secret value no Lua may read, so the center math above is
                 -- expressed as an offset from the frame's own BOTTOM point (the
                 -- provider's static edge is where that point rests with nothing
                 -- stacked) and the engine does the following. The saved position
                 -- stays the resting one.
                 local PixKit = CUI and CUI.PP
                 local exFX, exFY = ExtraAnchorOffset(childBarKey)
-                -- Resting centre, snapped and offset exactly like the CENTER branch
+                -- Resting center, snapped and offset exactly like the CENTER branch
                 -- (it is what CommitPositions may read for this element).
                 bCenterX = centerX * scaleRatio
                 bCenterY = centerY * scaleRatio
@@ -2567,7 +2567,7 @@ CUI_NS.unlockParts.Positions = function(LM)
         -- live edges into UIParent space), but SetPoint offsets are read in the FRAME's
         -- own space -- identical only while the frame sits at UIParent scale. An element
         -- that scales ITSELF would land at offset*scale, drifting toward/away from
-        -- screen centre every apply, and Save & Exit would store the drifted spot.
+        -- screen center every apply, and Save & Exit would store the drifted spot.
         -- fRatio converts both ways and is exactly 1 for every unscaled element.
         local uiScale = UIParent:GetEffectiveScale()
         local fS = widget:GetEffectiveScale() or uiScale

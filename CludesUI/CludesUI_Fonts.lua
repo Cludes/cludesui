@@ -224,7 +224,7 @@ local function ResolveFontName(faceName)
     -- would otherwise resolve to their Latin file.
     if CUI.LOCALE_FONT_FALLBACK then
         -- Cyrillic locales: a bundled face with verified Cyrillic coverage renders ruRU
-        -- text correctly, so honour the pick instead of forcing the system glyph font.
+        -- text correctly, so honor the pick instead of forcing the system glyph font.
         -- Gated on LOCALE_SCRIPT, not on the fallback alone: CJK has no bundled coverage.
         if CUI.LOCALE_SCRIPT == "cyrillic" and faceName and CUI.FONT_CYRILLIC[faceName] then
             local cyrFile = CUI.FONT_FILES[faceName]
@@ -495,7 +495,7 @@ end
 --  Cyrillic, Korean and Chinese faces draw the scripts it lacks. Every member has
 --  the same size and flags, so Latin text draws exactly as with a plain SetFont.
 --  A family carries face, size, flags and its shadow (a drop shadow renders only
---  from a font object), never a text colour or justification: SetFontObject
+--  from a font object), never a text color or justification: SetFontObject
 --  pushes only what the object defines, so a string keeps its own.
 --  A plain fs:SetFont pins that string's face for good (a later SetFontObject no
 --  longer changes it), so a string takes its family from its FIRST font write
@@ -749,7 +749,7 @@ end
 
 -- Sets a font string's font as a family (see the block above). A string already on
 -- that family is not touched. Its first switch from a font object that is not one
--- of ours keeps the string's justification and text colour, which a template object
+-- of ours keeps the string's justification and text color, which a template object
 -- may have given it. With no family: PrimeFontShadow, then a plain SetFont.
 function CUI.SetFontFamily(fontStr, filePath, size, outlineFlags, shadow)
     if not (fontStr and fontStr.SetFontObject) then return end
@@ -765,7 +765,7 @@ function CUI.SetFontFamily(fontStr, filePath, size, outlineFlags, shadow)
         fontStr:SetFontObject(fam)
         return
     end
-    -- The getters may hand back secret values (a text colour set from secret
+    -- The getters may hand back secret values (a text color set from secret
     -- data), so they are tested with type() only and passed straight back.
     local justifyH, justifyV = fontStr:GetJustifyH(), fontStr:GetJustifyV()
     local red, green, blue, a = fontStr:GetTextColor()

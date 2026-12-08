@@ -1223,14 +1223,14 @@ CUI_NS.unlockParts.Anchors = function(LM)
         -- never propagated at all, so the child stayed wrong until a reload. The
         -- deferred call takes the normal path below and converges, since a size that
         -- no longer changes fires no further OnSizeChanged. One pending re-run per key.
-        local nowTime = GetTime()
+        local now = GetTime()
         local lastNotify = _resizeNotifyThrottle[barKey]
-        if lastNotify and (nowTime - lastNotify) < RESIZE_THROTTLE_SEC then
+        if lastNotify and (now - lastNotify) < RESIZE_THROTTLE_SEC then
             local trail = CUI._resizeTrail
             local lastTrail = trail.at[barKey]
-            if not trail.pending[barKey] and (not lastTrail or (nowTime - lastTrail) >= 0.5) then
+            if not trail.pending[barKey] and (not lastTrail or (now - lastTrail) >= 0.5) then
                 trail.pending[barKey] = true
-                C_Timer.After(RESIZE_THROTTLE_SEC - (nowTime - lastNotify), function()
+                C_Timer.After(RESIZE_THROTTLE_SEC - (now - lastNotify), function()
                     trail.pending[barKey] = nil
                     trail.at[barKey] = GetTime()
                     CUI.NotifyElementResized(barKey)
@@ -1238,7 +1238,7 @@ CUI_NS.unlockParts.Anchors = function(LM)
             end
             return
         end
-        _resizeNotifyThrottle[barKey] = nowTime
+        _resizeNotifyThrottle[barKey] = now
 
         -- Detect which axis changed by comparing to last known size
         local barCfg = LM.GetBarFrame(barKey)
@@ -1639,7 +1639,7 @@ CUI_NS.unlockParts.Anchors = function(LM)
         -- layout entry (its unlock session stand-in included), so it takes no
         -- hooks. WoW Forever's custom tracker, a frame of ours under the same key
         -- that grows with its quests, does: its resize re-applies its anchor link,
-        -- which otherwise keeps its centre and moves the edge it hangs from.
+        -- which otherwise keeps its center and moves the edge it hangs from.
         if barKey == "EQT_Tracker" and barCfg ~= _G.CUI_CustomQuestTracker then return end
         if not _sizeHookedFrames[barCfg] then
             _sizeHookedFrames[barCfg] = true
@@ -1761,7 +1761,7 @@ CUI_NS.unlockParts.Anchors = function(LM)
     end
 
     local RejectH = {}
-    function RejectH.ShowTooltip(textValue)
+    function RejectH.ShowTooltip(text)
         if not RejectH._anchor then
             RejectH._anchor = CreateFrame("Frame", nil, UIParent)
             RejectH._anchor:SetSize(1, 1)
@@ -1771,7 +1771,7 @@ CUI_NS.unlockParts.Anchors = function(LM)
         local curX, curY = GetCursorPosition()
         RejectH._anchor:ClearAllPoints()
         RejectH._anchor:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", curX / uiScale, curY / uiScale)
-        CUI.ShowWidgetTooltip(RejectH._anchor, textValue, {})
+        CUI.ShowWidgetTooltip(RejectH._anchor, text, {})
         local timePassed = 0
         RejectH._timer:SetScript("OnUpdate", function(self, elapsed)
             timePassed = timePassed + elapsed

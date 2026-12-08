@@ -283,17 +283,17 @@ local function AutoCapture(changes, ownedSet)
     end
     if #paths == 0 then
         if layerOwned then
-            local state, textValue
+            local state, text
             if layerOwned == "bm" then
                 state = CUI.SpecOverrides_BmOverlayState()
-                textValue = L("Buff Manager changes on this page apply only to this override.")
+                text = L("Buff Manager changes on this page apply only to this override.")
             else
                 state = CUI.SpecOverrides_DmOverlayState()
-                textValue = L("Debuff Manager changes on this page apply only to this override.")
+                text = L("Debuff Manager changes on this page apply only to this override.")
             end
             -- No overlay = the fork IS live, so the edit landed in it. An overlay
             -- means the page was blocked and the write came from elsewhere.
-            if not state then SetEditStatus(textValue, 1, 1, 0.6) end
+            if not state then SetEditStatus(text, 1, 1, 0.6) end
         elseif skippedBlack then
             if skippedBlack == "CludesUICooldownManager" then
                 SetEditStatus(
@@ -1044,9 +1044,9 @@ local function EnsureEditBanner()
     return banner
 end
 
-SetEditStatus = function(textValue, r, group, b)
+SetEditStatus = function(text, r, group, b)
     if bannerStatus then
-        bannerStatus:SetText(textValue or "")
+        bannerStatus:SetText(text or "")
         bannerStatus:SetTextColor(r or 1, group or 1, b or 0.6)
     end
 end

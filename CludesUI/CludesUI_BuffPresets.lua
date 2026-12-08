@@ -36,15 +36,15 @@ end
 --  ADD OR EDIT CURATED IDS HERE ONLY -- never in the consumer files.
 --------------------------------------------------------------------------------
 
--- WoW Forever: the vanilla catalogue, in the same shape as the retail one
+-- WoW Forever: the vanilla catalog, in the same shape as the retail one
 -- below. Primary = rank 1; alts = every higher rank plus any separate aura
 -- id the buff lands under: the include maps match exact aura spell ids, so
--- every learnable rank must be listed. Where the retail catalogue also
+-- every learnable rank must be listed. Where the retail catalog also
 -- curates rank 1 under the preset (unchecked there), rank 2 is the primary
 -- and rank 1 an alt, so the two clients never share one stored checkbox
 -- with different defaults. Active Mitigation, Lesser Healing Buffs and
 -- Support are not offered on this client.
--- Both catalogues are built on every client: the running client's one
+-- Both catalogs are built on every client: the running client's one
 -- becomes CludesUI.BUFF_PRESETS; the other one only feeds the cross-client
 -- id sets and preset list at the end of this file.
 local function ForeverCatalogue()
@@ -649,15 +649,15 @@ CUI.BUFF_PRESETS = RUNNING
 -- client curates stored untouched but inert and hidden here: its spell ids
 -- and checkbox states inside shared preset filters, and its presets this
 -- client does not offer. Id sets hold primaries and alts alike:
---   BUFF_PRESET_IDS[key][id]       this client's catalogue curates id under key
---   BUFF_PRESET_OTHER_IDS[key][id] the other client's catalogue does
+--   BUFF_PRESET_IDS[key][id]       this client's catalog curates id under key
+--   BUFF_PRESET_OTHER_IDS[key][id] the other client's catalog does
 --   BUFF_PRESET_OTHER_FILTERS      the other client's preset list (key, name)
 local function IdSets(presets)
     local sets = {}
     for key, entries in pairs(presets.spells) do
         local set = {}
-        for ident, details in pairs(entries) do
-            set[ident] = true
+        for spellID, details in pairs(entries) do
+            set[spellID] = true
             local alts = details.alts
             if alts then
                 for idx = 1, #alts do

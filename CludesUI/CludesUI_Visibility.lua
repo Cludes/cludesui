@@ -492,7 +492,7 @@ end
 -- checklist, the sync-icon compare and the sync copy all edit or compare the shared value
 -- (the override is a separate marker they never touch), so hiding the set from them made
 -- the row render a bare scalar and the next click write that rump back over the stored
--- set. Evaluators and driver compilers pass nothing and keep the replacing behaviour.
+-- set. Evaluators and driver compilers pass nothing and keep the replacing behavior.
 local function ActiveModes(storage, legacyKey, ignoreOverride)
     -- An override replaces the whole configuration, the stored set included.
     if not ignoreOverride and CUI.VisOverrideValue(storage) then return nil end

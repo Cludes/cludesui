@@ -738,18 +738,18 @@ local function RegisterAbsorbed(labelText, tooltipText, isSection)
 end
 
 local AbsorberW = {}
-function AbsorberW:SectionHeader(hostFrame, textValue, yOffset)
-    _absSection = textValue
-    RegisterAbsorbed(textValue, nil, true)
+function AbsorberW:SectionHeader(parent, text, yOffset)
+    _absSection = text
+    RegisterAbsorbed(text, nil, true)
     return MakeAbsorber(), 40
 end
-function AbsorberW:Toggle(hostFrame, textValue, yOffset, getValue, setValue, tipText)
-    RegisterAbsorbed(textValue, tipText)
+function AbsorberW:Toggle(parent, text, yOffset, getValue, setValue, tipText)
+    RegisterAbsorbed(text, tipText)
     return MakeAbsorber(), 40
 end
 function AbsorberW:Slider(
-    hostFrame,
-    textValue,
+    parent,
+    text,
     yOffset,
     minVal,
     maxVal,
@@ -759,30 +759,30 @@ function AbsorberW:Slider(
     tipText,
     pixel
 )
-    RegisterAbsorbed(textValue, tipText)
+    RegisterAbsorbed(text, tipText)
     return MakeAbsorber(), 40
 end
-function AbsorberW:Dropdown(hostFrame, textValue, yOffset, values, getValue, setValue, sequence, tipText)
-    RegisterAbsorbed(textValue, tipText)
+function AbsorberW:Dropdown(parent, text, yOffset, values, getValue, setValue, sequence, tipText)
+    RegisterAbsorbed(text, tipText)
     return MakeAbsorber(), 40
 end
-function AbsorberW:Checkbox(hostFrame, textValue, yOffset, getValue, setValue, tipText)
-    RegisterAbsorbed(textValue, tipText)
+function AbsorberW:Checkbox(parent, text, yOffset, getValue, setValue, tipText)
+    RegisterAbsorbed(text, tipText)
     return MakeAbsorber(), 40
 end
-function AbsorberW:ColorPicker(hostFrame, textValue, yOffset, getValue, setValue, hasAlpha)
-    RegisterAbsorbed(textValue, nil)
+function AbsorberW:ColorPicker(parent, text, yOffset, getValue, setValue, hasAlpha)
+    RegisterAbsorbed(text, nil)
     return MakeAbsorber(), 40
 end
-function AbsorberW:Button(hostFrame, textValue, yOffset, onClick)
-    RegisterAbsorbed(textValue, nil)
+function AbsorberW:Button(parent, text, yOffset, onClick)
+    RegisterAbsorbed(text, nil)
     return MakeAbsorber(), 40
 end
-function AbsorberW:WideButton(hostFrame, textValue, yOffset, onClick, btnWidth)
-    RegisterAbsorbed(textValue, nil)
+function AbsorberW:WideButton(parent, text, yOffset, onClick, btnWidth)
+    RegisterAbsorbed(text, nil)
     return MakeAbsorber(), 40
 end
-function AbsorberW:DualRow(hostFrame, yOffset, leftConfig, rightConfig)
+function AbsorberW:DualRow(parent, yOffset, leftConfig, rightConfig)
     -- A row the live factory hides for Blizzard Style has nothing to find.
     local BS = CUI.BlizzStyle
     if BS and BS.RowHidden and BS.RowHidden(leftConfig, rightConfig) then return MakeAbsorber(), 0 end
@@ -790,29 +790,29 @@ function AbsorberW:DualRow(hostFrame, yOffset, leftConfig, rightConfig)
     RegisterAbsorbed(rightConfig and rightConfig.text, rightConfig and rightConfig.tooltip)
     return MakeAbsorber(), 40
 end
-function AbsorberW:TripleRow(hostFrame, yOffset, leftConfig, midCfg, rightConfig, splits)
+function AbsorberW:TripleRow(parent, yOffset, leftConfig, midCfg, rightConfig, splits)
     RegisterAbsorbed(leftConfig and leftConfig.text, leftConfig and leftConfig.tooltip)
     RegisterAbsorbed(midCfg and midCfg.text, midCfg and midCfg.tooltip)
     RegisterAbsorbed(rightConfig and rightConfig.text, rightConfig and rightConfig.tooltip)
     return MakeAbsorber(), 40
 end
-function AbsorberW:MultiSwatchRow(hostFrame, yOffset, conf)
+function AbsorberW:MultiSwatchRow(parent, yOffset, conf)
     RegisterAbsorbed(conf and conf.text, nil)
     return MakeAbsorber(), 40
 end
-function AbsorberW:DropdownWithOffsets(hostFrame, yOffset, dropdownCfg, xSliderCfg, ySliderCfg)
+function AbsorberW:DropdownWithOffsets(parent, yOffset, dropdownCfg, xSliderCfg, ySliderCfg)
     RegisterAbsorbed(dropdownCfg and dropdownCfg.text, dropdownCfg and dropdownCfg.tooltip)
     RegisterAbsorbed(xSliderCfg and xSliderCfg.text, xSliderCfg and xSliderCfg.tooltip)
     RegisterAbsorbed(ySliderCfg and ySliderCfg.text, ySliderCfg and ySliderCfg.tooltip)
     return MakeAbsorber(), 40
 end
-function AbsorberW:WideDualButton(hostFrame, text1, text2, yOffset, onClick1, onClick2, btnWidth)
+function AbsorberW:WideDualButton(parent, text1, text2, yOffset, onClick1, onClick2, btnWidth)
     RegisterAbsorbed(text1, nil)
     RegisterAbsorbed(text2, nil)
     return MakeAbsorber(), 40
 end
 function AbsorberW:WideTripleButton(
-    hostFrame,
+    parent,
     text1,
     text2,
     text3,
@@ -829,7 +829,7 @@ function AbsorberW:WideTripleButton(
     return MakeAbsorber(), 40
 end
 function AbsorberW:WideDropdown(
-    hostFrame,
+    parent,
     title,
     yOffset,
     values,
@@ -842,18 +842,18 @@ function AbsorberW:WideDropdown(
     RegisterAbsorbed(title, nil)
     return MakeAbsorber(), 40
 end
-function AbsorberW:TripleDropdown(hostFrame, configList, yOffset)
+function AbsorberW:TripleDropdown(parent, configList, yOffset)
     RegisterAbsorbed(configList and configList[1] and configList[1][1], nil)
     RegisterAbsorbed(configList and configList[2] and configList[2][1], nil)
     RegisterAbsorbed(configList and configList[3] and configList[3][1], nil)
     return MakeAbsorber(), 40
 end
-function AbsorberW:TripleSlider(hostFrame, configList, yOffset)
+function AbsorberW:TripleSlider(parent, configList, yOffset)
     -- Parity with the real factory: it tags an EMPTY row label and indexes
     -- no slots, so the absorber registers nothing either.
     return MakeAbsorber(), 40
 end
-function AbsorberW:Spacer(hostFrame, yOffset, height) return MakeAbsorber(), height or 20 end
+function AbsorberW:Spacer(parent, yOffset, height) return MakeAbsorber(), height or 20 end
 -- Any factory method NOT stubbed above (added later, or missed): absorb it
 -- rather than erroring the whole page -- the page still indexes everything
 -- its known widgets register; dev mode announces the gap so the stub gets

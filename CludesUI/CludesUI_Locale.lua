@@ -152,7 +152,7 @@ local function GlyphFont(locale)
 end
 
 -- Script class behind the glyph font. The two classes are NOT interchangeable: several
--- bundled faces carry the full Cyrillic block, so ruRU can honour a bundled pick
+-- bundled faces carry the full Cyrillic block, so ruRU can honor a bundled pick
 -- (see CludesUI.FONT_CYRILLIC), while no bundled face has CJK coverage at all.
 local function GlyphScript(locale)
     if locale == "zhCN" or locale == "zhTW" or locale == "koKR" then return "cjk" end

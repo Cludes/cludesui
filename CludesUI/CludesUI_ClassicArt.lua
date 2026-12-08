@@ -16,7 +16,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --  11-row bottom band (rim + fade + margin). Caps and rim bands draw at the
 --  sheet's own pixel size (k = 1) and only the window band stretches to the
 --  bar, so a thin bar and a tall one wear the same weight of frame; the
---  window's centre piece IS drawn (its tint over the fill is the look). A
+--  window's center piece IS drawn (its tint over the fill is the look). A
 --  vertical bar turns every piece a quarter turn counter-clockwise (the
 --  art's top rim along the bar's left, its right cap at the bar's top).
 --  Shared by the unit frame and resource bar cast bars, the health / power
@@ -75,10 +75,10 @@ local N = 9
 
 -- Nine textures on `parent` at layer/sublevel, created once; keep the table
 -- and hand it back to Seat.
-function CF.Create(hostFrame, layer, sub)
+function CF.Create(parent, layer, sub)
     local p = {}
     for idx = 1, N do
-        local tex = hostFrame:CreateTexture(nil, layer or "OVERLAY", nil, sub or 2)
+        local tex = parent:CreateTexture(nil, layer or "OVERLAY", nil, sub or 2)
         tex:SetTexture(FILE)
         if tex.SetSnapToPixelGrid then
             tex:SetSnapToPixelGrid(false)
@@ -116,16 +116,16 @@ function CF.Seat(pieces, rect, scale, vertical)
     for idx = 1, N do
         pieces[idx]:ClearAllPoints()
     end
-    local cap, topY, bot = CAP * scale, TOP * scale, BOT * scale
+    local cap, top, bot = CAP * scale, TOP * scale, BOT * scale
     if not vertical then
         Coords(pieces[TL], X0, X1, Y0, Y1)
-        pieces[TL]:SetSize(cap, topY)
+        pieces[TL]:SetSize(cap, top)
         pieces[TL]:SetPoint("TOPLEFT", rect, "TOPLEFT", -OVER_L * scale, OVER_T * scale)
         Coords(pieces[TR], X2, X3, Y0, Y1)
-        pieces[TR]:SetSize(cap, topY)
+        pieces[TR]:SetSize(cap, top)
         pieces[TR]:SetPoint("TOPRIGHT", rect, "TOPRIGHT", OVER_R * scale, OVER_T * scale)
         Coords(pieces[T], X1, X2, Y0, Y1)
-        pieces[T]:SetHeight(topY)
+        pieces[T]:SetHeight(top)
         pieces[T]:SetPoint("TOPLEFT", pieces[TL], "TOPRIGHT", 0, 0)
         pieces[T]:SetPoint("TOPRIGHT", pieces[TR], "TOPLEFT", 0, 0)
         Coords(pieces[BL], X0, X1, Y2, Y3)
@@ -153,13 +153,13 @@ function CF.Seat(pieces, rect, scale, vertical)
         -- its bottom band along the right (width bot), its right cap sits at
         -- the bar's top and its left cap at the bottom (height cap).
         Coords(pieces[TR], X2, X3, Y0, Y1, true)
-        pieces[TR]:SetSize(topY, cap)
+        pieces[TR]:SetSize(top, cap)
         pieces[TR]:SetPoint("TOPLEFT", rect, "TOPLEFT", -OVER_T * scale, OVER_R * scale)
         Coords(pieces[TL], X0, X1, Y0, Y1, true)
-        pieces[TL]:SetSize(topY, cap)
+        pieces[TL]:SetSize(top, cap)
         pieces[TL]:SetPoint("BOTTOMLEFT", rect, "BOTTOMLEFT", -OVER_T * scale, -OVER_L * scale)
         Coords(pieces[T], X1, X2, Y0, Y1, true)
-        pieces[T]:SetWidth(topY)
+        pieces[T]:SetWidth(top)
         pieces[T]:SetPoint("TOPLEFT", pieces[TR], "BOTTOMLEFT", 0, 0)
         pieces[T]:SetPoint("BOTTOMLEFT", pieces[TL], "TOPLEFT", 0, 0)
         Coords(pieces[BR], X2, X3, Y2, Y3, true)

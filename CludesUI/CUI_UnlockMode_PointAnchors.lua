@@ -157,9 +157,9 @@ function PA.Center(childKey, childFrame, details, target, wid, hgt)
     local saved = CludesUIDB and CludesUIDB.unlockAnchors
     for idx = 1, 100 do
         if key == childKey then return end
-        local hostFrame = saved and saved[key]
-        if not hostFrame or not hostFrame.target then break end
-        key = hostFrame.target
+        local parent = saved and saved[key]
+        if not parent or not parent.target then break end
+        key = parent.target
         if idx == 100 then return end
     end
     local tx, ty = PA.Point(details.target, target, details.targetPoint, true)

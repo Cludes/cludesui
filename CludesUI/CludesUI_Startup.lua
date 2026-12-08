@@ -276,14 +276,14 @@ do
         local W, H = GetScreenWidth(), GetScreenHeight()
         if not (W and H) then return end
         for idx = 2, NUM_CHAT_WINDOWS or 10 do
-            local castFrame = _G["ChatFrame" .. idx]
-            if castFrame and castFrame:IsShown() and not castFrame.isDocked and not castFrame.isTemporary then
+            local chatFrame = _G["ChatFrame" .. idx]
+            if chatFrame and chatFrame:IsShown() and not chatFrame.isDocked and not chatFrame.isTemporary then
                 local anchorPoint, xOff, yOff = GetChatWindowSavedPosition(idx)
                 if anchorPoint and xOff and yOff then
                     -- Blizzard's own restore formula, re-run now that the
                     -- scale (and therefore GetScreenWidth/Height) has settled.
-                    castFrame:ClearAllPoints()
-                    castFrame:SetPoint(anchorPoint, UIParent, anchorPoint, xOff * W, yOff * H)
+                    chatFrame:ClearAllPoints()
+                    chatFrame:SetPoint(anchorPoint, UIParent, anchorPoint, xOff * W, yOff * H)
                 end
             end
         end

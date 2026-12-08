@@ -337,7 +337,7 @@ local function BuildFrame()
         end
     end
 
-    -- A colour picked off the art (r, g, b), as the art shows it under the theme's tint.
+    -- A color picked off the art (r, g, b), as the art shows it under the theme's tint.
     function titleBoxes.Tinted(skinName, tr, tg, tb, red, green, blue)
         local fr, fg, fb = titleBoxes.TintColor(skinName, tr, tg, tb)
         if not fr then return red, green, blue end
@@ -345,7 +345,7 @@ local function BuildFrame()
         return lum * fr, lum * fg, lum * fb
     end
 
-    -- Active theme and its colour (the tint input), for painting outside a theme change.
+    -- Active theme and its color (the tint input), for painting outside a theme change.
     function titleBoxes.Theme()
         local skinName = ResolveFactionTheme(CludesUIDB and CludesUIDB.activeTheme or CUI.DEFAULT_THEME)
         return skinName, CUI.ResolveThemeColor(skinName)
@@ -367,9 +367,9 @@ local function BuildFrame()
 
     -- A theme box is a copy of the close box painted into the theme art
     -- (CludesUI.THEME_CLOSE_BOX), cut from the same art: its border as four
-    -- strips (top and bottom carry the corners; the open centre shows the art
+    -- strips (top and bottom carry the corners; the open center shows the art
     -- below), dx canvas units left of the painted box, plus an arrow glyph in the
-    -- X's colours. owner holds the textures; canvas point (ox, oy) sits on
+    -- X's colors. owner holds the textures; canvas point (ox, oy) sits on
     -- anchor's TOPLEFT. With no glyph it is a hover glow instead: the border
     -- ring alone, additive, in owner's highlight layer.
     function titleBoxes.New(owner, anchor, ox, oy, dx, glyph)
@@ -402,7 +402,7 @@ local function BuildFrame()
     end
 
     -- Draw order of a glyph set: strips at BACKGROUND stripSub, glyph pieces
-    -- (rim, colour, accent) at BORDER glyphSub, +2, +4.
+    -- (rim, color, accent) at BORDER glyphSub, +2, +4.
     function titleBoxes.Layer(boxState, stripSub, glyphSub)
         for i = 1, 4 do
             boxState.s[i]:SetDrawLayer("BACKGROUND", stripSub)
@@ -435,7 +435,7 @@ local function BuildFrame()
         end
     end
 
-    -- Paint a set from the theme's art (tr, tg, tb = the theme colour, the tint input).
+    -- Paint a set from the theme's art (tr, tg, tb = the theme color, the tint input).
     function titleBoxes.Paint(boxState, skinName, tr, tg, tb)
         local file = THEME_BG_FILES[skinName] or THEME_BG_FILES["CludesUI"]
         local artSpec = CUI.THEME_CLOSE_BOX[file]
@@ -695,7 +695,7 @@ local function BuildFrame()
     end
 
     -----------------------------------------------------------------------
-    --  Click area  (1300x946, centred)
+    --  Click area  (1300x946, centered)
     -----------------------------------------------------------------------
     hitArea = CreateFrame("Frame", "CludesUIClickArea", body)
     CUI._clickArea = hitArea
@@ -975,7 +975,7 @@ local function BuildSidebar()
     local NAV_TOP = -114 -- distance from sidebar top to first nav item
     local NAV_ROW_H = 40 -- height per nav row (Layout Mode / Global / Profiles / Patch Notes)
     local NAV_ICON_W = 45 -- the 52x37 icon art drawn at 52:37 (45:32 is the
-    local NAV_ICON_H = 32 -- nearest whole-pixel pair); even height centres on a 40px row
+    local NAV_ICON_H = 32 -- nearest whole-pixel pair); even height centers on a 40px row
     local NAV_LEFT = 20 -- left padding for icon
     local NAV_TXT_GAP = 10 -- gap between icon and label
 
@@ -1067,7 +1067,7 @@ local function BuildSidebar()
     end
 
     -- The resting look of a row that is always available: full caption
-    -- colour and an undimmed icon.
+    -- color and an undimmed icon.
     local function ShowNavEnabled(iconTex, navLabel)
         navLabel:SetTextColor(NAV_ENABLED_TEXT.r, NAV_ENABLED_TEXT.g, NAV_ENABLED_TEXT.b, NAV_ENABLED_TEXT.a)
         iconTex:SetDesaturated(false)
@@ -1469,15 +1469,15 @@ local function BuildSidebar()
     CUI._sidebarSearchText = ""
 
     sidebarEdit:SetScript("OnTextChanged", function(self)
-        local textValue = self:GetText() or ""
-        if textValue == "" then
+        local text = self:GetText() or ""
+        if text == "" then
             sbPlaceholder:Show()
             clearSearchBtn:Hide()
         else
             sbPlaceholder:Hide()
             clearSearchBtn:Show()
         end
-        CUI._sidebarSearchText = textValue
+        CUI._sidebarSearchText = text
         -- Deliberately NO sidebar filtering here: the global search results popup
         -- (CludesUI_GlobalSearch.lua) lists matches without reshuffling the nav.
     end)
@@ -2132,7 +2132,7 @@ local function BuildSidebar()
         local RAIL_W, RAIL_BTN, RAIL_GAP, RAIL_NAME_H = 60, 40, 8, 14
         local RAIL_STEP = RAIL_BTN + RAIL_NAME_H + RAIL_GAP
         local LIST_HEAD_H, LIST_TOP, FOOT_H = 76, 128, 60
-        local SIDEBAR_BG = { 0.118, 0.129, 0.141 } -- the frame art's sidebar colour
+        local SIDEBAR_BG = { 0.118, 0.129, 0.141 } -- the frame art's sidebar color
         local RAIL_ICONS = { combat = true, group = true, interface = true, tools = true, forever = true }
         local SECTIONS_TOP = -76 - RAIL_STEP - 13 -- under the logo and Core Settings
         -- Short names under the rail squares (a section's full name is its tooltip).
@@ -2977,7 +2977,7 @@ local function BuildContent()
         RegAccent({ type = "solid", obj = solid, a = 1 })
         local ring = Node(13, CLUDES_GREEN.r, CLUDES_GREEN.g, CLUDES_GREEN.b, 1, rightW - 186, LOW_Y)
         RegAccent({ type = "solid", obj = ring, a = 1 })
-        local hole = Node(8, 0.157, 0.173, 0.188, 1, rightW - 186, LOW_Y) -- the header band's colour
+        local hole = Node(8, 0.157, 0.173, 0.188, 1, rightW - 186, LOW_Y) -- the header band's color
         hole:SetDrawLayer("OVERLAY", 1)
     end
 
@@ -3609,7 +3609,7 @@ local function BuildFooter(rightW, rightX)
     footerBar:SetFrameLevel(hitArea:GetFrameLevel() + 5)
 
     -----------------------------------------------------------------------
-    --  Footer button hover colours  (tweak these to adjust fade targets)
+    --  Footer button hover colors  (tweak these to adjust fade targets)
     -----------------------------------------------------------------------
     -- Reset to Defaults / Reload UI  (white, muted)
     local RS_TEXT_R, RS_TEXT_G, RS_TEXT_B, RS_TEXT_A = 1, 1, 1, 0.5
@@ -3703,7 +3703,7 @@ local function BuildFooter(rightW, rightX)
     local FOOTER_BTN_GAP = 10 -- gap between Reset and Reload
     local DONE_BTN_W = 120 -- Done button width
     local FOOTER_PAD = 24 -- symmetric inset from left/right edges
-    local FOOTER_Y = 27 -- vertical offset from bottom (centres the 30px buttons where the 36px ones sat)
+    local FOOTER_Y = 27 -- vertical offset from bottom (centers the 30px buttons where the 36px ones sat)
 
     -- Reset button  (left side, FOOTER_PAD from left edge). Plugin and other addons'
     -- pages only: the suite's own resets are in Global Settings' Reset CUI Module
@@ -4268,7 +4268,7 @@ BuildTabs = function(pageNames, disabledPages, disabledTooltips)
             inputBox:ClearFocus()
         end)
 
-        -- Disabled (a page the inline search cannot filter, SelectPage): greyed
+        -- Disabled (a page the inline search cannot filter, SelectPage): grayed
         -- like a disabled option, under a blocker that takes the mouse and says why.
         local searchBlock = CreateFrame("Frame", nil, searchPanel)
         searchBlock:SetAllPoints()
@@ -4306,8 +4306,8 @@ BuildTabs = function(pageNames, disabledPages, disabledTooltips)
 
         local searchDebounceTimer
         inputBox:SetScript("OnTextChanged", function(self, userInput)
-            local textValue = self:GetText() or ""
-            if textValue == "" then
+            local text = self:GetText() or ""
+            if text == "" then
                 placeholder:Show()
                 clearBtn:Hide()
             else
@@ -4318,11 +4318,11 @@ BuildTabs = function(pageNames, disabledPages, disabledTooltips)
                 searchDebounceTimer:Cancel()
                 searchDebounceTimer = nil
             end
-            CUI:ApplyInlineSearch(textValue, true)
-            if textValue ~= "" then
+            CUI:ApplyInlineSearch(text, true)
+            if text ~= "" then
                 searchDebounceTimer = C_Timer.NewTimer(0.5, function()
                     searchDebounceTimer = nil
-                    CUI:ApplyInlineSearch(textValue)
+                    CUI:ApplyInlineSearch(text)
                 end)
             end
         end)
@@ -4545,9 +4545,9 @@ function CUI:NavigateToElementSettings(moduleName, pageTitle, sectionName, preSe
     -- For split rows (DualRow etc.), narrow a deep-link highlight to the half/slot whose own
     -- label matches instead of pulsing the whole row; returns that child region, or nil to fall
     -- back to the full row. Inline, not a file-scope local: the main chunk is at the 200-local cap.
-    local function ResolveHighlightSlot(line, textValue, exactOnly)
-        if not textValue or not line.GetChildren then return nil end
-        local locText = CUI.L(textValue) or textValue
+    local function ResolveHighlightSlot(line, wanted, exactOnly)
+        if not wanted or not line.GetChildren then return nil end
+        local locText = CUI.L(wanted) or wanted
         local regions = { line:GetChildren() }
         -- Objects the page pool parked keep their last dress's labels: not slots.
         local isIdle = CUI_NS.PoolIsIdle
@@ -4562,7 +4562,7 @@ function CUI:NavigateToElementSettings(moduleName, pageTitle, sectionName, preSe
             local captionText = regionObj._label
             if captionText and captionText.GetText then
                 local t = captionText:GetText()
-                if t and t ~= "" and (t == textValue or t == locText) then return regionObj end
+                if t and t ~= "" and (t == wanted or t == locText) then return regionObj end
             end
         end
         if exactOnly then return nil end
@@ -4574,8 +4574,8 @@ function CUI:NavigateToElementSettings(moduleName, pageTitle, sectionName, preSe
                     text
                     and text ~= ""
                     and (
-                        text:find(textValue, 1, true)
-                        or (locText ~= textValue and text:find(locText, 1, true))
+                        text:find(wanted, 1, true)
+                        or (locText ~= wanted and text:find(locText, 1, true))
                     )
                 then
                     return regionObj
@@ -6015,7 +6015,7 @@ function CUI:RefreshPage(force)
     local sq = sbox and sbox:GetText() or ""
     if sq ~= "" then
         CUI:ApplyInlineSearch(sq, true)
-        -- The filter pass scrolls to the top (its keystroke behaviour); put the user
+        -- The filter pass scrolls to the top (its keystroke behavior); put the user
         -- back where the click happened, clamped to the filtered range.
         if contentScroll then
             local maxFiltered = CUI.SafeScrollRange(contentScroll)
@@ -6437,8 +6437,8 @@ function CUI_NS.SetRailGroup(entryKey)
     SyncNavStates()
 end
 
--- The window's place after a drag, kept for the next session: its centre's
--- offset from the screen centre in screen units (CludesUIDB.panelPoint), so a
+-- The window's place after a drag, kept for the next session: its center's
+-- offset from the screen center in screen units (CludesUIDB.panelPoint), so a
 -- later window scale keeps it in the same spot.
 function CUI_NS.SavePanelPoint()
     if not (panelFrame and CludesUIDB) then return end
@@ -6740,7 +6740,7 @@ function CUI:GetActivePage() return activePage end
 ---   the new scale: a region of the panel (the header's Window Scale slider passes
 ---   its track, so it never slides out from under the cursor), "cursor" (Shift +
 ---   mouse wheel zooms about the point under the mouse), or nil for the panel's
----   own centre.
+---   own center.
 do
     local scaleAnimFrame = CreateFrame("Frame")
     local scaleFrom, scaleTo, scaleElapsed
@@ -6753,8 +6753,8 @@ do
 
     -- Re-anchor the panel so the pin's point lands back on its screen spot at the
     -- current scale (anchor offsets are in the panel's own units). The final call
-    -- measures the same spot from the screen centre, so a centred panel stays
-    -- centred through later resolution changes.
+    -- measures the same spot from the screen center, so a centered panel stays
+    -- centered through later resolution changes.
     local function HoldPin(final)
         if not pinX then return end
         local scale = panelFrame:GetEffectiveScale()
@@ -6833,7 +6833,7 @@ do
         if CludesUIDB then CludesUIDB.panelScale = userScale end
         -- Recalculate PanelPP mult for the new scale
         if CUI.PanelPP then CUI.PanelPP.UpdateMult() end
-        -- The pin shares the panel's scale, so its centre and the panel's edges read
+        -- The pin shares the panel's scale, so its center and the panel's edges read
         -- in the same units (the cursor is converted into them).
         pinX = nil
         local cx, centerY

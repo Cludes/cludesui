@@ -329,11 +329,11 @@ local function ShowFirstInstallPopup()
             labelFS:SetText(CUI.L(record.label))
 
             -- Initial state resolution:
-            --   entry.comingSoon -> disabled, greyed, "Coming soon" tooltip
+            --   entry.comingSoon -> disabled, grayed, "Coming soon" tooltip
             --   entry.addon      -> current C_AddOns enable state (unticked when the entry
             --                       says defaultChecked = false: an opt-in addon)
             --   entry.setting    -> start at entry.defaultChecked (front-end shortcut)
-            --   neither          -> disabled, generic greyed state
+            --   neither          -> disabled, generic grayed state
             local checked
             if record.comingSoon then
                 checked = false

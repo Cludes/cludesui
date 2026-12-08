@@ -98,11 +98,11 @@ KD.INTERRUPTS = INTERRUPTS
 -- the player's own spellbook holds while that demon is out.
 local COMMAND_CASTS = { [119910] = 19647, [119914] = 89766 }
 local CAST_IDS = {}
-for ident, kick in pairs(COMMAND_CASTS) do
-    CAST_IDS[ident] = kick
+for spellID, kick in pairs(COMMAND_CASTS) do
+    CAST_IDS[spellID] = kick
 end
-for ident, key in pairs(INTERRUPTS) do
-    if key.tracked ~= false then CAST_IDS[ident] = ident end
+for spellID, key in pairs(INTERRUPTS) do
+    if key.tracked ~= false then CAST_IDS[spellID] = spellID end
 end
 
 -- What changes a cooldown. pct and flat apply to every use (the game applies
@@ -122,8 +122,8 @@ local MODS = {
 -- interrupts that are nodes, the cooldown talents, and Grimoire of Sacrifice
 -- (a warlock without a demon out interrupts through it).
 local WATCHED = { [108503] = true }
-for ident, key in pairs(INTERRUPTS) do
-    if key.talent and key.tracked ~= false then WATCHED[ident] = true end
+for spellID, key in pairs(INTERRUPTS) do
+    if key.talent and key.tracked ~= false then WATCHED[spellID] = true end
 end
 for _, entries in pairs(MODS) do
     for idx = 1, #entries do
@@ -155,8 +155,8 @@ function KD.KickSpell(class, specID, role, talents, petFamily)
     if not specID and role == "HEALER" then specID = HEALING_SPEC_OF[class] end
     if class == "WARLOCK" then
         if petFamily then
-            local ident = DEMON_INTERRUPT[petFamily]
-            if ident then return ident, specID end
+            local spellID = DEMON_INTERRUPT[petFamily]
+            if spellID then return spellID, specID end
         end
         if talents and talents[108503] and not petFamily then return 132409, specID end -- Grimoire of Sacrifice, no demon out
         if specID == 266 then return 89766, specID end -- Demonology: the Felguard
@@ -165,16 +165,16 @@ function KD.KickSpell(class, specID, role, talents, petFamily)
     -- An unknown spec assumes the class's main interrupt; a known one takes
     -- the main interrupt when that spec has it, else the spec's own.
     local main, own
-    for ident, key in pairs(INTERRUPTS) do
+    for spellID, key in pairs(INTERRUPTS) do
         if key.class == class and key.tracked ~= false then
             local specOk = (not key.specs) or not specID or key.specs[specID]
             -- A read tree without the node: this member has no such kick.
-            local hasNode = not (key.talent and talents and not talents[ident])
+            local hasNode = not (key.talent and talents and not talents[spellID])
             if specOk and hasNode then
                 if key.main then
-                    main = ident
+                    main = spellID
                 elseif specID and key.specs and key.specs[specID] then
-                    own = ident
+                    own = spellID
                 end
             end
         end
@@ -212,8 +212,8 @@ end
 -- The spell whose icon stands for a class's interrupt when the member's own is
 -- not known (the bars' default icon).
 function KD.ClassMainKick(class)
-    for ident, key in pairs(INTERRUPTS) do
-        if key.class == class and key.main then return ident end
+    for spellID, key in pairs(INTERRUPTS) do
+        if key.class == class and key.main then return spellID end
     end
     return nil
 end
@@ -228,30 +228,30 @@ function KD.ClassLists()
     if classLists then return classLists end
     classLists = {}
     local ids = {}
-    for ident in pairs(INTERRUPTS) do
-        ids[#ids + 1] = ident
+    for spellID in pairs(INTERRUPTS) do
+        ids[#ids + 1] = spellID
     end
     table.sort(ids)
-    local function add(class, ident)
+    local function add(class, spellID)
         local entries = classLists[class]
         if not entries then
             entries = {}
             classLists[class] = entries
         end
-        entries[#entries + 1] = ident
+        entries[#entries + 1] = spellID
     end
-    for _, ident in ipairs(ids) do
-        local key = INTERRUPTS[ident]
-        if not key.main and not key.sacrifice then add(key.class, ident) end
+    for _, spellID in ipairs(ids) do
+        local key = INTERRUPTS[spellID]
+        if not key.main and not key.sacrifice then add(key.class, spellID) end
     end
-    for _, ident in ipairs(ids) do
-        if INTERRUPTS[ident].main then add(INTERRUPTS[ident].class, ident) end
+    for _, spellID in ipairs(ids) do
+        if INTERRUPTS[spellID].main then add(INTERRUPTS[spellID].class, spellID) end
     end
-    for ident, kick in pairs(COMMAND_CASTS) do
-        add(INTERRUPTS[kick].class, ident)
+    for spellID, kick in pairs(COMMAND_CASTS) do
+        add(INTERRUPTS[kick].class, spellID)
     end
-    for _, ident in ipairs(ids) do
-        if INTERRUPTS[ident].sacrifice then add(INTERRUPTS[ident].class, ident) end
+    for _, spellID in ipairs(ids) do
+        if INTERRUPTS[spellID].sacrifice then add(INTERRUPTS[spellID].class, spellID) end
     end
     return classLists
 end

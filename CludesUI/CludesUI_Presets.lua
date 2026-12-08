@@ -227,13 +227,13 @@ do
     function CUI.ForeverExpandSpecSet(set)
         if not CUI.IS_FOREVER or not set then return set end
         local t, result = FV(), {}
-        for ident, val in pairs(set) do
-            local ownerFrame = t.class[ident]
-            if not (ownerFrame and CUI.FOREVER_CLASS_SPEC[ownerFrame] == ident) then result[ident] = val end
+        for spellID, val in pairs(set) do
+            local ownerFrame = t.class[spellID]
+            if not (ownerFrame and CUI.FOREVER_CLASS_SPEC[ownerFrame] == spellID) then result[spellID] = val end
         end
-        for ident, val in pairs(set) do
-            local ownerFrame = t.class[ident]
-            if ownerFrame and CUI.FOREVER_CLASS_SPEC[ownerFrame] == ident then
+        for spellID, val in pairs(set) do
+            local ownerFrame = t.class[spellID]
+            if ownerFrame and CUI.FOREVER_CLASS_SPEC[ownerFrame] == spellID then
                 local idList = t.specs[ownerFrame]
                 for i = 1, #idList do
                     if result[idList[i]] == nil then result[idList[i]] = val end
@@ -245,8 +245,8 @@ do
 
     -- Store predicates for ForeverClassSpec / SpecFor (plain functions, so no
     -- call site builds a closure).
-    function CUI.SpecHasEntry(ident, tbl) return tbl ~= nil and tbl[ident] ~= nil end
-    function CUI.SpecHasStringEntry(ident, tbl) return tbl ~= nil and tbl[tostring(ident)] ~= nil end
+    function CUI.SpecHasEntry(id, tbl) return tbl ~= nil and tbl[id] ~= nil end
+    function CUI.SpecHasStringEntry(id, tbl) return tbl ~= nil and tbl[tostring(id)] ~= nil end
 
     -- 5-column layout, sorted alphabetically left-to-right, top-to-bottom
     local NUM_COLS = 5
@@ -351,12 +351,12 @@ do
             local LINK_GAP = 20
 
             local prevLink
-            local function MakeLink(textValue)
+            local function MakeLink(text)
                 local button = CreateFrame("Button", nil, dialog)
                 button:SetFrameLevel(dialog:GetFrameLevel() + 2)
                 local labelFS = button:CreateFontString(nil, "OVERLAY")
                 labelFS:SetFont(FONT, 14, "")
-                labelFS:SetText(CUI.L(textValue))
+                labelFS:SetText(CUI.L(text))
                 labelFS:SetTextColor(1, 1, 1, 0.45)
                 labelFS:SetPoint("CENTER")
                 button:SetSize(labelFS:GetStringWidth() + 4, 20)
@@ -405,13 +405,13 @@ do
             -- Column container frames
             dialog._columns = {}
             for colIdx = 1, NUM_COLS do
-                local colour = CreateFrame("Frame", nil, dialog)
-                colour:SetFrameLevel(dialog:GetFrameLevel() + 1)
+                local column = CreateFrame("Frame", nil, dialog)
+                column:SetFrameLevel(dialog:GetFrameLevel() + 1)
                 local colX = CONTENT_LEFT + (colIdx - 1) * (COL_W + COL_GAP)
-                Pix.Point(colour, "TOPLEFT", dialog, "TOPLEFT", colX, -CONTENT_TOP)
-                Pix.Size(colour, COL_W, POPUP_H - CONTENT_TOP - 80)
-                colour._rows = {}
-                dialog._columns[colIdx] = colour
+                Pix.Point(column, "TOPLEFT", dialog, "TOPLEFT", colX, -CONTENT_TOP)
+                Pix.Size(column, COL_W, POPUP_H - CONTENT_TOP - 80)
+                column._rows = {}
+                dialog._columns[colIdx] = column
             end
 
             -- Bottom area: default dropdown + Done button
@@ -767,11 +767,11 @@ do
         end
 
         -- Spec checkbox row at one column slot (pooled; built on first use).
-        local function EnsureSpecRow(colour, lineIndex)
-            local line = colour._rows[lineIndex]
+        local function EnsureSpecRow(column, lineIndex)
+            local line = column._rows[lineIndex]
             if not line then
-                line = CreateFrame("Button", nil, colour)
-                colour._rows[lineIndex] = line
+                line = CreateFrame("Button", nil, column)
+                column._rows[lineIndex] = line
 
                 local checkBox = CreateFrame("Frame", nil, line)
                 Pix.Size(checkBox, BOX_SZ, BOX_SZ)
@@ -828,8 +828,8 @@ do
         end
 
         for colIdx = 1, NUM_COLS do
-            local colour = specDialog._columns[colIdx]
-            for _, line in ipairs(colour._rows) do
+            local column = specDialog._columns[colIdx]
+            for _, line in ipairs(column._rows) do
                 line:Hide()
             end
 
@@ -847,14 +847,14 @@ do
                 -- Class header
                 offsetY = offsetY + CLASS_PAD_TOP
                 lineIndex = lineIndex + 1
-                local heading = colour._rows[lineIndex]
+                local heading = column._rows[lineIndex]
                 if not heading then
-                    heading = CreateFrame("Frame", nil, colour)
-                    colour._rows[lineIndex] = heading
+                    heading = CreateFrame("Frame", nil, column)
+                    column._rows[lineIndex] = heading
                 end
                 Pix.Size(heading, COL_W, CLASS_H)
                 heading:ClearAllPoints()
-                Pix.Point(heading, "TOPLEFT", colour, "TOPLEFT", 0, -offsetY)
+                Pix.Point(heading, "TOPLEFT", column, "TOPLEFT", 0, -offsetY)
                 heading:Show()
 
                 if not heading._label then
@@ -877,10 +877,10 @@ do
                 -- Spec checkboxes
                 for _, specInfo in ipairs(classKey.specs) do
                     lineIndex = lineIndex + 1
-                    local line = EnsureSpecRow(colour, lineIndex)
+                    local line = EnsureSpecRow(column, lineIndex)
                     Pix.Size(line, COL_W, SPEC_H)
                     line:ClearAllPoints()
-                    Pix.Point(line, "TOPLEFT", colour, "TOPLEFT", 0, -offsetY)
+                    Pix.Point(line, "TOPLEFT", column, "TOPLEFT", 0, -offsetY)
                     line:Show()
 
                     local locSpecName = specInfo.name
@@ -987,13 +987,13 @@ do
         -- preset holds; unticking clears them. Specs of classes Forever does
         -- not have stay in the assignments untouched.
         if CUI.IS_FOREVER then
-            local rowList = specDialog._fvRows or {}
-            specDialog._fvRows = rowList
-            local function LockedOn(ident)
-                local val = lockedOnSpecs[ident]
+            local rows = specDialog._fvRows or {}
+            specDialog._fvRows = rows
+            local function LockedOn(id)
+                local val = lockedOnSpecs[id]
                 return val ~= nil and val ~= false
             end
-            -- Label in the class colour at the given alpha.
+            -- Label in the class color at the given alpha.
             local function Tint(line, a)
                 local color = line._fvClr
                 if color then
@@ -1007,14 +1007,14 @@ do
                 line._lockedOn, line._disabled, line._checked, line._locked = false, false, false, false
                 line._fvOnTip, line._fvDisTip, line._fvBy = nil, nil, nil
                 for i = 1, #idList do
-                    local ident = idList[i]
-                    if LockedOn(ident) then
+                    local id = idList[i]
+                    if LockedOn(id) then
                         line._lockedOn = true
-                        if not line._fvOnTip and type(lockedOnSpecs[ident]) == "string" then
-                            line._fvOnTip = lockedOnSpecs[ident]
+                        if not line._fvOnTip and type(lockedOnSpecs[id]) == "string" then
+                            line._fvOnTip = lockedOnSpecs[id]
                         end
                     end
-                    local dis = disabledSpecs[ident]
+                    local dis = disabledSpecs[id]
                     if dis ~= nil then
                         line._disabled = true
                         if not line._fvDisTip and dis then line._fvDisTip = dis end
@@ -1025,15 +1025,15 @@ do
                 -- spec comes before it.
                 local free = false
                 for i = 1, #idList do
-                    local ident = idList[i]
-                    if assignments[ident] == true then
+                    local id = idList[i]
+                    if assignments[id] == true then
                         line._checked = true
                         break
                     end
-                    if lockedSpecs[ident] then
+                    if lockedSpecs[id] then
                         if not free then
                             line._locked = true
-                            line._fvBy = lockedSpecs[ident]
+                            line._fvBy = lockedSpecs[id]
                         end
                         break
                     end
@@ -1047,13 +1047,13 @@ do
                 if line._lockedOn or line._locked or line._disabled then return end
                 local idList = line._fvIDs
                 for i = 1, #idList do
-                    local ident = idList[i]
+                    local id = idList[i]
                     if enabled then
-                        if not lockedSpecs[ident] and disabledSpecs[ident] == nil then
-                            assignments[ident] = true
+                        if not lockedSpecs[id] and disabledSpecs[id] == nil then
+                            assignments[id] = true
                         end
-                    elseif not LockedOn(ident) then
-                        assignments[ident] = nil
+                    elseif not LockedOn(id) then
+                        assignments[id] = nil
                     end
                 end
                 State(line)
@@ -1061,16 +1061,16 @@ do
             local classes = CUI.ForeverClasses()
             for num = 1, #classes do
                 local classFile = classes[num]
-                local colour = specDialog._columns[((num - 1) % NUM_COLS) + 1]
+                local column = specDialog._columns[((num - 1) % NUM_COLS) + 1]
                 -- One row per class in a column, so the pool slot is the row number.
                 local r = math.floor((num - 1) / NUM_COLS) + 1
-                local line = EnsureSpecRow(colour, r)
+                local line = EnsureSpecRow(column, r)
                 Pix.Size(line, COL_W, SPEC_H)
                 line:ClearAllPoints()
                 Pix.Point(
                     line,
                     "TOPLEFT",
-                    colour,
+                    column,
                     "TOPLEFT",
                     0,
                     -(CLASS_GAP + (r - 1) * (SPEC_H + CLASS_GAP))
@@ -1080,7 +1080,7 @@ do
                 line._fvClr = CLASS_COLOR_MAP[classFile]
                 line._fvIDs = CUI.ForeverClassSpecIDs(classFile)
                 line._specID = nil
-                rowList[num] = line
+                rows[num] = line
                 State(line)
                 line:SetScript("OnClick", function(self) SetOn(self, not self._checked) end)
                 line:SetScript("OnEnter", function(self)
@@ -1100,17 +1100,17 @@ do
                     Tint(self, 0.65)
                 end)
             end
-            for num = #classes + 1, #rowList do
-                rowList[num] = nil
+            for num = #classes + 1, #rows do
+                rows[num] = nil
             end
             specDialog._checkAll:SetScript("OnClick", function()
-                for i = 1, #rowList do
-                    SetOn(rowList[i], true)
+                for i = 1, #rows do
+                    SetOn(rows[i], true)
                 end
             end)
             specDialog._uncheckAll:SetScript("OnClick", function()
-                for i = 1, #rowList do
-                    SetOn(rowList[i], false)
+                for i = 1, #rows do
+                    SetOn(rows[i], false)
                 end
             end)
         end

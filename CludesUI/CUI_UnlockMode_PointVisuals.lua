@@ -53,8 +53,8 @@ function visuals.SizeDot(art, size)
     art.border:SetTexCoord(posX / 256, (posX + 64) / 256, posY / 256, (posY + 64) / 256)
 end
 
-function visuals.CreateDot(hostFrame)
-    local art = CreateFrame("Frame", nil, hostFrame)
+function visuals.CreateDot(parent)
+    local art = CreateFrame("Frame", nil, parent)
     art:EnableMouse(false)
     local border = art:CreateTexture(nil, "OVERLAY")
     border:SetPoint("CENTER", art, "CENTER")

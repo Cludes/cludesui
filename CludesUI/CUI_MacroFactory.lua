@@ -234,16 +234,16 @@ local function GetMacroInventoryKey(def, saved) return GetFirstAvailableItemID(d
 -- only accepts the client's own language; this makes them work on any locale.
 -- Returns nil if a referenced spell's data is not cached yet (kicks off an async
 -- load so a later refresh completes it); callers skip the macro write on nil.
-local function ResolveSpellTokens(textValue, spells)
-    if not textValue then return nil end
-    if not spells or not textValue:find("{%d+}") then return textValue end
+local function ResolveSpellTokens(text, spells)
+    if not text then return nil end
+    if not spells or not text:find("{%d+}") then return text end
     local missing = false
-    local result = textValue:gsub("{(%d+)}", function(num)
-        local ident = spells[tonumber(num)]
-        if not ident then return "{" .. num .. "}" end
-        local details = C_Spell.GetSpellInfo(ident)
+    local result = text:gsub("{(%d+)}", function(num)
+        local spellID = spells[tonumber(num)]
+        if not spellID then return "{" .. num .. "}" end
+        local details = C_Spell.GetSpellInfo(spellID)
         if details and details.name then return details.name end
-        C_Spell.RequestLoadSpellData(ident)
+        C_Spell.RequestLoadSpellData(spellID)
         missing = true
         return ""
     end)
@@ -396,7 +396,7 @@ end)
 itemUpkeep:RegisterEvent("PLAYER_ENTERING_WORLD")
 itemUpkeep:RegisterEvent("UPDATE_MACROS")
 
-function CUI.BuildMacroFactory(hostFrame, startY, Pix)
+function CUI.BuildMacroFactory(parent, startY, Pix)
     -- The options frame pool: this file is resident, and the options addon
     -- (whose Quality of Life page is the only caller of this builder) fills
     -- the table in place when it loads.
@@ -1529,9 +1529,9 @@ function CUI.BuildMacroFactory(hostFrame, startY, Pix)
     -- On a kept page (a pool host) the section is one frame for the session:
     -- each build dresses it again (its reset is the old section's teardown).
     -- A page built anew gets a new section, as everything on it is new.
-    local keep = Pool.Managed(hostFrame)
-    local boxHolder = keep and Pool.Kept(MF, "section", "Frame", hostFrame)
-        or CreateFrame("Frame", nil, hostFrame)
+    local keep = Pool.Managed(parent)
+    local boxHolder = keep and Pool.Kept(MF, "section", "Frame", parent)
+        or CreateFrame("Frame", nil, parent)
     -- The right-click menu still open on the previous build closes with it,
     -- also when its icon is not dressed again (a shorter spec list leaves
     -- that button, and the menu it owns, out of this build).
@@ -1539,10 +1539,10 @@ function CUI.BuildMacroFactory(hostFrame, startY, Pix)
         if MF.openMenu:IsShown() then MF.openMenu:Hide() end
         MF.openMenu = nil
     end
-    boxHolder:SetSize(hostFrame:GetWidth(), SECTION_H)
-    boxHolder:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", 0, posY)
+    boxHolder:SetSize(parent:GetWidth(), SECTION_H)
+    boxHolder:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, posY)
 
-    local halfW = hostFrame:GetWidth() / 2
+    local halfW = parent:GetWidth() / 2
     local allMacroButtons = {}
 
     -- Center divider (1px absolute pixel)
@@ -1648,7 +1648,7 @@ function CUI.BuildMacroFactory(hostFrame, startY, Pix)
             labelFS:SetPoint("TOP", btn, "BOTTOM", 0, -4)
             -- Constrain to the icon stride and disable wrap so an over-long
             -- localized label truncates with an ellipsis instead of overlapping
-            -- the neighbouring icon's label. The full name still shows on hover.
+            -- the neighboring icon's label. The full name still shows on hover.
             labelFS:SetWidth(ICON_SIZE + gap - 8)
             labelFS:SetWordWrap(false)
             labelFS:SetJustifyH("CENTER")
@@ -2471,7 +2471,7 @@ function CUI.BuildMacroFactory(hostFrame, startY, Pix)
         mf = {}
         CUI._macroFactory = mf
     end
-    mf.parent, mf.startY, mf.PP = hostFrame, startY, Pix
+    mf.parent, mf.startY, mf.PP = parent, startY, Pix
     mf.container = boxHolder
     mf.builtSpecID = activeSpecID
 

@@ -132,7 +132,7 @@ function CUI.SpecOverrides_BmOverlayState()
     end
     local current = CurrentSpecID()
     local bmStore = GetBmStore()
-    local liveKey, forked, allowed, textValue, sub
+    local liveKey, forked, allowed, label, sub
     if kindName == "spec" then
         liveKey = group.id
         forked = (bmStore and bmStore.layouts[group.id] ~= nil) or false
@@ -146,11 +146,11 @@ function CUI.SpecOverrides_BmOverlayState()
         local ownerFrame = BmOwnerGid(current)
         allowed = member and (ownerFrame == nil or ownerFrame == group.id)
         if not member then
-            textValue = L(
+            label = L(
                 "This group's custom Buff Manager can only be activated or edited while playing one of its specs."
             )
         elseif not allowed then
-            textValue =
+            label =
                 L("Another override group already provides the custom Buff Manager for your current spec.")
         end
     else
@@ -163,7 +163,7 @@ function CUI.SpecOverrides_BmOverlayState()
         local specOwner = BmOwnerGid(current) ~= nil
         allowed = not specOwner
         if specOwner then
-            textValue = L(
+            label = L(
                 "Your current spec has its own custom Buff Manager, so conditional Buff Managers never apply to it."
             )
         end
@@ -177,7 +177,7 @@ function CUI.SpecOverrides_BmOverlayState()
         return nil, liveNow ~= liveKey
     end
     if not allowed then
-        return { mode = "info", kind = kindName, gid = group.id, text = textValue, sub = sub }
+        return { mode = "info", kind = kindName, gid = group.id, text = label, sub = sub }
     end
     return {
         mode = "activate",
@@ -417,7 +417,7 @@ function CUI.SpecOverrides_DmOverlayState()
     end
     local current = CurrentSpecID()
     local bmStore = GetDmStore()
-    local liveKey, forked, allowed, textValue, sub
+    local liveKey, forked, allowed, label, sub
     if kindName == "spec" then
         liveKey = group.id
         forked = (bmStore and bmStore.layouts[group.id] ~= nil) or false
@@ -431,11 +431,11 @@ function CUI.SpecOverrides_DmOverlayState()
         local ownerFrame = DmOwnerGid(current)
         allowed = member and (ownerFrame == nil or ownerFrame == group.id)
         if not member then
-            textValue = L(
+            label = L(
                 "This group's custom Debuff Manager can only be activated or edited while playing one of its specs."
             )
         elseif not allowed then
-            textValue =
+            label =
                 L("Another override group already provides the custom Debuff Manager for your current spec.")
         end
     else
@@ -445,7 +445,7 @@ function CUI.SpecOverrides_DmOverlayState()
         local specOwner = DmOwnerGid(current) ~= nil
         allowed = not specOwner
         if specOwner then
-            textValue = L(
+            label = L(
                 "Your current spec has its own custom Debuff Manager, so conditional Debuff Managers never apply to it."
             )
         end
@@ -456,7 +456,7 @@ function CUI.SpecOverrides_DmOverlayState()
         return nil, liveNow ~= liveKey
     end
     if not allowed then
-        return { mode = "info", kind = kindName, gid = group.id, text = textValue, sub = sub }
+        return { mode = "info", kind = kindName, gid = group.id, text = label, sub = sub }
     end
     return {
         mode = "activate",
@@ -878,11 +878,11 @@ function CUI.SpecOverrides_MergeImportedStores(combined, pulled)
         local as, bs = a.specs or {}, b.specs or {}
         if #as ~= #bs then return false end
         local set = {}
-        for _, ident in ipairs(as) do
-            set[ident] = true
+        for _, specID in ipairs(as) do
+            set[specID] = true
         end
-        for _, ident in ipairs(bs) do
-            if not set[ident] then return false end
+        for _, specID in ipairs(bs) do
+            if not set[specID] then return false end
         end
         return true
     end

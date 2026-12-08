@@ -842,12 +842,12 @@ function CUI.SpecOverrides_CapturedBy(moduleFolder, keyList)
             for _, entry in ipairs(storage) do
                 local vals = entry.values
                 if type(vals) == "table" then
-                    for ident, map in pairs(vals) do
-                        if type(ident) == "number" and type(map) == "table" and not seenKind[ident] then
+                    for kindID, map in pairs(vals) do
+                        if type(kindID) == "number" and type(map) == "table" and not seenKind[kindID] then
                             for key in pairs(map) do
                                 if wanted[key] then
-                                    seenKind[ident] = true
-                                    result[#result + 1] = { kind = kind, id = ident }
+                                    seenKind[kindID] = true
+                                    result[#result + 1] = { kind = kind, id = kindID }
                                     break
                                 end
                             end

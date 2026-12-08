@@ -681,8 +681,8 @@ do
         end
         local frame = CUI._syncConfirmFrame
 
-        local function MakeFont(hostFrame, size, red, green, blue, a)
-            local fontStr = hostFrame:CreateFontString(nil, "OVERLAY")
+        local function MakeFont(parent, size, red, green, blue, a)
+            local fontStr = parent:CreateFontString(nil, "OVERLAY")
             if CUI and CUI.PrimeFontShadow then CUI.PrimeFontShadow(fontStr, true) end
             fontStr:SetFont(fontFile, size, "")
             fontStr:SetTextColor(red or 1, green or 1, blue or 1, a or 1)
@@ -963,7 +963,7 @@ do
 
         dialog:SetSize(POPUP_W, popupH)
         -- The popup's border, header, profile rows (pooled by position) and action
-        -- button are built once; every open re-applies their fonts, texts, colours,
+        -- button are built once; every open re-applies their fonts, texts, colors,
         -- positions and actions.
         local parts = dialog._ui
         if not parts then
@@ -992,8 +992,8 @@ do
             dialog:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
         end
 
-        local function MakeFont(hostFrame, size, red, green, blue, a)
-            local fontStr = hostFrame:CreateFontString(nil, "OVERLAY")
+        local function MakeFont(parent, size, red, green, blue, a)
+            local fontStr = parent:CreateFontString(nil, "OVERLAY")
             if CUI and CUI.PrimeFontShadow then CUI.PrimeFontShadow(fontStr, true) end
             fontStr:SetFont(fontFile, size, "")
             fontStr:SetTextColor(red or 1, green or 1, blue or 1, a or 1)
@@ -1059,13 +1059,13 @@ do
         )
 
         local BuildToggleControl = CUI.BuildToggleControl
-        local rowList = parts.rows
+        local rows = parts.rows
         for idx, profileName in ipairs(profileNames) do
             local isSynced = currentSynced[profileName] == true
             toggleState[profileName] = isSynced
 
             -- Card-style row: label left, toggle right, whole row clickable
-            local line = rowList[idx]
+            local line = rows[idx]
             if not line then
                 line = CreateFrame("Button", nil, dialog)
                 line:SetFrameLevel(dialog:GetFrameLevel() + 1)
@@ -1103,7 +1103,7 @@ do
                 local lblText = MakeFont(line, 12, 1, 1, 1, 0.85)
                 lblText:SetPoint("LEFT", line, "LEFT", 10, 0)
                 line._lbl = lblText
-                rowList[idx] = line
+                rows[idx] = line
             end
             line._profName = profileName
             line:SetSize(POPUP_W - PAD * 2, ROW_H)
@@ -1125,8 +1125,8 @@ do
 
             rowY = rowY - ROW_H - ROW_GAP
         end
-        for idx = #profileNames + 1, #rowList do
-            rowList[idx]:Hide()
+        for idx = #profileNames + 1, #rows do
+            rows[idx]:Hide()
         end
 
         rowY = rowY - (16 - ROW_GAP)

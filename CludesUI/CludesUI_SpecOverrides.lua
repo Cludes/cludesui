@@ -295,15 +295,15 @@ local DeepCopy = CUI.Lite.DeepCopy
 -- retail spec of the class (class order) that a group of the active profile
 -- holds, else the class's first spec. nil until the client knows its spec.
 local function CurrentSpecID()
-    local ident = CUI._specID
-    if not ident or ident == 0 then
+    local specID = CUI._specID
+    if not specID or specID == 0 then
         CUI._RefreshSpecID()
-        ident = CUI._specID
+        specID = CUI._specID
     end
-    if CUI.IS_FOREVER and ident and ident ~= 0 then
-        return CUI.SpecFor(ident, CUI._SO_InAnyGroup)
+    if CUI.IS_FOREVER and specID and specID ~= 0 then
+        return CUI.SpecFor(specID, CUI._SO_InAnyGroup)
     end
-    return (ident and ident ~= 0) and ident or nil
+    return (specID and specID ~= 0) and specID or nil
 end
 
 local function SpecName(specID)
@@ -351,14 +351,14 @@ end
 local function NextGroupId()
     local prof = GetProfileRoot()
     if not prof then return 1 end
-    local ident = (prof.specOverrideNextId or 0) + 1
-    prof.specOverrideNextId = ident
-    return ident
+    local groupID = (prof.specOverrideNextId or 0) + 1
+    prof.specOverrideNextId = groupID
+    return groupID
 end
 
-local function GroupById(ident)
+local function GroupById(groupID)
     for _, group in ipairs(GetGroups() or {}) do
-        if group.id == ident then return group end
+        if group.id == groupID then return group end
     end
     return nil
 end
@@ -385,16 +385,16 @@ CUI.SpecOverrides_CurrentSpecID = CurrentSpecID
 function CUI._SO_ForeverGroupNames(specs, curSpec)
     specs = specs or {}
     local set, result, done = {}, {}, {}
-    for _, ident in ipairs(specs) do
-        set[ident] = true
+    for _, specID in ipairs(specs) do
+        set[specID] = true
     end
     local player = select(2, UnitClass("player"))
     local inactive = false
-    for _, ident in ipairs(specs) do
-        local token = CUI.SpecClassOf(ident)
+    for _, specID in ipairs(specs) do
+        local token = CUI.SpecClassOf(specID)
         local ids = CUI.ForeverClassSpecIDs(token)
         if not ids then
-            result[#result + 1] = SpecName(ident) -- a class WoW Forever lacks
+            result[#result + 1] = SpecName(specID) -- a class WoW Forever lacks
         elseif not done[token] then
             done[token] = true
             local whole = true

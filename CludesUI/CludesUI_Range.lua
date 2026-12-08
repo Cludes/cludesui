@@ -317,8 +317,8 @@ CUI.ItemRangeChecksAllowed = ItemChecksAllowed
 function CUI.Range_LowerBound(unitToken)
     if not unitToken or not UnitExists(unitToken) then return nil end
     if not (C_Spell and C_Spell.IsSpellInRange) then return nil end
-    local nowTime = GetTime()
-    if lbCache.has and lbCache.unit == unitToken and (nowTime - lbCache.t) < CACHE_TTL then
+    local now = GetTime()
+    if lbCache.has and lbCache.unit == unitToken and (now - lbCache.t) < CACHE_TTL then
         return lbCache.v
     end
     EnsureLadder()
@@ -336,7 +336,7 @@ function CUI.Range_LowerBound(unitToken)
         end
     end
     if answered and result == nil then result = lower end
-    lbCache.unit, lbCache.t, lbCache.has, lbCache.v = unitToken, nowTime, true, result
+    lbCache.unit, lbCache.t, lbCache.has, lbCache.v = unitToken, now, true, result
     return result
 end
 
@@ -378,17 +378,17 @@ function CUI.Range_ItemBracket(unitToken, stopRange)
     if not unitToken or not UnitExists(unitToken) then return nil end
     if not (C_Item and C_Item.IsItemInRange) then return nil end
     if not ItemChecksAllowed(unitToken) then return nil end
-    local nowTime = GetTime()
+    local now = GetTime()
     if
         brCache.has
         and brCache.unit == unitToken
-        and (nowTime - brCache.t) < CACHE_TTL
+        and (now - brCache.t) < CACHE_TTL
         and (brCache.stop == stopRange or brCache.stop == nil)
     then
         return brCache.mn, brCache.mx
     end
     local minY, maxY = ItemWalk(unitToken, stopRange)
-    brCache.unit, brCache.stop, brCache.t, brCache.has = unitToken, stopRange, nowTime, true
+    brCache.unit, brCache.stop, brCache.t, brCache.has = unitToken, stopRange, now, true
     brCache.mn, brCache.mx = minY, maxY
     return minY, maxY
 end
@@ -466,10 +466,10 @@ local SWEEP_TTL = 0.4
 function CUI.Range_SweepBeyond(unitToken, cutoff)
     if not unitToken or not UnitExists(unitToken) then return nil end
     cutoff = cutoff or CUI.Range_GetAttackCutoff()
-    local nowTime = GetTime()
-    if (nowTime - sweepCache.t) > SWEEP_TTL or sweepCache.cutoff ~= cutoff then
+    local now = GetTime()
+    if (now - sweepCache.t) > SWEEP_TTL or sweepCache.cutoff ~= cutoff then
         wipe(sweepCache.v)
-        sweepCache.t = nowTime
+        sweepCache.t = now
         sweepCache.cutoff = cutoff
     end
     local hit = sweepCache.v[unitToken]

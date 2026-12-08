@@ -61,8 +61,8 @@ local function InstallQuickSignupHooks()
         if not LFGListSearchPanelUtil_CanSelectResult(resultID) then return end
         if not panelFrame.SignUpButton or not panelFrame.SignUpButton:IsEnabled() then return end
 
-        local nowTime = GetTime()
-        if lastClickEntry == resultID and (nowTime - lastClickTime) < DOUBLE_CLICK_THRESHOLD then
+        local now = GetTime()
+        if lastClickEntry == resultID and (now - lastClickTime) < DOUBLE_CLICK_THRESHOLD then
             if panelFrame.selectedResult ~= resultID then
                 LFGListSearchPanel_SelectResult(panelFrame, resultID)
             end
@@ -71,7 +71,7 @@ local function InstallQuickSignupHooks()
             lastClickTime = 0
         else
             lastClickEntry = resultID
-            lastClickTime = nowTime
+            lastClickTime = now
         end
     end)
 
@@ -130,19 +130,19 @@ local copyHooked = false
 local copyHelper
 local hidingCopyField = false
 
-local function LimitNote(textValue)
-    if type(textValue) ~= "string" then return "" end
-    textValue = textValue:gsub("[\r\n]+", " ")
-    local bytes, position, total, last = #textValue, 1, 0, 0
+local function LimitNote(text)
+    if type(text) ~= "string" then return "" end
+    text = text:gsub("[\r\n]+", " ")
+    local bytes, position, total, last = #text, 1, 0, 0
     while position <= bytes and total < 63 do
-        local byte = textValue:byte(position)
+        local byte = text:byte(position)
         local width = byte < 128 and 1 or byte < 224 and 2 or byte < 240 and 3 or 4
         if position + width - 1 > bytes then break end
         last = position + width - 1
         position = last + 1
         total = total + 1
     end
-    return textValue:sub(1, last)
+    return text:sub(1, last)
 end
 
 local function SavedNote() return LimitNote(CludesUIDB and CludesUIDB.signupNote) end

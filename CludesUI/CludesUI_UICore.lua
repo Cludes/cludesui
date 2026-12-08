@@ -32,11 +32,11 @@ local BTN_TXT_HA = CUI.BTN_TXT_HA
 -------------------------------------------------------------------------------
 
 -- Style a button frame with bg/border/label + hover scripts.
--- colours = { bg_r,bg_g,bg_b,bg_a, bg_hr,bg_hg,bg_hb,bg_ha,
+-- colors = { bg_r,bg_g,bg_b,bg_a, bg_hr,bg_hg,bg_hb,bg_ha,
 --             brd_r,brd_g,brd_b,brd_a, brd_hr,brd_hg,brd_hb,brd_ha,
 --             txt_r,txt_g,txt_b,txt_a, txt_hr,txt_hg,txt_hb,txt_ha }
 -- square (optional): the square outline, for a window that is square by design.
-local function MakeStyledButton(btn, textValue, fontSize, colours, onClick, square)
+local function MakeStyledButton(btn, text, fontSize, colours, onClick, square)
     local c = colours
     local backdrop = SolidTex(btn, "BACKGROUND", c[1], c[2], c[3], c[4])
     backdrop:SetAllPoints()
@@ -47,11 +47,11 @@ local function MakeStyledButton(btn, textValue, fontSize, colours, onClick, squa
         brd = CUI.MakeRoundedBorder(btn, c[9], c[10], c[11], c[12], backdrop)
     end
     local labelFS = MakeFont(btn, fontSize, nil, c[17], c[18], c[19])
-    -- The resting alpha lives in the text colour, as the hover scripts below set it
+    -- The resting alpha lives in the text color, as the hover scripts below set it
     -- (a region alpha on top would multiply with it after the first hover).
     labelFS:SetTextColor(c[17], c[18], c[19], c[20])
     labelFS:SetPoint("CENTER")
-    labelFS:SetText(CUI.L(textValue))
+    labelFS:SetText(CUI.L(text))
     btn:SetScript("OnEnter", function()
         labelFS:SetTextColor(c[21], c[22], c[23], c[24])
         brd:SetColor(c[13], c[14], c[15], c[16])
@@ -68,7 +68,7 @@ local function MakeStyledButton(btn, textValue, fontSize, colours, onClick, squa
     return backdrop, brd, labelFS
 end
 
--- Pre-built colour arrays for the two button styles
+-- Pre-built color arrays for the two button styles
 local WB_COLOURS = { -- Button hover style
     BTN_BG_R,
     BTN_BG_G,
@@ -140,7 +140,7 @@ CUI.RB_COLOURS = RB_COLOURS
 -- literal key for the locale extractor),
 -- onOkay, arrow ("top", the default: the box sits below its target; "bottom":
 -- the box sits above it; "left": the box sits right of it), arrowOffset (px
--- along that edge from its centre), pp (default PanelPP), strata (default FULLSCREEN_DIALOG; false
+-- along that edge from its center), pp (default PanelPP), strata (default FULLSCREEN_DIALOG; false
 -- keeps the parent's), level (default 200), font (a path; default the panel
 -- font), fontFlags (with font; default none), fontSize (12), textTop (17),
 -- textInset (30), spacing (6), gap (12, text to button with a fitted height),
@@ -161,7 +161,7 @@ local function TipArrowTex(holderFrame, drawLayer, flyout, size, red, green, blu
     return tex
 end
 
-function CUI.BuildTipCallout(hostFrame, options)
+function CUI.BuildTipCallout(parent, options)
     local pp = options.pp or Pix
     local strata = options.strata
     if strata == nil then strata = "FULLSCREEN_DIALOG" end
@@ -170,7 +170,7 @@ function CUI.BuildTipCallout(hostFrame, options)
     local bgA = options.bgAlpha or 1
     local wid = options.width
 
-    local tipText = CreateFrame("Frame", nil, hostFrame)
+    local tipText = CreateFrame("Frame", nil, parent)
     if strata then tipText:SetFrameStrata(strata) end
     tipText:SetFrameLevel(options.level or 200)
     tipText:SetWidth(wid)
@@ -321,8 +321,8 @@ local function IsPanelFamilyAnchor(regionFrame)
     return false
 end
 
--- opts (optional): { color = {r,g,b}, width = number } overrides text colour / forces width
-local function ShowWidgetTooltip(labelText, textValue, options)
+-- opts (optional): { color = {r,g,b}, width = number } overrides text color / forces width
+local function ShowWidgetTooltip(labelText, text, options)
     -- Suppress in M+/raid/PvP combat: frame APIs return secret values in tainted execution; opts.force bypasses.
     if not (options and options.force) then
         local _, iType = IsInInstance()
@@ -338,7 +338,7 @@ local function ShowWidgetTooltip(labelText, textValue, options)
         if (iType == "pvp" or iType == "arena") and InCombatLockdown() then return end
     end
     -- text may be a function for dynamic text; resolved after suppression checks so it isn't called when nothing will show.
-    if type(textValue) == "function" then textValue = textValue() end
+    if type(text) == "function" then text = text() end
     local tip = GetTooltipFrame()
     tooltipOwner[1] = labelText
     local MAX_W = 250
@@ -359,7 +359,7 @@ local function ShowWidgetTooltip(labelText, textValue, options)
     else
         tip.text:SetJustifyH("CENTER")
     end
-    tip.text:SetText(CUI.L(textValue))
+    tip.text:SetText(CUI.L(text))
     -- Scale must be set before anchoring: the cursor branch divides by the tooltip's effective scale (reset to 1 in HideWidgetTooltip).
     local ttScaleMult = options and options.scale
     if not ttScaleMult then
@@ -513,7 +513,7 @@ function CUI.AtOptionsLogin(setup)
     end)
 end
 
--- The player's class colour as r, g, b (white when it cannot be read): the
+-- The player's class color as r, g, b (white when it cannot be read): the
 -- getValue of the options' "Class Colored" swatches.
 function CUI.PlayerClassRGB()
     local _, classFile = UnitClass("player")
@@ -562,7 +562,7 @@ local function ResolveThemeColor(skinName)
 end
 CUI.ResolveThemeColor = ResolveThemeColor
 
---- Internal: snap accent to all registered one-time elements (no transition). Colour objects are reused to avoid per-tick allocations.
+--- Internal: snap accent to all registered one-time elements (no transition). Color objects are reused to avoid per-tick allocations.
 local _gradStart = CreateColor(0, 0, 0, 0)
 local _gradEnd = CreateColor(0, 0, 0, 0)
 
@@ -585,7 +585,7 @@ end
 
 --- Internal: apply accent instantly (for color picker dragging, resets, etc.)
 local function ApplyAccentLive(red, green, blue)
-    -- Canonical colour table updated in place, then registered one-time elements
+    -- Canonical color table updated in place, then registered one-time elements
     CLUDES_GREEN.r, CLUDES_GREEN.g, CLUDES_GREEN.b = red, green, blue
     UpdateAccentElements(red, green, blue)
 
@@ -596,7 +596,7 @@ local function ApplyAccentLive(red, green, blue)
     CUI:RefreshPage()
 end
 
---- SetActiveTheme: persists and applies with an animated transition. Changes only the options panel background; accent colour is independent (accent swatch / class colour toggle).
+--- SetActiveTheme: persists and applies with an animated transition. Changes only the options panel background; accent color is independent (accent swatch / class color toggle).
 CUI.SetActiveTheme = function(skinName)
     if not CludesUIDB then CludesUIDB = {} end
     CludesUIDB.activeTheme = skinName
@@ -745,7 +745,7 @@ end
 --                        setValue(v) the whole number, floored at min (or 1)
 --    icon = texture      a cropped 16px icon before the label
 --    noLoc = true        the label as given (no L())
---    desc = "..."        a small grey line under the label (as given, no L())
+--    desc = "..."        a small gray line under the label (as given, no L())
 --  opts (optional): below = true hangs the menu off `anchor`'s bottom-left edge
 --  instead of the cursor (the dropdown placement of the options widgets);
 --  minWidth widens the menu to the anchor's width so it reads as a dropdown.
@@ -799,7 +799,7 @@ local CTX_LOOKS = {
         plainFont = true,
     },
     -- atlas: the panel's art in place of its fill and borders (drawn past
-    -- its edges); lit: the hovered and active label colour.
+    -- its edges); lit: the hovered and active label color.
     meterForever = {
         rowH = 22,
         sepH = 7,
@@ -900,9 +900,9 @@ local function CtxPanelHidden(self)
     if not self:IsShown() then self:UnregisterEvent("PLAYER_REGEN_DISABLED") end
     self._owner = nil
     self._src = nil
-    local rowList = self._items
-    for idx = 1, #rowList do
-        local checkBox = rowList[idx]._box
+    local rows = self._items
+    for idx = 1, #rows do
+        local checkBox = rows[idx]._box
         if checkBox then checkBox:ClearFocus() end
     end
     if self._sub then self._sub:Hide() end
@@ -1134,9 +1134,9 @@ local function CtxLayout(panelFrame, itemList, minW, fontKey)
     end
 
     -- Hide pooled rows past the current item count
-    local rowList = panelFrame._items
-    for idx = 1, #rowList do
-        rowList[idx]:Hide()
+    local rows = panelFrame._items
+    for idx = 1, #rows do
+        rows[idx]:Hide()
     end
 
     local mfs = panelFrame._measureFS
@@ -1261,16 +1261,16 @@ end
 
 -- Beside the row, flipped to its left when it would run off the screen.
 CtxShowSub = function(line, children)
-    local hostFrame = line._panel
-    local flyout = hostFrame._sub
+    local parent = line._panel
+    local flyout = parent._sub
     if not flyout then
-        flyout = CtxNewPanel(hostFrame._look, hostFrame._level + 1)
-        flyout._root = CtxRoot(hostFrame)
-        hostFrame._sub = flyout
+        flyout = CtxNewPanel(parent._look, parent._level + 1)
+        flyout._root = CtxRoot(parent)
+        parent._sub = flyout
     end
     -- Already showing this row's items: nothing changes while a menu is open.
     if flyout:IsShown() and flyout._src == children and flyout._srcRow == line then return end
-    CtxLayout(flyout, children, nil, CtxRoot(hostFrame)._fontKey)
+    CtxLayout(flyout, children, nil, CtxRoot(parent)._fontKey)
     flyout._src, flyout._srcRow = children, line
     flyout:ClearAllPoints()
     local right, screen = line:GetRight(), UIParent:GetRight()
@@ -1428,15 +1428,15 @@ do
         local total = { first = 0, last = 0, abbr = 0 }
         local sepPat = (SEP ~= " " and SEP ~= "") and SEP:gsub("%W", "%%%0") or nil
 
-        local function Utf8Prefix(textValue, num)
-            local bytes, idx, chars = #textValue, 1, 0
+        local function Utf8Prefix(text, num)
+            local bytes, idx, chars = #text, 1, 0
             while idx <= bytes do
-                if chars == num then return textValue:sub(1, idx - 1) end
-                local b = textValue:byte(idx)
+                if chars == num then return text:sub(1, idx - 1) end
+                local b = text:byte(idx)
                 idx = idx + ((b < 128 and 1) or (b < 224 and 2) or (b < 240 and 3) or 4)
                 chars = chars + 1
             end
-            return textValue
+            return text
         end
         CUI.Utf8Prefix = Utf8Prefix
 
@@ -1527,8 +1527,8 @@ do
                 if IsCount(key) then return CUI.Lf("%1$d Characters", key) end
             end,
         }
-        local function ParseCount(textValue)
-            local num = tonumber(textValue)
+        local function ParseCount(text)
+            local num = tonumber(text)
             if num and num <= MAX_COUNT and IsCount(num) then return num end
         end
         local function EnemyNote()
@@ -1549,13 +1549,13 @@ do
                     initialText = IsCount(current) and tostring(current) or "",
                     numeric = true,
                     maxLetters = #tostring(MAX_COUNT),
-                    validate = function(textValue)
-                        if not ParseCount(textValue) then
+                    validate = function(text)
+                        if not ParseCount(text) then
                             return CUI.Lf("Enter a number from %1$d to %2$d.", 1, MAX_COUNT)
                         end
                     end,
-                    onConfirm = function(textValue)
-                        local num = ParseCount(textValue)
+                    onConfirm = function(text)
+                        local num = ParseCount(text)
                         if not num then return end
                         set(num)
                         if onSaved then onSaved() end
@@ -1606,9 +1606,9 @@ end
 --  Threat % text paint (WoW Forever only; nil on retail, where no caller runs).
 --      CludesUI.PaintThreatPct(fs, pct, status, isTanking, colorByThreat)
 --  Pass UnitDetailedThreatSituation's first three returns. The percent can be
---  secret and goes straight to SetFormattedText. Colour: white when
---  colorByThreat is off; the status colour while status is readable; else the
---  isTanking fold between the has-aggro and low-threat colours; else white.
+--  secret and goes straight to SetFormattedText. Color: white when
+--  colorByThreat is off; the status color while status is readable; else the
+--  isTanking fold between the has-aggro and low-threat colors; else white.
 --  Only the plain white mode is remembered per font string (never a value).
 --      CludesUI.PaintThreatGap(fs, text, ahead, colorOn, aheadC, behindC)
 --  The Threat Gap text: the formatted gap in aheadC or behindC by who leads,
@@ -1647,8 +1647,8 @@ if CUI.IS_FOREVER then
         if white and white[fontStr] then white[fontStr] = nil end
     end
 
-    function CUI.PaintThreatGap(fontStr, textValue, ahead, colorOn, aheadC, behindC)
-        fontStr:SetText(textValue)
+    function CUI.PaintThreatGap(fontStr, text, ahead, colorOn, aheadC, behindC)
+        fontStr:SetText(text)
         if not colorOn then return PaintWhite(fontStr) end
         local color = ahead and aheadC or behindC
         fontStr:SetTextColor(color.r, color.g, color.b)
@@ -1706,8 +1706,8 @@ do
     -- below, never on the device events itself.
     local function PadConnected()
         if not C_GamePad.IsEnabled() then return false end
-        for _, ident in ipairs(C_GamePad.GetAllDeviceIDs()) do
-            if C_GamePad.GetDeviceRawState(ident) then return true end
+        for _, deviceID in ipairs(C_GamePad.GetAllDeviceIDs()) do
+            if C_GamePad.GetDeviceRawState(deviceID) then return true end
         end
         return false
     end

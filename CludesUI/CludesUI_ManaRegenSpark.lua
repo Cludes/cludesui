@@ -132,15 +132,15 @@ end
 -- end of the one before (start), so the cadence does not drift by a frame
 -- per hop; a start already a full sweep behind restarts from now.
 local function Sweep(len, start)
-    local nowTime = GetTime()
-    if not start or start + len <= nowTime then start = nowTime end
+    local now = GetTime()
+    if not start or start + len <= now then start = now end
     sweepEnd = start + len
     dur:SetTimeFromStart(start, len)
     for _, hgt in pairs(hosts) do
         Arm(hgt)
     end
     timer:Stop()
-    timerSpan:SetDuration(sweepEnd - nowTime)
+    timerSpan:SetDuration(sweepEnd - now)
     timer:Play()
 end
 

@@ -21,7 +21,7 @@ local GOLD_R, GOLD_G, GOLD_B = 1.0, 0.80, 0.18
 local BRONZE_R, BRONZE_G, BRONZE_B = 0.86, 0.65, 0.42
 local FOREVER_R, FOREVER_G, FOREVER_B = 0.47, 0.75, 0.95
 -- The CludesUI card and its mock keep the stock #4CC9F0 teal (the
--- CludesUI theme preset) on every client, whatever accent colour the user
+-- CludesUI theme preset) on every client, whatever accent color the user
 -- has picked.
 local CUI_TEAL = CUI.THEME_PRESETS["CludesUI"]
 local IS_FOREVER = CUI.IS_FOREVER == true
@@ -125,7 +125,7 @@ local function DrawBlizzMock(stage, Pix, MakeBorder, _eg, _font, forever)
     if AtlasExists(ART) then
         -- The 198x71 art at 0.78, its bars placed from the stock geometry
         -- (the bars sit at 85/40 and 85/61 in the 232x100 box whose art
-        -- is centred with 17 and 14.5 of transparent margin).
+        -- is centered with 17 and 14.5 of transparent margin).
         local s = 0.78
         Pix.Size(widget, 198 * s, 71 * s)
         Pix.Point(widget, "TOP", stage, "TOP", 0, -8)
@@ -224,7 +224,7 @@ local function DrawForeverMock(stage, Pix, MakeBorder, ACC, font)
     local CreateFrame = POOL.CreateFrame
     local widget, rowW = DrawBlizzMock(stage, Pix, MakeBorder, ACC, font, true)
     -- Level badge: Blizzard's Forever spot is BOTTOMLEFT 13,7 of the 232x100
-    -- box, i.e. -4,-7.5 off the centred art, at the mock's 0.78.
+    -- box, i.e. -4,-7.5 off the centered art, at the mock's 0.78.
     local BADGE = "UI-HUD-UnitFrame-SmallCircle"
     if AtlasExists(BADGE) then
         local bf = CreateFrame("Frame", nil, stage)
@@ -341,13 +341,13 @@ local function DrawClassicMock(stage, Pix, _mb, _eg, font)
 end
 
 -------------------------------------------------------------------------------
---  CludesUI.BuildStyleCards(parent, topY, opts) -> handles
+--  CludesUI.BuildStyleCards(parent, top, opts) -> handles
 --
 --  Three cards in a row (four pick cards on the WoW Forever client,
---  CludesUI.STYLE_CARDS_W wide), centred on parent's centre line, their
---  tops topY below parent's TOP. Each card is one click target: the whole
+--  CludesUI.STYLE_CARDS_W wide), centered on parent's center line, their
+--  tops `top` px below parent's TOP. Each card is one click target: the whole
 --  card and its button pick that style, and hover lights the card in its own
---  colour. opts:
+--  color. opts:
 --    onPick(styleKey)  called on a pick ("cui" | "blizzard" | "classic",
 --                      or "forever" on the WoW Forever client)
 --    buttonText        a string for every card, or a table keyed by style
@@ -362,7 +362,7 @@ end
 --  keeps a card lit with an IN USE badge, and dims its button (picks then do
 --  nothing) with an optional label while it has nothing to apply.
 -------------------------------------------------------------------------------
-function CUI.BuildStyleCards(hostFrame, topY, options)
+function CUI.BuildStyleCards(parent, top, options)
     local CreateFrame = POOL.CreateFrame
     local Pix = CUI.PanelPP
     local MakeBorder = CUI.MakeBorder
@@ -438,11 +438,11 @@ function CUI.BuildStyleCards(hostFrame, topY, options)
     local handles = {}
     for index, def in ipairs(DEFS) do
         local accentR, accentG, accentB = def.r, def.g, def.b
-        local cardFrame = CreateFrame(display and "Frame" or "Button", nil, hostFrame)
-        cardFrame:SetFrameLevel(hostFrame:GetFrameLevel() + 1)
+        local cardFrame = CreateFrame(display and "Frame" or "Button", nil, parent)
+        cardFrame:SetFrameLevel(parent:GetFrameLevel() + 1)
         Pix.Size(cardFrame, CARD_W, display and DISPLAY_CARD_H or CARD_H)
-        Pix.Point(cardFrame, "TOP", hostFrame, "TOP", (index - mid) * (CARD_W + CARD_GAP), topY)
-        -- Accent band along the top edge: the colour is the first indicator.
+        Pix.Point(cardFrame, "TOP", parent, "TOP", (index - mid) * (CARD_W + CARD_GAP), top)
+        -- Accent band along the top edge: the color is the first indicator.
         local brd = CUI.MakeRoundedCard(cardFrame, 0.14, 1, 3, 0.088, 0.098, 0.111)
         brd.accent:SetColorTexture(accentR, accentG, accentB, 0.9)
 
@@ -459,10 +459,10 @@ function CUI.BuildStyleCards(hostFrame, topY, options)
         Pix.Point(tagFS, "TOP", ct, "BOTTOM", 0, -3)
         tagFS:SetText(L(def.tag))
 
-        -- IN USE badge just above the card (clear of the centred title),
+        -- IN USE badge just above the card (clear of the centered title),
         -- shown by SetState. Drawn on the parent, so the card's IN USE
         -- alpha leaves it whole.
-        local badge = hostFrame:CreateFontString(nil, "OVERLAY")
+        local badge = parent:CreateFontString(nil, "OVERLAY")
         badge:SetFont(FONT, options.badgeSize or 11, "")
         badge:SetTextColor(accentR, accentG, accentB, 1)
         Pix.Point(badge, "BOTTOM", cardFrame, "TOP", 0, 6)

@@ -8,7 +8,7 @@ local CUI = CludesUI
 --  the left of the screen (ready check, role poll, raid world markers, etc.).
 --  Lives in the parent so the QoL and Raid Frames modules drive the EXACT same
 --  implementation and the same saved setting (CludesUIDB.hideBlizzardPartyFrame),
---  with no behaviour differing between the two toggles.
+--  with no behavior differing between the two toggles.
 --
 --  Default: whatever the user has saved; unset = shown (off).
 --

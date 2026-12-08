@@ -14,10 +14,10 @@ CUI_NS = CUI_NS.__cuiCoreNS or CUI_NS -- standalone builds: the core's own table
 CUI_NS.unlockParts = CUI_NS.unlockParts or {}
 
 -- Filter text -> lower-case words, nil when there are none.
-local function ParseFilter(textValue)
-    if type(textValue) ~= "string" then return nil end
+local function ParseFilter(text)
+    if type(text) ~= "string" then return nil end
     local words
-    for wid in textValue:lower():gmatch("%S+") do
+    for wid in text:lower():gmatch("%S+") do
         words = words or {}
         words[#words + 1] = wid
     end
@@ -103,8 +103,8 @@ CUI_NS.unlockParts.Filter = function(LM)
     end
 
     -- The toolbar's box: applies the typed text and says whether a filter is set.
-    function LM.FilterSet(textValue)
-        local wid = ParseFilter(textValue)
+    function LM.FilterSet(text)
+        local wid = ParseFilter(text)
         local key = wid and table.concat(wid, " ") or ""
         if key ~= lastKey then
             words, lastKey = wid, key

@@ -22,7 +22,7 @@ CUI_NS.unlockParts = CUI_NS.unlockParts or {}
 
 -- Sizes, in bar units (one unit is one screen pixel at bar size 100%).
 local BAR_H = 58 -- the strip's height
-local FACE_Y = -22 -- the controls' centre line, from the top
+local FACE_Y = -22 -- the controls' center line, from the top
 local PAD, GAP, GROUP_GAP = 16, 6, 18 -- outer padding, gap in a group, gap between groups
 local CHIP, CHIP_ICON = 28, 18 -- a toggle's face and the icon on it
 local CAPTION_SZ, CAPTION_H = 9, 13 -- a toggle's caption: font size, room under the face
@@ -161,7 +161,7 @@ CUI_NS.unlockParts.Bar = function(LM)
         })
     end
 
-    -- The controls the help chip lists, keys in the accent colour.
+    -- The controls the help chip lists, keys in the accent color.
     local function HelpText()
         local hex = CUI.HexColor(Accent())
         local function Line(key, what) return hex .. Loc(key) .. "|r: " .. Loc(what) end
@@ -186,7 +186,7 @@ CUI_NS.unlockParts.Bar = function(LM)
     --  UM.CreateBar(parent): builds the bar once and returns it (hidden, waiting
     --  above the screen for the open animation to drop it in).
     -------------------------------------------------------------------------------
-    function LM.CreateBar(hostFrame)
+    function LM.CreateBar(parent)
         if LM.hudFrame then return LM.hudFrame end
 
         -- Saved choices. Grid defaults to dimmed, snapping to on.
@@ -199,7 +199,7 @@ CUI_NS.unlockParts.Bar = function(LM)
         if UIParent:GetEffectiveScale() < 0.6 then base = base * 1.08 end
         local size = math.max(SIZE_MIN, math.min(SIZE_MAX, saved and saved.unlockBannerScale or SIZE_MIN))
 
-        local bar = CreateFrame("Frame", nil, hostFrame)
+        local bar = CreateFrame("Frame", nil, parent)
         LM.hudFrame = bar
         bar:SetFrameStrata("TOOLTIP")
         bar:SetFrameLevel(900)
@@ -217,16 +217,16 @@ CUI_NS.unlockParts.Bar = function(LM)
             end
         end
         local controls = {} -- everything that takes the mouse (cut while the bar is faded out)
-        local repaint = {} -- accent-coloured pieces, repainted when the accent changes
+        local repaint = {} -- accent-colored pieces, repainted when the accent changes
 
         -- A control's tooltip: under the bar, starting at the control's left edge
         -- unless that would run off the right of the screen. Not while the
         -- first-open tip covers that spot.
-        local function Tip(ownerFrame, textValue, justify)
+        local function Tip(ownerFrame, text, justify)
             if LM.unlockTipFrame and LM.unlockTipFrame:IsShown() then return end
             local toUI = ownerFrame:GetEffectiveScale() / UIParent:GetEffectiveScale()
             local side = (ownerFrame:GetLeft() * toUI + 250 > UIParent:GetRight()) and "RIGHT" or "LEFT"
-            CUI.ShowWidgetTooltip(ownerFrame, textValue, {
+            CUI.ShowWidgetTooltip(ownerFrame, text, {
                 anchorPoint = "TOP" .. side,
                 anchorTo = "BOTTOM" .. side,
                 justify = justify,
@@ -245,8 +245,8 @@ CUI_NS.unlockParts.Bar = function(LM)
         --  The strip: a dark plate across the whole screen, an accent line along
         --  its bottom edge and a soft glow under that.
         ---------------------------------------------------------------------------
-        local function Span(texture, topY, height)
-            texture:SetPoint("TOP", bar, "TOP", 0, topY)
+        local function Span(texture, top, height)
+            texture:SetPoint("TOP", bar, "TOP", 0, top)
             texture:SetPoint("LEFT", UIParent, "LEFT")
             texture:SetPoint("RIGHT", UIParent, "RIGHT")
             texture:SetHeight(height)
@@ -290,7 +290,7 @@ CUI_NS.unlockParts.Bar = function(LM)
         end
 
         -- A toggle: icon on a square face, caption under it. The face fills and
-        -- gains a bottom cap in the accent colour by the toggle's level.
+        -- gains a bottom cap in the accent color by the toggle's level.
         local function MakeToggle(def)
             local caption = bar:CreateFontString(nil, "OVERLAY")
             caption:SetFont(FONT, CAPTION_SZ, "OUTLINE, SLUG")
@@ -403,8 +403,8 @@ CUI_NS.unlockParts.Bar = function(LM)
             return button
         end
 
-        -- A text button: grey outline, or the accent colour for the primary one.
-        local function MakeTextButton(textValue, wid, primary, onClick)
+        -- A text button: gray outline, or the accent color for the primary one.
+        local function MakeTextButton(text, wid, primary, onClick)
             local button = Control("Button", wid, BTN_H)
             local backdrop = button:CreateTexture(nil, "BACKGROUND")
             backdrop:SetAllPoints()
@@ -413,7 +413,7 @@ CUI_NS.unlockParts.Bar = function(LM)
             local labelText = button:CreateFontString(nil, "OVERLAY")
             labelText:SetFont(FONT, 10, "OUTLINE, SLUG")
             labelText:SetPoint("CENTER")
-            labelText:SetText(Loc(textValue))
+            labelText:SetText(Loc(text))
             local hover = false
             local function Paint()
                 local red, green, blue = 1, 1, 1
@@ -455,9 +455,9 @@ CUI_NS.unlockParts.Bar = function(LM)
         bar._badgeLogo = logo
         repaint[#repaint + 1] = function(red, green, blue) logo:SetVertexColor(red, green, blue, 1) end
 
-        local leftX = { brand, "|" }
+        local leftParts = { brand, "|" }
         for idx = 1, #TOGGLES do
-            leftX[#leftX + 1] = MakeToggle(TOGGLES[idx])
+            leftParts[#leftParts + 1] = MakeToggle(TOGGLES[idx])
         end
 
         -- Element filter: a funnel that focuses the box, the box, and its clear button.
@@ -545,15 +545,15 @@ CUI_NS.unlockParts.Bar = function(LM)
             end
         end)
         edit:SetScript("OnTextChanged", function(self)
-            local textValue = self:GetText() or ""
-            hint:SetShown(textValue == "")
-            clear:SetShown(textValue ~= "")
-            filtering = LM.FilterSet(textValue)
+            local text = self:GetText() or ""
+            hint:SetShown(text == "")
+            clear:SetShown(text ~= "")
+            filtering = LM.FilterSet(text)
             PaintFilter()
         end)
-        leftX[#leftX + 1] = "|"
-        leftX[#leftX + 1] = funnel
-        leftX[#leftX + 1] = box
+        leftParts[#leftParts + 1] = "|"
+        leftParts[#leftParts + 1] = funnel
+        leftParts[#leftParts + 1] = box
 
         local help = MakeChip(CHIP, CHIP, "cui-info.png")
         help:SetScript("OnEnter", function(self)
@@ -573,7 +573,7 @@ CUI_NS.unlockParts.Bar = function(LM)
 
         ---------------------------------------------------------------------------
         --  Layout: each list hangs off one end of the bar frame, so the frame's
-        --  width is the whole row and it sits centred on the screen. The filter
+        --  width is the whole row and it sits centered on the screen. The filter
         --  box gives up its width first when the row does not fit (limit: the
         --  widest the row may be, in bar units; nil = no limit).
         ---------------------------------------------------------------------------
@@ -587,7 +587,7 @@ CUI_NS.unlockParts.Bar = function(LM)
                         posX = posX + (groupGap and GROUP_GAP or (c == box and BOX_GAP or GAP))
                     end
                     first, groupGap = false, false
-                    -- A toggle is taller by its caption: its face sits on the centre line.
+                    -- A toggle is taller by its caption: its face sits on the center line.
                     local posY = c._tall and (FACE_Y - CAPTION_H / 2) or FACE_Y
                     c:ClearAllPoints()
                     if side == "LEFT" then
@@ -602,10 +602,10 @@ CUI_NS.unlockParts.Bar = function(LM)
         end
         local function Layout(limit)
             box:SetWidth(BOX_MAX)
-            local need = Place(leftX, "LEFT") + GROUP_GAP + Place(right, "RIGHT")
+            local need = Place(leftParts, "LEFT") + GROUP_GAP + Place(right, "RIGHT")
             if limit and need > limit then
                 box:SetWidth(BOX_MIN)
-                need = Place(leftX, "LEFT") + GROUP_GAP + Place(right, "RIGHT")
+                need = Place(leftParts, "LEFT") + GROUP_GAP + Place(right, "RIGHT")
             end
             bar:SetWidth(math.ceil(need))
             return need
@@ -613,7 +613,7 @@ CUI_NS.unlockParts.Bar = function(LM)
 
         ---------------------------------------------------------------------------
         --  Size: 100% to 150% in 10% steps, saved. A size the screen cannot fit
-        --  shows at the largest step that does (without saving it) and greys "+".
+        --  shows at the largest step that does (without saving it) and grays "+".
         ---------------------------------------------------------------------------
         local fitMax = SIZE_MAX
         local zone -- the hover zone, made below
@@ -657,7 +657,7 @@ CUI_NS.unlockParts.Bar = function(LM)
         bar._applySize = ApplySize
 
         ---------------------------------------------------------------------------
-        --  Colour
+        --  Color
         ---------------------------------------------------------------------------
         function LM.PaintBanner()
             local red, green, blue = Accent()
@@ -677,9 +677,9 @@ CUI_NS.unlockParts.Bar = function(LM)
         --  screen within the bar's width and not on an element. While faded out,
         --  its controls let the mouse through.
         ---------------------------------------------------------------------------
-        zone = CreateFrame("Frame", nil, hostFrame) -- other addons stack under this (GetUnlockModeTopBarAnchor)
+        zone = CreateFrame("Frame", nil, parent) -- other addons stack under this (GetUnlockModeTopBarAnchor)
         zone:SetFrameStrata("FULLSCREEN_DIALOG")
-        zone:SetFrameLevel(hostFrame:GetFrameLevel() + 56)
+        zone:SetFrameLevel(parent:GetFrameLevel() + 56)
         zone:SetPoint("TOPLEFT", UIParent, "TOPLEFT")
         zone:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT")
         zone:SetHeight((BAR_H + 2) * base * Shown())

@@ -479,7 +479,7 @@ do
         -- insets), NEVER borderSize input -- an input-vs-applied guard can't match a non-trivial
         -- transform and re-fires forever. Scale flows through (es -> onePixel -> edgeSize), so an
         -- equal-edgeSize skip is correct (every SetPoint here is anchor-relative, insets-only).
-        -- The colour block stays OUTSIDE this guard (textured path zeroes strip alpha; SetVertexColor
+        -- The color block stays OUTSIDE this guard (textured path zeroes strip alpha; SetVertexColor
         -- restores it); side-strip hidden flags need their own key slots since a left/right-only
         -- flip at unchanged geometry moves no inset and would otherwise be skipped.
         local hideL = boxHolder._hideLeft or false
@@ -618,12 +618,12 @@ do
             local f = record.frame
             if f and record.container then
                 -- Walk up the parent chain (max 10 levels to avoid infinite loops)
-                local hostFrame = f
+                local parent = f
                 for _ = 1, 10 do
-                    local success, p = pcall(GetParentFn, hostFrame)
+                    local success, p = pcall(GetParentFn, parent)
                     if not success or not p then break end
-                    hostFrame = p
-                    if hostFrame == root then
+                    parent = p
+                    if parent == root then
                         SnapEntry(record)
                         break
                     end
@@ -644,12 +644,12 @@ do
             local record = allBorders[idx]
             local frame = record.frame
             if frame and record.container then
-                local hostFrame, mode = frame, nil
+                local parent, mode = frame, nil
                 for _ = 1, 10 do
-                    local success, p = pcall(GetParentFn, hostFrame)
+                    local success, p = pcall(GetParentFn, parent)
                     if not success or not p then break end
-                    hostFrame = p
-                    mode = roots[hostFrame]
+                    parent = p
+                    mode = roots[parent]
                     if mode then break end
                 end
                 if mode and mode ~= "skip" and (mode ~= "shown" or frame:IsVisible()) then
@@ -706,14 +706,14 @@ do
         backdrop.gen = gen
         backdrop.borderSize = borderSize
         backdrop.colDirty = nil
-        local colour = backdrop.borderColor
-        if colour then
-            colour[1], colour[2], colour[3], colour[4] = red, green, blue, a
+        local color = backdrop.borderColor
+        if color then
+            color[1], color[2], color[3], color[4] = red, green, blue, a
         else
-            colour = { red, green, blue, a }
-            backdrop.borderColor = colour
+            color = { red, green, blue, a }
+            backdrop.borderColor = color
         end
-        c._bdColor = colour
+        c._bdColor = color
         c._hideTop, c._hideBottom, c._hideLeft, c._hideRight = nil, nil, nil, nil
         c._snapEdge = nil
         if c._pendingSnap then
@@ -872,28 +872,28 @@ do
         -- (RaidFrames dispel colors in combat) can be WRITTEN to textures but never compared or
         -- cached (the compare errors on a secret, and caching one breaks the NEXT clean call's
         -- compare too); secrets skip the guard, leave the cache on the last CLEAN color, and mark dirty so the next clean color repaints.
-        local colour = backdrop.borderColor
+        local color = backdrop.borderColor
         local secret = issecretvalue
             and (issecretvalue(red) or issecretvalue(green) or issecretvalue(blue) or issecretvalue(a))
         if secret then
             backdrop.colDirty = true
-        elseif colour then
+        elseif color then
             if
                 not backdrop.colDirty
-                and colour[1] == red
-                and colour[2] == green
-                and colour[3] == blue
-                and colour[4] == a
+                and color[1] == red
+                and color[2] == green
+                and color[3] == blue
+                and color[4] == a
             then
                 return -- unchanged; the four texture writes below are redundant
             end
             backdrop.colDirty = nil
-            colour[1], colour[2], colour[3], colour[4] = red, green, blue, a
+            color[1], color[2], color[3], color[4] = red, green, blue, a
         else
-            colour = { red, green, blue, a }
-            backdrop.borderColor = colour
+            color = { red, green, blue, a }
+            backdrop.borderColor = color
         end
-        if colour then backdrop.container._bdColor = colour end
+        if color then backdrop.container._bdColor = color end
 
         local c = backdrop.container
         if c._top then c._top:SetVertexColor(red, green, blue, a) end
@@ -1392,10 +1392,10 @@ do
             defaultOffsetY = 4,
             defaultThickness = "normal",
         },
-        -- Pixels: white art that keeps its shading, so the border colour tints the face
+        -- Pixels: white art that keeps its shading, so the border color tints the face
         -- and the outline stays dark; a pick seeds selectColor (GetBorderSelectColor).
-        -- Pixels Textured has its colours baked in and picks white like the others.
-        -- Both centre on the frame edge (scaleOffset), land on step 2 when picked
+        -- Pixels Textured has its colors baked in and picks white like the others.
+        -- Both center on the frame edge (scaleOffset), land on step 2 when picked
         -- (defaultSize, read by GetBorderDefaultSize) and carry companion art read
         -- through GetBorderCompanion: sepH / sepV = separator strip / divider files,
         -- sepSize = strip thickness against the step-2 edge of 16, ring / ringShadow =
@@ -1440,7 +1440,7 @@ do
     --- = file paths; "sepSize" = the strip's thickness against the step-2 edge of 16
     --- (draw it at sepSize x edge / 16). "separatorH" / "separatorV" / "separatorSize"
     --- are accepted as the long spellings. Tint every piece with the host's live border
-    --- colour. Read at style-apply time only, never on a colour-only path or per frame.
+    --- color. Read at style-apply time only, never on a color-only path or per frame.
     function CUI.GetBorderCompanion(texKey, role)
         if not texKey or texKey == "" or texKey == "solid" then return nil end
         if role == "separatorH" then
@@ -1474,8 +1474,8 @@ do
     local function BuiltinBorderLabel(record)
         local key = record.labelKey
         if key then
-            local textValue = CUI.L(key)
-            if textValue ~= key then return textValue end
+            local text = CUI.L(key)
+            if text ~= key then return text end
         end
         return record.name
     end
@@ -1736,9 +1736,9 @@ do
         return false
     end
 
-    --- The colour a pick of this border style seeds, as a FRESH table (callers store
+    --- The color a pick of this border style seeds, as a FRESH table (callers store
     --- it in the profile), or nil for a style without one (only Pixels has one).
-    --- Setters that hard-code their own pick colour write this one when it answers.
+    --- Setters that hard-code their own pick color write this one when it answers.
     function CUI.GetBorderSelectColor(texKey)
         if not texKey or texKey == "" or texKey == "solid" then return nil end
         for _, record in ipairs(CUI._builtinBorderTextures) do
@@ -1753,7 +1753,7 @@ do
 
     --- Border color + layer defaults to apply when a border style is selected (Shadow is the
     --- only style rendered behind both its icon and Unit Frame). Returns (colorTable, behindBool, behindUnitFrameBool).
-    --- colorTable is always a fresh table: the style's select colour, else white (textured) or black.
+    --- colorTable is always a fresh table: the style's select color, else white (textured) or black.
     function CUI.GetBorderStyleSelectDefaults(texKey)
         if texKey == "shadow" then return { r = 0, g = 0, b = 0 }, true, true end
         if not texKey or texKey == "" or texKey == "solid" then
@@ -2004,15 +2004,15 @@ do
                     backdropFrame._edgeFill = fill
                     -- Opaque only: under translucent art a strip would stack darker.
                     -- The hook stays for good: while the fill is off it returns at once
-                    -- (the apply that turns it on recolours after setting fill.on).
+                    -- (the apply that turns it on recolors after setting fill.on).
                     hooksecurefunc(backdropFrame, "SetBackdropBorderColor", function(self, cr, cg, cb, ca)
                         local f = self._edgeFill
                         if not f.on then return end
                         for idx = 1, 4 do
                             f[idx]:SetVertexColor(cr, cg, cb, 1)
                         end
-                        -- A colour read back from a border tinted with a secret (a nameplate's
-                        -- off-tank threat colour) arrives secret: written above, but its alpha
+                        -- A color read back from a border tinted with a secret (a nameplate's
+                        -- off-tank threat color) arrives secret: written above, but its alpha
                         -- cannot be compared, so the fill keeps its opacity state.
                         if issecretvalue and issecretvalue(ca) then return end
                         local opaque = (ca or 1) >= 0.999
@@ -2209,7 +2209,7 @@ do
     --- apply shows it, so a hidden one was hidden on purpose) is dropped instead of
     --- re-applied; the owner's next apply registers it again. A frame that cannot be
     --- touched right now (ReadBorderSize) is kept for its owner's next restyle. The
-    --- owner's frame level, live border colour and hidden state survive the re-apply
+    --- owner's frame level, live border color and hidden state survive the re-apply
     --- (an owner hidden with its border still set keeps its px current for its next Show).
     function CUI.ReapplyPxBorders()
         local m = CUI.PP.mult
@@ -2438,11 +2438,11 @@ do
     end
 
     --- The eight-slice geometry ApplySecretSafeBorderStyle draws a textured border with,
-    --- as numbers only (no colour, no Show, no UI-scale registration): the edge in the
+    --- as numbers only (no color, no Show, no UI-scale registration): the edge in the
     --- owner's units and the four snapped anchor offsets of the corner pieces against
     --- the owner (left, top, right, bottom). Same arguments as that function; owner is
     --- read only for its effective scale. Shared with AuraKit's textured dispel ring,
-    --- which must sit exactly on the aura border it recolours.
+    --- which must sit exactly on the aura border it recolors.
     function CUI.SecretBorderGeometry(
         ownerFrame,
         size,
@@ -2493,7 +2493,7 @@ do
 
     --- Anchors an eight-slice set (keys as SECRET_BORDER_UV) on owner from
     --- SecretBorderGeometry's numbers. Sizes and points only: the caller clears the
-    --- old points first and owns texture, colour and visibility.
+    --- old points first and owns texture, color and visibility.
     function CUI.LayoutSecretBorderEdges(edges, ownerFrame, edgeSize, aL, aT, aR, aB)
         edges.topLeft:SetSize(edgeSize, edgeSize)
         edges.topLeft:SetPoint("TOPLEFT", ownerFrame, "TOPLEFT", aL, aT)

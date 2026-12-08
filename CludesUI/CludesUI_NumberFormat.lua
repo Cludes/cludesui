@@ -157,10 +157,10 @@ end
 -- the English K tier still reads 12345 as "12.3K", while the CJK thousands tier
 -- just goes (the wan tier already starts at 10,000). A moved row is edited in
 -- place, so pass freshly built rows.
-local function TrimTiers(rowList, threshold)
+local function TrimTiers(rows, threshold)
     local result = {}
-    for idx = 1, #rowList do
-        local row = rowList[idx]
+    for idx = 1, #rows do
+        local row = rows[idx]
         local bp = row.breakpoint
         if bp >= threshold or bp <= 1 then
             result[#result + 1] = row
@@ -176,9 +176,9 @@ end
 local STANDARD_THRESHOLD = CludesUI.IS_FOREVER and 10000 or nil
 local DEFAULT_THRESHOLD = CludesUI.IS_FOREVER and 10000 or 1000
 
-local function NewConfig(rowList, threshold)
-    if threshold then rowList = TrimTiers(rowList, threshold) end
-    return { config = CreateAbbreviateConfig(rowList) }
+local function NewConfig(rows, threshold)
+    if threshold then rows = TrimTiers(rows, threshold) end
+    return { config = CreateAbbreviateConfig(rows) }
 end
 
 -- Precision "standard" configs, built at most once per session -- plain
@@ -281,7 +281,7 @@ local function BuildRows(precision, glyphs, lower)
     else
         units = WESTERN_UNITS
     end
-    local rowList = {}
+    local rows = {}
     for idx = 1, #units do
         local base = units[idx][1]
         local abbr = (lower and units[idx][3]) or units[idx][2]
@@ -291,7 +291,7 @@ local function BuildRows(precision, glyphs, lower)
                 local bp = base * 10 ^ k
                 if not cap or bp < cap then
                     local d = 10 ^ (2 - k)
-                    rowList[#rowList + 1] = {
+                    rows[#rows + 1] = {
                         breakpoint = bp,
                         abbreviation = abbr,
                         significandDivisor = base / d,
@@ -302,7 +302,7 @@ local function BuildRows(precision, glyphs, lower)
             end
         else
             local d = 10 ^ precision
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 breakpoint = base,
                 abbreviation = abbr,
                 significandDivisor = base / d,
@@ -311,14 +311,14 @@ local function BuildRows(precision, glyphs, lower)
             }
         end
     end
-    rowList[#rowList + 1] = {
+    rows[#rows + 1] = {
         breakpoint = 1,
         abbreviation = "",
         significandDivisor = 1,
         fractionDivisor = 1,
         abbreviationIsGlobal = false,
     }
-    return rowList
+    return rows
 end
 
 -- The effective settings as one string, so a profile switch that keeps the same
@@ -502,7 +502,7 @@ end
 --------------------------------------------------------------------------------
 if CludesUI.IS_FOREVER then
     -- For a module's own breakpoint table (Unit Frames' decimal bands).
-    CludesUI.ForeverAbbrevTiers = function(rowList) return TrimTiers(rowList, 10000) end
+    CludesUI.ForeverAbbrevTiers = function(rows) return TrimTiers(rows, 10000) end
 
     -- CludesUI.ForeverAbbreviateNumbers(n, opts) / ForeverAbbreviateLargeNumbers(n, opts)
     --   The client's AbbreviateNumbers / AbbreviateLargeNumbers for modules that

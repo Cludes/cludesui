@@ -64,7 +64,7 @@ local CUI = CludesUI
 --  scrolling paints only the rows entering view.
 --
 --  Groups are account data in CludesUIDB.global (outside the profiles and
---  outside exports): the group list, order, colours and collapsed state, and
+--  outside exports): the group list, order, colors and collapsed state, and
 --  each friend's group by BattleTag. A "||<tag>:Group||" tag an old Friends
 --  build left in a friend note is read once and never written.
 --
@@ -138,7 +138,7 @@ local searchCollapsed = {} -- sections folded during a search, for that search a
 local hoveredRow
 local selectedId -- the selected friend's account id (a left click picks it)
 local rowPool, headerPool = {}, {} -- by ring slot
-local rowList, headerList = {}, {} -- every frame made, in order
+local rows, headerList = {}, {} -- every frame made, in order
 local itemList, itemCount = {}, 0
 local records, recordCount = {}, 0
 local byId, byIndex = {}, {}
@@ -251,9 +251,9 @@ local function IsCollapsed(group, sortKey)
     return grp ~= nil and grp.collapsed == true
 end
 
-local function CleanGroupName(textValue)
-    if type(textValue) ~= "string" then return nil end
-    local nameText = strtrim(textValue)
+local function CleanGroupName(text)
+    if type(text) ~= "string" then return nil end
+    local nameText = strtrim(text)
     if nameText == "" or nameText == FAV or nameText == UNGROUPED then return nil end
     if #nameText > GROUP_NAME_MAX then nameText = nameText:sub(1, GROUP_NAME_MAX) end
     return nameText
@@ -267,25 +267,25 @@ end
 -- id until the friend list changes size.
 local keyById, sortById = {}, {}
 local function FriendKey(details)
-    local ident = details.bnetAccountID
-    local sortKey = keyById[ident]
+    local accountID = details.bnetAccountID
+    local sortKey = keyById[accountID]
     if sortKey ~= nil then return sortKey or nil end
     local tagText = details.battleTag
     if type(tagText) == "string" and not IsSecret(tagText) and tagText ~= "" then
         sortKey = tagText
     elseif C_BattleNet.GetDefaultTitleWhisperTarget then
-        local target = C_BattleNet.GetDefaultTitleWhisperTarget(ident)
+        local target = C_BattleNet.GetDefaultTitleWhisperTarget(accountID)
         if type(target) == "string" and not IsSecret(target) and target ~= "" then
             sortKey = "title:" .. target
         end
     end
-    keyById[ident] = sortKey or false
+    keyById[accountID] = sortKey or false
     return sortKey
 end
 
 local function SortName(details)
-    local ident = details.bnetAccountID
-    local nameText = sortById[ident]
+    local accountID = details.bnetAccountID
+    local nameText = sortById[accountID]
     if nameText then return nameText end
     local tagText = details.battleTag
     if type(tagText) == "string" and not IsSecret(tagText) and tagText ~= "" then
@@ -294,7 +294,7 @@ local function SortName(details)
     else
         nameText = ""
     end
-    sortById[ident] = nameText
+    sortById[accountID] = nameText
     return nameText
 end
 
@@ -319,10 +319,10 @@ local favAsked = {}
 local function IsFavorite(details)
     local fav = details.isFavorite
     fav = not IsSecret(fav) and fav == true
-    local ident = details.bnetAccountID
-    local asked = favAsked[ident]
+    local accountID = details.bnetAccountID
+    local asked = favAsked[accountID]
     if asked == nil then return fav end
-    if asked == fav then favAsked[ident] = nil end
+    if asked == fav then favAsked[accountID] = nil end
     return asked
 end
 
@@ -384,8 +384,8 @@ end
 -- Blizzard's search box holds text
 local function SearchTextOn(viewMode)
     local bar = viewMode.FilterBar and viewMode.FilterBar.SearchBar
-    local textValue = bar and bar.GetText and bar:GetText()
-    return IsSecret(textValue) or (type(textValue) == "string" and textValue ~= "")
+    local text = bar and bar.GetText and bar:GetText()
+    return IsSecret(text) or (type(text) == "string" and text ~= "")
 end
 
 -- The friends in Blizzard's list: its sections, then the friends under each
@@ -466,14 +466,14 @@ local function Rebuild()
                     records[num] = record
                 end
                 local gameInfo = details.gameAccountInfo
-                local ident = details.bnetAccountID
-                record.index, record.id, record.info = idx, ident, details
+                local accountID = details.bnetAccountID
+                record.index, record.id, record.info = idx, accountID, details
                 record.online = gameInfo ~= nil and gameInfo.isOnline == true
                 record.priority = Priority(gameInfo)
                 record.sortName = SortName(details)
                 record.key = FriendKey(details)
                 record.bucket = BucketOf(group, details, record.key)
-                byId[ident] = record
+                byId[accountID] = record
                 byIndex[idx] = record
                 local entries = buckets[record.bucket]
                 if not entries then
@@ -550,8 +550,8 @@ end
 -------------------------------------------------------------------------------
 local Refill -- defined with the layout below
 
-local function CreateGroup(textValue, assignKey)
-    local nameText = CleanGroupName(textValue)
+local function CreateGroup(text, assignKey)
+    local nameText = CleanGroupName(text)
     if not nameText then return end
     local group = Store()
     if not FindGroup(group, nameText) then
@@ -561,8 +561,8 @@ local function CreateGroup(textValue, assignKey)
     if isActive then Refill() end
 end
 
-local function RenameGroup(old, textValue)
-    local nameText = CleanGroupName(textValue)
+local function RenameGroup(old, text)
+    local nameText = CleanGroupName(text)
     local group = Store()
     local grp = FindGroup(group, old)
     if not (nameText and grp) or nameText == old or FindGroup(group, nameText) then return end
@@ -598,21 +598,21 @@ end
 
 -- Battle.net's favorite switch for a friend, sent only when the friend is not
 -- already that, or on its way to it
-local function AskFavorite(ident, wanted)
-    local details = C_BattleNet.GetAccountInfoByID(ident)
+local function AskFavorite(accountID, wanted)
+    local details = C_BattleNet.GetAccountInfoByID(accountID)
     if not details or IsFavorite(details) == wanted then return end
-    favAsked[ident] = wanted
-    BNSetFriendFavoriteFlag(ident, wanted)
+    favAsked[accountID] = wanted
+    BNSetFriendFavoriteFlag(accountID, wanted)
 end
 
 -- Puts a friend in one section: a custom group (ours alone; it wins over
 -- Favorites, so Battle.net is not asked), Favorites or the ungrouped friends
 -- (no custom group, and Battle.net's favorite switch on or off)
-local function PlaceFriend(ident, sortKey, target)
+local function PlaceFriend(accountID, sortKey, target)
     local byTag = Store().friendGroupsByTag
     if target == FAV or target == UNGROUPED then
         if sortKey then byTag[sortKey] = nil end
-        AskFavorite(ident, target == FAV)
+        AskFavorite(accountID, target == FAV)
     elseif sortKey then
         byTag[sortKey] = target
     else
@@ -670,7 +670,7 @@ local function PromptNewGroup(assignKey)
         confirmText = "Create",
         cancelText = "Cancel",
         maxLetters = GROUP_NAME_MAX,
-        onConfirm = function(textValue) CreateGroup(textValue, assignKey) end,
+        onConfirm = function(text) CreateGroup(text, assignKey) end,
     })
 end
 
@@ -779,8 +779,8 @@ end
 local function ToggleSelected(frame)
     PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
     selectedId = (selectedId ~= frame.rec.id) and frame.rec.id or nil
-    for idx = 1, #rowList do
-        local row = rowList[idx]
+    for idx = 1, #rows do
+        local row = rows[idx]
         if row.item then SetSelected(row, row.rec.id == selectedId) end
     end
 end
@@ -853,7 +853,7 @@ local function InviteEnter(button)
     local index = LiveIndex(button:GetParent().rec)
     local U = FriendsListUtil
     if not (index and U and U.GetBattleNetFriendInviteInfo) then return end
-    local textValue = U.GetBattleNetFriendInviteTypeLabel(U.GetBattleNetFriendInviteInfo(index).inviteType)
+    local text = U.GetBattleNetFriendInviteTypeLabel(U.GetBattleNetFriendInviteInfo(index).inviteType)
         or ""
     local why
     if not button:IsEnabled() and button.restriction and U.GetBattleNetFriendPartyInviteRestrictionText then
@@ -861,9 +861,9 @@ local function InviteEnter(button)
     end
     if why and why ~= "" then
         why = CUI.COLOR_CODES.BAD .. why .. "|r"
-        textValue = textValue ~= "" and (textValue .. "\n" .. why) or why
+        text = text ~= "" and (text .. "\n" .. why) or why
     end
-    if textValue ~= "" then CUI.ShowWidgetTooltip(button, textValue) end
+    if text ~= "" then CUI.ShowWidgetTooltip(button, text) end
 end
 
 local function InviteLeave() CUI.HideWidgetTooltip() end
@@ -941,7 +941,7 @@ end
 
 -- Only a friend playing this game has the button (f.playing: the row shows
 -- their character): an offline friend, or one in another game, has nobody to
--- invite. Off, with its icon greyed, while Blizzard's rules do not let you
+-- invite. Off, with its icon grayed, while Blizzard's rules do not let you
 -- invite them. Returns whether the button shows.
 local function UpdateInvite(frame, record)
     local button = frame.PartyButton
@@ -1068,7 +1068,7 @@ local function MakeRow(slotFrame)
 
     frame:Hide()
     rowPool[slotFrame] = frame
-    rowList[#rowList + 1] = frame
+    rows[#rows + 1] = frame
     return frame
 end
 
@@ -1201,17 +1201,17 @@ local function LayoutText(frame, hasCharacter, stop, reserve)
     end
 end
 
--- The character line in brackets, the brackets in the colour of its level
+-- The character line in brackets, the brackets in the color of its level
 local bracketCache = setmetatable({}, { __mode = "k" })
-local function Bracketed(details, textValue)
+local function Bracketed(details, text)
     local color = T.LevelColor(details)
-    if not (color and color.WrapTextInColorCode) then return "(" .. textValue .. ")" end
+    if not (color and color.WrapTextInColorCode) then return "(" .. text .. ")" end
     local pair = bracketCache[color]
     if not pair then
         pair = { color:WrapTextInColorCode("("), color:WrapTextInColorCode(")") }
         bracketCache[color] = pair
     end
-    return pair[1] .. textValue .. pair[2]
+    return pair[1] .. text .. pair[2]
 end
 
 -- Blizzard's own reading of a friend's status. Away and busy can arrive as
@@ -1285,7 +1285,7 @@ local function PaintRow(frame, item)
 
     SetLink(frame)
 
-    -- Every string arrives wrapped in Blizzard's colour codes
+    -- Every string arrives wrapped in Blizzard's color codes
     local charText = T.CharLine(details)
     local hasCharacter = charText ~= ""
     frame.playing = hasCharacter
@@ -1391,10 +1391,10 @@ local function HeaderIconLeave(button)
 end
 
 -- tip: the tooltip, or a function of the button that returns it
-local function HeaderIcon(hostFrame, texture, onClick, tipText)
-    local button = CreateFrame("Button", nil, hostFrame)
+local function HeaderIcon(parent, texture, onClick, tipText)
+    local button = CreateFrame("Button", nil, parent)
     button:SetSize(14, 14)
-    button:SetFrameLevel(hostFrame:GetFrameLevel() + 2)
+    button:SetFrameLevel(parent:GetFrameLevel() + 2)
     local glyph = button:CreateTexture(nil, "OVERLAY")
     glyph:SetAllPoints()
     glyph:SetTexture(ICONS .. texture)
@@ -1431,7 +1431,7 @@ end
 
 local function HeaderDelete(button) PromptDeleteGroup(button:GetParent().key) end
 
--- A section name's colour: the one picked for it, else the accent
+-- A section name's color: the one picked for it, else the accent
 local function SectionRGB(sortKey)
     local color = Store().friendGroupColors[sortKey]
     if color then return color.r, color.g, color.b end
@@ -1440,9 +1440,9 @@ end
 
 local RepaintHeaders -- defined with the header painter below
 
--- The colour picker for a section's name (it lives in the options addon,
+-- The color picker for a section's name (it lives in the options addon,
 -- which the game will not load in combat). Each pick repaints the section
--- names in view, and a cancel puts the old colour back.
+-- names in view, and a cancel puts the old color back.
 local function PickSectionColor(sortKey, anchor, onChange)
     if not sortKey or InCombatLockdown() then return end
     CUI:EnsureLoaded()
@@ -1471,8 +1471,8 @@ local function PickSectionColor(sortKey, anchor, onChange)
     }, anchor)
 end
 
--- A custom group's name and colour in one popup: the swatch beside the name
--- opens the colour picker, whose own OK and Cancel keep or drop the colour
+-- A custom group's name and color in one popup: the swatch beside the name
+-- opens the color picker, whose own OK and Cancel keep or drop the color
 -- (the popup's buttons are the name's alone).
 local function PromptEditGroup(nameText)
     CUI:ShowInputPopup({
@@ -1488,11 +1488,11 @@ local function PromptEditGroup(nameText)
             onClick = function(colorSwatch, repaint) PickSectionColor(nameText, colorSwatch, repaint) end,
             tooltip = "Color",
         },
-        onConfirm = function(textValue) RenameGroup(nameText, textValue) end,
+        onConfirm = function(text) RenameGroup(nameText, text) end,
     })
 end
 
--- The pencil: a custom group's popup, or the colour alone for a section that
+-- The pencil: a custom group's popup, or the color alone for a section that
 -- cannot be renamed
 local function HeaderEdit(button)
     local hgt = button:GetParent()
@@ -1592,12 +1592,12 @@ end
 --  Layout: only the items in view hold a frame. An item keeps one pool slot
 --  (its index around the ring), so scrolling repaints only what enters view.
 -------------------------------------------------------------------------------
-local function FirstVisible(topY)
+local function FirstVisible(scrollTop)
     local lo, hi = 1, itemCount
     while lo < hi do
         local mid = math.floor((lo + hi) / 2)
         local item = itemList[mid]
-        if item.y + item.h < topY then
+        if item.y + item.h < scrollTop then
             lo = mid + 1
         else
             hi = mid
@@ -1624,9 +1624,9 @@ local function LayoutVisibleRows()
     if not isActive then return end
     visGen = visGen + 1
     if itemCount > 0 and viewH > 0 then
-        local topY = scrollFrame:GetVerticalScroll()
-        local bottom = topY + viewH
-        for idx = FirstVisible(topY), itemCount do
+        local scrollTop = scrollFrame:GetVerticalScroll()
+        local bottom = scrollTop + viewH
+        for idx = FirstVisible(scrollTop), itemCount do
             local item = itemList[idx]
             if item.y >= bottom then break end
             local slotFrame = (idx - 1) % ring + 1
@@ -1651,7 +1651,7 @@ local function LayoutVisibleRows()
             frame:Show()
         end
     end
-    HideUnseen(rowList)
+    HideUnseen(rows)
     HideUnseen(headerList)
 end
 
@@ -1756,8 +1756,8 @@ local function TryRowDelta(index)
         return false
     end
     record.info = details
-    for idx = 1, #rowList do
-        local frame = rowList[idx]
+    for idx = 1, #rows do
+        local frame = rows[idx]
         if frame.rec == record and frame.item then
             PaintRow(frame, frame.item)
             break
@@ -1767,8 +1767,8 @@ local function TryRowDelta(index)
 end
 
 local function RepaintInvites()
-    for idx = 1, #rowList do
-        local frame = rowList[idx]
+    for idx = 1, #rows do
+        local frame = rows[idx]
         if frame.item and frame.rec and frame.rec.info then UpdateInvite(frame, frame.rec) end
     end
 end
@@ -1813,8 +1813,8 @@ end
 --  Our entries on Blizzard's friend menu, only for a menu opened from a row of
 --  this list (the pointer is on it while the menu is built)
 -------------------------------------------------------------------------------
-local function PromptNote(ident)
-    local details = C_BattleNet.GetAccountInfoByID(ident)
+local function PromptNote(accountID)
+    local details = C_BattleNet.GetAccountInfoByID(accountID)
     if not details then return end
     CUI:ShowInputPopup({
         title = "Set Note",
@@ -1825,23 +1825,23 @@ local function PromptNote(ident)
         cancelText = "Cancel",
         maxLetters = NOTE_MAX,
         allowEmpty = true, -- an empty note deletes it
-        onConfirm = function(textValue) BNSetFriendNote(ident, textValue or "") end,
+        onConfirm = function(text) BNSetFriendNote(accountID, text or "") end,
     })
 end
 
-local function PromptRemove(ident)
+local function PromptRemove(accountID)
     CUI:ShowConfirmPopup({
         title = "Remove Friend",
         message = "Remove this friend from your friends list?",
         confirmText = "Remove",
         cancelText = "Cancel",
-        onConfirm = function() BNRemoveFriend(ident) end,
+        onConfirm = function() BNRemoveFriend(accountID) end,
     })
 end
 
 -- Blizzard's friend tags as checkboxes: one set for the interests and the
 -- roles, sent whole on every tick
-local function AddTagEntries(sub, ident, details)
+local function AddTagEntries(sub, accountID, details)
     local set = {}
     local have = details.friendTags
     if type(have) == "table" then
@@ -1856,7 +1856,7 @@ local function AddTagEntries(sub, ident, details)
         for t in pairs(set) do
             entries[#entries + 1] = t
         end
-        C_BattleNet.SetFriendTags(ident, entries)
+        C_BattleNet.SetFriendTags(accountID, entries)
     end
     local function Add(tags)
         if type(tags) ~= "table" then return end
@@ -1875,23 +1875,23 @@ local function AddMenuEntries(_, dropMenu, contextData)
     local record = byId[tonumber(contextData.bnetIDAccount) or 0]
     local details = record and record.info
     if not details then return end
-    local ident, sortKey = record.id, record.key
+    local accountID, sortKey = record.id, record.key
     local group = Store()
     local current = BucketOf(group, details, sortKey)
 
     -- The friend entries Blizzard's menu offers only from its own list. No
     -- divider before them: they join its last section, as there. The
     -- favorite line does what the Favorites entries further down do.
-    dropMenu:CreateButton(SET_NOTE or CUI.L("Set Note"), function() PromptNote(ident) end)
+    dropMenu:CreateButton(SET_NOTE or CUI.L("Set Note"), function() PromptNote(accountID) end)
     if current == FAV then
         dropMenu:CreateButton(
             REMOVE_FAVORITE_STATUS or CUI.L("Remove Favorite"),
-            function() PlaceFriend(ident, sortKey, UNGROUPED) end
+            function() PlaceFriend(accountID, sortKey, UNGROUPED) end
         )
     else
         dropMenu:CreateButton(
             ADD_FAVORITE_STATUS or CUI.L("Add Favorite"),
-            function() PlaceFriend(ident, sortKey, FAV) end
+            function() PlaceFriend(accountID, sortKey, FAV) end
         )
     end
     if
@@ -1902,11 +1902,11 @@ local function AddMenuEntries(_, dropMenu, contextData)
     then
         AddTagEntries(
             dropMenu:CreateButton(SOCIAL_UI_BATTLE_NET_FRIEND_TAGS_LABEL or CUI.L("Tags")),
-            ident,
+            accountID,
             details
         )
     end
-    dropMenu:CreateButton(REMOVE_FRIEND or CUI.L("Remove Friend"), function() PromptRemove(ident) end)
+    dropMenu:CreateButton(REMOVE_FRIEND or CUI.L("Remove Friend"), function() PromptRemove(accountID) end)
 
     -- Our own sections, after them: Favorites and the custom groups alike,
     -- less the one the friend sits in
@@ -1922,20 +1922,20 @@ local function AddMenuEntries(_, dropMenu, contextData)
         if current ~= FAV then
             sub:CreateButton(
                 FAVORITES or CUI.L("Favorites"),
-                function() PlaceFriend(ident, sortKey, FAV) end
+                function() PlaceFriend(accountID, sortKey, FAV) end
             )
         end
         for idx = 1, #entries do
             local nameText = entries[idx].name
             if nameText ~= current then
-                sub:CreateButton(nameText, function() PlaceFriend(ident, sortKey, nameText) end)
+                sub:CreateButton(nameText, function() PlaceFriend(accountID, sortKey, nameText) end)
             end
         end
         if grouped then
             sub:CreateDivider()
             sub:CreateButton(
                 CUI.L("Remove from Group"),
-                function() PlaceFriend(ident, sortKey, UNGROUPED) end
+                function() PlaceFriend(accountID, sortKey, UNGROUPED) end
             )
         end
     end
@@ -2008,7 +2008,7 @@ local function Build()
         hooksecurefunc(viewMode, "RefreshSearchResults", OnBlizzardSearch)
     end
 
-    -- A new accent colour repaints the section names that follow it
+    -- A new accent color repaints the section names that follow it
     CUI.RegAccent({
         type = "callback",
         fn = function()

@@ -1487,18 +1487,18 @@ CUI.RegisterMigration({
             if buffKeySet[barId] and type(barConf) == "table" and type(barConf.assignedSpells) == "table" then
                 local as = barConf.assignedSpells
                 for index = #as, 1, -1 do
-                    local ident = as[index]
+                    local id = as[index]
                     -- Negative ids are item markers (-itemID / trinket slots);
                     -- positive ids are real buff spell IDs and are kept verbatim.
-                    if type(ident) == "number" and ident < 0 then
+                    if type(id) == "number" and id < 0 then
                         table.remove(as, index)
                         -- Drop any per-id side data so nothing dangles.
-                        if type(barConf.spellSettings) == "table" then barConf.spellSettings[ident] = nil end
+                        if type(barConf.spellSettings) == "table" then barConf.spellSettings[id] = nil end
                         if type(barConf.spellDurations) == "table" then
-                            barConf.spellDurations[ident] = nil
+                            barConf.spellDurations[id] = nil
                         end
                         if type(barConf.customSpellDurations) == "table" then
-                            barConf.customSpellDurations[ident] = nil
+                            barConf.customSpellDurations[id] = nil
                         end
                     end
                 end
@@ -3385,7 +3385,7 @@ function CUI.MigrateCdmThresholdText(cdmStore, specProfiles)
                 local colorOn = edge.faDecimalsColorEnabled == true
                 local cr = edge.faDecimalsColorR or 1
                 local cg = edge.faDecimalsColorG or 0.2
-                local callback = edge.faDecimalsColorB or 0.2
+                local cb = edge.faDecimalsColorB or 0.2
                 local isBuffFam = (edge.barType == "buffs") or (edge.key == "buffs")
                 local function Stamp(e)
                     if type(e) ~= "table" then return end
@@ -3395,7 +3395,7 @@ function CUI.MigrateCdmThresholdText(cdmStore, specProfiles)
                         e.thresholdColorEnabled = true
                         e.thresholdColorR = cr
                         e.thresholdColorG = cg
-                        e.thresholdColorB = callback
+                        e.thresholdColorB = cb
                     end
                 end
                 local function StampCas(fieldKey)
@@ -3608,9 +3608,9 @@ function CUI.MigrateCdmBuffCdClaims(specProfile)
             if not barConf.assignedSpells then barConf.assignedSpells = {} end
             -- Dedup against any marker already present (e.g. an interrupted run).
             local present = {}
-            for _, ident in ipairs(barConf.assignedSpells) do
-                if type(ident) == "number" and ident <= -CD_CLAIM_MARKER_BASE then
-                    present[-ident - CD_CLAIM_MARKER_BASE] = true
+            for _, spellID in ipairs(barConf.assignedSpells) do
+                if type(spellID) == "number" and spellID <= -CD_CLAIM_MARKER_BASE then
+                    present[-spellID - CD_CLAIM_MARKER_BASE] = true
                 end
             end
             for cdID in pairs(barConf.assignedBuffCdIDs) do
@@ -3994,9 +3994,9 @@ do
         profileTbl.specOverrideGroups = profileTbl.specOverrideGroups or {}
         local storage, groups = profileTbl.specOverrides, profileTbl.specOverrideGroups
         local function nextOverrideId()
-            local ident = (profileTbl.specOverrideNextId or 0) + 1
-            profileTbl.specOverrideNextId = ident
-            return ident
+            local groupID = (profileTbl.specOverrideNextId or 0) + 1
+            profileTbl.specOverrideNextId = groupID
+            return groupID
         end
 
         local backupCopy = { advancedSpecs = advancedCfg, disabledSpecs = {} }
@@ -4352,7 +4352,7 @@ CUI.RegisterMigration({
 --------------------------------------------------------------------------------
 --  Cyrillic locales gained real font choice: several bundled faces carry the
 --  full Cyrillic block (CludesUI.FONT_CYRILLIC) and ResolveFontName now
---  honours them instead of forcing the system glyph font. That must not change
+--  honors them instead of forcing the system glyph font. That must not change
 --  what anyone already sees, so existing installs are pinned to System Default
 --  and the new faces stay an opt-in pick.
 --
@@ -4723,8 +4723,8 @@ CUI.RegisterMigration({
 -- Queued Only / Full) replaces Highlight Queued Attacks, Highlight Active Attack
 -- and Show Shot Pending; Movement Guide (Off / Segments / Wind-Up Bar) replaces
 -- Latency Overlay and Smooth Swing Timing. Only explicit values
--- move (defaults are stripped at logout); the colour keys keep their names, and
--- the latency zone keeps its old red where no colour was stored (GO's default
+-- move (defaults are stripped at logout); the color keys keep their names, and
+-- the latency zone keeps its old red where no color was stored (GO's default
 -- is white). Per profile: no current setting writes the old keys, so a profile
 -- imported later from an older string migrates on its next load.
 CUI.RegisterMigration({
@@ -4926,9 +4926,9 @@ if CUI.IS_FOREVER == true then
         scope = "specProfile",
         description = "Drop a Forever spec key CDM bucket holding only Blizzard's layout that hides a retail-keyed layout of the same class.",
         body = function(context)
-            local ident = tonumber(context.specKey)
-            local cls = ident and CUI.SpecClassOf(ident)
-            if not cls or CUI.FOREVER_CLASS_SPEC[cls] ~= ident then return end
+            local specID = tonumber(context.specKey)
+            local cls = specID and CUI.SpecClassOf(specID)
+            if not cls or CUI.FOREVER_CLASS_SPEC[cls] ~= specID then return end
             if context.specProfile._importGhostMode or HoldsPlayerEdits(context.specProfile) then return end
             local specList = CludesUIDB.spellAssignments.profiles[context.profileName].specProfiles
             local nextKey = CUI.ForeverClassSpec(cls, CUI.SpecHasStringEntry, specList)
@@ -5301,15 +5301,15 @@ do
                             end
                             local default = valueList.default
                             if type(default) == "table" then
-                                local hit, leftX = false, false
+                                local hit, kept = false, false
                                 for fieldKey in pairs(default) do
                                     if Cleared(fieldKey, markOnly) then
                                         hit = true
                                     else
-                                        leftX = true
+                                        kept = true
                                     end
                                 end
-                                if hit and not leftX then
+                                if hit and not kept then
                                     plan.rm[#plan.rm + 1] = storage
                                     plan.rm[#plan.rm + 1] = index
                                 end
@@ -5353,8 +5353,8 @@ do
                         if type(bb) == "table" and next(bb) ~= nil then Put(plan, barKey, "buffBars", {}) end
                         local dis = barKey.inhDis
                         if type(dis) == "table" then
-                            for ident in pairs(dis) do
-                                if buffIds[ident] and not debuffIds[ident] then Put(plan, dis, ident, nil) end
+                            for id in pairs(dis) do
+                                if buffIds[id] and not debuffIds[id] then Put(plan, dis, id, nil) end
                             end
                         end
                     end
@@ -5368,8 +5368,8 @@ do
                     if d[f] ~= nil then Put(plan, d, f, nil) end
                 end
             end
-            local callback = cfg.customBuffBars
-            if type(callback) == "table" and next(callback) ~= nil then
+            local customBars = cfg.customBuffBars
+            if type(customBars) == "table" and next(customBars) ~= nil then
                 Put(plan, cfg, "customBuffBars", {})
             end
             -- The retired External Defensives sources and the seed flag: the module
@@ -5462,13 +5462,13 @@ do
             else
                 if type(barKey.inds) ~= "table" then barKey.inds = {} end
                 if type(barKey.nextId) ~= "number" then
-                    local topY = 1000000
+                    local maxID = 1000000
                     for index = 1, #barKey.inds do
                         local ind = barKey.inds[index]
-                        local ident = type(ind) == "table" and tonumber(ind.id) or nil
-                        if ident and ident > topY then topY = ident end
+                        local id = type(ind) == "table" and tonumber(ind.id) or nil
+                        if id and id > maxID then maxID = id end
                     end
-                    barKey.nextId = topY + 1
+                    barKey.nextId = maxID + 1
                 end
             end
             wasSeeded[fieldKey] = true

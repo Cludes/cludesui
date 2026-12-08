@@ -176,7 +176,7 @@ local function Undo(slot)
     local old = baseline[slot.key]
     if not old then return end
     local args = old
-    -- A colour read back as one { r, g, b } table goes to a setter that takes r, g, b, a.
+    -- A color read back as one { r, g, b } table goes to a setter that takes r, g, b, a.
     if old.n == 1 and type(old[1]) == "table" and old[1].r and slot.cfg.type == "colorpicker" then
         args = { n = 4, old[1].r, old[1].g, old[1].b, old[1].a }
     end
@@ -198,10 +198,10 @@ end
 --  The button and the list
 -------------------------------------------------------------------------------
 
-local function Label(parent, size, colour)
+local function Label(parent, size, color)
     local fs = parent:CreateFontString(nil, "OVERLAY")
     Kit.Font(fs, size)
-    fs:SetTextColor(colour[1], colour[2], colour[3])
+    fs:SetTextColor(color[1], color[2], color[3])
     fs:SetJustifyH("LEFT")
     fs:SetWordWrap(false)
     return fs

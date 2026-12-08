@@ -629,7 +629,7 @@ local function ApplyStyleToRegions(btnFrame, look)
     -- Blizzard Style (style.blizzBorder): ONE texture registered with the
     -- engine's built-in Border style -- the engine stamps Blizzard's own
     -- per-dispel-type debuff border atlas on it (red for untyped debuffs via
-    -- showWithoutDispelType), so this IS the stock aura border, art and colour
+    -- showWithoutDispelType), so this IS the stock aura border, art and color
     -- both engine-owned. No static border, no palette, no strips.
     local blizzBorderStyle = look.blizzBorder
         and btnFrame.AddDispelTypeTexture
@@ -641,7 +641,7 @@ local function ApplyStyleToRegions(btnFrame, look)
     -- ring and the strips. Eight slices cut from the edge art, laid on the aura
     -- border's own geometry (SecretBorderGeometry, the numbers its textured border is
     -- drawn with) and tinted per dispel type by the engine through PreserveAsset like
-    -- the strips, so white art takes the dispel colour. Only beside a textured aura
+    -- the strips, so white art takes the dispel color. Only beside a textured aura
     -- border of positive size (a size-0 border keeps the strips), never with the
     -- Blizzard border or a shaped icon. Every other style pays this one nil test.
     local ringFile
@@ -910,7 +910,7 @@ local function ApplyStyleToRegions(btnFrame, look)
         elseif dispelSet == state.dispelRing then
             -- The aura border's own geometry: the same arguments its textured lane
             -- passes ApplySecretSafeBorderStyle above, as numbers only. That call is
-            -- not used for the ring: it rewrites colour and Show on every pass and
+            -- not used for the ring: it rewrites color and Show on every pass and
             -- registers exact sizes for the UI-scale re-apply, all engine-owned here.
             -- Change-guarded on the numbers (no per-pass string); the key built on a
             -- change is the setKey, because the engine snapshots geometry at
@@ -1186,7 +1186,7 @@ local function ApplyStyleToRegions(btnFrame, look)
     -- stamped on success only, deferred to the restriction lift when denied.
     -- API-existence guards keep stale builds inert. Skipped entirely for
     -- noTooltips styles: these buttons must never show a tooltip, and
-    -- configuring tooltip behaviour re-arms the button's mouse as a side
+    -- configuring tooltip behavior re-arms the button's mouse as a side
     -- effect (the nameplate click/tooltip eater), so never touch the tooltip
     -- surface of a button that has no tooltip to configure.
     if not look.noTooltips then
@@ -1226,13 +1226,13 @@ local function ApplyStyleToRegions(btnFrame, look)
     end
 
     -- Re-assert the mouse state the style wants. It has to run AFTER the tooltip calls
-    -- above: configuring tooltip behaviour on an engine button turns its mouse back on,
+    -- above: configuring tooltip behavior on an engine button turns its mouse back on,
     -- which silently re-opened the nameplate click-eater. Motion needs the same
     -- treatment: the module motion passes are change-guarded by stamps that still read
     -- "off" after the engine flips it back, so they never repair it (field evidence:
     -- debuff tooltips appearing over empty space beside nameplates, whose styles set
     -- noTooltips). Running here also covers every Restyle, so a settings change cannot
-    -- re-open either one. Same deferral as the neighbours above when the button is
+    -- re-open either one. Same deferral as the neighbors above when the button is
     -- locked down while auras are secret.
     -- The click channel is symmetric, unlike the click-off-only pass this used to be.
     -- A style that GAINS cancelButtons later only reaches its already-created buttons
@@ -1245,7 +1245,7 @@ local function ApplyStyleToRegions(btnFrame, look)
     -- the same breath: it ran at button creation only, so the re-enabled toggle also
     -- needed its click token registered again (Blizzard's own
     -- AuraButtonSharedMixin:SetCancelAuraButtons -> RegisterForClicks). Change-guarded
-    -- by stamps, both deferred to the restriction lift like the neighbours above.
+    -- by stamps, both deferred to the restriction lift like the neighbors above.
     if look.cancelButtons then
         if state.akClickOff and btnFrame.SetMouseClickEnabled then
             if pcall(btnFrame.SetMouseClickEnabled, btnFrame, true) then
@@ -1262,7 +1262,7 @@ local function ApplyStyleToRegions(btnFrame, look)
             end
         end
     elseif btnFrame.SetMouseClickEnabled then
-        -- Re-asserted every pass (not stamp-guarded): configuring tooltip behaviour on
+        -- Re-asserted every pass (not stamp-guarded): configuring tooltip behavior on
         -- an engine button turns its mouse back on, which silently re-opened the
         -- nameplate click-eater. The stamp only records that WE own the off state, for
         -- the re-arm above.
@@ -1286,7 +1286,7 @@ local function ApplyStyleToRegions(btnFrame, look)
     -- Mouse-area insets (style.hitInsetX / hitInsetY, UI units per side). The
     -- engine's aura buttons share one tooltip, and every button's OnLeave hides
     -- it without checking who owns it (AuraButtonPrivateMixin:HideTooltip). Where
-    -- neighbouring buttons overlap (negative spacing) the cursor stands on both,
+    -- neighboring buttons overlap (negative spacing) the cursor stands on both,
     -- so the button it is leaving hides the tooltip the next one just showed:
     -- tooltips that vanish when moving from one icon onto the next. Insetting
     -- each mouse area by half the overlap keeps the areas apart while the icons
@@ -1520,9 +1520,9 @@ end
 -- initializer, registered for restyles, minus the engine registrations (icon,
 -- duration, stacks, cancel), which the caller drives itself. For content the
 -- engine has no source for (WoW Forever's weapon imbues). Returns frame, d.
-function Kit.CreateStyledCell(hostFrame, lookKey, extra)
+function Kit.CreateStyledCell(parent, lookKey, extra)
     local look = Kit.styles[lookKey] or {}
-    local btnFrame = CreateFrame("Frame", nil, hostFrame)
+    local btnFrame = CreateFrame("Frame", nil, parent)
     local state = {}
     bd[btnFrame] = state
     state.styleKey = lookKey
@@ -1757,14 +1757,14 @@ end
 -- across the shared build scheduler below; CreateContainer composes them
 -- for synchronous callers (settings-change swaps, small containers).
 
-function Kit.CreateContainerShell(hostFrame, specInfo)
+function Kit.CreateContainerShell(parent, specInfo)
     -- Combat creation is legal since 68914 (PTR-7 notes; /cuit3 field PASS
     -- 2026-07-23). The old in-combat zombie soft-fail -- and the OOC assert
     -- that guarded against it -- are gone.
     if not C_AddOns.IsAddOnLoaded("Blizzard_AuraContainer") then
         C_AddOns.LoadAddOn("Blizzard_AuraContainer")
     end
-    local boxHolder = CreateFrame("AuraContainer", nil, hostFrame, "CustomAuraContainerTemplate")
+    local boxHolder = CreateFrame("AuraContainer", nil, parent, "CustomAuraContainerTemplate")
 
     -- Anchor and a provisional size up front: the engine drains its parse and
     -- layout phases from an OnUpdate armed in run-when-visible mode, so the
@@ -2250,8 +2250,8 @@ function Kit.FinishContainer(boxHolder, unitToken)
     boxHolder:UpdateAllAuras()
 end
 
-function Kit.CreateContainer(hostFrame, unitToken, specInfo)
-    local boxHolder = Kit.CreateContainerShell(hostFrame, specInfo)
+function Kit.CreateContainer(parent, unitToken, specInfo)
+    local boxHolder = Kit.CreateContainerShell(parent, specInfo)
 
     if specInfo.groups then
         for idx = 1, #specInfo.groups do
@@ -2337,9 +2337,9 @@ local function WorkerOnUpdate(self)
     if not inCombat and select(2, IsInInstance()) ~= "raid" and GetTime() - loginStamp < LOGIN_WINDOW_S then
         budget = BUILD_BUDGET_LOGIN_MS
     end
-    local nowTime = GetTime()
-    if spentStamp ~= nowTime then
-        spentStamp, spentMs = nowTime, 0
+    local now = GetTime()
+    if spentStamp ~= now then
+        spentStamp, spentMs = now, 0
     end
     if spentMs >= budget then return end
     local t0 = debugprofilestop()
@@ -2445,8 +2445,8 @@ end)
 -- PLAYER_REGEN_ENABLED" gate this wrapper used to carry left Player Aura Bars
 -- (and the Movement Alert) blank until combat ended after an in-combat reload.
 -- Kept as a wrapper so callers keep one entry point.
-function Kit.RequestContainer(hostFrame, unitToken, specInfo, callback)
-    local boxHolder, slotFrames = Kit.CreateContainer(hostFrame, unitToken, specInfo)
+function Kit.RequestContainer(parent, unitToken, specInfo, callback)
+    local boxHolder, slotFrames = Kit.CreateContainer(parent, unitToken, specInfo)
     if callback then callback(boxHolder, slotFrames) end
 end
 
@@ -2520,14 +2520,14 @@ end
 -- stale "true" merely suppresses a display for one frame -- safe.
 local restrictedStamp = -1
 function Kit.AurasRestricted()
-    local nowTime = GetTime()
+    local now = GetTime()
     if C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then
-        restrictedStamp = nowTime
+        restrictedStamp = now
         return true
     end
-    if nowTime == restrictedStamp then return true end
+    if now == restrictedStamp then return true end
     if pcall(C_UnitAuras.GetAuraDataByIndex, "player", 1, "HELPFUL") then return false end
-    restrictedStamp = nowTime
+    restrictedStamp = now
     return true
 end
 

@@ -5,7 +5,7 @@ local CUI = CludesUI
 --  Shared glow rendering engine for the CludesUI addon suite.
 --  Provides: Pixel Glow (procedural ants), Action Button Glow, Auto-Cast
 --  Shine, Shape Glow, FlipBook-based glows (GCD, Modern WoW, Classic WoW), and
---  Blackout (solid colour fill with adjustable transparency).
+--  Blackout (solid color fill with adjustable transparency).
 --  Each addon attaches to CludesUI.Glows.* instead of duplicating engines.
 -------------------------------------------------------------------------------
 if not CUI then return end
@@ -504,9 +504,9 @@ local function _AnimateTexCoords(texture, sheetW, sheetH, cellW, cellH, numFrame
     local cols = texture._cuiAnimCols
     local colW = texture._cuiAnimColW
     local rowH = texture._cuiAnimRowH
-    local leftX = (widget % cols) * colW
-    local topY = floor(widget / cols) * rowH
-    texture:SetTexCoord(leftX, leftX + colW, topY, topY + rowH)
+    local cellX = (widget % cols) * colW
+    local cellY = floor(widget / cols) * rowH
+    texture:SetTexCoord(cellX, cellX + colW, cellY, cellY + rowH)
 end
 
 local function _ButtonGlowOnUpdate(self, timePassed)
@@ -910,7 +910,7 @@ end
 
 -------------------------------------------------------------------------------
 --  Solid Fill Engine (Blackout)
---  One colour texture covering the wrapper at a caller-chosen alpha (opaque
+--  One color texture covering the wrapper at a caller-chosen alpha (opaque
 --  by default), so the icon can be fully hidden or only partially obscured.
 --  Static: no driver tick and no AnimationGroup, so it costs nothing per
 --  frame. The texture is created on the first start and PrewarmEngineHost has
@@ -1026,7 +1026,7 @@ local function StartGlow(holder, styleIdx, szOrW, cornerR, cornerG, cornerB, opt
     options = options or {}
     local wid = szOrW or 36
     local hgt = szH or wid
-    -- An unspecified colour means black for Blackout (its default look), not
+    -- An unspecified color means black for Blackout (its default look), not
     -- the white every other style falls back to below.
     local noColor = (cornerR == nil)
     local keepUntinted = options.untinted and cornerR == nil
@@ -1685,7 +1685,7 @@ do
     function GlowNS.ResolveColor(mode, red, green, blue, defR, defG, defB)
         if mode == "default" then return nil end
         if mode == "class" then
-            -- The palette colour (custom + Class Color Darken); an unknown class is white.
+            -- The palette color (custom + Class Color Darken); an unknown class is white.
             local color = CUI.GetClassColor(CUI._playerClass)
             return color.r, color.g, color.b
         end
@@ -1761,7 +1761,7 @@ do
             result.bg, result.bgR, result.bgG, result.bgB =
                 true, tbl[k.bgR] or 0, tbl[k.bgG] or 0, tbl[k.bgB] or 0
         else
-            -- out is the caller's reused scratch: clear the colour too.
+            -- out is the caller's reused scratch: clear the color too.
             result.bg, result.bgR, result.bgG, result.bgB = nil, nil, nil, nil
         end
         return result
@@ -1811,7 +1811,7 @@ do
             result.bg = true
             result.bgR, result.bgG, result.bgB = bc and bc.r or 0, bc and bc.g or 0, bc and bc.b or 0
         else
-            -- out is the caller's reused scratch: clear the colour too.
+            -- out is the caller's reused scratch: clear the color too.
             result.bg, result.bgR, result.bgG, result.bgB = nil, nil, nil, nil
         end
         return result
@@ -1917,7 +1917,7 @@ do
         local N, th, period = specInfo.lines or 8, specInfo.thickness or 2, specInfo.speed or 4
         if extra and extra.panel then th = GlowNS.PanelThickness(th) end
         local bgOn = specInfo.bg and true or false
-        -- An off background draws nothing, so its colour never counts (a
+        -- An off background draws nothing, so its color never counts (a
         -- reused scratch spec can still carry an old one).
         local bgR, bgG, bgB = 0, 0, 0
         if bgOn then

@@ -36,7 +36,7 @@ CUI_NS.unlockParts.Session = function(LM)
     --  open). BANNER_PX_H: how far above the screen it waits before dropping in.
     -------------------------------------------------------------------------------
     local BANNER_PX_H = 120
-    local function CreateHUD(hostFrame) return LM.CreateBar(hostFrame) end
+    local function CreateHUD(parent) return LM.CreateBar(parent) end
 
     -------------------------------------------------------------------------------
     --  Save / Revert / Close helpers
@@ -1005,7 +1005,7 @@ CUI_NS.unlockParts.Session = function(LM)
             local saved = GetAnchorDB()
             local position = 0
             local pointLines = 0
-            local nowTime = GetTime()
+            local now = GetTime()
             if saved and LM.isUnlocked then
                 for childKey, details in pairs(saved) do
                     local cm = handles[childKey]
@@ -1017,8 +1017,8 @@ CUI_NS.unlockParts.Session = function(LM)
                         local pairKey = childKey .. ":" .. details.target
                         if cmActive or tmActive then
                             -- Start or continue animation
-                            if not anchorLineAnim[pairKey] then anchorLineAnim[pairKey] = nowTime end
-                            local timePassed = nowTime - anchorLineAnim[pairKey]
+                            if not anchorLineAnim[pairKey] then anchorLineAnim[pairKey] = now end
+                            local timePassed = now - anchorLineAnim[pairKey]
                             local t = timePassed / ANCHOR_LINE_DUR
                             if t > 1 then t = 1 end
                             -- Ease-out for smooth deceleration
@@ -1065,7 +1065,7 @@ CUI_NS.unlockParts.Session = function(LM)
                             -- Pulse overlay: streak that sweeps child->parent, loops every 3s
                             local pulse = GetAnchorPulse(position)
                             if ease >= 1 then
-                                local pulseAge = nowTime - anchorLineAnim[pairKey] - 0.3
+                                local pulseAge = now - anchorLineAnim[pairKey] - 0.3
                                 local cycleT = (pulseAge % PULSE_CYCLE) / PULSE_CYCLE
                                 local sweepEnd = PULSE_SWEEP
                                 if cycleT <= sweepEnd then
@@ -1230,19 +1230,19 @@ CUI_NS.unlockParts.Session = function(LM)
 
     -------------------------------------------------------------------------------
     --  Open animation: the options panel folds away while four corner brackets
-    --  close in from its size onto the CludesUI logo at the centre of the screen
+    --  close in from its size onto the CludesUI logo at the center of the screen
     --  and lock on; the bar drops in from the top, the logo flies up into the
     --  bar's badge with its brackets, and a scan line sweeps down the screen with
     --  the grid showing behind it. Plain textures, no art files.
     -------------------------------------------------------------------------------
-    local EMBLEM_LOGO = 64 -- logo size at the centre of the screen
+    local EMBLEM_LOGO = 64 -- logo size at the center of the screen
     local EMBLEM_HALF = 46 -- the brackets' half span round it
     local ARM, THICK = 16, 2 -- bracket arm length and line thickness
     local SCAN_GLOW = 18 -- glow above and below the scan line
 
-    local function CreateOpenAnimFrame(hostFrame)
+    local function CreateOpenAnimFrame(parent)
         if LM.openAnimFrame then return LM.openAnimFrame end
-        local A = CreateFrame("Frame", nil, hostFrame)
+        local A = CreateFrame("Frame", nil, parent)
         LM.openAnimFrame = A
         A:SetFrameLevel(50) -- above movers (~20), below confirm popup (100)
         A:SetAllPoints(UIParent)
@@ -1310,7 +1310,7 @@ CUI_NS.unlockParts.Session = function(LM)
             scan:SetPoint("RIGHT", UIParent, "RIGHT", 0, posY)
         end
 
-        -- The accent colour, or gold for a spec-override session (as the bar).
+        -- The accent color, or gold for a spec-override session (as the bar).
         function A.Paint(special)
             local red, green, blue = 1, 0.82, 0.30
             if not special then
@@ -1562,7 +1562,7 @@ CUI_NS.unlockParts.Session = function(LM)
         CreateOpenAnimFrame(LM.unlockFrame)
 
         -- Special (spec-override) sessions paint the bar gold, normal sessions in
-        -- the accent colour. Re-set every open: the bar is created once and reused.
+        -- the accent color. Re-set every open: the bar is created once and reused.
         if LM.PaintBanner then LM.PaintBanner(CUI._specialUnlockGroup) end
 
         -- Capture the options panel frame for the shrink animation
@@ -1596,7 +1596,7 @@ CUI_NS.unlockParts.Session = function(LM)
             m:Hide()
         end
 
-        -- The open animation (CreateOpenAnimFrame): the emblem at the centre, its
+        -- The open animation (CreateOpenAnimFrame): the emblem at the center, its
         -- brackets starting round the panel; the bar's badge logo waits for the
         -- emblem to land in it.
         local A = LM.openAnimFrame
@@ -1970,7 +1970,7 @@ CUI_NS.unlockParts.Session = function(LM)
                 local aR = A:GetEffectiveScale() / uiS
                 local tScale = target:GetWidth() / EMBLEM_LOGO * tR / aR
                 emblem:SetScale(1 + (tScale - 1) * f)
-                -- The logo's centre, from the screen's centre, in UIParent units.
+                -- The logo's center, from the screen's center, in UIParent units.
                 local tx, ty = target:GetCenter()
                 local cx, cy = UIParent:GetCenter()
                 local posX, posY = (tx * tR - cx) * f, (ty * tR - cy) * f

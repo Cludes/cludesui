@@ -35,7 +35,7 @@ CUI_NS.unlockParts.Tools = function(LM)
     -------------------------------------------------------------------------------
     --  Grid overlay
     -------------------------------------------------------------------------------
-    local function CreateGrid(hostFrame)
+    local function CreateGrid(parent)
         if LM.gridFrame then return LM.gridFrame end
         -- Grid lives on its own BACKGROUND-strata frame so it renders BEHIND the
         -- real game UI elements (action bars, unit frames).
@@ -869,7 +869,7 @@ CUI_NS.unlockParts.Tools = function(LM)
                     bT * r - UIParent:GetHeight() - (it or 0)
                 )
             else
-                -- No readable rect yet: park at the screen centre (the bar's own
+                -- No readable rect yet: park at the screen center (the bar's own
                 -- anchor is the one this element refuses) until the next sync.
                 handle:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
             end
@@ -1343,9 +1343,9 @@ CUI_NS.unlockParts.Tools = function(LM)
         },
     }
 
-    local function CreateBlizzOwnedOverlay(def, hostFrame)
+    local function CreateBlizzOwnedOverlay(def, parent)
         local accR, accG, accB = AccentColor()
-        local shade = CreateFrame("Frame", nil, hostFrame)
+        local shade = CreateFrame("Frame", nil, parent)
         shade:EnableMouse(true)
         -- Background: same as regular movers
         local backdrop = shade:CreateTexture(nil, "BACKGROUND")
@@ -1459,7 +1459,7 @@ CUI_NS.unlockParts.Tools = function(LM)
         return shade
     end
 
-    local function ShowBlizzOwnedOverlays(hostFrame)
+    local function ShowBlizzOwnedOverlays(parent)
         for _, def in ipairs(BLIZZ_OWNED_OVERLAY_DEFS) do
             local anchor = def.frame()
             if not anchor then
@@ -1468,14 +1468,14 @@ CUI_NS.unlockParts.Tools = function(LM)
                 -- Visible frame: anchor directly
                 local shade = _blizzOwnedOverlays[def.label]
                 if not shade then
-                    shade = CreateBlizzOwnedOverlay(def, hostFrame)
+                    shade = CreateBlizzOwnedOverlay(def, parent)
                     _blizzOwnedOverlays[def.label] = shade
                 end
                 -- Same strata as the regular movers (FULLSCREEN_DIALOG) but a lower level
                 -- (movers sit at unlockFrame+20), so non-Blizzard overlays always render
                 -- above these Blizzard Edit Mode overlays. Still above the dimmer (+1).
                 shade:SetFrameStrata("FULLSCREEN_DIALOG")
-                shade:SetFrameLevel(hostFrame:GetFrameLevel() + 15)
+                shade:SetFrameLevel(parent:GetFrameLevel() + 15)
                 shade:ClearAllPoints()
                 if def.anchor then
                     def.anchor(shade, anchor)
@@ -1488,13 +1488,13 @@ CUI_NS.unlockParts.Tools = function(LM)
                 -- Hidden frame but showAlways: position at frame's location with fallback size
                 local shade = _blizzOwnedOverlays[def.label]
                 if not shade then
-                    shade = CreateBlizzOwnedOverlay(def, hostFrame)
+                    shade = CreateBlizzOwnedOverlay(def, parent)
                     _blizzOwnedOverlays[def.label] = shade
                 end
                 -- FULLSCREEN_DIALOG (below movers at +20, above the dimmer at +1) so
                 -- non-Blizzard overlays always render above Blizzard Edit Mode overlays.
                 shade:SetFrameStrata("FULLSCREEN_DIALOG")
-                shade:SetFrameLevel(hostFrame:GetFrameLevel() + 15)
+                shade:SetFrameLevel(parent:GetFrameLevel() + 15)
                 shade:ClearAllPoints()
                 shade:SetSize(def.fallbackW or 200, def.fallbackH or 40)
                 -- Read the frame's current anchor or fall back to bottom center
