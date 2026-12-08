@@ -735,7 +735,7 @@ end
 function mod.ListHeaderBar(owner) return _hdrBars[owner] end
 
 -- One column header bar per host frame (bags, bank). Returns its height.
-function mod.UpdateListHeaderBar(owner, cols, leftX, topY, startX, noSort)
+function mod.UpdateListHeaderBar(owner, cols, left, top, startX, noSort)
     local barFrame = _hdrBars[owner]
     if not barFrame then
         barFrame = CreateFrame("Frame", nil, owner)
@@ -750,14 +750,14 @@ function mod.UpdateListHeaderBar(owner, cols, leftX, topY, startX, noSort)
     end
     -- Kept for live reflow while a column is resized
     barFrame._rowW, barFrame._leftX, barFrame._topY, barFrame._startX, barFrame._noSort =
-        _lastRowW, leftX, topY, startX, noSort
+        _lastRowW, left, top, startX, noSort
     local flexIdx
     for i, column in ipairs(cols) do
         if not COLUMNS[column].width then flexIdx = i end
     end
     barFrame:ClearAllPoints()
-    barFrame:SetPoint("TOPLEFT", owner, "TOPLEFT", leftX, topY)
-    barFrame:SetPoint("TOPRIGHT", owner, "TOPRIGHT", 0, topY)
+    barFrame:SetPoint("TOPLEFT", owner, "TOPLEFT", left, top)
+    barFrame:SetPoint("TOPRIGHT", owner, "TOPRIGHT", 0, top)
     barFrame:Show()
     -- Hide only dropped columns: hiding the held button would end its drag
     for column, btn in pairs(barFrame._btns) do
@@ -819,13 +819,13 @@ local function RenderRow(button, payload, cols, rowW, posX, posY, stripe, dim)
     -- Bags and bank share the column tables at their own row widths: a bank
     -- batch painted after a bags refresh re-lays them out for its width.
     if rowW ~= _lastRowW then PlaceColumns(rowW) end
-    local hostFrame = button:GetParent()
-    hostFrame:ClearAllPoints()
-    hostFrame:SetSize(rowW, RowH())
-    hostFrame:SetPoint("TOPLEFT", posX, posY)
-    hostFrame:SetID(payload.bag)
+    local holder = button:GetParent()
+    holder:ClearAllPoints()
+    holder:SetSize(rowW, RowH())
+    holder:SetPoint("TOPLEFT", posX, posY)
+    holder:SetID(payload.bag)
     button:SetID(payload.slot)
-    hostFrame:Show()
+    holder:Show()
     button:Show()
     button:SetAlpha(dim and 0.2 or 1)
     button._stripe:SetShown(stripe and BagsProfile().bagListHideStripes ~= true)
@@ -950,8 +950,8 @@ end
 
 -- Re-pins each host's rows (the bags and the bank) after its level moved (ns.PinItemPool)
 function mod.ResyncListRowLevels()
-    for owner, rowList in pairs(_hostRows) do
-        mod.PinItemPool(rowList, owner, "_rowPinLevel")
+    for owner, rows in pairs(_hostRows) do
+        mod.PinItemPool(rows, owner, "_rowPinLevel")
     end
 end
 
@@ -959,13 +959,13 @@ end
 -- places it in that slot.
 local function RenderEmptyRow(button, cols, item, rowW, posX, posY, stripe)
     if rowW ~= _lastRowW then PlaceColumns(rowW) end
-    local hostFrame = button:GetParent()
-    hostFrame:ClearAllPoints()
-    hostFrame:SetSize(rowW, RowH())
-    hostFrame:SetPoint("TOPLEFT", posX, posY)
-    hostFrame:SetID(item.bag)
+    local holder = button:GetParent()
+    holder:ClearAllPoints()
+    holder:SetSize(rowW, RowH())
+    holder:SetPoint("TOPLEFT", posX, posY)
+    holder:SetID(item.bag)
     button:SetID(item.slot)
-    hostFrame:Show()
+    holder:Show()
     button:Show()
     button:SetAlpha(1)
     button._stripe:SetShown(stripe and BagsProfile().bagListHideStripes ~= true)
@@ -1018,7 +1018,7 @@ local function PlaceSection(key, labelText, count, posX, posY, wid, sub)
 end
 
 -- items: the already-filtered display list. Returns the content height.
--- opts: rowW, startX, leftX (scroll frame left), topY (header bar top),
+-- opts: rowW, startX, left (scroll frame left), top (header bar top),
 -- allItems (All Items view: honour Hide in All Items), pinned (pinned set:
 -- duplicate pinned items into a Pinned section at the top), slotView ("one" =
 -- OneBag, "multi" = MultiBag: bag sections in slot order like the grid),
@@ -1144,7 +1144,7 @@ function mod.RenderListView(itemList, options)
     mod.ListSortSetup()
     local rowCompare = slotView and SlotCompare or ListCompare
     local cols = PlaceColumns(rowW)
-    mod.UpdateListHeaderBar(CUI_Bags, cols, options.leftX, options.topY, options.startX, slotView ~= nil)
+    mod.UpdateListHeaderBar(CUI_Bags, cols, options.left, options.top, options.startX, slotView ~= nil)
 
     for _, s in ipairs(_sections) do
         s:Hide()

@@ -173,12 +173,12 @@ end
 
 -- The most rows of a block in the band i..j held to k rows
 local function BandRows(i, jdx, key)
-    local region = 0
+    local mostRows = 0
     for m = i, jdx do
-        local rowList = Rows(m, BandCols(m, key))
-        if rowList > region then region = rowList end
+        local rows = Rows(m, BandCols(m, key))
+        if rows > mostRows then mostRows = rows end
     end
-    return region
+    return mostRows
 end
 
 -- Holds the band i..j to k rows, then spends its spare width widening
@@ -196,11 +196,11 @@ local function FitBand(i, jdx, key)
         fbCols[m] = c
         local last = m == jdx
         wid = wid + BlockW(m, c, last) * PITCH
-        local nowTime = Awk(m, c)
-        local bestC, bestA = 0, nowTime
+        local curAwk = Awk(m, c)
+        local bestC, bestA = 0, curAwk
         -- A block at 0 has nothing to gain, and none wider than 7 columns
         -- scores below 1
-        for wider = c + 1, (nowTime > 0) and min(pSize[m], pColumns) or 0 do
+        for wider = c + 1, (curAwk > 0) and min(pSize[m], pColumns) or 0 do
             if wider > 7 and bestA <= 1 then break end
             local a = Awk(m, wider)
             if a < bestA then
@@ -209,7 +209,7 @@ local function FitBand(i, jdx, key)
             end
         end
         if bestC > 0 then
-            local gain, cost = nowTime - bestA, BlockW(m, bestC, last) - BlockW(m, c, last)
+            local gain, cost = curAwk - bestA, BlockW(m, bestC, last) - BlockW(m, c, last)
             offers = offers + 1
             local at = offers
             while at > 1 and cost * offGain[at - 1] < offCost[at - 1] * gain do
@@ -233,11 +233,11 @@ local function FitBand(i, jdx, key)
         took = false
         for m = jdx, i, -1 do
             local c = fbCols[m]
-            local rowList, nowTime = Rows(m, c), Awk(m, c)
+            local rows, curAwk = Rows(m, c), Awk(m, c)
             for wider = c + 1, min(pSize[m], pColumns) do
                 -- None wider than 7 columns scores 0
-                if wider > 7 and nowTime == 0 then break end
-                if Rows(m, wider) < rowList and Awk(m, wider) <= nowTime then
+                if wider > 7 and curAwk == 0 then break end
+                if Rows(m, wider) < rows and Awk(m, wider) <= curAwk then
                     -- A block wider for its label (or the band's minimum)
                     -- takes its first columns free
                     local cost = (BlockW(m, wider, m == jdx) - BlockW(m, c, m == jdx)) * PITCH
@@ -251,14 +251,14 @@ local function FitBand(i, jdx, key)
             end
         end
     end
-    local region, awk = 0, 0
+    local mostRows, awk = 0, 0
     for m = i, jdx do
         local c = fbCols[m]
-        local rowList = Rows(m, c)
-        if rowList > region then region = rowList end
+        local rows = Rows(m, c)
+        if rows > mostRows then mostRows = rows end
         awk = awk + Awk(m, c)
     end
-    return pBand + region * PITCH, awk
+    return pBand + mostRows * PITCH, awk
 end
 
 -- Adds the candidate plans that open with the band i..j held to k rows: one
@@ -267,12 +267,12 @@ local function Consider(i, jdx, key)
     local hgt, awk = FitBand(i, jdx, key)
     local at = keptAt[jdx + 1]
     for posX = at, at + keptN[jdx + 1] - 1 do
-        local region = kept[posX]
-        local sum = hgt + rH[region]
+        local rest = kept[posX]
+        local sum = hgt + rH[rest]
         candN = candN + 1
         candH[candN], candQ[candN] = sum, floor(sum * 2 + 0.5)
-        candA[candN], candW[candN] = awk + rA[region], (key - 1) + rW[region]
-        candJ[candN], candK[candN], candRest[candN] = jdx, key, region
+        candA[candN], candW[candN] = awk + rA[rest], (key - 1) + rW[rest]
+        candJ[candN], candK[candN], candRest[candN] = jdx, key, rest
         candOrd[candN] = candN
     end
 end
@@ -328,9 +328,9 @@ local function Plan(num, result)
                 end
             end
             Consider(i, jdx, k)
-            local rowList = BandRows(i, jdx, k)
+            local rows = BandRows(i, jdx, k)
             for more = k + 1, kMax do
-                if BandRows(i, jdx, more) > rowList + LOOKS_ROWS then break end
+                if BandRows(i, jdx, more) > rows + LOOKS_ROWS then break end
                 -- The same block shapes as at more - 1 only add longer copies
                 -- of its plans
                 local differs = false
@@ -367,21 +367,21 @@ local function Plan(num, result)
     -- Unroll the answer band by band
     local pCols, pWidth, pFirst, pLast, pRows =
         result._pCols, result._pWidth, result._pFirst, result._pLast, result._pRows
-    local region, i, nb = kept[keptAt[1] + keptN[1] - 1], 1, 0
-    while rJ[region] do
-        local jdx = rJ[region]
-        FitBand(i, jdx, rK[region])
+    local rest, i, nb = kept[keptAt[1] + keptN[1] - 1], 1, 0
+    while rJ[rest] do
+        local jdx = rJ[rest]
+        FitBand(i, jdx, rK[rest])
         nb = nb + 1
         pFirst[nb], pLast[nb] = i, jdx
         local most = 0
         for m = i, jdx do
             local c = fbCols[m]
             pCols[m], pWidth[m] = c, BlockW(m, c, m == jdx)
-            local rowList = Rows(m, c)
-            if rowList > most then most = rowList end
+            local rows = Rows(m, c)
+            if rows > most then most = rows end
         end
         pRows[nb] = most
-        i, region = jdx + 1, rRest[region]
+        i, rest = jdx + 1, rRest[rest]
     end
     result._pBands = nb
 end
@@ -451,21 +451,21 @@ function mod.CompactPack(size, labelW, num, columns, bandH, startY, result)
         local last, posX = pLast[b], 0
         for g = pFirst[b], last do
             local cols, s = pCols[g], size[g]
-            local rowList = (s > 0) and ceil(s / cols) or 0
+            local rows = (s > 0) and ceil(s / cols) or 0
             local wid = pWidth[g] * PITCH - SPACING
             groupX[g], groupY[g] = posX, posY
-            groupW[g], groupH[g] = wid, band + rowList * PITCH - SPACING
+            groupW[g], groupH[g] = wid, band + rows * PITCH - SPACING
             groupCols[g], groupBand[g] = cols, b
             -- A label may run to the next block (less LABEL_PAD); the last
             -- one's room is set below, once the right edge is known
             if g < last then labelRoom[g] = wid + BLOCK_GAP - LABEL_PAD end
             if g == last and posX + wid > widest then widest = posX + wid end
-            local topY = posY - band
+            local top = posY - band
             for t = 0, s - 1 do
                 local row = floor(t / cols)
                 ci = ci + 1
                 cellX[ci] = posX + (t - row * cols) * PITCH
-                cellY[ci] = topY - row * PITCH
+                cellY[ci] = top - row * PITCH
             end
             posX = posX + wid + BLOCK_GAP
         end
@@ -635,7 +635,7 @@ end
 -- (nil: no divider).
 function mod.CompactShowLabel(
     lf,
-    hostFrame,
+    parent,
     posX,
     posY,
     room,
@@ -659,9 +659,9 @@ function mod.CompactShowLabel(
     -- its room keeps LABEL_PAD: a text over by no more than the difference
     -- still shows whole
     if textW > wid and textW <= wid + LABEL_PAD - SPACING then wid = wid + LABEL_PAD - SPACING end
-    if lf:GetParent() ~= hostFrame then lf:SetParent(hostFrame) end
+    if lf:GetParent() ~= parent then lf:SetParent(parent) end
     lf:ClearAllPoints()
-    lf:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", posX, posY)
+    lf:SetPoint("TOPLEFT", parent, "TOPLEFT", posX, posY)
     lf:SetSize(room, bandH)
     lf._label:SetWidth(wid)
     lf._cut = textW > wid

@@ -1011,7 +1011,7 @@ local function Cover(val, enabled)
 end
 
 -- show the panel over a window's item area, or hide it
-Place = function(val, mode, leftX, topY, bottom)
+Place = function(val, mode, left, top, bottom)
     val.mode = mode
     Cover(val, mode ~= nil)
     if val.side then val.side:SetShown(mode ~= nil) end
@@ -1025,7 +1025,7 @@ Place = function(val, mode, leftX, topY, bottom)
     local window = val.win
     local rightInset = mod.BagsForever() and -7 or -1
     val.panel:ClearAllPoints()
-    val.panel:SetPoint("TOPLEFT", window, "TOPLEFT", leftX, -topY)
+    val.panel:SetPoint("TOPLEFT", window, "TOPLEFT", left, -top)
     val.panel:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", rightInset, bottom)
     val.panel:SetFrameLevel(window:GetFrameLevel() + 40)
     if not val.panel:IsShown() then val.track.PadSync(CUI.PadInUse()) end
@@ -1066,9 +1066,9 @@ function mod.OfflinePanel(sidebarW)
     elseif AltKey(bagsView) then
         mode = "bags"
     end
-    local topY = (heading and heading:GetHeight() or 35) + 1
+    local top = (heading and heading:GetHeight() or 35) + 1
     local bottom = CUI_Bags.Footer and CUI_Bags.Footer:GetHeight() or 30
-    Place(bagsView, mode, sidebarW or 0, topY, bottom)
+    Place(bagsView, mode, sidebarW or 0, top, bottom)
 end
 
 -------------------------------------------------------------------------------
@@ -1089,9 +1089,9 @@ if CUI_Bank then
 
     -- the alt's tabs over the live sidebar list (header and arrow stay live), styled the same
     local ROW_H, ROW_PAD, ICON = 26, 2, 18
-    local rowList = {}
+    local rows = {}
     local function Row(i)
-        if rowList[i] then return rowList[i] end
+        if rows[i] then return rows[i] end
         local widget = CreateFrame("Button", nil, bankView.side)
         widget:SetHeight(ROW_H)
         local px = CUI.PP.mult
@@ -1129,7 +1129,7 @@ if CUI_Bank then
             if not self.on then self.bg:SetColorTexture(1, 1, 1, 0) end
             CUI.HideWidgetTooltip()
         end)
-        rowList[i] = widget
+        rows[i] = widget
         return widget
     end
 
@@ -1246,8 +1246,8 @@ if CUI_Bank then
             row:Show()
             posY = posY - ROW_H - ROW_PAD
         end
-        for i = #entries + 1, #rowList do
-            rowList[i]:Hide()
+        for i = #entries + 1, #rows do
+            rows[i]:Hide()
         end
     end
 
@@ -1274,15 +1274,15 @@ if CUI_Bank then
             bankView.side:SetFrameLevel(CUI_Bank:GetFrameLevel() + 40)
         end
         -- between the window's header and footer, right of the sidebar
-        local _, _, _, leftX, topY = scrollFrame:GetPoint(1)
+        local _, _, _, left, top = scrollFrame:GetPoint(1)
         local _, _, _, _, bottom = scrollFrame:GetPoint(2)
         -- the list display's column bar sits above the scroll area: cover it too so it can't be clicked
         local barFrame = mod.ListHeaderBar(CUI_Bank)
         if barFrame and barFrame:IsShown() then
             local _, _, _, _, barTop = barFrame:GetPoint(1)
-            if barTop then topY = barTop end
+            if barTop then top = barTop end
         end
-        Place(bankView, AltKey(bankView) and "bank" or nil, leftX or 0, -(topY or -30), bottom or 30)
+        Place(bankView, AltKey(bankView) and "bank" or nil, left or 0, -(top or -30), bottom or 30)
     end
 
     hooksecurefunc(CUI_Bank, "RefreshBank", SyncBank)

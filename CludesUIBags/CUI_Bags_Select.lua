@@ -43,8 +43,8 @@ do
         self.plus:SetTextColor(1, 1, 1, 0.5)
         CUI.HideWidgetTooltip()
     end
-    function mod.CreatePlusButton(hostFrame, tipText)
-        local shade = CreateFrame("Button", nil, hostFrame)
+    function mod.CreatePlusButton(parent, tipText)
+        local shade = CreateFrame("Button", nil, parent)
         shade.bg = shade:CreateTexture(nil, "BACKGROUND")
         shade.bg:SetAllPoints()
         shade.bg:SetColorTexture(0, 0, 0, 0.4)
@@ -719,9 +719,9 @@ do
             -- Not sold: the junk kept back (no sell price, equipment sets, pins,
             -- refundable), and a gathered slot still holding its item (a sale
             -- refused or waiting on its confirmation, or the sweep cut short)
-            local leftX = keptSet
+            local unsold = keptSet
             for k = 1, #slotList do
-                if not Landed(k) then leftX = leftX + 1 end
+                if not Landed(k) then unsold = unsold + 1 end
             end
             local tag = CludesUI.COLOR_CODES.BRAND .. "CludesUI:|r "
             if sold > 0 then
@@ -731,8 +731,8 @@ do
                 end
                 CludesUI.Print(tag .. message)
             end
-            if leftX > 0 then
-                CludesUI.Print(tag .. CludesUI.Lf("%d junk item(s) could not be sold.", leftX))
+            if unsold > 0 then
+                CludesUI.Print(tag .. CludesUI.Lf("%d junk item(s) could not be sold.", unsold))
             end
         end
         -- Sales still in flight: finish once the server has answered them (their

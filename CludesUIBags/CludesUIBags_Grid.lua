@@ -184,18 +184,18 @@ end
 --  RenderButton
 -------------------------------------------------------------------------------
 local function RenderButton(button, payload, _, col, row, startX, currentY, _, interactiveEmpties)
-    local hostFrame = button:GetParent()
-    hostFrame:ClearAllPoints()
-    hostFrame:SetPoint(
+    local holder = button:GetParent()
+    holder:ClearAllPoints()
+    holder:SetPoint(
         "TOPLEFT",
         startX + (col * (SLOT_SIZE + SPACING)),
         currentY - (row * (SLOT_SIZE + SPACING))
     )
-    hostFrame:Show()
+    holder:Show()
     button:Show()
 
     button:SetID(payload.slot or 0)
-    hostFrame:SetID(payload.bag or 0)
+    holder:SetID(payload.bag or 0)
     if button._freeCount then button._freeCount:Hide() end
     button._freeKind, button._freeN = nil, nil
 
@@ -1129,8 +1129,8 @@ function mod.RenderGridView(
                     RenderButton(button, payload, slotIndex, col, row, startX, nextY, colCount, true)
                 end
             end
-            local rowList = math.ceil(#slotList / colCount)
-            nextY = nextY - (rowList * (SLOT_SIZE + SPACING)) - 6
+            local rowCount = math.ceil(#slotList / colCount)
+            nextY = nextY - (rowCount * (SLOT_SIZE + SPACING)) - 6
         end
 
         -- One bag's items + empties as a section titled with the bag's name, in

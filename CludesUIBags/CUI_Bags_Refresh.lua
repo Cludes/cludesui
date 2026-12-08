@@ -1088,8 +1088,8 @@ function CUI_Bags:RefreshInventory()
                 gridW + gridPadX * 2 + scrollbarPad - (BP().bagListGapL or 15) - (BP().bagListGapR or 23)
             ),
             startX = BP().bagListGapL or 15,
-            leftX = sidebarW,
-            topY = -(headerH + 1),
+            left = sidebarW,
+            top = -(headerH + 1),
             allItems = isAllItems,
             slotView = (selectedCategoryIndex == -1 and "one")
                 or (selectedCategoryIndex == -2 and "multi")
@@ -1194,12 +1194,12 @@ function CUI_BagsReagent:RefreshInventory()
     for i, payload in ipairs(scanItems) do
         local button = GetOrCreateReagentSlot(i)
         if button then -- nil during combat (avoids minting tainted secure buttons)
-            local hostFrame = button:GetParent()
-            hostFrame:ClearAllPoints()
-            hostFrame:Show()
+            local holder = button:GetParent()
+            holder:ClearAllPoints()
+            holder:Show()
             button:Show()
             button:SetID(payload.slot)
-            hostFrame:SetID(payload.bag)
+            holder:SetID(payload.bag)
             local itemLink = payload.info and C_Container.GetContainerItemLink(payload.bag, payload.slot)
 
             if not payload.info then
@@ -1277,7 +1277,7 @@ function CUI_BagsReagent:RefreshInventory()
 
             local col = (i - 1) % REAGENT_COLUMNS
             local row = math.floor((i - 1) / REAGENT_COLUMNS)
-            hostFrame:SetPoint(
+            holder:SetPoint(
                 "TOPLEFT",
                 startX + (col * (SLOT_SIZE + SPACING)),
                 startY - (row * (SLOT_SIZE + SPACING))
@@ -1301,9 +1301,9 @@ function CUI_BagsWindow:RefreshBags()
     for i = 0, 5 do
         local displayIdx = i + 1
         local button = GetOrCreateBagSlot(displayIdx)
-        local hostFrame = button:GetParent()
+        local holder = button:GetParent()
         button:SetID(i)
-        hostFrame:Show()
+        holder:Show()
         local invID = C_Container.ContainerIDToInventoryID(i)
         local texture = GetInventoryItemTexture("player", invID)
         local quality = GetInventoryItemQuality("player", invID) or 0
@@ -1330,8 +1330,8 @@ function CUI_BagsWindow:RefreshBags()
         button._bdrR, button._bdrG, button._bdrB = bdrR, bdrG, bdrB
 
         -- Blizzard's bag bar order: backpack on the right, reagent bag on the left
-        hostFrame:ClearAllPoints()
-        hostFrame:SetPoint(
+        holder:ClearAllPoints()
+        holder:SetPoint(
             "TOPLEFT",
             CUI_BagsWindow,
             "TOPLEFT",

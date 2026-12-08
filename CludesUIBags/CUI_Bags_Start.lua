@@ -104,16 +104,16 @@ local function StartAddon()
         if not IsMouseButtonDown("LeftButton") then
             _bagDragging = false
             self:Hide()
-            local leftX, topY = CUI_Bags:GetLeft(), CUI_Bags:GetTop()
-            if leftX and topY then
+            local left, top = CUI_Bags:GetLeft(), CUI_Bags:GetTop()
+            if left and top then
                 local Pix = CUI and CUI.PP
                 if Pix and Pix.Snap then
-                    leftX = Pix.Snap(leftX)
-                    topY = Pix.Snap(topY)
+                    left = Pix.Snap(left)
+                    top = Pix.Snap(top)
                 end
-                BP().bagsPosition = { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = leftX, y = topY }
+                BP().bagsPosition = { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = left, y = top }
                 CUI_Bags:ClearAllPoints()
-                CUI_Bags:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
+                CUI_Bags:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
             end
             return
         end
@@ -145,16 +145,16 @@ local function StartAddon()
         if btnFrame == "LeftButton" and _bagDragging then
             _bagDragging = false
             _bagDragFrame:Hide()
-            local leftX, topY = CUI_Bags:GetLeft(), CUI_Bags:GetTop()
-            if leftX and topY then
+            local left, top = CUI_Bags:GetLeft(), CUI_Bags:GetTop()
+            if left and top then
                 local Pix = CUI and CUI.PP
                 if Pix and Pix.Snap then
-                    leftX = Pix.Snap(leftX)
-                    topY = Pix.Snap(topY)
+                    left = Pix.Snap(left)
+                    top = Pix.Snap(top)
                 end
-                BP().bagsPosition = { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = leftX, y = topY }
+                BP().bagsPosition = { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = left, y = top }
                 CUI_Bags:ClearAllPoints()
-                CUI_Bags:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
+                CUI_Bags:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
             end
         end
     end)

@@ -997,19 +997,19 @@ local function EnsureBankTabConfigFrame()
     end
 
     tabCfgSaveBtn:SetScript("OnClick", function()
-        local hostFrame = CUI_BankTabConfigFrame
-        if hostFrame.bankType and hostFrame.tabId then
+        local configFrame = CUI_BankTabConfigFrame
+        if configFrame.bankType and configFrame.tabId then
             local newName = tabNameBox:GetText()
             if not newName or newName == "" then
-                newName = hostFrame.fallbackName or CUI.Lf("Tab %1$d", hostFrame.tabId)
+                newName = configFrame.fallbackName or CUI.Lf("Tab %1$d", configFrame.tabId)
             end
 
             C_Bank.UpdateBankTabSettings(
-                hostFrame.bankType,
-                hostFrame.tabId,
+                configFrame.bankType,
+                configFrame.tabId,
                 newName,
-                hostFrame.icon,
-                hostFrame.depositFlags or 0
+                configFrame.icon,
+                configFrame.depositFlags or 0
             )
         end
         CUI_BankTabConfigFrame:Hide()
@@ -2196,8 +2196,8 @@ local _bankGripCfg = {
         UpdateThumb()
     end,
     finish = function() BankWin:RefreshBank() end,
-    savePos = function(leftX, topY)
-        BagsProfile().bankPosition = { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = leftX, y = topY }
+    savePos = function(left, top)
+        BagsProfile().bankPosition = { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = left, y = top }
     end,
     reset = function()
         local profile = BagsProfile()
@@ -2360,8 +2360,8 @@ function BankWin:RefreshBank()
                     y = nextY - (line * (SLOT_SIZE + SPACING)),
                 }
             end
-            local rowList = math.ceil(math.max(#slotArray, 1) / COLUMNS)
-            nextY = nextY - (rowList * (SLOT_SIZE + SPACING)) - 6
+            local rowCount = math.ceil(math.max(#slotArray, 1) / COLUMNS)
+            nextY = nextY - (rowCount * (SLOT_SIZE + SPACING)) - 6
         end
     end
 
@@ -2395,8 +2395,8 @@ function BankWin:RefreshBank()
                 y = nextY - (line * (SLOT_SIZE + SPACING)),
             }
         end
-        local rowList = math.ceil(math.max(#entries, 1) / COLUMNS)
-        nextY = nextY - (rowList * (SLOT_SIZE + SPACING)) - 6
+        local rowCount = math.ceil(math.max(#entries, 1) / COLUMNS)
+        nextY = nextY - (rowCount * (SLOT_SIZE + SPACING)) - 6
     end
 
     -- One category, plus its detail split when it has one. A split that yields a
@@ -2584,8 +2584,8 @@ function BankWin:RefreshBank()
                             y = nextY - (line * (SLOT_SIZE + SPACING)),
                         }
                     end
-                    local rowList = math.ceil(count / COLUMNS)
-                    nextY = nextY - (rowList * (SLOT_SIZE + SPACING)) - 6
+                    local rowCount = math.ceil(count / COLUMNS)
+                    nextY = nextY - (rowCount * (SLOT_SIZE + SPACING)) - 6
                 end
             end
         end
@@ -2674,8 +2674,8 @@ function BankWin:RefreshBank()
                     y = nextY - (line * (SLOT_SIZE + SPACING)),
                 }
             end
-            local rowList = math.ceil(count / COLUMNS)
-            nextY = nextY - (rowList * (SLOT_SIZE + SPACING))
+            local rowCount = math.ceil(count / COLUMNS)
+            nextY = nextY - (rowCount * (SLOT_SIZE + SPACING))
         end
     end
 
@@ -2961,13 +2961,13 @@ function BankWin:RefreshBank()
                 local button = GetOrCreateBankSlot(slotIdx)
                 if button then
                     button:GetParent():SetParent(childFrame)
-                    local hostFrame = button:GetParent()
-                    hostFrame:ClearAllPoints()
-                    hostFrame:SetPoint("TOPLEFT", record.x, record.y)
-                    hostFrame:Show()
+                    local holder = button:GetParent()
+                    holder:ClearAllPoints()
+                    holder:SetPoint("TOPLEFT", record.x, record.y)
+                    holder:Show()
                     button:Show()
                     button:SetID(record.slot)
-                    hostFrame:SetID(record.bagID)
+                    holder:SetID(record.bagID)
 
                     RenderSlotContent(button, record.bagID, record.slot, record._cachedInfo)
                 end -- slot built
@@ -3140,17 +3140,17 @@ local function DragTarget()
     local rowID, block = RowBlock(over)
     if not rowID or rowID == _drag.id then return nil end
     -- all of the block's rows (a group's header, members, details)
-    local topY, bottom
+    local topmost, bottom
     for _, btn in pairs(_sidebarBtns) do
         if btn:IsShown() and RowBlock(btn) == rowID then
-            if not topY or btn:GetTop() > topY:GetTop() then topY = btn end
+            if not topmost or btn:GetTop() > topmost:GetTop() then topmost = btn end
             if not bottom or btn:GetBottom() < bottom:GetBottom() then bottom = btn end
         end
     end
     local _, curY = GetCursorPosition()
     curY = curY / sideChild:GetEffectiveScale()
-    local after = curY < (topY:GetTop() + bottom:GetBottom()) / 2
-    return block, after, after and bottom or topY
+    local after = curY < (topmost:GetTop() + bottom:GetBottom()) / 2
+    return block, after, after and bottom or topmost
 end
 
 local function FinishDrag(apply)

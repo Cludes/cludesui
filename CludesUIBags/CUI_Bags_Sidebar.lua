@@ -190,10 +190,10 @@ local function ComputeDropZone()
     -- Walk visible sidebar buttons to find which one cursor is over
     for _, button in ipairs(_sidebarBtns) do
         if button:IsShown() and button._catIdx and button._catIdx > 0 then
-            local topY = button:GetTop()
+            local top = button:GetTop()
             local bot = button:GetBottom()
-            if topY and bot and cursorY <= topY and cursorY >= bot then
-                local mid = (topY + bot) / 2
+            if top and bot and cursorY <= top and cursorY >= bot then
+                local mid = (top + bot) / 2
                 local distFromMid = math.abs(cursorY - mid)
                 if distFromMid <= GROUP_ZONE then
                     return button._catIdx, "group", button
@@ -209,10 +209,10 @@ local function ComputeDropZone()
     local bestIdx, bestDist, bestBtn, bestMode = 1, math.huge, nil, "above"
     for _, button in ipairs(_sidebarBtns) do
         if button:IsShown() and button._catIdx and button._catIdx > 0 then
-            local topY = button:GetTop()
+            local top = button:GetTop()
             local bot = button:GetBottom()
-            if topY and bot then
-                local mid = (topY + bot) / 2
+            if top and bot then
+                local mid = (top + bot) / 2
                 local dist = math.abs(cursorY - mid)
                 if dist < bestDist then
                     bestDist = dist
@@ -569,8 +569,8 @@ local function StopSidebarDrag()
                         removed[#removed + 1] = table.remove(categories, memberList[m])
                     end
                     local ordered = {}
-                    for region = #removed, 1, -1 do
-                        ordered[#ordered + 1] = removed[region]
+                    for k = #removed, 1, -1 do
+                        ordered[#ordered + 1] = removed[k]
                     end
                     local insertAt
                     if dropRaw > minIdx then
@@ -803,10 +803,10 @@ local function CreateSidebar()
         CUI_Bags:RefreshInventory()
 
         if onRightSide and oldRight and oldTop then
-            local leftX = oldRight - CUI_Bags:GetWidth()
+            local left = oldRight - CUI_Bags:GetWidth()
             CUI_Bags:ClearAllPoints()
-            CUI_Bags:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", leftX, oldTop)
-            BP().bagsPosition = { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = leftX, y = oldTop }
+            CUI_Bags:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, oldTop)
+            BP().bagsPosition = { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = left, y = oldTop }
         end
     end
     collapseBtn:SetScript("OnClick", ToggleSidebar)
@@ -873,8 +873,8 @@ function mod.ShowCategoryTip()
     end
     if not goal then return end
     local _, rowY = goal:GetCenter()
-    local topY, bottom = scrollFrame:GetTop(), scrollFrame:GetBottom()
-    if not (rowY and topY and bottom and rowY <= topY and rowY >= bottom) then
+    local top, bottom = scrollFrame:GetTop(), scrollFrame:GetBottom()
+    if not (rowY and top and bottom and rowY <= top and rowY >= bottom) then
         if tipText then tipText:Hide() end
         return
     end
@@ -910,7 +910,7 @@ end
 -- moving the entry one place up or down. A move runs the drag's own drop
 -- path (StopSidebarDrag) with the neighbour the sidebar shows.
 local function PadCategoryEntries(root, button, category, catIndex, isGroupHeader, isGroupMember)
-    local rowList = {}
+    local entries = {}
 
     -- Pinned Items: every pinned item in the bags, once per pin key.
     if category.isPinned then
@@ -926,7 +926,7 @@ local function PadCategoryEntries(root, button, category, catIndex, isGroupHeade
                     if key and not seen[key] then
                         seen[key] = true
                         local itemId = details.itemID
-                        rowList[#rowList + 1] = {
+                        entries[#entries + 1] = {
                             text = itemLink or tostring(itemId),
                             fn = function()
                                 local p = PinnedItems(true)
@@ -941,7 +941,7 @@ local function PadCategoryEntries(root, button, category, catIndex, isGroupHeade
                 end
             end
         end
-        rowList.title = CludesUI.L("Unpin Item")
+        entries.title = CludesUI.L("Unpin Item")
     -- A category items can be assigned to: every item assigned to it.
     elseif not isGroupHeader and CUI_CategoryManager:CanAssignToCategory(catIndex) then
         local assignments = CludesUIDB and CludesUIDB.bagItemAssignments
@@ -950,7 +950,7 @@ local function PadCategoryEntries(root, button, category, catIndex, isGroupHeade
             for itemId, aKey in pairs(assignments) do
                 if aKey == catKey then
                     local name, itemLink = GetItemInfo(itemId)
-                    rowList[#rowList + 1] = {
+                    entries[#entries + 1] = {
                         text = itemLink or name or ("item:" .. itemId),
                         sort = name or "",
                         fn = function()
@@ -960,9 +960,9 @@ local function PadCategoryEntries(root, button, category, catIndex, isGroupHeade
                     }
                 end
             end
-            table.sort(rowList, function(lhs, rhs) return lhs.sort < rhs.sort end)
+            table.sort(entries, function(lhs, rhs) return lhs.sort < rhs.sort end)
         end
-        rowList.title = CludesUI.L("Remove Assigned Item")
+        entries.title = CludesUI.L("Remove Assigned Item")
     end
 
     -- Move Up / Move Down against the neighbouring sidebar rows.
@@ -1051,16 +1051,16 @@ local function PadCategoryEntries(root, button, category, catIndex, isGroupHeade
         StopSidebarDrag()
     end
 
-    if #rowList == 0 and not upTarget and not downTarget then return end
+    if #entries == 0 and not upTarget and not downTarget then return end
     root:CreateDivider()
     if upTarget then root:CreateButton(CludesUI.L("Move Up"), function() Move(upTarget) end) end
     if downTarget then root:CreateButton(CludesUI.L("Move Down"), function() Move(downTarget) end) end
-    if #rowList > 0 then
-        local sub = root:CreateButton(rowList.title)
+    if #entries > 0 then
+        local sub = root:CreateButton(entries.title)
         -- A long list scrolls inside the menu instead of running off screen.
-        if #rowList > 20 then sub:SetScrollMode(20 * 20) end
-        for _, region in ipairs(rowList) do
-            sub:CreateButton(region.text, region.fn)
+        if #entries > 20 then sub:SetScrollMode(20 * 20) end
+        for _, entry in ipairs(entries) do
+            sub:CreateButton(entry.text, entry.fn)
         end
     end
 end
@@ -1928,11 +1928,11 @@ local function BuildSidebarButtons(categoryCounts, totalCount)
                     createBtn:SetScript("OnEnter", function() cBtnBg:SetColorTexture(0.2, 0.2, 0.2, 1) end)
                     createBtn:SetScript("OnLeave", function() cBtnBg:SetColorTexture(0.15, 0.15, 0.15, 1) end)
                     -- Red flash validation for empty fields
-                    local function MakeFlashBorder(hostFrame)
-                        local fallback = CreateFrame("Frame", nil, hostFrame)
+                    local function MakeFlashBorder(parent)
+                        local fallback = CreateFrame("Frame", nil, parent)
                         fallback:SetPoint("TOPLEFT", -1, 1)
                         fallback:SetPoint("BOTTOMRIGHT", 1, -1)
-                        fallback:SetFrameLevel(hostFrame:GetFrameLevel() + 5)
+                        fallback:SetFrameLevel(parent:GetFrameLevel() + 5)
                         local edges = {}
                         local function NewEdge(p1, p2, isHoriz)
                             local tex = fallback:CreateTexture(nil, "OVERLAY")

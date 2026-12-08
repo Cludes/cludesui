@@ -111,10 +111,10 @@ end
 local function GetInsetBorderStyle(button)
     local widget = button._fvSlotBorder
     if widget then return widget.r, widget.g, widget.b, widget.a end
-    local topY = button._brdT
-    if not topY then return end
-    local red, green, blue, a = topY:GetVertexColor()
-    return red, green, blue, a, topY:GetHeight()
+    local topEdge = button._brdT
+    if not topEdge then return end
+    local red, green, blue, a = topEdge:GetVertexColor()
+    return red, green, blue, a, topEdge:GetHeight()
 end
 
 -- Border thickness in px (1 normally, 2 for quest items); must be re-applied per render because item buttons are pooled.
@@ -394,8 +394,8 @@ do
         self._icon:SetAlpha(0.4)
         CUI.HideWidgetTooltip()
     end
-    function mod.SidebarArrowButton(hostFrame, tipText)
-        local button = CreateFrame("Button", nil, hostFrame)
+    function mod.SidebarArrowButton(parent, tipText)
+        local button = CreateFrame("Button", nil, parent)
         button:SetSize(12, 12)
         button._icon = button:CreateTexture(nil, "OVERLAY")
         button._icon:SetAllPoints()
@@ -636,8 +636,8 @@ do
     local ARROW_UP = "Interface\\AddOns\\CludesUI\\media\\icons\\cui-arrow-up3.png"
     local ARROW_DOWN = "Interface\\AddOns\\CludesUI\\media\\icons\\cui-arrow-down3.png"
 
-    local function MakeStep(hostFrame, size, iconTex, onClick)
-        local widget = CreateFrame("Button", nil, hostFrame)
+    local function MakeStep(parent, size, iconTex, onClick)
+        local widget = CreateFrame("Button", nil, parent)
         widget:SetSize(size, size)
         local tex = widget:CreateTexture(nil, "OVERLAY")
         tex:SetSize(size - 4, size - 4)
@@ -653,9 +653,9 @@ do
 
     -- Up/down step buttons for a wheel-only scroller: step(1) scrolls up one
     -- notch, step(-1) down. Created hidden; the caller anchors them.
-    function mod.PadStepButtons(hostFrame, size, step)
-        return MakeStep(hostFrame, size, ARROW_UP, function() step(1) end),
-            MakeStep(hostFrame, size, ARROW_DOWN, function() step(-1) end)
+    function mod.PadStepButtons(parent, size, step)
+        return MakeStep(parent, size, ARROW_UP, function() step(1) end),
+            MakeStep(parent, size, ARROW_DOWN, function() step(-1) end)
     end
 
     -- Sidebar step buttons (categories, bank tabs) in the sidebar header, left
@@ -890,8 +890,8 @@ do
         end
     end
 
-    local function MakeButton(hostFrame, wid, hgt, labelText, Pix)
-        local widget = CreateFrame("Button", nil, hostFrame)
+    local function MakeButton(parent, wid, hgt, labelText, Pix)
+        local widget = CreateFrame("Button", nil, parent)
         widget:SetSize(wid, hgt)
         local backdrop = widget:CreateTexture(nil, "BACKGROUND")
         backdrop:SetAllPoints()
@@ -954,8 +954,8 @@ do
             if Pix and Pix.CreateBorder then Pix.CreateBorder(dialog, 0.2, 0.2, 0.2, 1) end
         end,
         font = SetBagFont,
-        button = function(hostFrame, wid, hgt, labelText)
-            return MakeButton(hostFrame, wid, hgt, labelText, CUI.PP)
+        button = function(parent, wid, hgt, labelText)
+            return MakeButton(parent, wid, hgt, labelText, CUI.PP)
         end,
         editBox = function(eb)
             local Pix = CUI.PP

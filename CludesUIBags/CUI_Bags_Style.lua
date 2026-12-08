@@ -53,11 +53,11 @@ function mod.SkinForeverBagWindow(ownerFrame, backdrop, overlayFrame, hasTitle, 
         local file = cornerInfo.file or cornerInfo.filename
         local width = 64
         if piece and file and cornerInfo.width > width then
-            local leftX, right = cornerInfo.leftTexCoord, cornerInfo.rightTexCoord
+            local left, right = cornerInfo.leftTexCoord, cornerInfo.rightTexCoord
             piece:SetTexture(file)
             piece:SetTexCoord(
-                leftX,
-                leftX + (right - leftX) * width / cornerInfo.width,
+                left,
+                left + (right - left) * width / cornerInfo.width,
                 cornerInfo.topTexCoord,
                 cornerInfo.bottomTexCoord
             )
@@ -127,12 +127,12 @@ function mod.ForeverBagSidebarInset(ownerFrame)
     return CUI.FOREVER_HEAVY.band * (ownerFrame._foreverBagFrameScale or 1)
 end
 
-function mod.AnchorBagSidebarIcon(iconTex, collapsed, leftX)
+function mod.AnchorBagSidebarIcon(iconTex, collapsed, left)
     iconTex:ClearAllPoints()
     if collapsed then
         iconTex:SetPoint("CENTER")
     else
-        iconTex:SetPoint("LEFT", leftX, 0)
+        iconTex:SetPoint("LEFT", left, 0)
     end
 end
 
@@ -207,17 +207,17 @@ function mod.SkinForeverBagSearch(search, backdrop, placeholder, clear)
         and getAtlas("common-search-border-middle")
         and getAtlas("common-search-border-right")
     then
-        local leftX = search:CreateTexture(nil, "BACKGROUND")
-        leftX:SetAtlas("common-search-border-left")
-        leftX:SetSize(8, 20)
-        leftX:SetPoint("LEFT", -5, 0)
+        local leftCap = search:CreateTexture(nil, "BACKGROUND")
+        leftCap:SetAtlas("common-search-border-left")
+        leftCap:SetSize(8, 20)
+        leftCap:SetPoint("LEFT", -5, 0)
         local right = search:CreateTexture(nil, "BACKGROUND")
         right:SetAtlas("common-search-border-right")
         right:SetSize(8, 20)
         right:SetPoint("RIGHT")
         backdrop:ClearAllPoints()
         backdrop:SetAtlas("common-search-border-middle")
-        backdrop:SetPoint("TOPLEFT", leftX, "TOPRIGHT")
+        backdrop:SetPoint("TOPLEFT", leftCap, "TOPRIGHT")
         backdrop:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
     else
         backdrop:SetColorTexture(0.035, 0.03, 0.025, 0.92)
@@ -272,11 +272,11 @@ function mod.SkinForeverBagFooter(footer, backdrop, separator)
         return
     end
 
-    local leftX = footer:CreateTexture(nil, "BACKGROUND", nil, 2)
-    leftX:SetAtlas("common-coinbox-left")
-    leftX:SetWidth(8)
-    leftX:SetPoint("TOPLEFT", backdrop)
-    leftX:SetPoint("BOTTOMLEFT", backdrop)
+    local leftCap = footer:CreateTexture(nil, "BACKGROUND", nil, 2)
+    leftCap:SetAtlas("common-coinbox-left")
+    leftCap:SetWidth(8)
+    leftCap:SetPoint("TOPLEFT", backdrop)
+    leftCap:SetPoint("BOTTOMLEFT", backdrop)
     local right = footer:CreateTexture(nil, "BACKGROUND", nil, 2)
     right:SetAtlas("common-coinbox-right")
     right:SetWidth(8)
@@ -285,6 +285,6 @@ function mod.SkinForeverBagFooter(footer, backdrop, separator)
     local middle = footer:CreateTexture(nil, "BACKGROUND", nil, 2)
     middle:SetAtlas("_common-coinbox-center")
     middle:SetHorizTile(true)
-    middle:SetPoint("TOPLEFT", leftX, "TOPRIGHT")
+    middle:SetPoint("TOPLEFT", leftCap, "TOPRIGHT")
     middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
 end

@@ -676,8 +676,8 @@ local function RetryPawnArrows()
     pawnPending = setmetatable({}, { __mode = "k" })
 
     for button, expectedLink in pairs(pending) do
-        local hostFrame = button:GetParent()
-        local currentLink = hostFrame and C_Container.GetContainerItemLink(hostFrame:GetID(), button:GetID())
+        local holder = button:GetParent()
+        local currentLink = holder and C_Container.GetContainerItemLink(holder:GetID(), button:GetID())
         if button:IsShown() and currentLink == expectedLink then UpdatePawnArrow(button, currentLink) end
     end
 end
