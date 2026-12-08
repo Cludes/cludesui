@@ -600,7 +600,7 @@ function mod.CompactLabel(pool, position, ownerFrame)
     fontStr:SetMaxLines(1)
     fontStr:SetTextColor(0.7, 0.7, 0.7)
     lf._label = fontStr
-    -- The divider: the Grid display's category header line (colour, alpha,
+    -- The divider: the Grid display's category header line (color, alpha,
     -- one physical pixel thick)
     local line = lf:CreateTexture(nil, "ARTWORK")
     line:SetHeight(CUI.PP.mult)

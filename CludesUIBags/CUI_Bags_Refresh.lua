@@ -694,7 +694,7 @@ function CUI_Bags:RefreshInventory()
                             and (BP().showItemlevelInBags ~= false or CUI_Bags.IsListMode())
                             and GetItemLevelAtLocation(loc, itemLink)
                         or nil
-                    -- Upgrade tracks: the grid's item level colour and rank; the
+                    -- Upgrade tracks: the grid's item level color and rank; the
                     -- List view only while its Track column shows or sorts.
                     if
                         isGear

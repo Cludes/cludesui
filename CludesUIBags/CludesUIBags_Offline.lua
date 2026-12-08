@@ -117,7 +117,7 @@ local function OwnKey()
 end
 Offline.CurrentKey = OwnKey
 
--- a class's colour code, custom class colours included
+-- a class's color code, custom class colors included
 local function ClassHex(class)
     local color = class and CUI.GetClassColor(class)
     return color and CUI.HexColor(color.r, color.g, color.b) or "|cffffffff"
