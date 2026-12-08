@@ -2078,9 +2078,9 @@ ReloadFramesBody = function()
                         -- PLAIN stand-ins for bR
                         local haveBase, baseSecret = false, false
                         if not useP then
-                            local castFrame = s2.customPowerFillColor
-                            if castFrame then
-                                bR, bG, bB = castFrame.r, castFrame.g, castFrame.b
+                            local fillColor = s2.customPowerFillColor
+                            if fillColor then
+                                bR, bG, bB = fillColor.r, fillColor.g, fillColor.b
                             else
                                 bR, bG, bB = 0, 0, 1
                             end
@@ -2115,9 +2115,9 @@ ReloadFramesBody = function()
                                 ga
                             )
                         elseif not useP then
-                            local castFrame = s2.customPowerFillColor
-                            if castFrame then
-                                self:SetStatusBarColor(castFrame.r, castFrame.g, castFrame.b)
+                            local fillColor = s2.customPowerFillColor
+                            if fillColor then
+                                self:SetStatusBarColor(fillColor.r, fillColor.g, fillColor.b)
                             else
                                 self:SetStatusBarColor(0, 0, 1)
                             end
@@ -2305,13 +2305,13 @@ ReloadFramesBody = function()
                     -- typeface) and sync X/Y offsets + side layout so live boss frames update
                     -- on every cast-text option change.
                     if unitToken:match("^boss") then
-                        local callback = widget.Castbar
-                        if callback.Text then SetMiniFont(callback.Text, prefs.castSpellNameSize or 11) end
-                        if callback.Time then SetMiniFont(callback.Time, prefs.castDurationSize or 10) end
-                        if callback.Target then
-                            SetMiniFont(callback.Target, prefs.castSpellTargetSize or 11)
+                        local castbar = widget.Castbar
+                        if castbar.Text then SetMiniFont(castbar.Text, prefs.castSpellNameSize or 11) end
+                        if castbar.Time then SetMiniFont(castbar.Time, prefs.castDurationSize or 10) end
+                        if castbar.Target then
+                            SetMiniFont(castbar.Target, prefs.castSpellTargetSize or 11)
                         end
-                        if callback._syncOffsetsAndLayout then callback:_syncOffsetsAndLayout(prefs) end
+                        if castbar._syncOffsetsAndLayout then castbar:_syncOffsetsAndLayout(prefs) end
                     end
                 end
             end -- else (enabled frame processing)
@@ -2546,24 +2546,24 @@ function mod.UF_FrameBorderPad(key)
     local prefs = GetSettingsForUnit(key)
     if not prefs then return nil end
     local isMini = (key == "pet" or key == "targettarget" or key == "focustarget")
-    local skinData = isMini and GetMiniDonorSettings(key) or prefs
-    local btex = skinData.borderTexture or "solid"
+    local settings = isMini and GetMiniDonorSettings(key) or prefs
+    local btex = settings.borderTexture or "solid"
     if btex == "solid" then return nil end
-    local bs = prefs.borderSizeOverride or skinData.borderSize or 1
+    local bs = prefs.borderSizeOverride or settings.borderSize or 1
     local bpx = nil
-    if not prefs.borderSizeOverride then bpx = CludesUI.BorderPx(skinData.borderSizePx, bs, btex) end
+    if not prefs.borderSizeOverride then bpx = CludesUI.BorderPx(settings.borderSizePx, bs, btex) end
     return CludesUI.BorderMatchPad(
         bs,
         btex,
-        skinData.borderTextureOffset,
-        skinData.borderTextureOffsetY,
-        skinData.borderTextureShiftX,
-        skinData.borderTextureShiftY,
+        settings.borderTextureOffset,
+        settings.borderTextureOffsetY,
+        settings.borderTextureShiftX,
+        settings.borderTextureShiftY,
         "unitframes",
         bs,
         bpx,
         nil,
-        skinData.borderAlpha or 1
+        settings.borderAlpha or 1
     )
 end
 

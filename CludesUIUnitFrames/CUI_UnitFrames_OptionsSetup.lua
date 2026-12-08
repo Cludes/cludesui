@@ -296,7 +296,7 @@ local function SetupOptionsPanel()
         local cdTextColor = prefs.debuffCooldownTextColor or { r = 1, g = 1, b = 1 }
         local stackTextColor = prefs.debuffStackTextColor or { r = 1, g = 1, b = 1 }
         local fontFile = (CUI.GetFontPath("unitFrames")) or "Fonts\\FRIZQT__.TTF"
-        local nowTime = GetTime()
+        local now = GetTime()
         local icons = holderFrame._icons
         for position, spellId in ipairs(FAKE_DEBUFF_SPELLS) do
             local iconFrame = icons[position]
@@ -359,7 +359,7 @@ local function SetupOptionsPanel()
             cd:SetFrameLevel(iconFrame:GetFrameLevel() + 3)
             local frac = FAKE_DEBUFF_FRACS[position] or 0.6
             cd:Show()
-            cd:SetCooldown(nowTime - 3600 * (1 - frac), 3600)
+            cd:SetCooldown(now - 3600 * (1 - frac), 3600)
             iconFrame._textHost:SetFrameLevel(
                 iconFrame:GetFrameLevel() + (mod.UF_BossAuraBorderAboveEffects(prefs) and 25 or 4)
             )

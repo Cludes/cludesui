@@ -150,7 +150,7 @@ end
 -------------------------------------------------------------------------------
 if CUI.IS_FOREVER then
     -- Inside spots sit on the health bar; outside spots sit beside the whole
-    -- frame (past an attached portrait), centred on its height.
+    -- frame (past an attached portrait), centered on its height.
     local POS = {
         RIGHT = { point = "RIGHT", x = -4 },
         LEFT = { point = "LEFT", x = 4 },
@@ -266,7 +266,7 @@ if CUI.IS_FOREVER then
         end
     end
 
-    -- Options setters of the position, size, offset and colour keys (the
+    -- Options setters of the position, size, offset and color keys (the
     -- layout memo compares every layout input).
     mod.RefreshThreatPct = PaintAllThreat
 end -- IS_FOREVER

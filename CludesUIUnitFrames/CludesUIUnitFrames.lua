@@ -104,8 +104,8 @@ do
             widget:SetParent(homeParent[widget] or hiddenParent)
             if not hookedFrames[widget] then
                 hookedFrames[widget] = true
-                hooksecurefunc(widget, "SetParent", function(self, hostFrame)
-                    if hostFrame ~= (homeParent[self] or hiddenParent) and not pendingParent[self] then
+                hooksecurefunc(widget, "SetParent", function(self, parent)
+                    if parent ~= (homeParent[self] or hiddenParent) and not pendingParent[self] then
                         pendingParent[self] = true
                         C_Timer.After(0, function() ApplyHiddenParent(self) end)
                     end
@@ -1143,7 +1143,7 @@ local function ApplyHealthBarTexture(healthBar, unitName, texKeyOverride)
     mod.UF_TexBgApply(healthBar, unitName, texKey, powerBar)
     -- Blizzard Style: the swaps above replaced the fill objects, so the stock
     -- masks are seated again on the new fills. The textures themselves stay
-    -- the user's choice, so every colour renders exactly as picked.
+    -- the user's choice, so every color renders exactly as picked.
     if widget and widget.Health == healthBar and mod.UF_Blizz() then mod.UF_ApplyBlizzBarArt(widget) end
 end
 
@@ -1155,8 +1155,8 @@ mod.ResolveHealthBarTextureKey = function(ownSettings, donorSettings)
     local own = ownSettings and ownSettings.healthBarTexture
     if own and own ~= "inherit" then return own end
     if donorSettings then
-        local skinData = donorSettings.healthBarTexture
-        if skinData and skinData ~= "inherit" then return skinData end
+        local barTexture = donorSettings.healthBarTexture
+        if barTexture and barTexture ~= "inherit" then return barTexture end
     end
     return saved.profile.healthBarTexture or "none"
 end
@@ -1164,7 +1164,7 @@ end
 -------------------------------------------------------------------------------
 --  Textured Background (per-frame textureBg, profile castTextureBg; unset = off).
 --  While on, our own background textures swap SetColorTexture (and on health
---  SetAlpha) for versions that draw the bar texture tinted by the colour each
+--  SetAlpha) for versions that draw the bar texture tinted by the color each
 --  paint passes, so these backgrounds are painted ONLY through those two methods
 --  (SetTexture / SetAtlas would go around it). Health's bg hugs the fill edge,
 --  where a texture would stretch, so a fixed full-size layer over it carries the
@@ -1181,8 +1181,8 @@ do
         if not cfg then return false end
         local own = cfg.healthBarTexture
         if MINI[unitName] and (own == nil or own == "inherit") then
-            local skinData = mod.GetMiniDonorSettings(unitName)
-            return (skinData and skinData.textureBg) == true
+            local donor = mod.GetMiniDonorSettings(unitName)
+            return (donor and donor.textureBg) == true
         end
         return cfg.textureBg == true
     end
@@ -1234,7 +1234,7 @@ do
     end
 
     -- Swap a background to the texture at path, tinted by its paints; nil puts the
-    -- flat colour back at the next paint. Also the Forever form bar's.
+    -- flat color back at the next paint. Also the Forever form bar's.
     function mod.UF_TexBgTint(backdrop, filePath)
         if filePath then
             TexM = TexM or { SetColorTexture = backdrop.SetColorTexture, SetAlpha = backdrop.SetAlpha }
@@ -1359,7 +1359,7 @@ mod.ApplyCastBarTexture = function(castBar, texKey)
     if texKey == "blizzard" then
         -- The "Blizzard" fill: the vanilla cast bar's own texture (the same
         -- entry the Resource Bars cast bar offers), tinted by the bar's
-        -- colours like any file; the cast tint rides the same art.
+        -- colors like any file; the cast tint rides the same art.
         castBar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
         local fillTex = castBar:GetStatusBarTexture()
         if fillTex then
@@ -1385,7 +1385,7 @@ mod.ApplyCastBarTexture = function(castBar, texKey)
     -- 2026-08-12, the invisible-interrupt-shield report), so re-pointing it
     -- at the art killed the shield entirely. Only Blizzard Style still shows
     -- that wash; elsewhere ApplyUnitFrameCastColor folds the uninterruptible
-    -- colour into the textured tint layer and base fill instead.
+    -- color into the textured tint layer and base fill instead.
 end
 
 -- Cast bar Fill Opacity (player/target/focus). Below 100 the active-cast tint layer
@@ -1397,13 +1397,13 @@ end
 -- (relational anchors + plain alphas only), so secret cast states render identically.
 -- castbar._castTintOn mirrors "the last alpha we wrote to castTintLayer was
 -- above zero". It exists because castTintLayer:GetAlpha() cannot be trusted to
--- return a plain number: this castbar's tint layer and base fill take colours
+-- return a plain number: this castbar's tint layer and base fill take colors
 -- folded from the SECRET notInterruptible flag (and Blizzard Style drives the
 -- shield's alpha from it), and once secrecy is in a castbar's render state an
 -- alpha read comes back secret. Comparing that
 -- inside our own (tainted) execution throws "attempt to compare a secret number
 -- value", which aborts the whole styling pass mid-way and leaves the cast bar
--- unanchored at screen centre. We write every one of these alphas ourselves, so
+-- unanchored at screen center. We write every one of these alphas ourselves, so
 -- owning the state costs one boolean and removes the comparison entirely.
 mod.ApplyCastFillOpacity = function(castBar, prefs)
     local op = (prefs and prefs.castFillOpacity) or 100
@@ -1507,7 +1507,7 @@ end
 -------------------------------------------------------------------------------
 --  Dark Mode -- flat dark health bar with gray background
 -------------------------------------------------------------------------------
--- Fallback bg colour (#111) when no class/custom colour source exists. Dark Mode
+-- Fallback bg color (#111) when no class/custom color source exists. Dark Mode
 -- fill/bg come from the global per-profile palette via GetDarkModeFill()/GetDarkModeBg().
 local DARK_HEALTH_R, DARK_HEALTH_G, DARK_HEALTH_B = 0x11 / 255, 0x11 / 255, 0x11 / 255 -- #111111
 
@@ -2079,7 +2079,7 @@ end
 mod.ApplyDarkTheme = ApplyDarkTheme
 
 -- Re-apply dark theme to every frame when the global Dark Mode palette changes
--- (fill/bg colour + opacity). Class/power darken propagates via ApplyColorsToOUF,
+-- (fill/bg color + opacity). Class/power darken propagates via ApplyColorsToOUF,
 -- which RefreshDarkMode() calls right after these refreshers.
 if CUI.RegisterDarkModeRefresh then
     CUI.RegisterDarkModeRefresh(function()

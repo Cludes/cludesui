@@ -113,19 +113,19 @@ local function QueuePABRegenApply(gridKey, func) mod.CombatQueue.Defer("PAB:" ..
 -- drops the player's combat, so the ride's hide replayed for real at that regen
 -- and the exit's show was blocked -- the bars stayed gone for the whole boss
 -- pulled afterwards.
-local function SetParentShownSafe(gridKey, hostFrame, wanted, recompute)
+local function SetParentShownSafe(gridKey, parent, wanted, recompute)
     wanted = wanted and true or false
     local locked = InCombatLockdown()
-    local isShown = hostFrame:IsShown()
+    local isShown = parent:IsShown()
     if issecretvalue and issecretvalue(isShown) then isShown = nil end
     local alpha = (pabSuppressed or (locked and not wanted)) and 0 or 1
-    if hostFrame:GetAlpha() ~= alpha then hostFrame:SetAlpha(alpha) end
+    if parent:GetAlpha() ~= alpha then parent:SetAlpha(alpha) end
     if isShown == wanted then return end
     if locked then
         QueuePABRegenApply("shown:" .. gridKey, recompute)
         return
     end
-    hostFrame:SetShown(wanted)
+    parent:SetShown(wanted)
 end
 
 -- Default-bar enable toggle (cfg.enabled, nil = enabled): the parent hides
@@ -136,19 +136,19 @@ end
 local function ApplyDefaultBarShown(buffSide)
     local pabCfg = PAB()
     if not pabCfg then return end
-    local hostFrame
+    local parent
     if buffSide then
-        hostFrame = buffHost
+        parent = buffHost
     else
-        hostFrame = debuffHost
+        parent = debuffHost
     end
-    if not hostFrame then return end
+    if not parent then return end
     local conf = buffSide and DefaultBuffsCfg(pabCfg) or DefaultDebuffsCfg(pabCfg)
     -- Master enable + Use Blizzard Buffs both stand the defaults down (the
     -- recovery lane can reach this while disabled-awaiting-reload).
     SetParentShownSafe(
         buffSide and "default-buffs" or "default-debuffs",
-        hostFrame,
+        parent,
         pabCfg.enabled == true and conf.enabled ~= false and pabCfg.useBlizzardBuffs ~= true,
         function() ApplyDefaultBarShown(buffSide) end
     )
@@ -226,7 +226,7 @@ end
 -- growDirection/rowWidth. Also returns the corner (callers need it for the
 -- container's own SetPoint against its parent) and `vertical` (AK.SetContainerAxis is
 -- a separate call from AK.ApplyContainerLayout -- axis is not part of the layout table).
-local function BuildContainerSpec(hostFrame, conf, gridFrame)
+local function BuildContainerSpec(parent, conf, gridFrame)
     local direction = conf.growDirection or "LEFT"
     local wrap = conf.iconWrapDirection or "LEFT"
     local vertical = (direction == "UP" or direction == "DOWN" or direction == "CENTER_VERTICAL")
@@ -235,7 +235,7 @@ local function BuildContainerSpec(hostFrame, conf, gridFrame)
         or layoutAnchor
     return containerAnchor,
         {
-            point = { containerAnchor, hostFrame, containerAnchor, 0, 0 },
+            point = { containerAnchor, parent, containerAnchor, 0, 0 },
             layout = {
                 anchorPoint = layoutAnchor,
                 padding = { 0, 0, 0, 0 },
@@ -252,8 +252,8 @@ end
 -- existing-container branches of ReloadCustomBuffBarImpl/ReloadCustomDebuffBarImpl so
 -- the three cannot drift. The outer frame anchor is a plain SetPoint (not AK-managed),
 -- so it is live-settable like any other frame anchor.
-local function ApplyContainerAnchorAndGrowth(boxHolder, hostFrame, conf, gridFrame)
-    local containerAnchor, specInfo, vertical = BuildContainerSpec(hostFrame, conf, gridFrame)
+local function ApplyContainerAnchorAndGrowth(boxHolder, parent, conf, gridFrame)
+    local containerAnchor, specInfo, vertical = BuildContainerSpec(parent, conf, gridFrame)
     local direction = conf.growDirection or "LEFT"
     local directionChanged = containerDirections[boxHolder] and containerDirections[boxHolder] ~= direction
     containerDirections[boxHolder] = direction
@@ -264,7 +264,7 @@ local function ApplyContainerAnchorAndGrowth(boxHolder, hostFrame, conf, gridFra
         or size
     boxHolder:ClearAllPoints()
     boxHolder:SetSize(size, height)
-    boxHolder:SetPoint(containerAnchor, hostFrame, containerAnchor, 0, 0)
+    boxHolder:SetPoint(containerAnchor, parent, containerAnchor, 0, 0)
     AK.SetContainerAnchor(boxHolder, specInfo.layout.anchorPoint)
     AK.SetContainerAxis(boxHolder, vertical)
     if specInfo.layout.growthH then
@@ -415,10 +415,10 @@ end
 -- target moves (a player frame riding a CDM whose width varies per spec or
 -- character), and nothing re-anchors a fixed-size bar afterwards. The stored
 -- position still seeds a parent with no point yet; the anchor then places it.
-local function ApplyBarPosition(hostFrame, buffSide, gridFrame)
+local function ApplyBarPosition(parent, buffSide, gridFrame)
     local unlockKey = buffSide and "PAB_Buffs" or "PAB_Debuffs"
     local anchored = CUI.IsUnlockAnchored and CUI.IsUnlockAnchored(unlockKey)
-    if anchored and hostFrame:GetNumPoints() > 0 and CUI.ReapplyOwnAnchor then
+    if anchored and parent:GetNumPoints() > 0 and CUI.ReapplyOwnAnchor then
         CUI.ReapplyOwnAnchor(unlockKey)
         return
     end
@@ -430,13 +430,13 @@ local function ApplyBarPosition(hostFrame, buffSide, gridFrame)
     local p = (place and place.point) and place or def
     local posX, posY = p.x, p.y
     if conf then
-        posX, posY = BarAnchorOffset(hostFrame, conf, gridFrame or ComputeGrid(buffSide, conf), p)
+        posX, posY = BarAnchorOffset(parent, conf, gridFrame or ComputeGrid(buffSide, conf), p)
     end
-    hostFrame:ClearAllPoints()
-    posX, posY = SnapBarPos(hostFrame, p.point, p.relPoint or p.point, posX, posY)
-    hostFrame:SetPoint(p.point, UIParent, p.relPoint or p.point, posX, posY)
+    parent:ClearAllPoints()
+    posX, posY = SnapBarPos(parent, p.point, p.relPoint or p.point, posX, posY)
+    parent:SetPoint(p.point, UIParent, p.relPoint or p.point, posX, posY)
     if conf and (conf.growDirection == "CENTER_HORIZONTAL" or conf.growDirection == "CENTER_VERTICAL") then
-        pabCfg[posKey] = RebaseBarPositionToCenter(hostFrame, place)
+        pabCfg[posKey] = RebaseBarPositionToCenter(parent, place)
     end
     if anchored and CUI.ReapplyOwnAnchor then CUI.ReapplyOwnAnchor(unlockKey) end
 end
@@ -971,8 +971,8 @@ function RegisterPABUnlock()
                 if pabCfg then pabCfg[BarPositionKey(buffSide)] = nil end
             end,
             applyPos = function()
-                local hostFrame = getParent()
-                if hostFrame then ApplyBarPosition(hostFrame, buffSide) end
+                local parent = getParent()
+                if parent then ApplyBarPosition(parent, buffSide) end
             end,
         })
     end
@@ -1108,8 +1108,8 @@ local function ApplyLiveCfg(buffSide)
         return
     end
     local boxHolder = buffSide and buffsContainer or debuffsContainer
-    local hostFrame = buffSide and buffHost or debuffHost
-    if not boxHolder or not hostFrame then return end
+    local parent = buffSide and buffHost or debuffHost
+    if not boxHolder or not parent then return end
 
     local conf = buffSide and DefaultBuffsCfg(pabCfg) or DefaultDebuffsCfg(pabCfg)
     -- Enable toggle: a disabled bar hides its parent and skips every live
@@ -1161,7 +1161,7 @@ local function ApplyLiveCfg(buffSide)
         end
     else
         if centered then
-            place = RebaseBarPositionToCenter(hostFrame, place)
+            place = RebaseBarPositionToCenter(parent, place)
             pabCfg[posKey] = place
         end
         local resized = not centered
@@ -1207,7 +1207,7 @@ local function ApplyLiveCfg(buffSide)
             gd = conf.growDirection,
             wd = conf.iconWrapDirection,
         }
-        hostFrame:SetSize(gridFrame.width, gridFrame.height)
+        parent:SetSize(gridFrame.width, gridFrame.height)
         -- Re-seated AFTER SetSize so SnapBarPos snaps against the new size and the
         -- rounding shift follows the new grid, or the new origin after a grow/wrap
         -- direction change. The STORED pos keeps the raw accumulation. Never for an
@@ -1215,11 +1215,11 @@ local function ApplyLiveCfg(buffSide)
         -- a size change.
         local anchored = CUI.IsUnlockAnchored
             and CUI.IsUnlockAnchored(buffSide and "PAB_Buffs" or "PAB_Debuffs")
-        if (resized or turned) and not anchored then ApplyBarPosition(hostFrame, buffSide, gridFrame) end
+        if (resized or turned) and not anchored then ApplyBarPosition(parent, buffSide, gridFrame) end
     end
 
     local pad = conf.padding or 5
-    ApplyContainerAnchorAndGrowth(boxHolder, hostFrame, conf, gridFrame)
+    ApplyContainerAnchorAndGrowth(boxHolder, parent, conf, gridFrame)
 
     if buffSide then
         -- Unlock mode bakes the mover's label at registration, so a Filters
@@ -1243,10 +1243,10 @@ local function ApplyLiveCfg(buffSide)
             -- spell-list change requires this release+rebuild -- and so does the
             -- weapon-enchant row, which the engine cannot undeclare at all.
             RetireContainer(boxHolder, declaredSet.buffs)
-            local _, specInfo = BuildContainerSpec(hostFrame, conf, gridFrame)
-            AK.RequestContainer(hostFrame, "player", specInfo, function(newContainer)
+            local _, specInfo = BuildContainerSpec(parent, conf, gridFrame)
+            AK.RequestContainer(parent, "player", specInfo, function(newContainer)
                 SetBuffsContainer(newContainer)
-                ApplyContainerAnchorAndGrowth(newContainer, hostFrame, conf, gridFrame)
+                ApplyContainerAnchorAndGrowth(newContainer, parent, conf, gridFrame)
                 ApplyEnchants(newContainer, conf, pad, gridFrame)
                 declaredSet.buffs = {}
                 ApplyGroupConfig(

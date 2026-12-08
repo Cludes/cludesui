@@ -129,8 +129,8 @@ end
 -- Unlisted/missing/restricted IDs stay normal; never infer facing from unit type.
 do
     local mirrorAngles -- Built only when portrait mirroring first needs a model ID.
-    local function GetMirrorAngle(ident)
-        if issecretvalue(ident) or type(ident) ~= "number" or ident <= 0 then return end
+    local function GetMirrorAngle(modelID)
+        if issecretvalue(modelID) or type(modelID) ~= "number" or modelID <= 0 then return end
         if not mirrorAngles then
             mirrorAngles = {
                 -- Playable-race model IDs.
@@ -248,7 +248,7 @@ do
                 [7478487] = 291,
             }
         end
-        return mirrorAngles[ident]
+        return mirrorAngles[modelID]
     end
 
     -- 2D textures have no model ID: the portrait's hidden, lazy 3D frame loads
@@ -312,8 +312,8 @@ do
         modelFrame:SetKeepModelOnHide(true)
         modelFrame:ClearModel()
         modelFrame:SetUnit(unitId)
-        local ident = modelFrame:GetModelFileID()
-        if type(ident) == "nil" and styleKey and onReady then
+        local modelID = modelFrame:GetModelFileID()
+        if type(modelID) == "nil" and styleKey and onReady then
             modelFrame._mirPending, modelFrame._mirReady = styleKey, onReady
             if not modelFrame._mirHooked then
                 modelFrame._mirHooked = true
@@ -321,9 +321,9 @@ do
             end
             return false
         end
-        local val = GetMirrorAngle(ident) ~= nil
+        local val = GetMirrorAngle(modelID) ~= nil
         Release(modelFrame)
-        if styleKey and type(ident) ~= "nil" then Store(styleKey, val) end
+        if styleKey and type(modelID) ~= "nil" then Store(styleKey, val) end
         return val
     end
     function mod.UF_ForgetPortraitMirror(unitId)
@@ -740,7 +740,7 @@ function mod.UF_WinglessArt(texture, atlas, mirrored)
 end
 
 -- Lays the dragon out on host (size from its height, scale percent around its
--- centre, x/y shift, class tint) and repaints its art; the caller shows it.
+-- center, x/y shift, class tint) and repaints its art; the caller shows it.
 -- False, hidden, when the atlas is missing.
 function mod.UF_PlaceWinglessDragon(texture, owner, atlas, mirrored, classColor, scale, posX, posY)
     texture._wAtlas = nil
@@ -1035,10 +1035,10 @@ end
 -- unit's settings, shape = its resolved shape; s == nil hides both. Nothing
 -- exists until a first non-default value. The ring is laid out from the host
 -- size (Outer Ring Size percent, minus a 4px inset, edges snapped by PP.Point)
--- and tinted with the frame border colour, which the hover path recolours in
+-- and tinted with the frame border color, which the hover path recolours in
 -- place. The ring's geometry is memoized on the texture (ring key, frame
 -- Border Style, ring size, host width and height, pixel grid) and its tint on
--- the colour (border r, g, b, alpha), so the per-target class-colour re-run
+-- the color (border r, g, b, alpha), so the per-target class-color re-run
 -- only compares. The Portrait Dragon is its own pass (ns.UF_PortraitDragon).
 function mod.UF_PortraitExtras(owner, cfg, shapeKey)
     local round = cfg and mod.UF_ROUND_SHAPES[shapeKey]
@@ -1291,7 +1291,7 @@ local function ApplyDetachedPortraitShape(portraitBack, unitSettings, portraitUn
             end
         elseif portraitUnit and UnitExists(portraitUnit) then
             -- Non-dark: the unit's health bar color (class for players, reaction
-            -- for NPCs, tapped grey).
+            -- for NPCs, tapped gray).
             local _, classFile = UnitClass(portraitUnit)
             if UnitIsPlayer(portraitUnit) and not issecretvalue(classFile) and classFile then
                 local color = CUI.GetClassColor(classFile)
@@ -1324,7 +1324,7 @@ local function ApplyDetachedPortraitShape(portraitBack, unitSettings, portraitUn
         end
     end
 
-    -- Background fill: Detached Background color while detached, stock grey otherwise.
+    -- Background fill: Detached Background color while detached, stock gray otherwise.
     if portraitBack._bg then
         local bgc = isDetached and unitSettings and unitSettings.detachedPortraitBgColor
         if bgc then
@@ -1457,7 +1457,7 @@ local function ApplyDetachedPortraitShape(portraitBack, unitSettings, portraitUn
     -- === TGA BORDER OVERLAY ===
     -- Geometry (anchors, mask attach, art) re-applies only when one of its
     -- inputs changes -- shape, border size step, pixel grid, mask object -- so
-    -- the per-target class-colour re-run only recolours. A shape listed in
+    -- the per-target class-color re-run only recolours. A shape listed in
     -- ns.UF_UNMASKED_RING (Pixels Circle) keeps its ring art outside the mask,
     -- inset from the backdrop by that many px at Size 7; each step below 7
     -- moves it 1px outward, as the size step expands every other shape's art.

@@ -46,7 +46,7 @@ mod.ApplyBossBorderState = function(self)
         local color = cfg.bossTargetBorderColor or { r = 1, g = 1, b = 1 }
         red, green, blue, a = color.r, color.g, color.b, cfg.bossTargetBorderAlpha or 1
     else
-        -- The normal colour the reload sweep painted: the same settings table
+        -- The normal color the reload sweep painted: the same settings table
         -- (the donor's while inheriting, never the unused boss copy).
         local bsrc = mod.UF_BossBorderSettings()
         local color = bsrc.borderColor or { r = 0, g = 0, b = 0 }
@@ -191,8 +191,8 @@ end
 -- classic aura-button corner (BOTTOMRIGHT -1,0); corner anchors tuck the number inside
 -- the icon edge, center sits dead-center. User X/Y offset adds on top. On ns for the
 -- 200-local cap.
-function mod.ApplyStackAnchor(fontStr, hostFrame, place, offX, offY)
-    if not fontStr or not hostFrame then return end
+function mod.ApplyStackAnchor(fontStr, parent, place, offX, offY)
+    if not fontStr or not parent then return end
     local anchorPoint, baseX = "BOTTOMRIGHT", -1
     if place == "bottomleft" then
         anchorPoint, baseX = "BOTTOMLEFT", 1
@@ -204,7 +204,7 @@ function mod.ApplyStackAnchor(fontStr, hostFrame, place, offX, offY)
         anchorPoint, baseX = "CENTER", 0
     end
     fontStr:ClearAllPoints()
-    fontStr:SetPoint(anchorPoint, hostFrame, anchorPoint, baseX + (offX or 0), offY or 0)
+    fontStr:SetPoint(anchorPoint, parent, anchorPoint, baseX + (offX or 0), offY or 0)
 end
 
 -- 12.1 aura containers own every unit frame's buff/debuff rows

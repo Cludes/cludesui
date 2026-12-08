@@ -401,7 +401,7 @@ end
 
 -------------------------------------------------------------------------------
 --  Party Mode: spinning unit frames. Every CUI unit frame (player, target,
---  focus, pet, target-of-target, focus target, boss) orbits the centre of the
+--  focus, pet, target-of-target, focus target, boss) orbits the center of the
 --  screen, so player and target swing round each other like a carousel.
 --  Unit frames are secure, so this pauses in combat exactly like the action
 --  bar spin. Driver and rest tracking live in the shared engine

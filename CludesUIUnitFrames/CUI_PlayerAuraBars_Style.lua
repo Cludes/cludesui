@@ -144,7 +144,7 @@ end
 -- d.duration/d.stack are the FontStrings AK's own initializer creates. Adds what AK has
 -- no native field for: duration/stack text color and independent stack-text show/hide
 -- (AK's hideDurationText covers duration hide only, no native stack equivalent).
-local function PAB_ApplyExtraText(btnFrame, skinData, style)
+local function PAB_ApplyExtraText(btnFrame, frameData, style)
     -- Own text pipeline (style.noDefaultFonts): fonts ride the user's global/per-module
     -- Unit Frames font and the house icon-text outline rules, resolved once per style
     -- rebuild into style.fontPath/fontFlag (see BuildStyle). Font/anchor writes are
@@ -154,25 +154,25 @@ local function PAB_ApplyExtraText(btnFrame, skinData, style)
     -- in-instance.
     local filePath = style.fontPath or STANDARD_TEXT_FONT
     local flag = style.fontFlag or "OUTLINE"
-    if skinData.duration then
+    if frameData.duration then
         local fKey = filePath .. "|" .. (style.durationFontSize or 11) .. "|" .. flag
-        if skinData.pabDurFont ~= fKey then
-            skinData.pabDurFont = fKey
+        if frameData.pabDurFont ~= fKey then
+            frameData.pabDurFont = fKey
             -- Prime the shadow FontObject before SetFont; Drop Shadow mode (empty
             -- flag) keeps the text legible instead of flat.
-            CUI.PrimeFontShadow(skinData.duration, flag == "")
-            skinData.duration:SetFont(filePath, style.durationFontSize or 11, flag)
+            CUI.PrimeFontShadow(frameData.duration, flag == "")
+            frameData.duration:SetFont(filePath, style.durationFontSize or 11, flag)
         end
         local dp = style.durationPoint or "CENTER"
         local drp = style.durationRelPoint or "CENTER"
         local aKey = dp .. "|" .. drp .. "|" .. (style.durationX or 0) .. "|" .. (style.durationY or 0)
-        if skinData.pabDurAnchor ~= aKey then
-            skinData.duration:ClearAllPoints()
-            skinData.duration:SetPoint(dp, btnFrame, drp, style.durationX or 0, style.durationY or 0)
-            skinData.pabDurAnchor = aKey
+        if frameData.pabDurAnchor ~= aKey then
+            frameData.duration:ClearAllPoints()
+            frameData.duration:SetPoint(dp, btnFrame, drp, style.durationX or 0, style.durationY or 0)
+            frameData.pabDurAnchor = aKey
         end
         local color = style.durationColor
-        skinData.duration:SetTextColor(color and color.r or 1, color and color.g or 1, color and color.b or 1)
+        frameData.duration:SetTextColor(color and color.r or 1, color and color.g or 1, color and color.b or 1)
         -- "Show S for Seconds" rebind: duration opts land once at creation;
         -- re-register when the style's formatter choice changed. The nil
         -- gate skips the creation-time applyExtra pass (the creation block
@@ -182,34 +182,34 @@ local function PAB_ApplyExtraText(btnFrame, skinData, style)
         -- the next restyle retries.
         local wantFmt = (style.durationShowSeconds and "s" or "b")
             .. tostring(style.durationPrecisionThreshold or 0)
-        if skinData.durationFmtS ~= nil and skinData.durationFmtS ~= wantFmt then
+        if frameData.durationFmtS ~= nil and frameData.durationFmtS ~= wantFmt then
             local AK = CUI.AuraKit
             local durationOpts = AK.BuildDurationTextOpts(
                 AK.GetDurationFormatter(style.durationShowSeconds, style.durationPrecisionThreshold),
                 style.durationColorCurve,
                 style.durationUpdateInterval
             )
-            local success, full = AK.SetDurationTextSafe(btnFrame, skinData.duration, durationOpts)
-            if success and (full or not style.durationColorCurve) then skinData.durationFmtS = wantFmt end
+            local success, full = AK.SetDurationTextSafe(btnFrame, frameData.duration, durationOpts)
+            if success and (full or not style.durationColorCurve) then frameData.durationFmtS = wantFmt end
         end
     end
-    if skinData.stack then
+    if frameData.stack then
         local fKey = filePath .. "|" .. (style.stackFontSize or 11) .. "|" .. flag
-        if skinData.pabStackFont ~= fKey then
-            skinData.pabStackFont = fKey
-            CUI.PrimeFontShadow(skinData.stack, flag == "")
-            skinData.stack:SetFont(filePath, style.stackFontSize or 11, flag)
+        if frameData.pabStackFont ~= fKey then
+            frameData.pabStackFont = fKey
+            CUI.PrimeFontShadow(frameData.stack, flag == "")
+            frameData.stack:SetFont(filePath, style.stackFontSize or 11, flag)
         end
         local sp = style.stackPoint or "BOTTOMRIGHT"
         local sKey = sp .. "|" .. (style.stackX or 0) .. "|" .. (style.stackY or 0)
-        if skinData.pabStackAnchor ~= sKey then
-            skinData.stack:ClearAllPoints()
-            skinData.stack:SetPoint(sp, btnFrame, sp, style.stackX or 0, style.stackY or 0)
-            skinData.pabStackAnchor = sKey
+        if frameData.pabStackAnchor ~= sKey then
+            frameData.stack:ClearAllPoints()
+            frameData.stack:SetPoint(sp, btnFrame, sp, style.stackX or 0, style.stackY or 0)
+            frameData.pabStackAnchor = sKey
         end
-        skinData.stack:SetShown(style.showStacks ~= false)
+        frameData.stack:SetShown(style.showStacks ~= false)
         local color = style.stackColor
-        skinData.stack:SetTextColor(color and color.r or 1, color and color.g or 1, color and color.b or 1)
+        frameData.stack:SetTextColor(color and color.r or 1, color and color.g or 1, color and color.b or 1)
     end
 
     -- Duration swipe visibility. style.hideSwipe only runs through AK's
@@ -224,58 +224,58 @@ local function PAB_ApplyExtraText(btnFrame, skinData, style)
     --   2) frame alpha 0 -- Show()/Hide() never touch alpha, so it survives internal
     --      engine paths that re-show the frame outside the hooked Lua method
     --      (post-instance-change re-shows do this).
-    if skinData.cooldown then
-        skinData.pabHideSwipe = style.hideSwipe == true
+    if frameData.cooldown then
+        frameData.pabHideSwipe = style.hideSwipe == true
         -- Install lazily on the first apply that actually hides the swipe. The
         -- hook reads the live flag, so a later toggle back on still works, and a
         -- user who never turns the setting off never gets a closure or a secure
         -- hook on this cooldown's Show at all.
-        if skinData.pabHideSwipe and not skinData._pabSwipeHooked then
-            skinData._pabSwipeHooked = true
-            hooksecurefunc(skinData.cooldown, "Show", function()
-                if skinData.pabHideSwipe then skinData.cooldown:Hide() end
+        if frameData.pabHideSwipe and not frameData._pabSwipeHooked then
+            frameData._pabSwipeHooked = true
+            hooksecurefunc(frameData.cooldown, "Show", function()
+                if frameData.pabHideSwipe then frameData.cooldown:Hide() end
             end)
         end
-        local a = skinData.pabHideSwipe and 0 or 1
-        if skinData.pabSwipeAlpha ~= a then
-            skinData.pabSwipeAlpha = a
-            skinData.cooldown:SetAlpha(a)
+        local a = frameData.pabHideSwipe and 0 or 1
+        if frameData.pabSwipeAlpha ~= a then
+            frameData.pabSwipeAlpha = a
+            frameData.cooldown:SetAlpha(a)
         end
     end
 
     -- Icon Effects Per-Filter (debuffs only): flag-gated so buff buttons, which never
     -- carry style.fxList or fx overlay frames, pay zero cost.
-    if style.fxList or skinData.pabFxGlow or skinData.pabFxBdr then
-        PAB_ApplyDmFx(btnFrame, skinData, style)
+    if style.fxList or frameData.pabFxGlow or frameData.pabFxBdr then
+        PAB_ApplyDmFx(btnFrame, frameData, style)
     end
 
     -- Centered runs can have an odd content width/height, whose CENTER anchor is a
     -- half pixel. Let textures use Blizzard's normal pixel snapping so
     -- icon art cannot bleed over PP's one-pixel border. Edge-growing bars keep CUI's
     -- usual unsnapped rendering.
-    skinData.pabCenteredSnap = style.centeredGrowth == true
+    frameData.pabCenteredSnap = style.centeredGrowth == true
     -- Lazy install on the first centered apply: bars that never use centered
     -- growth never pay the closure. Once installed the hook reads the live
     -- flag, so switching back to edge growth costs one boolean per SetTexture.
-    if skinData.pabCenteredSnap and skinData.icon and not skinData.pabIconSnapHooked then
-        skinData.pabIconSnapHooked = true
-        hooksecurefunc(skinData.icon, "SetTexture", function(texture)
-            if skinData.pabCenteredSnap then SetTexturePixelSnap(texture, true) end
+    if frameData.pabCenteredSnap and frameData.icon and not frameData.pabIconSnapHooked then
+        frameData.pabIconSnapHooked = true
+        hooksecurefunc(frameData.icon, "SetTexture", function(texture)
+            if frameData.pabCenteredSnap then SetTexturePixelSnap(texture, true) end
         end)
     end
-    SetTexturePixelSnap(skinData.icon, skinData.pabCenteredSnap)
-    local border = skinData.borderHost and CUI.PP.GetBorders(skinData.borderHost)
+    SetTexturePixelSnap(frameData.icon, frameData.pabCenteredSnap)
+    local border = frameData.borderHost and CUI.PP.GetBorders(frameData.borderHost)
     if border then
-        SetTexturePixelSnap(border._top, skinData.pabCenteredSnap)
-        SetTexturePixelSnap(border._bottom, skinData.pabCenteredSnap)
-        SetTexturePixelSnap(border._left, skinData.pabCenteredSnap)
-        SetTexturePixelSnap(border._right, skinData.pabCenteredSnap)
+        SetTexturePixelSnap(border._top, frameData.pabCenteredSnap)
+        SetTexturePixelSnap(border._bottom, frameData.pabCenteredSnap)
+        SetTexturePixelSnap(border._left, frameData.pabCenteredSnap)
+        SetTexturePixelSnap(border._right, frameData.pabCenteredSnap)
     end
     -- Textured borders use the secret-safe eight-slice renderer rather than PP.
     -- Keep its edge art on the same centered-growth snapping policy.
-    if skinData._secretBorderEdges then
-        for _, texture in pairs(skinData._secretBorderEdges) do
-            SetTexturePixelSnap(texture, skinData.pabCenteredSnap)
+    if frameData._secretBorderEdges then
+        for _, texture in pairs(frameData._secretBorderEdges) do
+            SetTexturePixelSnap(texture, frameData.pabCenteredSnap)
         end
     end
 end
@@ -574,8 +574,8 @@ local function BuffCandidateExtras(conf)
     then
         result = result or {}
         local ex = {}
-        for ident in pairs(conf.blacklist) do
-            ex[ident] = true
+        for spellID in pairs(conf.blacklist) do
+            ex[spellID] = true
         end
         result.excludeSpellIDs = ex
     end
@@ -604,8 +604,8 @@ local function DebuffCandidateExtras(conf)
     if sated then
         result = result or {}
         local ex = {}
-        for ident in pairs(sated) do
-            ex[ident] = true
+        for spellID in pairs(sated) do
+            ex[spellID] = true
         end
         result.excludeSpellIDs = ex
     end
@@ -620,9 +620,9 @@ end
 local function DebuffCatchAllOn(conf)
     if conf.showAllDebuffs ~= false then return true end
     if conf.hasDuration ~= true then return false end
-    local castFrame = conf.classFilters
-    if castFrame then
-        for _, val in pairs(castFrame) do
+    local classFilters = conf.classFilters
+    if classFilters then
+        for _, val in pairs(classFilters) do
             if val == true then return false end
         end
     end

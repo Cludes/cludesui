@@ -49,21 +49,21 @@ function mod.UF_PetHappinessOnEnter(self)
     local a = self:GetEffectiveAlpha()
     if type(a) == "number" and not issecretvalue(a) and a < 0.05 then return end
     local happiness, dmg, loyalty = C_PetInfo.GetPetHappiness()
-    local textValue = (happiness == 1 and PET_HAPPINESS1)
+    local text = (happiness == 1 and PET_HAPPINESS1)
         or (happiness == 2 and PET_HAPPINESS2)
         or (happiness == 3 and PET_HAPPINESS3)
-    if not textValue then return end
-    if dmg then textValue = textValue .. "\n" .. PET_DAMAGE_PERCENTAGE:format(dmg) end
+    if not text then return end
+    if dmg then text = text .. "\n" .. PET_DAMAGE_PERCENTAGE:format(dmg) end
     if loyalty and loyalty < 0 then
-        textValue = textValue .. "\n" .. LOSING_LOYALTY
+        text = text .. "\n" .. LOSING_LOYALTY
     elseif loyalty and loyalty > 0 then
-        textValue = textValue .. "\n" .. GAINING_LOYALTY
+        text = text .. "\n" .. GAINING_LOYALTY
     end
     local diet = C_PetInfo.GetPetFoodTypes()
     if diet and #diet > 0 then
-        textValue = textValue .. "\n" .. PET_DIET_TEMPLATE:format(table.concat(diet, PET_FOOD_DELIMIT))
+        text = text .. "\n" .. PET_DIET_TEMPLATE:format(table.concat(diet, PET_FOOD_DELIMIT))
     end
-    CUI.ShowWidgetTooltip(self, textValue)
+    CUI.ShowWidgetTooltip(self, text)
 end
 
 function mod.UF_PetHappinessOnLeave() CUI.HideWidgetTooltip() end
@@ -153,8 +153,8 @@ mod.UF_COMBO_SLOTS = {
 }
 -- A w x h gate and its mask: the mask is the gate's size and rides the fill's
 -- right edge, so an empty fill parks it a full width clear of the payload.
-function mod.UF_ComboGate(hostFrame, wid, hgt)
-    local g = CreateFrame("StatusBar", nil, hostFrame)
+function mod.UF_ComboGate(parent, wid, hgt)
+    local g = CreateFrame("StatusBar", nil, parent)
     g:SetSize(wid, hgt)
     g:SetStatusBarTexture("Interface\\Buttons\\WHITE8x8")
     local fillTex = g:GetStatusBarTexture()
@@ -261,7 +261,7 @@ function mod.UF_ComboLocation()
     return "target"
 end
 -- The slots ring the stock target portrait (58 wide at TOPRIGHT -26,-19, its
--- centre -55,-48 off the box's top right). A host on another kit's ring (the
+-- center -55,-48 off the box's top right). A host on another kit's ring (the
 -- player's 60 at TOPLEFT 24,-19) moves every slot by the gap between the two
 -- centres, in the slots' own frame before the mirror; 0,0 on the target kit.
 function mod.UF_ComboRingShift(G)
@@ -281,15 +281,15 @@ function mod.UF_ComboArcLayout(arc)
         mx = 5
     end
     if not mx or mx <= 0 then mx = 5 end
-    local callback = C_CVar.GetCVarBool("colorblindMode") and true or false
-    if arc._max == mx and arc._cb == callback then return end
+    local colorblind = C_CVar.GetCVarBool("colorblindMode") and true or false
+    if arc._max == mx and arc._cb == colorblind then return end
     -- A cap of 6 or 9 starts on the first slot with six in the arc; any other
     -- starts one slot in with five. Points past those show only while filled.
     local start, extra = 2, 6
     if mx == 6 or mx == 9 then
         start, extra = 1, 7
     end
-    arc._max, arc._start, arc._cb = mx, start, callback
+    arc._max, arc._start, arc._cb = mx, start, colorblind
     local pips, gates = arc._pips, arc._gates
     for key = 1, 9 do
         local pip = pips[key]
@@ -298,7 +298,7 @@ function mod.UF_ComboArcLayout(arc)
             gates[key]:SetMinMaxValues(index - 1, index)
             -- The empty pip shows with the arc, or only while filled (the
             -- extra points; every point in colourblind mode).
-            local wanted = (callback or index >= extra) and pip._mask or arc._mask
+            local wanted = (colorblind or index >= extra) and pip._mask or arc._mask
             if pip._baseMask ~= wanted then
                 if pip._baseMask then pip._base:RemoveMaskTexture(pip._baseMask) end
                 pip._base:AddMaskTexture(wanted)

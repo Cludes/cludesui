@@ -40,7 +40,7 @@ Inner.dbSetters[#Inner.dbSetters + 1] = function(val) saved = val end
 -- border is above 0 and its style has seam art; flipped for a bar above health.
 -- It rides power._pbSeam, our own frame anchored to the power bar, built on first
 -- enable and parented outside the bar clip so its ends can overlap the border,
--- tinted with the frame border colour, which FrameBorderEnter / Leave recolour
+-- tinted with the frame border color, which FrameBorderEnter / Leave recolour
 -- with the border. Thickness follows the border's edge (exact size, else the
 -- step's), height and offsets snapped at the bar's effective scale; re-laid on
 -- every pass (a pass on a zero-height bar leaves no resolved rect) and, for an
@@ -86,15 +86,15 @@ function mod.UpdatePowerSeam(power, cfg, stock, preview)
         ownerFrame = ownerFrame:GetParent()
     end
     local border = ownerFrame and (ownerFrame.unifiedBorder or ownerFrame._border)
-    local hostFrame = ownerFrame or power
+    local host = ownerFrame or power
     if not seam then
         -- Through the options frame pool: a real frame for a live bar, handed
         -- back by the pool on the options preview's next build.
-        seam = POOL.CreateFrame("Frame", nil, hostFrame)
+        seam = POOL.CreateFrame("Frame", nil, host)
         seam._tex = seam:CreateTexture(nil, "ARTWORK")
         power._pbSeam = seam
-    elseif seam:GetParent() ~= hostFrame then
-        seam:SetParent(hostFrame)
+    elseif seam:GetParent() ~= host then
+        seam:SetParent(host)
     end
     seam._power = power
     seam:ClearAllPoints()
@@ -129,7 +129,7 @@ end
 
 -- Lays the seam strip from the values UpdatePowerSeam stamped (also the
 -- UI-scale re-derive for an exact size). The art's line sits in its top
--- texels (its soft edge spans texels 0-9 of 32, centred on texel 5): raising
+-- texels (its soft edge spans texels 0-9 of 32, centered on texel 5): raising
 -- the strip 5/32 of its thickness centres the line on the join.
 function mod.UF_LayoutPowerSeam(seam)
     local power, t = seam._power, seam._tex
@@ -172,7 +172,7 @@ end
 
 -- Attached portrait divider: reuse the border style's vertical companion art.
 -- A sibling of the portrait avoids clipping the strip where it crosses into the
--- bars. Built only on opt-in; layout and colour updates use existing passes.
+-- bars. Built only on opt-in; layout and color updates use existing passes.
 function mod.UpdatePortraitSeparator(widget, portrait, cfg, side, attached, stock, preview, borderSettings)
     local seam = widget._portraitSeparator
     local power = widget.Power or widget._power
@@ -535,9 +535,9 @@ local function CreatePowerBar(widget, unitToken, prefs)
         -- PLAIN stand-ins for bR, which is secret for a restricted unit's class color.
         local haveBase, baseSecret = false, false
         if not useP then
-            local castFrame = s2.customPowerFillColor
-            if castFrame then
-                bR, bG, bB = castFrame.r, castFrame.g, castFrame.b
+            local fillColor = s2.customPowerFillColor
+            if fillColor then
+                bR, bG, bB = fillColor.r, fillColor.g, fillColor.b
             else
                 bR, bG, bB = 0, 0, 1
             end
@@ -575,9 +575,9 @@ local function CreatePowerBar(widget, unitToken, prefs)
                 ga
             )
         elseif not useP then
-            local castFrame = s2.customPowerFillColor
-            if castFrame then
-                self:SetStatusBarColor(castFrame.r, castFrame.g, castFrame.b)
+            local fillColor = s2.customPowerFillColor
+            if fillColor then
+                self:SetStatusBarColor(fillColor.r, fillColor.g, fillColor.b)
             else
                 self:SetStatusBarColor(0, 0, 1)
             end

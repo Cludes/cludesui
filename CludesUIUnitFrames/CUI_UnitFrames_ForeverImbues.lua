@@ -82,7 +82,7 @@ end
 -- Fills `shown` from the weapons; returns the count. Equipment data, read on
 -- the weapon events and at each layout only.
 local function ScanImbues()
-    local num, nowTime = 0, GetTime()
+    local num, now = 0, GetTime()
     local enchantIcon = C_CVar.GetCVarBool("displayTemporaryEnchantIcon")
     for _, ws in ipairs(WEAPONS) do
         local entries = C_Item.GetWeaponEnchantInfo(ws)
@@ -111,8 +111,8 @@ local function ScanImbues()
             found = temp
         end
         if found then
-            local leftX = found.timeLeft / 1000
-            local endTime = nowTime + leftX
+            local remaining = found.timeLeft / 1000
+            local endTime = now + remaining
             local tbl = track[ws]
             if not tbl then
                 tbl = {}
@@ -120,7 +120,7 @@ local function ScanImbues()
             end
             -- A new imbue, or the same one cast again (its end moved out): the
             -- swipe restarts from what is left now.
-            if tbl.id ~= found.enchantID or endTime > (tbl.endTime or 0) + 1 then tbl.total = leftX end
+            if tbl.id ~= found.enchantID or endTime > (tbl.endTime or 0) + 1 then tbl.total = remaining end
             tbl.id, tbl.endTime = found.enchantID, endTime
             num = num + 1
             local cfg = isShown[num]
@@ -159,27 +159,27 @@ end
 
 local function CellLeave() GameTooltip:Hide() end
 
-local function Cell(index, hostFrame)
+local function Cell(index, parent)
     local c = cells[index]
     if c then
-        if c.f:GetParent() ~= hostFrame then c.f:SetParent(hostFrame) end
+        if c.f:GetParent() ~= parent then c.f:SetParent(parent) end
         return c
     end
     local AK = CUI.AuraKit
     -- The weapon-enchant init: Blizzard Style rings these cells like the
     -- engine's own weapon-enchant cells.
-    local frame, skinData = AK.CreateStyledCell(hostFrame, STYLE, AK.EnchantCellInit)
+    local frame, cellData = AK.CreateStyledCell(parent, STYLE, AK.EnchantCellInit)
     -- Hover shows the weapon's tooltip; clicks pass through (removing an
     -- imbue is a protected call).
     frame:EnableMouse(true)
     frame:SetMouseClickEnabled(false)
     frame:SetScript("OnEnter", CellEnter)
     frame:SetScript("OnLeave", CellLeave)
-    c = { f = frame, d = skinData }
+    c = { f = frame, d = cellData }
     if C_DurationUtil and C_DurationUtil.CreateDurationTextBinding then
         c.dur = C_DurationUtil.CreateDuration()
         c.binding = C_DurationUtil.CreateDurationTextBinding()
-        c.binding:SetFontString(skinData.duration)
+        c.binding:SetFontString(cellData.duration)
         c.binding:SetDuration(c.dur)
     end
     frame.fvImbue = c
@@ -191,11 +191,11 @@ end
 local function Paint(c, cfg)
     local AK = CUI.AuraKit
     local style = AK.styles[STYLE] or {}
-    local skinData = c.d
+    local cellData = c.d
     c.inv = cfg.inv
-    skinData.icon:SetTexture(cfg.icon)
-    skinData.stack:SetText(cfg.charges > 0 and tostring(cfg.charges) or "")
-    skinData.cooldown:SetCooldown(cfg.endTime - cfg.total, cfg.total)
+    cellData.icon:SetTexture(cfg.icon)
+    cellData.stack:SetText(cfg.charges > 0 and tostring(cfg.charges) or "")
+    cellData.cooldown:SetCooldown(cfg.endTime - cfg.total, cfg.total)
     local widget = c.binding
     if widget then
         c.dur:SetTimeFromEnd(cfg.endTime, cfg.total)
@@ -223,8 +223,8 @@ end
 -- ApplyEnchants, after the container took its normal anchor and line width
 -- this pass: places the cells and makes room for them. `layout` is the bar's
 -- group layout (element size and spacing), `anchor` the container's point.
-function mod.PAB_FvImbueLayout(boxHolder, hostFrame, conf, grid, layout, anchor)
-    if not (enabled and boxHolder and hostFrame and conf and grid and layout and anchor) then return end
+function mod.PAB_FvImbueLayout(boxHolder, parent, conf, grid, layout, anchor)
+    if not (enabled and boxHolder and parent and conf and grid and layout and anchor) then return end
     numDeclared = grid.enchSlots or 0
     ScanImbues()
     numLaidFrom = numShown
@@ -246,15 +246,15 @@ function mod.PAB_FvImbueLayout(boxHolder, hostFrame, conf, grid, layout, anchor)
     end
     local centered = dx == 0 and dy == 0
     for index = 1, num do
-        local c = Cell(index, hostFrame)
+        local c = Cell(index, parent)
         local frame = c.f
         frame:ClearAllPoints()
         if not centered then
-            frame:SetPoint(anchor, hostFrame, anchor, (index - 1) * dx, (index - 1) * dy)
+            frame:SetPoint(anchor, parent, anchor, (index - 1) * dx, (index - 1) * dy)
         elseif direction == "CENTER_VERTICAL" then
-            frame:SetPoint("RIGHT", hostFrame, "LEFT", -lineGap, ((num + 1) / 2 - index) * step)
+            frame:SetPoint("RIGHT", parent, "LEFT", -lineGap, ((num + 1) / 2 - index) * step)
         else
-            frame:SetPoint("BOTTOM", hostFrame, "TOP", (index - (num + 1) / 2) * step, lineGap)
+            frame:SetPoint("BOTTOM", parent, "TOP", (index - (num + 1) / 2) * step, lineGap)
         end
         Paint(c, isShown[index])
         frame:Show()
@@ -263,7 +263,7 @@ function mod.PAB_FvImbueLayout(boxHolder, hostFrame, conf, grid, layout, anchor)
     numLaid = num
     if num > 0 and not centered then
         boxHolder:ClearAllPoints()
-        boxHolder:SetPoint(anchor, hostFrame, anchor, num * dx, num * dy)
+        boxHolder:SetPoint(anchor, parent, anchor, num * dx, num * dy)
         CUI.AuraKit.SetContainerRowWidth(boxHolder, math.max(step, grid.rowWidth - num * step))
     end
 end

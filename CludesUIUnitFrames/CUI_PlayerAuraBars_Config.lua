@@ -77,11 +77,11 @@ local function ComputeGrid(isBuff, conf)
     local layoutPad = PabSnap(pad)
     local layoutRowGap = PabSnap(rowGap)
     local cols = math.max(1, conf.iconsPerRow or (isBuff and 11 or 8))
-    local rowList = math.max(1, conf.maxRows or (isBuff and 3 or 2))
+    local rows = math.max(1, conf.maxRows or (isBuff and 3 or 2))
     local configuredMax = conf.maxTotal or (isBuff and 32 or 16)
-    local effectiveMax = math.min(configuredMax, rowList * cols)
+    local effectiveMax = math.min(configuredMax, rows * cols)
     -- Actual rows needed for the effective cap, never more than the row limit
-    local usedRows = math.min(rowList, math.max(1, math.ceil(effectiveMax / cols)))
+    local usedRows = math.min(rows, math.max(1, math.ceil(effectiveMax / cols)))
     -- How many weapon-enchant slots may be DECLARED on this bar. A grid under
     -- three cells declares only what it can hold (main hand first), so the
     -- cells can never spill out of it. This is not a budget: an inactive slot
@@ -204,9 +204,9 @@ local function SeedBarFromEditMode(widget, conf, posKey, cfg, isBuff)
     local ac = widget.AuraContainer
 
     local uiLeft, uiTop = UIParent:GetLeft(), UIParent:GetTop()
-    local leftX, topY = widget:GetLeft(), widget:GetTop()
-    if uiLeft and uiTop and leftX and topY then
-        cfg[posKey] = { point = "TOPLEFT", relPoint = "TOPLEFT", x = leftX - uiLeft, y = topY - uiTop }
+    local left, top = widget:GetLeft(), widget:GetTop()
+    if uiLeft and uiTop and left and top then
+        cfg[posKey] = { point = "TOPLEFT", relPoint = "TOPLEFT", x = left - uiLeft, y = top - uiTop }
     end
 
     if ac.iconPadding then conf.padding = ac.iconPadding end
@@ -280,8 +280,8 @@ end
 local function EnsureDebuffFilterV2(s)
     if s.pabDebuffFiltersV2 then return end
     s.pabDebuffFiltersV2 = true
-    local skinData = s.defaultDebuffs
-    if skinData and skinData.showAllDebuffs ~= false then skinData.classFilters = nil end
+    local defaults = s.defaultDebuffs
+    if defaults and defaults.showAllDebuffs ~= false then defaults.classFilters = nil end
     if s.customDebuffBars then
         for index = 1, #s.customDebuffBars do
             local barFrame = s.customDebuffBars[index]
@@ -389,16 +389,16 @@ local function EnsureBarEnable(s)
     -- and turn All Buffs on, so the enchants it showed keep showing.
     if not s.pabEnchantsAutoV1 then
         s.pabEnchantsAutoV1 = true
-        local skinData = s.defaultBuffs
-        if skinData then
-            local saved = skinData.enchGridSaved
+        local defaults = s.defaultBuffs
+        if defaults then
+            local saved = defaults.enchGridSaved
             if saved then
-                skinData.iconsPerRow, skinData.maxRows, skinData.maxTotal =
+                defaults.iconsPerRow, defaults.maxRows, defaults.maxTotal =
                     saved.iconsPerRow, saved.maxRows, saved.maxTotal
-                skinData.enchGridSaved = nil
-                skinData.showAllBuffs = nil
+                defaults.enchGridSaved = nil
+                defaults.showAllBuffs = nil
             end
-            skinData.showWeaponEnchants = nil
+            defaults.showWeaponEnchants = nil
         end
     end
     if s.pabBarEnableV1 then return end

@@ -234,42 +234,42 @@ local function CreateCustomClassPower(playerFrame, style)
     cpBdrOverlay:Hide() -- shown only when position is "above"
 
     local useClassColor = saved.profile.player.classPowerClassColor ~= false
-    local cr, cg, callback
+    local cr, cg, cb
     if not useClassColor then
         local cc = saved.profile.player.classPowerCustomColor or { r = 1, g = 0.82, b = 0 }
-        cr, cg, callback = cc.r, cc.g, cc.b
+        cr, cg, cb = cc.r, cc.g, cc.b
     else
         -- Pull from CUI global color system: resource color > class color
         local rc = CUI.GetResourceColor(playerClass)
         if rc then
-            cr, cg, callback = rc.r, rc.g, rc.b
+            cr, cg, cb = rc.r, rc.g, rc.b
         else
             local classColor = CUI.GetClassColor(playerClass)
             if classColor then
-                cr, cg, callback = classColor.r, classColor.g, classColor.b
+                cr, cg, cb = classColor.r, classColor.g, classColor.b
             else
-                cr, cg, callback = 1, 1, 1
+                cr, cg, cb = 1, 1, 1
             end
         end
     end
 
     -- The pip at this index from the pool (built on first use), configured for
     -- this build as a new one starts: shown, fill shown, no secret overlay up.
-    local function MakePip(hostFrame, index)
+    local function MakePip(parent, index)
         local pip = cpPipPool[index]
         if not pip then
-            pip = CreateFrame("Frame", nil, hostFrame)
+            pip = CreateFrame("Frame", nil, parent)
             pip._empty = pip:CreateTexture(nil, "ARTWORK", nil, 0)
             pip._empty:SetAllPoints()
             pip._fill = pip:CreateTexture(nil, "ARTWORK", nil, 1)
             pip._fill:SetAllPoints()
             cpPipPool[index] = pip
         end
-        pip:SetFrameLevel(hostFrame:GetFrameLevel() + 1)
+        pip:SetFrameLevel(parent:GetFrameLevel() + 1)
         Pix.Size(pip, pipSize, pipH)
         local posX = (index - 1) * (pipSize + gap) + pad / 2
         pip:ClearAllPoints()
-        Pix.Point(pip, "LEFT", hostFrame, "LEFT", posX, 0)
+        Pix.Point(pip, "LEFT", parent, "LEFT", posX, 0)
 
         -- Empty bar color (visible when pip is not filled)
         local pipEmpty = pip._empty
@@ -285,9 +285,9 @@ local function CreateCustomClassPower(playerFrame, style)
         local pipFill = pip._fill
         if isCircle then
             pipFill:SetTexture("Interface\\COMMON\\Indicator-Gray")
-            pipFill:SetVertexColor(cr, cg, callback, 1)
+            pipFill:SetVertexColor(cr, cg, cb, 1)
         else
-            pipFill:SetColorTexture(cr, cg, callback, 1)
+            pipFill:SetColorTexture(cr, cg, cb, 1)
             pipFill:SetVertexColor(1, 1, 1, 1)
         end
         pipFill:Show()
@@ -499,13 +499,13 @@ local function CreateCustomClassPower(playerFrame, style)
                         local scrollBar = CreateFrame("StatusBar", nil, pips[i])
                         scrollBar:SetAllPoints(pips[i]._fill or pips[i])
                         scrollBar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
-                        scrollBar:SetStatusBarColor(cr, cg, callback, 1)
+                        scrollBar:SetStatusBarColor(cr, cg, cb, 1)
                         scrollBar:SetFrameLevel(pips[i]:GetFrameLevel() + 1)
                         pips[i]._secretBar = scrollBar
                     end
                     pips[i]._secretBar:SetMinMaxValues(i - 1, i)
                     pips[i]._secretBar:SetValue(current)
-                    pips[i]._secretBar:SetStatusBarColor(cr, cg, callback, 1)
+                    pips[i]._secretBar:SetStatusBarColor(cr, cg, cb, 1)
                     pips[i]._secretBar:Show()
                     -- Hide normal fill; StatusBar replaces it
                     if pips[i]._fill then pips[i]._fill:Hide() end
@@ -616,7 +616,7 @@ local function CreateCustomClassPower(playerFrame, style)
     -- never re-derives them.
     boxHolder._powerType = powerType
     boxHolder._style = style
-    boxHolder._cpR, boxHolder._cpG, boxHolder._cpB = cr, cg, callback
+    boxHolder._cpR, boxHolder._cpG, boxHolder._cpB = cr, cg, cb
     boxHolder._emptyCol = emptyCol
     boxHolder._sepCol = bgCol
 

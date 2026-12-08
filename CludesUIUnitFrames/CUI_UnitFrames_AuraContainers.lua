@@ -222,24 +222,24 @@ local PRIORITY_NONPLAYER_CAND = { nameplateShowPersonal = true, isPriorityAura =
 -- payload follows the enabled set (the Non-Player handoff and the flip-case links
 -- that skip it) rely on that live retake (ApplyGroupConfig). Number-keyed sets
 -- (spell ids) fingerprint as count:sum; string-keyed sets join outright.
-local function CandFP(castFrame)
-    if not castFrame then return "-" end
+local function CandFP(set)
+    if not set then return "-" end
     local keyList = {}
-    for key in pairs(castFrame) do
+    for key in pairs(set) do
         keyList[#keyList + 1] = key
     end
     table.sort(keyList)
     local parts = {}
     for index = 1, #keyList do
         local k = keyList[index]
-        local val = castFrame[k]
+        local val = set[k]
         if type(val) == "table" then
             local first = next(val)
             if type(first) == "number" then
                 local n, sum = 0, 0
-                for ident in pairs(val) do
+                for spellID in pairs(val) do
                     n = n + 1
-                    sum = (sum + ident) % 2147483647
+                    sum = (sum + spellID) % 2147483647
                 end
                 parts[#parts + 1] = k .. "=" .. n .. ":" .. sum
             else
@@ -326,20 +326,20 @@ local function AppendIncludeLinks(filterChain, cfg, unitToken)
     local anym = isBoss and cfg.debuffIncludeAnyCaster or nil
     local minem = (not isBoss) and cfg.debuffIncludeMine or nil
     local m, mm
-    for ident, val in pairs(included) do
+    for spellID, val in pairs(included) do
         if val then
             local mine
             if isBoss then
-                mine = not (anym and anym[ident])
+                mine = not (anym and anym[spellID])
             else
-                mine = minem ~= nil and minem[ident] == true
+                mine = minem ~= nil and minem[spellID] == true
             end
             if mine then
                 mm = mm or {}
-                mm[ident] = true
+                mm[spellID] = true
             else
                 m = m or {}
-                m[ident] = true
+                m[spellID] = true
             end
         end
     end
@@ -1013,8 +1013,8 @@ local function PlayerBuffChain(cfg)
     -- resolution, exactly as PAB_ResolveSpells does for this same shared filter
     -- registry, so the player frame and Player Aura Bars agree on what a filter
     -- tracks. An explicit false in the owning filter wins.
-    local function ExpandBuffFamily(set, ident, blocked)
-        local fam = mod.PAB_SPELL_FAMILY and mod.PAB_SPELL_FAMILY[ident]
+    local function ExpandBuffFamily(set, spellID, blocked)
+        local fam = mod.PAB_SPELL_FAMILY and mod.PAB_SPELL_FAMILY[spellID]
         if not fam then return end
         for index = 1, #fam do
             local m = fam[index]
@@ -1042,11 +1042,11 @@ local function PlayerBuffChain(cfg)
                 if frame and frame.spells then
                     -- Ids a preset keeps only for the other client never count
                     -- here (ns.PAB_OtherClientSpell), same as on Player Aura Bars.
-                    for ident, enabled in pairs(frame.spells) do
-                        if enabled and not mod.PAB_OtherClientSpell(frame, ident) then
+                    for spellID, enabled in pairs(frame.spells) do
+                        if enabled and not mod.PAB_OtherClientSpell(frame, spellID) then
                             ex = ex or {}
-                            ex[ident] = true
-                            ExpandBuffFamily(ex, ident, frame.spells)
+                            ex[spellID] = true
+                            ExpandBuffFamily(ex, spellID, frame.spells)
                         end
                     end
                 end
@@ -1054,8 +1054,8 @@ local function PlayerBuffChain(cfg)
         end
         if bl then
             ex = ex or {}
-            for ident in pairs(bl) do
-                ex[ident] = true
+            for spellID in pairs(bl) do
+                ex[spellID] = true
             end
         end
         if ex then candidate = { excludeSpellIDs = ex } end
@@ -1069,27 +1069,27 @@ local function PlayerBuffChain(cfg)
     local included, n
     if cfg.buffSpells then
         for index = 1, #cfg.buffSpells do
-            local ident = cfg.buffSpells[index]
+            local spellID = cfg.buffSpells[index]
             included = included or {}
-            if not included[ident] then
-                included[ident] = true
+            if not included[spellID] then
+                included[spellID] = true
                 n = (n or 0) + 1
             end
-            ExpandBuffFamily(included, ident)
+            ExpandBuffFamily(included, spellID)
         end
     end
     if not broad and cfg.buffFilters then
         for filterId in pairs(cfg.buffFilters) do
             local frame = mod.PAB_GetFilter and mod.PAB_GetFilter(filterId)
             if frame and frame.spells then
-                for ident, enabled in pairs(frame.spells) do
-                    if enabled and not mod.PAB_OtherClientSpell(frame, ident) then
+                for spellID, enabled in pairs(frame.spells) do
+                    if enabled and not mod.PAB_OtherClientSpell(frame, spellID) then
                         included = included or {}
-                        if not included[ident] then
-                            included[ident] = true
+                        if not included[spellID] then
+                            included[spellID] = true
                             n = (n or 0) + 1
                         end
-                        ExpandBuffFamily(included, ident, frame.spells)
+                        ExpandBuffFamily(included, spellID, frame.spells)
                     end
                 end
             end
@@ -1112,16 +1112,16 @@ local function PlayerBuffChain(cfg)
         for filterId in pairs(cfg.buffNegFilters) do
             local frame = mod.PAB_GetFilter and mod.PAB_GetFilter(filterId)
             if frame and frame.spells then
-                for ident, enabled in pairs(frame.spells) do
-                    if enabled and not mod.PAB_OtherClientSpell(frame, ident) then
-                        hide[ident] = true
-                        ExpandBuffFamily(hide, ident, frame.spells)
+                for spellID, enabled in pairs(frame.spells) do
+                    if enabled and not mod.PAB_OtherClientSpell(frame, spellID) then
+                        hide[spellID] = true
+                        ExpandBuffFamily(hide, spellID, frame.spells)
                     end
                 end
             end
         end
-        for ident in pairs(hide) do
-            if not (direct and direct[ident]) then included[ident] = nil end
+        for spellID in pairs(hide) do
+            if not (direct and direct[spellID]) then included[spellID] = nil end
         end
         if next(included) == nil then included = nil end
     end
@@ -1130,8 +1130,8 @@ local function PlayerBuffChain(cfg)
         if dur then candidate.maxDuration = math.huge end
         if bl then
             local m = {}
-            for ident in pairs(bl) do
-                m[ident] = true
+            for spellID in pairs(bl) do
+                m[spellID] = true
             end
             candidate.excludeSpellIDs = m
         end
@@ -1359,12 +1359,12 @@ local function PlayerDebuffChain(cfg)
         end
     end
     local ex = {}
-    for ident in pairs(ALWAYS_HIDE_DEBUFFS) do
-        ex[ident] = true
+    for spellID in pairs(ALWAYS_HIDE_DEBUFFS) do
+        ex[spellID] = true
     end
     if cfg.debuffHideExhaustion ~= false then
-        for ident in pairs(SATED_DEBUFFS) do
-            ex[ident] = true
+        for spellID in pairs(SATED_DEBUFFS) do
+            ex[spellID] = true
         end
     end
     local candidate = { excludeSpellIDs = ex }
@@ -1428,8 +1428,8 @@ local function ChainFor(unitToken, baseSet, cfg)
         and HasActiveIncludes(cfg)
     then
         local m = {}
-        for ident, val in pairs(cfg.debuffInclude) do
-            if val then m[ident] = true end
+        for spellID, val in pairs(cfg.debuffInclude) do
+            if val then m[spellID] = true end
         end
         filterChain[#filterChain + 1] = {
             key = "incall|" .. CandFP({ includeSpellIDs = m }),
@@ -1713,39 +1713,39 @@ end
 -- (visibility is handled by AuraKit via SetShown). Text color is likewise
 -- change-guarded via CK() fingerprints (d.ufDurColor/d.ufStackColor) --
 -- SetTextColor costs real time too, same reasoning as the font guard above.
-local function ApplyUFText(btnFrame, skinData, look)
-    if look.auraBorderAboveEffects or skinData.ufBorderAboveEffects then
+local function ApplyUFText(btnFrame, frameData, look)
+    if look.auraBorderAboveEffects or frameData.ufBorderAboveEffects then
         -- Only owned art/text hosts move; the restricted button is untouched.
         -- Stock styles hide the border instead of restoring its level.
-        local level = skinData.borderHost:GetFrameLevel()
+        local level = frameData.borderHost:GetFrameLevel()
         if look.auraBorderAboveEffects then
-            skinData.ufBorderBaseLevel = level
-            level = math.max(level, (skinData.buttonFrameLevel or 1) + 20)
-            skinData.borderHost:SetFrameLevel(level)
+            frameData.ufBorderBaseLevel = level
+            level = math.max(level, (frameData.buttonFrameLevel or 1) + 20)
+            frameData.borderHost:SetFrameLevel(level)
         else
-            if not look.border and skinData.ufBorderBaseLevel then
-                level = skinData.ufBorderBaseLevel
-                skinData.borderHost:SetFrameLevel(level)
+            if not look.border and frameData.ufBorderBaseLevel then
+                level = frameData.ufBorderBaseLevel
+                frameData.borderHost:SetFrameLevel(level)
             end
-            skinData.ufBorderBaseLevel = nil
+            frameData.ufBorderBaseLevel = nil
         end
-        skinData.dispelHolder:SetFrameLevel(level + 4)
-        skinData.stackCarrier:SetFrameLevel(level + 5)
-        skinData.akDispelLvl = level
-        skinData.ufBorderAboveEffects = look.auraBorderAboveEffects or nil
+        frameData.dispelHolder:SetFrameLevel(level + 4)
+        frameData.stackCarrier:SetFrameLevel(level + 5)
+        frameData.akDispelLvl = level
+        frameData.ufBorderAboveEffects = look.auraBorderAboveEffects or nil
     end
     local filePath = look.fontPath or FALLBACK_FONT
-    if skinData.duration then
+    if frameData.duration then
         local fontKey = filePath .. "|" .. (look.cdTextSize or 10)
-        if skinData.ufDurFont ~= fontKey then
-            skinData.ufDurFont = fontKey
-            CludesUI.ApplyIconTextFont(skinData.duration, filePath, look.cdTextSize or 10, "unitFrames")
+        if frameData.ufDurFont ~= fontKey then
+            frameData.ufDurFont = fontKey
+            CludesUI.ApplyIconTextFont(frameData.duration, filePath, look.cdTextSize or 10, "unitFrames")
         end
         local color = look.cdTextColor
         local cKey = CK(color)
-        if skinData.ufDurColor ~= cKey then
-            skinData.ufDurColor = cKey
-            skinData.duration:SetTextColor(
+        if frameData.ufDurColor ~= cKey then
+            frameData.ufDurColor = cKey
+            frameData.duration:SetTextColor(
                 color and color.r or 1,
                 color and color.g or 1,
                 color and color.b or 1
@@ -1756,10 +1756,10 @@ local function ApplyUFText(btnFrame, skinData, look)
         -- restriction while auras are secret; unchanged offsets must make
         -- zero button-involving calls so restyles stay live in-instance.
         local aKey = (look.cdOffX or 0) .. "|" .. (look.cdOffY or 0)
-        if skinData.ufDurAnchor ~= aKey then
-            skinData.duration:ClearAllPoints()
-            skinData.duration:SetPoint("CENTER", btnFrame, "CENTER", look.cdOffX or 0, look.cdOffY or 0)
-            skinData.ufDurAnchor = aKey
+        if frameData.ufDurAnchor ~= aKey then
+            frameData.duration:ClearAllPoints()
+            frameData.duration:SetPoint("CENTER", btnFrame, "CENTER", look.cdOffX or 0, look.cdOffY or 0)
+            frameData.ufDurAnchor = aKey
         end
         -- Duration formatter options are registered once when an AuraKit button
         -- is created. Re-register when the user changes the precision threshold;
@@ -1769,25 +1769,25 @@ local function ApplyUFText(btnFrame, skinData, look)
         -- untouched configs compare equal to the creation stamp and never
         -- rebind: zero cost while the feature is off.
         local wantFmt = "b" .. tostring(look.durationPrecisionThreshold or 0)
-        if skinData.durationFmtS ~= wantFmt then
+        if frameData.durationFmtS ~= wantFmt then
             local AK = CludesUI.AuraKit
             local options =
                 AK.BuildDurationTextOpts(AK.GetDurationFormatter(nil, look.durationPrecisionThreshold))
-            local success = AK.SetDurationTextSafe(btnFrame, skinData.duration, options)
-            if success then skinData.durationFmtS = wantFmt end
+            local success = AK.SetDurationTextSafe(btnFrame, frameData.duration, options)
+            if success then frameData.durationFmtS = wantFmt end
         end
     end
-    if skinData.stack then
+    if frameData.stack then
         local fontKey = filePath .. "|" .. (look.stackSize or 14)
-        if skinData.ufStackFont ~= fontKey then
-            skinData.ufStackFont = fontKey
-            CludesUI.ApplyIconTextFont(skinData.stack, filePath, look.stackSize or 14, "unitFrames")
+        if frameData.ufStackFont ~= fontKey then
+            frameData.ufStackFont = fontKey
+            CludesUI.ApplyIconTextFont(frameData.stack, filePath, look.stackSize or 14, "unitFrames")
         end
         local color = look.stackColor
         local cKey = CK(color)
-        if skinData.ufStackColor ~= cKey then
-            skinData.ufStackColor = cKey
-            skinData.stack:SetTextColor(
+        if frameData.ufStackColor ~= cKey then
+            frameData.ufStackColor = cKey
+            frameData.stack:SetTextColor(
                 color and color.r or 1,
                 color and color.g or 1,
                 color and color.b or 1
@@ -1795,16 +1795,16 @@ local function ApplyUFText(btnFrame, skinData, look)
         end
         local sp = STACK_POINTS[look.stackPos or "bottomright"] or STACK_POINTS.bottomright
         local sKey = sp[1] .. "|" .. (sp[2] + (look.stackOffX or 0)) .. "|" .. (look.stackOffY or 0)
-        if skinData.ufStackAnchor ~= sKey then
-            skinData.stack:ClearAllPoints()
-            skinData.stack:SetPoint(
+        if frameData.ufStackAnchor ~= sKey then
+            frameData.stack:ClearAllPoints()
+            frameData.stack:SetPoint(
                 sp[1],
                 btnFrame,
                 sp[1],
                 sp[2] + (look.stackOffX or 0),
                 look.stackOffY or 0
             )
-            skinData.ufStackAnchor = sKey
+            frameData.ufStackAnchor = sKey
         end
     end
 end
@@ -1878,7 +1878,7 @@ local function StyleTableFP(state, font)
         state.blizzBorder,
         state.dispelBorder,
         -- Textured Dispel Ring (the ring's art key) and Use Dispel Colors (the
-        -- palette fingerprint the colour map was built from).
+        -- palette fingerprint the color map was built from).
         state.dispelBorderTexture,
         state.dispelColorFP
     )
@@ -2094,7 +2094,7 @@ local function BuildStyle(unitToken, baseSet, cfg, unitFrame)
         }
         -- Dispel-type border recolor (per-unit debuffDispelBorder): the engine
         -- shows the ring only on typed (dispellable) debuffs and tints it per
-        -- dispel type, in its own colours or, with the player's Use Dispel
+        -- dispel type, in its own colors or, with the player's Use Dispel
         -- Colors, in the Dispel Colors palette handed over as
         -- customDispelColorMap (below). No aura data is read either way.
         dispel = (not buffSide and cfg.debuffDispelBorder) and true or nil
@@ -2183,38 +2183,38 @@ function PurgeGlow.StyleKey(unitToken) return StyleKey(unitToken, "HELPFUL") .. 
 -- The glow families the menu offers: Pixel, the flipbooks and Blizzard Border.
 PurgeGlow.NEED = { ants = true, flip = true, stealable = true }
 
-function PurgeGlow.Extra(btnFrame, skinData, look)
-    ApplyUFText(btnFrame, skinData, look)
+function PurgeGlow.Extra(btnFrame, frameData, look)
+    ApplyUFText(btnFrame, frameData, look)
     if not look.purgeSpec then return end
     local Glows = CludesUI.Glows
-    local owner = skinData.ufPurgeGlow
+    local owner = frameData.ufPurgeGlow
     if not owner then
         -- The first call runs inside initializeFrame, the button's one legal
         -- window for parenting a new frame to it. Just below the text carrier.
         owner = CreateFrame("Frame", nil, btnFrame)
         owner:SetAllPoints(btnFrame)
         if look.auraBorderAboveEffects then
-            owner:SetFrameLevel(skinData.cooldown:GetFrameLevel() + 5)
-        elseif skinData.stackCarrier then
-            owner:SetFrameLevel(skinData.stackCarrier:GetFrameLevel() - 1)
+            owner:SetFrameLevel(frameData.cooldown:GetFrameLevel() + 5)
+        elseif frameData.stackCarrier then
+            owner:SetFrameLevel(frameData.stackCarrier:GetFrameLevel() - 1)
         else
             owner:SetFrameLevel(btnFrame:GetFrameLevel() + 1)
         end
         owner:EnableMouse(false)
-        skinData.ufPurgeGlow = owner
+        frameData.ufPurgeGlow = owner
         Glows.PrewarmEngineHost(owner, look.width, look.height, PurgeGlow.NEED)
     end
     -- Bound once: the button runs the glow's animations itself (12.1.5),
     -- Blizzard playing them while it shows a buff and stopping them when it
     -- has none. false where the button cannot (no API).
-    if skinData.ufPurgeBound == nil then
-        skinData.ufPurgeBound = Glows.BindEngineHost(owner, btnFrame, skinData)
+    if frameData.ufPurgeBound == nil then
+        frameData.ufPurgeBound = Glows.BindEngineHost(owner, btnFrame, frameData)
     end
     -- C-side animations only (engine-button subtree); Blizzard Border
     -- (static stealable art) renders through the same call. Bound, every
     -- button carries the glow. Unbound (no API), the animations play while
     -- hidden too, so only buttons the group can ever show run one.
-    if skinData.ufPurgeBound or CludesUI.AuraKit.ButtonCanShow(btnFrame) then
+    if frameData.ufPurgeBound or CludesUI.AuraKit.ButtonCanShow(btnFrame) then
         Glows.StartSpecGlow(owner, look.purgeSpec, look.width, look.height, "engine")
     elseif owner._cuiGlowActive then
         Glows.StopGlow(owner)
@@ -2238,8 +2238,8 @@ function PurgeGlow.Spec(cfg)
     }
     specInfo.r, specInfo.g, specInfo.b =
         CludesUI.Glows.ResolveColor(modeName, color and color.r, color and color.g, color and color.b)
-    -- Class mode: the palette colour this spec (and Register's print) holds,
-    -- for the colours-changed hook below the reload.
+    -- Class mode: the palette color this spec (and Register's print) holds,
+    -- for the colors-changed hook below the reload.
     if modeName == "class" then
         PurgeGlow.ccR, PurgeGlow.ccG, PurgeGlow.ccB = specInfo.r, specInfo.g, specInfo.b
     end
@@ -2314,14 +2314,14 @@ local function CastbarBelowFrame(unitToken, widget)
     end
     -- frame.Castbar is the status bar; its PARENT is the holder the unlock
     -- system moves (see CreateCastBar in CUI_UnitFrames_Castbar.lua).
-    local callback = widget and widget.Castbar and widget.Castbar:GetParent()
-    if not callback then return true end
+    local castHolder = widget and widget.Castbar and widget.Castbar:GetParent()
+    if not castHolder then return true end
     local fl, fr, fb = widget:GetLeft(), widget:GetRight(), widget:GetBottom()
-    local cl, cr, ct, cbot = callback:GetLeft(), callback:GetRight(), callback:GetTop(), callback:GetBottom()
+    local cl, cr, ct, cbot = castHolder:GetLeft(), castHolder:GetRight(), castHolder:GetTop(), castHolder:GetBottom()
     if not (fl and fr and fb and cl and cr and ct and cbot) then return true end
     -- Physical pixels: the holder is positioned independently of the frame and
     -- can carry its own effective scale, so raw coordinates are not comparable.
-    local fontStr, cs = widget:GetEffectiveScale(), callback:GetEffectiveScale()
+    local fontStr, cs = widget:GetEffectiveScale(), castHolder:GetEffectiveScale()
     fl, fr, fb = fl * fontStr, fr * fontStr, (fb + vb) * fontStr
     cl, cr, ct, cbot = cl * cs, cr * cs, ct * cs, cbot * cs
     -- Beside the frame rather than under it: nothing to reserve.
@@ -2954,12 +2954,12 @@ local function ApplyGroupConfig(boxHolder, unitToken, baseSet, cfg, filterChain,
     local candidate = nil
     if not buffSide then
         local ex = {}
-        for ident in pairs(ALWAYS_HIDE_DEBUFFS) do
-            ex[ident] = true
+        for spellID in pairs(ALWAYS_HIDE_DEBUFFS) do
+            ex[spellID] = true
         end
         if cfg.debuffHideExhaustion ~= false then
-            for ident in pairs(SATED_DEBUFFS) do
-                ex[ident] = true
+            for spellID in pairs(SATED_DEBUFFS) do
+                ex[spellID] = true
             end
         end
         -- Tracked Auras (target/focus/boss): user excludes hide everywhere; active
@@ -2968,8 +2968,8 @@ local function ApplyGroupConfig(boxHolder, unitToken, baseSet, cfg, filterChain,
         -- include link, so its catch-all keeps them. Player units carry neither key.
         local uex = cfg.debuffExclude
         if uex then
-            for ident, val in pairs(uex) do
-                if val then ex[ident] = true end
+            for spellID, val in pairs(uex) do
+                if val then ex[spellID] = true end
             end
         end
         local uinc = cfg.debuffInclude
@@ -2988,8 +2988,8 @@ local function ApplyGroupConfig(boxHolder, unitToken, baseSet, cfg, filterChain,
                 incLink
                 and not ((unitToken == "target" or unitToken == "focus") and IncGate.Answer(unitToken))
             then
-                for ident, val in pairs(uinc) do
-                    if val then ex[ident] = true end
+                for spellID, val in pairs(uinc) do
+                    if val then ex[spellID] = true end
                 end
             end
         end
@@ -3080,11 +3080,11 @@ local function ApplyGroupConfig(boxHolder, unitToken, baseSet, cfg, filterChain,
             end
             if anyC and mineC then
                 local ids = {}
-                for ident in pairs(anyC.cand.includeSpellIDs) do
-                    ids[ident] = true
+                for spellID in pairs(anyC.cand.includeSpellIDs) do
+                    ids[spellID] = true
                 end
-                for ident in pairs(mineC.cand.includeSpellIDs) do
-                    ids[ident] = true
+                for spellID in pairs(mineC.cand.includeSpellIDs) do
+                    ids[spellID] = true
                 end
                 isActive[mineC.key] = { includeSpellIDs = ids, excludeSpellIDs = {} }
             end
@@ -3150,8 +3150,8 @@ end
 local function TriListFP(entries)
     if not entries or next(entries) == nil then return "-" end
     local o = {}
-    for ident, val in pairs(entries) do
-        o[#o + 1] = (val and "" or "-") .. ident
+    for spellID, val in pairs(entries) do
+        o[#o + 1] = (val and "" or "-") .. spellID
     end
     table.sort(o)
     return table.concat(o, ",")
@@ -3325,7 +3325,7 @@ local TypeIcons = { LIFT = 18, GROW = { up = "UP", down = "DOWN", left = "LEFT",
 -- dispel overlay uses) as a customDispelColorMap (dispel type -> Color) for the
 -- player's debuff rings, plus its fingerprint, which BuildStyle hands on as
 -- style.dispelColorFP (AuraKit re-registers the ring options when it moves).
--- Memoised on the five resolved colours, its only inputs: an unchanged palette
+-- Memoised on the five resolved colors, its only inputs: an unchanged palette
 -- hands back the same map.
 do
     local memoFP, memoMap
@@ -3380,7 +3380,7 @@ local GRADIENT_SHARP_TEXTURE = "Interface\\AddOns\\CludesUI\\media\\textures\\gr
 -- layout changes stay owned by the separator. Copies belong to the aura slot
 -- (engine visibility); the options preview tints its separators in place.
 -- Keep state outside the slot button, as with the border and outer ring copies.
-local function ApplyDispelSeparatorCopy(hostFrame, status, auraKey, seam, color)
+local function ApplyDispelSeparatorCopy(parent, status, auraKey, seam, color)
     local duplicate = status[auraKey]
     local source = seam and seam._tex
     if not (source and seam:IsShown() and source:IsShown()) then
@@ -3388,7 +3388,7 @@ local function ApplyDispelSeparatorCopy(hostFrame, status, auraKey, seam, color)
         return
     end
     if not duplicate then
-        local owner = CreateFrame("Frame", nil, hostFrame)
+        local owner = CreateFrame("Frame", nil, parent)
         local texture = owner:CreateTexture(nil, "OVERLAY", nil, 7)
         texture:SetAllPoints(owner)
         owner:SetAllPoints(source)
@@ -3410,18 +3410,18 @@ end
 
 -- applyExtra for dispel slots: builds/updates the overlay texture from the
 -- style (mode, color, opacity, health refs). Runs at init and every Restyle.
-local function ApplyDispelSlotStyle(btnFrame, skinData, look)
+local function ApplyDispelSlotStyle(btnFrame, frameData, look)
     local health = look.healthFrame
     if not health then return end
 
     -- Overlay set only: the decoration set never draws one. Still created on
     -- the first run (the creation window) even under Overlay None.
-    if not skinData.overlay and look.fillSet then
+    if not frameData.overlay and look.fillSet then
         -- Sublevel 2+level (3..7): higher-priority types get the higher
         -- sublevel, since every slot shares one frame level (see below).
-        skinData.overlay = btnFrame:CreateTexture(nil, "ARTWORK", nil, 2 + (look.level or 1))
+        frameData.overlay = btnFrame:CreateTexture(nil, "ARTWORK", nil, 2 + (look.level or 1))
     end
-    local texture = skinData.overlay
+    local texture = frameData.overlay
     local color = look.color
     local alpha = (look.opacity or 100) / 100
 
@@ -3437,9 +3437,9 @@ local function ApplyDispelSlotStyle(btnFrame, skinData, look)
     -- header). All slots share this level; the Magic > Curse > ... priority is
     -- encoded in the overlay's ARTWORK sublevel above.
     local lvl = health:GetFrameLevel()
-    if skinData.lvl ~= lvl then
+    if frameData.lvl ~= lvl then
         btnFrame:SetFrameLevel(lvl)
-        skinData.lvl = lvl
+        frameData.lvl = lvl
     end
 
     if not texture then
@@ -3493,47 +3493,47 @@ local function ApplyDispelSlotStyle(btnFrame, skinData, look)
     -- no fixed order, as on Raid Frames. The secret-safe renderer needs no size
     -- reads and no scripts (scripts never run under a slot button). State lives
     -- in d, never on the button.
-    local callback = look.customBorder
+    local customBorder = look.customBorder
     local uf = look.unitFrame
-    local ub = callback and uf and uf.unifiedBorder
+    local ub = customBorder and uf and uf.unifiedBorder
     if ub then
-        if not skinData.ufCbHost then
+        if not frameData.ufCbHost then
             -- Published only once anchored: a denied write leaves no half-built
             -- host, and the next restyle simply tries again.
             local owner = CreateFrame("Frame", nil, btnFrame)
             owner:SetAllPoints(ub)
-            skinData.ufCbState = {}
-            skinData.ufCbHost = owner
+            frameData.ufCbState = {}
+            frameData.ufCbHost = owner
         end
         -- Armed before the first write on the host: a draw that throws partway
         -- still leaves the off branch able to clear whatever it drew.
-        skinData.ufCbOn = true
-        skinData.ufCbHost:SetFrameLevel(ub:GetFrameLevel() + 1)
+        frameData.ufCbOn = true
+        frameData.ufCbHost:SetFrameLevel(ub:GetFrameLevel() + 1)
         CludesUI.ApplySecretSafeBorderStyle(
-            skinData.ufCbHost,
-            skinData.ufCbState,
-            callback.size,
+            frameData.ufCbHost,
+            frameData.ufCbState,
+            customBorder.size,
             color.r,
             color.g,
             color.b,
             1,
-            callback.tex,
-            callback.offX,
-            callback.offY,
-            callback.shX,
-            callback.shY,
+            customBorder.tex,
+            customBorder.offX,
+            customBorder.offY,
+            customBorder.shX,
+            customBorder.shY,
             "unitframes",
-            callback.size,
+            customBorder.size,
             nil,
-            callback.px
+            customBorder.px
         )
-        skinData.ufCbHost:Show()
-    elseif skinData.ufCbOn then
+        frameData.ufCbHost:Show()
+    elseif frameData.ufCbOn then
         -- Size 0 hides every piece and drops the UI-scale re-apply registration.
-        CludesUI.ApplySecretSafeBorderStyle(skinData.ufCbHost, skinData.ufCbState, 0, 0, 0, 0, 0, "solid")
-        skinData.ufCbHost:Hide()
+        CludesUI.ApplySecretSafeBorderStyle(frameData.ufCbHost, frameData.ufCbState, 0, 0, 0, 0, 0, "solid")
+        frameData.ufCbHost:Hide()
         -- Disarmed only once the hide landed: a denied call re-runs this at the lift.
-        skinData.ufCbOn = nil
+        frameData.ufCbOn = nil
     end
 
     -- The portrait's Outer Ring (its texture on the backdrop, backdrop._outerRing)
@@ -3547,44 +3547,44 @@ local function ApplyDispelSlotStyle(btnFrame, skinData, look)
     local edge = ub and uf.Portrait and uf.Portrait.backdrop
     local ring = edge and edge._outerRing
     if ring and ring:IsShown() and edge:IsShown() then
-        if not skinData.ufRingHost then
+        if not frameData.ufRingHost then
             local owner = CreateFrame("Frame", nil, btnFrame)
             local rt = owner:CreateTexture(nil, "OVERLAY", nil, 7)
             rt:SetAllPoints(owner)
-            skinData.ufRingTex = rt
-            skinData.ufRingHost = owner
+            frameData.ufRingTex = rt
+            frameData.ufRingHost = owner
         end
-        local owner = skinData.ufRingHost
-        if skinData.ufRingAnchor ~= ring then
+        local owner = frameData.ufRingHost
+        if frameData.ufRingAnchor ~= ring then
             owner:ClearAllPoints()
             owner:SetAllPoints(ring)
-            skinData.ufRingAnchor = ring
+            frameData.ufRingAnchor = ring
         end
-        skinData.ufRingOn = true
+        frameData.ufRingOn = true
         owner:SetFrameLevel(edge:GetFrameLevel() + (look.ringLift or 1))
         local art = ring:GetTexture()
-        if skinData.ufRingArt ~= art then
-            skinData.ufRingTex:SetTexture(art)
-            skinData.ufRingArt = art
+        if frameData.ufRingArt ~= art then
+            frameData.ufRingTex:SetTexture(art)
+            frameData.ufRingArt = art
         end
-        skinData.ufRingTex:SetVertexColor(color.r, color.g, color.b, 1)
+        frameData.ufRingTex:SetVertexColor(color.r, color.g, color.b, 1)
         owner:Show()
-    elseif skinData.ufRingOn then
-        skinData.ufRingHost:Hide()
-        skinData.ufRingOn = nil
+    elseif frameData.ufRingOn then
+        frameData.ufRingHost:Hide()
+        frameData.ufRingOn = nil
     end
 
     -- Only enabled, displayed separators get copies. The inactive by-me twin
     -- and disabled custom-border mode clear any copies they previously drew.
-    if ub or skinData.ufPowerSeam or skinData.ufPortraitSeam then
+    if ub or frameData.ufPowerSeam or frameData.ufPortraitSeam then
         ApplyDispelSeparatorCopy(
             btnFrame,
-            skinData,
+            frameData,
             "ufPowerSeam",
             ub and uf.Power and uf.Power._pbSeam,
             color
         )
-        ApplyDispelSeparatorCopy(btnFrame, skinData, "ufPortraitSeam", ub and uf._portraitSeparator, color)
+        ApplyDispelSeparatorCopy(btnFrame, frameData, "ufPortraitSeam", ub and uf._portraitSeparator, color)
     end
 
     -- Type Icon Position: the type's icon on a corner of the health bar (Raid
@@ -3593,22 +3593,22 @@ local function ApplyDispelSlotStyle(btnFrame, skinData, look)
     -- the Magic > ... > Bleed order, at most level with the raid marker.
     local ic = look.icon
     if ic then
-        if not skinData.ufIconHost then
+        if not frameData.ufIconHost then
             local owner = CreateFrame("Frame", nil, btnFrame)
             local texture = owner:CreateTexture(nil, "ARTWORK")
             texture:SetAllPoints(owner)
-            skinData.ufIconTex = texture
-            skinData.ufIconHost = owner
+            frameData.ufIconTex = texture
+            frameData.ufIconHost = owner
         end
-        local owner = skinData.ufIconHost
+        local owner = frameData.ufIconHost
         owner:SetFrameLevel(health:GetFrameLevel() + TypeIcons.LIFT + (look.level or 1))
-        skinData.ufIconTex:SetAtlas(ic.atlas)
+        frameData.ufIconTex:SetAtlas(ic.atlas)
         owner:SetSize(ic.size, ic.size)
         owner:ClearAllPoints()
         owner:SetPoint(ic.corner, health, ic.corner, ic.offX, ic.offY)
         owner:Show()
-    elseif skinData.ufIconHost then
-        skinData.ufIconHost:Hide()
+    elseif frameData.ufIconHost then
+        frameData.ufIconHost:Hide()
     end
 end
 
@@ -3623,17 +3623,17 @@ function TypeIcons.StyleKey(slotKey) return "uf:player:dispelicon:" .. slotKey e
 -- applyExtra: the cell's icon host, made on the first run (the creation window,
 -- the only one that may anchor to the cell), with its type's art at the stacked
 -- icons' level.
-function TypeIcons.ApplyCell(btnFrame, skinData, look)
-    local owner = skinData.ufRowIconHost
+function TypeIcons.ApplyCell(btnFrame, frameData, look)
+    local owner = frameData.ufRowIconHost
     if not owner then
         owner = CreateFrame("Frame", nil, btnFrame)
         owner:SetAllPoints(btnFrame)
         owner:EnableMouse(false)
-        skinData.ufRowIconTex = owner:CreateTexture(nil, "ARTWORK")
-        skinData.ufRowIconTex:SetAllPoints(owner)
-        skinData.ufRowIconHost = owner
+        frameData.ufRowIconTex = owner:CreateTexture(nil, "ARTWORK")
+        frameData.ufRowIconTex:SetAllPoints(owner)
+        frameData.ufRowIconHost = owner
     end
-    skinData.ufRowIconTex:SetAtlas(look.atlas)
+    frameData.ufRowIconTex:SetAtlas(look.atlas)
     local health = look.healthFrame
     if health then owner:SetFrameLevel(health:GetFrameLevel() + TypeIcons.LIFT + (look.level or 1)) end
 end
@@ -3768,11 +3768,11 @@ local function BuildDispelStyles(widget)
         -- entirely.
         local tokenBlind = TokenBlindDispelSlot(slotIndex.key)
         local byMeLive = byMe and not tokenBlind
-        local colour = profile[slotIndex.colorKey]
+        local saved = profile[slotIndex.colorKey]
         local color = {
-            r = colour and colour.r or slotIndex.fallback[1],
-            g = colour and colour.g or slotIndex.fallback[2],
-            b = colour and colour.b or slotIndex.fallback[3],
+            r = saved and saved.r or slotIndex.fallback[1],
+            g = saved and saved.g or slotIndex.fallback[2],
+            b = saved and saved.b or slotIndex.fallback[3],
         }
         local iconTex = iconCorner
                 and {
@@ -3920,7 +3920,7 @@ local function DispelFP(profile, widget)
     -- visibility and orientation changes must restyle their copies too; their
     -- dimensions follow the source texture anchors without a restyle.
     local cfg = profile.player
-    local callback = profile.dispelCustomBorder == true and cfg ~= nil
+    local customBorder = profile.dispelCustomBorder == true and cfg ~= nil
     local filterPass = FP(
         profile.dispelOverlay,
         profile.dispelOverlayOpacity,
@@ -3931,8 +3931,8 @@ local function DispelFP(profile, widget)
         CK(profile.dispelColorDisease),
         CK(profile.dispelColorPoison),
         CK(profile.dispelColorBleed),
-        callback,
-        callback
+        customBorder,
+        customBorder
                 and FP(
                     cfg.borderSize,
                     cfg.borderTexture,
@@ -4333,7 +4333,7 @@ end
 
 -- Colors page edits (swatches, darken, resets, profile switches) all end in
 -- ApplyColorsToOUF. Once a Class-mode purge glow was built, a changed class
--- colour re-runs the reload; the purge print carries the colour, so only
+-- color re-runs the reload; the purge print carries the color, so only
 -- that glow style restyles. Calls in one frame (a profile switch can make
 -- two) collapse into one check on the next frame: the flush frame stays
 -- hidden until a call and hides itself before working.

@@ -372,7 +372,7 @@ local function CreatePreviewIcon(box)
     local button = CreateFrame("Frame", nil, box)
     button.icon = button:CreateTexture(nil, "ARTWORK")
     button.icon:SetAllPoints()
-    -- "Nothing configured" placeholder: a red X over the icon's flat grey fill,
+    -- "Nothing configured" placeholder: a red X over the icon's flat gray fill,
     -- shown instead of a fake spell icon when the bar's real config would show zero
     -- buffs (Show All Buffs off, no Filters/Extra Spells resolved) -- see
     -- RenderPreviewIcons' noneConfigured check. Reuses the existing close/X media icon.
@@ -418,16 +418,16 @@ end
 
 -- Resolves a bar's live cfg + polarity from its (kind,id) identity, via the same
 -- lookups every other engine-side path uses.
-local function ResolvePreviewCfg(kindName, ident)
+local function ResolvePreviewCfg(kindName, barID)
     local pabCfg = PAB()
     if not pabCfg then return nil end
-    if ident == "default" then
+    if barID == "default" then
         local buffSide = kindName == "buff"
         return (buffSide and DefaultBuffsCfg(pabCfg) or DefaultDebuffsCfg(pabCfg)), buffSide
     elseif kindName == "buff" then
-        return mod.PAB_GetCustomBuffBar(ident), true
+        return mod.PAB_GetCustomBuffBar(barID), true
     else
-        return mod.PAB_GetCustomDebuffBar(ident), false
+        return mod.PAB_GetCustomDebuffBar(barID), false
     end
 end
 
@@ -608,11 +608,11 @@ local function BuildMixedRealSpells(conf)
             for filterId in pairs(conf.negFilters) do
                 local nf = mod.PAB_GetFilter and mod.PAB_GetFilter(filterId)
                 if nf and nf.spells then
-                    for ident, enabled in pairs(nf.spells) do
-                        if enabled and not mod.PAB_OtherClientSpell(nf, ident) then
+                    for spellID, enabled in pairs(nf.spells) do
+                        if enabled and not mod.PAB_OtherClientSpell(nf, spellID) then
                             negSet = negSet or {}
-                            negSet[ident] = true
-                            ExpandFamily(negSet, ident, nf.spells)
+                            negSet[spellID] = true
+                            ExpandFamily(negSet, spellID, nf.spells)
                         end
                     end
                 end
@@ -624,13 +624,13 @@ local function BuildMixedRealSpells(conf)
                 local frame = allFilters[i]
                 if conf.filters[frame.id] then
                     local ids = {}
-                    for ident, enabled in pairs(frame.spells) do
+                    for spellID, enabled in pairs(frame.spells) do
                         if
                             enabled
-                            and not (negSet and negSet[ident])
-                            and not mod.PAB_OtherClientSpell(frame, ident)
+                            and not (negSet and negSet[spellID])
+                            and not mod.PAB_OtherClientSpell(frame, spellID)
                         then
-                            ids[#ids + 1] = ident
+                            ids[#ids + 1] = spellID
                         end
                     end
                     if #ids > 0 then
@@ -654,9 +654,9 @@ local function BuildMixedRealSpells(conf)
     while true do
         local addedAny = false
         for s = 1, #sources do
-            local ident = sources[s][position]
-            if ident then
-                result[#result + 1] = ident
+            local spellID = sources[s][position]
+            if spellID then
+                result[#result + 1] = spellID
                 addedAny = true
             end
         end
@@ -726,11 +726,11 @@ local function BuildPreviewSlots(buffSide, conf, entries, listLen, count)
                 for filterId in pairs(conf.negFilters) do
                     local frame = mod.PAB_GetFilter and mod.PAB_GetFilter(filterId)
                     if frame and frame.spells then
-                        for ident, enabled in pairs(frame.spells) do
-                            if enabled and not mod.PAB_OtherClientSpell(frame, ident) then
+                        for spellID, enabled in pairs(frame.spells) do
+                            if enabled and not mod.PAB_OtherClientSpell(frame, spellID) then
                                 subSet = subSet or {}
-                                subSet[ident] = true
-                                ExpandFamily(subSet, ident, frame.spells)
+                                subSet[spellID] = true
+                                ExpandFamily(subSet, spellID, frame.spells)
                             end
                         end
                     end
@@ -898,7 +898,7 @@ local function RenderPreviewIcons(box, icons, buffSide, conf, fontFile, pool)
 
     -- Enchant cells share the line with the auras (one engine flow, see the
     -- packing block below), so they count toward the wrap.
-    local rowList = math.max(1, math.ceil(sum / cols))
+    local rows = math.max(1, math.ceil(sum / cols))
 
     -- Real per-icon flow packing: each slot's OWN actual render size (its fx Size
     -- override, or the bar's base iconSize) drives its own footprint directly, so
@@ -923,7 +923,7 @@ local function RenderPreviewIcons(box, icons, buffSide, conf, fontFile, pool)
         -- line and row 2 wraps back to the bar's own edge, no per-row indent.
         -- Their cells come out of the aura cap, so the box always fits.
         local runningX, runningY = {}, 0
-        for region = 0, rowList - 1 do
+        for region = 0, rows - 1 do
             runningX[region] = 0
         end
         for i = 1, sum do
@@ -937,10 +937,10 @@ local function RenderPreviewIcons(box, icons, buffSide, conf, fontFile, pool)
                 (not vertical) and slotHeight and slotHeight[i] or slotSize[i]
             )
         end
-        for region = 0, rowList - 1 do
+        for region = 0, rows - 1 do
             rowWidth[region] = math.max(0, runningX[region] - pad) -- drop the trailing gap
         end
-        for region = 0, rowList - 1 do
+        for region = 0, rows - 1 do
             rowYOffset[region] = runningY
             runningY = runningY + (rowHeight[region] or 0) + rowGap
         end
@@ -949,10 +949,10 @@ local function RenderPreviewIcons(box, icons, buffSide, conf, fontFile, pool)
     -- axis) and "across-lines" (wrap axis) -- screen X/Y only for horizontal growth.
     -- Vertical growth (Up/Down) swaps which maps to X vs Y below.
     local blockW = 0
-    for region = 0, rowList - 1 do
+    for region = 0, rows - 1 do
         blockW = math.max(blockW, rowWidth[region] or 0)
     end
-    local blockH = math.max(0, (rowYOffset[rowList - 1] or 0) + (rowHeight[rowList - 1] or 0))
+    local blockH = math.max(0, (rowYOffset[rows - 1] or 0) + (rowHeight[rows - 1] or 0))
     local halfPrimary, halfCross = blockW / 2, blockH / 2
     local growUp = (growDir == "UP")
     local wrapRight = (wrapDir == "RIGHT")
@@ -999,7 +999,7 @@ local function RenderPreviewIcons(box, icons, buffSide, conf, fontFile, pool)
             local dispelType
 
             if slotFrame.kind == "placeholder" then
-                -- Flat grey box + centered red X (see CreatePreviewIcon) instead of a
+                -- Flat gray box + centered red X (see CreatePreviewIcon) instead of a
                 -- fake spell icon -- nothing would actually render on the real bar
                 -- here. Border still draws -- only icon texture and duration/stack
                 -- text are placeholder-specific.
@@ -1279,7 +1279,7 @@ end
 --   id. cfg: the same cfg table the caller already resolved for its own field builders.
 -- Returns the outerFrame-local Y where the preview area ends -- passed straight to
 -- WrapCompensatedBody(outerFrame, returnedY) as the scroll area's top offset.
-function mod.PAB_BuildPreviewBox(outerHolder, fontFile, startY, kindName, ident, conf)
+function mod.PAB_BuildPreviewBox(outerHolder, fontFile, startY, kindName, barID, conf)
     -- Options page only: under the kept manager root the options frame pool
     -- (CludesUI_FramePool.lua) hands the next render these frames back.
     local CreateFrame = CUI._Pool.CreateFrame
@@ -1377,7 +1377,7 @@ function mod.PAB_BuildPreviewBox(outerHolder, fontFile, startY, kindName, ident,
     end
     livePreview = {
         kind = kindName,
-        id = ident,
+        id = barID,
         box = box,
         icons = icons,
         fontPath = fontFile,
@@ -1409,8 +1409,8 @@ end
 -- PAB_ReloadCustomBuffBar, PAB_ReloadCustomDebuffBar) so a currently-open preview box
 -- stays in sync with slider drags/dropdown changes without CUI_PlayerAuraBars_
 -- ManagerPages.lua needing to know the preview exists or wrap its ApplyBar() closures.
-PAB_MaybeRefreshPreview = function(kindName, ident)
-    if not (livePreview and livePreview.kind == kindName and livePreview.id == ident) then return end
+PAB_MaybeRefreshPreview = function(kindName, barID)
+    if not (livePreview and livePreview.kind == kindName and livePreview.id == barID) then return end
     -- The page was left: its root waits parked and hidden until its next
     -- render, which builds a new preview, so nothing is drawn into the hidden
     -- box meanwhile (ns._pabRoot is nil only while the root is parked).
@@ -1427,7 +1427,7 @@ PAB_MaybeRefreshPreview = function(kindName, ident)
         livePreview = nil
         return
     end
-    local conf, buffSide = ResolvePreviewCfg(kindName, ident)
+    local conf, buffSide = ResolvePreviewCfg(kindName, barID)
     if not conf then return end
 
     -- Re-derive the box's footprint from the SAME scaled grid RenderPreviewIcons is

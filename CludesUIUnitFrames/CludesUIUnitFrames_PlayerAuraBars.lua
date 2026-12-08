@@ -384,8 +384,8 @@ end
 -- the flipbooks, no Blizzard Border), so a prewarm builds only those.
 mod.PAB_GLOW_SPEC = {}
 mod.PAB_GLOW_NEED = { ants = true, flip = true }
-local function PAB_ApplyDmFx(btnFrame, skinData, style, arming)
-    local category = skinData.dmCat
+local function PAB_ApplyDmFx(btnFrame, frameData, style, arming)
+    local category = frameData.dmCat
     local e = style.fxList and PAB_FxBlockFor(style.fxList, category) or nil
 
     local Glows = CUI.Glows
@@ -402,18 +402,18 @@ local function PAB_ApplyDmFx(btnFrame, skinData, style, arming)
     -- frame to the secure engine button is not guaranteed legal (same reasoning as
     -- AuraKit's dispelHolder). Pre-making it keeps a later glow toggle to Show/Hide +
     -- StartGlow/StopGlow, which is always legal.
-    local gov = skinData.pabFxGlow
+    local gov = frameData.pabFxGlow
     if not gov then
         gov = CreateFrame("Frame", nil, btnFrame)
         gov:SetAllPoints(btnFrame)
         -- Level ladder: base border(+1) < fx border(+2) < glow(+3) < dispel ring(+4)
         -- < text(+5). The glow gets its own level, never shared with the fx border's.
-        local base = (skinData.borderHost and skinData.borderHost:GetFrameLevel())
+        local base = (frameData.borderHost and frameData.borderHost:GetFrameLevel())
             or (btnFrame:GetFrameLevel() + 1)
         gov:SetFrameLevel(base + 3)
         gov:EnableMouse(false)
         gov:Hide()
-        skinData.pabFxGlow = gov
+        frameData.pabFxGlow = gov
     end
     -- The extraInit call (arming) is the button's creation window. While any
     -- Icon Effect of this style carries a glow, the button's glow regions are
@@ -436,10 +436,10 @@ local function PAB_ApplyDmFx(btnFrame, skinData, style, arming)
     -- window or at a later restyle out of restriction (a glow block added
     -- later). Bound, every button carries the glow. Unbound, the animation
     -- plays while hidden too, so only buttons the group can ever show run one.
-    if specInfo and skinData.pabFxBound == nil then
-        skinData.pabFxBound = Glows.BindEngineHost(gov, btnFrame, skinData)
+    if specInfo and frameData.pabFxBound == nil then
+        frameData.pabFxBound = Glows.BindEngineHost(gov, btnFrame, frameData)
     end
-    if specInfo and (skinData.pabFxBound or CUI.AuraKit.ButtonCanShow(btnFrame)) then
+    if specInfo and (frameData.pabFxBound or CUI.AuraKit.ButtonCanShow(btnFrame)) then
         gov:Show()
         Glows.StartSpecGlow(gov, specInfo, sz, style.height or sz, "engine")
     else
@@ -451,23 +451,23 @@ local function PAB_ApplyDmFx(btnFrame, skinData, style, arming)
     -- container is created lazily below (non-shaped branch only) -- a shaped bar
     -- uses PP.ApplyMaskedShapeBorder instead, which owns its own child texture.
     local bSize = (e and e.borderSize) or 0
-    local owner = skinData.pabFxBdr
+    local owner = frameData.pabFxBdr
     if not owner and Pix then
         owner = CreateFrame("Frame", nil, btnFrame)
         owner:SetAllPoints(btnFrame)
-        local base = (skinData.borderHost and skinData.borderHost:GetFrameLevel())
+        local base = (frameData.borderHost and frameData.borderHost:GetFrameLevel())
             or (btnFrame:GetFrameLevel() + 1)
         owner:SetFrameLevel(base + 1)
         owner:EnableMouse(false)
         owner:Hide()
-        skinData.pabFxBdr = owner
+        frameData.pabFxBdr = owner
     end
     if bSize > 0 and owner and Pix then
         local bc = e.borderColor or { r = 0, g = 0, b = 0 }
-        if style.iconShape and style.iconShape ~= "none" and style.shapeBorderPath and skinData.shapeMask then
+        if style.iconShape and style.iconShape ~= "none" and style.shapeBorderPath and frameData.shapeMask then
             Pix:ApplyMaskedShapeBorder(
                 owner,
-                skinData.shapeMask,
+                frameData.shapeMask,
                 style.shapeBorderPath,
                 PabShapeBorderSize(bSize),
                 bc.r or 0,
@@ -517,8 +517,8 @@ end
 -- that member alone. `blocked` is the owning filter's spell map, where an explicit
 -- `false` wins. Show lane and hide lane both expand, or a hide filter carrying one id
 -- of a family would leak the rest.
-local function ExpandFamily(set, ident, blocked)
-    local fam = mod.PAB_SPELL_FAMILY and mod.PAB_SPELL_FAMILY[ident]
+local function ExpandFamily(set, spellID, blocked)
+    local fam = mod.PAB_SPELL_FAMILY and mod.PAB_SPELL_FAMILY[spellID]
     if not fam then return end
     for index = 1, #fam do
         if not (blocked and blocked[fam[index]] == false) then set[fam[index]] = true end
@@ -554,11 +554,11 @@ local function BuffBarChain(conf)
         for filterId in pairs(conf.negFilters) do
             local frame = mod.PAB_GetFilter and mod.PAB_GetFilter(filterId)
             if frame and frame.spells then
-                for ident, enabled in pairs(frame.spells) do
-                    if enabled and not mod.PAB_OtherClientSpell(frame, ident) then
+                for spellID, enabled in pairs(frame.spells) do
+                    if enabled and not mod.PAB_OtherClientSpell(frame, spellID) then
                         ex = ex or {}
-                        ex[ident] = true
-                        ExpandFamily(ex, ident, frame.spells)
+                        ex[spellID] = true
+                        ExpandFamily(ex, spellID, frame.spells)
                     end
                 end
             end

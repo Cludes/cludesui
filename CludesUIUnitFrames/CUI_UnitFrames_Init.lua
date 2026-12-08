@@ -603,8 +603,8 @@ local function InitializeFrames()
                 local lastCastVis
                 -- 10 Hz body on the shared anim ticker (see ns._cpWatchTick).
                 mod._cpWatchFn = function()
-                    local callback = playerFrame and playerFrame.Castbar
-                    local castbarBg = callback and callback:GetParent()
+                    local castbar = playerFrame and playerFrame.Castbar
+                    local castbarBg = castbar and castbar:GetParent()
                     local nowVis = castbarBg
                         and castbarBg:IsShown()
                         and saved.profile.player.showPlayerCastbar
@@ -1057,7 +1057,7 @@ local function InitializeFrames()
                 if issecretvalue(classToken) then classToken = nil end
                 -- All custom combat icons (Arcade/Dungeoneer/Classic/Cross/Circle/Square =
                 -- combat0..5) are shown exactly as authored: no class theming, no tint, no
-                -- desaturation. Standard/Class Theme below are tinted by the colour mode.
+                -- desaturation. Standard/Class Theme below are tinted by the color mode.
                 if look:find("^combat%d") then
                     combatIcon:SetTexture(COMBAT_MEDIA .. look .. ".tga")
                     combatIcon:SetTexCoord(0, 1, 0, 1)
@@ -1355,7 +1355,7 @@ local function InitializeFrames()
                     texture:SetPoint(anchor, ufStore.Health or ufStore, anchor, ox, oy)
                 end
                 -- Style "pixelsDragon": its own texture on a holder one level
-                -- above the portrait backdrop (under the text layer), centred on
+                -- above the portrait backdrop (under the text layer), centered on
                 -- and sized from the portrait. Needs a shown portrait; without
                 -- one, and under a stock style, the badge above stands in.
                 -- Built on first use.
@@ -1380,8 +1380,8 @@ local function InitializeFrames()
                         eliteDragon:Hide()
                         ufStore._eliteDragon = eliteDragon
                     end
-                    local skinData = edge:GetHeight() * mod.UF_ELITE_DRAGON_SCALE
-                    eliteDragon:SetSize(skinData, skinData)
+                    local dragonH = edge:GetHeight() * mod.UF_ELITE_DRAGON_SCALE
+                    eliteDragon:SetSize(dragonH, dragonH)
                 end
                 ufStore._eliteDragonOn = useDragon and true or false
                 _eliteArmEvents()
@@ -1460,7 +1460,7 @@ local function InitializeFrames()
             if atlasName then
                 local pvpMode = cfg.factionIndicatorPvP or "dim"
                 if pvpMode ~= "ignore" then
-                    -- Unreadable counts as flagged: never hide or grey on a guess.
+                    -- Unreadable counts as flagged: never hide or gray on a guess.
                     local pvp = UnitIsPVP(unitToken)
                     local unflagged = not issecretvalue(pvp) and not pvp
                     if unflagged and pvpMode == "only" then atlasName = nil end
@@ -1558,7 +1558,7 @@ local function InitializeFrames()
                 local texture = ufStore._factionIndicator
                 texture:SetSize(sz, sz)
                 texture:ClearAllPoints()
-                -- Never centred on a hidden backdrop (ns.UF_PortraitShown).
+                -- Never centered on a hidden backdrop (ns.UF_PortraitShown).
                 if
                     place == "portrait"
                     and mod.UF_PortraitShown(prefs)

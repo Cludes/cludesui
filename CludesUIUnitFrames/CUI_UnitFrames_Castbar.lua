@@ -491,8 +491,8 @@ end
 -- backdrop's shape mask still clips them. Built through the options page pool
 -- (the preview shares this), which also hands a pooled texture back to its
 -- own frame on reset.
-local function MoveDecoration(texture, hostFrame)
-    if texture and texture:GetParent() ~= hostFrame then texture:SetParent(hostFrame) end
+local function MoveDecoration(texture, parent)
+    if texture and texture:GetParent() ~= parent then texture:SetParent(parent) end
 end
 local function CastIconPortraitOverlay(edge, enabled)
     local overlayFrame = edge._castIconOverlay
@@ -507,10 +507,10 @@ local function CastIconPortraitOverlay(edge, enabled)
     elseif not overlayFrame then
         return
     end
-    local hostFrame = enabled and overlayFrame or edge
+    local host = enabled and overlayFrame or edge
     MoveDecoration(edge._shapeBorderTex, enabled and overlayFrame or edge._ringHome or edge)
-    MoveDecoration(edge._innerShadow, hostFrame)
-    MoveDecoration(edge._outerRing, hostFrame)
+    MoveDecoration(edge._innerShadow, host)
+    MoveDecoration(edge._outerRing, host)
 end
 
 -- Show Icon on Portrait: lays the cast icon over the portrait backdrop bd, or
@@ -727,7 +727,7 @@ local function ApplyUnitFrameCastColor(castBar)
     -- Zero-alloc: values flow as scalars instead of building up to three throwaway
     -- color tables per call (two default literals + the blended kick tint).
     local red, green, blue
-    -- Base fill colour (what ReloadFrames gives the StatusBar), before the kick blend.
+    -- Base fill color (what ReloadFrames gives the StatusBar), before the kick blend.
     local br, bgTex, bb
     if prefs and prefs.castbarClassColored and hostUnit == "player" then
         local _, classToken = UnitClass(hostUnit)
@@ -752,9 +752,9 @@ local function ApplyUnitFrameCastColor(castBar)
     end
     local uc = (prefs and prefs.castbarUninterruptibleColor) or UF_UNINTERRUPT_GREY
     if not castBar._blizzCast then
-        -- Uninterruptible colour folded into the textured tint layer and the base
+        -- Uninterruptible color folded into the textured tint layer and the base
         -- fill under it (the nameplates' approach): the texture stays visible and
-        -- its transparent pixels cannot show the interruptible colour. The flat
+        -- its transparent pixels cannot show the interruptible color. The flat
         -- shield wash below would cover the texture. The fold is secret-safe.
         local ev = C_CurveUtil.EvaluateColorValueFromBoolean
         local uninterruptible = GetCastbarUninterruptible(castBar)
@@ -783,8 +783,8 @@ local function ApplyUnitFrameCastColor(castBar)
     castBar._shieldOff = nil
     castBar.castTintLayer:SetVertexColor(red, green, blue)
     if castBar._shieldedTint then
-        -- Uninterruptible overlay colour (defaults to grey). Its alpha is toggled
-        -- from the secret "not interruptible" flag, so the colour is always set and
+        -- Uninterruptible overlay color (defaults to gray). Its alpha is toggled
+        -- from the secret "not interruptible" flag, so the color is always set and
         -- only becomes visible on uninterruptible casts. Only Blizzard Style
         -- (tint layer hidden) still uses this wash.
         -- Explicit vertex alpha: Midnight's 3-arg SetVertexColor leaves the
@@ -1023,17 +1023,17 @@ local _ufCastColorTicker
 local ufKickWatcher = CreateFrame("Frame")
 ufKickWatcher:SetScript("OnEvent", function(_, evt)
     if evt == "SPELL_UPDATE_COOLDOWN" or evt == "SPELL_UPDATE_USABLE" then
-        for callback in pairs(mod._castingCastbars) do
-            if callback:IsShown() and callback.__owner and callback.__owner._cuiUnit then
-                ApplyUnitFrameCastColor(callback)
+        for castbar in pairs(mod._castingCastbars) do
+            if castbar:IsShown() and castbar.__owner and castbar.__owner._cuiUnit then
+                ApplyUnitFrameCastColor(castbar)
                 -- Light refresh once the kick bars are set up; re-run the full geometry/
                 -- fill setup only when not shown (kick learned mid-cast, CD info late,
                 -- toggle flipped on). Stops SetFillStyle from re-minting the inner fill
                 -- textures every cooldown event, which re-snapped them to the pixel grid.
-                if callback.kickPositioner and not callback.kickPositioner:IsShown() then
-                    UpdateUnitFrameKickTick(callback)
+                if castbar.kickPositioner and not castbar.kickPositioner:IsShown() then
+                    UpdateUnitFrameKickTick(castbar)
                 else
-                    RefreshUnitFrameKickTick(callback)
+                    RefreshUnitFrameKickTick(castbar)
                 end
             end
         end
@@ -1050,8 +1050,8 @@ local function NotifyCastbarStarted(castBar)
         ufKickWatcher:RegisterEvent("SPELL_UPDATE_USABLE")
         if KickSpell() and not _ufCastColorTicker then
             _ufCastColorTicker = C_Timer.NewTicker(0.2, function()
-                for callback in pairs(mod._castingCastbars) do
-                    if callback:IsShown() then ApplyUnitFrameCastColor(callback) end
+                for castbar in pairs(mod._castingCastbars) do
+                    if castbar:IsShown() then ApplyUnitFrameCastColor(castbar) end
                 end
             end)
         end
@@ -1136,13 +1136,13 @@ local function CreateCastBar(widget, unitToken, prefs)
     textOverlay:SetAllPoints(castBar)
     textOverlay:SetFrameLevel(widget:GetFrameLevel() + 11)
 
-    local textValue = textOverlay:CreateFontString(nil, "OVERLAY")
-    SetFSFont(textValue, prefs.castSpellNameSize or 11)
-    textValue:SetJustifyH("LEFT")
-    textValue:SetWordWrap(false)
-    textValue:SetMaxLines(1)
-    textValue:SetTextColor(1, 1, 1)
-    castBar.Text = textValue
+    local text = textOverlay:CreateFontString(nil, "OVERLAY")
+    SetFSFont(text, prefs.castSpellNameSize or 11)
+    text:SetJustifyH("LEFT")
+    text:SetWordWrap(false)
+    text:SetMaxLines(1)
+    text:SetTextColor(1, 1, 1)
+    castBar.Text = text
 
     local timeText = textOverlay:CreateFontString(nil, "OVERLAY")
     SetFSFont(timeText, prefs.castDurationSize or 10)
@@ -1166,58 +1166,58 @@ local function CreateCastBar(widget, unitToken, prefs)
     -- element shares that side (center is never pushed). Spell name hides on side
     -- "none"; target/duration visibility rides _showTarget/_showDuration (their
     -- dropdown "None" clears those flags).
-    local function LayoutCastTextZones(callback)
-        local barW = callback:GetWidth()
+    local function LayoutCastTextZones(castbar)
+        local barW = castbar:GetWidth()
         -- Secret under aura restriction when the bar rides the aura block
         -- (Blizzard Style): keep the out-of-combat layout, the width is fixed.
         if issecretvalue(barW) then return end
         if not barW or barW <= 0 then return end
         -- +5px so the timer text has a little extra room before it truncates.
-        local timerW = (callback._durationSize or 10) * 2.2 + 5
-        local showDur = callback._showDuration ~= false
-        local nameSide = callback._nameSide or "left"
-        local tgtSide = callback._tgtSide or "right"
-        local durSide = callback._durSide or "right"
+        local timerW = (castbar._durationSize or 10) * 2.2 + 5
+        local showDur = castbar._showDuration ~= false
+        local nameSide = castbar._nameSide or "left"
+        local tgtSide = castbar._tgtSide or "right"
+        local durSide = castbar._durSide or "right"
         local textW = barW * 0.42
         -- The 42% reserves the opposite half for the cast target. When this unit never
         -- shows a target (boss frames: showCastTarget false with no UI to enable it)
         -- the name owns the row and gets 80% before truncating.
-        local nameW = (callback._showTarget == false) and (barW * 0.80) or textW
+        local nameW = (castbar._showTarget == false) and (barW * 0.80) or textW
         -- Show Full Spell Name: the name gets the whole row less the duration's
         -- slot (both sides when centered) and a shown target's slot, and
         -- shrinks to fit it (cb:_fitSpellName after each cast start).
-        if callback._fitName then
+        if castbar._fitName then
             nameW = barW - 8 - (showDur and timerW * (nameSide == "center" and 2 or 1) or 0)
-            if not callback._combineNT and callback.Target:IsShown() and tgtSide ~= nameSide then
+            if not castbar._combineNT and castbar.Target:IsShown() and tgtSide ~= nameSide then
                 nameW = nameW - textW
             end
             if nameW < 20 then nameW = 20 end
         end
         -- Combine Spell Name and Target suppresses the target element, so the combined
         -- name owns the row and gets the wide budget.
-        callback.Text:ClearAllPoints()
+        castbar.Text:ClearAllPoints()
         if nameSide == "none" then
-            callback.Text:Hide()
+            castbar.Text:Hide()
         else
             local pt, xb, jh = mod.GetCastTextAnchor(nameSide, showDur and durSide == nameSide, timerW, false)
-            callback.Text:SetWidth((callback._combineNT and not callback._fitName) and (barW * 0.80) or nameW)
-            callback.Text:SetJustifyH(jh)
-            callback.Text:SetPoint(
+            castbar.Text:SetWidth((castbar._combineNT and not castbar._fitName) and (barW * 0.80) or nameW)
+            castbar.Text:SetJustifyH(jh)
+            castbar.Text:SetPoint(
                 pt,
-                callback,
+                castbar,
                 pt,
-                xb + (callback._nameOX or 0),
-                1 + (callback._nameOY or 0)
+                xb + (castbar._nameOX or 0),
+                1 + (castbar._nameOY or 0)
             )
-            callback.Text:Show()
+            castbar.Text:Show()
         end
         -- Spell target; visibility is handled by _showTarget / hasTarget elsewhere.
         do
             local pt, xb, jh = mod.GetCastTextAnchor(tgtSide, showDur and durSide == tgtSide, timerW, false)
-            callback.Target:ClearAllPoints()
-            callback.Target:SetWidth(textW)
-            callback.Target:SetJustifyH(jh)
-            callback.Target:SetPoint(pt, callback, pt, xb + (callback._tgtOX or 0), (callback._tgtOY or 0))
+            castbar.Target:ClearAllPoints()
+            castbar.Target:SetWidth(textW)
+            castbar.Target:SetJustifyH(jh)
+            castbar.Target:SetPoint(pt, castbar, pt, xb + (castbar._tgtOX or 0), (castbar._tgtOY or 0))
         end
         -- Duration/timer: side is only "left"/"right"; visibility via _showDuration.
         -- Its box is wider than the room it reserves (timerW), up to half the
@@ -1226,15 +1226,15 @@ local function CreateCastBar(widget, unitToken, prefs)
         -- of being cut off.
         do
             local pt, xb, jh = mod.GetCastTextAnchor(durSide, false, timerW, true)
-            callback.Time:ClearAllPoints()
-            callback.Time:SetWidth(math.max(timerW * 2.5, barW * 0.5))
-            callback.Time:SetJustifyH(jh)
-            callback.Time:SetPoint(pt, callback, pt, xb + (callback._durOX or 0), (callback._durOY or 0))
+            castbar.Time:ClearAllPoints()
+            castbar.Time:SetWidth(math.max(timerW * 2.5, barW * 0.5))
+            castbar.Time:SetJustifyH(jh)
+            castbar.Time:SetPoint(pt, castbar, pt, xb + (castbar._durOX or 0), (castbar._durOY or 0))
         end
         -- Re-flow so a live JustifyH change takes effect on already-rendered text.
-        mod.ReflowFontString(callback.Text)
-        mod.ReflowFontString(callback.Target)
-        mod.ReflowFontString(callback.Time)
+        mod.ReflowFontString(castbar.Text)
+        mod.ReflowFontString(castbar.Target)
+        mod.ReflowFontString(castbar.Time)
     end
     castBar._durationSize = prefs.castDurationSize or 10
     castBar._nameOX = prefs.castSpellNameX or 0
@@ -1322,7 +1322,7 @@ local function CreateCastBar(widget, unitToken, prefs)
             self.castTintLayer:SetAlpha(self._fillOp or 1)
             self._castTintOn = true
             ApplyUnitFrameCastColor(self)
-            -- Blizzard Style: the fill art is its own colour, per cast kind.
+            -- Blizzard Style: the fill art is its own color, per cast kind.
             if self._blizzCast then
                 self.castTintLayer:SetAlpha(0)
                 self._castTintOn = nil
@@ -1384,8 +1384,8 @@ local function CreateCastBar(widget, unitToken, prefs)
         -- two-secret test resolves by where the marker texture edge lands -- when the
         -- kick will NOT be ready in time the fill anchors cross to zero width and it
         -- self-hides with no Lua branch on a secret. ARTWORK sublevel 1 (created after
-        -- castTintLayer so it draws above the fill colour) sits below the cast text
-        -- (OVERLAY) and the uninterruptible grey (sublevel 2). Anchors are (re)applied
+        -- castTintLayer so it draws above the fill color) sits below the cast text
+        -- (OVERLAY) and the uninterruptible gray (sublevel 2). Anchors are (re)applied
         -- per cast in UpdateUnitFrameKickTick.
         local kickReadyFill = castBar:CreateTexture(nil, "ARTWORK", nil, 1)
         kickReadyFill:SetColorTexture(1, 1, 1, 1)
@@ -1827,9 +1827,9 @@ end
 function mod.UF_ApplyGamepadCastbar(padOn)
     local cfg = saved and saved.profile and saved.profile.player
     local widget = frameList.player
-    local callback = widget and widget.Castbar
+    local castbar = widget and widget.Castbar
     local wanted = (
-        callback
+        castbar
         and cfg
         and cfg.showPlayerCastbar
         and cfg.castbarGamepadHide == true
@@ -1854,11 +1854,11 @@ function mod.UF_ApplyGamepadCastbar(padOn)
     if hide == (mod._ufCastPadHidden == true) then return end
     mod._ufCastPadHidden = hide
     ApplyBlizzCastbarState()
-    if not callback then return end
-    local castBack = callback:GetParent()
+    if not castbar then return end
+    local castBack = castbar:GetParent()
     if hide then
         mod.SetCastbarElement(widget, false)
-        callback:Hide()
+        castbar:Hide()
         if castBack then castBack:Hide() end
         return
     end
@@ -1872,7 +1872,7 @@ function mod.UF_ApplyGamepadCastbar(padOn)
     -- holder is a child of the frame, so a hidden frame draws nothing.
     mod.SetCastbarElement(widget, true)
     if castBack then
-        if cfg.castbarHideWhenInactive and not callback:IsShown() then
+        if cfg.castbarHideWhenInactive and not castbar:IsShown() then
             castBack:Hide()
         else
             castBack:Show()

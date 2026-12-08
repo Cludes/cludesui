@@ -45,7 +45,7 @@ mod.UF_BLIZZ = {
         hit = { 6, 0, 4, 9 },
         side = "left",
         -- Insets from the stock box to the visible art (the 198x71 atlas is
-        -- centred in the box; measured from its alpha): what auras, anchors and
+        -- centered in the box; measured from its alpha): what auras, anchors and
         -- the unlock mover line up with.
         vis = { l = 20, r = 18, t = 16.5, b = 15.5 },
         -- Transparent rows above / below the visible art (the options preview
@@ -244,7 +244,7 @@ mod.UF_KITS.classic = {
         merge = { t = 48 / 128, b = 62 / 128, src = 46 / 128, srcB = 48 / 128, x = 147 / 256 },
         name = { point = "CENTER", x = 34, y = 15, w = 100, justify = "CENTER" },
         -- Level number in the ring under the portrait. The ring is an oval
-        -- in the sheet (28 wide, 24 tall) centred 35.6 from the frame's left
+        -- in the sheet (28 wide, 24 tall) centered 35.6 from the frame's left
         -- and 31.4 up from its bottom, measured on the client's own render;
         -- the box sits half a unit right and under that so the digits' ink,
         -- which rides a little above and left of its box's middle, lands
@@ -328,7 +328,7 @@ mod.UF_KITS.classic = {
         power = { x = 23, y = 56, w = 119, h = 12 },
         merge = { t = 48 / 128, b = 62 / 128, src = 46 / 128, srcB = 48 / 128, x = 147 / 256 },
         -- The name plaque behind the name, tinted by the unit's selection
-        -- colour, under the art (the art's name window shows it).
+        -- color, under the art (the art's name window shows it).
         rep = {
             art = {
                 key = "c-namebg",
@@ -342,7 +342,7 @@ mod.UF_KITS.classic = {
             below = true,
         },
         name = { point = "CENTER", x = -34, y = 15, w = 100, justify = "CENTER" },
-        -- The player ring's measured centre, mirrored.
+        -- The player ring's measured center, mirrored.
         level = { point = "CENTER", relPoint = "BOTTOMRIGHT", x = -36, y = 30.5, justify = "CENTER" },
     },
     -- Target-of-target / focus-target.
@@ -436,9 +436,9 @@ do
 end
 -- WoW Forever (a Blizzard Style variant, Forever client only): the stock kit,
 -- whose atlas names the client already paints with its Forever art, plus the
--- Forever layout -- the bars in the Forever art's tracks, the names centred
+-- Forever layout -- the bars in the Forever art's tracks, the names centered
 -- on their strips, the level in a round badge at the frame's bottom corner
--- (the target's skull centred in it, the target name widened into the strip
+-- (the target's skull centered in it, the target name widened into the strip
 -- the level left), the PvP crest below the portrait, Forever's dragon
 -- offsets and the silver-winged dragon on rares too. The badge hangs below
 -- the art, so the visible bottom edge (auras, cast bar, mover) is the
@@ -453,7 +453,7 @@ function mod.UF_ForeverKit()
     -- sides (the art's dark inner line and bevel covered): the bar takes the
     -- rect inside the rim, and its mask is stretched so the mask's opening
     -- (cols l..r, rows t..b of its mw x mh file) covers exactly that rect.
-    -- The player art is centred half a unit down the box, so its rows fall
+    -- The player art is centered half a unit down the box, so its rows fall
     -- on halves.
     local function FitBarArt(barFrame, posX, posY, wid, hgt, left, right, top, bottom, mw, mh)
         local kx, ky = wid / (right - left + 1), hgt / (bottom - top + 1)
@@ -853,7 +853,7 @@ function mod.UF_BlizzGeom(widget)
     return widget._blizzGeom or mod.UF_BlizzResolve(widget)
 end
 -- Visible art edges under the style: the frame is the stock box, whose art is
--- centred inside it with transparent padding round the visible frame (about
+-- centered inside it with transparent padding round the visible frame (about
 -- 20px each side and 16px above/below on the full frames). Returns the insets
 -- from the box edges to the visible art -- left, right, top, bottom, in the
 -- frame's units -- or nil while the style is off. A mirrored small frame
@@ -875,7 +875,7 @@ end
 -- stock spell bar does and rides the rows engine-side: an engine aura
 -- container's geometry is a secret value under aura restriction, so the
 -- stack's extent can only ever be followed by anchoring, never read. The
--- block is the box's width so its centre is the frame's centre, which the
+-- block is the box's width so its center is the frame's center, which the
 -- anchor math works from. Created once per frame, only under the style.
 -- An engine aura container refuses any dependent that would silently inherit
 -- its layout aspect ("Anchoring disallowed as dependent object would inherit
@@ -1068,8 +1068,8 @@ function mod.UF_SetMask(texture, maskTex)
     texture:AddMaskTexture(maskTex)
 end
 -- Health + power bars: the user's own Bar Texture stays on the fills (the
--- stock fill art is pre-coloured and would darken every chosen colour), so
--- colours, gradients, opacity and textures render exactly as on the CUI
+-- stock fill art is pre-coloured and would darken every chosen color), so
+-- colors, gradients, opacity and textures render exactly as on the CUI
 -- look; the stock rounded masks shape the fills AND the CUI bar backgrounds,
 -- so Bar Background keeps working inside the stock track. Masks are
 -- (re)seated after every texture swap (a swap replaces the fill object), so
@@ -1172,7 +1172,7 @@ function mod.UF_ApplyBlizzBarArt(widget)
     end
 end
 
--- Paints the frame art (one texture on the art frame, centred) from the
+-- Paints the frame art (one texture on the art frame, centered) from the
 -- atlas sheet; a mirrored small frame samples the sheet flipped. The extras
 -- (type strip, dragon) draw above it on higher sublevels.
 -- Hide Power Bar: the art goes on in four pieces of its own sheet, so the
@@ -1188,13 +1188,13 @@ end
 -- window rows on the classic sheets); b may also sit on the window's rim,
 -- whose edge the art draws soft anyway. keepLeft: the ring lies left of x;
 -- unset, the bars lie on the sheet's columns before x (the classic sheets,
--- whose player frame samples its sheet flipped). The art is centred on the
+-- whose player frame samples its sheet flipped). The art is centered on the
 -- frame plus (ax, ay), w x h, from sheet coords l, r, t, b.
-local function PlaceArtPiece(texture, widget, file, leftX, topY, x0, x1, y0, y1, u0, u1, v0, v1)
+local function PlaceArtPiece(texture, widget, file, originX, originY, x0, x1, y0, y1, u0, u1, v0, v1)
     texture:SetTexture(file)
     texture:SetTexCoord(u0, u1, v0, v1)
     texture:ClearAllPoints()
-    texture:SetPoint("TOPLEFT", widget, "CENTER", leftX + x0, topY - y0)
+    texture:SetPoint("TOPLEFT", widget, "CENTER", originX + x0, originY - y0)
     texture:SetSize(x1 - x0, y1 - y0)
     texture:Show()
 end
@@ -1215,15 +1215,15 @@ function mod.UF_PaintArtCut(
     keepLeft
 )
     -- Art-local spans (y down from the art's top) and the art's top-left off
-    -- the frame's centre.
+    -- the frame's center.
     local y0 = (cut.t - top) / (bottom - top) * hgt
     local y1 = (cut.b - top) / (bottom - top) * hgt
     local xs = (cut.x - left) / (right - left) * wid
-    local leftX, topY = ax - wid / 2, ay + hgt / 2
+    local originX, originY = ax - wid / 2, ay + hgt / 2
     local du = (right - left) / wid
     -- The art's own texture draws the rows above the band.
-    PlaceArtPiece(artTex, widget, file, leftX, topY, 0, wid, 0, y0, left, right, top, cut.t)
-    PlaceArtPiece(pieces[1], widget, file, leftX, topY, 0, wid, y1, hgt, left, right, cut.b, bottom)
+    PlaceArtPiece(artTex, widget, file, originX, originY, 0, wid, 0, y0, left, right, top, cut.t)
+    PlaceArtPiece(pieces[1], widget, file, originX, originY, 0, wid, y1, hgt, left, right, cut.b, bottom)
     -- The sheet's columns past x lie right of xs, or left of it on an art
     -- sampled flipped (the classic player frame's).
     if keepLeft == nil then keepLeft = right < left end
@@ -1237,8 +1237,8 @@ function mod.UF_PaintArtCut(
         pieces[2],
         widget,
         file,
-        leftX,
-        topY,
+        originX,
+        originY,
         kx0,
         kx1,
         y0,
@@ -1252,8 +1252,8 @@ function mod.UF_PaintArtCut(
         pieces[3],
         widget,
         file,
-        leftX,
-        topY,
+        originX,
+        originY,
         cx0,
         cx1,
         y0,
@@ -1410,14 +1410,14 @@ function mod.UF_BlizzBarShadow(barFrame, maskTex, hgt)
         end
         sh._mask = maskTex
     end
-    local topY, bottom, ends =
+    local top, bottom, ends =
         math.max(2, math.floor(hgt * 0.2)),
         math.max(1, math.floor(hgt * 0.1)),
         math.max(2, math.floor(hgt * 0.15))
     sh[1]:ClearAllPoints()
     sh[1]:SetPoint("TOPLEFT", barFrame, "TOPLEFT", 0, 0)
     sh[1]:SetPoint("TOPRIGHT", barFrame, "TOPRIGHT", 0, 0)
-    sh[1]:SetHeight(topY)
+    sh[1]:SetHeight(top)
     sh[2]:ClearAllPoints()
     sh[2]:SetPoint("BOTTOMLEFT", barFrame, "BOTTOMLEFT", 0, 0)
     sh[2]:SetPoint("BOTTOMRIGHT", barFrame, "BOTTOMRIGHT", 0, 0)
@@ -1718,7 +1718,7 @@ end
 -- Level number in the frame's level circle, as the stock frames draw it:
 -- the stock number font at the stock spot (the right end of the player
 -- art's name bar, the left end of the target art's type strip), gold, green
--- while the player is level-scaled, the creature difficulty colour on an
+-- while the player is level-scaled, the creature difficulty color on an
 -- attackable target, and the stock skull for a level the client will not
 -- tell. One FontString per full frame on its own host above the bars,
 -- refreshed by a shared event frame created with the first frame (nothing
@@ -1777,8 +1777,8 @@ function mod.UF_BlizzLevelPass(widget)
     -- Same face, outline and shadow as the unit name (and its size, unless
     -- the level has its own): the name's font object first (it carries the
     -- shadow), then its face. A name on a font family gives its roman member's
-    -- face, the chosen font, whatever script the name holds. The colour keeps
-    -- the stock rules (set as an instance text colour, never vertex-only).
+    -- face, the chosen font, whatever script the name holds. The color keeps
+    -- the stock rules (set as an instance text color, never vertex-only).
     local lt = widget.LeftText
     if lt then
         local fo = lt:GetFontObject()
@@ -1793,7 +1793,7 @@ function mod.UF_BlizzLevelPass(widget)
     local ox, oy = (cfg and cfg.blizzLevelX) or 0, (cfg and cfg.blizzLevelY) or 0
     -- WoW Forever: the level sits in a round badge at the frame's bottom
     -- corner, which the level's own offsets move as a whole; the number and
-    -- the skull centre on it (a fixed size, so a missing atlas keeps the spot).
+    -- the skull center on it (a fixed size, so a missing atlas keeps the spot).
     local rel, B = widget, Geom.badge
     if B then
         local badge = widget._blizzLevelBadge
@@ -1954,42 +1954,42 @@ end
 
 -- Cast bar fill per cast kind ("cast" | "channel"); one field test when the
 -- style is off, memoized per bar.
-function mod.UF_SetBlizzCastFill(callback, kind)
-    if not callback or not callback._blizzCast then return end
+function mod.UF_SetBlizzCastFill(castbar, kind)
+    if not castbar or not castbar._blizzCast then return end
     kind = kind or "cast"
-    if callback._blizzFillKind == kind then return end
+    if castbar._blizzFillKind == kind then return end
     local atlasName = mod.UF_BlizzAtlas(mod.UF_CAST_BLIZZ[kind] or mod.UF_CAST_BLIZZ.cast)
     if not atlasName then return end
-    callback._blizzFillKind = kind
-    callback:GetStatusBarTexture():SetAtlas(atlasName)
+    castbar._blizzFillKind = kind
+    castbar:GetStatusBarTexture():SetAtlas(atlasName)
 end
 -- Spell name into the text box under the bar (honouring its side + offsets).
-function mod.UF_BlizzCastText(callback)
-    local box = callback and callback._blizzTextBox
-    if not box or not box:IsShown() or not callback.Text then return end
-    if callback._nameSide == "none" then return end
+function mod.UF_BlizzCastText(castbar)
+    local box = castbar and castbar._blizzTextBox
+    if not box or not box:IsShown() or not castbar.Text then return end
+    if castbar._nameSide == "none" then return end
     -- The box spans the bar (not the holder: an in-width icon takes part of
     -- the holder), so the name's width follows the bar.
-    local wid = callback:GetWidth()
+    local wid = castbar:GetWidth()
     -- Secret under aura restriction when the holder rides the aura block:
     -- keep the out-of-combat layout (the width is fixed in combat).
     if issecretvalue(wid) then return end
     wid = wid or 0
-    callback.Text:ClearAllPoints()
-    local edgeSide = callback._nameSide or "left"
-    local ox, oy = callback._nameOX or 0, callback._nameOY or 0
+    castbar.Text:ClearAllPoints()
+    local edgeSide = castbar._nameSide or "left"
+    local ox, oy = castbar._nameOX or 0, castbar._nameOY or 0
     if edgeSide == "right" then
-        callback.Text:SetJustifyH("RIGHT")
-        callback.Text:SetPoint("RIGHT", box, "RIGHT", -8 + ox, oy)
+        castbar.Text:SetJustifyH("RIGHT")
+        castbar.Text:SetPoint("RIGHT", box, "RIGHT", -8 + ox, oy)
     elseif edgeSide == "center" then
-        callback.Text:SetJustifyH("CENTER")
-        callback.Text:SetPoint("CENTER", box, "CENTER", ox, oy)
+        castbar.Text:SetJustifyH("CENTER")
+        castbar.Text:SetPoint("CENTER", box, "CENTER", ox, oy)
     else
-        callback.Text:SetJustifyH("LEFT")
-        callback.Text:SetPoint("LEFT", box, "LEFT", 8 + ox, oy)
+        castbar.Text:SetJustifyH("LEFT")
+        castbar.Text:SetPoint("LEFT", box, "LEFT", 8 + ox, oy)
     end
-    if wid > 20 then callback.Text:SetWidth(wid - 16) end
-    mod.ReflowFontString(callback.Text)
+    if wid > 20 then castbar.Text:SetWidth(wid - 16) end
+    mod.ReflowFontString(castbar.Text)
 end
 -- Cast icon under the style: a square spanning the bar and the stock text
 -- box under it (the box hangs 13px below the bar while the spell name
@@ -1998,18 +1998,18 @@ end
 -- the user's offsets, so its top lines up with the bar and its bottom with
 -- the box. Inputs are the ones LayoutCastbarIcon stamped; the only rect read
 -- is the holder's explicit height (plain on every anchor chain).
-function mod.UF_BlizzCastIcon(callback)
-    local ico = callback and callback._iconFrame
-    local owner = callback and callback:GetParent()
+function mod.UF_BlizzCastIcon(castbar)
+    local ico = castbar and castbar._iconFrame
+    local owner = castbar and castbar:GetParent()
     if not ico or not owner then return end
     -- The configured height LayoutCastbarIcon stamped (the holder's own rect
     -- reads back secret while it rides the aura block).
-    local hostH = callback._icoSide or owner:GetHeight()
+    local hostH = castbar._icoSide or owner:GetHeight()
     if issecretvalue(hostH) or not hostH or hostH <= 0 then return end
-    local box = callback._blizzTextBox
+    local box = castbar._blizzTextBox
     local edgeSide = hostH + ((box and box:IsShown()) and 13 or 0)
-    local inWidth, onRight = callback._icoInWidth, callback._icoOnRight
-    local offX, offY = callback._icoOffX or 0, callback._icoOffY or 0
+    local inWidth, onRight = castbar._icoInWidth, castbar._icoOnRight
+    local offX, offY = castbar._icoOffX or 0, castbar._icoOffY or 0
     ico:ClearAllPoints()
     ico:SetSize(edgeSide, edgeSide)
     if inWidth then
@@ -2020,13 +2020,13 @@ function mod.UF_BlizzCastIcon(callback)
         end
         -- The bar takes the rest of the footprint (LayoutCastbarIcon inset it
         -- by the CUI square; this icon is wider).
-        callback:ClearAllPoints()
+        castbar:ClearAllPoints()
         if onRight then
-            Pix.Point(callback, "TOPLEFT", owner, "TOPLEFT", 0, 0)
-            Pix.Point(callback, "BOTTOMRIGHT", owner, "BOTTOMRIGHT", -edgeSide, 0)
+            Pix.Point(castbar, "TOPLEFT", owner, "TOPLEFT", 0, 0)
+            Pix.Point(castbar, "BOTTOMRIGHT", owner, "BOTTOMRIGHT", -edgeSide, 0)
         else
-            Pix.Point(callback, "TOPLEFT", owner, "TOPLEFT", edgeSide, 0)
-            Pix.Point(callback, "BOTTOMRIGHT", owner, "BOTTOMRIGHT", 0, 0)
+            Pix.Point(castbar, "TOPLEFT", owner, "TOPLEFT", edgeSide, 0)
+            Pix.Point(castbar, "BOTTOMRIGHT", owner, "BOTTOMRIGHT", 0, 0)
         end
     elseif onRight then
         Pix.Point(ico, "TOPLEFT", owner, "TOPRIGHT", offX, offY)
@@ -2035,16 +2035,16 @@ function mod.UF_BlizzCastIcon(callback)
     end
 end
 -- Cast bar: stock background, fill art, frame and text box; the CUI tint
--- layer stays off (the fill art is its own colour). Border and icon frame go.
-function mod.UF_ApplyBlizzCastbar(callback)
-    if not callback then return end
+-- layer stays off (the fill art is its own color). Border and icon frame go.
+function mod.UF_ApplyBlizzCastbar(castbar)
+    if not castbar then return end
     -- The stock chrome owns the frame: a Custom Border Style host stays hidden.
-    if callback._cbBorder then callback._cbBorder:Hide() end
-    local owner = callback:GetParent()
+    if castbar._cbBorder then castbar._cbBorder:Hide() end
+    local owner = castbar:GetParent()
     local CK = mod.UF_BLIZZ.cast
     if CK then
         -- Classic kit: the vanilla cast bar frame round the user's own fill
-        -- and colours; no stock background, fill art or text box (the spell
+        -- and colors; no stock background, fill art or text box (the spell
         -- name stays on the bar in its CUI zone). The frame is the shared
         -- nine-slice anchored to the HOLDER's corners (bar plus icon: the
         -- icon is part of the bar under this kit and sits inside the frame's
@@ -2052,48 +2052,48 @@ function mod.UF_ApplyBlizzCastbar(callback)
         -- the holder above the bar and the icon (both holder +1) and under
         -- the text overlay, so the rim overlaps the icon's edges as it does
         -- the fill's.
-        callback._blizzCast = nil
-        Pix.HideBorder(callback)
-        if not callback._blizzFrame and owner then
+        castbar._blizzCast = nil
+        Pix.HideBorder(castbar)
+        if not castbar._blizzFrame and owner then
             local artFrame = CreateFrame("Frame", nil, owner)
             artFrame:SetAllPoints(owner)
             artFrame:EnableMouse(false)
             artFrame:SetFrameLevel(owner:GetFrameLevel() + 3)
-            callback._classicArt = artFrame
+            castbar._classicArt = artFrame
             local fr = artFrame:CreateTexture(nil, "OVERLAY", nil, 2)
             UnsnapTex(fr)
-            callback._blizzFrame = fr
+            castbar._blizzFrame = fr
         end
-        if callback._blizzFrame then
-            mod.UF_SeatClassicCastFrame(callback._blizzFrame, owner, nil, callback._classicPct)
+        if castbar._blizzFrame then
+            mod.UF_SeatClassicCastFrame(castbar._blizzFrame, owner, nil, castbar._classicPct)
         end
-        local ico = callback._iconFrame
+        local ico = castbar._iconFrame
         if ico then
             Pix.HideBorder(ico)
             if ico._bg then ico._bg:Hide() end
-            if callback.Icon then
-                callback.Icon:ClearAllPoints()
-                callback.Icon:SetAllPoints(ico)
+            if castbar.Icon then
+                castbar.Icon:ClearAllPoints()
+                castbar.Icon:SetAllPoints(ico)
             end
         end
-        if callback.Icon then callback.Icon:SetTexCoord(0, 1, 0, 1) end
-        mod.UF_BlizzCastIcon(callback)
-        if callback._layoutTextZones then callback:_layoutTextZones() end
+        if castbar.Icon then castbar.Icon:SetTexCoord(0, 1, 0, 1) end
+        mod.UF_BlizzCastIcon(castbar)
+        if castbar._layoutTextZones then castbar:_layoutTextZones() end
         return
     end
-    callback._blizzCast = true
-    callback._blizzFillKind = nil
-    callback:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
-    local fillTex = callback:GetStatusBarTexture()
+    castbar._blizzCast = true
+    castbar._blizzFillKind = nil
+    castbar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+    local fillTex = castbar:GetStatusBarTexture()
     if fillTex then
         fillTex:SetHorizTile(false)
         UnsnapTex(fillTex)
     end
-    mod.UF_SetBlizzCastFill(callback, callback.channeling and "channel" or "cast")
-    callback:SetStatusBarColor(1, 1, 1, callback._fillOp or 1)
-    if callback.castTintLayer then
-        callback.castTintLayer:SetAlpha(0)
-        callback._castTintOn = nil
+    mod.UF_SetBlizzCastFill(castbar, castbar.channeling and "channel" or "cast")
+    castbar:SetStatusBarColor(1, 1, 1, castbar._fillOp or 1)
+    if castbar.castTintLayer then
+        castbar.castTintLayer:SetAlpha(0)
+        castbar._castTintOn = nil
     end
     if owner and owner._bgTex then
         -- A bar texture, not frame chrome: the retail background under
@@ -2104,71 +2104,71 @@ function mod.UF_ApplyBlizzCastbar(callback)
         owner._bgTex:SetPoint("TOPLEFT", owner, "TOPLEFT", -1, 1)
         owner._bgTex:SetPoint("BOTTOMRIGHT", owner, "BOTTOMRIGHT", 1, -1)
     end
-    Pix.HideBorder(callback)
-    if not callback._blizzFrame then
+    Pix.HideBorder(castbar)
+    if not castbar._blizzFrame then
         -- The frame art rides its own child of the bar, above the
         -- uninterruptible shield's host (bar +1) and the kick marker (bar +2),
         -- under the text overlay: as a region of the bar itself, the shield
-        -- frame would draw its grey over the art.
-        local artFrame = CreateFrame("Frame", nil, callback)
-        artFrame:SetAllPoints(callback)
+        -- frame would draw its gray over the art.
+        local artFrame = CreateFrame("Frame", nil, castbar)
+        artFrame:SetAllPoints(castbar)
         artFrame:EnableMouse(false)
-        callback._blizzArtFr = artFrame
+        castbar._blizzArtFr = artFrame
         local fr = artFrame:CreateTexture(nil, "OVERLAY", nil, 2)
         UnsnapTex(fr)
-        callback._blizzFrame = fr
+        castbar._blizzFrame = fr
         local tb = owner:CreateTexture(nil, "BACKGROUND", nil, -1)
         UnsnapTex(tb)
-        callback._blizzTextBox = tb
-        local orig = callback._layoutTextZones
+        castbar._blizzTextBox = tb
+        local orig = castbar._layoutTextZones
         if orig then
-            callback._layoutTextZones = function(self)
+            castbar._layoutTextZones = function(self)
                 orig(self)
                 mod.UF_BlizzCastText(self)
             end
         end
     end
     -- Re-asserted every pass (a strata change rebuilds child levels).
-    local artLvl = callback:GetFrameLevel() + 3
-    if callback._blizzArtFr and callback._blizzArtFr:GetFrameLevel() ~= artLvl then
-        callback._blizzArtFr:SetFrameLevel(artLvl)
+    local artLvl = castbar:GetFrameLevel() + 3
+    if castbar._blizzArtFr and castbar._blizzArtFr:GetFrameLevel() ~= artLvl then
+        castbar._blizzArtFr:SetFrameLevel(artLvl)
     end
     local frAtlas = mod.UF_BlizzAtlas(mod.UF_CAST_BLIZZ.frame)
     if frAtlas then
-        mod.UF_StockAtlas(callback._blizzFrame, frAtlas)
-        callback._blizzFrame:ClearAllPoints()
-        callback._blizzFrame:SetPoint("TOPLEFT", callback, "TOPLEFT", -2, 2)
-        callback._blizzFrame:SetPoint("BOTTOMRIGHT", callback, "BOTTOMRIGHT", 2, -2)
-        callback._blizzFrame:Show()
+        mod.UF_StockAtlas(castbar._blizzFrame, frAtlas)
+        castbar._blizzFrame:ClearAllPoints()
+        castbar._blizzFrame:SetPoint("TOPLEFT", castbar, "TOPLEFT", -2, 2)
+        castbar._blizzFrame:SetPoint("BOTTOMRIGHT", castbar, "BOTTOMRIGHT", 2, -2)
+        castbar._blizzFrame:Show()
     else
-        callback._blizzFrame:Hide()
+        castbar._blizzFrame:Hide()
     end
     local tbAtlas = mod.UF_BlizzAtlas(mod.UF_CAST_BLIZZ.textbox)
-    if tbAtlas and callback._nameSide ~= "none" then
+    if tbAtlas and castbar._nameSide ~= "none" then
         -- Under the BAR (not the holder): with an in-width icon the bar
         -- starts past the icon, and the box's left edge follows the bar's.
-        mod.UF_StockAtlas(callback._blizzTextBox, tbAtlas)
-        callback._blizzTextBox:ClearAllPoints()
-        callback._blizzTextBox:SetPoint("TOPLEFT", callback, "BOTTOMLEFT", 0, 3)
-        callback._blizzTextBox:SetPoint("BOTTOMRIGHT", callback, "BOTTOMRIGHT", 0, -13)
-        callback._blizzTextBox:Show()
+        mod.UF_StockAtlas(castbar._blizzTextBox, tbAtlas)
+        castbar._blizzTextBox:ClearAllPoints()
+        castbar._blizzTextBox:SetPoint("TOPLEFT", castbar, "BOTTOMLEFT", 0, 3)
+        castbar._blizzTextBox:SetPoint("BOTTOMRIGHT", castbar, "BOTTOMRIGHT", 0, -13)
+        castbar._blizzTextBox:Show()
     else
-        callback._blizzTextBox:Hide()
+        castbar._blizzTextBox:Hide()
     end
     -- The icon is the bare art, as stock: no CUI black plate, no border and
     -- no 1px inset (the inset was that border's room).
-    local ico = callback._iconFrame
+    local ico = castbar._iconFrame
     if ico then
         Pix.HideBorder(ico)
         if ico._bg then ico._bg:Hide() end
-        if callback.Icon then
-            callback.Icon:ClearAllPoints()
-            callback.Icon:SetAllPoints(ico)
+        if castbar.Icon then
+            castbar.Icon:ClearAllPoints()
+            castbar.Icon:SetAllPoints(ico)
         end
     end
-    if callback.Icon then callback.Icon:SetTexCoord(0, 1, 0, 1) end
-    mod.UF_BlizzCastIcon(callback)
-    if callback._layoutTextZones then callback:_layoutTextZones() end
+    if castbar.Icon then castbar.Icon:SetTexCoord(0, 1, 0, 1) end
+    mod.UF_BlizzCastIcon(castbar)
+    if castbar._layoutTextZones then castbar:_layoutTextZones() end
 end
 
 -- Small-frame power bar (pet focus/energy/mana, target-of-target and

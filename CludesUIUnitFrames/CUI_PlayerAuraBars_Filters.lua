@@ -61,9 +61,9 @@ end
 
 local function NextBarId(cfg)
     cfg.nextBarId = (cfg.nextBarId or 1)
-    local ident = cfg.nextBarId
-    cfg.nextBarId = ident + 1
-    return ident
+    local barID = cfg.nextBarId
+    cfg.nextBarId = barID + 1
+    return barID
 end
 
 -------------------------------------------------------------------------------
@@ -105,14 +105,14 @@ end
 
 -- Scans the stored list (no copy per lookup); nil for a preset only the other
 -- client offers, so every resolver treats an assignment to it as a dangling id.
-function mod.PAB_GetFilter(ident)
+function mod.PAB_GetFilter(filterID)
     local pabCfg = PAB()
     local storage = pabCfg and pabCfg.pabFilters
     local entries = storage and storage.list
     if not entries then return nil end
     for i = 1, #entries do
         local frame = entries[i]
-        if frame.id == ident then
+        if frame.id == filterID then
             if mod.PAB_OtherClientPreset(frame) then return nil end
             return frame
         end
@@ -133,30 +133,30 @@ end
 -- it is an id the Forever seed added (f.foreverSeeded, see
 -- ns.PAB_ImportBM2Filters) that retail does not curate there: a retail user
 -- may add such an id by hand, so only the seed's own note tells them apart.
-function mod.PAB_OtherClientSpell(frame, ident)
+function mod.PAB_OtherClientSpell(frame, spellID)
     local filterKey = frame.preset and mod.PAB_PRESET_KEY[frame.name]
     if not filterKey then return false end
     local here = CUI.BUFF_PRESET_IDS[filterKey]
-    if here and here[ident] then return false end
+    if here and here[spellID] then return false end
     if CUI.IS_FOREVER == true then
         local otherSet = CUI.BUFF_PRESET_OTHER_IDS[filterKey]
-        return (otherSet and otherSet[ident]) == true
+        return (otherSet and otherSet[spellID]) == true
     end
     local m = frame.foreverSeeded
-    return (m and m[ident]) == true
+    return (m and m[spellID]) == true
 end
 
 -- True for a stored filter id that belongs to a preset only the other client
 -- offers (ns.PAB_GetFilter returns nil for it); false for every other id,
 -- dangling ones included. Always false while this client offers every preset.
-function mod.PAB_HiddenPresetFilter(ident)
+function mod.PAB_HiddenPresetFilter(filterID)
     if next(mod.PAB_OTHER_ONLY_PRESETS) == nil then return false end
     local pabCfg = PAB()
     local storage = pabCfg and pabCfg.pabFilters
     local entries = storage and storage.list
     if not entries then return false end
     for i = 1, #entries do
-        if entries[i].id == ident then return mod.PAB_OtherClientPreset(entries[i]) == true end
+        if entries[i].id == filterID then return mod.PAB_OtherClientPreset(entries[i]) == true end
     end
     return false
 end
@@ -171,8 +171,8 @@ function mod.PAB_AddFilter(label)
     return frame
 end
 
-function mod.PAB_RenameFilter(ident, label)
-    local frame = mod.PAB_GetFilter(ident)
+function mod.PAB_RenameFilter(filterID, label)
+    local frame = mod.PAB_GetFilter(filterID)
     if frame and label and label ~= "" then frame.name = label end
 end
 
@@ -180,16 +180,16 @@ end
 -- it: default Buffs bar + every custom buff bar (both lanes), plus the player UNIT
 -- FRAME's buff filter lanes -- it shares this registry through its own keys
 -- (buffFilters/buffNegFilters, see PlayerBuffChain in CUI_UnitFrames_AuraContainers.lua).
-function mod.PAB_DeleteFilter(ident)
+function mod.PAB_DeleteFilter(filterID)
     local pabCfg = PAB()
     if not (pabCfg and pabCfg.pabFilters) then return end
     local entries = pabCfg.pabFilters.list
     for i = #entries, 1, -1 do
-        if entries[i].id == ident then table.remove(entries, i) end
+        if entries[i].id == filterID then table.remove(entries, i) end
     end
     local function Strip(barFrame, isDefault)
-        if barFrame.filters then barFrame.filters[ident] = nil end
-        if barFrame.negFilters then barFrame.negFilters[ident] = nil end
+        if barFrame.filters then barFrame.filters[filterID] = nil end
+        if barFrame.negFilters then barFrame.negFilters[filterID] = nil end
         -- No-empty rule: deleting an ENABLED bar's last content source falls
         -- back to All Buffs, same as unchecking it in the Filters dropdown
         -- would. Disabled bars keep their stored state untouched (the
@@ -218,8 +218,8 @@ function mod.PAB_DeleteFilter(ident)
     end
     local ps = mod.db and mod.db.profile and mod.db.profile.player
     if ps then
-        if ps.buffFilters then ps.buffFilters[ident] = nil end
-        if ps.buffNegFilters then ps.buffNegFilters[ident] = nil end
+        if ps.buffFilters then ps.buffFilters[filterID] = nil end
+        if ps.buffNegFilters then ps.buffNegFilters[filterID] = nil end
         -- Same fallback for the player frame's buff filter (shared registry).
         if
             ps.buffShowAll == false
@@ -249,11 +249,11 @@ end
 function mod.PAB_SetSpellState(filterId, spellId, status)
     local frame = mod.PAB_GetFilter(filterId)
     if not frame then return end
-    local function Write(ident)
+    local function Write(spellID)
         if status == nil then
-            frame.spells[ident] = nil
+            frame.spells[spellID] = nil
         else
-            frame.spells[ident] = status and true or false
+            frame.spells[spellID] = status and true or false
         end
     end
     Write(spellId)
@@ -275,13 +275,13 @@ function mod.PAB_SetSpellState(filterId, spellId, status)
     end
     local label = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellId)
     if label then
-        for ident in pairs(frame.spells) do
+        for spellID in pairs(frame.spells) do
             if
-                ident ~= spellId
-                and not mod.PAB_OtherClientSpell(frame, ident)
-                and C_Spell.GetSpellName(ident) == label
+                spellID ~= spellId
+                and not mod.PAB_OtherClientSpell(frame, spellID)
+                and C_Spell.GetSpellName(spellID) == label
             then
-                Write(ident)
+                Write(spellID)
             end
         end
     end
@@ -328,10 +328,10 @@ function mod.PAB_ResolveSpells(conf)
         for filterId in pairs(filters) do
             local frame = mod.PAB_GetFilter(filterId)
             if frame then
-                for ident, on in pairs(frame.spells) do
-                    if on and not mod.PAB_OtherClientSpell(frame, ident) then
-                        set[ident] = true
-                        ExpandFamily(set, ident, frame.spells)
+                for spellID, on in pairs(frame.spells) do
+                    if on and not mod.PAB_OtherClientSpell(frame, spellID) then
+                        set[spellID] = true
+                        ExpandFamily(set, spellID, frame.spells)
                     end
                 end
             end
@@ -343,21 +343,21 @@ function mod.PAB_ResolveSpells(conf)
         for filterId in pairs(negFilters) do
             local frame = mod.PAB_GetFilter(filterId)
             if frame then
-                for ident, on in pairs(frame.spells) do
-                    if on and not mod.PAB_OtherClientSpell(frame, ident) then
-                        hide[ident] = true
-                        ExpandFamily(hide, ident, frame.spells)
+                for spellID, on in pairs(frame.spells) do
+                    if on and not mod.PAB_OtherClientSpell(frame, spellID) then
+                        hide[spellID] = true
+                        ExpandFamily(hide, spellID, frame.spells)
                     end
                 end
             end
         end
-        for ident in pairs(hide) do
-            if not (direct and direct[ident]) then set[ident] = nil end
+        for spellID in pairs(hide) do
+            if not (direct and direct[spellID]) then set[spellID] = nil end
         end
     end
     local result = {}
-    for ident in pairs(set) do
-        result[#result + 1] = ident
+    for spellID in pairs(set) do
+        result[#result + 1] = spellID
     end
     table.sort(result)
     return result
@@ -404,14 +404,14 @@ function mod.PAB_CopyBM2FiltersIn()
         if not typeFilter then typeFilter = mod.PAB_AddFilter(scrollFrame.name) end
         if typeFilter then
             local spellSet = {}
-            for ident, on in pairs(scrollFrame.spells) do
+            for spellID, on in pairs(scrollFrame.spells) do
                 -- Ids the library keeps only for the other client are not
                 -- this client's to copy.
-                if not buffRules.OtherClientSpell(scrollFrame, ident) then
+                if not buffRules.OtherClientSpell(scrollFrame, spellID) then
                     local status = on and true or false
-                    spellSet[ident] = status
-                    local a = altsMap and altsMap[ident]
-                    if a and not (typedIn and typedIn(scrollFrame, ident)) then
+                    spellSet[spellID] = status
+                    local a = altsMap and altsMap[spellID]
+                    if a and not (typedIn and typedIn(scrollFrame, spellID)) then
                         for jdx = 1, #a do
                             spellSet[a[jdx]] = status
                         end
@@ -422,15 +422,15 @@ function mod.PAB_CopyBM2FiltersIn()
             -- Forever-seed note.
             local m = typeFilter.foreverSeeded
             if m and CUI.IS_FOREVER ~= true then
-                for ident in pairs(spellSet) do
-                    m[ident] = nil
+                for spellID in pairs(spellSet) do
+                    m[spellID] = nil
                 end
             end
             -- The copy overwrites what this editor shows; ids kept only for
             -- the other client are not shown, so they stay.
-            for ident, on in pairs(typeFilter.spells) do
-                if spellSet[ident] == nil and mod.PAB_OtherClientSpell(typeFilter, ident) then
-                    spellSet[ident] = on
+            for spellID, on in pairs(typeFilter.spells) do
+                if spellSet[spellID] == nil and mod.PAB_OtherClientSpell(typeFilter, spellID) then
+                    spellSet[spellID] = on
                 end
             end
             typeFilter.spells = spellSet
@@ -476,17 +476,17 @@ function mod.PAB_CopyOwnFiltersIntoBM2()
         local typeFilter = typeId and buffRules.GetFilter(typeId)
         if typeFilter then
             local desired = {}
-            for ident, on in pairs(of.spells) do
+            for spellID, on in pairs(of.spells) do
                 -- Ids kept only for the other client are not this client's to copy.
-                if not mod.PAB_OtherClientSpell(of, ident) then
-                    local p = altToPrimary[ident]
+                if not mod.PAB_OtherClientSpell(of, spellID) then
+                    local p = altToPrimary[spellID]
                     if p then
                         -- Primary's own explicit state wins over an alternate's.
                         if of.spells[p] == nil and desired[p] == nil then
                             desired[p] = on and true or false
                         end
                     else
-                        desired[ident] = on and true or false
+                        desired[spellID] = on and true or false
                     end
                 end
             end
@@ -494,29 +494,29 @@ function mod.PAB_CopyOwnFiltersIntoBM2()
                     and buffRules.CuratedSpells
                     and buffRules.CuratedSpells(typeFilter.preset)
                 or nil
-            for ident, on in pairs(desired) do
+            for spellID, on in pairs(desired) do
                 -- An id the library keeps only for the other client counts as
                 -- absent (BM2_AddCustomSpell takes it over).
                 if
-                    (typeFilter.spells[ident] == nil or buffRules.OtherClientSpell(typeFilter, ident))
-                    and not (curated and curated[ident])
+                    (typeFilter.spells[spellID] == nil or buffRules.OtherClientSpell(typeFilter, spellID))
+                    and not (curated and curated[spellID])
                 then
                     -- New non-curated id must carry the custom marker or the
                     -- library's curation prune strips it on the next merge.
-                    buffRules.AddCustomSpell(typeId, ident)
+                    buffRules.AddCustomSpell(typeId, spellID)
                 end
-                buffRules.SetSpellState(typeId, ident, on)
+                buffRules.SetSpellState(typeId, spellID, on)
             end
             -- Our version is authoritative: ids we don't carry go unchecked
             -- (false, not nil -- a nil curated id gets re-seeded to its
             -- default) and foreign custom ids are removed. Ids the library
             -- keeps only for the other client are left as they are.
-            for ident in pairs(typeFilter.spells) do
-                if desired[ident] == nil and not buffRules.OtherClientSpell(typeFilter, ident) then
-                    if typeFilter.custom and typeFilter.custom[ident] then
-                        buffRules.SetSpellState(typeId, ident, nil)
+            for spellID in pairs(typeFilter.spells) do
+                if desired[spellID] == nil and not buffRules.OtherClientSpell(typeFilter, spellID) then
+                    if typeFilter.custom and typeFilter.custom[spellID] then
+                        buffRules.SetSpellState(typeId, spellID, nil)
                     else
-                        buffRules.SetSpellState(typeId, ident, false)
+                        buffRules.SetSpellState(typeId, spellID, false)
                     end
                 end
             end
@@ -568,12 +568,12 @@ do
         local entries = BP.spells[def.key]
         local isEnabled, disabled = {}, {}
         if entries then
-            for ident, details in pairs(entries) do
+            for spellID, details in pairs(entries) do
                 local dst = details.disabled and disabled or isEnabled
-                dst[#dst + 1] = ident
-                if details.class ~= "ALL" then SPELL_CLASS_HINTS[ident] = details.class end
+                dst[#dst + 1] = spellID
+                if details.class ~= "ALL" then SPELL_CLASS_HINTS[spellID] = details.class end
                 if details.alts then
-                    PRESET_ALTS[ident] = details.alts
+                    PRESET_ALTS[spellID] = details.alts
                     for jdx = 1, #details.alts do
                         local alt = details.alts[jdx]
                         dst[#dst + 1] = alt
@@ -640,8 +640,8 @@ function mod.PAB_AllPresetSpells()
         end
     end
     local result = {}
-    for ident in pairs(set) do
-        result[#result + 1] = ident
+    for spellID in pairs(set) do
+        result[#result + 1] = spellID
     end
     table.sort(result)
     return result
@@ -659,16 +659,16 @@ function mod.PAB_ImportBM2Filters()
     -- retail keeps it inert when the profile goes back there
     -- (ns.PAB_OtherClientSpell). Nothing is noted on retail.
     local retailIds = CUI.IS_FOREVER == true and CUI.BUFF_PRESET_OTHER_IDS or nil
-    local function NoteSeed(frame, filterKey, ident)
+    local function NoteSeed(frame, filterKey, spellID)
         if not retailIds then return end
         local current = retailIds[filterKey]
-        if current and current[ident] then return end
+        if current and current[spellID] then return end
         local m = frame.foreverSeeded
         if not m then
             m = {}
             frame.foreverSeeded = m
         end
-        m[ident] = true
+        m[spellID] = true
     end
 
     local created = 0
@@ -705,17 +705,17 @@ function mod.PAB_ImportBM2Filters()
             -- No prune counterpart: PAB has no custom-vs-curated marker, so
             -- removing non-seed ids would delete user additions.
             for jdx = 1, #seed.enabled do
-                local ident = seed.enabled[jdx]
-                if frame.spells[ident] == nil then
-                    frame.spells[ident] = true
-                    NoteSeed(frame, seed.key, ident)
+                local spellID = seed.enabled[jdx]
+                if frame.spells[spellID] == nil then
+                    frame.spells[spellID] = true
+                    NoteSeed(frame, seed.key, spellID)
                 end
             end
             for jdx = 1, #seed.disabled do
-                local ident = seed.disabled[jdx]
-                if frame.spells[ident] == nil then
-                    frame.spells[ident] = false
-                    NoteSeed(frame, seed.key, ident)
+                local spellID = seed.disabled[jdx]
+                if frame.spells[spellID] == nil then
+                    frame.spells[spellID] = false
+                    NoteSeed(frame, seed.key, spellID)
                 end
             end
             -- Family heal: a checked PRIMARY whose curated alternates were left
@@ -742,11 +742,11 @@ end
 -- Both lookups search the legacy array first, then every editing-spec
 -- bucket (ids are globally unique). Second return = the owning bucket key
 -- ("allspecs" for the legacy array) for callers that gate on applicability.
-function mod.PAB_GetCustomBuffBar(ident)
+function mod.PAB_GetCustomBuffBar(barID)
     local entries = mod.PAB_CustomBuffBars()
     if entries then
         for i = 1, #entries do
-            if entries[i].id == ident then return entries[i], "allspecs" end
+            if entries[i].id == barID then return entries[i], "allspecs" end
         end
     end
     local pabCfg = PAB()
@@ -756,18 +756,18 @@ function mod.PAB_GetCustomBuffBar(ident)
             local blockList = b.buffBars
             if blockList then
                 for i = 1, #blockList do
-                    if blockList[i].id == ident then return blockList[i], filterKey end
+                    if blockList[i].id == barID then return blockList[i], filterKey end
                 end
             end
         end
     end
 end
 
-function mod.PAB_GetCustomDebuffBar(ident)
+function mod.PAB_GetCustomDebuffBar(barID)
     local entries = mod.PAB_CustomDebuffBars()
     if entries then
         for i = 1, #entries do
-            if entries[i].id == ident then return entries[i], "allspecs" end
+            if entries[i].id == barID then return entries[i], "allspecs" end
         end
     end
     local pabCfg = PAB()
@@ -777,7 +777,7 @@ function mod.PAB_GetCustomDebuffBar(ident)
             local blockList = b.debuffBars
             if blockList then
                 for i = 1, #blockList do
-                    if blockList[i].id == ident then return blockList[i], filterKey end
+                    if blockList[i].id == barID then return blockList[i], filterKey end
                 end
             end
         end
@@ -860,21 +860,21 @@ end
 -- Shared by both deletes: strip the id from every editing-spec bucket and
 -- sweep its per-spec disable keys (ids are global and never reused, so a
 -- deleted bar's key could only leak).
-local function DeleteFromSpecBuckets(cfg, ident, listField)
+local function DeleteFromSpecBuckets(cfg, barID, listField)
     local state = cfg.pabSpecBars
     if not state then return end
     for _, b in pairs(state) do
         local blockList = b[listField]
         if blockList then
             for i = #blockList, 1, -1 do
-                if blockList[i].id == ident then table.remove(blockList, i) end
+                if blockList[i].id == barID then table.remove(blockList, i) end
             end
         end
-        if b.inhDis then b.inhDis[ident] = nil end
+        if b.inhDis then b.inhDis[barID] = nil end
     end
 end
 
-function mod.PAB_DeleteCustomBuffBar(ident)
+function mod.PAB_DeleteCustomBuffBar(barID)
     local pabCfg = PABEnsure()
     if not pabCfg then return end
     -- WoW Forever: a delete can empty the bucket the player's class renders
@@ -884,24 +884,24 @@ function mod.PAB_DeleteCustomBuffBar(ident)
     local fvSid = CUI.IS_FOREVER and mod.PAB_ForeverSpecID() or nil
     if pabCfg.customBuffBars then
         for i = #pabCfg.customBuffBars, 1, -1 do
-            if pabCfg.customBuffBars[i].id == ident then table.remove(pabCfg.customBuffBars, i) end
+            if pabCfg.customBuffBars[i].id == barID then table.remove(pabCfg.customBuffBars, i) end
         end
     end
-    DeleteFromSpecBuckets(pabCfg, ident, "buffBars")
+    DeleteFromSpecBuckets(pabCfg, barID, "buffBars")
     if fvSid and mod.PAB_ForeverSpecID() ~= fvSid then ReloadAllCustomBars() end
 end
 
-function mod.PAB_DeleteCustomDebuffBar(ident)
+function mod.PAB_DeleteCustomDebuffBar(barID)
     local pabCfg = PABEnsure()
     if not pabCfg then return end
     -- WoW Forever: same bucket-move check as ns.PAB_DeleteCustomBuffBar.
     local fvSid = CUI.IS_FOREVER and mod.PAB_ForeverSpecID() or nil
     if pabCfg.customDebuffBars then
         for i = #pabCfg.customDebuffBars, 1, -1 do
-            if pabCfg.customDebuffBars[i].id == ident then table.remove(pabCfg.customDebuffBars, i) end
+            if pabCfg.customDebuffBars[i].id == barID then table.remove(pabCfg.customDebuffBars, i) end
         end
     end
-    DeleteFromSpecBuckets(pabCfg, ident, "debuffBars")
+    DeleteFromSpecBuckets(pabCfg, barID, "debuffBars")
     if fvSid and mod.PAB_ForeverSpecID() ~= fvSid then ReloadAllCustomBars() end
 end
 
@@ -980,8 +980,8 @@ end
 -- whose "spec<ID>" bucket holds data (buff bars, debuff bars or per-spec
 -- disables of All Specs bars), else its first spec. token nil = the player's
 -- class. Resolved per reload / page build / removal, never per frame.
-function mod.PAB_BucketHasData(ident, state)
-    local b = state and state["spec" .. ident]
+function mod.PAB_BucketHasData(specID, state)
+    local b = state and state["spec" .. specID]
     if b == nil then return false end
     if (b.buffBars and #b.buffBars > 0) or (b.debuffBars and #b.debuffBars > 0) then return true end
     local dis = b.inhDis
@@ -1030,20 +1030,20 @@ end
 
 -- Per-spec disable of a GROUP bucket's bar, stored on the viewing spec's
 -- concrete "spec<ID>" bucket (ids are global, the bare id suffices).
-function mod.PAB_InhDisabled(concreteKey, ident)
+function mod.PAB_InhDisabled(concreteKey, barID)
     local pabCfg = PAB()
     local b = pabCfg and SpecBarBucket(pabCfg, concreteKey, false)
-    return (b and b.inhDis and b.inhDis[ident]) and true or false
+    return (b and b.inhDis and b.inhDis[barID]) and true or false
 end
 
-function mod.PAB_SetInhDisabled(concreteKey, ident, disabled)
+function mod.PAB_SetInhDisabled(concreteKey, barID, disabled)
     local pabCfg = PABEnsure()
-    if not (pabCfg and concreteKey and ident) then return end
+    if not (pabCfg and concreteKey and barID) then return end
     -- WoW Forever: clearing the last per-spec disable can move the bucket
     -- the player's class renders (see ns.PAB_DeleteCustomBuffBar).
     local fvSid = CUI.IS_FOREVER and mod.PAB_ForeverSpecID() or nil
     local b = SpecBarBucket(pabCfg, concreteKey, true)
-    b.inhDis[ident] = disabled and true or nil
+    b.inhDis[barID] = disabled and true or nil
     if fvSid and mod.PAB_ForeverSpecID() ~= fvSid then ReloadAllCustomBars() end
 end
 

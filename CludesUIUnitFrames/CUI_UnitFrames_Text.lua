@@ -177,7 +177,7 @@ do
 
     -- Power value pass (the player's powerval channel, UNIT_POWER_FREQUENT):
     -- the bar value and the text zones that read power, nothing else. Bounds,
-    -- colours, the gray-out, the display-type override and the regen spark's
+    -- colors, the gray-out, the display-type override and the regen spark's
     -- mana flag follow the power type, the unit or the settings, never the
     -- value, and stay on the full pass (UNIT_POWER_UPDATE, UNIT_MAXPOWER,
     -- UNIT_DISPLAYPOWER and every identity repaint), which also refreshes the
@@ -285,7 +285,7 @@ CUI.IsSmartPowerPercent = CUI_IsSmartPowerPercent
 -- one decimal, 100 for two). Ten-thousand-grouping locales (koKR/zhCN/zhTW) take
 -- the shared number engine's thousand/wan/yi units instead of k/m/b, so these
 -- frames read the same as Damage Meters and the gold bar on those clients.
-local function DecimalAbbrevConfig(skinData, shortHealth)
+local function DecimalAbbrevConfig(divisor, shortHealth)
     local g = CUI.NumberAbbrevGlyphs()
     if g then
         return {
@@ -293,22 +293,22 @@ local function DecimalAbbrevConfig(skinData, shortHealth)
                 {
                     breakpoint = 1e8,
                     abbreviation = g[3],
-                    significandDivisor = 1e8 / skinData,
-                    fractionDivisor = skinData,
+                    significandDivisor = 1e8 / divisor,
+                    fractionDivisor = divisor,
                     abbreviationIsGlobal = false,
                 },
                 {
                     breakpoint = 1e4,
                     abbreviation = g[2],
-                    significandDivisor = 1e4 / skinData,
-                    fractionDivisor = skinData,
+                    significandDivisor = 1e4 / divisor,
+                    fractionDivisor = divisor,
                     abbreviationIsGlobal = false,
                 },
                 {
                     breakpoint = 1e3,
                     abbreviation = g[1],
-                    significandDivisor = 1e3 / skinData,
-                    fractionDivisor = skinData,
+                    significandDivisor = 1e3 / divisor,
+                    fractionDivisor = divisor,
                     abbreviationIsGlobal = false,
                 },
             },
@@ -319,22 +319,22 @@ local function DecimalAbbrevConfig(skinData, shortHealth)
             {
                 breakpoint = 1e9,
                 abbreviation = shortHealth and "B" or "b",
-                significandDivisor = 1e9 / skinData,
-                fractionDivisor = skinData,
+                significandDivisor = 1e9 / divisor,
+                fractionDivisor = divisor,
                 abbreviationIsGlobal = false,
             },
             {
                 breakpoint = 1e6,
                 abbreviation = shortHealth and "M" or "m",
-                significandDivisor = 1e6 / skinData,
-                fractionDivisor = skinData,
+                significandDivisor = 1e6 / divisor,
+                fractionDivisor = divisor,
                 abbreviationIsGlobal = false,
             },
             {
                 breakpoint = 1e3,
                 abbreviation = shortHealth and "K" or "k",
-                significandDivisor = 1e3 / skinData,
-                fractionDivisor = skinData,
+                significandDivisor = 1e3 / divisor,
+                fractionDivisor = divisor,
                 abbreviationIsGlobal = false,
             },
         },
@@ -344,8 +344,8 @@ end
 -- the thousand band goes (the shared engine's trim, CludesUI_NumberFormat.lua).
 if CUI.IS_FOREVER then
     local bands = DecimalAbbrevConfig
-    DecimalAbbrevConfig = function(skinData, shortHealth)
-        local conf = bands(skinData, shortHealth)
+    DecimalAbbrevConfig = function(divisor, shortHealth)
+        local conf = bands(divisor, shortHealth)
         if not shortHealth then conf.breakpointData = CUI.ForeverAbbrevTiers(conf.breakpointData) end
         return conf
     end
@@ -905,9 +905,9 @@ end
 -- oUF tag); [cui-tgtsep] = indicator shown only when the unit has a target (per-slot
 -- separator/color ride in tag ARGS, see BuildTgtSepTag; no args = " > "); [cui-tgtcol] =
 -- target's class/reaction COLOR escape (no name involved); [cui-tgtname] = target's name,
--- returned RAW. The colour escape precedes the raw name and runs to end of string, so
--- the target name colours IDENTICALLY to the ToT frame name (both via
--- ns.ResolveUnitNameColor) -- works for a SECRET name only because colour and name are
+-- returned RAW. The color escape precedes the raw name and runs to end of string, so
+-- the target name colors IDENTICALLY to the ToT frame name (both via
+-- ns.ResolveUnitNameColor) -- works for a SECRET name only because color and name are
 -- SEPARATE tags joined by SetFormattedText, never touched together in Lua.
 --
 -- PLAYER_TARGET_CHANGED is unitless in oUF (refreshes every frame), covering the player
@@ -924,7 +924,7 @@ end
 -- ns.MakeTgtSepPiece in the formatter block below; it closes over the decoded
 -- separator and color mode from settings and recolors class-mode per call.)
 
--- The target's class/reaction colour escape (e.g. "|cffc41f3b"), or "". Uses
+-- The target's class/reaction color escape (e.g. "|cffc41f3b"), or "". Uses
 -- ns.ResolveUnitNameColor, the SAME resolver ApplyClassColor uses for the Target
 -- of Target name. No unit NAME is touched, so it is fully secret-safe.
 TagFns.tgtcol = function(unitToken)
@@ -945,7 +945,7 @@ TagFns.tgtcol = function(unitToken)
                 end
             end
         end
-        -- Still nothing usable: the plain reaction colour instead of "".
+        -- Still nothing usable: the plain reaction color instead of "".
         local reactionId = UnitReaction(tunit, "player")
         if reactionId and not issecretvalue(reactionId) then
             local color = (mod.Colors and mod.Colors.reaction and mod.Colors.reaction[reactionId])
@@ -1301,9 +1301,9 @@ do
             return "%s%s%s%s", { P.name, mod.MakeTgtSepPiece(prefixText, prefs), P.tgtcol, P.tgtname }
         end
         -- Target: the unit's target name alone, after the slot's Prefix
-        -- (nil = "T:", "" = none) in the Indicator Color. The target's colour
+        -- (nil = "T:", "" = none) in the Indicator Color. The target's color
         -- escape rides only while the slot is Class Colored; otherwise the
-        -- name keeps the slot colour. Every piece is "" without a target.
+        -- name keeps the slot color. Every piece is "" without a target.
         if contentFrame == "targetname" then
             local pieceList = {}
             local pre = prefs[prefixText .. "TargetPrefix"]
@@ -1329,7 +1329,7 @@ do
 
     -- Name Format: a slot set to one (<prefix>NameFormat) gets short-name twins
     -- of its name pieces when the zone is applied, so the painter and every
-    -- unset slot run as before. Level, separator and colour pieces stay; Name >
+    -- unset slot run as before. Level, separator and color pieces stay; Name >
     -- Target shortens both names. ShortName passes a secret name through whole
     -- and caches the short forms, so a zone repainted on every health tick
     -- builds no strings. A mode's twins are made the first time a slot uses it.
@@ -1377,16 +1377,16 @@ do
         -- gap: the unit watch is a 0.2s poll, so the frame is still shown while
         -- its slot sits between units. Same probe the health painter pays.
         if not (unitToken and UnitExists(unitToken)) then return end
-        -- Faction flip: slot colour is set by ApplyClassColor, never by the
+        -- Faction flip: slot color is set by ApplyClassColor, never by the
         -- pieces below, so recolour first (the health bar recolours on this
-        -- same event); the render then refreshes any target-colour piece.
+        -- same event); the render then refreshes any target-color piece.
         if evt == "UNIT_FACTION" and mod.UF_RecolorTexts then mod.UF_RecolorTexts(widget, unitToken) end
         local classFile = evt ~= nil and VALUE_CLASS[evt]
-        local nowTime = GetTime()
+        local now = GetTime()
         for i = 1, #zoneList do
             local z = zoneList[i]
-            if not classFile or (not z.static and (z.any or z[classFile]) and z.at ~= nowTime) then
-                z.at = nowTime
+            if not classFile or (not z.static and (z.any or z[classFile]) and z.at ~= now) then
+                z.at = now
                 local pieceList = z.pieces
                 local num = #pieceList
                 for k = 1, num do

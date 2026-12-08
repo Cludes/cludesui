@@ -76,11 +76,11 @@ function mod.PAB_SetEnabled(val)
     end
     if buffsParent then buffsParent:Hide() end
     if debuffsParent then debuffsParent:Hide() end
-    for _, hostFrame in pairs(customBuffParents) do
-        hostFrame:Hide()
+    for _, parent in pairs(customBuffParents) do
+        parent:Hide()
     end
-    for _, hostFrame in pairs(customDebuffParents) do
-        hostFrame:Hide()
+    for _, parent in pairs(customDebuffParents) do
+        parent:Hide()
     end
     SyncEnchantEvents(false)
     -- The re-hide hooks release once the master is off: hand Blizzard's
@@ -265,20 +265,20 @@ local function SetSuppressed(hidden)
     -- must never re-show a parked bar's fully-populated grid. Orphan parents
     -- (bar gone after a delete/profile switch) stay hidden -- the old
     -- `not bar` show-fallback punched through every gate.
-    for barId, hostFrame in pairs(customBuffParents) do
+    for barId, parent in pairs(customBuffParents) do
         local barFrame, bk = mod.PAB_GetCustomBuffBar(barId)
         SetParentShownSafe(
             "vehicle-cb-" .. barId,
-            hostFrame,
+            parent,
             barFrame ~= nil and mod.PAB_BarActive(barFrame, bk),
             recompute
         )
     end
-    for barId, hostFrame in pairs(customDebuffParents) do
+    for barId, parent in pairs(customDebuffParents) do
         local barFrame, bk = mod.PAB_GetCustomDebuffBar(barId)
         SetParentShownSafe(
             "vehicle-cd-" .. barId,
-            hostFrame,
+            parent,
             barFrame ~= nil and mod.PAB_BarActive(barFrame, bk),
             recompute
         )

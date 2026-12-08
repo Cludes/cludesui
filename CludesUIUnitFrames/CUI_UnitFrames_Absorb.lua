@@ -68,7 +68,7 @@ local function ApplyAbsorbStyle(absorbBar, style, prefs)
     local tiled = mod.ABSORB_TILED_STYLES[style] == true
     local mask = absorbBar._absorbMask
     absorbBar:SetStatusBarTexture(texture)
-    -- Per-component default: a partial colour table would throw here.
+    -- Per-component default: a partial color table would throw here.
     absorbBar:SetStatusBarColor(ac.r or 1, ac.g or 1, ac.b or 1, alpha)
     local fillTex = absorbBar:GetStatusBarTexture()
     if fillTex then
@@ -710,7 +710,7 @@ function mod.UF_HealPredApply(widget, unitKey, cfg)
     local relayout = (not absorbBar._predOn) or absorbBar._predOver ~= over
     if retex or absorbBar._predOver ~= over then
         absorbBar._predOver = over
-        local hostFrame = absorbBar._missClip
+        local clip = absorbBar._missClip
         if over > 0 then
             local holderFrame = absorbBar._predHolder
             if not holderFrame then
@@ -719,11 +719,11 @@ function mod.UF_HealPredApply(widget, unitKey, cfg)
                 absorbBar._predHolder = holderFrame
             end
             holderFrame:SetFrameLevel(health:GetFrameLevel() + 1)
-            hostFrame = holderFrame
+            clip = holderFrame
         end
         for index = 1, 2 do
             local barFrame = (index == 1) and other or my
-            barFrame:SetParent(hostFrame)
+            barFrame:SetParent(clip)
             barFrame:SetFrameLevel(health:GetFrameLevel() + index)
         end
         mod.UF_HealPredMasks(absorbBar)
@@ -876,7 +876,7 @@ mod.UF_LEADER_ART = {
 -- Elite/Rare Indicator Pixels Dragon art (eliteIndicatorStyle "pixelsDragon"),
 -- keyed by classification plus "player" for player targets. The art wraps a
 -- circle 120 texels across on its 512 canvas, so the texture spans the
--- portrait's size times 512/120, centred on it.
+-- portrait's size times 512/120, centered on it.
 mod.UF_ELITE_DRAGON_ART = {
     worldboss = "Interface\\AddOns\\CludesUI\\media\\portraits\\pixels_dragon_boss.tga",
     elite = "Interface\\AddOns\\CludesUI\\media\\portraits\\pixels_dragon_elite.tga",
@@ -1066,11 +1066,11 @@ do
         armed[widget] = true
         if not belt and C_Timer then
             belt = C_Timer.NewTicker(0.5, function()
-                local nowTime = GetTime()
+                local now = GetTime()
                 local any = false
                 for frame in pairs(armed) do
                     any = true
-                    if (nowTime - (frame._absPaintAt or 0)) > 0.45 then
+                    if (now - (frame._absPaintAt or 0)) > 0.45 then
                         local health = frame.HealthPrediction
                         local shade = health and health.Override
                         if shade then shade(frame, "CUI_AbsorbBelt", frame._cuiUnit) end

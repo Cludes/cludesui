@@ -343,24 +343,24 @@ end
 -- group does not retake), so any payload change must declare a fresh variant group
 -- key. Number-keyed sets (spell ids) fingerprint as count:sum; string-keyed sets
 -- (dispel names) join.
-local function CandFP(castFrame)
-    if not castFrame then return "-" end
+local function CandFP(set)
+    if not set then return "-" end
     local keyList = {}
-    for key in pairs(castFrame) do
+    for key in pairs(set) do
         keyList[#keyList + 1] = key
     end
     table.sort(keyList)
     local parts = {}
     for index = 1, #keyList do
         local k = keyList[index]
-        local v = castFrame[k]
+        local v = set[k]
         if type(v) == "table" then
             local first = next(v)
             if type(first) == "number" then
                 local num, sum = 0, 0
-                for ident in pairs(v) do
+                for spellID in pairs(v) do
                     num = num + 1
-                    sum = (sum + ident) % 2147483647
+                    sum = (sum + spellID) % 2147483647
                 end
                 parts[#parts + 1] = k .. "=" .. num .. ":" .. sum
             else
@@ -390,11 +390,11 @@ local function MergeCandidateFilters(base, extra)
             -- Exclude maps UNION (never overwrite): the catch-all's subtract set
             -- and the extras' blacklist both survive.
             local m = {}
-            for ident in pairs(result[key]) do
-                m[ident] = true
+            for spellID in pairs(result[key]) do
+                m[spellID] = true
             end
-            for ident in pairs(val) do
-                m[ident] = true
+            for spellID in pairs(val) do
+                m[spellID] = true
             end
             result[key] = m
         else
@@ -550,9 +550,9 @@ local function ApplyGroupConfig(
                 -- BEFORE extraInit at creation (CludesUI_AuraKit.lua's
                 -- MakeInitializer), so the first applyExtra pass sees d.dmCat == nil
                 -- harmlessly and this re-arms it right after.
-                extraInit = function(btnFrame, skinData, style)
-                    skinData.dmCat = catKey
-                    PAB_ApplyDmFx(btnFrame, skinData, style, true)
+                extraInit = function(btnFrame, frameData, style)
+                    frameData.dmCat = catKey
+                    PAB_ApplyDmFx(btnFrame, frameData, style, true)
                 end,
             })
             declaredSet[effKey] = true

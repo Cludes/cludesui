@@ -72,7 +72,7 @@ function mod.UF_MiniAuraTables(unitKey)
 end
 
 -- The settings whose border keys paint the boss frames' unified border (and
--- its normal colour between hover / target recolours): the boss table's own
+-- its normal color between hover / target recolours): the boss table's own
 -- once its Border Style leaves "Inherit (Main Frames)" (borderCustom), else the
 -- mini frame donor's. Boss1-5 share the one boss table.
 function mod.UF_BossBorderSettings()
@@ -250,10 +250,10 @@ local function ApplyClassColor(fontStr, unitToken, useClassColor, customR, custo
 end
 
 -- Recolours every text slot on a frame from its settings: the four text
--- positions, then the bottom text bar with its power colour re-applied last so
+-- positions, then the bottom text bar with its power color re-applied last so
 -- power-coloured slots win (class -> power, same order as ApplyBTBTextPositions).
 -- Shared by the target/focus-changed updater and the text painter's UNIT_FACTION
--- branch (the painter only renders strings; colour lives here). `s` optional:
+-- branch (the painter only renders strings; color lives here). `s` optional:
 -- resolved strictly from the unit token, so an unmapped token recolours nothing.
 -- On ns for the 200-locals cap.
 function mod.UF_RecolorTexts(widget, unitToken, cfg)
@@ -842,7 +842,7 @@ local function UpdateBordersForScale(widget, unitToken)
 
     -- 9) Inset the clip container by a quarter of a physical pixel (sub-pixel, invisible),
     -- guaranteeing the GPU clips any StatusBar texture rounding past the frame edge.
-    -- A quarter, not a half: an edge exactly on a pixel centre hits the rasteriser's
+    -- A quarter, not a half: an edge exactly on a pixel center hits the rasteriser's
     -- tie rule and the bar covers one more column/row on one side than the other,
     -- which shows as an uneven border wherever the bar sits over it (Show Behind).
     -- Skip the inset on the portrait side so the health bar stays flush with the

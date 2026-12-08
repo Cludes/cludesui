@@ -257,7 +257,7 @@ do
     local function StartCast(widget, part, unitId, evt)
         local fillDirection = Enum.StatusBarTimerDirection.ElapsedTime
         local castDur
-        local name, textValue, texture, castStart, endTime, isTradeSkill, _, notInterruptible, spellId, castId =
+        local name, castText, texture, castStart, endTime, isTradeSkill, _, notInterruptible, spellId, castId =
             UnitCastingInfo(unitId)
         if name then
             part.casting = true
@@ -265,7 +265,7 @@ do
             castDur = UnitCastingDuration(unitId)
         else
             local isEmpowered
-            name, textValue, texture, castStart, endTime, isTradeSkill, notInterruptible, spellId, isEmpowered, _, castId =
+            name, castText, texture, castStart, endTime, isTradeSkill, notInterruptible, spellId, isEmpowered, _, castId =
                 UnitChannelInfo(unitId)
             if isEmpowered then
                 part.empowering = true
@@ -289,7 +289,7 @@ do
             return
         end
 
-        textValue = CUI.CleanCastName(textValue)
+        castText = CUI.CleanCastName(castText)
 
         part.delay = 0
         part.holdTime = 0
@@ -297,7 +297,7 @@ do
         part.notInterruptible = notInterruptible
         part.castID = castId
         part.spellID = spellId
-        part.spellName = textValue
+        part.spellName = castText
 
         if unitId == "player" then
             -- Cast clock endpoints are only readable for the player.
@@ -324,7 +324,7 @@ do
             )
         end
         if part.Text then
-            part.Text:SetText(part._craftExtra and (textValue .. part._craftCountSuffix) or textValue)
+            part.Text:SetText(part._craftExtra and (castText .. part._craftCountSuffix) or castText)
         end
         if part.Time then part.Time:SetText() end
 
@@ -509,10 +509,10 @@ local paintGen = 0
 local lastGenTime = 0
 
 local function Bump()
-    local nowTime = GetTime()
-    if nowTime ~= lastGenTime then
+    local now = GetTime()
+    if now ~= lastGenTime then
         paintGen = paintGen + 1
-        lastGenTime = nowTime
+        lastGenTime = now
     end
     return paintGen
 end
@@ -1113,7 +1113,7 @@ sharedFrame:SetScript("OnEvent", function(self, evt, unitId)
             -- The whole occupant changed, so the repaint is an identity one
             -- (the text painter paints only its target zones for the event
             -- name itself, which would leave the old name under the new
-            -- colour). The poll's GUID memo takes the new occupant, so its
+            -- color). The poll's GUID memo takes the new occupant, so its
             -- next tick does not repeat this paint.
             frame._cuiLastGuid = UnitGUID(frame._cuiUnit)
             Engine.RepaintAll(frame, "UnitChanged")

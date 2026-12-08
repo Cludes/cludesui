@@ -82,20 +82,20 @@ local function DefaultCustomPos(barId) return { point = "CENTER", relPoint = "CE
 -- Applies bar.pos (or the default) to a custom bar's parent frame. Same SetPoint
 -- logic as ApplyBarPosition, kept separate only because custom bars key off bar.pos
 -- on the bar object, not a fixed s[BarPositionKey] slot. Same anchored rule too.
-local function ApplyCustomBarPosition(hostFrame, barFrame, barId, isBuff, grid)
+local function ApplyCustomBarPosition(parent, barFrame, barId, isBuff, grid)
     local unlockKey = (isBuff and "PAB_CustomBuff_" or "PAB_CustomDebuff_") .. barId
     local anchored = CUI.IsUnlockAnchored and CUI.IsUnlockAnchored(unlockKey)
-    if anchored and hostFrame:GetNumPoints() > 0 and CUI.ReapplyOwnAnchor then
+    if anchored and parent:GetNumPoints() > 0 and CUI.ReapplyOwnAnchor then
         CUI.ReapplyOwnAnchor(unlockKey)
         return
     end
     local place = barFrame.pos or DefaultCustomPos(barId)
-    local posX, posY = BarAnchorOffset(hostFrame, barFrame, grid or ComputeGrid(isBuff, barFrame), place)
-    hostFrame:ClearAllPoints()
-    posX, posY = SnapBarPos(hostFrame, place.point, place.relPoint or place.point, posX, posY)
-    hostFrame:SetPoint(place.point, UIParent, place.relPoint or place.point, posX, posY)
+    local posX, posY = BarAnchorOffset(parent, barFrame, grid or ComputeGrid(isBuff, barFrame), place)
+    parent:ClearAllPoints()
+    posX, posY = SnapBarPos(parent, place.point, place.relPoint or place.point, posX, posY)
+    parent:SetPoint(place.point, UIParent, place.relPoint or place.point, posX, posY)
     if barFrame.growDirection == "CENTER_HORIZONTAL" or barFrame.growDirection == "CENTER_VERTICAL" then
-        local centeredPos = RebaseBarPositionToCenter(hostFrame, place)
+        local centeredPos = RebaseBarPositionToCenter(parent, place)
         if barFrame.pos or centeredPos ~= place then barFrame.pos = centeredPos end
     end
     if anchored and CUI.ReapplyOwnAnchor then CUI.ReapplyOwnAnchor(unlockKey) end
@@ -203,8 +203,8 @@ local function RegisterCustomUnlock()
                 end,
                 applyPos = function()
                     local b = isBuff and mod.PAB_GetCustomBuffBar(barId) or mod.PAB_GetCustomDebuffBar(barId)
-                    local hostFrame = parents[barId]
-                    if b and hostFrame then ApplyCustomBarPosition(hostFrame, b, barId, isBuff) end
+                    local parent = parents[barId]
+                    if b and parent then ApplyCustomBarPosition(parent, b, barId, isBuff) end
                 end,
             })
     end
@@ -334,12 +334,12 @@ local function ReloadCustomBuffBarImpl(barId)
     SyncCancelCVar()
 
     local grid = ComputeGrid(true, barFrame)
-    local hostFrame = customBuffParents[barId]
+    local parent = customBuffParents[barId]
     local fresh = false
-    if not hostFrame then
-        hostFrame = CreateFrame("Frame", "CludesUIPlayerAuraBars_CustomBuff" .. barId, UIParent)
-        customBuffParents[barId] = hostFrame
-        hostFrame:SetSize(grid.width, grid.height)
+    if not parent then
+        parent = CreateFrame("Frame", "CludesUIPlayerAuraBars_CustomBuff" .. barId, UIParent)
+        customBuffParents[barId] = parent
+        parent:SetSize(grid.width, grid.height)
         fresh = true
     end
     -- Same anchor-ancestor rule as ApplyLiveConfig: an EXISTING parent has the engine
@@ -352,7 +352,7 @@ local function ReloadCustomBuffBarImpl(barId)
     if geomLocked then
         QueuePABRegenApply("custom-buff-" .. barId, function() mod.PAB_ReloadCustomBuffBar(barId) end)
     else
-        ApplyCustomBarPosition(hostFrame, barFrame, barId, true, grid)
+        ApplyCustomBarPosition(parent, barFrame, barId, true, grid)
     end
     -- Effective render verdict: the bar's own toggle AND its editing-spec
     -- bucket's applicability to the current spec AND this spec's per-spec
@@ -360,13 +360,13 @@ local function ReloadCustomBuffBarImpl(barId)
     local barActive = mod.PAB_BarActive(barFrame, barBucket)
     SetParentShownSafe(
         "custom-buff-" .. barId,
-        hostFrame,
+        parent,
         barActive,
         function() mod.PAB_ReloadCustomBuffBar(barId) end
     )
     if not barActive then return end
 
-    if not geomLocked then hostFrame:SetSize(grid.width, grid.height) end
+    if not geomLocked then parent:SetSize(grid.width, grid.height) end
 
     local spells = mod.PAB_ResolveSpells(barFrame)
     local sig = CustomBuffSpellSignature(spells)
@@ -382,7 +382,7 @@ local function ReloadCustomBuffBarImpl(barId)
         -- anchor/growth/rowWidth, the same fields ApplyLiveConfig live-updates for
         -- the default bars.
         local boxHolder = customBuffContainers[barId]
-        ApplyContainerAnchorAndGrowth(boxHolder, hostFrame, barFrame, grid)
+        ApplyContainerAnchorAndGrowth(boxHolder, parent, barFrame, grid)
 
         if customBuffSig[barId] == sig then
             -- Spell list unchanged: still refresh the spells group's
@@ -424,11 +424,11 @@ local function ReloadCustomBuffBarImpl(barId)
         customBuffContainers[barId] = nil
     end
 
-    local _, specInfo = BuildContainerSpec(hostFrame, barFrame, grid)
+    local _, specInfo = BuildContainerSpec(parent, barFrame, grid)
     local pad = barFrame.padding or 5
-    AK.RequestContainer(hostFrame, "player", specInfo, function(boxHolder)
+    AK.RequestContainer(parent, "player", specInfo, function(boxHolder)
         customBuffContainers[barId] = boxHolder
-        ApplyContainerAnchorAndGrowth(boxHolder, hostFrame, barFrame, grid)
+        ApplyContainerAnchorAndGrowth(boxHolder, parent, barFrame, grid)
         customBuffSig[barId] = sig
         customBuffDeclared[barId] = {}
         ApplyGroupConfig(
@@ -505,12 +505,12 @@ local function ReloadCustomDebuffBarImpl(barId)
     AK.RestyleSoon(styleKey)
 
     local grid = ComputeGrid(false, barFrame)
-    local hostFrame = customDebuffParents[barId]
+    local parent = customDebuffParents[barId]
     local fresh = false
-    if not hostFrame then
-        hostFrame = CreateFrame("Frame", "CludesUIPlayerAuraBars_CustomDebuff" .. barId, UIParent)
-        customDebuffParents[barId] = hostFrame
-        hostFrame:SetSize(grid.width, grid.height)
+    if not parent then
+        parent = CreateFrame("Frame", "CludesUIPlayerAuraBars_CustomDebuff" .. barId, UIParent)
+        customDebuffParents[barId] = parent
+        parent:SetSize(grid.width, grid.height)
         fresh = true
     end
     -- Same lockdown rule as the custom buff reload above (anchor-ancestor geometry
@@ -519,28 +519,28 @@ local function ReloadCustomDebuffBarImpl(barId)
     if geomLocked then
         QueuePABRegenApply("custom-debuff-" .. barId, function() mod.PAB_ReloadCustomDebuffBar(barId) end)
     else
-        ApplyCustomBarPosition(hostFrame, barFrame, barId, false, grid)
+        ApplyCustomBarPosition(parent, barFrame, barId, false, grid)
     end
     -- Same effective-render verdict as the custom buff reload above.
     local barActive = mod.PAB_BarActive(barFrame, barBucket)
     SetParentShownSafe(
         "custom-debuff-" .. barId,
-        hostFrame,
+        parent,
         barActive,
         function() mod.PAB_ReloadCustomDebuffBar(barId) end
     )
     if not barActive then return end
 
-    if not geomLocked then hostFrame:SetSize(grid.width, grid.height) end
+    if not geomLocked then parent:SetSize(grid.width, grid.height) end
 
     local chain = DebuffChainFor(barFrame)
-    local _, specInfo = BuildContainerSpec(hostFrame, barFrame, grid)
+    local _, specInfo = BuildContainerSpec(parent, barFrame, grid)
     local pad = barFrame.padding or 5
 
     if not customDebuffContainers[barId] then
-        AK.RequestContainer(hostFrame, "player", specInfo, function(boxHolder)
+        AK.RequestContainer(parent, "player", specInfo, function(boxHolder)
             customDebuffContainers[barId] = boxHolder
-            ApplyContainerAnchorAndGrowth(boxHolder, hostFrame, barFrame, grid)
+            ApplyContainerAnchorAndGrowth(boxHolder, parent, barFrame, grid)
             customDebuffDeclared[barId] = {}
             ApplyGroupConfig(
                 boxHolder,
@@ -556,7 +556,7 @@ local function ReloadCustomDebuffBarImpl(barId)
         end)
     else
         local boxHolder = customDebuffContainers[barId]
-        ApplyContainerAnchorAndGrowth(boxHolder, hostFrame, barFrame, grid)
+        ApplyContainerAnchorAndGrowth(boxHolder, parent, barFrame, grid)
         ApplyGroupConfig(
             boxHolder,
             chain,
