@@ -135,7 +135,7 @@ local function UpdateFlipbook(button)
     -- spec overrides carry only the flag); the mode key tells Default from
     -- Custom. The options getter reads the same rule.
     local color = profile.procGlowColor or { r = 1, g = 0.776, b = 0.376 }
-    local cr, cg, callback = _G_Glows.ResolveColor(
+    local cr, cg, cb = _G_Glows.ResolveColor(
         profile.procGlowUseClassColor and "class"
             or (profile.procGlowColorMode == "default" and "default" or "custom"),
         color.r,
@@ -158,8 +158,8 @@ local function UpdateFlipbook(button)
     -- Default mode (nil color): the drawn engines use the suite gold; FlipBooks
     -- keep the atlas's own untinted look.
     if cr == nil and (loopRec.procedural or loopRec.buttonGlow or loopRec.autocast or loopRec.shapeGlow) then
-        local skinData = _G_Glows.DEFAULT_COLOR
-        cr, cg, callback = skinData.r, skinData.g, skinData.b
+        local gold = _G_Glows.DEFAULT_COLOR
+        cr, cg, cb = gold.r, gold.g, gold.b
     end
 
     if not frameData.glowWrapper then
@@ -209,7 +209,7 @@ local function UpdateFlipbook(button)
                 lineLen,
                 cr,
                 cg,
-                callback,
+                cb,
                 buttonW,
                 buttonH,
                 bgOn and (bgc and bgc.r or 0) or nil,
@@ -218,13 +218,13 @@ local function UpdateFlipbook(button)
                 bgOn and 1 or nil
             )
         elseif loopRec.buttonGlow then
-            _G_Glows.StartButtonGlow(glowHolder, buttonW, cr, cg, callback, nil, buttonH)
+            _G_Glows.StartButtonGlow(glowHolder, buttonW, cr, cg, cb, nil, buttonH)
         elseif loopRec.autocast then
-            _G_Glows.StartAutoCastShine(glowHolder, buttonW, cr, cg, callback, 1.0, buttonH)
+            _G_Glows.StartAutoCastShine(glowHolder, buttonW, cr, cg, cb, 1.0, buttonH)
         elseif loopRec.shapeGlow then
             local maskPath = frameData.shapeMaskPath or SHAPE_MASKS[frameData.shapeName or ""]
             local borderPath = SHAPE_BORDERS[frameData.shapeName or ""]
-            _G_Glows.StartShapeGlow(glowHolder, min(buttonW, buttonH), cr, cg, callback, 1.20, {
+            _G_Glows.StartShapeGlow(glowHolder, min(buttonW, buttonH), cr, cg, cb, 1.20, {
                 maskPath = maskPath,
                 borderPath = borderPath,
                 shapeMask = frameData.shapeMask,
@@ -240,7 +240,7 @@ local function UpdateFlipbook(button)
 
         _G_Glows.StopAllGlows(glowHolder)
         glowHolder:Show()
-        _G_Glows.StartFlipBookGlow(glowHolder, _ufBtnW, loopRec, cr, cg, callback, _ufBtnH)
+        _G_Glows.StartFlipBookGlow(glowHolder, _ufBtnW, loopRec, cr, cg, cb, _ufBtnH)
         if holderData.ownMask then MaskFrameTextures(glowHolder, holderData.ownMask) end
     end
 
@@ -255,12 +255,12 @@ end
 _procState.GetButtonSpellID = function(button)
     local slot = GetButtonActionSlot(button)
     if not slot or not HasAction or not HasAction(slot) then return nil end
-    local actionType, ident, subType = GetActionInfo(slot)
+    local actionType, id, subType = GetActionInfo(slot)
     if actionType == "spell" then
-        return ident
+        return id
     elseif actionType == "macro" then
         if subType == "spell" then
-            return ident
+            return id
         elseif subType == "item" then
             return nil
         end
@@ -338,8 +338,8 @@ function ABAR:HookProcGlow()
         _glowLastScan = GetTime()
         -- Clear glows that no longer match, add new ones
         for button in pairs(_procState.active) do
-            local ident = GetButtonSpellID(button)
-            if not ident or not C_SpellActivationOverlay.IsSpellOverlayed(ident) then HideGlow(button) end
+            local spellID = GetButtonSpellID(button)
+            if not spellID or not C_SpellActivationOverlay.IsSpellOverlayed(spellID) then HideGlow(button) end
         end
         local blizz = IsBlizzStyle()
         for _, details in ipairs(BAR_CONFIG) do
@@ -392,11 +392,11 @@ function ABAR:HookProcGlow()
             -- Collect first to avoid modifying _procState.active during iteration.
             local toHide
             for button in pairs(_procState.active) do
-                local ident = GetButtonSpellID(button)
+                local spellID = GetButtonSpellID(button)
                 if
-                    (ident and ident == arg1)
-                    or not ident
-                    or not C_SpellActivationOverlay.IsSpellOverlayed(ident)
+                    (spellID and spellID == arg1)
+                    or not spellID
+                    or not C_SpellActivationOverlay.IsSpellOverlayed(spellID)
                 then
                     if not toHide then toHide = {} end
                     toHide[#toHide + 1] = button
@@ -417,8 +417,8 @@ function ABAR:HookProcGlow()
                 if buttonList then
                     for _, button in ipairs(buttonList) do
                         if button and (EFD(button).squared or blizz2) then
-                            local ident = GetButtonSpellID(button)
-                            if ident and ident == arg1 then ShowGlow(button) end
+                            local spellID = GetButtonSpellID(button)
+                            if spellID and spellID == arg1 then ShowGlow(button) end
                         end
                     end
                 end
@@ -520,7 +520,7 @@ do
         end
     end
 
-    mod._AssistCustomGlowStart = function(button, loopIdx, cr, cg, callback, buttonW, buttonH)
+    mod._AssistCustomGlowStart = function(button, loopIdx, cr, cg, cb, buttonW, buttonH)
         local loopRec = LOOP_GLOW_TYPES[loopIdx]
         if not loopRec then
             mod._AssistCustomGlowStop(button)
@@ -560,7 +560,7 @@ do
 
         _G_Glows.StartSpecGlow(
             glowHolder,
-            { style = loopIdx, r = cr, g = cg, b = callback },
+            { style = loopIdx, r = cr, g = cg, b = cb },
             buttonW,
             buttonH,
             "icon",
@@ -779,7 +779,7 @@ do
             local bf = button.AssistedCombatHighlightFrame
             if bf then bf:SetAlpha(0) end
 
-            local cr, cg, callback = mod._AssistCustomGlowColor()
+            local cr, cg, cb = mod._AssistCustomGlowColor()
             local buttonW, buttonH = button:GetWidth() or 45, button:GetHeight() or 45
             if
                 frameData.assistCustomActive
@@ -790,20 +790,20 @@ do
                 and frameData.assistCustomShapeMask == frameData.shapeMask
                 and frameData.assistCustomR == cr
                 and frameData.assistCustomG == cg
-                and frameData.assistCustomB == callback
+                and frameData.assistCustomB == cb
                 and frameData.assistGlowWrapper
                 and frameData.assistGlowWrapper:IsShown()
             then
                 return
             end
 
-            if mod._AssistCustomGlowStart(button, customKind, cr, cg, callback, buttonW, buttonH) then
+            if mod._AssistCustomGlowStart(button, customKind, cr, cg, cb, buttonW, buttonH) then
                 frameData.assistCustomActive = true
                 frameData.assistCustomType = customKind
                 frameData.assistCustomW, frameData.assistCustomH = buttonW, buttonH
                 frameData.assistCustomMask = frameData.shapeMaskPath
                 frameData.assistCustomShapeMask = frameData.shapeMask
-                frameData.assistCustomR, frameData.assistCustomG, frameData.assistCustomB = cr, cg, callback
+                frameData.assistCustomR, frameData.assistCustomG, frameData.assistCustomB = cr, cg, cb
             end
             return
         end
@@ -877,11 +877,11 @@ do
         local action = button.GetAttribute and button:GetAttribute("action")
         if action == nil then action = button.action end
         if action == nil then return nil end
-        local atype, ident, subType = GetActionInfo(action)
+        local atype, id, subType = GetActionInfo(action)
         if atype == "spell" and subType ~= "assistedcombat" then
-            return ident
+            return id
         elseif atype == "macro" and subType == "spell" then
-            return ident
+            return id
         end
         return nil
     end
@@ -1022,11 +1022,11 @@ do
                 "EAB_AssistHighlight_Action"
             )
         end
-        local castFrame = mod.TakeShell()
-        castFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
-        castFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
-        castFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-        castFrame:SetScript("OnEvent", function(_, evt)
+        local combatWatch = mod.TakeShell()
+        combatWatch:RegisterEvent("PLAYER_REGEN_ENABLED")
+        combatWatch:RegisterEvent("PLAYER_REGEN_DISABLED")
+        combatWatch:RegisterEvent("PLAYER_ENTERING_WORLD")
+        combatWatch:SetScript("OnEvent", function(_, evt)
             if evt == "PLAYER_ENTERING_WORLD" then
                 SyncAssistInCombat()
                 SyncAssistHighlights()
@@ -1099,20 +1099,20 @@ end
 
 local function ResolveCooldownEdgeColor(profile)
     if profile.cooldownEdgeUseClassColor then
-        local cr, cg, callback = GetClassColor()
+        local cr, cg, cb = GetClassColor()
         local color = profile.cooldownEdgeColor or { a = 1 }
-        return cr, cg, callback, color.a or 1
+        return cr, cg, cb, color.a or 1
     end
     local color = profile.cooldownEdgeColor or { r = 0.973, g = 0.839, b = 0.604, a = 1 }
     return color.r, color.g, color.b, color.a
 end
 
-local function ApplySingleCooldownEdge(cooldownFrame, edgeSize, cr, cg, callback, ca)
+local function ApplySingleCooldownEdge(cooldownFrame, edgeSize, cr, cg, cb, ca)
     if not cooldownFrame then return end
     if cooldownFrame:IsForbidden() then return end
     if cooldownFrame.SetEdgeTexture then cooldownFrame:SetEdgeTexture(EDGE_TEXTURE) end
     if cooldownFrame.SetEdgeScale then cooldownFrame:SetEdgeScale(edgeSize) end
-    if cooldownFrame.SetEdgeColor then cooldownFrame:SetEdgeColor(cr, cg, callback, ca) end
+    if cooldownFrame.SetEdgeColor then cooldownFrame:SetEdgeColor(cr, cg, cb, ca) end
 end
 
 -- After applying edge cosmetics, enforce shape-based edge visibility. Must be called
@@ -1135,15 +1135,15 @@ local function EnforceShapeEdge(button)
     EnforceShapeEdgeSingle(button.chargeCooldown, edgeScale, useCircular)
 end
 
-local function ApplyButtonCooldownEdge(button, edgeSize, cr, cg, callback, ca)
+local function ApplyButtonCooldownEdge(button, edgeSize, cr, cg, cb, ca)
     -- Square/csquare use the user's edge size; other shapes force 1.0
     -- since EnforceShapeEdge will override with per-shape scale anyway.
     local efd = EFD(button)
     local sn = efd.shapeApplied and efd.shapeName
     local sz = edgeSize
     if sn and sn ~= "square" and sn ~= "csquare" then sz = 1.0 end
-    ApplySingleCooldownEdge(button.cooldown, sz, cr, cg, callback, ca)
-    ApplySingleCooldownEdge(button.chargeCooldown, sz, cr, cg, callback, ca)
+    ApplySingleCooldownEdge(button.cooldown, sz, cr, cg, cb, ca)
+    ApplySingleCooldownEdge(button.chargeCooldown, sz, cr, cg, cb, ca)
     EnforceShapeEdge(button)
 end
 
@@ -1165,7 +1165,7 @@ local function _FlushCDPatch()
         _cdEdge.pendingCount = 0
         return
     end
-    local cr, cg, callback, ca = ResolveCooldownEdgeColor(profile)
+    local cr, cg, cb, ca = ResolveCooldownEdgeColor(profile)
     local baseSz = profile.cooldownEdgeSize or 2.1
     for cooldownFrame, button in pairs(_cdEdge.pending) do
         if cooldownFrame and not cooldownFrame:IsForbidden() then
@@ -1173,7 +1173,7 @@ local function _FlushCDPatch()
             local buttonData = EFD(button)
             local sn = buttonData.shapeApplied and buttonData.shapeName
             if sn and sn ~= "square" and sn ~= "csquare" then sz = 1.0 end
-            ApplySingleCooldownEdge(cooldownFrame, sz, cr, cg, callback, ca)
+            ApplySingleCooldownEdge(cooldownFrame, sz, cr, cg, cb, ca)
             if buttonData.shapeMaskPath and buttonData.shapeApplied then
                 local mask = buttonData.shapeMask
                 if mask then
@@ -1293,7 +1293,7 @@ function ABAR:ApplyCooldownEdge()
     if not self.db.profile.squareIcons then return end
     HookCooldownEdge()
     local profile = self.db.profile
-    local cr, cg, callback, ca = ResolveCooldownEdgeColor(profile)
+    local cr, cg, cb, ca = ResolveCooldownEdgeColor(profile)
     local sz = profile.cooldownEdgeSize or 2.1
     for _, details in ipairs(BAR_CONFIG) do
         local buttonList = barButtons[details.key]
@@ -1304,7 +1304,7 @@ function ABAR:ApplyCooldownEdge()
                     -- Clear edge cache so the hook re-applies on next cooldown
                     if button.cooldown then EFD(button.cooldown).edgeDone = nil end
                     if button.chargeCooldown then EFD(button.chargeCooldown).edgeDone = nil end
-                    ApplyButtonCooldownEdge(button, sz, cr, cg, callback, ca)
+                    ApplyButtonCooldownEdge(button, sz, cr, cg, cb, ca)
                 end
             end
         end
@@ -1331,13 +1331,13 @@ function ABAR:ApplyMiscTextures()
     -- hard-coded textures the user can't individually customize.
     local useCC = profile.pushedUseClassColor
     local customC = profile.pushedCustomColor or { r = 0.973, g = 0.839, b = 0.604, a = 1 }
-    local cr, cg, callback, ca = customC.r, customC.g, customC.b, customC.a or 1
+    local cr, cg, cb, ca = customC.r, customC.g, customC.b, customC.a or 1
     if useCC then
         local _, classTok = UnitClass("player")
         if classTok then
             local classColor = RAID_CLASS_COLORS[classTok]
             if classColor then
-                cr, cg, callback = classColor.r, classColor.g, classColor.b
+                cr, cg, cb = classColor.r, classColor.g, classColor.b
             end
         end
     end
@@ -1352,7 +1352,7 @@ function ABAR:ApplyMiscTextures()
                     -- active trinkets / equipped items.
                     if button.NewActionTexture then
                         button.NewActionTexture:SetDesaturated(true)
-                        button.NewActionTexture:SetVertexColor(cr, cg, callback, ca)
+                        button.NewActionTexture:SetVertexColor(cr, cg, cb, ca)
                     end
                 end
             end

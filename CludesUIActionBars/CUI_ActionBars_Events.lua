@@ -1525,9 +1525,9 @@ do
                     local essential = Enum.CooldownViewerCategory.Essential
                     -- One marker per rebuild, reading the category being walked.
                     local isEss
-                    local function mark(ident)
-                        if not ident or ident <= 0 then return end
-                        if isEss or curated[ident] == nil then curated[ident] = isEss end
+                    local function mark(spellID)
+                        if not spellID or spellID <= 0 then return end
+                        if isEss or curated[spellID] == nil then curated[spellID] = isEss end
                     end
                     for _, category in pairs(Enum.CooldownViewerCategory) do
                         isEss = (category == essential)
@@ -1633,27 +1633,27 @@ do
             for index = 1, #entries do
                 local button = entries[index]
                 local a = button:GetAttribute("action")
-                local t, ident, sub
+                local t, spellID, sub
                 if a then
-                    t, ident, sub = GetActionInfo(a)
+                    t, spellID, sub = GetActionInfo(a)
                 end
                 if
                     t == "macro"
                     and sub == "spell"
-                    and type(ident) == "number"
-                    and not (issecretvalue and issecretvalue(ident))
-                    and ident > 0
+                    and type(spellID) == "number"
+                    and not (issecretvalue and issecretvalue(spellID))
+                    and spellID > 0
                 then
-                    if not only1 or ident == only1 or ident == only2 then
-                        local chargeData = _macCi[ident]
+                    if not only1 or spellID == only1 or spellID == only2 then
+                        local chargeData = _macCi[spellID]
                         if chargeData == nil then
-                            chargeData = C_Spell.GetSpellCooldown(ident) or false
-                            _macCi[ident] = chargeData
+                            chargeData = C_Spell.GetSpellCooldown(spellID) or false
+                            _macCi[spellID] = chargeData
                             if chargeData and chargeData.isActive then
-                                _macDur[ident] = C_Spell.GetSpellCooldownDuration(ident)
+                                _macDur[spellID] = C_Spell.GetSpellCooldownDuration(spellID)
                             end
                         end
-                        if PushButtonCooldown(button, visOn, chargeData or nil, _macDur[ident]) then
+                        if PushButtonCooldown(button, visOn, chargeData or nil, _macDur[spellID]) then
                             live = true
                         end
                     end
@@ -1961,11 +1961,11 @@ do
             if evt == "LOSS_OF_CONTROL_ADDED" or evt == "LOSS_OF_CONTROL_UPDATE" then
                 -- A CC landing fires both in one frame: the first paints at once,
                 -- a repeat in the same frame arms the one deferred pass.
-                local nowTime = GetTime()
-                if mod._abLoCAt == nowTime then
+                local now = GetTime()
+                if mod._abLoCAt == now then
                     mod._abLoCDefer()
                 else
-                    mod._abLoCAt = nowTime
+                    mod._abLoCAt = now
                     mod._abLoCPass()
                 end
                 return
@@ -2175,9 +2175,9 @@ do
             -- slot's icon (must track the rotation beat-for-beat) is painted by
             -- RepaintAssistIcons, never here.
             if evt == "SPELL_UPDATE_ICON" then
-                local nowTime = GetTime()
+                local now = GetTime()
                 local nextAt = mod._icoWalkNext or 0
-                if nowTime < nextAt then
+                if now < nextAt then
                     if not mod._icoFlushArmed then
                         mod._icoFlushArmed = true
                         if not mod._icoFlushFn then
@@ -2186,16 +2186,16 @@ do
                             mod._icoFlushFn = function()
                                 mod._icoFlushArmed = nil
                                 mod._icoWalkNext = 0
-                                local skinData = mod._cdDispatcher
-                                local hgt = skinData and skinData:GetScript("OnEvent")
-                                if hgt then hgt(skinData, "SPELL_UPDATE_ICON") end
+                                local dispatcher = mod._cdDispatcher
+                                local hgt = dispatcher and dispatcher:GetScript("OnEvent")
+                                if hgt then hgt(dispatcher, "SPELL_UPDATE_ICON") end
                             end
                         end
-                        C_Timer.After((nextAt - nowTime) + 0.02, mod._icoFlushFn)
+                        C_Timer.After((nextAt - now) + 0.02, mod._icoFlushFn)
                     end
                     return
                 end
-                mod._icoWalkNext = nowTime + 0.5
+                mod._icoWalkNext = now + 0.5
                 -- Targeted LEADING EDGE (payload: arg1 = BASE spell id of the
                 -- changed icon, nil = "all icons"). The first fire after
                 -- quiet heals just the named spell's hosting buttons (tier
@@ -2297,14 +2297,14 @@ do
                     stamps = {}
                     mod._evStamps = stamps
                 end
-                local nowTime = GetTime()
-                if stamps[evt] == nowTime then return end
-                stamps[evt] = nowTime
+                local now = GetTime()
+                if stamps[evt] == now then return end
+                stamps[evt] = now
             end
             local _cdSkip = false
             if evt == "ACTIONBAR_UPDATE_COOLDOWN" then
-                local nowTime = GetTime()
-                if not mod._cdAnyLive and nowTime >= (mod._cdDirtyUntil or 0) then
+                local now = GetTime()
+                if not mod._cdAnyLive and now >= (mod._cdDirtyUntil or 0) then
                     -- Fully settled: skip every heartbeat outright.
                     _cdSkip = true
                 else
@@ -2320,7 +2320,7 @@ do
                     -- caps a normal rotation (~1.5ms/sec of walks, ~0.15% of one core);
                     -- it only catches pathological storms.
                     local nextAt = mod._cdWalkNext or 0
-                    if nowTime < nextAt then
+                    if now < nextAt then
                         if not mod._cdFlushArmed then
                             mod._cdFlushArmed = true
                             if not mod._cdFlushFn then
@@ -2330,19 +2330,19 @@ do
                                 mod._cdFlushFn = function()
                                     mod._cdFlushArmed = nil
                                     mod._cdWalkNext = 0
-                                    local skinData = mod._cdDispatcher
-                                    local hgt = skinData and skinData:GetScript("OnEvent")
-                                    if hgt then hgt(skinData, "ACTIONBAR_UPDATE_COOLDOWN") end
+                                    local dispatcher = mod._cdDispatcher
+                                    local hgt = dispatcher and dispatcher:GetScript("OnEvent")
+                                    if hgt then hgt(dispatcher, "ACTIONBAR_UPDATE_COOLDOWN") end
                                 end
                             end
-                            C_Timer.After((nextAt - nowTime) + 0.02, mod._cdFlushFn)
+                            C_Timer.After((nextAt - now) + 0.02, mod._cdFlushFn)
                         end
                         -- (Recently-cast repaints are owned by the HOT LANE
                         -- at the top of the handler -- it runs ahead of
                         -- this cap on every cooldown event fire.)
                         _cdSkip = true
                     else
-                        mod._cdWalkNext = nowTime + 0.15
+                        mod._cdWalkNext = now + 0.15
                     end
                 end
             elseif evt ~= "PLAYER_TARGET_CHANGED" then
@@ -2480,14 +2480,14 @@ do
             -- it repeatedly, and unthrottled that was a full ~140-button walk per
             -- firing with no coalescing (freeze reported via BTWLoadouts, Embrace 9.0.7).
             if evt == "ACTIONBAR_SLOT_CHANGED" and firstArg then
-                local nowTime = GetTime()
+                local now = GetTime()
                 local nextAt = mod._slotNext
                 if not nextAt then
                     nextAt = {}
                     mod._slotNext = nextAt
                 end
                 local at = nextAt[firstArg] or 0
-                if nowTime < at then
+                if now < at then
                     local pend = mod._slotPend
                     if not pend then
                         pend = {}
@@ -2499,17 +2499,17 @@ do
                         -- Built here, under this AB-born entry, so the timer
                         -- callback bills ActionBars. One closure per slot per
                         -- window (max ~4/sec), not per event.
-                        C_Timer.After((at - nowTime) + 0.02, function()
+                        C_Timer.After((at - now) + 0.02, function()
                             pend[slot] = nil
                             nextAt[slot] = 0
-                            local skinData = mod._cdDispatcher
-                            local hgt = skinData and skinData:GetScript("OnEvent")
-                            if hgt then hgt(skinData, "ACTIONBAR_SLOT_CHANGED", slot) end
+                            local dispatcher = mod._cdDispatcher
+                            local hgt = dispatcher and dispatcher:GetScript("OnEvent")
+                            if hgt then hgt(dispatcher, "ACTIONBAR_SLOT_CHANGED", slot) end
                         end)
                     end
                     return
                 end
-                nextAt[firstArg] = nowTime + 0.25
+                nextAt[firstArg] = now + 0.25
             end
             -- Assisted shine follows slot contents; coalesced (storm-safe)
             -- and belt-and-braces vs the OnActionChanged callback -- an
@@ -2729,9 +2729,9 @@ do
                                         mod._infreqFlushFn = function()
                                             mod._infreqFlushArmed = nil
                                             mod._infreqPassAt = nil
-                                            local skinData = mod._cdDispatcher
-                                            local hgt = skinData and skinData:GetScript("OnEvent")
-                                            if hgt then hgt(skinData, mod._infreqFlushEvent) end
+                                            local dispatcher = mod._cdDispatcher
+                                            local hgt = dispatcher and dispatcher:GetScript("OnEvent")
+                                            if hgt then hgt(dispatcher, mod._infreqFlushEvent) end
                                         end
                                     end
                                     C_Timer.After(0, mod._infreqFlushFn)
