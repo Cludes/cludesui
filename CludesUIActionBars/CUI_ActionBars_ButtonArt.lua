@@ -91,20 +91,20 @@ do
     -- holds it (an item's quality can differ from its base record): an item
     -- action by its ID, anything else (a macro) by its icon.
     local function EquippedQuality(action)
-        local aType, ident = GetActionInfo(action)
-        local isItem = aType == "item" and ident
+        local aType, id = GetActionInfo(action)
+        local isItem = aType == "item" and id
         local tex = not isItem and GetActionTexture(action)
         if not (isItem or tex) then return end
         for slot = 1, 19 do
             local hit
             if isItem then
-                hit = GetInventoryItemID("player", slot) == ident
+                hit = GetInventoryItemID("player", slot) == id
             else
                 hit = GetInventoryItemTexture("player", slot) == tex
             end
             if hit then return GetInventoryItemQuality("player", slot) end
         end
-        if isItem then return C_Item.GetItemQualityByID(ident) end
+        if isItem then return C_Item.GetItemQualityByID(id) end
     end
 
     function mod.AB_EquippedBorderLook(edge, buttonFrame)
@@ -290,13 +290,13 @@ _quickKeybindState.art.ApplyButtonHighlight = function(buttonFrame)
     local p = ABAR and ABAR.db and ABAR.db.profile
     local useCC = p and p.highlightUseClassColor
     local customC = (p and p.highlightCustomColor) or { r = 0.973, g = 0.839, b = 0.604, a = 1 }
-    local cr, cg, callback = customC.r, customC.g, customC.b
+    local cr, cg, cb = customC.r, customC.g, customC.b
     if useCC then
         local _, countText = UnitClass("player")
         if countText then
             local classColor = RAID_CLASS_COLORS[countText]
             if classColor then
-                cr, cg, callback = classColor.r, classColor.g, classColor.b
+                cr, cg, cb = classColor.r, classColor.g, classColor.b
             end
         end
     end
@@ -304,7 +304,7 @@ _quickKeybindState.art.ApplyButtonHighlight = function(buttonFrame)
     -- QuickKeybind manages hover/idle opacity itself. We only replace the
     -- Blizzard atlas with CUI's square highlight art and matching color.
     SetSquareTexture(tex, HIGHLIGHT_TEXTURES[1])
-    tex:SetVertexColor(cr, cg, callback, 1)
+    tex:SetVertexColor(cr, cg, cb, 1)
 end
 
 _quickKeybindState.art.RefreshButton = function(buttonFrame, show)
@@ -624,7 +624,7 @@ local function ApplyButtonBorders(
     on,
     cr,
     cg,
-    callback,
+    cb,
     ca,
     sz,
     zoom,
@@ -661,7 +661,7 @@ local function ApplyButtonBorders(
             local es = buttonFrame:GetEffectiveScale()
             local stateKey = cr * 1000000
                 + cg * 10000
-                + callback * 100
+                + cb * 100
                 + ca
                 + sz * 0.001
                 + zoom * 10000000
@@ -695,7 +695,7 @@ local function ApplyButtonBorders(
             sz,
             cr,
             cg,
-            callback,
+            cb,
             ca,
             textureKey,
             texOffset,
@@ -1197,26 +1197,26 @@ local function ApplyShapeToButton(buttonFrame, shapeKey, brdOn, brdR, brdG, brdB
     do
         local edgeTex = "Interface\\AddOns\\CludesUIActionBars\\Media\\edge.png"
         local profile = ABAR.db and ABAR.db.profile
-        local cr, cg, callback, ca = 0.973, 0.839, 0.604, 1
+        local cr, cg, cb, ca = 0.973, 0.839, 0.604, 1
         if profile then
             if profile.cooldownEdgeUseClassColor then
                 local _, classTok = UnitClass("player")
                 local classColor = RAID_CLASS_COLORS[classTok]
                 if classColor then
-                    cr, cg, callback = classColor.r, classColor.g, classColor.b
+                    cr, cg, cb = classColor.r, classColor.g, classColor.b
                 end
                 ca = (profile.cooldownEdgeColor and profile.cooldownEdgeColor.a) or 1
             elseif profile.cooldownEdgeColor then
                 cr = profile.cooldownEdgeColor.r or cr
                 cg = profile.cooldownEdgeColor.g or cg
-                callback = profile.cooldownEdgeColor.b or callback
+                cb = profile.cooldownEdgeColor.b or cb
                 ca = profile.cooldownEdgeColor.a or ca
             end
         end
         for _, cd in ipairs({ buttonFrame.cooldown, buttonFrame.chargeCooldown }) do
             if cd and not cd:IsForbidden() then
                 if cd.SetEdgeTexture then pcall(cd.SetEdgeTexture, cd, edgeTex) end
-                if cd.SetEdgeColor then pcall(cd.SetEdgeColor, cd, cr, cg, callback, ca) end
+                if cd.SetEdgeColor then pcall(cd.SetEdgeColor, cd, cr, cg, cb, ca) end
                 if cd.SetUseCircularEdge then pcall(cd.SetUseCircularEdge, cd, useCircular) end
                 if cd.SetEdgeScale then pcall(cd.SetEdgeScale, cd, shapeEdgeScale) end
             end

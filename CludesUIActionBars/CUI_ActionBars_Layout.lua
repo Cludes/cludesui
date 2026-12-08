@@ -160,30 +160,30 @@ local function ComputeBarLayout(key)
         if index > numIcons then
             result[index] = { x = 0, y = 0, w = btnW, h = btnH, show = false }
         else
-            local colour, row
+            local col, row
             if isVertical then
                 if cornerFill then
                     -- Corner modes fill across columns first, then wrap down a
                     -- row (numRows = the column count on vertical bars).
-                    colour = (index - 1) % numRows
+                    col = (index - 1) % numRows
                     row = floor((index - 1) / numRows)
                 else
-                    colour = floor((index - 1) / stride)
+                    col = floor((index - 1) / stride)
                     row = (index - 1) % stride
                 end
             else
-                colour = (index - 1) % stride
+                col = (index - 1) % stride
                 row = floor((index - 1) / stride)
             end
             -- Icon order flips first so the width/height-match extras
             -- below derive from the final visual position.
-            if colFlip then colour = (isVertical and numRows or stride) - 1 - colour end
+            if colFlip then col = (isVertical and numRows or stride) - 1 - col end
             if rowFlip then row = (isVertical and stride or numRows) - 1 - row end
-            local thisBtnW = (extraWC > 0 and colour < extraWC) and (btnW + onePxC) or btnW
+            local thisBtnW = (extraWC > 0 and col < extraWC) and (btnW + onePxC) or btnW
             local thisBtnH = (extraHC > 0 and row < extraHC) and (btnH + onePxC) or btnH
-            local extraBeforeW = math.min(colour, extraWC) * onePxC
+            local extraBeforeW = math.min(col, extraWC) * onePxC
             local extraBeforeH = math.min(row, extraHC) * onePxC
-            local xOff = colour * stepW + extraBeforeW
+            local xOff = col * stepW + extraBeforeW
             local yOff
             if rowsUpward then
                 yOff = row * stepH + extraBeforeH
@@ -227,7 +227,7 @@ end
 -------------------------------------------------------------------------------
 --  Party Mode: spinning action bars, on the shared spin engine
 --  (CludesUI.PartySpin_Create, CludesUI_PartyMode.lua). Each bar's
---  shown buttons orbit that bar's centre by re-anchoring, not rotating, so
+--  shown buttons orbit that bar's center by re-anchoring, not rotating, so
 --  buttons stay upright and clicking, cooldowns and keybinds are unaffected.
 --  Frozen in combat, where moving a protected button is blocked; offsets are
 --  measured in screen space, so Blizzard style's per-button SetScale holds;
@@ -456,37 +456,37 @@ local function LayoutBar(key)
             button:Show()
             if demote and button:IsShown() then lfd.parkA0 = 1 end
 
-            local colour, row
+            local col, row
             if isVertical then
                 if cornerFill then
                     -- Corner modes fill across columns first, then wrap down a
                     -- row (numRows = the column count on vertical bars).
-                    colour = (index - 1) % numRows
+                    col = (index - 1) % numRows
                     row = floor((index - 1) / numRows)
                 else
-                    colour = floor((index - 1) / stride)
+                    col = floor((index - 1) / stride)
                     row = (index - 1) % stride
                 end
             else
-                colour = (index - 1) % stride
+                col = (index - 1) % stride
                 row = floor((index - 1) / stride)
             end
 
             -- Icon order flips first so the width/height-match extras
             -- below derive from the final visual position.
-            if colFlip then colour = (isVertical and numRows or stride) - 1 - colour end
+            if colFlip then col = (isVertical and numRows or stride) - 1 - col end
             if rowFlip then row = (isVertical and stride or numRows) - 1 - row end
 
             -- Width/height match: first N columns/rows get +1 physical pixel.
             -- Only the matched axis expands, so a row stays uniform (no 1px jag).
-            local thisBtnW = (extraW > 0 and colour < extraW) and (btnW + onePx) or btnW
+            local thisBtnW = (extraW > 0 and col < extraW) and (btnW + onePx) or btnW
             local thisBtnH = (extraH > 0 and row < extraH) and (btnH + onePx) or btnH
             -- Cumulative offset from expanded buttons before this one
-            local extraBeforeW = math.min(colour, extraW) * onePx
+            local extraBeforeW = math.min(col, extraW) * onePx
             local extraBeforeH = math.min(row, extraH) * onePx
 
             button:ClearAllPoints()
-            local xOff = colour * stepW + extraBeforeW
+            local xOff = col * stepW + extraBeforeW
             local yOff, anchor
             if rowsUpward then
                 yOff = row * stepH + extraBeforeH

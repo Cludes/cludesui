@@ -87,3 +87,41 @@ for _, cc in ipairs({ false, true }) do
         OUT:write(name .. " " .. (ok and "ok" or tostring(err):gsub("^.-([%w_]+%.lua:%d+)", "%1")) .. "\n")
     end
 end
+
+-- Layout: every bar's buttons laid out at two paddings and two grow
+-- directions, with the background repainted; logs each button's offset.
+local function Dump(tag)
+    local keys = {}
+    for key in pairs(mod.barButtons or {}) do keys[#keys + 1] = key end
+    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+    for _, key in ipairs(keys) do
+        local list, parts = mod.barButtons[key], {}
+        for i = 1, #list do
+            local button = list[i]
+            local _, _, _, x, y = button:GetPoint(1)
+            parts[#parts + 1] = ("%s,%s"):format(x and ("%.1f"):format(x) or "-", y and ("%.1f"):format(y) or "-")
+        end
+        OUT:write(("layout %s %s: %s\n"):format(tag, tostring(key), table.concat(parts, " ")))
+    end
+end
+local mainCfg = profile.bars and profile.bars.MainBar
+for _, pad in ipairs({ 2, 6 }) do
+    for _, key in pairs({ "MainBar", "MultiBarBottomLeft" }) do
+        local cfg = profile.bars and profile.bars[key]
+        if cfg then cfg.padding = pad end
+    end
+    for key in pairs(mod.barButtons or {}) do
+        pcall(ABAR.ApplyPaddingForBar, ABAR, key)
+        pcall(ABAR.ApplyBackgroundForBar, ABAR, key)
+    end
+    Dump("pad" .. pad)
+end
+if mainCfg then
+    for _, dir in ipairs({ "LEFT", "UP" }) do
+        local ok = pcall(ABAR.SetGrowDirectionForBar, ABAR, "MainBar", dir)
+        Dump("grow" .. dir .. (ok and "" or " (error)"))
+    end
+end
+if mod.AB_ChromeReach then
+    OUT:write(("chrome reach %s %s\n"):format(mod.AB_ChromeReach(45, 45, true, "forever", false, 1, "MainBar")))
+end

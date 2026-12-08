@@ -171,11 +171,11 @@ function mod.AB_CapsSides(key)
         local sl, sr = profile.endCapSpanLeft, profile.endCapSpanRight
         local dl, dr = false, false
         if key == "MainBar" then
-            local skinData = mod.AB_CapsMainDefault(profile)
-            dl, dr = skinData and sl == nil, skinData and sr == nil
+            local capsDefault = mod.AB_CapsMainDefault(profile)
+            dl, dr = capsDefault and sl == nil, capsDefault and sr == nil
         elseif sl == key or sr == key then
-            local skinData = mod.AB_CapsMainDefault(profile)
-            dl, dr = skinData and sl == key, skinData and sr == key
+            local capsDefault = mod.AB_CapsMainDefault(profile)
+            dl, dr = capsDefault and sl == key, capsDefault and sr == key
         end
         if left == nil then left = dl end
         if right == nil then right = dr end
@@ -241,9 +241,9 @@ end
 -- with bar `key`'s tweaks. pxK scales the cap offsets (the preview's scale;
 -- nil = 1).
 function mod.AB_ChromeReach(btnW, gridH, forever, style, multi, pxK, key)
-    local topY, bottom = 0, 0
+    local top, bottom = 0, 0
     if forever then
-        topY, bottom = 6 * btnW / 45, 5 * btnW / 45
+        top, bottom = 6 * btnW / 45, 5 * btnW / 45
     end
     local c = style and mod.AB_CAPS[style]
     if c then
@@ -252,14 +252,14 @@ function mod.AB_ChromeReach(btnW, gridH, forever, style, multi, pxK, key)
         local kc = min(btnW / c.unit, 1) * sc
         local posY = ((multi and c.far) or c.near)[4]
         if c.mid then
-            topY = max(topY, (c.h / 2 + posY) * kc - gridH / 2 + dy)
+            top = max(top, (c.h / 2 + posY) * kc - gridH / 2 + dy)
             bottom = max(bottom, (c.h / 2 - posY) * kc - gridH / 2 - dy)
         else
-            topY = max(topY, (c.h + posY) * kc - gridH + dy)
+            top = max(top, (c.h + posY) * kc - gridH + dy)
             bottom = max(bottom, -posY * kc - dy)
         end
     end
-    return topY, bottom
+    return top, bottom
 end
 
 -- One cap's art: a file (the right cap mirrored) or an atlas (a stock
@@ -396,7 +396,7 @@ function mod.AB_PaintForeverChrome(st, ownerFrame, ox, oy, wid, hgt, scale, vert
         st.border = border
     end
 
-    -- Dividers: one per pair of neighbours; a divider's end edge overlaps
+    -- Dividers: one per pair of neighbors; a divider's end edge overlaps
     -- the later button by 5 (the flared ends fill the rings' corners).
     -- Unlike the frame they keep their native size whatever the icon size
     -- (12 across, 5 of overlap, the edges at the atlas depth), so in the
@@ -408,21 +408,21 @@ function mod.AB_PaintForeverChrome(st, ownerFrame, ox, oy, wid, hgt, scale, vert
     end
     local divs = st.divs
     for index = 1, num - 1 do
-        local skinData = divs[index]
-        if not skinData then
-            skinData = {
+        local div = divs[index]
+        if not div then
+            div = {
                 under:CreateTexture(nil, "BACKGROUND", nil, -2),
                 under:CreateTexture(nil, "BACKGROUND", nil, -2),
                 under:CreateTexture(nil, "BACKGROUND", nil, -2),
             }
-            divs[index] = skinData
+            divs[index] = div
         end
-        local a, b, c = skinData[1], skinData[2], skinData[3]
-        if skinData.set ~= set then
+        local a, b, c = div[1], div[2], div[3]
+        if div.set ~= set then
             a:SetAtlas(set[1])
             b:SetAtlas(set[2])
             c:SetAtlas(set[3])
-            skinData.set = set
+            div.set = set
         end
         local at = (index * step + (index < extra and index or extra) * onePx) / scale
         a:ClearAllPoints()
@@ -448,10 +448,10 @@ function mod.AB_PaintForeverChrome(st, ownerFrame, ox, oy, wid, hgt, scale, vert
         c:Show()
     end
     for index = (num > 1 and num or 1), #divs do
-        local skinData = divs[index]
-        skinData[1]:Hide()
-        skinData[2]:Hide()
-        skinData[3]:Hide()
+        local div = divs[index]
+        div[1]:Hide()
+        div[2]:Hide()
+        div[3]:Hide()
     end
 end
 

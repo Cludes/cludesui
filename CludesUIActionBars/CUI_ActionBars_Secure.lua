@@ -197,46 +197,46 @@ end
 -- layoutData: table of { slot = { barKey, x, y, w, h, show, actionSlot } }
 -- barFrameData: table of { key, w, h, point, relPoint, x, y }
 local function SecureSetupHandler_Execute(layoutData, barFrameData)
-    for slot, skinData in pairs(layoutData) do
-        local actionSlot = skinData.actionSlot or 0
+    for slot, entry in pairs(layoutData) do
+        local actionSlot = entry.actionSlot or 0
         _secureHandler:SetAttribute(
             "layout-" .. slot,
-            skinData.barKey
+            entry.barKey
                 .. "|"
-                .. skinData.x
+                .. entry.x
                 .. "|"
-                .. skinData.y
+                .. entry.y
                 .. "|"
-                .. skinData.w
+                .. entry.w
                 .. "|"
-                .. skinData.h
+                .. entry.h
                 .. "|"
-                .. (skinData.show and "1" or "0")
+                .. (entry.show and "1" or "0")
                 .. "|"
                 .. actionSlot
         )
     end
     -- Encode bar frame sizes/positions
     local barFrameCount = 0
-    for _, skinData in ipairs(barFrameData) do
+    for _, barData in ipairs(barFrameData) do
         barFrameCount = barFrameCount + 1
         _secureHandler:SetAttribute(
             "barframe-" .. barFrameCount,
-            skinData.key
+            barData.key
                 .. "|"
-                .. skinData.w
+                .. barData.w
                 .. "|"
-                .. skinData.h
+                .. barData.h
                 .. "|"
-                .. skinData.point
+                .. barData.point
                 .. "|"
-                .. skinData.relPoint
+                .. barData.relPoint
                 .. "|"
-                .. skinData.x
+                .. barData.x
                 .. "|"
-                .. skinData.y
+                .. barData.y
                 .. "|"
-                .. (skinData.hidden and "1" or "0")
+                .. (barData.hidden and "1" or "0")
         )
     end
     _secureHandler:SetAttribute("barframe-count", barFrameCount)
@@ -514,9 +514,9 @@ local function OnMixinStopFlash(button) mod.AB_SyncAttackState(button, button:Ge
 -- SetShown/Show/Hide. Stance bar still reuses Blizzard StanceButtons (own
 -- secure handling); Pet bar is set up in SetupBar. skipProtected: skip
 -- SetParent/Show (combat reload; the secure handler does those instead).
-local function GetOrCreateButton(slot, hostFrame, details, index, skipProtected)
+local function GetOrCreateButton(slot, parent, details, index, skipProtected)
     if allButtons[slot] then
-        if not skipProtected then allButtons[slot]:SetParent(hostFrame) end
+        if not skipProtected then allButtons[slot]:SetParent(parent) end
         return allButtons[slot]
     end
 
@@ -526,7 +526,7 @@ local function GetOrCreateButton(slot, hostFrame, details, index, skipProtected)
         if button and not skipProtected then
             button:SetAttributeNoHandler("statehidden", nil)
             ReRegisterButtonEvents(button, "stance")
-            button:SetParent(hostFrame)
+            button:SetParent(parent)
             button:Show()
         end
     else
@@ -540,7 +540,7 @@ local function GetOrCreateButton(slot, hostFrame, details, index, skipProtected)
             button = CreateFrame(
                 "CheckButton",
                 name,
-                hostFrame,
+                parent,
                 "ActionBarButtonTemplate, SecureActionButtonTemplate"
             )
             -- Neuter UpdateButtonArt: it resets NormalTexture/PushedTexture
@@ -722,7 +722,7 @@ local function GetOrCreateButton(slot, hostFrame, details, index, skipProtected)
             )
         end
         if not skipProtected then
-            button:SetParent(hostFrame)
+            button:SetParent(parent)
             button:SetID(0)
             button:SetAttribute("action", slot)
         end

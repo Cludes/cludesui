@@ -49,13 +49,13 @@ function ABAR:ApplyBordersForBar(barId)
     local color = barCfg.borderColor or { r = 0, g = 0, b = 0, a = 1 }
     local sz, px = ResolveBorderThickness(barCfg)
     local enabled = sz > 0
-    local cr, cg, callback, ca = color.r, color.g, color.b, color.a or 1
+    local cr, cg, cb, ca = color.r, color.g, color.b, color.a or 1
     if barCfg.borderClassColor then
         local _, classToken = UnitClass("player")
         if classToken then
             local classColor = RAID_CLASS_COLORS[classToken]
             if classColor then
-                cr, cg, callback = classColor.r, classColor.g, classColor.b
+                cr, cg, cb = classColor.r, classColor.g, classColor.b
             end
         end
     end
@@ -79,7 +79,7 @@ function ABAR:ApplyBordersForBar(barId)
                 enabled,
                 cr,
                 cg,
-                callback,
+                cb,
                 ca,
                 sz,
                 zoom,
@@ -287,7 +287,7 @@ ABAR.TEXT_ANCHOR_JUSTIFY = {
     BOTTOM = "CENTER",
     BOTTOMRIGHT = "RIGHT",
 }
-function ABAR.PlaceButtonText(fontStr, hostFrame, anchor, ox, oy)
+function ABAR.PlaceButtonText(fontStr, parent, anchor, ox, oy)
     local justify = anchor and ABAR.TEXT_ANCHOR_JUSTIFY[anchor]
     if not justify then return false end
     -- Offset 0/0 is the corner the position names, with no inset of its own: the
@@ -298,8 +298,8 @@ function ABAR.PlaceButtonText(fontStr, hostFrame, anchor, ox, oy)
     local posY = oy or 0
     ox = ox or 0
     fontStr:ClearAllPoints()
-    fontStr:SetPoint(edge .. "LEFT", hostFrame, edge .. "LEFT", ox, posY)
-    fontStr:SetPoint(edge .. "RIGHT", hostFrame, edge .. "RIGHT", ox, posY)
+    fontStr:SetPoint(edge .. "LEFT", parent, edge .. "LEFT", ox, posY)
+    fontStr:SetPoint(edge .. "RIGHT", parent, edge .. "RIGHT", ox, posY)
     local prevJustify = fontStr:GetJustifyH()
     fontStr:SetJustifyH(justify)
     -- A justification change alone does not re-lay the string out (SetPoint with
@@ -307,10 +307,10 @@ function ABAR.PlaceButtonText(fontStr, hostFrame, anchor, ox, oy)
     -- clear and restore the text. issecretvalue first: a secret count must not be
     -- compared.
     if prevJustify ~= justify then
-        local textValue = fontStr:GetText()
-        if (issecretvalue and issecretvalue(textValue)) or (textValue and textValue ~= "") then
+        local text = fontStr:GetText()
+        if (issecretvalue and issecretvalue(text)) or (text and text ~= "") then
             fontStr:SetText("")
-            fontStr:SetText(textValue)
+            fontStr:SetText(text)
         end
     end
     return true
@@ -374,9 +374,9 @@ function ABAR:ApplyFontsForBar(barId)
                 end
 
                 local key1 = bindingAction and GetBindingKey(bindingAction)
-                local textValue = key1 and FormatHotkeyText(key1) or ""
-                if textValue == RANGE_INDICATOR or textValue == "\226\128\162" then textValue = "" end
-                hotkeyText:SetText(textValue)
+                local text = key1 and FormatHotkeyText(key1) or ""
+                if text == RANGE_INDICATOR or text == "\226\128\162" then text = "" end
+                hotkeyText:SetText(text)
                 hotkeyText:Show()
                 CUI.ApplyIconTextFont(hotkeyText, fontFile, kbSize, "actionBars")
                 hotkeyText:SetTextColor(kbColor.r, kbColor.g, kbColor.b)
@@ -522,7 +522,7 @@ function EAB_VTABLE.CooldownFonts.ApplyToFrame(cdFrame, fontFile, cdSize, cdOX, 
     -- Skip if these exact settings were already applied to this frame
     local cdfd = EFD(cdFrame)
     local stamp = cdfd.cdFontStamp
-    local cr, cg, callback = cdColor.r, cdColor.g, cdColor.b
+    local cr, cg, cb = cdColor.r, cdColor.g, cdColor.b
     if
         stamp
         and stamp[1] == fontFile
@@ -531,7 +531,7 @@ function EAB_VTABLE.CooldownFonts.ApplyToFrame(cdFrame, fontFile, cdSize, cdOX, 
         and stamp[4] == cdOY
         and stamp[5] == cr
         and stamp[6] == cg
-        and stamp[7] == callback
+        and stamp[7] == cb
     then
         return true
     end
@@ -541,10 +541,10 @@ function EAB_VTABLE.CooldownFonts.ApplyToFrame(cdFrame, fontFile, cdSize, cdOX, 
         local regionFrame = regions[ri]
         if regionFrame and regionFrame.GetObjectType and regionFrame:GetObjectType() == "FontString" then
             CUI.ApplyIconTextFont(regionFrame, fontFile, eff, "actionBars")
-            regionFrame:SetTextColor(cr, cg, callback)
+            regionFrame:SetTextColor(cr, cg, cb)
             regionFrame:ClearAllPoints()
             regionFrame:SetPoint("CENTER", cdFrame, "CENTER", cdOX, cdOY)
-            cdfd.cdFontStamp = { fontFile, eff, cdOX, cdOY, cr, cg, callback }
+            cdfd.cdFontStamp = { fontFile, eff, cdOX, cdOY, cr, cg, cb }
             return true
         end
     end
@@ -796,19 +796,19 @@ function ABAR:ApplyBackgroundForBar(barId)
     local iconPadding = barCfg.buttonPadding or 0
     local growX = (multiplierX - 1) * ((widget:GetWidth() or 0) + iconPadding)
     local growY = (multiplierY - 1) * ((widget:GetHeight() or 0) + iconPadding)
-    local leftX, right, topY, bottom = -padX, padX, padY, -padY
+    local left, right, top, bottom = -padX, padX, padY, -padY
     if directionX == "left" then
-        leftX = leftX - growX
+        left = left - growX
     else
         right = right + growX
     end
     if directionY == "down" then
         bottom = bottom - growY
     else
-        topY = topY + growY
+        top = top + growY
     end
     bgTex.fill:ClearAllPoints()
-    bgTex.fill:SetPoint("TOPLEFT", widget, "TOPLEFT", leftX, topY)
+    bgTex.fill:SetPoint("TOPLEFT", widget, "TOPLEFT", left, top)
     bgTex.fill:SetPoint("BOTTOMRIGHT", widget, "BOTTOMRIGHT", right, bottom)
     bgTex.fill:Show()
 
@@ -817,7 +817,7 @@ function ABAR:ApplyBackgroundForBar(barId)
         barCfg.bgBorderBehind and math.max(0, widget:GetFrameLevel() - 1) or widget:GetFrameLevel()
     )
     border:ClearAllPoints()
-    border:SetPoint("TOPLEFT", widget, "TOPLEFT", leftX, topY)
+    border:SetPoint("TOPLEFT", widget, "TOPLEFT", left, top)
     border:SetPoint("BOTTOMRIGHT", widget, "BOTTOMRIGHT", right, bottom)
     if CUI and CUI.ApplyBorderStyle then
         local bc = barCfg.bgBorderColor or { r = 0, g = 0, b = 0, a = 1 }
