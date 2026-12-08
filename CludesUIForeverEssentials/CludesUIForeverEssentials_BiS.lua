@@ -111,7 +111,7 @@ end
 --- Adds an item to its slot (or takes it off when it is already listed).
 function module.ToggleBis(itemLink)
     local ident = IDFrom(itemLink)
-    if not ident then return Say("that is not an item.") end
+    if not ident then return Say(CUI.L("that is not an item.")) end
     local slot = module.BisSlotOf(ident)
     if slot then
         List()[slot] = nil
@@ -121,7 +121,7 @@ function module.ToggleBis(itemLink)
     end
     local _, _, _, equipLoc = C_Item.GetItemInfoInstant(ident)
     local slots = BY_EQUIP[equipLoc or ""]
-    if not slots then return Say("that item is not gear.") end
+    if not slots then return Say(CUI.L("that item is not gear.")) end
     local target = slots[1]
     for _, slot in ipairs(slots) do
         if not List()[slot] then
@@ -153,8 +153,8 @@ end
 
 function module.ImportBis(textValue)
     local class, body = (textValue or ""):match("^%s*CUIBIS1:(%u+):([%d=,]*)%s*$")
-    if not class then return Say("that is not a CludesUI BiS line.") end
-    if class ~= CLASS then return Say("that list is for another class.") end
+    if not class then return Say(CUI.L("that is not a CludesUI BiS line.")) end
+    if class ~= CLASS then return Say(CUI.L("that list is for another class.")) end
     local entries, num = {}, 0
     for slot, ident in body:gmatch("(%d+)=(%d+)") do
         slot, ident = tonumber(slot), tonumber(ident)
@@ -349,7 +349,7 @@ Refresh = function()
             )
         else
             region.icon:Hide()
-            region.text:SetText("|cff606870none picked|r")
+            region.text:SetText(CUI.L("|cff606870none picked|r"))
         end
     end
     window.title:SetText(

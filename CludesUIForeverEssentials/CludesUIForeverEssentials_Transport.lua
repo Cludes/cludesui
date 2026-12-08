@@ -717,7 +717,7 @@ local function ShowTimesTip(pin)
                 )
             end
         end
-        if not any then GameTooltip:AddLine("Ride it once to time it.", 0.6, 0.6, 0.6) end
+        if not any then GameTooltip:AddLine(CUI.L("Ride it once to time it."), 0.6, 0.6, 0.6) end
     else
         local routes = Data[pin.key].routes
         GameTooltip:SetText(routes[1], 1, 1, 1)
@@ -727,7 +727,7 @@ local function ShowTimesTip(pin)
         local text, c = ClockText(pin.key, nowTime)
         GameTooltip:AddLine(text, c[1], c[2], c[3])
     end
-    GameTooltip:AddLine("Left-click when it arrives, right-click when it leaves.", 0.6, 0.6, 0.6)
+    GameTooltip:AddLine(CUI.L("Left-click when it arrives, right-click when it leaves."), 0.6, 0.6, 0.6)
     GameTooltip:Show()
 end
 

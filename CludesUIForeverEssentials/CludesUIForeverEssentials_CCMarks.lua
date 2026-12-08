@@ -262,7 +262,7 @@ local function Announce()
         if assigned[mark] then parts[#parts + 1] = AssignmentText(mark, assigned[mark]) end
     end
     if #parts == 0 then
-        CUI.Print("|cff4cc9f0CC:|r Nothing is assigned yet. Target a mob and press CC.")
+        CUI.Print("|cff4cc9f0CC:|r " .. CUI.L("Nothing is assigned yet. Target a mob and press CC."))
         return
     end
     Send(table.concat(parts, ", ") .. ". Kill {rt8} then {rt7}.")
@@ -378,7 +378,7 @@ local function BuildBar()
             return
         end
         if InCombatLockdown() then
-            CUI.Print("|cff4cc9f0CC:|r Assign crowd control before the pull. The game blocks it in combat.")
+            CUI.Print("|cff4cc9f0CC:|r " .. CUI.L("Assign crowd control before the pull. The game blocks it in combat."))
             return
         end
         local control, player, mark, guid, mob, unsure = Pick("target")
@@ -404,18 +404,18 @@ local function BuildBar()
     end)
     assignButton:HookScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:SetText("Assign Crowd Control")
+        GameTooltip:SetText(CUI.L("Assign Crowd Control"))
         local control, player, mark, _, _, unsure = Pick("target")
         if control then
             GameTooltip:AddLine(("%s from %s, marked %s"):format(control.name, player, MARK_NAMES[mark]), 1, 1, 1)
-            if unsure then GameTooltip:AddLine("The game hides what this mob is: check it fits.", 1, 0.8, 0.4, true) end
+            if unsure then GameTooltip:AddLine(CUI.L("The game hides what this mob is: check it fits."), 1, 0.8, 0.4, true) end
         else
             GameTooltip:AddLine(player, 1, 0.6, 0.6, true)
         end
         if chosen then
             GameTooltip:AddLine(("Picked by hand: %s from %s"):format(chosen.control.name, chosen.player), 0.3, 0.8, 0.95, true)
         end
-        GameTooltip:AddLine("Right-click: choose the control and player yourself.", 0.6, 0.6, 0.6, true)
+        GameTooltip:AddLine(CUI.L("Right-click: choose the control and player yourself."), 0.6, 0.6, 0.6, true)
         GameTooltip:Show()
     end)
     assignButton:HookScript("OnLeave", function() GameTooltip:Hide() end)

@@ -188,7 +188,7 @@ function Market.Scan()
     state.scanning, state.own, state.gen = true, true, (state.gen or 0) + 1
     Market.House(true).requested = GetServerTime()
     Label("Scanning...")
-    Say("scanning the auction house. This takes a moment.")
+    Say(CUI.L("scanning the auction house. This takes a moment."))
     events:RegisterEvent("REPLICATE_ITEM_LIST_UPDATE")
     state.asking = true
     C_AuctionHouse.ReplicateItems()
@@ -271,7 +271,7 @@ local function OnTooltip(tooltip, data)
     local line = Market.TooltipLine(itemID)
     if line then
         local r, g, b = CUI.Kit.Accent()
-        tooltip:AddDoubleLine("Auction", line, r, g, b, 1, 1, 1)
+        tooltip:AddDoubleLine(CUI.L("Auction"), line, r, g, b, 1, 1, 1)
     end
 end
 

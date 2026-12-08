@@ -776,7 +776,7 @@ local function BuildReagentList(pane)
     end
     local title = CreateText(card, 11, COLOUR.muted)
     title:SetPoint("TOPLEFT", 12, -9)
-    title:SetText("REAGENTS")
+    title:SetText(CUI.L("REAGENTS"))
     card.bankHead = Column("BANK", -12)
     Column("BAGS", -68)
     Column("NEED", -124)
@@ -934,7 +934,7 @@ local function BuildDetailPane()
     win.detail = pane
     win.empty = CreateText(win, 13, COLOUR.muted)
     win.empty:SetPoint("CENTER", pane, "CENTER")
-    win.empty:SetText("No recipes match.")
+    win.empty:SetText(CUI.L("No recipes match."))
 end
 
 -------------------------------------------------------------------------------
@@ -956,7 +956,7 @@ local function BuildLearnPane()
     pane.lines = {}
     pane.hint = CreateText(pane, 11.5, COLOUR.muted)
     pane.hint:SetPoint("BOTTOMLEFT", LAYOUT.PAD + 6, 14)
-    pane.hint:SetText("Click a trainer, vendor or quest giver to link its map pin in chat.")
+    pane.hint:SetText(CUI.L("Click a trainer, vendor or quest giver to link its map pin in chat."))
     pane:Hide()
     win.learn = pane
 end
@@ -1136,7 +1136,7 @@ function Window.Craft(count)
     local info = Window.Selected()
     if not info or count < 1 then return end
     local ok, err = pcall(C_TradeSkillUI.CraftRecipe, info.recipeID, count)
-    if not ok then CUI.Print("|cff4cc9f0Professions:|r Could not craft: " .. tostring(err)) end
+    if not ok then CUI.Print("|cff4cc9f0Professions:|r " .. CUI.Lf("Could not craft: %s", tostring(err))) end
 end
 
 function Window.RowClick(row, button)

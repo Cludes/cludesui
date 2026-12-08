@@ -132,7 +132,7 @@ local function Rebuild()
     end)
     if not ok then
         built = nil
-        CUI.Print("|cff4cc9f0Raid Debuffs:|r The row could not be set up (" .. tostring(err) .. ").")
+        CUI.Print("|cff4cc9f0Raid Debuffs:|r " .. CUI.Lf("The row could not be set up (%s).", tostring(err)))
     end
 end
 

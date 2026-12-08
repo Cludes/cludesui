@@ -243,14 +243,14 @@ local function ShowSlotTip(self)
     GameTooltip:SetBagItem(r.bag, r.slot)
     local ar, ag, ab = CUI.Kit.Accent()
     if D.failed[r.key] then
-        GameTooltip:AddLine("The game would not disenchant this (skill too low?). Skipped until you reload.", PALETTE.red[1], PALETTE.red[2], PALETTE.red[3], true)
+        GameTooltip:AddLine(CUI.L("The game would not disenchant this (skill too low?). Skipped until you reload."), PALETTE.red[1], PALETTE.red[2], PALETTE.red[3], true)
     elseif D.KeptAll(r) then
-        GameTooltip:AddLine("Kept: every copy. Right-click to disenchant them again.", ar, ag, ab, true)
+        GameTooltip:AddLine(CUI.L("Kept: every copy. Right-click to disenchant them again."), ar, ag, ab, true)
     elseif D.KeptCopy(r) then
-        GameTooltip:AddLine("Kept: this one. Right-click to disenchant it again.", ar, ag, ab, true)
+        GameTooltip:AddLine(CUI.L("Kept: this one. Right-click to disenchant it again."), ar, ag, ab, true)
     else
-        if r.guid then GameTooltip:AddLine("Right-click: Keep this one", ar, ag, ab) end
-        GameTooltip:AddLine("Shift-right-click: Keep every copy", ar, ag, ab)
+        if r.guid then GameTooltip:AddLine(CUI.L("Right-click: Keep this one"), ar, ag, ab) end
+        GameTooltip:AddLine(CUI.L("Shift-right-click: Keep every copy"), ar, ag, ab)
     end
     GameTooltip:Show()
 end
@@ -267,7 +267,7 @@ local function CreateSlot(index)
     CUI.Kit.Font(button.mark, 10, "essentials")
     button.mark:SetPoint("BOTTOM", 0, 2)
     button.mark:SetTextColor(unpack(PALETTE.red))
-    button.mark:SetText("Keep")
+    button.mark:SetText(CUI.L("Keep"))
     button.next = button:CreateTexture(nil, "OVERLAY")
     button.next:SetPoint("BOTTOMLEFT", 2, 2)
     button.next:SetPoint("BOTTOMRIGHT", -2, 2)
@@ -356,7 +356,7 @@ local function BuildDisenchantAll()
     all:HookScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine(armed and ("Disenchants " .. (armed.link or "the next item") .. ".") or "Nothing left to disenchant.", 1, 1, 1)
-        GameTooltip:AddLine("One item per click: the game needs a click for every disenchant.", PALETTE.muted[1], PALETTE.muted[2], PALETTE.muted[3], true)
+        GameTooltip:AddLine(CUI.L("One item per click: the game needs a click for every disenchant."), PALETTE.muted[1], PALETTE.muted[2], PALETTE.muted[3], true)
         GameTooltip:Show()
     end)
     all:HookScript("OnLeave", GameTooltip_Hide)
@@ -381,7 +381,7 @@ local function BuildWindow()
     CUI.Kit.Font(sub, CUI.Kit.SMALL_SIZE, "essentials")
     sub:SetTextColor(unpack(PALETTE.muted))
     sub:SetPoint("TOPLEFT", 12, -36)
-    sub:SetText("Right-click keeps one, Shift keeps every copy.")
+    sub:SetText(CUI.L("Right-click keeps one, Shift keeps every copy."))
     local scroll, content = CUI.Kit.Scroll(window)
     scroll:SetPoint("TOPLEFT", 14, -60)
     scroll:SetPoint("BOTTOMRIGHT", -24, 52)
@@ -391,7 +391,7 @@ local function BuildWindow()
     CUI.Kit.Font(window.empty, CUI.Kit.TEXT_SIZE, "essentials")
     window.empty:SetTextColor(unpack(PALETTE.muted))
     window.empty:SetPoint("CENTER", scroll, "CENTER")
-    window.empty:SetText("Nothing in your bags to disenchant.")
+    window.empty:SetText(CUI.L("Nothing in your bags to disenchant."))
     window.summary = window:CreateFontString(nil, "OVERLAY")
     CUI.Kit.Font(window.summary, CUI.Kit.TEXT_SIZE, "essentials")
     window.summary:SetTextColor(unpack(PALETTE.muted))
@@ -433,9 +433,9 @@ events:SetScript("OnEvent", function(_, event, _, message)
 end)
 
 function Window.Open()
-    if not On() then return Say("Turn on Disenchant in Forever Tools > Professions first.") end
-    if not D.Known() then return Say("You do not know Disenchant.") end
-    if InCombatLockdown() then return Say("The window cannot open in combat.") end
+    if not On() then return Say(CUI.L("Turn on Disenchant in Forever Tools > Professions first.")) end
+    if not D.Known() then return Say(CUI.L("You do not know Disenchant.")) end
+    if InCombatLockdown() then return Say(CUI.L("The window cannot open in combat.")) end
     if not window then BuildWindow() end
     window:Show()
 end

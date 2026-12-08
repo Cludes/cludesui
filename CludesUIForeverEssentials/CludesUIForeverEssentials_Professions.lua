@@ -310,7 +310,7 @@ local function CheckRanks(force)
     if any then
         pcall(PlaySound, SOUNDKIT.IG_QUEST_LIST_OPEN)
     elseif force then
-        Print("no profession is ready for its next rank yet.")
+        Print(CUI.L("no profession is ready for its next rank yet."))
     end
 end
 
@@ -568,7 +568,7 @@ local function DrawList()
             onClick = npc and function() LinkNpc(npc) end,
             tip = npc and function(tooltip)
                 tooltip:SetText(npc[NPC_NAME], 1, 1, 1)
-                tooltip:AddLine("Click to link its map pin in chat.", unpack(MUTED))
+                tooltip:AddLine(CUI.L("Click to link its map pin in chat."), unpack(MUTED))
             end,
         })
     end
@@ -656,7 +656,7 @@ local function DrawList()
                         )
                     end
                     Describe(recipe, data, tooltip)
-                    tooltip:AddLine("Click to link the nearest one's map pin in chat.", unpack(MUTED))
+                    tooltip:AddLine(CUI.L("Click to link the nearest one's map pin in chat."), unpack(MUTED))
                 end,
                 onClick = function()
                     local npc = NearestFor(recipe, data)
@@ -771,7 +771,7 @@ end
 SLASH_CUIPROF1 = "/cprof"
 SlashCmdList.CUIPROF = function(message)
     if not On() then
-        Print("turn on Professions in CludesUI Forever Tools first.")
+        Print(CUI.L("turn on Professions in CludesUI Forever Tools first."))
         return
     end
     if (message or ""):lower():find("rank") then return CheckRanks(true) end

@@ -475,7 +475,7 @@ local function BuildFooter(pane)
     minus:SetPoint("RIGHT", foot.qty, "LEFT", -2, 0)
     local label = Label(foot, 13, MUTED)
     label:SetPoint("RIGHT", minus, "LEFT", -10, 0)
-    label:SetText("Crafts")
+    label:SetText(CUI.L("Crafts"))
     pane.orderFoot = foot
 end
 
@@ -594,7 +594,7 @@ local function BuildColumn()
     Kit.Panel(col, 0.97)
     col.label = Label(col, 11, MUTED)
     col.label:SetPoint("TOPLEFT", 12, -12)
-    col.label:SetText("ORDER FOR")
+    col.label:SetText(CUI.L("ORDER FOR"))
     col.title = Label(col, 16, TEXT)
     col.title:SetPoint("TOPLEFT", col.label, "BOTTOMLEFT", 0, -4)
     col.title:SetPoint("RIGHT", -84, 0)
@@ -642,7 +642,7 @@ local function BuildColumn()
     end)
     local tipLabel = Label(col, 12.5, MUTED)
     tipLabel:SetPoint("BOTTOMLEFT", col.ask, "TOPLEFT", 2, 16)
-    tipLabel:SetText("Tip for the order")
+    tipLabel:SetText(CUI.L("Tip for the order"))
     Panel.col = col
     return col
 end
@@ -841,7 +841,7 @@ local function BuildPlanPane()
     pane:Hide()
     pane.title = Label(pane, 18, TEXT)
     pane.title:SetPoint("TOPLEFT", 18, -18)
-    pane.title:SetText("Skill-up Plan")
+    pane.title:SetText(CUI.L("Skill-up Plan"))
     pane.sub = Label(pane, 12.5, MUTED)
     pane.sub:SetPoint("TOPLEFT", pane.title, "BOTTOMLEFT", 0, -5)
     pane.close = CUI.Kit.Button(pane, "Back", 64, 24, function()
@@ -889,7 +889,7 @@ local function BuildPlanPane()
     pane.total:SetPoint("BOTTOMLEFT", 18, 38)
     pane.note = Label(pane, 11.5, MUTED)
     pane.note:SetPoint("BOTTOMLEFT", 18, 18)
-    pane.note:SetText("Crafts are averages: the game rolls each skill-up.")
+    pane.note:SetText(CUI.L("Crafts are averages: the game rolls each skill-up."))
     Plan.pane = pane
     return pane
 end

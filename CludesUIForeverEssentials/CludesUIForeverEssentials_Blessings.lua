@@ -1143,9 +1143,9 @@ do
     end
 
     function PostReport(channel)
-        if InCombatLockdown() then return Print("Reports are sent outside combat.") end
+        if InCombatLockdown() then return Print(CUI.L("Reports are sent outside combat.")) end
         local lines = ReportText()
-        if not lines then return Print("There are no paladins to report.") end
+        if not lines then return Print(CUI.L("There are no paladins to report.")) end
         local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
         for _, line in ipairs(lines) do
             if channel == "SELF" then
@@ -1797,7 +1797,7 @@ do
 
     function PlayerNames.Toggle(class)
         if InCombatLockdown() then
-            Print("The player list opens after combat.")
+            Print(CUI.L("The player list opens after combat."))
             return
         end
         flyoutClass = flyoutClass ~= class and class or nil
@@ -2457,7 +2457,7 @@ do
 
     local function MayCastOn()
         if AllPlansEditable() then return true end
-        Print("Only the group leader or an assistant can plan every paladin's blessings.")
+        Print(CUI.L("Only the group leader or an assistant can plan every paladin's blessings."))
     end
 
     local function WindowItem(kind)
@@ -2728,7 +2728,7 @@ do
         local title = window:CreateFontString(nil, "OVERLAY")
         CUI.Kit.Font(title, 15, "essentials")
         title:SetPoint("TOPLEFT", 10, -8)
-        title:SetText("Blessings")
+        title:SetText(CUI.L("Blessings"))
         CUI.Kit.AccentText(title)
         local close = CUI.Kit.Glyph(window, "x", function() window:Hide() end, nil, "essentials")
         close:SetPoint("TOPRIGHT", -5, -5)
@@ -2741,17 +2741,17 @@ do
             end
         end, "A plan for every paladin in the group, by what each has learned.")
         WindowButton(window, "Load Preset", 110, function()
-            if not next(PresetList()) then return Print("No preset saved yet.") end
+            if not next(PresetList()) then return Print(CUI.L("No preset saved yet.")) end
             if MayCastOn() then
                 AskConfirm("Load the saved preset for the paladins here now?", function()
-                    if not UsePreset() then Print("Nobody in the preset is in your group.") end
+                    if not UsePreset() then Print(CUI.L("Nobody in the preset is in your group.")) end
                 end)
             end
         end)
         WindowButton(window, "Save Preset", 210, function()
-            if #PaladinList() == 0 then return Print("No paladins to save a plan for.") end
+            if #PaladinList() == 0 then return Print(CUI.L("No paladins to save a plan for.")) end
             local function Persist()
-                if StorePreset() then Print("Blessings preset saved.") end
+                if StorePreset() then Print(CUI.L("Blessings preset saved.")) end
             end
             if next(PresetList()) then
                 AskConfirm("Replace the saved preset?", Persist)
@@ -2780,7 +2780,7 @@ do
         WindowButton(window, "Refresh", 510, function()
             wipe(asked)
             SyncShortly()
-            Print("Asked the group's paladins for their plans.")
+            Print(CUI.L("Asked the group's paladins for their plans."))
         end, "Asks the group's paladins for their plans.")
         window.free = CUI.Kit.Check(
             window,
@@ -2825,7 +2825,7 @@ do
     SLASH_CUIBLESS1 = "/cbless"
     SlashCmdList.CUIBLESS = function()
         if not On() then
-            Print("turn on Blessings in CludesUI Forever Tools first.")
+            Print(CUI.L("turn on Blessings in CludesUI Forever Tools first."))
             return
         end
         ToggleWindow()

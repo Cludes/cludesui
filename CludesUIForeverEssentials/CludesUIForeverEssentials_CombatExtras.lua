@@ -70,7 +70,7 @@ timerEv:SetScript("OnEvent", function(_, evt)
         timerText:SetText(Clock(length))
         timerText:SetTextColor(CUI.Kit.Accent())
         if T.Get("chat") and length >= 3 then
-            CUI.Print("|cff4cc9f0Combat:|r That fight took " .. Clock(length) .. ".")
+            CUI.Print("|cff4cc9f0Combat:|r " .. CUI.Lf("That fight took %s.", Clock(length)))
         end
         C_Timer.After(T.Get("hold"), function()
             if not started and not CUI._unlockActive then timerFrame:Hide() end
@@ -174,7 +174,7 @@ A.Start(AlertApply, {
     frame = function(build)
         if build then
             AlertBuild()
-            alertText:SetText("+ Combat")
+            alertText:SetText(CUI.L("+ Combat"))
             alertFrame:SetAlpha(1)
             alertFrame:Show()
         end

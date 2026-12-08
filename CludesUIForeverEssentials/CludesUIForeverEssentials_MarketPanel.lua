@@ -955,7 +955,7 @@ local function BuildSellTab(page)
 
     local priceLabel = Label(card, CUI.Kit.SMALL_SIZE, MUTED)
     priceLabel:SetPoint("TOPLEFT", PAD, -96)
-    priceLabel:SetText("Price each")
+    priceLabel:SetText(CUI.L("Price each"))
     card.price = K.Input(card, 120, 24, nil, "essentials")
     card.price:SetMaxLetters(16)
     card.price:SetPoint("LEFT", priceLabel, "LEFT", 74, 0)
@@ -967,7 +967,7 @@ local function BuildSellTab(page)
 
     local qtyLabel = Label(card, CUI.Kit.SMALL_SIZE, MUTED)
     qtyLabel:SetPoint("TOPLEFT", PAD, -128)
-    qtyLabel:SetText("Quantity")
+    qtyLabel:SetText(CUI.L("Quantity"))
     card.qty = K.Input(card, 50, 24, nil, "essentials")
     card.qty:SetNumeric(true)
     card.qty:SetMaxLetters(4)
@@ -987,7 +987,7 @@ local function BuildSellTab(page)
     -- Duration: its own row under Quantity (12h, 24h, 48h left to right).
     local durLabel = Label(card, CUI.Kit.SMALL_SIZE, MUTED)
     durLabel:SetPoint("TOPLEFT", PAD, -160)
-    durLabel:SetText("Duration")
+    durLabel:SetText(CUI.L("Duration"))
     card.durations = {}
     local prev
     for index = #DURATIONS, 1, -1 do
@@ -1015,7 +1015,7 @@ local function BuildSellTab(page)
 
     local head = Label(page, 11, MUTED)
     head:SetPoint("TOPLEFT", PAD, -258)
-    head:SetText("LISTINGS")
+    head:SetText(CUI.L("LISTINGS"))
     page.listHead = head
     page.listings = {}
     for index = 1, 5 do
@@ -1035,7 +1035,7 @@ local function BuildSellTab(page)
     end
     local queueHead = Label(page, 11, MUTED)
     queueHead:SetPoint("TOPLEFT", PAD, -392)
-    queueHead:SetText("YOUR BAGS")
+    queueHead:SetText(CUI.L("YOUR BAGS"))
     page.queueHead = queueHead
     page.queue = {}
 end

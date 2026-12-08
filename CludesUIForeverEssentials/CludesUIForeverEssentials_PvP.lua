@@ -594,7 +594,7 @@ local function Announce(name, channel)
                 break
             end
         end
-        if not id then return Say("you are not in the Local Defense channel.") end
+        if not id then return Say(CUI.L("you are not in the Local Defense channel.")) end
         local open = (ChatFrameUtil and ChatFrameUtil.OpenChat) or ChatFrame_OpenChat
         if open then pcall(open, "/" .. id .. " " .. text) end
         return
@@ -740,7 +740,7 @@ local function Row(i)
             for key in pairs(reasons) do
                 list[#list + 1] = key
             end
-            GameTooltip:AddLine("Reasons: " .. table.concat(list, ", "), 1, 0.5, 0.5, true)
+            GameTooltip:AddLine(CUI.Lf("Reasons: %s", table.concat(list, ", ")), 1, 0.5, 0.5, true)
         end
         GameTooltip:AddLine(
             "Click: Target   Shift-Click: Kill on Sight   Ctrl-Click: Ignore   Right-Click: Menu",
@@ -953,7 +953,7 @@ local function StatsRefresh()
         statRows[i]:Hide()
     end
     statContent:SetHeight(math.max(1, #list) * 16)
-    stats.count:SetText(#list == 1 and "1 enemy" or (#list .. " enemies"))
+    stats.count:SetText(#list == 1 and CUI.L("1 enemy") or CUI.Lf("%d enemies", #list))
 end
 
 function module.ShowPvPStats()
@@ -1469,7 +1469,7 @@ SlashCmdList.CUIPVP = function(message)
         reason = reason and reason:match("^%s*(.-)%s*$") or nil
         if reason == "" then reason = nil end
         local name = typed ~= "" and (typed:gsub(" ", "-")) or PlayerName("target")
-        if not name then return Say("target a player, or type /cpvp watch First Last: reason.") end
+        if not name then return Say(CUI.L("target a player, or type /cpvp watch First Last: reason.")) end
         module.PvPToggleWatch(name, reason)
     elseif cmd == "watchlist" then
         local count = 0
@@ -1485,7 +1485,7 @@ SlashCmdList.CUIPVP = function(message)
                 )
             )
         end
-        if count == 0 then Say("your watch list is empty.") end
+        if count == 0 then Say(CUI.L("your watch list is empty.")) end
     elseif cmd == "clear" then
         wipe(nearby)
         wipe(active)

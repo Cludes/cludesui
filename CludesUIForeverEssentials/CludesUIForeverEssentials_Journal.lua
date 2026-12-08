@@ -436,7 +436,7 @@ local function MapBuild()
     v.door.text = v.door:CreateFontString(nil, "OVERLAY")
     CUI.Kit.Font(v.door.text, 12, "essentials")
     v.door.text:SetPoint("LEFT", v.door, "RIGHT", 2, 0)
-    v.door.text:SetText("Entrance")
+    v.door.text:SetText(CUI.L("Entrance"))
 
     function v:At(frame, x, y)
         frame:ClearAllPoints()

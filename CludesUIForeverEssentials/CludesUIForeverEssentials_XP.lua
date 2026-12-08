@@ -247,7 +247,7 @@ RefreshCard = function()
             ("%s%s|r |cff9aa6b2XP/hr|r%s"):format(CUI.Kit.AccentHex(), ShortNumber(rate), arrow)
         )
     else
-        cardFrame.rate:SetText("|cff9aa6b2No XP yet|r")
+        cardFrame.rate:SetText(CUI.L("|cff9aa6b2No XP yet|r"))
     end
     local lines = {}
     if rate > 0 then
@@ -382,7 +382,7 @@ SlashCmdList.CUIXP = function(message)
     if run then
         run()
     else
-        CUI.Print("|cff4cc9f0XP per Hour:|r Type /cxp start, pause or reset.")
+        CUI.Print("|cff4cc9f0XP per Hour:|r " .. CUI.L("Type /cxp start, pause or reset."))
     end
 end
 
@@ -552,7 +552,7 @@ local function GRefresh()
             )
         elseif data.level >= LevelCap() or data.max <= 0 then
             row.bar:SetValue(1)
-            row.text:SetText("Level " .. data.level .. "  Max")
+            row.text:SetText(CUI.Lf("Level %s  Max", data.level))
         else
             local pct = data.xp / data.max
             row.bar:SetValue(pct)

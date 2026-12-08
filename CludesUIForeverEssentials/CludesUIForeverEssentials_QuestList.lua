@@ -957,7 +957,7 @@ do
         local loot = R.Loot(npc)
         if not loot then return end
         tooltip:AddLine(" ")
-        tooltip:AddLine("Drops", unpack(GOLD))
+        tooltip:AddLine(CUI.L("Drops"), unpack(GOLD))
         for _, entry in ipairs(loot) do
             local color = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[entry[LOOT_QUALITY]]
                 or { r = 1, g = 1, b = 1 }
@@ -1096,7 +1096,7 @@ do
         target:SetScript("OnEnter", function()
             GameTooltip:SetOwner(rareCard, "ANCHOR_TOP")
             GameTooltip:SetText(rareCard.name:GetText() or "Rare", 1, 1, 1)
-            GameTooltip:AddLine("Left-click to target it. Right-click to close it.", unpack(ACCENT))
+            GameTooltip:AddLine(CUI.L("Left-click to target it. Right-click to close it."), unpack(ACCENT))
             GameTooltip:Show()
         end)
         target:SetScript("OnLeave", function()
@@ -1141,7 +1141,7 @@ do
             CoverCardButton()
             GameTooltip:SetOwner(rareCard, "ANCHOR_TOP")
             GameTooltip:SetText(rareCard.name:GetText() or "Rare", 1, 1, 1)
-            GameTooltip:AddLine("Right-click to close it.", unpack(ACCENT))
+            GameTooltip:AddLine(CUI.L("Right-click to close it."), unpack(ACCENT))
             GameTooltip:Show()
         end)
         rareCard:SetScript("OnLeave", function()
@@ -1409,7 +1409,7 @@ local function CreateMapPin()
     p:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         self.tip(GameTooltip)
-        GameTooltip:AddLine("Click to link its map pin in chat.", unpack(MUTED))
+        GameTooltip:AddLine(CUI.L("Click to link its map pin in chat."), unpack(MUTED))
         GameTooltip:Show()
     end)
     p:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1465,7 +1465,7 @@ local function QuestTooltip(questID)
         tooltip:AddLine(StateLabel(questID, status), unpack(status == "open" and GOLD or MUTED))
         if status == "later" then
             for _, before in ipairs(Q.Blocking(questID)) do
-                tooltip:AddLine("Requires: " .. (Q.Title(before) or ("quest " .. before)), 1, 0.5, 0.5, true)
+                tooltip:AddLine(CUI.Lf("Requires: %s", Q.Title(before) or CUI.Lf("Quest %s", before)), 1, 0.5, 0.5, true)
             end
         end
         local step, steps = Q.ChainStep(questID)
@@ -1478,7 +1478,7 @@ end
 local function RareTooltip(npc)
     return function(tooltip)
         tooltip:SetText(R.Name(npc) .. (R.Elite(npc) and " |cffffb040Elite|r" or ""), 1, 1, 1)
-        tooltip:AddLine("Level " .. R.LevelText(npc), unpack(MUTED))
+        tooltip:AddLine(CUI.Lf("Level %s", R.LevelText(npc)), unpack(MUTED))
         local record = R.Record(npc)
         if record then
             tooltip:AddLine(
@@ -1760,7 +1760,7 @@ local function DrawQuestList(rows, toolbar)
     local num, sum = Q.Progress()
     local search = questSearch:lower()
     if #search >= 2 then
-        tbl.zone:SetText("Search results")
+        tbl.zone:SetText(CUI.L("Search results"))
         local found, count = Q.Search(search, SEARCH_LIMIT)
         rows:Line(MatchLine(count, "quest", "quests"), { colour = MUTED })
         for _, entry in ipairs(found) do
@@ -1773,7 +1773,7 @@ local function DrawQuestList(rows, toolbar)
         return
     end
     if questZone == false then
-        tbl.zone:SetText("All zones")
+        tbl.zone:SetText(CUI.L("All zones"))
         rows:Line(
             ("Quest List  %s"):format(Grey(("%d of %d done"):format(num, sum))),
             { size = 16, colour = ACCENT }
@@ -1795,7 +1795,7 @@ local function DrawQuestList(rows, toolbar)
     end
     local zone = questZone or Q.CurrentZone()
     if not zone then
-        tbl.zone:SetText("Pick a zone")
+        tbl.zone:SetText(CUI.L("Pick a zone"))
         rows:Line("This place has no quests in the list. Pick a zone above.", { colour = MUTED })
         return
     end
@@ -1849,7 +1849,7 @@ local function DrawRareList(rows, toolbar)
     local search = rareSearch:lower()
     local hide = Get("rareHideKilled")
     if #search >= 2 then
-        tbl.zone:SetText("Search results")
+        tbl.zone:SetText(CUI.L("Search results"))
         local found, count = R.Search(search, SEARCH_LIMIT)
         rows:Line(MatchLine(count, "rare", "rares"), { colour = MUTED })
         for _, entry in ipairs(found) do
@@ -1863,7 +1863,7 @@ local function DrawRareList(rows, toolbar)
     end
     local num, sum = R.Progress()
     if rareZone == false then
-        tbl.zone:SetText("All zones")
+        tbl.zone:SetText(CUI.L("All zones"))
         rows:Line(
             ("Rares  %s"):format(Grey(("%d of %d killed"):format(num, sum))),
             { size = 16, colour = ACCENT }
@@ -1885,7 +1885,7 @@ local function DrawRareList(rows, toolbar)
     end
     local zone = rareZone or R.CurrentZone()
     if not zone then
-        tbl.zone:SetText("Pick a zone")
+        tbl.zone:SetText(CUI.L("Pick a zone"))
         rows:Line("This place has no rares in the list. Pick a zone above.", { colour = MUTED })
         return
     end

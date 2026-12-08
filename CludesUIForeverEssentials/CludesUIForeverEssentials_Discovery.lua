@@ -58,7 +58,7 @@ end
 -- A map pin link in chat (as /way prints it); a click on it places the pin.
 local function Link(title, map, posX, posY, note)
     if not (map and C_Map.CanSetUserWaypointOnMap(map)) then
-        return Print("this place cannot take a map pin.")
+        return Print(CUI.L("this place cannot take a map pin."))
     end
     local itemLink = ("|cffffff00|Hworldmap:%d:%d:%d|h[%s]|h|r"):format(
         map,
@@ -777,7 +777,7 @@ local function BookTip(book, spot)
             ACCENT[3],
             true
         )
-        if spot then tooltip:AddLine("Click to link its map pin in chat.", unpack(MUTED)) end
+        if spot then tooltip:AddLine(CUI.L("Click to link its map pin in chat."), unpack(MUTED)) end
     end
 end
 
@@ -949,7 +949,7 @@ local function DrawField(R, tools)
                     tip = function(tooltip)
                         tooltip:SetItemByID(record.item)
                         if Field.Source(record) and Field.Source(record)[2] then
-                            tooltip:AddLine("Click to link where to get it.", unpack(MUTED))
+                            tooltip:AddLine(CUI.L("Click to link where to get it."), unpack(MUTED))
                         end
                     end,
                     onClick = function()
@@ -1013,7 +1013,7 @@ local function BuildTracker()
     CUI.Kit.Font(tracker.title, 12, "essentials")
     tracker.title:SetTextColor(unpack(ACCENT))
     tracker.title:SetPoint("TOPLEFT", 8, -6)
-    tracker.title:SetText("DISCOVERY")
+    tracker.title:SetText(CUI.L("DISCOVERY"))
     local close = CUI.Kit.Glyph(tracker, "x", function() tracker:Hide() end, nil, "essentials")
     close:SetSize(20, 20)
     close:SetPoint("TOPRIGHT", -4, -4)
@@ -1165,7 +1165,7 @@ local function Pin(posX, posY, iconTex, fillTip, onClick)
         p:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             self.tip(GameTooltip)
-            GameTooltip:AddLine("Click to link its map pin in chat.", unpack(MUTED))
+            GameTooltip:AddLine(CUI.L("Click to link its map pin in chat."), unpack(MUTED))
             GameTooltip:Show()
         end)
         p:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1228,7 +1228,7 @@ local function DrawPins()
         if step and step.map == mapID then
             Pin(step.x, step.y, "Interface\\Icons\\INV_Misc_Bag_08", function(tooltip)
                 tooltip:SetText(Bag.Name(step), 1, 1, 1)
-                tooltip:AddLine("Cozy Sleeping Bag, next step", unpack(GOLD))
+                tooltip:AddLine(CUI.L("Cozy Sleeping Bag, next step"), unpack(GOLD))
                 tooltip:AddLine(Bag.Where(step), unpack(MUTED))
                 if step.tip then tooltip:AddLine(step.tip, 1, 1, 1, true) end
             end, function() Bag.Link(step) end)
@@ -1321,7 +1321,7 @@ end
 SLASH_CUIDISCOVERY1 = "/cdiscovery"
 SlashCmdList.CUIDISCOVERY = function(message)
     if not On() then
-        Print("turn on Discovery in CludesUI Forever Tools first.")
+        Print(CUI.L("turn on Discovery in CludesUI Forever Tools first."))
         return
     end
     message = (message or ""):lower()

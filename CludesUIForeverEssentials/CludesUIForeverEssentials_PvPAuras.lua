@@ -346,7 +346,7 @@ local function BuildAuraFrame(d)
     end)
     if not ok then
         d.failed = true
-        CUI.Print("|cffff4040PvP Auras could not be set up:|r " .. tostring(err))
+        CUI.Print("|cffff4040" .. CUI.L("PvP Auras could not be set up:") .. "|r " .. tostring(err))
         return false
     end
     return true

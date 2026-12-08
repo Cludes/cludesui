@@ -149,7 +149,7 @@ end
 local function SortMenu(owner)
     Kit.ContextMenu(owner, function(_, root)
         for _, nameKey in ipairs(SORT_ORDER) do
-            root:CreateRadio(SORT_NAMES[nameKey], function() return LFG.Get("sort") == nameKey end, function()
+            root:CreateRadio(CUI.L(SORT_NAMES[nameKey]), function() return LFG.Get("sort") == nameKey end, function()
                 LFG.Cfg().sort = nameKey
                 Paint()
             end)
@@ -243,7 +243,7 @@ local function PaintBrowseRow(row, lst)
     row.apply:SetShown(cardRec ~= nil and not lst.mine and not lst.delisted and not sentTo)
     row.whisper:SetShown(not lst.mine and lst.leader ~= nil)
     if lst.mine then
-        row.status:SetText("Your group")
+        row.status:SetText(CUI.L("Your group"))
     elseif sentTo then
         row.status:SetText(sentTo.declined and "Declined" or sentTo.acked and "Received" or "Applied")
     else
@@ -267,8 +267,8 @@ local function PaintBrowseRow(row, lst)
 end
 
 local function PaintBrowse()
-    browse.pick:SetText("Dungeon: " .. PickText())
-    browse.sort:SetText("Sort: " .. (SORT_NAMES[LFG.Get("sort")] or "Newest"))
+    browse.pick:SetText(CUI.Lf("Dungeon: %s", PickText()))
+    browse.sort:SetText(CUI.Lf("Sort: %s", CUI.L(SORT_NAMES[LFG.Get("sort")] or "Newest")))
     local n = Listings.Refresh()
     wipe(order)
     for i = 1, n do
@@ -392,7 +392,7 @@ local function NewApplicantRow(i)
         local app = row.app
         if app and Group.Answering() and Comms.IsApplicant(app) then
             if not Comms.Refuse(app.name) then
-                CUI.Print("|cff4cc9f0Looking For Group:|r Too many whispers are waiting to be sent. Try Decline again in a moment.")
+                CUI.Print("|cff4cc9f0Looking For Group:|r " .. CUI.L("Too many whispers are waiting to be sent. Try Decline again in a moment."))
             end
             Paint()
         end
@@ -491,7 +491,7 @@ local function BuildYours(page)
     yours.content = content
     yours.empty = Text(page, Kit.TEXT_SIZE, Pal.muted)
     yours.empty:SetPoint("TOP", scroll, "TOP", 0, -30)
-    yours.empty:SetText("No one has applied yet. CludesUI players who apply show here.")
+    yours.empty:SetText(CUI.L("No one has applied yet. CludesUI players who apply show here."))
 end
 
 -------------------------------------------------------------------------------
@@ -580,7 +580,7 @@ local function BuildCreate(page)
     create.kDungeon:SetPoint("TOPLEFT", 0, 0)
     create.empty = Text(page, Kit.TEXT_SIZE, Pal.muted)
     create.empty:SetPoint("TOPLEFT", 0, -18)
-    create.empty:SetText("The group finder has no dungeons for your level yet.")
+    create.empty:SetText(CUI.L("The group finder has no dungeons for your level yet."))
     create.kRoles = Kicker(page, "ROLES NEEDED")
     create.roles = {}
     for i, role in ipairs({ { "tankCount", "Tank" }, { "healerCount", "Healer" }, { "damageCount", "Damage" } }) do

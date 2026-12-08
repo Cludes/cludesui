@@ -68,7 +68,7 @@ blockWatch:SetScript("OnEvent", function(_, _, addon, func)
     Cfg().enabled = false
     Cfg().bossKills = false
     Apply()
-    Say("The game does not let addons take screenshots, so Level-Up Screenshot and Boss Kill Screenshot have been turned off.")
+    Say(CUI.L("The game does not let addons take screenshots, so Level-Up Screenshot and Boss Kill Screenshot have been turned off."))
 end)
 
 function Apply()

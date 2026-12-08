@@ -355,7 +355,7 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
                     tooltip:AddLine(tag.label, 1, 0.3, 0.3)
                 end
             else
-                tooltip:AddLine("Note", CUI.Kit.Accent())
+                tooltip:AddLine(CUI.L("Note"), CUI.Kit.Accent())
             end
             if note.text then tooltip:AddLine(note.text, 1, 1, 1, true) end
         end

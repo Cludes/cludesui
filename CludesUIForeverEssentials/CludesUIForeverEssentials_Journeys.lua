@@ -793,9 +793,9 @@ function Draw()
     BuildCard()
     local n = 0
     if arrived then
-        nextText:SetText("You have arrived")
+        nextText:SetText(CUI.L("You have arrived"))
     elseif not plan then
-        nextText:SetText("No way found to " .. goal.name)
+        nextText:SetText(CUI.Lf("No way found to %s", goal.name))
     else
         local first = plan.legs[1]
         nextText:SetText(first and StepText(first) or goal.name)

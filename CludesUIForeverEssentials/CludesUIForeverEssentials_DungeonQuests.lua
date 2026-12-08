@@ -83,13 +83,13 @@ function ShareNext()
     local quest = table.remove(queue, 1)
     if not quest then
         sharing = false
-        Say("done sharing.")
+        Say(CUI.L("done sharing."))
         return
     end
     if not IsInGroup() then
         wipe(queue)
         sharing = false
-        Say("stopped: you are not in a group.")
+        Say(CUI.L("stopped: you are not in a group."))
         return
     end
     local index = C_QuestLog.GetLogIndexForQuestID and C_QuestLog.GetLogIndexForQuestID(quest[QUEST_ID])
@@ -107,11 +107,11 @@ end)
 
 local function ShareAll(dungeon)
     if not IsInGroup() then
-        Say("join a group to share quests.")
+        Say(CUI.L("join a group to share quests."))
         return
     end
     if sharing then
-        Say("already sharing.")
+        Say(CUI.L("already sharing."))
         return
     end
     wipe(queue)
@@ -125,7 +125,7 @@ local function ShareAll(dungeon)
         end
     end
     if #queue == 0 then
-        Say("none of your quests for this dungeon can be shared.")
+        Say(CUI.L("none of your quests for this dungeon can be shared."))
         return
     end
     sharing = true
@@ -139,10 +139,10 @@ end
 local STANDING_TEXT = { done = "|cff60d080done|r", log = "|cffffd060in your log|r", todo = "|cffa3adb5not picked up|r" }
 
 local function FillTooltip(tooltip, dungeon)
-    tooltip:AddLine("Dungeon Quests", 1, 1, 1)
+    tooltip:AddLine(CUI.L("Dungeon Quests"), 1, 1, 1)
     local rows = QuestsOf(dungeon)
     if #rows == 0 then
-        tooltip:AddLine("The Journal has no quests for this dungeon.", 0.64, 0.68, 0.71, true)
+        tooltip:AddLine(CUI.L("The Journal has no quests for this dungeon."), 0.64, 0.68, 0.71, true)
         return
     end
     for _, row in ipairs(rows) do

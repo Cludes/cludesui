@@ -230,8 +230,8 @@ end
 --- Saves what you wear as a set (a new one, or over the set of that name).
 function module.SaveGearSet(name)
     name = (name or ""):match("^%s*(.-)%s*$")
-    if name == "" then return Say("give the set a name.") end
-    if InCombatLockdown() then return Say("sets cannot be saved in combat.") end
+    if name == "" then return Say(CUI.L("give the set a name.")) end
+    if InCombatLockdown() then return Say(CUI.L("sets cannot be saved in combat.")) end
     local ident = C_EquipmentSet.GetEquipmentSetID(name)
     if ident then
         C_EquipmentSet.SaveEquipmentSet(ident)

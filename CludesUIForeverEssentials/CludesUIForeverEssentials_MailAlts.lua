@@ -211,7 +211,7 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
         end
         if not elsewhere then return end
         table.sort(rows, function(a, b) return a.count > b.count end)
-        tooltip:AddDoubleLine("Total owned", sum, 1, 1, 1, 1, 1, 1)
+        tooltip:AddDoubleLine(CUI.L("Total owned"), sum, 1, 1, 1, 1, 1, 1)
         for index = 1, math.min(#rows, 8) do
             tooltip:AddDoubleLine(
                 "  " .. ClassLabel(rows[index].name, rows[index].class),

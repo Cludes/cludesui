@@ -60,7 +60,7 @@ end
 
 function module.SaveActionProfile(name)
     name = (name or ""):match("^%s*(.-)%s*$")
-    if name == "" then return Say("give the profile a name.") end
+    if name == "" then return Say(CUI.L("give the profile a name.")) end
     local p = { actions = {}, saved = time() }
     for slot = 1, MAX_SLOT do
         p.actions[slot] = ReadSlot(slot)
@@ -123,7 +123,7 @@ end
 function module.LoadActionProfile(name)
     local p = Profiles()[name]
     if not p then return Say("there is no profile called " .. tostring(name) .. ".") end
-    if InCombatLockdown() then return Say("action bars cannot change in combat.") end
+    if InCombatLockdown() then return Say(CUI.L("action bars cannot change in combat.")) end
     local placed, skipped = 0, 0
     -- Copied: the shared table is read again by the uprank check.
     local topRanks = module.PlayerTopRanks and CopyTable(module.PlayerTopRanks()) or nil

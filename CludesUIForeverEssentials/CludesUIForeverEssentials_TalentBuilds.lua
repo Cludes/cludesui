@@ -261,7 +261,7 @@ local function BuildWindow()
     end
     window.empty = Text(K.TEXT_SIZE, PALETTE.muted)
     window.empty:SetPoint("TOPLEFT", 16, -62)
-    window.empty:SetText("No builds yet: Save Current, or Import one.")
+    window.empty:SetText(CUI.L("No builds yet: Save Current, or Import one."))
     -- the picked build: its next talent and Learn
     window.nextLabel = Text(K.SMALL_SIZE, PALETTE.muted)
     window.nextLabel:SetPoint("TOPLEFT", 12, -246)
@@ -297,7 +297,7 @@ local function BuildWindow()
             picked = nil
             Render()
         else
-            Say("Shift-click Delete to delete the build.")
+            Say(CUI.L("Shift-click Delete to delete the build."))
         end
     end, { key = "essentials", tip = "Shift-click to delete the build." })
     window.delete:SetPoint("LEFT", window.export, "RIGHT", 6, 0)
@@ -306,7 +306,7 @@ local function BuildWindow()
     window.save = K.Button(window, "Save Current", 110, 26, function()
         local name = ("%s %s"):format(UnitClass("player"), date("%d %b"))
         local build = Builds.FromCurrent(name)
-        if not build then return Say("you have no talent points spent to save.") end
+        if not build then return Say(CUI.L("you have no talent points spent to save.")) end
         Builds.Add(build)
         picked = build
         Render()
@@ -358,13 +358,13 @@ Render = function()
         window.follow:SetActive(picked == followed)
         if node then
             local name, icon = Builds.TalentName(configID, node)
-            window.nextLabel:SetText("NEXT TALENT")
+            window.nextLabel:SetText(CUI.L("NEXT TALENT"))
             window.nextIcon:SetTexture(icon or 134400)
             window.nextName:SetText(name)
         else
-            window.nextLabel:SetText("NEXT TALENT")
+            window.nextLabel:SetText(CUI.L("NEXT TALENT"))
             window.nextIcon:SetTexture(nil)
-            window.nextName:SetText("All of this build is learned.")
+            window.nextName:SetText(CUI.L("All of this build is learned."))
         end
         local points = Builds.Unspent()
         local can = node ~= nil and points > 0 and not InCombatLockdown()
@@ -375,7 +375,7 @@ Render = function()
 end
 
 function Builds.Toggle()
-    if not On() then return Say("turn on Talent Builds in Forever Tools first.") end
+    if not On() then return Say(CUI.L("turn on Talent Builds in Forever Tools first.")) end
     if not window then BuildWindow() end
     if window:IsShown() then
         window:Hide()

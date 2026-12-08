@@ -161,7 +161,7 @@ ShowSpellTip = function()
 end
 
 local function ListSpells(tip, spells)
-    tip:AddLine("Abilities", HEADER_RGB[1], HEADER_RGB[2], HEADER_RGB[3])
+    tip:AddLine(CUI.L("Abilities"), HEADER_RGB[1], HEADER_RGB[2], HEADER_RGB[3])
     for _, spellId in ipairs(spells) do
         local info = C_Spell.GetSpellInfo(spellId)
         if info then
@@ -199,8 +199,8 @@ local function ListArmor(tip, unit, creature)
         armorValue, text = module.SCOUT_ARMOR[level], "~%d"
     end
     local mitigation = math.min(MITIGATION_CAP, armorValue / (armorValue + MITIGATION_BASE + MITIGATION_PER_LEVEL * player))
-    tip:AddDoubleLine("Armor", text:format(armorValue), HEADER_RGB[1], HEADER_RGB[2], HEADER_RGB[3], VALUE_RGB[1], VALUE_RGB[2], VALUE_RGB[3])
-    tip:AddDoubleLine("Your Physical Damage", ("-%.1f%%"):format(mitigation * 100), DIM_RGB[1], DIM_RGB[2], DIM_RGB[3],
+    tip:AddDoubleLine(CUI.L("Armor"), text:format(armorValue), HEADER_RGB[1], HEADER_RGB[2], HEADER_RGB[3], VALUE_RGB[1], VALUE_RGB[2], VALUE_RGB[3])
+    tip:AddDoubleLine(CUI.L("Your Physical Damage"), ("-%.1f%%"):format(mitigation * 100), DIM_RGB[1], DIM_RGB[2], DIM_RGB[3],
         VALUE_RGB[1], VALUE_RGB[2], VALUE_RGB[3])
 end
 
@@ -215,7 +215,7 @@ local function ListImmunities(tip, creature)
         if hasBit(statRow[STAT_EFFECTS] or 0, effect[1]) ~= 0 then parts[#parts + 1] = effect[2] end
     end
     if #parts > 0 then
-        tip:AddLine("Immune: " .. table.concat(parts, ", "), DIM_RGB[1], DIM_RGB[2], DIM_RGB[3], true)
+        tip:AddLine(CUI.Lf("Immune: %s", table.concat(parts, ", ")), DIM_RGB[1], DIM_RGB[2], DIM_RGB[3], true)
     end
     wipe(parts)
     for i, school in ipairs(RESIST_NAMES) do
@@ -223,7 +223,7 @@ local function ListImmunities(tip, creature)
         if resistValue and resistValue > 0 then parts[#parts + 1] = ("%s %d"):format(school, resistValue) end
     end
     if #parts > 0 then
-        tip:AddLine("Resists: " .. table.concat(parts, ", "), DIM_RGB[1], DIM_RGB[2], DIM_RGB[3], true)
+        tip:AddLine(CUI.Lf("Resists: %s", table.concat(parts, ", ")), DIM_RGB[1], DIM_RGB[2], DIM_RGB[3], true)
     end
 end
 
@@ -239,10 +239,10 @@ local function ListPetFamily(tip, unit, creature)
     elseif level > UnitLevel("player") then
         text, rgb = ("Untameable until level %d"):format(level), NO_RGB
     end
-    tip:AddDoubleLine("Pet Family", petFamily .. ", " .. text, DIM_RGB[1], DIM_RGB[2], DIM_RGB[3], rgb[1], rgb[2], rgb[3])
+    tip:AddDoubleLine(CUI.L("Pet Family"), petFamily .. ", " .. text, DIM_RGB[1], DIM_RGB[2], DIM_RGB[3], rgb[1], rgb[2], rgb[3])
     local swing = tameByNpc[creature]
     if swing and swing > 0 then
-        tip:AddDoubleLine("Attack Speed", ("%.2f sec"):format(swing / 1000), DIM_RGB[1], DIM_RGB[2], DIM_RGB[3],
+        tip:AddDoubleLine(CUI.L("Attack Speed"), ("%.2f sec"):format(swing / 1000), DIM_RGB[1], DIM_RGB[2], DIM_RGB[3],
             VALUE_RGB[1], VALUE_RGB[2], VALUE_RGB[3])
     end
 end
