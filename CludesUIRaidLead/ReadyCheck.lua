@@ -80,16 +80,16 @@ local function CooldownsNotReady()
         and CUI.BUFF_PRESETS.spells
         and CUI.BUFF_PRESETS.spells.raidcds
     local _, class = UnitClass("player")
-    for ident, details in pairs(presets or {}) do
-        if details.class == class and IsPlayerSpell(ident) then
-            local cdInfo = C_Spell.GetSpellCooldown(ident)
+    for spellID, details in pairs(presets or {}) do
+        if details.class == class and IsPlayerSpell(spellID) then
+            local cdInfo = C_Spell.GetSpellCooldown(spellID)
             if
                 cdInfo
                 and not (issecretvalue and issecretvalue(cdInfo.duration))
                 and cdInfo.duration
                 and cdInfo.duration > 1.5
             then
-                local name = C_Spell.GetSpellName(ident)
+                local name = C_Spell.GetSpellName(spellID)
                 if type(name) == "string" then result[#result + 1] = name end
             end
         end
@@ -102,8 +102,8 @@ local WELL_FED_ICON = 136000
 local HEALTHSTONES = { 5512, 224464 } -- Healthstone, Demonic Healthstone
 
 local function HasAnyAura(ids)
-    for _, ident in ipairs(ids or {}) do
-        local success, aura = pcall(C_UnitAuras.GetPlayerAuraBySpellID, ident)
+    for _, spellID in ipairs(ids or {}) do
+        local success, aura = pcall(C_UnitAuras.GetPlayerAuraBySpellID, spellID)
         if success and aura then return true end
     end
     return false
@@ -131,8 +131,8 @@ local function MissingConsumables()
     if not (success and fed) then result[#result + 1] = "Food" end
     if not HasAnyAura(prep.rune) then result[#result + 1] = "Rune" end
     local stone = false
-    for _, ident in ipairs(HEALTHSTONES) do
-        if (C_Item.GetItemCount(ident) or 0) > 0 then stone = true end
+    for _, itemID in ipairs(HEALTHSTONES) do
+        if (C_Item.GetItemCount(itemID) or 0) > 0 then stone = true end
     end
     if not stone then result[#result + 1] = "Healthstone" end
     return table.concat(result, ",")
@@ -155,7 +155,7 @@ end
 --  The leader's window
 -------------------------------------------------------------------------------
 local reports = {} -- name -> { dur, ilvl, enchants = {}, cds = {} }
-local window, rowList = nil, {}
+local window, rows = nil, {}
 
 local function Font() return CUI.GetFontPath(nil) end
 
@@ -173,7 +173,7 @@ local function BuildWindow()
     local title = window:CreateFontString(nil, "OVERLAY")
     CUI.Kit.Font(title, 15, nil)
     title:SetPoint("TOPLEFT", 10, -8)
-    title:SetText("Ready Check")
+    title:SetText(CUI.L("Ready Check"))
     CUI.Kit.AccentText(title)
     window.title = title
     local close = CUI.Kit.Glyph(window, "x", function() window:Hide() end, nil, nil)
@@ -183,19 +183,29 @@ local function BuildWindow()
 end
 
 local function Row(idx)
-    local fontStr = rowList[idx]
+    local fontStr = rows[idx]
     if not fontStr then
         fontStr = window:CreateFontString(nil, "OVERLAY")
         CUI.Kit.Font(fontStr, 13, nil)
         fontStr:SetJustifyH("LEFT")
         fontStr:SetWidth(500)
         fontStr:SetWordWrap(false)
-        rowList[idx] = fontStr
+        rows[idx] = fontStr
     end
     fontStr:ClearAllPoints()
     fontStr:SetPoint("TOPLEFT", window, "TOPLEFT", 10, -30 - (idx - 1) * 17)
     fontStr:Show()
     return fontStr
+end
+
+-- Slot and consumable names travel in English in the report (every client
+-- reads the same words); each is shown in this client's language.
+local function Names(list)
+    local shown = {}
+    for idx = 1, #list do
+        shown[idx] = CUI.L(list[idx])
+    end
+    return table.concat(shown, ", ")
 end
 
 local function Members()
@@ -222,27 +232,34 @@ function mod.RefreshReadyWindow()
         else
             local problems = {}
             if r.dur < cfg.minDurability then
-                problems[#problems + 1] = "|cffff6040" .. r.dur .. "% durability|r"
+                problems[#problems + 1] = "|cffff6040" .. CUI.Lf("%d%% Durability", r.dur) .. "|r"
             end
             if #r.enchants > 0 then
-                problems[#problems + 1] = "|cffffb040no enchant: " .. table.concat(r.enchants, ", ") .. "|r"
+                problems[#problems + 1] = "|cffffb040" .. CUI.Lf("No enchant: %s", Names(r.enchants)) .. "|r"
             end
             if #r.cds > 0 then
-                problems[#problems + 1] = "|cffffd060on cooldown: " .. table.concat(r.cds, ", ") .. "|r"
+                -- Spell names arrive in the sender's client language as they are.
+                problems[#problems + 1] = "|cffffd060"
+                    .. CUI.Lf("On cooldown: %s", table.concat(r.cds, ", "))
+                    .. "|r"
             end
             if cfg.consumables then
                 if r.cons == "?" then
-                    problems[#problems + 1] = "|cff9aa6b2buffs hidden by the game|r"
+                    problems[#problems + 1] = "|cff9aa6b2" .. CUI.L("Buffs hidden by the game") .. "|r"
                 elseif r.cons and r.cons ~= "" then
-                    problems[#problems + 1] = "|cffff9050missing: " .. r.cons:gsub(",", ", ") .. "|r"
+                    local missing = {}
+                    for item in r.cons:gmatch("[^,]+") do
+                        missing[#missing + 1] = item
+                    end
+                    problems[#problems + 1] = "|cffff9050" .. CUI.Lf("Missing: %s", Names(missing)) .. "|r"
                 end
             end
             lines[#lines + 1] = {
                 bad = #problems > 0,
-                text = ("%s  |cff9aa6b2%d ilvl|r  %s"):format(
+                text = ("%s  |cff9aa6b2%s|r  %s"):format(
                     name,
-                    r.ilvl,
-                    #problems > 0 and table.concat(problems, "   ") or "|cff60d080all good|r"
+                    CUI.Lf("Item Level %d", r.ilvl),
+                    #problems > 0 and table.concat(problems, "   ") or ("|cff60d080" .. CUI.L("All good") .. "|r")
                 ),
             }
         end
@@ -254,13 +271,13 @@ function mod.RefreshReadyWindow()
     if #silent > 0 then
         table.sort(silent)
         lines[#lines + 1] =
-            { text = "|cff9aa6b2No answer (no CludesUI): " .. table.concat(silent, ", ") .. "|r" }
+            { text = "|cff9aa6b2" .. CUI.Lf("No answer (no CludesUI): %s", table.concat(silent, ", ")) .. "|r" }
     end
     for idx, l in ipairs(lines) do
         Row(idx):SetText(l.text)
     end
-    for idx = #lines + 1, #rowList do
-        rowList[idx]:Hide()
+    for idx = #lines + 1, #rows do
+        rows[idx]:Hide()
     end
     window:SetHeight(40 + #lines * 17)
 end

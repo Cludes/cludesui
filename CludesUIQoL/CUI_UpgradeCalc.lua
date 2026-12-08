@@ -880,7 +880,7 @@ frame.charPane:SetAllPoints(frame)
 
 local ilvlStatLbl = CalcLabel(frame.charPane, 12, "OUTLINE", 1, 1, 1, 1)
 Pix.Point(ilvlStatLbl, "TOPLEFT", frame.charPane, "TOPLEFT", 10, tabY - 11)
-ilvlStatLbl:SetText(CUI.L("Current iLvl: -   Max Possible: -"))
+ilvlStatLbl:SetText(CUI.L("Item Level: -   Max Possible: -"))
 local ilvlEstLbl = CalcLabel(frame.charPane, 10, "OUTLINE", 0.53, 0.53, 0.53, 1)
 Pix.Point(ilvlEstLbl, "LEFT", ilvlStatLbl, "RIGHT", 4, 0)
 ilvlEstLbl:SetText(CUI.L(""))
@@ -1595,7 +1595,7 @@ PopulateGear = function()
     end)
     local acHex = CludesUI.HexColor(G.r, G.g, G.b)
     ilvlStatLbl:SetText(
-        CUI.Lf("Current iLvl: %s%.1f|r     Max Possible: %s%.1f|r", acHex, curAvg, acHex, maxAvg)
+        CUI.Lf("Item Level: %s%.1f|r     Max Possible: %s%.1f|r", acHex, curAvg, acHex, maxAvg)
     )
     ilvlEstLbl:SetText(CUI.L("(est)"))
 
