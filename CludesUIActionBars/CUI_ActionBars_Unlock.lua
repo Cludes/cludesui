@@ -264,12 +264,12 @@ local function RegisterWithUnlockMode()
                 local isVert = (cfg.orientation == "vertical")
                 local pad = cfg.buttonPadding or 2
                 local shape = mod.AB_LayoutShape(cfg)
-                local rowList = isVert and stride or numRows
+                local rows = isVert and stride or numRows
                 local Pix = CUI and CUI.PP
                 local onePx = Pix and Pix.mult or 1
                 local physTarget = math.floor(hgt / onePx + 0.5)
                 local physPad = math.floor(pad / onePx + 0.5)
-                local rawPhysBtn = (physTarget - (rowList - 1) * physPad) / rowList
+                local rawPhysBtn = (physTarget - (rows - 1) * physPad) / rows
                 if shape ~= "none" and shape ~= "cropped" then
                     rawPhysBtn = rawPhysBtn - math.floor((SHAPE_BTN_EXPAND or 10) / onePx + 0.5)
                 elseif shape == "cropped" then
@@ -286,9 +286,9 @@ local function RegisterWithUnlockMode()
                 end
                 local croppedH = basePhysBtn + shapePhys
                 if shape == "cropped" then croppedH = math.floor(basePhysBtn * 0.80) end
-                local idealPhys = rowList * croppedH + (rowList - 1) * physPad
+                local idealPhys = rows * croppedH + (rows - 1) * physPad
                 local extra = physTarget - idealPhys
-                if extra > 0 and extra <= rowList then
+                if extra > 0 and extra <= rows then
                     cfg._matchExtraPixelsH = extra
                 else
                     cfg._matchExtraPixelsH = nil

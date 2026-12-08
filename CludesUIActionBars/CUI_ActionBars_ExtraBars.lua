@@ -337,10 +337,10 @@ AttachExtraBarHoverHooks = function(details)
 
     -- Recurse into child frames to hook all interactive buttons, including
     -- those nested inside sub-containers (e.g. MicroMenu inside MicroMenuContainer).
-    local function HookChildren(hostFrame, depth)
+    local function HookChildren(parent, depth)
         depth = depth or 0
         if depth > 3 then return end
-        for _, childFrame in ipairs({ hostFrame:GetChildren() }) do
+        for _, childFrame in ipairs({ parent:GetChildren() }) do
             if
                 childFrame:IsObjectType("Button")
                 or childFrame:IsObjectType("CheckButton")

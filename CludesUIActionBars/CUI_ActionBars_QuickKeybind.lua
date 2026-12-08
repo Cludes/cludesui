@@ -89,9 +89,9 @@ _quickKeybindState.GetMacroBindingContext = function(command)
         and C_KeyBindings.GetBindingContextForAction(command)
 end
 
-_quickKeybindState.SetOutput = function(textValue)
+_quickKeybindState.SetOutput = function(text)
     if QuickKeybindFrame and QuickKeybindFrame.SetOutputText then
-        QuickKeybindFrame:SetOutputText(textValue)
+        QuickKeybindFrame:SetOutputText(text)
     end
 end
 
@@ -511,12 +511,12 @@ _quickKeybindState.InitButtons = function()
                                     and ABAR.db.profile.bars[bk]
                                 if cfg and Pix then
                                     local color = cfg.borderColor or { r = 0, g = 0, b = 0, a = 1 }
-                                    local cr, cg, callback, ca = color.r, color.g, color.b, color.a or 1
+                                    local cr, cg, cb, ca = color.r, color.g, color.b, color.a or 1
                                     if cfg.borderClassColor then
                                         local _, classTok = UnitClass("player")
                                         local cc = classTok and RAID_CLASS_COLORS[classTok]
                                         if cc then
-                                            cr, cg, callback = cc.r, cc.g, cc.b
+                                            cr, cg, cb = cc.r, cc.g, cc.b
                                         end
                                     end
                                     local sz, px = ResolveBorderThickness(cfg)
@@ -524,7 +524,7 @@ _quickKeybindState.InitButtons = function()
                                     -- (a textured bar's exact size is its edge art, not a strip).
                                     if px and (cfg.borderTexture or "solid") == "solid" then sz = px end
                                     if sz > 0 then
-                                        Pix.UpdateBorder(self, sz, cr, cg, callback, ca)
+                                        Pix.UpdateBorder(self, sz, cr, cg, cb, ca)
                                     else
                                         Pix.HideBorder(self)
                                     end

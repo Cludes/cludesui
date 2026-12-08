@@ -906,7 +906,7 @@ function ABAR:FinishSetup()
             -- UpdateKeybinds defers itself to PLAYER_REGEN_ENABLED in combat. Zoning
             -- INTO combat (die, release, run back in while the raid still fights)
             -- needs this or empower slots sit on native bindings (Press-and-Tap
-            -- behaviour) until the next reload.
+            -- behavior) until the next reload.
             -- The one exception is the login loading screen right after the login
             -- build (loginBuilt): nothing can have cleared the bindings since (the
             -- housing clear invalidates the signature itself), so only the signature
@@ -1223,15 +1223,15 @@ function ABAR:FinishSetup()
                         for _, button in ipairs(buttonList) do
                             if button then
                                 local a = button:GetAttribute("action")
-                                local t2, ident, st
+                                local t2, id, st
                                 if a then
-                                    t2, ident, st = GetActionInfo(a)
+                                    t2, id, st = GetActionInfo(a)
                                 end
                                 local bindToken
-                                if isSecQ and (isSecQ(t2) or isSecQ(ident) or isSecQ(st)) then
+                                if isSecQ and (isSecQ(t2) or isSecQ(id) or isSecQ(st)) then
                                     bindToken = "?"
                                 else
-                                    bindToken = (t2 or "-") .. (ident or 0) .. (st or "")
+                                    bindToken = (t2 or "-") .. (id or 0) .. (st or "")
                                 end
                                 signature[#signature + 1] = bindToken
                                 local frameData = EFD(button)

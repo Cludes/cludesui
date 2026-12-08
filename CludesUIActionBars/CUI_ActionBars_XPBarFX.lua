@@ -383,9 +383,9 @@ end
 
 -- Every XP bar frame gets the layers; each fill paint places them.
 local CreateFrameFn = mod.CreateXPBarFrame
-function mod.CreateXPBarFrame(updateFunc, hostFrame)
-    local holderFrame = CreateFrameFn(updateFunc, hostFrame)
-    if hostFrame then holderFrame._fxPreview = true end
+function mod.CreateXPBarFrame(updateFunc, parent)
+    local holderFrame = CreateFrameFn(updateFunc, parent)
+    if parent then holderFrame._fxPreview = true end
     FX.Build(holderFrame)
     if holderFrame._bar then
         holderFrame._bar:HookScript("OnSizeChanged", function()
@@ -394,7 +394,7 @@ function mod.CreateXPBarFrame(updateFunc, hostFrame)
             end
         end)
     end
-    if not hostFrame then
+    if not parent then
         holderFrame:HookScript("OnEnter", function(self)
             if GameTooltip:IsOwned(self) and FX.On(Cfg(), "fxBreakdown") then
                 FX.Breakdown(GameTooltip)

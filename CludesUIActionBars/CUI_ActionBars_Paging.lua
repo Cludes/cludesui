@@ -84,8 +84,8 @@ function EAB_VTABLE.HasCustomPaging(bs)
     local offTarget = EAB_VTABLE.PagingGroupOff(bs, "target")
     if not (offMod or offTarget) then return true end
     local mt = EAB_VTABLE.MOD_TARGET_PAGING
-    for ident in pairs(p) do
-        local g = mt[ident]
+    for condition in pairs(p) do
+        local g = mt[condition]
         if not g or (g == "modifier" and not offMod) or (g == "target" and not offTarget) then return true end
     end
     return false
@@ -712,7 +712,7 @@ end
 --
 -- The visibility half is gated on eab-showempty EXISTING: it is stamped by
 -- ApplyAlwaysShowButtons out of combat, and a button that has never seen a
--- stamp keeps the pre-existing behaviour (action only, visibility left to the
+-- stamp keeps the pre-existing behavior (action only, visibility left to the
 -- controller's deferred UpdateShown) rather than guessing at a default.
 mod._eabPageVisSnippet = [[
 local showEmpty = self:GetAttribute('eab-showempty')

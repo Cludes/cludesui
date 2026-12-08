@@ -472,7 +472,7 @@ function EAB_VTABLE.ForceButtonRefresh(button, actionSlot)
         elseif iconTex.SetDesaturated then
             iconTex:SetDesaturated(false)
         end
-        -- Usable tint is a separate stale channel: grey from a zero-quantity
+        -- Usable tint is a separate stale channel: gray from a zero-quantity
         -- item survives the content change, and usability events only fire
         -- on CHANGES, so nothing repaints until hover. Mirrors Blizzard's
         -- UpdateUsable; pcall-guarded in case the usability booleans are
@@ -917,7 +917,7 @@ do
             -- The charge/item branch keeps the extra isOnGCD guard. For those,
             -- the engine hands back a duration object whose total is the
             -- RECHARGE PERIOD (20s on Arcane Orb) even while charges are
-            -- banked, so the threshold on its own would grey a spell sitting at
+            -- banked, so the threshold on its own would gray a spell sitting at
             -- FULL charges on every cast. A stale isOnGCD there can only fail
             -- toward the threshold, which then rejects the GCD anyway.
             if desatOn then
@@ -976,10 +976,10 @@ do
         -- One-shot corrective sweep for the Desaturate on Cooldown toggle; called ONLY
         -- from that option's setValue, never an event or pass. Push machinery is
         -- edge-only and the visuals writer early-outs when both features are off, so a
-        -- grey icon at uncheck time has no path back to color until its next cooldown
+        -- gray icon at uncheck time has no path back to color until its next cooldown
         -- edge (mirror on checking mid-cooldown). OFF clears the desat channel outright
         -- (alpha owns SetAlpha, untouched); ON recomputes each button so running
-        -- cooldowns grey immediately.
+        -- cooldowns gray immediately.
         ABAR._DesatSettingChanged = function(enabled)
             for _, details in ipairs(BAR_CONFIG) do
                 local buttonList = barButtons[details.key]

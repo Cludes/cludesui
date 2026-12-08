@@ -295,7 +295,7 @@ end
 -- CUI_ActionBars_VisibilityDrivers.lua calls it too.
 mod.BuildBarButtons = function(details, widget, skipProtected)
     -- Shrink the clickable area to match a custom visual shape so a square
-    -- hit rect can't steal clicks from diamond/circle/etc neighbours. Insets
+    -- hit rect can't steal clicks from diamond/circle/etc neighbors. Insets
     -- are a fraction of button size; "none" resets to full square.
     -- Out-of-combat only (SetHitRectInsets on a protected button is unsafe
     -- in combat), behind the same not-skipProtected guard as SetParent.
@@ -447,7 +447,7 @@ mod.BuildBarButtons = function(details, widget, skipProtected)
 end
 
 -- Keeps every bar frame on screen, the way Blizzard's own bars are: bar
--- positions are offsets from the screen centre, so a higher UI Scale, an
+-- positions are offsets from the screen center, so a higher UI Scale, an
 -- import made at another scale or a narrower screen would otherwise push a bar
 -- near an edge past it. Display only: the saved position is never rewritten,
 -- so the bar goes back to it once the screen has room. Protected on our secure
@@ -545,9 +545,9 @@ local function CaptureBlizzardDefaults()
         local kB = below:GetEffectiveScale() / uiScale
         local k = barFrame:GetEffectiveScale() / uiScale
         local aB, a = Anchor(below), Anchor(barFrame)
-        local leftX = (l - (aB and aB.bottomBarOffsetX or 0)) * kB + (a and a.bottomBarOffsetX or 0) * k
+        local left = (l - (aB and aB.bottomBarOffsetX or 0)) * kB + (a and a.bottomBarOffsetX or 0) * k
         local bottom = t * kB + (tonumber(_G.BOTTOM_ACTION_BARS_SPACER_Y) or 4) * k
-        return leftX + wid * k / 2 - uiW / 2, bottom + hgt * k / 2 - uiH / 2
+        return left + wid * k / 2 - uiW / 2, bottom + hgt * k / 2 - uiH / 2
     end
 
     -- MainActionBar is the Edit Mode frame for Action Bar 1 (there is no MainMenuBar).
@@ -718,15 +718,15 @@ function mod.AB_CaptureCapSpan(captured)
     if not home or home[2] - home[1] < 20 then return nil, nil end
     local cands = {}
     for _, details in ipairs(BAR_CONFIG) do
-        local skinData = captured[details.key]
+        local saved = captured[details.key]
         if
             details.key ~= "MainBar"
-            and skinData
+            and saved
             and details.blizzFrame
             and not details.isStance
             and not details.isPetBar
-            and skinData.orientation == "horizontal"
-            and (skinData.visibility == nil or skinData.visibility == 0)
+            and saved.orientation == "horizontal"
+            and (saved.visibility == nil or saved.visibility == 0)
         then
             local region = Rect(_G[details.blizzFrame])
             if region then cands[#cands + 1] = { key = details.key, r = region } end

@@ -28,7 +28,7 @@ local function SkinBlizzardFlyoutButton(
     brdOn,
     cr,
     cg,
-    callback,
+    cb,
     ca,
     sbR,
     sbG,
@@ -148,7 +148,7 @@ local function SkinBlizzardFlyoutButton(
                     Pix.CreateBorder(button, 0, 0, 0, 1, 1, "OVERLAY", -1)
                     frameData.borders = Pix.GetBorders(button)
                 end
-                Pix.UpdateBorder(button, brdSz, cr, cg, callback, ca)
+                Pix.UpdateBorder(button, brdSz, cr, cg, cb, ca)
                 Pix.ShowBorder(button)
             elseif frameData.borders then
                 Pix.HideBorder(button)
@@ -182,13 +182,13 @@ local function OnBlizzardFlyoutShow(flyout)
     -- when the bar itself is solid (a textured bar's exact size is its edge art).
     if brdPx and (cfg.borderTexture or "solid") == "solid" then brdSz = brdPx end
     local brdColor = cfg.borderColor or { r = 0, g = 0, b = 0, a = 1 }
-    local cr, cg, callback, ca = brdColor.r, brdColor.g, brdColor.b, brdColor.a or 1
+    local cr, cg, cb, ca = brdColor.r, brdColor.g, brdColor.b, brdColor.a or 1
     if cfg.borderClassColor then
         local _, classTok = UnitClass("player")
         if classTok then
             local classColor = RAID_CLASS_COLORS[classTok]
             if classColor then
-                cr, cg, callback = classColor.r, classColor.g, classColor.b
+                cr, cg, cb = classColor.r, classColor.g, classColor.b
             end
         end
     end
@@ -232,7 +232,7 @@ local function OnBlizzardFlyoutShow(flyout)
                     brdOn,
                     cr,
                     cg,
-                    callback,
+                    cb,
                     ca,
                     sbR,
                     sbG,

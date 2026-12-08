@@ -55,7 +55,7 @@ local function UpdateKeybinds()
     -- during combat leaves EVERY override binding unapplied for the session
     -- -- custom-bound keys dead and custom-paged routing wrong. (A previous
     -- version of this comment blamed native bindings for press-and-tap
-    -- empower behaviour; superseded 2026-08-09 -- empowers route native BY
+    -- empower behavior; superseded 2026-08-09 -- empowers route native BY
     -- DESIGN now, with hold-and-release engine-owned.)
     -- Re-arming here covers every caller at once; sibling paths that already defer share
     -- the "UpdateKeybinds" queue key, so the rebuild runs once after combat.
@@ -81,14 +81,14 @@ local function UpdateKeybinds()
     -- and base-slot checks in pass 1.
     local function SlotIsPH(slot)
         if not (slot and HasAction(slot)) then return false end
-        local actionType, ident, subType = GetActionInfo(slot)
+        local actionType, id, subType = GetActionInfo(slot)
         if actionType == "flyout" then return true end
         if C_Spell and C_Spell.IsPressHoldReleaseSpell then
             local spellId
             if actionType == "spell" then
-                spellId = ident
+                spellId = id
             elseif actionType == "macro" and subType == "spell" then
-                spellId = ident
+                spellId = id
             end
             if
                 spellId
