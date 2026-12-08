@@ -60,7 +60,7 @@ end
 -- secondary table. The Guardian/Prot special-bar rows show in both modes for the
 -- relevant spec (global storage). The Hide-Power cog is Simple-only. The Threshold &
 -- Hash Lines row hosts the shared editor (env.BuildThresholdSettingsButton).
-function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
+function mod.ERB_BuildClassResourceSection(parent, cursorY, context)
     local environ = mod._CURB_OptEnv
     local DB, Pix, GentleRefresh, RefreshClass =
         environ.DB, environ.PP, environ.SmoothRefresh, environ.RefreshClass
@@ -129,7 +129,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
     end
 
     local heading
-    heading, height = W:SectionHeader(hostFrame, "CLASS RESOURCE BAR", cursorY)
+    heading, height = W:SectionHeader(parent, "CLASS RESOURCE BAR", cursorY)
     cursorY = cursorY - height
     -- Move in Unlock Mode on the title; handed back so the page's preview eye sits after it.
     local unlockJump = CludesUI.BuildSectionUnlockJump(
@@ -154,7 +154,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                 local profile = DB()
                 return profile and not profile.secondary.guardianIronfurBar
             end
-            local _, hh = W:DualRow(hostFrame, cursorY, {
+            local _, hh = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Guardian Druid Ironfur Bar",
                 tooltip = "Replaces the class resource bar with an Ironfur tracker. Each Ironfur cast adds a hash line that slides from right to left as its buff decays. Duration is talent-aware (Ursoc's Endurance and Guardian of Elune).",
@@ -210,7 +210,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
             local ipHashTip =
                 "Draws a hash line that resets to the right edge when you cast Ignore Pain and slides left as the buff runs out."
             local ipRow
-            ipRow, height = W:DualRow(hostFrame, cursorY, {
+            ipRow, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Prot Warrior Ignore Pain Bar",
                 tooltip = ipBarTip,
@@ -266,7 +266,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
             local ssBarTip =
                 "Shows Sweeping Strikes charges on the resource bar; Unit Frames and the personal Nameplate show them regardless."
             local ssRow
-            ssRow, height = W:DualRow(hostFrame, cursorY, {
+            ssRow, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Arms Warrior Sweeping Strikes Bar",
                 tooltip = ssBarTip,
@@ -288,7 +288,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
 
     -- Row 1: Show Class Resource | Orientation
     local classEnableRow
-    classEnableRow, height = W:DualRow(hostFrame, cursorY, {
+    classEnableRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Class Resource",
         tooltip = "Shows your class resource.",
@@ -378,7 +378,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
         local chDis, chTip, chRaw = classGuard("Height")
         local cwDis, cwTip, cwRaw = classGuard("Width")
         local classSizeRow
-        classSizeRow, height = W:DualRow(hostFrame, cursorY, {
+        classSizeRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Height",
             min = 1,
@@ -471,7 +471,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
             local texValues, texOrder = CludesUI.GetBorderTextureDropdown()
             local classBsRow
             classBsRow, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 CludesUI.BlizzStyle.Gate("resourcebars", {
                     type = "dropdown",
@@ -589,7 +589,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                         end,
                     })
                     _, height = W:DualRow(
-                        hostFrame,
+                        parent,
                         cursorY,
                         CludesUI.BlizzStyle.Gate("resourcebars", ocfgL),
                         CludesUI.BlizzStyle.Gate("resourcebars", ocfgR)
@@ -1119,7 +1119,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
         -- gapColorEnabled toggle activates a gap-only fill layer (gapR/G/B/A).
         do
             local classGapRow
-            classGapRow, height = W:DualRow(hostFrame, cursorY, {
+            classGapRow, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 pixel = true,
                 text = "Bar Spacing",
@@ -1242,7 +1242,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
 
         -- Row 4: (Sync) Opacity | Fill Color
         local classBorderRow
-        classBorderRow, height = W:DualRow(hostFrame, cursorY, {
+        classBorderRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Opacity",
             min = 0,
@@ -1532,7 +1532,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
         end
 
         -- Row 5: Resource Text | Threshold & Hash Lines
-        classColorRow, height = W:DualRow(hostFrame, cursorY, {
+        classColorRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Resource Text",
             tooltip = "Shows your class resource as text.",
@@ -1779,7 +1779,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                 parentRgn = settingsRgn,
                 getBarData = rowConf,
                 -- The page appends an "Anchor to Cursor" row after this section, so the editor covers one row more
-                pageParent = hostFrame,
+                pageParent = parent,
                 pageTopY = _advTop,
                 pageBotY = function() return cursorY end,
                 pageBotExtra = 50,
@@ -2063,7 +2063,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
             local _, playerClass = UnitClass("player")
             if playerClass == "DEATHKNIGHT" then
                 local simpleRuneRow
-                simpleRuneRow, height = W:DualRow(hostFrame, cursorY, {
+                simpleRuneRow, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Custom Recharge Color",
                     tooltip = "Choose the color of recharging runes instead of a dimmed version of the rune color.",
@@ -2140,7 +2140,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
             end
             -- Retail only: WoW Forever hunters use mana and have no BM/MM specs.
             if playerClass == "HUNTER" and not context.advanced and not CludesUI.IS_FOREVER then
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Show Focus as Power Bar (BM/MM)",
                     tooltip = "Beast Mastery and Marksmanship show Focus as the standard power bar instead of a class resource bar.",
@@ -2165,7 +2165,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
                 -- Enhance 5-bar applies to Enhancement (specID 263) only, gated on the active spec
                 local function _enhSpecOK() return C_SpecializationInfo.GetSpecialization() == 2 end
                 local enhRow
-                enhRow, height = W:DualRow(hostFrame, cursorY, {
+                enhRow, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Enhance 5 Bar Style",
                     disabled = function()
@@ -2220,7 +2220,7 @@ function mod.ERB_BuildClassResourceSection(hostFrame, cursorY, context)
     end -- close Class Resource hidden-while-disabled gate
 
     -- Simple page: cover these controls when the current spec overrides the Class Resource in Advanced, so edits here aren't silently ignored.
-    if not context.advanced then mod.ERB_SimpleOverrideOverlay(hostFrame, _advTop, cursorY, "secondary") end
+    if not context.advanced then mod.ERB_SimpleOverrideOverlay(parent, _advTop, cursorY, "secondary") end
 
     -- Blizzard Class Resource Art stands in for this bar: block the styling rows above.
     mod.ERB_BlizzArtBlockRegions(artRegions)

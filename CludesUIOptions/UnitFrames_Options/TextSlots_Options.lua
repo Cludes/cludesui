@@ -104,7 +104,7 @@ end
 -- only while the format shows a name.
 local PCT_TIP = "This option is only available for formats that display a percentage."
 function mod.UFO_PowerTextCog(get, set, pctOff, setShowPct)
-    local rowList = mod.UF_NameFormatRows("powerText", "perpp", get, set, {
+    local rows = mod.UF_NameFormatRows("powerText", "perpp", get, set, {
         {
             type = "toggle",
             label = "Show %",
@@ -116,7 +116,7 @@ function mod.UFO_PowerTextCog(get, set, pctOff, setShowPct)
     }, "powerTextFormat")
     return {
         title = "Power Text",
-        rows = rowList,
+        rows = rows,
         disabled = function()
             local fmt = get("powerTextFormat", "perpp")
             if fmt == "custom" then return not mod.UF_ContentShowsName(fmt, get("powerTextCustomFormat")) end
@@ -143,8 +143,8 @@ function mod.UFO_AddCustomFormatAccessor(region, labelText, prefixText, contentF
 end
 
 -- Level coloring is shared by the unit, and edited from its level-text cogs.
-function mod.UF_CoreTextRows(prefixText, contentDefault, get, set, rowList)
-    rowList = mod.UF_NameFormatRows(prefixText, contentDefault, get, set, rowList)
+function mod.UF_CoreTextRows(prefixText, contentDefault, get, set, rows)
+    rows = mod.UF_NameFormatRows(prefixText, contentDefault, get, set, rows)
     local contentFrame = get(prefixText .. "Content", contentDefault)
     local parsed = contentFrame == "custom"
         and CUI.TextTags.Parse(mod.UF_TextTags, get(prefixText .. "CustomFormat"))
@@ -152,8 +152,8 @@ function mod.UF_CoreTextRows(prefixText, contentDefault, get, set, rowList)
         or contentFrame == "levelname"
         or contentFrame == "namelevel"
         or (parsed and parsed.has.level)
-    if not hasLevel then return rowList end
-    rowList[#rowList + 1] = {
+    if not hasLevel then return rows end
+    rows[#rows + 1] = {
         type = "toggle",
         label = "Level Text: Difficulty Color",
         tooltip = "Colors level text by difficulty, from gray (trivial) through green, yellow and orange to red (5+ levels above you).",
@@ -163,7 +163,7 @@ function mod.UF_CoreTextRows(prefixText, contentDefault, get, set, rowList)
             mod._UFO_OptEnv.UpdatePreview()
         end,
     }
-    rowList[#rowList + 1] = {
+    rows[#rows + 1] = {
         type = "toggle",
         label = "Level Text: Include Friendly",
         tooltip = "Friendly units get their level's color too, instead of gold.",
@@ -175,14 +175,14 @@ function mod.UF_CoreTextRows(prefixText, contentDefault, get, set, rowList)
             mod._UFO_OptEnv.UpdatePreview()
         end,
     }
-    return rowList
+    return rows
 end
 
 -- Keep the unit-frame settings and inline controls; only the list changes.
-function mod.UFO_BuildTextSlots(W, hostFrame, cursorY, options)
-    local header, headerH = W:SectionHeader(hostFrame, "CORE TEXT POSITIONS", cursorY)
+function mod.UFO_BuildTextSlots(W, parent, cursorY, options)
+    local header, headerH = W:SectionHeader(parent, "CORE TEXT POSITIONS", cursorY)
     cursorY = cursorY - headerH
-    hostFrame._ufTextHeader = header
+    parent._ufTextHeader = header
     local slots, sequence, values = options.slots, {}, {}
     local byKey, cells, targets = {}, {}, {}
     local textValues = CopyTable(options.values)
@@ -349,12 +349,12 @@ function mod.UFO_BuildTextSlots(W, hostFrame, cursorY, options)
         end
     end
     for idx = 1, #cells, 2 do
-        local row, height = W:DualRow(hostFrame, cursorY, Config(cells[idx]), Config(cells[idx + 1]))
+        local row, height = W:DualRow(parent, cursorY, Config(cells[idx]), Config(cells[idx + 1]))
         cursorY = cursorY - height
         Finish(row, "_leftRegion", cells[idx])
         Finish(row, "_rightRegion", cells[idx + 1])
     end
-    hostFrame._ufTextCells = targets
+    parent._ufTextCells = targets
     if not CUI._prebuilding then
         -- Presets/spec changes can alter the list while the page is cached.
         local saved = {}
@@ -373,10 +373,10 @@ function mod.UFO_BuildTextSlots(W, hostFrame, cursorY, options)
     return cursorY, firstRow
 end
 
-function mod.UFO_TextClickTarget(hostFrame, key, section, fallback)
-    local c = hostFrame._ufTextCells and hostFrame._ufTextCells[key]
+function mod.UFO_TextClickTarget(parent, key, section, fallback)
+    local c = parent._ufTextCells and parent._ufTextCells[key]
     return {
-        section = c and hostFrame._ufTextHeader or section,
+        section = c and parent._ufTextHeader or section,
         target = c and c.row or fallback,
         slotSide = c and (c.side == "_leftRegion" and "left" or "right") or nil,
     }

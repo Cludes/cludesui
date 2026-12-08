@@ -24,7 +24,7 @@ CUI.AtOptionsLogin(function()
         description = "Enhanced inventory system with sidebar categories, item levels, and quality borders.",
         searchTerms = "bags inventory items slots reagent categories columns sidebar",
         pages = { "Bags", "Bank" },
-        buildPage = function(page, hostFrame, yOffset)
+        buildPage = function(page, parent, yOffset)
             if page == "Bank" then
                 local okB, resB = pcall(function()
                     local W = CUI.Widgets
@@ -41,9 +41,9 @@ CUI.AtOptionsLogin(function()
                     -- Info label
                     do
                         local fontFile = (CUI.GetFontPath("bags")) or "Fonts\\FRIZQT__.TTF"
-                        local infoFrame = CreateFrame("Frame", nil, hostFrame)
-                        infoFrame:SetSize(hostFrame:GetWidth(), 34)
-                        infoFrame:SetPoint("TOP", hostFrame, "TOP", 0, cursorY - 10)
+                        local infoFrame = CreateFrame("Frame", nil, parent)
+                        infoFrame:SetSize(parent:GetWidth(), 34)
+                        infoFrame:SetPoint("TOP", parent, "TOP", 0, cursorY - 10)
                         infoFrame._isSpacer = true
                         local line1 = infoFrame:CreateFontString(nil, "OVERLAY")
                         line1:SetFont(fontFile, 15, "")
@@ -68,11 +68,11 @@ CUI.AtOptionsLogin(function()
                         cursorY = cursorY - 50
                     end
 
-                    _, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+                    _, height = W:SectionHeader(parent, "DISPLAY", cursorY)
                     cursorY = cursorY - height
 
                     -- Bank Display: a view over bankListView + bankCompactView (List wins when both are set)
-                    _, height = W:DualRow(hostFrame, cursorY, {
+                    _, height = W:DualRow(parent, cursorY, {
                         type = "segmented",
                         text = "Bank Display",
                         tooltip = "How items are arranged in the bank window.",
@@ -98,11 +98,11 @@ CUI.AtOptionsLogin(function()
                     }, CUI.BlankRowCfg())
                     cursorY = cursorY - height
 
-                    _, height = W:SectionHeader(hostFrame, "GROUPING", cursorY)
+                    _, height = W:SectionHeader(parent, "GROUPING", cursorY)
                     cursorY = cursorY - height
 
                     -- Nest by Expansion | Group by Category
-                    _, height = W:DualRow(hostFrame, cursorY, {
+                    _, height = W:DualRow(parent, cursorY, {
                         type = "toggle",
                         text = "Nest by Expansion",
                         tooltip = "In the OneBank and OneWarbank views, split the grid under expansion headers, newest first. Per-tab views are unaffected.",
@@ -125,10 +125,10 @@ CUI.AtOptionsLogin(function()
                     })
                     cursorY = cursorY - height
 
-                    _, height = W:SectionHeader(hostFrame, "SIDEBAR", cursorY)
+                    _, height = W:SectionHeader(parent, "SIDEBAR", cursorY)
                     cursorY = cursorY - height
 
-                    _, height = W:DualRow(hostFrame, cursorY, {
+                    _, height = W:DualRow(parent, cursorY, {
                         type = "toggle",
                         text = "Category Sidebar",
                         tooltip = "List item categories in the bank sidebar the way the bags sidebar does, with groups such as The Armory with Weapons and Armor under them. Selecting one filters the grid to that category. Categories that split further list their parts as a third level while selected: Professions by profession, Armor by equipment slot, Trade Goods by material. Spans your character bank and warband together, so a category shows everything you own.",
@@ -152,7 +152,7 @@ CUI.AtOptionsLogin(function()
                     })
                     cursorY = cursorY - height
 
-                    _, height = W:DualRow(hostFrame, cursorY, {
+                    _, height = W:DualRow(parent, cursorY, {
                         type = "toggle",
                         text = "Hide Empty Slots When Grouped",
                         tooltip = "While either grouping toggle is on, drop the trailing block of empty slots so the view only shows items. Turn this off to keep the free slots visible for depositing.",
@@ -181,10 +181,10 @@ CUI.AtOptionsLogin(function()
                     -- account-wide, so a shared profile never moves anyone's gold
                     local AutoGold = BagsNS and BagsNS.AutoGold
                     if AutoGold then
-                        _, height = W:SectionHeader(hostFrame, "WARBAND GOLD", cursorY)
+                        _, height = W:SectionHeader(parent, "WARBAND GOLD", cursorY)
                         cursorY = cursorY - height
                         local goldRow
-                        goldRow, height = W:DualRow(hostFrame, cursorY, {
+                        goldRow, height = W:DualRow(parent, cursorY, {
                             type = "toggle",
                             text = "Auto Deposit/Withdraw",
                             tooltip = "When you open the bank, gold moves between this character and your warband bank so the character keeps the Amount. Gold above it is deposited, and gold missing is withdrawn, as far as the warband bank holds it. Applies to all characters.",
@@ -207,9 +207,9 @@ CUI.AtOptionsLogin(function()
                                 local g = AutoGold.Target()
                                 return g and tostring(g) or ""
                             end,
-                            setValue = function(textValue)
+                            setValue = function(text)
                                 -- Digits only, so 5,000 and 5000g read as 5000; empty clears it.
-                                local g = tonumber((textValue or ""):gsub("%D", ""), 10)
+                                local g = tonumber((text or ""):gsub("%D", ""), 10)
                                 AutoGold.Set("bagAutoGoldAmount", g and math.min(g, 9999999) or nil)
                             end,
                         })
@@ -237,9 +237,9 @@ CUI.AtOptionsLogin(function()
                     -- offline bank. account-wide, like the data it saves
                     local Offline = BagsNS and BagsNS.Offline
                     if Offline then
-                        _, height = W:SectionHeader(hostFrame, "OFFLINE BANK", cursorY)
+                        _, height = W:SectionHeader(parent, "OFFLINE BANK", cursorY)
                         cursorY = cursorY - height
-                        _, height = W:DualRow(hostFrame, cursorY, {
+                        _, height = W:DualRow(parent, cursorY, {
                             type = "toggle",
                             text = "Offline Bank",
                             tooltip = CUI.IS_FOREVER
@@ -259,7 +259,7 @@ CUI.AtOptionsLogin(function()
                         cursorY = cursorY - height
                     end
 
-                    _, height = W:Spacer(hostFrame, cursorY, 20)
+                    _, height = W:Spacer(parent, cursorY, 20)
                     cursorY = cursorY - height
                     return math.abs(cursorY)
                 end) -- end pcall
@@ -321,7 +321,7 @@ CUI.AtOptionsLogin(function()
                 ---------------------------------------------------------------------------
                 --  LAYOUT
                 ---------------------------------------------------------------------------
-                _, height = W:SectionHeader(hostFrame, "LAYOUT", cursorY)
+                _, height = W:SectionHeader(parent, "LAYOUT", cursorY)
                 cursorY = cursorY - height
 
                 -- Bag Style | Default Selected Bag | Window Scale | Frame Strata |
@@ -500,7 +500,7 @@ CUI.AtOptionsLogin(function()
                 }
                 for i = 1, #layoutSlots, 2 do
                     _, height = W:DualRow(
-                        hostFrame,
+                        parent,
                         cursorY,
                         layoutSlots[i],
                         layoutSlots[i + 1] or CUI.BlankRowCfg()
@@ -511,12 +511,12 @@ CUI.AtOptionsLogin(function()
                 ---------------------------------------------------------------------------
                 --  CATEGORIES
                 ---------------------------------------------------------------------------
-                _, height = W:SectionHeader(hostFrame, "CATEGORIES", cursorY)
+                _, height = W:SectionHeader(parent, "CATEGORIES", cursorY)
                 cursorY = cursorY - height
 
                 -- Show Pinned Items | Show Recent Items (each with inline cog for OneBag)
                 local pinRecRow
-                pinRecRow, height = W:DualRow(hostFrame, cursorY, {
+                pinRecRow, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Show Pinned Items",
                     tooltip = "Show the Pinned Items category in the sidebar and content grid.",
@@ -649,7 +649,7 @@ CUI.AtOptionsLogin(function()
                 -- Enabled Categories | Hide Categories with 0 Items
                 local catRow
                 catRow, height = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     { type = "label", text = "Enabled Categories" },
                     {
@@ -734,7 +734,7 @@ CUI.AtOptionsLogin(function()
                 end
 
                 -- Hide 'Add Category' Tab | Split Set Gear by Set
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Hide 'Add Category' Tab",
                     tooltip = "Hides the Add Category button at the bottom of the bag sidebar.",
@@ -769,7 +769,7 @@ CUI.AtOptionsLogin(function()
                 cursorY = cursorY - height
 
                 -- Category Title Size (also on the Fonts page) | Hide Sidebar Icons When Collapsed
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "slider",
                     text = "Category Title Size",
                     min = 8,
@@ -801,7 +801,7 @@ CUI.AtOptionsLogin(function()
                     ---------------------------------------------------------------------------
                     --  DISPLAY (GRID / COMPACT)
                     ---------------------------------------------------------------------------
-                    _, height = W:SectionHeader(hostFrame, "DISPLAY (GRID / COMPACT)", cursorY)
+                    _, height = W:SectionHeader(parent, "DISPLAY (GRID / COMPACT)", cursorY)
                     cursorY = cursorY - height
 
                     -- Show Item Level: Never / Default Colors / Custom Colored (+ the Gear
@@ -814,7 +814,7 @@ CUI.AtOptionsLogin(function()
                         return saved.profile.itemlevelUseCustomColor and "custom" or "default"
                     end
                     local ilvlRow
-                    ilvlRow, height = W:DualRow(hostFrame, cursorY, {
+                    ilvlRow, height = W:DualRow(parent, cursorY, {
                         type = "dropdown",
                         text = "Show Item Level",
                         tooltip = "Display item levels on equipment items in the inventory, in their usual colors or in one color of your choice.",
@@ -921,7 +921,7 @@ CUI.AtOptionsLogin(function()
 
                     -- Show BoE / Warbound Text (+ inline cog: Text Size) | Item Count Text Size
                     local bindRow
-                    bindRow, height = W:DualRow(hostFrame, cursorY, {
+                    bindRow, height = W:DualRow(parent, cursorY, {
                         type = "toggle",
                         text = "Show BoE / Warbound Text",
                         tooltip = "Display Binds on Equipped / Warbound until Equipped on equipment items in your bags and bank.",
@@ -992,7 +992,7 @@ CUI.AtOptionsLogin(function()
                     -- bags only, so not built while only the bank uses this display
                     if not bagList then
                         local setNameRow
-                        setNameRow, height = W:DualRow(hostFrame, cursorY, {
+                        setNameRow, height = W:DualRow(parent, cursorY, {
                             type = "toggle",
                             text = "Show Set Name on Gear",
                             tooltip = "Display the equipment set's name at the bottom of bag items that belong to one of your equipment sets.",
@@ -1053,7 +1053,7 @@ CUI.AtOptionsLogin(function()
                     ---------------------------------------------------------------------------
                     --  DISPLAY (LIST)
                     ---------------------------------------------------------------------------
-                    _, height = W:SectionHeader(hostFrame, "DISPLAY (LIST)", cursorY)
+                    _, height = W:SectionHeader(parent, "DISPLAY (LIST)", cursorY)
                     cursorY = cursorY - height
 
                     -- Left Gap | Right Gap | Row Height | Text Size | Round Icons |
@@ -1184,7 +1184,7 @@ CUI.AtOptionsLogin(function()
                     for i = 1, #listSlots, 2 do
                         local row
                         row, height = W:DualRow(
-                            hostFrame,
+                            parent,
                             cursorY,
                             listSlots[i],
                             listSlots[i + 1] or CUI.BlankRowCfg()
@@ -1228,12 +1228,12 @@ CUI.AtOptionsLogin(function()
                 ---------------------------------------------------------------------------
                 --  EXTRAS (every display)
                 ---------------------------------------------------------------------------
-                _, height = W:SectionHeader(hostFrame, "EXTRAS", cursorY)
+                _, height = W:SectionHeader(parent, "EXTRAS", cursorY)
                 cursorY = cursorY - height
 
                 -- Merge Duplicate Items | Group Gear by Slot (+ inline cog: Compact Slot Groups)
                 local gearRow
-                gearRow, height = W:DualRow(hostFrame, cursorY, {
+                gearRow, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Merge Duplicate Items",
                     tooltip = "Show copies of the same item in separate bag slots as one icon or row, with their counts added together. Gear is never merged, and OneBag and MultiBag always show every slot. Merging pauses while the mail, trade, auction house, vendor, bank or guild bank window is open.",
@@ -1299,7 +1299,7 @@ CUI.AtOptionsLogin(function()
 
                 -- Junk Item Visuals | Quality Item Border
                 local junkRow
-                junkRow, height = W:DualRow(hostFrame, cursorY, {
+                junkRow, height = W:DualRow(parent, cursorY, {
                     type = "label",
                     text = "Junk Item Visuals",
                     tooltip = "Choose how junk items look in the bags and bank.",
@@ -1368,7 +1368,7 @@ CUI.AtOptionsLogin(function()
                 end
 
                 -- Bank Marker | what opening the bank does with marked items
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Bank Marker",
                     tooltip = "Alt + Left Click a bag item to mark it for the bank (every copy, on every character); again to unmark. A small banker icon shows on marked items.",
@@ -1391,7 +1391,7 @@ CUI.AtOptionsLogin(function()
 
                 -- Bag Top Bar Icons (+ inline cog: Sort to Bottom) | Gold Tracking and History
                 local iconsRow
-                iconsRow, height = W:DualRow(hostFrame, cursorY, {
+                iconsRow, height = W:DualRow(parent, cursorY, {
                     type = "label",
                     text = "Bag Top Bar Icons",
                     tooltip = "Choose which icons show in the bag window's top bar; the Junk Icon is the Junk Marker.",
@@ -1492,7 +1492,7 @@ CUI.AtOptionsLogin(function()
                 -- Enabled Currencies | Icon Zoom
                 local currRow
                 currRow, height = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     { type = "label", text = "Enabled Currencies" },
                     {
@@ -1653,7 +1653,7 @@ CUI.AtOptionsLogin(function()
                 end
 
                 -- Stack Splitter
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Stack Splitter",
                     tooltip = "Uses the split dialog with Auto Split in OneBag, MultiBag, the reagent bag, the bank and the guild bank, replacing Blizzard's split popup there. All Items and category views always use it.",
@@ -1674,7 +1674,7 @@ CUI.AtOptionsLogin(function()
                 -- Auto Open Bags | Auto Close Bags: absent or true = selected
                 local autoRow
                 autoRow, height = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     { type = "label", text = "Auto Open Bags" },
                     { type = "label", text = "Auto Close Bags" }
@@ -1709,7 +1709,7 @@ CUI.AtOptionsLogin(function()
                 AutoWindowsDropdown(autoRow._rightRegion, "bagAutoCloseWindows")
 
                 -- Slot Count Format | Separate Reagent Slots
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "dropdown",
                     text = "Slot Count Format",
                     tooltip = "Show used or free inventory slots.",
@@ -1740,7 +1740,7 @@ CUI.AtOptionsLogin(function()
                 cursorY = cursorY - height
 
                 -- Space Bar | Free Space Slots
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Space Bar",
                     tooltip = "Modern bag style: a bar and the number of free slots at the right end of the category strip, red when your bags are nearly full. Hover it for each bag.",
@@ -1765,7 +1765,7 @@ CUI.AtOptionsLogin(function()
                 })
                 cursorY = cursorY - height
 
-                _, height = W:Spacer(hostFrame, cursorY, 20)
+                _, height = W:Spacer(parent, cursorY, 20)
                 cursorY = cursorY - height
                 return math.abs(cursorY)
             end) -- end pcall

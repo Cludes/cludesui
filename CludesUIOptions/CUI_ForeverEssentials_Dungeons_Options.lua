@@ -10,7 +10,7 @@ local CUI = CludesUI
 -------------------------------------------------------------------------------
 if not CUI._ModuleNS["CludesUIForeverEssentials"] then return end
 
-function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
+function _G._CUI_BuildForeverDungeonsPage(_, parent, yOffset)
     local W = CUI.Widgets
     local cursorY = yOffset
     local _, height, heading
@@ -21,9 +21,9 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
     --  DUNGEON JOURNAL
     ---------------------------------------------------------------------------
     if CUI._Journal then
-        _, height = W:SectionHeader(hostFrame, "DUNGEON JOURNAL", cursorY)
+        _, height = W:SectionHeader(parent, "DUNGEON JOURNAL", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Dungeon Journal",
             buttonText = "Open",
@@ -34,7 +34,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         cursorY = cursorY - height
         local DM = CUI._DungeonMap
         if DM then
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Dungeon Map",
                 tooltip = "Inside a dungeon, a small map with the route: bosses numbered in kill order and joined by a line, the next one ringed, killed ones dimmed. It turns to the next boss's floor and moves on with each kill; click a boss to mark it killed (or not) yourself. /cdmap shows or hides it; move it in Edit Layout.",
@@ -60,7 +60,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         end
         local DQ = CUI._DungeonQuests
         if DQ then
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Dungeon Quests on Entering",
                 tooltip = "A chat line as you enter a dungeon: how many of its quests are in your log, and how many you have not picked up yet (with where the first is given), and which group members are below its level range. The Dungeon Map's Quests button lists them; click it to share yours with your group.",
@@ -80,7 +80,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
                 end,
             })
             cursorY = cursorY - height
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Turn-In Reminder on Leaving",
                 tooltip = "Leaving a dungeon, a chat line names its quests you have now completed and where each was given, so none is forgotten.",
@@ -91,7 +91,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
         end
         local BK = CUI._BossKills
         if BK then
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Boss Kill History",
                 tooltip = "Remembers each boss this character kills: how many times, when, how long the fight took and who was with you. The Journal and the Dungeon Map show it under each boss, and a fight faster than your best says so in chat.",
@@ -110,7 +110,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             cursorY = cursorY - height
         end
         if CUI._DungeonProgress then
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Dungeon Progress Note",
                 tooltip = "After each boss kill in a dungeon or raid, a chat line says how many of its bosses are down. A dungeon with wings counts the wing you are in.",
@@ -134,12 +134,12 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             CC.Apply()
         end
         local function cOff() return not CC.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "CC MARKER BAR", cursorY)
+        heading, height = W:SectionHeader(parent, "CC MARKER BAR", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(heading, { key = "CUIFE_CCMarks", disabled = cOff, disabledTooltip = "CC Marker Bar" })
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "CC Marker Bar",
             tooltip = "A bar with the raid marks, plus CC: target a mob and press it to give it the crowd control that works on it (Polymorph, Sap, Shackle Undead, Hibernate, Banish or Freezing Trap) from someone in your group who can cast it, mark it and say so in chat. Right-click CC to choose the control and player yourself. Shift-drag to move it; /ccmark shows or hides it; key binding under CludesUI CC Marker Bar.",
@@ -154,7 +154,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             setValue = function(val) Set("instancesOnly", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Announce in Chat",
             disabled = cOff,
@@ -170,7 +170,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             setValue = function(val) Set("whisper", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Clear After Each Fight",
             disabled = cOff,
@@ -198,12 +198,12 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
     local RH = CUI._ResHelper
     if RH then
         local function rOff() return not RH.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "RES HELPER", cursorY)
+        heading, height = W:SectionHeader(parent, "RES HELPER", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(heading, { key = "CUIFE_ResHelper", disabled = rOff, disabledTooltip = "Res Helper" })
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Res Helper",
             tooltip = "After a wipe, a list of your dead group members: click a name to cast your resurrection on them. Shows out of combat, in a group, when you know a resurrection (Priest, Paladin, Shaman or Druid). Players already being resurrected are marked.",
@@ -232,12 +232,12 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
     local KT = CUI._KickTracker
     if KT then
         local function kOff() return not KT.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "INTERRUPT TRACKER", cursorY)
+        heading, height = W:SectionHeader(parent, "INTERRUPT TRACKER", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(heading, { key = "CUIFE_KickTracker", disabled = kOff, disabledTooltip = "Interrupt Tracker" })
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Interrupt Tracker",
             tooltip = "Your group's interrupts (Kick, Pummel or Shield Bash, Earth Shock, Counterspell) in a small list: ready or how long until it is, the first ready one marked next. Call Order posts a kick order to the group. Read from your group's casts, so it works for everyone.",
@@ -266,11 +266,11 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
     local GC = CUI._GearCheck
     if GC then
         local function gcOff() return not GC.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "REPAIR CHECK", cursorY)
+        _, height = W:SectionHeader(parent, "REPAIR CHECK", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Repair Check on Entering",
             tooltip = "Walking into a dungeon or raid, chat names any piece of your gear below the durability you choose, broken ones first, so you can repair before the first pull.",
@@ -299,11 +299,11 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
     local PW = CUI._PullWatch
     if PW then
         local function wOff() return not PW.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "WHO PULLED", cursorY)
+        _, height = W:SectionHeader(parent, "WHO PULLED", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Who Pulled",
             tooltip = "In a dungeon or raid group, says who was first into each fight, for example Pull: Sneaky on Defias Thug, or Holy was attacked first when a mob came to the group.",
@@ -336,11 +336,11 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             LF.Apply()
         end
         local function lOff() return not LF.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "LOOKING FOR GROUP", cursorY)
+        _, height = W:SectionHeader(parent, "LOOKING FOR GROUP", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Looking for Group",
             buttonText = "Open",
@@ -358,7 +358,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             setValue = function(val) Set("enabled", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Share My Gear Score",
             disabled = lOff,
@@ -374,7 +374,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             setValue = function(val) Set("shareKills", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Share My Quests",
             disabled = lOff,
@@ -389,11 +389,11 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
     --  GROUP INSPECT
     ---------------------------------------------------------------------------
     if CUI._GroupInspect then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "GROUP INSPECT", cursorY)
+        _, height = W:SectionHeader(parent, "GROUP INSPECT", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Group Inspect",
             buttonText = "Open",
@@ -414,15 +414,15 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             IT.Cfg()[key] = val
             IT.Apply()
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "INSTANCE TRACKER", cursorY)
+        heading, height = W:SectionHeader(parent, "INSTANCE TRACKER", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
             { key = "CUI_InstanceTracker", disabled = itOff, disabledTooltip = "Instance Tracker" }
         )
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Instance Tracker",
             tooltip = "Counts the new dungeons and raids your account enters in a rolling hour against the cap, times your runs, and prints a summary when you leave (time, bosses, XP, gold and the blue and purple items you looted). Re-entering the same copy does not count again.",
@@ -441,7 +441,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             setValue = function(val) ITSet("cap", math.floor(val + 0.5)) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show the Counter",
             tooltip = "A small counter on screen with how many new instances your account has entered this hour.",
@@ -457,7 +457,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             setValue = function(val) ITSet("summary", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Past Runs When You Enter",
             disabled = itOff,
@@ -489,7 +489,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
                         ),
                     }
                 end
-                _, height = W:DualRow(hostFrame, cursorY, Run(runs[idx]), Run(runs[idx + 1]))
+                _, height = W:DualRow(parent, cursorY, Run(runs[idx]), Run(runs[idx + 1]))
                 cursorY = cursorY - height
             end
         end
@@ -505,15 +505,15 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             RD.Cfg()[key] = val
             RD.Apply()
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "RAID DEBUFFS", cursorY)
+        heading, height = W:SectionHeader(parent, "RAID DEBUFFS", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
             { key = "CUI_RaidDebuffs", disabled = rdOff, disabledTooltip = "Raid Debuffs" }
         )
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Raid Debuffs",
             tooltip = "Icons on your enemy target for the raid debuffs you pick: bright while up with their time, dim while missing. Changes to the picks apply out of combat.",
@@ -540,10 +540,10 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
                     setValue = function(val) RDSet("pick_" .. d.key, val and true or false) end,
                 }
             end
-            _, height = W:DualRow(hostFrame, cursorY, Toggle(entries[idx]), Toggle(entries[idx + 1]))
+            _, height = W:DualRow(parent, cursorY, Toggle(entries[idx]), Toggle(entries[idx + 1]))
             cursorY = cursorY - height
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Icon Size",
             min = 16,
@@ -562,11 +562,11 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local AS = CUI._AutoSummon
     if AS then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "SUMMONS", cursorY)
+        _, height = W:SectionHeader(parent, "SUMMONS", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Auto Accept Summon",
             tooltip = "A warlock's or meeting stone summon is accepted for you after a moment, and chat says who summoned you and where to. Never in combat: the game's own prompt stays up, and the summon is accepted once the fight ends if it is still waiting.",
@@ -584,11 +584,11 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local GJ = CUI._GroupJoin
     if GJ then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "GROUP JOINS", cursorY)
+        _, height = W:SectionHeader(parent, "GROUP JOINS", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Group Join Note",
             tooltip = "When someone joins your party, a chat line gives their level and class. Not in raids.",
@@ -608,7 +608,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             end,
         } or { type = "label", text = "" })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Group Level-Up Note",
             tooltip = "When a party member gains a level, a chat line says so with their new level.",
@@ -626,11 +626,11 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local WC = CUI._WeeklyChecklist
     if WC then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "WEEKLY CHECKLIST", cursorY)
+        _, height = W:SectionHeader(parent, "WEEKLY CHECKLIST", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Weekly Checklist",
             buttonText = "Open",
@@ -655,11 +655,11 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local RC = CUI._RaidCheck
     if RC then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "RAID CHECK", cursorY)
+        _, height = W:SectionHeader(parent, "RAID CHECK", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Raid Check",
             buttonText = "Check",
@@ -677,7 +677,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
             end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Ready Check Summary",
             tooltip = "When a ready check you started ends, one chat line says who was not ready and who did not answer.",
@@ -705,11 +705,11 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
     local BA = CUI._BossAlerts
     if BA then
         local function baOff() return not BA.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "BOSS ALERTS", cursorY)
+        _, height = W:SectionHeader(parent, "BOSS ALERTS", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Boss Alerts",
             tooltip = "In Onyxia's Lair, her emotes and yells become a big warning in the middle of the screen saying what to do: Deep Breath, when she takes off and when she lands. Read from her own lines, never the combat log.",
@@ -734,11 +734,11 @@ function _G._CUI_BuildForeverDungeonsPage(_, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local LB = CUI._LFMBoard
     if LB then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "LFM BOARD", cursorY)
+        _, height = W:SectionHeader(parent, "LFM BOARD", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "LFM Board",
             tooltip = "Gathers group adverts from the public chat channels (LFM Deadmines, LF2M Strat and the like) into one list with the dungeon, who posted it and how long ago. Chat itself is not changed.",

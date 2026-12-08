@@ -26,16 +26,16 @@ local CreateFrame = CUI._Pool.CreateFrame
 --  Returns the placeholder frame.
 -------------------------------------------------------------------------------
 function CUI.BuildUnlockPlaceholder(options)
-    local hostFrame = options.parent
+    local parent = options.parent
     local brandGreen = CUI.CLUDES_GREEN
     local ar, ag, ab = brandGreen.r, brandGreen.g, brandGreen.b
 
-    local frame = CreateFrame("Button", nil, hostFrame)
-    frame:SetAllPoints(hostFrame)
+    local frame = CreateFrame("Button", nil, parent)
+    frame:SetAllPoints(parent)
     if options.level then
         frame:SetFrameLevel(options.level)
     else
-        frame:SetFrameLevel(hostFrame:GetFrameLevel() + 10)
+        frame:SetFrameLevel(parent:GetFrameLevel() + 10)
     end
     frame:EnableMouse(true)
     frame:RegisterForClicks("LeftButtonUp")
@@ -107,15 +107,15 @@ function CUI.MaxDurationDropdown(get, set, apply)
                 CUI:RefreshPage(true)
                 return
             end
-            local nowTime = get()
+            local now = get()
             CUI:ShowInputPopup({
                 title = Loc("Max Duration"),
                 message = Loc("Enter the maximum debuff duration in seconds:"),
-                placeholder = nowTime and tostring(nowTime) or "30",
+                placeholder = now and tostring(now) or "30",
                 confirmText = Loc("Apply"),
                 cancelText = Loc("Cancel"),
-                onConfirm = function(textValue)
-                    local num = tonumber(textValue or "")
+                onConfirm = function(text)
+                    local num = tonumber(text or "")
                     if num and num > 0 then
                         num = math.floor(num)
                         if num ~= get() then
@@ -184,14 +184,14 @@ function CUI.ModuleNS(folder) return CUI._ModuleNS and CUI._ModuleNS[folder] end
 -- opts.warn: the label in the warning red, for a setting there that overrides
 -- this page. Returns the next y and the row; row:Relink(label, module, page,
 -- section, highlight) aims the same row at another setting.
-function CUI.BuildLinkRow(hostFrame, cursorY, labelText, module, page, section, highlight, options)
+function CUI.BuildLinkRow(parent, cursorY, labelText, module, page, section, highlight, options)
     local Pix = CUI.PanelPP
     local ROW_H = 40
-    local row = CreateFrame("Frame", nil, hostFrame)
-    Pix.Size(row, hostFrame:GetWidth() - CUI.CONTENT_PAD * 2, ROW_H)
-    Pix.Point(row, "TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
+    local row = CreateFrame("Frame", nil, parent)
+    Pix.Size(row, parent:GetWidth() - CUI.CONTENT_PAD * 2, ROW_H)
+    Pix.Point(row, "TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
     row._skipRowDivider = true
-    CUI.RowBg(row, hostFrame)
+    CUI.RowBg(row, parent)
 
     local labelFS = CUI.MakeFont(row, 13, nil, 1, 1, 1)
     labelFS:SetAlpha(0.9)
@@ -235,7 +235,7 @@ end
 -- three in place. An equal card built with pulse = true also takes
 -- card:SetPulse(on): a breathing accent outline for an action that wants
 -- attention now, animated only while the card shows.
-local function BuildInlineRow(hostFrame, cursorY, cards, availW, fullW, footer)
+local function BuildInlineRow(parent, cursorY, cards, availW, fullW, footer)
     local Pix = CUI.PanelPP
     local Loc = CUI.L
     local ROW_H, ICON, DIV_GAP, DIV_H = 60, 26, 24, 40
@@ -246,7 +246,7 @@ local function BuildInlineRow(hostFrame, cursorY, cards, availW, fullW, footer)
     local BOX_L, BOX_GAP, BOX_R, BOX_ICON_A, BOX_DESC_A, BOX_BRD_A = 24, 20, 14, 0.6, 0.35, 0.12
     local num = #cards
     local blockH = ROW_H + (footer or 0)
-    local rowFrame = CreateFrame("Frame", nil, hostFrame)
+    local rowFrame = CreateFrame("Frame", nil, parent)
 
     -- Build each item and measure its text: the wider of its two lines, over
     -- every text it can show.
@@ -309,7 +309,7 @@ local function BuildInlineRow(hostFrame, cursorY, cards, availW, fullW, footer)
     Pix.Point(
         rowFrame,
         "TOPLEFT",
-        hostFrame,
+        parent,
         "TOPLEFT",
         CUI.CONTENT_PAD + math.floor((fullW - totalW) / 2),
         cursorY
@@ -384,14 +384,14 @@ local function BuildInlineRow(hostFrame, cursorY, cards, availW, fullW, footer)
     return cursorY - blockH, built
 end
 
-function CUI.BuildActionCardRow(hostFrame, cursorY, cards, options)
+function CUI.BuildActionCardRow(parent, cursorY, cards, options)
     local Pix = CUI.PanelPP
     local Loc = CUI.L
     local num = #cards
-    local fullW = hostFrame:GetWidth() - CUI.CONTENT_PAD * 2
+    local fullW = parent:GetWidth() - CUI.CONTENT_PAD * 2
     local totalW = (options and options.width) and math.floor(fullW * options.width) or fullW
     if options and options.inline then
-        return BuildInlineRow(hostFrame, cursorY, cards, totalW, fullW, options.footer)
+        return BuildInlineRow(parent, cursorY, cards, totalW, fullW, options.footer)
     end
 
     local CARD_H, CARD_GAP = 66, 14
@@ -409,9 +409,9 @@ function CUI.BuildActionCardRow(hostFrame, cursorY, cards, options)
     local leftX = CUI.CONTENT_PAD + math.floor((fullW - totalW) / 2)
     local cardW = math.floor((totalW - CARD_GAP * (num - 1)) / num)
 
-    local rowFrame = CreateFrame("Frame", nil, hostFrame)
+    local rowFrame = CreateFrame("Frame", nil, parent)
     Pix.Size(rowFrame, totalW, CARD_H)
-    Pix.Point(rowFrame, "TOPLEFT", hostFrame, "TOPLEFT", leftX, cursorY)
+    Pix.Point(rowFrame, "TOPLEFT", parent, "TOPLEFT", leftX, cursorY)
 
     local built = {}
     for idx = 1, num do
@@ -514,17 +514,17 @@ end
 -- Note row: a dim aside (inside a card when its module is disabled, under a
 -- row). opts.banner: the section banner look (row background, brighter text,
 -- up to two lines), for a note the player must read before the rows below.
-function CUI.BuildNoteRow(hostFrame, cursorY, textValue, options)
+function CUI.BuildNoteRow(parent, cursorY, text, options)
     local banner = options and options.banner
     local ROW_H = banner and 40 or 34
     -- The search prebuild only indexes rows: same y advance, no frames.
     if CUI._prebuilding then return cursorY - ROW_H end
     local Pix = CUI.PanelPP
-    local row = CreateFrame("Frame", nil, hostFrame)
-    Pix.Size(row, hostFrame:GetWidth() - CUI.CONTENT_PAD * 2, ROW_H)
-    Pix.Point(row, "TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
+    local row = CreateFrame("Frame", nil, parent)
+    Pix.Size(row, parent:GetWidth() - CUI.CONTENT_PAD * 2, ROW_H)
+    Pix.Point(row, "TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
     row._skipRowDivider = true
-    if banner then CUI.RowBg(row, hostFrame) end
+    if banner then CUI.RowBg(row, parent) end
     local labelFS = CUI.MakeFont(row, 12, nil, 1, 1, 1)
     labelFS:SetAlpha(banner and 0.6 or 0.45)
     labelFS:SetPoint("LEFT", row, "LEFT", 20, 0)
@@ -534,7 +534,7 @@ function CUI.BuildNoteRow(hostFrame, cursorY, textValue, options)
         labelFS:SetWordWrap(true)
         labelFS:SetMaxLines(2)
     end
-    labelFS:SetText(CUI.L(textValue))
+    labelFS:SetText(CUI.L(text))
     return cursorY - ROW_H
 end
 
@@ -552,7 +552,7 @@ local MC_CARD_GAP = 14
 -- A disabled module's card is inert: dimmed header, tag and tooltip only.
 -- Sets tile._hdr and tile._descFS (the header and its description line)
 -- before tile.buildContent runs, for content that updates the header.
-function CUI.BuildModuleCard(hostFrame, cursorY, W, tile, options)
+function CUI.BuildModuleCard(parent, cursorY, W, tile, options)
     local Pix = CUI.PanelPP
     local ACC = CUI.CLUDES_GREEN
     local Loc = CUI.L
@@ -563,11 +563,11 @@ function CUI.BuildModuleCard(hostFrame, cursorY, W, tile, options)
 
     -- Explicit size + single TOPLEFT anchor (the widget contract; see the
     -- Window Skins card for why a second point would zero the width).
-    local cardW = hostFrame:GetWidth() - CUI.CONTENT_PAD * 2
-    local heading = CreateFrame("Button", nil, hostFrame)
+    local cardW = parent:GetWidth() - CUI.CONTENT_PAD * 2
+    local heading = CreateFrame("Button", nil, parent)
     Pix.Size(heading, cardW, MC_HEADER_H)
-    Pix.Point(heading, "TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
-    heading:SetFrameLevel(hostFrame:GetFrameLevel() + 3)
+    Pix.Point(heading, "TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
+    heading:SetFrameLevel(parent:GetFrameLevel() + 3)
 
     -- The header is its own pseudo-section, so searching the module name
     -- lands on the card; each page's deep-link pre-hook expands cards first.
@@ -684,14 +684,14 @@ function CUI.BuildModuleCard(hostFrame, cursorY, W, tile, options)
         Pix.DisablePixelSnap(div)
 
         cursorY = cursorY - 8
-        cursorY = tile.buildContent(hostFrame, cursorY, W, tile)
+        cursorY = tile.buildContent(parent, cursorY, W, tile)
         cursorY = cursorY - 8
     end
 
     -- Card background + border spanning header and expanded content (header
     -- child so inline search re-flows it with the header; see WS card notes).
     local backdrop = CreateFrame("Frame", nil, heading)
-    backdrop:SetFrameLevel(hostFrame:GetFrameLevel())
+    backdrop:SetFrameLevel(parent:GetFrameLevel())
     Pix.Size(backdrop, cardW, cardTop - cursorY)
     Pix.Point(backdrop, "TOPLEFT", heading, "TOPLEFT", 0, 0)
     brd = CUI.MakeRoundedCard(backdrop, expanded and 0.16 or 0.12)
@@ -1017,10 +1017,10 @@ function CUI.BuildActivationOverlay(outerRoot, options)
 end
 
 -- Filter-editor popup button (dark bg, 1px border, accent border on hover).
-function CUI.BuildPopupButton(hostFrame, wid, height, labelText, onClick)
-    local button = CreateFrame("Button", nil, hostFrame)
+function CUI.BuildPopupButton(parent, wid, height, labelText, onClick)
+    local button = CreateFrame("Button", nil, parent)
     button:SetSize(wid, height)
-    button:SetFrameLevel(hostFrame:GetFrameLevel() + 2)
+    button:SetFrameLevel(parent:GetFrameLevel() + 2)
     local backdrop = CUI.SolidTex(button, "BACKGROUND", 0, 0, 0, 0.5)
     backdrop:SetAllPoints()
     local brd = CUI.MakeRoundedBorder(button, 1, 1, 1, 0.25, backdrop)

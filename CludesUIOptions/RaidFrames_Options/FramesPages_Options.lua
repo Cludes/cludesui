@@ -367,7 +367,7 @@ end
 ---------------------------------------------------------------------------
 --  Page Builder
 ---------------------------------------------------------------------------
-local function BuildMainPage(page, hostFrame, yOffset)
+local function BuildMainPage(page, parent, yOffset)
     local environ = mod._RFO_OptEnv
     local allGrowthOrder, BuildPreviewModeRow, BuildVisualSections, db =
         environ.allGrowthOrder, environ.BuildPreviewModeRow, environ.BuildVisualSections, environ.db
@@ -411,19 +411,19 @@ local function BuildMainPage(page, hostFrame, yOffset)
     end
     local function CenterBlockedTip() return InCombatLockdown() and "Unavailable in combat" or CENTER_OFF_TIP end
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
     local cursorY = yOffset
 
-    cursorY = BuildPreviewModeRow(hostFrame, cursorY)
+    cursorY = BuildPreviewModeRow(parent, cursorY)
 
     -------------------------------------------------------------------
     --  FRAME SIZES
     -------------------------------------------------------------------
-    heading, hgt = W:SectionHeader(hostFrame, "FRAME SIZES", cursorY)
+    heading, hgt = W:SectionHeader(parent, "FRAME SIZES", cursorY)
     cursorY = cursorY - hgt
     CUI.BuildSectionUnlockJump(heading, { key = "RF_RaidFrames" })
 
-    _, hgt = W:DualRow(hostFrame, cursorY, {
+    _, hgt = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "20 Man Frame Width",
         tooltip = "Frame width in groups of up to 20.",
@@ -458,7 +458,7 @@ local function BuildMainPage(page, hostFrame, yOffset)
             if overrides and overrides[tier] then
                 local tierLabel = TIER_LABELS[tier]
                 local sizeRow
-                sizeRow, hgt = W:DualRow(hostFrame, cursorY, {
+                sizeRow, hgt = W:DualRow(parent, cursorY, {
                     type = "slider",
                     text = tierLabel .. " Frame Width",
                     min = 40,
@@ -865,7 +865,7 @@ local function BuildMainPage(page, hostFrame, yOffset)
             setValue = function() end,
         }
         if #availableTiers > 0 then
-            autoResizeRow, hgt = W:DualRow(hostFrame, cursorY, {
+            autoResizeRow, hgt = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Add Custom Raid Size",
                 tooltip = "This option allows you to set custom frame sizing and positioning to different raid sizes. Note: This does NOT resize/reposition frames while in combat, if players join/leave mid combat it will resize after combat completes.",
@@ -889,7 +889,7 @@ local function BuildMainPage(page, hostFrame, yOffset)
         else
             -- All tiers added: only Auto Resize Icons remains.
             autoResizeRow, hgt = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY, -- cui-style: allow dualrow-left-gap (the checkbox dropdown below overlays the right region)
                 { type = "label", text = "" },
                 autoResizeSlot
@@ -925,11 +925,11 @@ local function BuildMainPage(page, hostFrame, yOffset)
     -------------------------------------------------------------------
     --  FRAME DISPLAY
     -------------------------------------------------------------------
-    _, hgt = W:SectionHeader(hostFrame, "FRAME DISPLAY", cursorY)
+    _, hgt = W:SectionHeader(parent, "FRAME DISPLAY", cursorY)
     cursorY = cursorY - hgt
     -- Stock styles: the stock frame edge stands in for the CludesUI
     -- border (its style/size row hides; the hover border stays).
-    if CUI.BlizzStyle then cursorY = CUI.BlizzStyle.Note(hostFrame, cursorY, "raidframes") end
+    if CUI.BlizzStyle then cursorY = CUI.BlizzStyle.Note(parent, cursorY, "raidframes") end
     local function StockGate(rowConf)
         if CUI.BlizzStyle then return CUI.BlizzStyle.Gate("raidframes", rowConf) end
         return rowConf
@@ -939,7 +939,7 @@ local function BuildMainPage(page, hostFrame, yOffset)
     -- pixel, so the slider each replaces greys out while it is in effect; the saved
     -- value comes back when it is off.
     local spacingRow
-    spacingRow, hgt = W:DualRow(hostFrame, cursorY, {
+    spacingRow, hgt = W:DualRow(parent, cursorY, {
         type = "slider",
         pixel = true,
         text = "Frame Spacing",
@@ -1024,7 +1024,7 @@ local function BuildMainPage(page, hostFrame, yOffset)
     local bdrTexValues, bdrTexOrder = CUI.GetBorderTextureDropdown()
     local borderStyleRow
     borderStyleRow, hgt = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         StockGate({
             type = "dropdown",
@@ -1200,13 +1200,13 @@ local function BuildMainPage(page, hostFrame, yOffset)
             setY = function(value) SetOffset("borderTextureOffsetY", value, true) end,
             apply = RebuildAndReload,
         })
-        _, hgt = W:DualRow(hostFrame, cursorY, StockGate(ocfgL), StockGate(ocfgR))
+        _, hgt = W:DualRow(parent, cursorY, StockGate(ocfgL), StockGate(ocfgR))
         cursorY = cursorY - hgt
     end
 
     -- Show When Solo | Hover Borders: which highlight states are active. Disabling one skips that recolor entirely and the frame keeps its normal border. Hover + Target swatches are inline here.
     local hoverBordersRow
-    hoverBordersRow, hgt = W:DualRow(hostFrame, cursorY, {
+    hoverBordersRow, hgt = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show When Solo",
         -- Disabled only while Party's is the ONE that is on: a profile holding both
@@ -1378,7 +1378,7 @@ local function BuildMainPage(page, hostFrame, yOffset)
     -------------------------------------------------------------------
     --  LAYOUT
     -------------------------------------------------------------------
-    _, hgt = W:SectionHeader(hostFrame, "LAYOUT", cursorY)
+    _, hgt = W:SectionHeader(parent, "LAYOUT", cursorY)
     cursorY = cursorY - hgt
 
     -- Group Growth | Unit Growth: separated groups (Merge Groups off) support every
@@ -1406,7 +1406,7 @@ local function BuildMainPage(page, hostFrame, yOffset)
     end
 
     local growthRow
-    growthRow, hgt = W:DualRow(hostFrame, cursorY, {
+    growthRow, hgt = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Group Growth",
         tooltip = "Which way new groups are added.",
@@ -1475,7 +1475,7 @@ local function BuildMainPage(page, hostFrame, yOffset)
     -- Row 4: Sort By (custom dropdown with drag-to-reorder roles) | Self Position
     local sortRow
     do
-        sortRow, hgt = W:DualRow(hostFrame, cursorY, {
+        sortRow, hgt = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Sort By",
             tooltip = "How players are ordered.",
@@ -1584,7 +1584,7 @@ local function BuildMainPage(page, hostFrame, yOffset)
     -- Row 3: Show Groups (checkbox dropdown) | Merge Groups
     local showGroupsRow
     do
-        showGroupsRow, hgt = W:DualRow(hostFrame, cursorY, {
+        showGroupsRow, hgt = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Show Groups",
             tooltip = "Which raid groups get frames.",
@@ -1741,7 +1741,7 @@ local function BuildMainPage(page, hostFrame, yOffset)
         end
     end
 
-    cursorY = BuildVisualSections(hostFrame, cursorY, W)
+    cursorY = BuildVisualSections(parent, cursorY, W)
 
     return math.abs(cursorY)
 end
@@ -1793,7 +1793,7 @@ local function PSSetRow(key)
     return function(value) PSSet(key, value) end
 end
 
-local function BuildPartyPage(page, hostFrame, yOffset)
+local function BuildPartyPage(page, parent, yOffset)
     local environ = mod._RFO_OptEnv
     local BuildPreviewModeRow, BuildVisualSections, db, optionState =
         environ.BuildPreviewModeRow, environ.BuildVisualSections, environ.db, environ.optState
@@ -1810,10 +1810,10 @@ local function BuildPartyPage(page, hostFrame, yOffset)
     -- SYNC AND SOLO.
     local jumped
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
     local cursorY = yOffset
 
-    cursorY = BuildPreviewModeRow(hostFrame, cursorY)
+    cursorY = BuildPreviewModeRow(parent, cursorY)
 
     -------------------------------------------------------------------
     --  FRAME STYLE (stock styles only): the party in the Raid Frames
@@ -1822,7 +1822,7 @@ local function BuildPartyPage(page, hostFrame, yOffset)
     -------------------------------------------------------------------
     local p0 = db.profile
     if mod.RF_Stock and mod.RF_Stock() and (p0.useBlizzardStyle or p0.useClassicStyle) then
-        heading, hgt = W:SectionHeader(hostFrame, "FRAME STYLE", cursorY)
+        heading, hgt = W:SectionHeader(parent, "FRAME STYLE", cursorY)
         cursorY = cursorY - hgt
         CUI.BuildSectionUnlockJump(heading, { key = "RF_PartyFrames" })
         jumped = true
@@ -1830,7 +1830,7 @@ local function BuildPartyPage(page, hostFrame, yOffset)
         -- Frame Scale default (nil = this, 120%).
         local scaleDef = math.floor((mod.RF_KIT_SCALE or 1.2) * 100 + 0.5)
         local styleRow
-        styleRow, hgt = W:DualRow(hostFrame, cursorY, {
+        styleRow, hgt = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Frame Style",
             tooltip = "Party Frames switches the party to the stock portrait party frames.",
@@ -1885,7 +1885,7 @@ local function BuildPartyPage(page, hostFrame, yOffset)
             -- Party Frames: the aura row under the frame and the buff run
             -- beside it (sizes, X/Y, and where the buffs sit).
             local kitAuraRow
-            kitAuraRow, hgt = W:DualRow(hostFrame, cursorY, {
+            kitAuraRow, hgt = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Debuff Size",
                 min = 8,
@@ -1980,7 +1980,7 @@ local function BuildPartyPage(page, hostFrame, yOffset)
     -------------------------------------------------------------------
     --  RAID SYNC AND SOLO
     -------------------------------------------------------------------
-    heading, hgt = W:SectionHeader(hostFrame, "RAID SYNC AND SOLO", cursorY)
+    heading, hgt = W:SectionHeader(parent, "RAID SYNC AND SOLO", cursorY)
     cursorY = cursorY - hgt
     if not jumped then CUI.BuildSectionUnlockJump(heading, { key = "RF_PartyFrames" }) end
 
@@ -1998,7 +1998,7 @@ local function BuildPartyPage(page, hostFrame, yOffset)
     end
 
     local syncRow
-    syncRow, hgt = W:DualRow(hostFrame, cursorY, {
+    syncRow, hgt = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Use Raid Settings For",
         tooltip = "Sections the party copies from the raid settings instead of keeping its own.",
@@ -2124,12 +2124,12 @@ local function BuildPartyPage(page, hostFrame, yOffset)
     -------------------------------------------------------------------
     --  FRAMES
     -------------------------------------------------------------------
-    _, hgt = W:SectionHeader(hostFrame, "FRAMES", cursorY)
+    _, hgt = W:SectionHeader(parent, "FRAMES", cursorY)
     cursorY = cursorY - hgt
 
     -- (Party Frames kit: its Frame Scale, under FRAME STYLE, sizes it.)
     _, hgt = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         mod.RF_PartyKitGate({
             type = "slider",
@@ -2158,7 +2158,7 @@ local function BuildPartyPage(page, hostFrame, yOffset)
     -- (Party Frames kit: horizontal frames carry their buffs above each frame;
     -- RefreshPage re-reads the Buff Anchor that follows it.)
     local pSortRow
-    pSortRow, hgt = W:DualRow(hostFrame, cursorY, {
+    pSortRow, hgt = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Horizontal Frames",
         tooltip = "Lays the frames out side by side instead of stacked.",
@@ -2276,7 +2276,7 @@ local function BuildPartyPage(page, hostFrame, yOffset)
         })
     end
 
-    _, hgt = W:DualRow(hostFrame, cursorY, {
+    _, hgt = W:DualRow(parent, cursorY, {
         type = "segmented",
         text = "Self Position",
         tooltip = "Where your own frame sits in your group.",
@@ -2308,7 +2308,7 @@ local function BuildPartyPage(page, hostFrame, yOffset)
     -- Auto Resize Icons | Frame Spacing. The checkbox dropdown is a pure VIEW (no migration) over partyAutoResizeIndicators ("Indicators & Auras") and partyAutoResizeTrackedBuffs ("Tracked Buffs", defaults on).
     local partyAutoResizeRow
     partyAutoResizeRow, hgt = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         {
             type = "dropdown",
@@ -2401,7 +2401,7 @@ local function BuildPartyPage(page, hostFrame, yOffset)
     end
 
     -- Frame Growth is a VIEW over the tri-state partyFlipGrowth key (false=Default, true=Reversed, "centered"=Centered), the same key the Flip Frame Growth toggle wrote, so profiles, exports and spec-override entries carry over with no migration.
-    _, hgt = W:DualRow(hostFrame, cursorY, {
+    _, hgt = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Frame Growth",
         tooltip = "Default grows down or right, Reversed grows up or left, and Centered keeps the frames centered as the party size changes.",
@@ -2442,12 +2442,12 @@ local function BuildPartyPage(page, hostFrame, yOffset)
     -------------------------------------------------------------------
     --  PARTY TARGETS (party only, every style; file-scope builder)
     -------------------------------------------------------------------
-    cursorY = mod.RF_BuildPartyTargets(hostFrame, cursorY, W)
+    cursorY = mod.RF_BuildPartyTargets(parent, cursorY, W)
 
     -------------------------------------------------------------------
     --  PORTRAIT (party only, every style; file-scope builder)
     -------------------------------------------------------------------
-    cursorY = mod.RF_BuildPartyPortrait(hostFrame, cursorY, W, PSSet)
+    cursorY = mod.RF_BuildPartyPortrait(parent, cursorY, W, PSSet)
 
     -------------------------------------------------------------------
     --  ALL VISUAL SECTIONS
@@ -2464,12 +2464,12 @@ local function BuildPartyPage(page, hostFrame, yOffset)
         if CUI._prebuilding then return end
         local hdrH = 40 -- SectionHeader height
         local contentStart = startY - hdrH
-        local shade = CreateFrame("Frame", nil, hostFrame)
+        local shade = CreateFrame("Frame", nil, parent)
         shade._searchIgnore = true -- inline search must not re-anchor/collapse it
-        shade:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", CPAD, contentStart)
-        shade:SetPoint("TOPRIGHT", hostFrame, "TOPRIGHT", -CPAD, contentStart)
+        shade:SetPoint("TOPLEFT", parent, "TOPLEFT", CPAD, contentStart)
+        shade:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -CPAD, contentStart)
         shade:SetHeight(math.abs(endY - contentStart))
-        shade:SetFrameLevel(hostFrame:GetFrameLevel() + 50)
+        shade:SetFrameLevel(parent:GetFrameLevel() + 50)
         shade:EnableMouse(true)
         local backdrop = shade:CreateTexture(nil, "OVERLAY")
         backdrop:SetAllPoints()
@@ -2505,7 +2505,7 @@ local function BuildPartyPage(page, hostFrame, yOffset)
     end
 
     optionState._partyCtx = true
-    cursorY = BuildVisualSections(hostFrame, cursorY, W, SyncOverlay)
+    cursorY = BuildVisualSections(parent, cursorY, W, SyncOverlay)
     -- Do NOT reset _partyCtx here (the SelectPage hook owns it): resetting would break SSet after any RefreshPage on the party tab.
 
     return math.abs(cursorY)

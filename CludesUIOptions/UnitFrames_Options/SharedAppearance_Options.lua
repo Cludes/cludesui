@@ -181,7 +181,7 @@ local function TextSlotSync(region, label, slot)
     mod.UFO_FormatSync(region, label, "btb" .. slot .. "Content", "btb" .. slot .. "CustomFormat", "none")
 end
 
-function mod.UFO_BuildDisplaySection(hostFrame, cursorY, context)
+function mod.UFO_BuildDisplaySection(parent, cursorY, context)
     local environ = mod._UFO_OptEnv
     local AddFrameSourceCog, BuildBarTexDropdown, BuildInactiveNotice, CLASS_FULL_COORDS =
         environ.AttachFrameSourceCog,
@@ -211,7 +211,7 @@ function mod.UFO_BuildDisplaySection(hostFrame, cursorY, context)
     --  DISPLAY
     -------------------------------------------------------------------
     local sharedDisplayHeader
-    sharedDisplayHeader, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+    sharedDisplayHeader, height = W:SectionHeader(parent, "DISPLAY", cursorY)
     cursorY = cursorY - height
     -- The Move in Unlock Mode button on the unit's first section: the selected
     -- unit's own mover, which exists only for the CludesUI frame source (a
@@ -221,7 +221,7 @@ function mod.UFO_BuildDisplaySection(hostFrame, cursorY, context)
         disabled = function() return mod.GetUnitFrameSource(optionState.selectedUnit) ~= "cui" end,
         disabledTooltip = "This option requires the CludesUI Frame Source.",
     })
-    cursorY = CUI.BlizzStyle.Note(hostFrame, cursorY, "unitframes")
+    cursorY = CUI.BlizzStyle.Note(parent, cursorY, "unitframes")
 
     -- Wire class theme subnav callbacks (per-unit context)
     do
@@ -318,7 +318,7 @@ function mod.UFO_BuildDisplaySection(hostFrame, cursorY, context)
     local visRow
     visRow, height = CUI.BuildVisibilityRow(
         W,
-        hostFrame,
+        parent,
         cursorY,
         {
             getStore = function() return UNIT_SETTINGS[optionState.selectedUnit]() end,
@@ -453,7 +453,7 @@ function mod.UFO_BuildDisplaySection(hostFrame, cursorY, context)
                 )
                 disabledFn:SetScript("OnLeave", function() CUI.HideWidgetTooltip() end)
             end
-            return BuildInactiveNotice(hostFrame, cursorY, srcNow), true
+            return BuildInactiveNotice(parent, cursorY, srcNow), true
         end
     end
 
@@ -489,7 +489,7 @@ function mod.UFO_BuildDisplaySection(hostFrame, cursorY, context)
     -- per-unit (drives health/power/cast/absorb); db.profile.healthBarTexture is the fallback when unset.
     local barTexRow
     local hbtValues, hbtOrder = BuildBarTexDropdown()
-    barTexRow, height = W:DualRow(hostFrame, cursorY, {
+    barTexRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Bar Texture",
         values = hbtValues,
@@ -550,7 +550,7 @@ function mod.UFO_BuildDisplaySection(hostFrame, cursorY, context)
     local sharedScaleBorderRow
     local texValues, texOrder = CUI.GetBorderTextureDropdown()
     sharedScaleBorderRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         CUI.BlizzStyle.Gate("unitframes", {
             type = "dropdown",
@@ -612,7 +612,7 @@ function mod.UFO_BuildDisplaySection(hostFrame, cursorY, context)
                 apply = RebuildAndReload,
             })
             _, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 CUI.BlizzStyle.Gate("unitframes", ocfgL),
                 CUI.BlizzStyle.Gate("unitframes", ocfgR)
@@ -856,7 +856,7 @@ function mod.UFO_BuildDisplaySection(hostFrame, cursorY, context)
     local ufStrataValues = CUI.FRAME_STRATA_LABELS
     local ufStrataOrder = CUI.FRAME_STRATA_ORDER_BASE
     local tipStrataRow
-    tipStrataRow, height = W:DualRow(hostFrame, cursorY, {
+    tipStrataRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Show Tooltip For",
         tooltip = "Choose which tooltips appear on hover. Affects all unit frames, including boss frames.",
@@ -994,7 +994,7 @@ function mod.UFO_BuildDisplaySection(hostFrame, cursorY, context)
     -- Show Decimal on Health Text (global): one decimal on health value (240.5k)
     -- and health percent (77.3%) for every unit. Default off.
     local decimalRow
-    decimalRow, height = W:DualRow(hostFrame, cursorY, {
+    decimalRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Decimal on Health Text",
         tooltip = "Show one decimal place on health text: health values like 240.5k and health percent like 77.3%. Power text is unaffected. Off by default.",
@@ -1219,7 +1219,7 @@ function mod.UFO_BuildDisplaySection(hostFrame, cursorY, context)
             }
         end
         local pctRow
-        pctRow, height = W:DualRow(hostFrame, cursorY, {
+        pctRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Threat % on Target",
             tooltip = "Shows your threat percentage on the target frame while you are in combat with it. The cog adds the focus frame.",
@@ -1279,7 +1279,7 @@ function mod.UFO_BuildDisplaySection(hostFrame, cursorY, context)
     -- Blizzard Style, target frame: the coloured strip behind the name,
     -- or an uncoloured header matching the player frame.
     if optionState.selectedUnit == "target" and CUI.BlizzStyle.Active("unitframes") == "blizzard" then
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Blizz Colored Target Header",
             tooltip = "Colors the strip behind the target's name by its reaction.",
@@ -1297,13 +1297,13 @@ function mod.UFO_BuildDisplaySection(hostFrame, cursorY, context)
         cursorY = cursorY - height
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     return cursorY
 end
 
-function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
+function mod.UFO_BuildPortraitSection(parent, cursorY, context)
     local environ = mod._UFO_OptEnv
     local RebuildAndReload, UNIT_SETTINGS = environ.ReloadAndUpdate, environ.UNIT_DB_MAP
     local RepaintPreview, saved, detPortraitShapeOrder, detPortraitShapeValues =
@@ -1331,7 +1331,7 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
     --  PORTRAIT
     -------------------------------------------------------------------
     local sharedPortraitHeader
-    sharedPortraitHeader, height = W:SectionHeader(hostFrame, "PORTRAIT", cursorY)
+    sharedPortraitHeader, height = W:SectionHeader(parent, "PORTRAIT", cursorY)
     cursorY = cursorY - height
 
     -- Forward declarations for cross-row updates
@@ -1341,7 +1341,7 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
     -- Row 1: Portrait Mode + Art Style
     local sharedPortraitModeRow
     sharedPortraitModeRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         CUI.BlizzStyle.Gate("unitframes", {
             type = "dropdown",
@@ -1485,7 +1485,7 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
     end
     -- Portrait settings; the separator is offered only for attached portraits.
     if not CUI._prebuilding then
-        local rowList = {
+        local rows = {
             {
                 type = "toggle",
                 label = "Custom Non-Player Portrait",
@@ -1498,7 +1498,7 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
             },
         }
         if ReadSetting("portraitStyle", "attached") == "attached" then
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 type = "toggle",
                 label = "Vertical Border Separator",
                 tooltip = "Draws the selected border style between the attached portrait and the bars.",
@@ -1513,14 +1513,14 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
             }
         end
         if ReadSetting("portraitStyle", "attached") == "detached" then
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 type = "toggle",
                 label = "Clickable Portrait",
                 tooltip = "Clicking or hovering the detached portrait acts like clicking or hovering the frame's bars.",
                 get = SValRow("detachedPortraitClickable", false),
                 set = function(value) WriteSetting("detachedPortraitClickable", value or nil) end,
             }
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 type = "colorpicker",
                 label = "Background Color",
                 hasAlpha = true,
@@ -1540,7 +1540,7 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
             }
             -- A 3D model draws over the shape's border; on, it sits inside the
             -- border and under it (ns.UF_PortraitShapeModel).
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 type = "toggle",
                 label = "3D Portrait Below Border",
                 tooltip = "Draws a 3D portrait inside the shape's border instead of over it.",
@@ -1571,7 +1571,7 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
             end,
             rawTooltip = function() return not CUI.BlizzStyle.Get("unitframes") end,
             requireState = "disabled",
-            rows = rowList,
+            rows = rows,
         })
     end
     -- Sync icon: Portrait Mode (Art Style), copied as stored (unset included).
@@ -1588,7 +1588,7 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
     if ReadSetting("portraitNonPlayerOn", false) and ReadSetting("portraitStyle", "attached") ~= "none" then
         local nonPlayerRow
         nonPlayerRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.BlizzStyle.Gate("unitframes", {
                 type = "dropdown",
@@ -1657,7 +1657,7 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
         }
         local portraitLocationOrder = { "left", "right", "top", "insideleft", "insideright", "insidecenter" }
         local sharedSizePosRow
-        sharedSizePosRow, height = W:DualRow(hostFrame, cursorY, {
+        sharedSizePosRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Size",
             min = -50,
@@ -1830,7 +1830,7 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
     -- Detached; the mode dropdown's setValue forces the rebuild on any change.
     if ReadSetting("portraitStyle", "attached") == "detached" then
         local sharedShapeBorderRow
-        sharedShapeBorderRow, height = W:DualRow(hostFrame, cursorY, {
+        sharedShapeBorderRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Shape",
             values = detPortraitShapeValues,
@@ -2091,7 +2091,7 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
         local function dragonOff() return not DVal("on") end
         local dragonRow
         dragonRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.BlizzStyle.Gate("unitframes", {
                 type = "toggle",
@@ -2119,7 +2119,7 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
         )
         cursorY = cursorY - height
         if not CUI._prebuilding then
-            local rowList = {
+            local rows = {
                 {
                     type = "slider",
                     label = "X Offset",
@@ -2175,7 +2175,7 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
             }
             -- The enemy dragon keeps the Elite/Rare Indicator's instance rule.
             if not playerDragon then
-                rowList[#rowList + 1] = {
+                rows[#rows + 1] = {
                     type = "toggle",
                     label = "Show in Instances",
                     tooltip = "Shows the dragon in dungeons and raids, where most enemies are elite.",
@@ -2187,18 +2187,18 @@ function mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
                 title = dragonName,
                 disabled = dragonOff,
                 disabledTooltip = dragonName,
-                rows = rowList,
+                rows = rows,
             })
         end
     end -- close dragon row hidden-at-None gate
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     return cursorY, sharedPortraitHeader, sharedPortraitModeRow
 end
 
-function mod.UFO_BuildTextBarSection(hostFrame, cursorY, context)
+function mod.UFO_BuildTextBarSection(parent, cursorY, context)
     local environ = mod._UFO_OptEnv
     local Pix, RegisterWidgetRefresh, RebuildAndReload =
         environ.PP, environ.RegisterWidgetRefresh, environ.ReloadAndUpdate
@@ -2231,13 +2231,13 @@ function mod.UFO_BuildTextBarSection(hostFrame, cursorY, context)
     local _sharedBtbWidthRgn
     local sharedBtbToggleRow
     if not CUI.BlizzStyle.Get("unitframes") then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        sharedBtbHeader, height = W:SectionHeader(hostFrame, "TEXT BAR", cursorY)
+        sharedBtbHeader, height = W:SectionHeader(parent, "TEXT BAR", cursorY)
         cursorY = cursorY - height
 
         -- Row 1: Enable Text Bar + Position
-        sharedBtbToggleRow, height = W:DualRow(hostFrame, cursorY, {
+        sharedBtbToggleRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Enable Text Bar",
             getValue = SValRow("bottomTextBar", false),
@@ -2370,7 +2370,7 @@ function mod.UFO_BuildTextBarSection(hostFrame, cursorY, context)
     if ReadSetting("bottomTextBar", false) and not CUI.BlizzStyle.Get("unitframes") then
         -- Row 2: Height + Width
         local sharedBtbHeightRow
-        sharedBtbHeightRow, height = W:DualRow(hostFrame, cursorY, {
+        sharedBtbHeightRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Height",
             min = 0,
@@ -2478,7 +2478,7 @@ function mod.UFO_BuildTextBarSection(hostFrame, cursorY, context)
         end
 
         -- Row 3: Left Text + Right Text
-        btbTextRow, height = W:DualRow(hostFrame, cursorY, {
+        btbTextRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Left Text",
             tooltip = "What the text bar shows on its left.",
@@ -2961,7 +2961,7 @@ function mod.UFO_BuildTextBarSection(hostFrame, cursorY, context)
         end
 
         -- Row 4: Center Text + Class Icon
-        sharedBtbCenterRow, height = W:DualRow(hostFrame, cursorY, {
+        sharedBtbCenterRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Center Text",
             values = BtbValues("btbCenter", SetBtbCenter),
@@ -3282,7 +3282,7 @@ function mod.UFO_BuildTextBarSection(hostFrame, cursorY, context)
     return cursorY, sharedBtbHeader, sharedBtbToggleRow, btbTextRow, sharedBtbCenterRow
 end
 
-function mod.UFO_BuildExtrasSection(hostFrame, cursorY, context)
+function mod.UFO_BuildExtrasSection(parent, cursorY, context)
     local environ = mod._UFO_OptEnv
     local CLASS_FULL_COORDS, RegisterWidgetRefresh, RebuildAndReload =
         environ.CLASS_FULL_COORDS, environ.RegisterWidgetRefresh, environ.ReloadAndUpdate
@@ -3306,7 +3306,7 @@ function mod.UFO_BuildExtrasSection(hostFrame, cursorY, context)
     -------------------------------------------------------------------
     --  EXTRAS
     -------------------------------------------------------------------
-    sharedAddHeader, height = W:SectionHeader(hostFrame, "EXTRAS", cursorY)
+    sharedAddHeader, height = W:SectionHeader(parent, "EXTRAS", cursorY)
     cursorY = cursorY - height
 
     -- Row 1: Combat Indicator (absorb settings live in the ABSORBS section above)
@@ -3383,7 +3383,7 @@ function mod.UFO_BuildExtrasSection(hostFrame, cursorY, context)
                 end,
             }
         end
-        sharedAddRow1, height = W:DualRow(hostFrame, cursorY, {
+        sharedAddRow1, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Combat Indicator",
             values = combatIndValues,
@@ -3614,7 +3614,7 @@ function mod.UFO_BuildExtrasSection(hostFrame, cursorY, context)
     -- Row 4: Raid Marker toggle | Icon Size slider + inline directions cog (X/Y)
     local function raidMarkerOff() return SupportedOr("raidMarkerEnabled", false) == false end
     local sharedAddRow4
-    sharedAddRow4, height = W:DualRow(hostFrame, cursorY, {
+    sharedAddRow4, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Raid Marker",
         getValue = SValSupportedRow("raidMarkerEnabled", false),
@@ -3701,7 +3701,7 @@ function mod.UFO_BuildExtrasSection(hostFrame, cursorY, context)
     end
     if leaderIndSupported() then
         local leaderSyncUnits = { "player", "target" }
-        sharedAddRow5, height = W:DualRow(hostFrame, cursorY, {
+        sharedAddRow5, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Leader Indicator",
             getValue = SValSupportedRow("leaderIndicatorEnabled", true),
@@ -3818,7 +3818,7 @@ function mod.UFO_BuildExtrasSection(hostFrame, cursorY, context)
                 and not CUI.BlizzStyle.Get("unitframes")
         end
         local eliteRow
-        eliteRow, height = W:DualRow(hostFrame, cursorY, {
+        eliteRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Elite/Rare Indicator",
             tooltip = "Marks elite, rare elite and rare targets; the Pixels Dragon style also marks players.",
@@ -3935,7 +3935,7 @@ function mod.UFO_BuildExtrasSection(hostFrame, cursorY, context)
             })
         end
         mod._ufAddPvEye(eliteRow._leftRegion, "elite", "elite/rare indicator")
-        hostFrame._ufEliteRow = eliteRow
+        parent._ufEliteRow = eliteRow
     end
 
     -- Row 5c: Faction Indicator (mode + filters cog) | Icon Size (+ position cog).
@@ -3954,7 +3954,7 @@ function mod.UFO_BuildExtrasSection(hostFrame, cursorY, context)
             modeOrder = { "off", "always" }
         end
         local factionRow
-        factionRow, height = W:DualRow(hostFrame, cursorY, {
+        factionRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Faction Indicator",
             values = modeValues,
@@ -3986,7 +3986,7 @@ function mod.UFO_BuildExtrasSection(hostFrame, cursorY, context)
             local pvpValues = { dim = "Dim Unflagged", only = "Flagged Only", ignore = "Ignore" }
             local pvpOrder = { "dim", "only", "ignore" }
             local pvpDefault = isTarget and "dim" or "only"
-            local rowList = {
+            local rows = {
                 {
                     type = "dropdown",
                     label = "PvP Flag",
@@ -3997,7 +3997,7 @@ function mod.UFO_BuildExtrasSection(hostFrame, cursorY, context)
                 },
             }
             if isTarget then
-                rowList[#rowList + 1] = {
+                rows[#rows + 1] = {
                     type = "toggle",
                     label = "Players Only",
                     tooltip = "Hide the faction badge on faction NPCs such as guards.",
@@ -4009,7 +4009,7 @@ function mod.UFO_BuildExtrasSection(hostFrame, cursorY, context)
                 disabled = factionIndOff,
                 disabledTooltip = "Faction Indicator",
                 title = "Faction Indicator",
-                rows = rowList,
+                rows = rows,
             })
         end
         if not CUI._prebuilding then
@@ -4069,14 +4069,14 @@ function mod.UFO_BuildExtrasSection(hostFrame, cursorY, context)
             BuildLeaderSync(factionRow._rightRegion, "factionIndicatorSize", 18, "Faction Icon Size")
         end
         mod._ufAddPvEye(factionRow._leftRegion, "faction", "faction indicator")
-        hostFrame._ufFactionRow = factionRow
+        parent._ufFactionRow = factionRow
     end
 
     -- Row 6: Rested Indicator | blank (player only): Quality of Life's EXTRAS
     -- row mirrored, the same account-wide settings (CludesUI.RestedIndicatorCfg).
     if optionState.selectedUnit == "player" then
         local restRow
-        restRow, height = W:DualRow(hostFrame, cursorY, CUI.RestedIndicatorCfg(), CUI.BlankRowCfg())
+        restRow, height = W:DualRow(parent, cursorY, CUI.RestedIndicatorCfg(), CUI.BlankRowCfg())
         cursorY = cursorY - height
         CUI.BuildRestedIndicatorCog(restRow._leftRegion)
     end
@@ -4086,7 +4086,7 @@ function mod.UFO_BuildExtrasSection(hostFrame, cursorY, context)
     -- out while the Target frame is on Blizzard Default.
     if optionState.selectedUnit == "target" then
         local soundRow
-        soundRow, height = W:DualRow(hostFrame, cursorY, {
+        soundRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Targeting Sound Effects",
             tooltip = "Plays the game's sounds when you select or lose a target.",

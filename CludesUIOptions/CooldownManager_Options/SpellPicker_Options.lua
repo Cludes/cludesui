@@ -1649,7 +1649,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                     sInner:SetPoint("TOPLEFT")
                     -- One scope row: _active drives BOTH the accent label colour and the
                     -- persistent white overlay (the "selected" look, same as a subnav item); _rest repaints from it.
-                    local function MakeScopeItem(textValue)
+                    local function MakeScopeItem(text)
                         local widget = CreateFrame("Button", nil, sInner)
                         widget:SetHeight(ITEM_H)
                         widget:SetFrameLevel(s:GetFrameLevel() + 2)
@@ -1657,7 +1657,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                         l:SetFont(FONT_PATH, 11, GetCDMOptOutline())
                         l:SetPoint("LEFT", 10, 0)
                         l:SetJustifyH("LEFT")
-                        l:SetText(textValue)
+                        l:SetText(text)
                         l:SetTextColor(tDimR, tDimG, tDimB, tDimA)
                         local highlight = widget:CreateTexture(nil, "ARTWORK")
                         highlight:SetAllPoints()
@@ -4100,8 +4100,8 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                         -- before the buff/CD branch, so we don't add another here.)
 
                         -- Plain clickable action row (label + hover highlight).
-                        local function MakeActionRow(textValue, onClick)
-                            local menuRow, labelFS = ApplyBar.NewMenuRow(textValue)
+                        local function MakeActionRow(text, onClick)
+                            local menuRow, labelFS = ApplyBar.NewMenuRow(text)
                             labelFS:SetTextColor(tDimR, tDimG, tDimB, tDimA)
                             local highlight = menuRow:CreateTexture(nil, "ARTWORK")
                             highlight:SetAllPoints()
@@ -4375,7 +4375,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                                     end
                                 end
                                 local function SlotY(idx) return -(rowsTop + (idx - 1) * ITEM_H) end
-                                local rowList = {}
+                                local rows = {}
                                 local dragState = { dragging = false }
                                 for idx = 1, #movable do
                                     local r = CreateFrame("Button", nil, subMenu)
@@ -4425,7 +4425,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                                         rowLabel:SetTextColor(tDimR, tDimG, tDimB, tDimA)
                                         rHl:SetAlpha(0)
                                     end)
-                                    rowList[idx] = r
+                                    rows[idx] = r
                                 end
                                 local insLine = subMenu:CreateTexture(nil, "OVERLAY", nil, 7)
                                 insLine:SetHeight(2)
@@ -4433,21 +4433,21 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                                 insLine:SetColorTexture(ACC.r, ACC.g, ACC.b, 0.9)
                                 insLine:Hide()
                                 CUI.AttachRowReorder(subMenu, {
-                                    rows = rowList,
+                                    rows = rows,
                                     items = movable,
                                     itemH = ITEM_H,
                                     slotY = SlotY,
                                     insLine = insLine,
                                     state = dragState,
                                     refresh = function()
-                                        for idx = 1, #rowList do
-                                            rowList[idx]._item = movable[idx]
-                                            rowList[idx]._paint()
+                                        for idx = 1, #rows do
+                                            rows[idx]._item = movable[idx]
+                                            rows[idx]._paint()
                                         end
                                     end,
                                     onDragStart = function()
-                                        for idx = 1, #rowList do
-                                            rowList[idx]._paint()
+                                        for idx = 1, #rows do
+                                            rows[idx]._paint()
                                         end
                                     end,
                                     onDrop = function(keyList)

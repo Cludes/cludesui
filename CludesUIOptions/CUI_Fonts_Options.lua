@@ -140,7 +140,7 @@ local BLANK, LinkRow, NoteRow = CUI.BlankRowCfg, CUI.BuildLinkRow, CUI.BuildNote
 
 local NS = CUI.ModuleNS
 
-local function TileActionBars(hostFrame, cursorY, W, tile)
+local function TileActionBars(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
     local function barList()
         local ABAR = mod and mod.EAB
@@ -170,7 +170,7 @@ local function TileActionBars(hostFrame, cursorY, W, tile)
     local _, height
     if mod then
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             ModuleOutlineCfg(tile.folder, tile.display),
             dataBarCfg("XP Bar Text Size", "XPBar")
@@ -178,14 +178,14 @@ local function TileActionBars(hostFrame, cursorY, W, tile)
         cursorY = cursorY - height
         -- WoW Forever has no House Favor bar: its slot is blank there.
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             dataBarCfg("Reputation Bar Text Size", "RepBar"),
             CUI.IS_FOREVER and BLANK() or dataBarCfg("House Favor Bar Text Size", "FavorBar")
         )
         cursorY = cursorY - height
         cursorY = LinkRow(
-            hostFrame,
+            parent,
             cursorY,
             "Keybind, Macro, Charges & Cooldown Text (per bar)",
             tile.folder,
@@ -194,10 +194,10 @@ local function TileActionBars(hostFrame, cursorY, W, tile)
             "Keybind Text Size"
         )
     else
-        _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+        _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
         cursorY = cursorY - height
         cursorY = NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
@@ -205,14 +205,14 @@ local function TileActionBars(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileNameplates(hostFrame, cursorY, W, tile)
+local function TileNameplates(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
     local _, height
     if not mod then
-        _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+        _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
         cursorY = cursorY - height
         return NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
@@ -244,7 +244,7 @@ local function TileNameplates(hostFrame, cursorY, W, tile)
         }
     end
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         ModuleOutlineCfg(tile.folder, tile.display),
         sizeSlider(
@@ -258,48 +258,48 @@ local function TileNameplates(hostFrame, cursorY, W, tile)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Friendly Name Size (Name Only)", "friendlyNameSize", 8, 30, 15, "RefreshFriendlyNameSize"),
         sizeSlider("Friendly NPC Name Size", "friendlyNPCNameSize", 6, 30, 13, "RefreshAllNPCOverlays")
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Top Text Size", "textSlotTopSize", 6, 30, 10),
         sizeSlider("Center Text Size", "textSlotCenterSize", 6, 30, 10)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Left Text Size", "textSlotLeftSize", 6, 30, 10),
         sizeSlider("Right Text Size", "textSlotRightSize", 6, 30, 10)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Top Left Text Size", "textSlotTopLeftSize", 6, 30, 10),
         sizeSlider("Top Right Text Size", "textSlotTopRightSize", 6, 30, 10)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Bottom Left Text Size", "textSlotBottomLeftSize", 6, 30, 10),
         sizeSlider("Bottom Right Text Size", "textSlotBottomRightSize", 6, 30, 10)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Cast Name Size", "castNameSize", 6, 20, 10),
         sizeSlider("Cast Timer Size", "castTimerSize", 6, 20, 10)
     )
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, sizeSlider("Cast Target Size", "castTargetSize", 6, 20, 10), {
+    _, height = W:DualRow(parent, cursorY, sizeSlider("Cast Target Size", "castTargetSize", 6, 20, 10), {
         type = "slider",
         text = "Aura Stacks Size",
         min = 6,
@@ -319,21 +319,21 @@ local function TileNameplates(hostFrame, cursorY, W, tile)
     })
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Buff Duration Size", "buffDurationTextSize", 6, 20, 11, nil, "auraDurationTextSize"),
         sizeSlider("Debuff Duration Size", "debuffDurationTextSize", 6, 20, 11, nil, "auraDurationTextSize")
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("CC Duration Size", "ccDurationTextSize", 6, 20, 11, nil, "auraDurationTextSize"),
         sizeSlider("Focus Letter Size", "focusLetterSize", 6, 40, 18)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Distance Text Size", "rangeTextSize", 6, 32, 11, "RangeText_Refresh"),
         sizeSlider("Quest Objective Text Size", "questObjectiveTextSize", 6, 24, 14, "RefreshQuestObjective")
@@ -342,13 +342,13 @@ local function TileNameplates(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileUnitFrames(hostFrame, cursorY, W, tile)
+local function TileUnitFrames(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    local _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+    local _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
     cursorY = cursorY - height
     if mod then
         cursorY = LinkRow(
-            hostFrame,
+            parent,
             cursorY,
             "Player, Target & Focus Text Sizes (per unit)",
             tile.folder,
@@ -356,7 +356,7 @@ local function TileUnitFrames(hostFrame, cursorY, W, tile)
             "HEALTH BAR"
         )
         cursorY = LinkRow(
-            hostFrame,
+            parent,
             cursorY,
             "Pet & Target-of-Target Text Sizes (per unit)",
             tile.folder,
@@ -364,9 +364,9 @@ local function TileUnitFrames(hostFrame, cursorY, W, tile)
             "HEALTH BAR"
         )
         cursorY =
-            LinkRow(hostFrame, cursorY, "Boss Frames Text Sizes", tile.folder, "Boss Frames", "HEALTH BAR")
+            LinkRow(parent, cursorY, "Boss Frames Text Sizes", tile.folder, "Boss Frames", "HEALTH BAR")
         cursorY = LinkRow(
-            hostFrame,
+            parent,
             cursorY,
             "Player Aura Bars Text (per bar)",
             tile.folder,
@@ -375,7 +375,7 @@ local function TileUnitFrames(hostFrame, cursorY, W, tile)
         )
     else
         cursorY = NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
@@ -383,14 +383,14 @@ local function TileUnitFrames(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileRaidFrames(hostFrame, cursorY, W, tile)
+local function TileRaidFrames(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
     local _, height
     if not mod then
-        _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+        _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
         cursorY = cursorY - height
         return NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
@@ -420,34 +420,34 @@ local function TileRaidFrames(hostFrame, cursorY, W, tile)
         }
     end
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         ModuleOutlineCfg(tile.folder, tile.display),
         sizeSlider("Name Size", "nameSize", 6, 26, 10)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Health Text Size", "healthTextSize", 6, 26, 9),
         sizeSlider("Power Text Size", "powerTextSize", 6, 26, 8)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Heal Absorb Text Size", "healAbsorbTextSize", 6, 26, 9),
         sizeSlider("Status Text Size", "statusTextSize", 6, 30, 14)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Group Number Size", "groupNumberSize", 6, 30, 10),
         sizeSlider("Top Name Bar Text Size", "topNameBarTextSize", 6, 30, 11)
     )
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Healer Mana Text Size",
         min = 8,
@@ -471,21 +471,21 @@ local function TileRaidFrames(hostFrame, cursorY, W, tile)
         end,
     }, sizeSlider("Level Size", "levelTextSize", 6, 26, 10))
     cursorY = cursorY - height
-    cursorY = LinkRow(hostFrame, cursorY, "Party-Specific Text Sizes", tile.folder, "Party", "TEXT DISPLAY")
+    cursorY = LinkRow(parent, cursorY, "Party-Specific Text Sizes", tile.folder, "Party", "TEXT DISPLAY")
     cursorY =
-        LinkRow(hostFrame, cursorY, "Buff Manager Text (per indicator)", tile.folder, "Buff Manager", nil)
+        LinkRow(parent, cursorY, "Buff Manager Text (per indicator)", tile.folder, "Buff Manager", nil)
     cursorY =
-        LinkRow(hostFrame, cursorY, "Debuff Manager Text (per tile)", tile.folder, "Debuff Manager", nil)
+        LinkRow(parent, cursorY, "Debuff Manager Text (per tile)", tile.folder, "Debuff Manager", nil)
     return cursorY
 end
 
-local function TileCooldownManager(hostFrame, cursorY, W, tile)
+local function TileCooldownManager(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    local _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+    local _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
     cursorY = cursorY - height
     if mod then
         cursorY = LinkRow(
-            hostFrame,
+            parent,
             cursorY,
             "Icon Duration, Stack & Keybind Text (per bar)",
             tile.folder,
@@ -494,7 +494,7 @@ local function TileCooldownManager(hostFrame, cursorY, W, tile)
             "Duration Size"
         )
         cursorY = LinkRow(
-            hostFrame,
+            parent,
             cursorY,
             "Tracking Bar Name, Timer & Stacks Text (per bar)",
             tile.folder,
@@ -503,7 +503,7 @@ local function TileCooldownManager(hostFrame, cursorY, W, tile)
         )
     else
         cursorY = NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
@@ -511,14 +511,14 @@ local function TileCooldownManager(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileResourceBars(hostFrame, cursorY, W, tile)
+local function TileResourceBars(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
     local _, height
     if not mod then
-        _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+        _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
         cursorY = cursorY - height
         return NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
@@ -549,28 +549,28 @@ local function TileResourceBars(hostFrame, cursorY, W, tile)
         }
     end
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         ModuleOutlineCfg(tile.folder, tile.display),
         sizeSlider("Health Text Size", "health", "textSize", 8, 24, 11)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Power Text Size", "primary", "textSize", 8, 24, 11),
         sizeSlider("Class Resource Text Size", "secondary", "textSize", 8, 24, 11)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Cast Bar Text Size", "castBar", "spellTextSize", 8, 24, 11),
         sizeSlider("Cast Bar Timer Size", "castBar", "timerSize", 8, 24, 11)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Totem Timer Size", "totemBar", "timerSize", 6, 24, 11),
         BLANK()
@@ -579,23 +579,23 @@ local function TileResourceBars(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileAuraBuffReminders(hostFrame, cursorY, W, tile)
+local function TileAuraBuffReminders(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
     local _, height
     if not mod then
-        _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+        _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
         cursorY = cursorY - height
         return NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
     end
     local function saved() return _G._CUABR_AceDB and _G._CUABR_AceDB.profile end
     local nameFontValues, nameFontOrder = CUI.BuildFontDropdownData()
-    _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+    _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Name Font",
         values = nameFontValues,
@@ -628,7 +628,7 @@ local function TileAuraBuffReminders(hostFrame, cursorY, W, tile)
         end,
     })
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Item Count Font",
         values = nameFontValues,
@@ -661,7 +661,7 @@ local function TileAuraBuffReminders(hostFrame, cursorY, W, tile)
         end,
     })
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Mana Warning Font",
         values = nameFontValues,
@@ -697,14 +697,14 @@ local function TileAuraBuffReminders(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileQoL(hostFrame, cursorY, W, tile)
+local function TileQoL(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
     local _, height
     if not mod then
-        _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+        _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
         cursorY = cursorY - height
         return NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
@@ -891,20 +891,20 @@ local function TileQoL(hostFrame, cursorY, W, tile)
         end,
     })
     for i = 1, #slots, 2 do
-        _, height = W:DualRow(hostFrame, cursorY, slots[i], slots[i + 1] or BLANK())
+        _, height = W:DualRow(parent, cursorY, slots[i], slots[i + 1] or BLANK())
         cursorY = cursorY - height
     end
     return cursorY
 end
 
-local function TileChat(hostFrame, cursorY, W, tile)
+local function TileChat(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
     local _, height
     if not mod then
-        _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+        _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
         cursorY = cursorY - height
         return NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
@@ -926,7 +926,7 @@ local function TileChat(hostFrame, cursorY, W, tile)
             reload = true,
         })
     end
-    _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), {
+    _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), {
         type = "dropdown",
         text = "Chat Font",
         values = fontValues,
@@ -943,7 +943,7 @@ local function TileChat(hostFrame, cursorY, W, tile)
         end,
     })
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Chat Outline Mode",
         values = {
@@ -995,7 +995,7 @@ local function TileChat(hostFrame, cursorY, W, tile)
         return rowConf
     end
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         TabFontGate({
             type = "dropdown",
@@ -1036,7 +1036,7 @@ local function TileChat(hostFrame, cursorY, W, tile)
         })
     )
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Edit Box Font",
         tooltip = "The font of the box you type in.",
@@ -1079,14 +1079,14 @@ local function TileChat(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileMythicTimer(hostFrame, cursorY, W, tile)
+local function TileMythicTimer(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
     local _, height
     if not mod then
-        _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+        _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
         cursorY = cursorY - height
         return NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
@@ -1156,7 +1156,7 @@ local function TileMythicTimer(hostFrame, cursorY, W, tile)
         return profile and profile.kickTracker
     end
     local fontValues, fontOrder = CUI.BuildFontDropdownData()
-    _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), {
+    _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), {
         type = "dropdown",
         text = "Timer Font",
         tooltip = "Typeface for the M+ timer clock. Every other Mythic+ text uses the module font.",
@@ -1175,70 +1175,70 @@ local function TileMythicTimer(hostFrame, cursorY, W, tile)
     })
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Title Size", "titleSize", 8, 24, 16),
         sizeSlider("Affix Size", "affixSize", 6, 20, 12)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Timer Size", "timerTextSize", 10, 32, 20),
         sizeSlider("Objectives Size", "objectivesSize", 8, 20, 12)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("+3 Threshold Text Size", "thresholdPlusThreeSize", 6, 20, 12, "thresholdSize"),
         sizeSlider("+2 Threshold Text Size", "thresholdPlusTwoSize", 6, 20, 12, "thresholdSize")
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("+1 Threshold Text Size", "thresholdPlusOneSize", 6, 20, 12, "thresholdSize"),
         sizeSlider("Enemy Forces Text Size", "enemyForcesTextSize", 8, 24, 12, "objectivesSize")
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         subSizeSlider("Cast Bars Name Size", tsb, 6, 20, 10, "nameSize", "TSB_Refresh"),
         subSizeSlider("Cast Bars Timer Size", tsb, 6, 20, 10, "timerSize", "TSB_Refresh")
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         subSizeSlider("Cast Bars Target Size", tsb, 6, 20, 10, "targetSize", "TSB_Refresh"),
         subSizeSlider("Target Cast Bar Name Size", tfbT, 6, 22, 11, "nameSize", "TFB_Refresh")
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         subSizeSlider("Target Cast Bar Timer Size", tfbT, 6, 22, 11, "timerSize", "TFB_Refresh"),
         subSizeSlider("Target Cast Bar Target Size", tfbT, 6, 20, 10, "targetSize", "TFB_Refresh")
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         subSizeSlider("Focus Cast Bar Name Size", tfbF, 6, 22, 11, "nameSize", "TFB_Refresh"),
         subSizeSlider("Focus Cast Bar Timer Size", tfbF, 6, 22, 11, "timerSize", "TFB_Refresh")
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         subSizeSlider("Focus Cast Bar Target Size", tfbF, 6, 20, 10, "targetSize", "TFB_Refresh"),
         subSizeSlider("Kick Tracker Timer Size", kt, 6, 24, 11, "timerSize", "KT_Refresh")
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         subSizeSlider("Kick Tracker Bar Name Size", kt, 6, 24, 11, "barNameSize", "KT_Refresh"),
         subSizeSlider("Kick Tracker Bar Timer Size", kt, 6, 24, 11, "barTimerSize", "KT_Refresh")
@@ -1247,20 +1247,20 @@ local function TileMythicTimer(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileDamageMeters(hostFrame, cursorY, W, tile)
+local function TileDamageMeters(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
     local _, height
     if not mod then
-        _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+        _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
         cursorY = cursorY - height
         return NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
     end
     local function saved() return _G._CUDM_DB and _G._CUDM_DB.profile and _G._CUDM_DB.profile.dm end
-    _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), {
+    _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), {
         type = "slider",
         text = "Header Text Size",
         min = 8,
@@ -1298,13 +1298,13 @@ local function TileDamageMeters(hostFrame, cursorY, W, tile)
         }
     end
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         barSize("Bar Left Text Size", "leftFontSize"),
         barSize("Bar Right Text Size", "rightFontSize")
     )
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Standalone Timer Size",
         min = 10,
@@ -1342,14 +1342,14 @@ local function TileDamageMeters(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileBags(hostFrame, cursorY, W, tile)
+local function TileBags(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
     local _, height
     if not mod then
-        _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+        _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
         cursorY = cursorY - height
         return NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
@@ -1379,7 +1379,7 @@ local function TileBags(hostFrame, cursorY, W, tile)
         }
     end
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         ModuleOutlineCfg(tile.folder, tile.display),
         sizeSlider("Category Title Size", "bagCatTitleSize", 8, 16, 11, function()
@@ -1388,21 +1388,21 @@ local function TileBags(hostFrame, cursorY, W, tile)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Item Count Text Size", "bagCountFontSize", 8, 16, 11, TextSizes),
         sizeSlider("Item Level Text Size", "itemlevelFontSize", 8, 16, 12, TextSizes)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Set Name Text Size", "bagSetNameFontSize", 7, 14, 9, TextSizes),
         sizeSlider("BoE / Warbound Text Size", "bagBindTypeFontSize", 8, 16, 11, TextSizes)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("List Text Size", "bagListFontSize", 8, 16, 11, function()
             if _G.CUI_Bags and _G.CUI_Bags.RefreshInventory then _G.CUI_Bags:RefreshInventory() end
@@ -1414,14 +1414,14 @@ local function TileBags(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileMinimap(hostFrame, cursorY, W, tile)
+local function TileMinimap(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
     local _, height
     if not mod then
-        _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+        _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
         cursorY = cursorY - height
         return NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
@@ -1469,39 +1469,39 @@ local function TileMinimap(hostFrame, cursorY, W, tile)
         }
     end
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         ModuleOutlineCfg(tile.folder, tile.display),
         sizeSlider("FPS Text Size", "fpsTextSize", 8, 30, 12)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Difficulty Text Size", "diffTextSize", 8, 24, 12),
         scale("Clock Scale", "clockScale", 1.15, "_CUBS_ClockBg")
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         scale("Zone Text Scale", "locationScale", 1.15, "_CUBS_LocationBg"),
         scale("Coordinates Scale", "coordsScale", 1.0, "_CUBS_CoordFrame")
     )
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, scale("FPS/MS Scale", "fpsScale", 1.0, "_CUBS_FpsBg"), BLANK())
+    _, height = W:DualRow(parent, cursorY, scale("FPS/MS Scale", "fpsScale", 1.0, "_CUBS_FpsBg"), BLANK())
     cursorY = cursorY - height
     return cursorY
 end
 
-local function TileQuestTracker(hostFrame, cursorY, W, tile)
+local function TileQuestTracker(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
     local _, height
     if not mod then
-        _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+        _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
         cursorY = cursorY - height
         return NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
@@ -1511,7 +1511,7 @@ local function TileQuestTracker(hostFrame, cursorY, W, tile)
     local BS = CUI.BlizzStyle
     if BS and BS.Get("questtracker") then
         return NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf(
                 "%1$s is active: the tracker keeps Blizzard's own text.",
@@ -1548,7 +1548,7 @@ local function TileQuestTracker(hostFrame, cursorY, W, tile)
         }
     end
     local fontValues, fontOrder = CUI.BuildFontDropdownData()
-    _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), {
+    _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), {
         type = "dropdown",
         text = "Quest Tracker Font",
         tooltip = "Typeface for the quest tracker. This module-local pick wins over the module font override above.",
@@ -1573,7 +1573,7 @@ local function TileQuestTracker(hostFrame, cursorY, W, tile)
     })
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sizeSlider("Header Font Size", "headerFontSize", 13),
         sizeSlider("Title Font Size", "titleFontSize", 12)
@@ -1581,7 +1581,7 @@ local function TileQuestTracker(hostFrame, cursorY, W, tile)
     cursorY = cursorY - height
     if mod.UseCustomTracker and mod.UseCustomTracker() then
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             sizeSlider("Objective Font Size", "objectiveFontSize", 10),
             sizeSlider("Zone Header Font Size", "customZoneFontSize", 13)
@@ -1589,25 +1589,25 @@ local function TileQuestTracker(hostFrame, cursorY, W, tile)
         cursorY = cursorY - height
     else
         _, height =
-            W:DualRow(hostFrame, cursorY, sizeSlider("Objective Font Size", "objectiveFontSize", 10), BLANK())
+            W:DualRow(parent, cursorY, sizeSlider("Objective Font Size", "objectiveFontSize", 10), BLANK())
         cursorY = cursorY - height
     end
     return cursorY
 end
 
-local function TileBlizzardSkin(hostFrame, cursorY, W, tile)
+local function TileBlizzardSkin(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
     local _, height
     if not mod then
-        _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+        _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
         cursorY = cursorY - height
         return NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
     end
-    _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), {
+    _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), {
         type = "slider",
         text = "Tooltip Font Size Scale",
         min = 0.7,
@@ -1638,7 +1638,7 @@ local function TileBlizzardSkin(hostFrame, cursorY, W, tile)
     }
     -- WoW Forever has no skyriding (the Dragon Riding HUD never loads there),
     -- so the enchant size sits alone in the last row.
-    _, height = W:DualRow(hostFrame, cursorY, enchSizeCfg, CUI.IS_FOREVER and BLANK() or {
+    _, height = W:DualRow(parent, cursorY, enchSizeCfg, CUI.IS_FOREVER and BLANK() or {
         type = "slider",
         text = "Dragonriding Speed Text Size",
         min = 6,
@@ -1659,13 +1659,13 @@ local function TileBlizzardSkin(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileDataBars(hostFrame, cursorY, W, tile)
+local function TileDataBars(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    local _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+    local _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
     cursorY = cursorY - height
     if mod then
         cursorY = LinkRow(
-            hostFrame,
+            parent,
             cursorY,
             "Text Scale (per data bar)",
             tile.folder,
@@ -1675,7 +1675,7 @@ local function TileDataBars(hostFrame, cursorY, W, tile)
         )
     else
         cursorY = NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf("Enable %1$s to edit its text settings.", CUI.L(tile.display))
         )
@@ -1683,8 +1683,8 @@ local function TileDataBars(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileFontOnly(hostFrame, cursorY, W, tile)
-    local _, height = W:DualRow(hostFrame, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
+local function TileFontOnly(parent, cursorY, W, tile)
+    local _, height = W:DualRow(parent, cursorY, ModuleOutlineCfg(tile.folder, tile.display), BLANK())
     return cursorY - height
 end
 
@@ -1692,8 +1692,8 @@ end
 -- floating combat text scale CVar. The font pickers stay on their original
 -- pages (curated list + logout flow); this card mirrors the size and links
 -- to the rest.
-local function TileCombatText(hostFrame, cursorY, W, tile)
-    local _, height = W:DualRow(hostFrame, cursorY, {
+local function TileCombatText(parent, cursorY, W, tile)
+    local _, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Combat Text Size",
         tooltip = "How big the combat text is.",
@@ -1709,7 +1709,7 @@ local function TileCombatText(hostFrame, cursorY, W, tile)
     }, BLANK())
     cursorY = cursorY - height
     cursorY = LinkRow(
-        hostFrame,
+        parent,
         cursorY,
         "Combat Text Font (logout required)",
         GLOBAL_KEY,
@@ -1796,8 +1796,8 @@ end
 --  Font card (adapted from the Window Skins card pattern)
 -------------------------------------------------------------------------------
 
-local function BuildFontCard(hostFrame, cursorY, W, tile)
-    return CUI.BuildModuleCard(hostFrame, cursorY, W, tile, {
+local function BuildFontCard(parent, cursorY, W, tile)
+    return CUI.BuildModuleCard(parent, cursorY, W, tile, {
         enabled = (not tile.folder) or NS(tile.folder) ~= nil,
         expanded = _ftExpanded,
         descW = 440,
@@ -1892,13 +1892,13 @@ end
 --  CUI__General_Options.lua)
 -------------------------------------------------------------------------------
 
-function _G._CUI_BuildFontsPage(page, hostFrame, yOffset)
+function _G._CUI_BuildFontsPage(page, parent, yOffset)
     local W = CUI.Widgets
     local Pix = CUI.PanelPP
     local cursorY = yOffset
     local _, height
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     -- Reverse folder -> addonKey map for the card glyphs (built once).
     if not CUI._folderToAddonKey then
@@ -1912,7 +1912,7 @@ function _G._CUI_BuildFontsPage(page, hostFrame, yOffset)
     -------------------------------------------------------------------
     --  GLOBAL FONT section (moved from the old Fonts & Colors page)
     -------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "GLOBAL FONT", cursorY)
+    _, height = W:SectionHeader(parent, "GLOBAL FONT", cursorY)
     cursorY = cursorY - height
 
     -- Glyph-restricted locales (CJK, Cyrillic): most bundled fonts are Latin-only and cannot render the script, so the picker
@@ -1990,7 +1990,7 @@ function _G._CUI_BuildFontsPage(page, hostFrame, yOffset)
 
     -- Global Font (+ cog: Apply to All Game Text) | Outline Mode
     local globalFontRow
-    globalFontRow, height = W:DualRow(hostFrame, cursorY, {
+    globalFontRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Global Font",
         tooltip = "The font used across CludesUI.",
@@ -2064,7 +2064,7 @@ function _G._CUI_BuildFontsPage(page, hostFrame, yOffset)
     -- export/import), drops the SLUG token from every outline (body/icon/aura
     -- text, Outline Mode itself). Off by default; needs reload.
     local oitRow
-    oitRow, height = W:DualRow(hostFrame, cursorY, {
+    oitRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Outline Icon Text",
         tooltip = "Forces a crisp outline on icon text (stack counts, durations, keybinds). Uncheck a module to make its icon text follow the Outline Mode setting above instead.",
@@ -2163,7 +2163,7 @@ function _G._CUI_BuildFontsPage(page, hostFrame, yOffset)
     -- immediately for a typed value.
     do
         local gtsPending
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Name Font",
             -- Coloured inline rather than via tooltipOpts.color, which would tint the explanation red along with the warning.
@@ -2213,7 +2213,7 @@ function _G._CUI_BuildFontsPage(page, hostFrame, yOffset)
         cursorY = cursorY - height
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -------------------------------------------------------------------
@@ -2226,11 +2226,11 @@ function _G._CUI_BuildFontsPage(page, hostFrame, yOffset)
     -- TOPLEFT point per the search framework's geometry contract (raw
     -- parent-level regions are invisible to the search and float over
     -- filtered results).
-    local introHost = CreateFrame("Frame", nil, hostFrame)
-    Pix.Size(introHost, hostFrame:GetWidth() - CUI.CONTENT_PAD * 2, 44)
+    local introHost = CreateFrame("Frame", nil, parent)
+    Pix.Size(introHost, parent:GetWidth() - CUI.CONTENT_PAD * 2, 44)
     -- 10px breathing room above; the host's slack below is trimmed the same
     -- amount so the section title sits tighter under the text.
-    introHost:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD, cursorY - 10)
+    introHost:SetPoint("TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD, cursorY - 10)
     local intro = CUI.MakeFont(introHost, 14, nil, 1, 1, 1, 0.65)
     intro:SetPoint("TOPLEFT", introHost, "TOPLEFT", 0, -2)
     intro:SetPoint("TOPRIGHT", introHost, "TOPRIGHT", 0, -2)
@@ -2243,11 +2243,11 @@ function _G._CUI_BuildFontsPage(page, hostFrame, yOffset)
     )
     cursorY = cursorY - 48
 
-    _, height = W:SectionHeader(hostFrame, "MODULE FONTS", cursorY)
+    _, height = W:SectionHeader(parent, "MODULE FONTS", cursorY)
     cursorY = cursorY - height
 
     for _, tile in ipairs(BuildTileList()) do
-        cursorY = BuildFontCard(hostFrame, cursorY, W, tile)
+        cursorY = BuildFontCard(parent, cursorY, W, tile)
     end
 
     -- Framework contract: return the positive total content height

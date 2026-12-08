@@ -31,7 +31,7 @@ end
 function mountActive.Arm() mountActive.frame:RegisterEvent("PLAYER_MOUNT_DISPLAY_CHANGED") end
 function mountActive.Disarm() mountActive.frame:UnregisterAllEvents() end
 
-local function BuildCDMBarsPage(page, hostFrame, yOffset)
+local function BuildCDMBarsPage(page, parent, yOffset)
     local environ = mod._CDMO_OptEnv
     local AnyIconAlwaysShowOn, BuildKeybindStyleControls, DB, durationPositionOrder =
         environ.AnyIconAlwaysShowOn,
@@ -398,7 +398,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
     -- The third button keeps the same label whether or not a sync exists;
     -- DoRPTSync routes to setup vs edit based on ns.HasRPTSync().
     _, height = W:WideTripleButton(
-        hostFrame,
+        parent,
         "Repopulate from Blizzard CDM",
         "Open Blizzard CDM",
         "Sync Generic CDs/Buffs",
@@ -1078,9 +1078,9 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
             mountActive.frame = CreateFrame("Frame")
             mountActive.frame:SetScript("OnEvent", mountActive.OnEvent)
         end
-        if hostFrame:IsVisible() then mountActive.Arm() end
-        hostFrame:HookScript("OnShow", mountActive.Arm)
-        hostFrame:HookScript("OnHide", mountActive.Disarm)
+        if parent:IsVisible() then mountActive.Arm() end
+        parent:HookScript("OnShow", mountActive.Arm)
+        parent:HookScript("OnHide", mountActive.Disarm)
     end
 
     -------------------------------------------------------------------
@@ -1090,7 +1090,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
     -------------------------------------------------------------------
     --  BAR LAYOUT / ICON DISPLAY
     -------------------------------------------------------------------
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     if barInfo.key == "buffs" then
         -- ("Use Blizzard Buff Bar" toggle temporarily removed.)
@@ -1110,7 +1110,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
     end
 
     if not focusKickBar then
-        heading, height = W:SectionHeader(hostFrame, "BAR LAYOUT", cursorY)
+        heading, height = W:SectionHeader(parent, "BAR LAYOUT", cursorY)
         cursorY = cursorY - height
         -- The selected bar's mover (the key is read at the click).
         CUI.BuildSectionUnlockJump(heading, {
@@ -1121,7 +1121,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         -- (noMouseover), matching the old VIS_VALUES_CDM list.
         local visRow, visibleH = CUI.BuildVisibilityRow(
             W,
-            hostFrame,
+            parent,
             cursorY,
             {
                 getStore = BarList,
@@ -1207,7 +1207,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         do
             local _, cursorH = CUI.BuildCursorAnchorRow({
                 W = W,
-                parent = hostFrame,
+                parent = parent,
                 y = cursorY,
                 getData = BarList,
                 onApply = function()
@@ -1245,7 +1245,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
             row3Right = { type = "label", text = "" }
         end
         local opacityRow
-        opacityRow, height = W:DualRow(hostFrame, cursorY, {
+        opacityRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Bar Background",
             getValue = BDFieldIs("barBgEnabled"),
@@ -1643,7 +1643,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                     end
                 end
             end
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Max Icons (0 = Off)",
                 tooltip = "The most icons the bar shows; 0 shows all.",
@@ -1744,7 +1744,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         -- placeholder path internally (placeholders injected, then rendered alpha 0). Mutually exclusive with Always Show Buffs -- disabled while that is on.
         -- (Minimum Bar Size moved to the Icon Scale inline cog, user-directed.)
         if isBuffBar then
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Keep Buffs in Same Place",
                 disabled = function()
@@ -1762,7 +1762,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
             }, vertOrientCfg)
             cursorY = cursorY - height
         else
-            _, height = W:DualRow(hostFrame, cursorY, vertOrientCfg, { type = "label", text = "" })
+            _, height = W:DualRow(parent, cursorY, vertOrientCfg, { type = "label", text = "" })
             cursorY = cursorY - height
         end
     end -- not isFocusKick (Bar Layout section)
@@ -1771,7 +1771,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
     --  FOCUSKICK OPTIONS (FocusKick only)
     -------------------------------------------------------------------
     if focusKickBar then
-        _, height = W:SectionHeader(hostFrame, "FocusKick Options", cursorY)
+        _, height = W:SectionHeader(parent, "FocusKick Options", cursorY)
         cursorY = cursorY - height
 
         local NP_SIDE_VALUES = { LEFT = "Left", RIGHT = "Right", TOP = "Top", BOTTOM = "Bottom" }
@@ -1802,7 +1802,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
 
         -- Row 1: Nameplate Anchor (left) | Focus Text Reminders (right)
         local npRow
-        npRow, height = W:DualRow(hostFrame, cursorY, {
+        npRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Nameplate Anchor",
             values = NP_SIDE_VALUES,
@@ -2081,7 +2081,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         RebuildSpellOptions()
 
         local focusKickRow
-        focusKickRow, height = W:DualRow(hostFrame, cursorY, {
+        focusKickRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Focus Cast Sound",
             values = soundValues,
@@ -2139,7 +2139,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         end
 
         -- Row: Show on Target
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show on Target",
             tooltip = "Show the FocusKick bar on your current target's nameplate instead of your focus target's nameplate.",
@@ -2153,10 +2153,10 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         }, { type = "label", text = "" })
         cursorY = cursorY - height
 
-        _, height = W:Spacer(hostFrame, cursorY, 8)
+        _, height = W:Spacer(parent, cursorY, 8)
         cursorY = cursorY - height
     else
-        _, height = W:Spacer(hostFrame, cursorY, 8)
+        _, height = W:Spacer(parent, cursorY, 8)
         cursorY = cursorY - height
     end
 
@@ -2165,9 +2165,9 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
     -------------------------------------------------------------------
     -- (The per-icon hint now lives directly below the preview icons -- see
     -- the reorder hint in BuildCDMLivePreview's pf.Update.)
-    _, height = W:SectionHeader(hostFrame, "ICON DISPLAY", cursorY)
+    _, height = W:SectionHeader(parent, "ICON DISPLAY", cursorY)
     cursorY = cursorY - height
-    cursorY = CUI.BlizzStyle.Note(hostFrame, cursorY, "cdmicons")
+    cursorY = CUI.BlizzStyle.Note(parent, cursorY, "cdmicons")
 
     -- Active State Animation dropdown values
     local ACTIVE_ANIM_VALUES = {
@@ -2415,7 +2415,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
             if icsHDis() then return icsHTip() end
             return false
         end
-        scaleAnimRow, height = W:DualRow(hostFrame, cursorY, row1Left, {
+        scaleAnimRow, height = W:DualRow(parent, cursorY, row1Left, {
             type = "slider",
             text = "Icon Scale",
             tooltip = "Makes the icons bigger or smaller.",
@@ -2469,7 +2469,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         buffGlowDesc.isOff, buffGlowDesc.disabled = CustomShapeOn, CustomShapeOn
         buffGlowDesc.disabledTooltip = "This option requires a non-custom button shape."
         local buffGlowRow
-        buffGlowRow, height = W:DualRow(hostFrame, cursorY, GO.DropdownSpec(buffGlowDesc, "Buff Glow"), {
+        buffGlowRow, height = W:DualRow(parent, cursorY, GO.DropdownSpec(buffGlowDesc, "Buff Glow"), {
             type = "slider",
             pixel = true,
             text = "Icon Spacing",
@@ -2494,7 +2494,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         -- Row 3: Custom Icon Shape | Icon Zoom
         local buffShapeZoomRow
         buffShapeZoomRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.BlizzStyle.Gate("cdmicons", {
                 type = "dropdown",
@@ -2612,7 +2612,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                 })
             end
             buffBsRow, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 CUI.BlizzStyle.Gate("cdmicons", buffSizeCfg),
                 CUI.BlizzStyle.Gate("cdmicons", {
@@ -2675,7 +2675,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                         apply = function() RebuildBars() end,
                     })
                     _, height = W:DualRow(
-                        hostFrame,
+                        parent,
                         cursorY,
                         CUI.BlizzStyle.Gate("cdmicons", ocfgL),
                         CUI.BlizzStyle.Gate("cdmicons", ocfgR)
@@ -2889,7 +2889,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
             if icsHDis2() then return icsHTip2() end
             return false
         end
-        scaleAnimRow, height = W:DualRow(hostFrame, cursorY, {
+        scaleAnimRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Icon Scale",
             tooltip = "Makes the icons bigger or smaller.",
@@ -3039,7 +3039,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                 })
             end
             bsRow, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 CUI.BlizzStyle.Gate("cdmicons", {
                     type = "dropdown",
@@ -3102,7 +3102,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                         apply = function() RebuildBars() end,
                     })
                     _, height = W:DualRow(
-                        hostFrame,
+                        parent,
                         cursorY,
                         CUI.BlizzStyle.Gate("cdmicons", ocfgL),
                         CUI.BlizzStyle.Gate("cdmicons", ocfgR)
@@ -3338,7 +3338,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
     if not buffGlowBar then
         local shapeRow
         shapeRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.BlizzStyle.Gate("cdmicons", {
                 type = "dropdown",
@@ -3410,7 +3410,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
 
     -- Row 4: Duration Size (cog + swatch) | Stack Size (cog + swatch)
     local durationRow
-    durationRow, height = W:DualRow(hostFrame, cursorY, {
+    durationRow, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Duration Size",
         tooltip = "How big the duration text is.",
@@ -3724,7 +3724,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
     if not buffGlowBar then
         if mod.CDM_BarHasPixelRow(barInfo) then
             local sgcdRow
-            sgcdRow, height = W:DualRow(hostFrame, cursorY, {
+            sgcdRow, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Suppress GCD",
                 tooltip = "Hide the brief GCD swipe that flashes when you cast any spell. The actual ability cooldown swipe still shows.",
@@ -3821,7 +3821,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
     -- Always enabled (no disabled state).
     if buffGlowBar then
         local pgRow
-        pgRow, height = W:DualRow(hostFrame, cursorY, {
+        pgRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Pixel Glow Thickness",
             min = 1,
@@ -3917,7 +3917,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
     -- bars' "Only Show Numbers" above. Strips the icon down to its charge /
     -- stack counter: art, swipe, recharge edge and cooldown text all go.
     if not buffGlowBar and (barInfo.barType == "cooldowns" or barInfo.barType == "utility") then
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Charges/Stacks Only (No Icon)",
             tooltip = "Hide this bar's icon art, cooldown swipe, recharge edge and cooldown text, leaving only the charge or stack count.",
@@ -3941,7 +3941,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         cursorY = cursorY - height
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 8)
+    _, height = W:Spacer(parent, cursorY, 8)
     cursorY = cursorY - height
 
     -------------------------------------------------------------------
@@ -3950,7 +3950,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
     local isCustomBuffBar = (barInfo.barType == "custom_buff")
     local isAnyBuffBar = buffGlowBar -- buffs or custom_buff
     if mod.CDM_BarHasExtras(barInfo) then
-        _, height = W:SectionHeader(hostFrame, "EXTRAS", cursorY)
+        _, height = W:SectionHeader(parent, "EXTRAS", cursorY)
         cursorY = cursorY - height
 
         -- Hide Items if Missing: one config, hosted in a different row per bar
@@ -3969,7 +3969,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         -- Buffs get "Show Tooltip on Hover" only (auras aren't cast -> no keybind);
         -- cooldown/utility icon bars get the Tooltip | Keybind pair below.
         if isAnyBuffBar then
-            local _, tth = W:DualRow(hostFrame, cursorY, {
+            local _, tth = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Show Tooltip on Hover",
                 tooltip = "Shows the spell's tooltip when you hover an icon.",
@@ -3983,7 +3983,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
             cursorY = cursorY - tth
         else
             local kbRow
-            kbRow, height = W:DualRow(hostFrame, cursorY, {
+            kbRow, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Show Tooltip on Hover",
                 tooltip = "Shows the spell's tooltip when you hover an icon.",
@@ -4029,7 +4029,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
             end)
             local panGlowRow
             panGlowRow, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 GO.DropdownSpec(
                     panDesc,
@@ -4086,7 +4086,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
             end,
         }
         if not CUI.IS_FOREVER then
-            _, height = W:DualRow(hostFrame, cursorY, trinketCfg, {
+            _, height = W:DualRow(parent, cursorY, trinketCfg, {
                 type = "toggle",
                 text = "Show Rotation Helper",
                 tooltip = "Highlight Blizzard's next recommended ability on all CDM bars. Requires Assisted Highlight to be enabled in Blizzard's options. Disabling this hides only the CDM highlight.\n\nPress the normal ability's keybind yourself. This does not cast spells or use the Single-Button Assistant, so it does not add that assistant's global cooldown penalty. Only abilities present on your CDM bars can be highlighted.",
@@ -4184,7 +4184,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                 classic = "Classic WoW Glow",
             }
             local rotStyleRow
-            rotStyleRow, height = W:DualRow(hostFrame, cursorY, {
+            rotStyleRow, height = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Rotation Assist Style",
                 values = ROT_STYLE_NAMES,
@@ -4302,7 +4302,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                 }
                 if rotRows >= 2 then
                     local rotThRow
-                    rotThRow, height = W:DualRow(hostFrame, cursorY, thicknessCfg, outsetCfg)
+                    rotThRow, height = W:DualRow(parent, cursorY, thicknessCfg, outsetCfg)
                     cursorY = cursorY - height
                     -- Pixel Glow's remaining parameters (Solid Border reads thickness only).
                     if not CUI._prebuilding then
@@ -4325,7 +4325,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                         })
                     end
                 else
-                    _, height = W:DualRow(hostFrame, cursorY, outsetCfg, CUI.BlankRowCfg())
+                    _, height = W:DualRow(parent, cursorY, outsetCfg, CUI.BlankRowCfg())
                     cursorY = cursorY - height
                 end
             end
@@ -4338,7 +4338,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
         -- abilities, so a "pressed" look has no meaning). (Per-spell threshold
         -- decimals/color moved to the per-icon dropdown: Threshold Text.)
         if not isAnyBuffBar then
-            _, height = W:DualRow(hostFrame, cursorY, hideMissingCfg, {
+            _, height = W:DualRow(parent, cursorY, hideMissingCfg, {
                 type = "toggle",
                 text = "Mirror Key Presses",
                 tooltip = "When you press an ability's keybind, show the action button's \"pushed down\" look on its icon on this bar, even while the ability is on cooldown.",
@@ -4424,20 +4424,20 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                     Refresh()
                 end,
             }
-            _, height = W:DualRow(hostFrame, cursorY, strataCfg, edgeCfg)
+            _, height = W:DualRow(parent, cursorY, strataCfg, edgeCfg)
             cursorY = cursorY - height
             if CUI.IS_FOREVER then
-                _, height = W:DualRow(hostFrame, cursorY, glowCombatCfg, trinketCfg)
+                _, height = W:DualRow(parent, cursorY, glowCombatCfg, trinketCfg)
                 cursorY = cursorY - height
             else
-                _, height = W:DualRow(hostFrame, cursorY, glowCombatCfg, CUI.BlankRowCfg())
+                _, height = W:DualRow(parent, cursorY, glowCombatCfg, CUI.BlankRowCfg())
                 cursorY = cursorY - height
             end
         else
-            _, height = W:DualRow(hostFrame, cursorY, strataCfg, glowCombatCfg)
+            _, height = W:DualRow(parent, cursorY, strataCfg, glowCombatCfg)
             cursorY = cursorY - height
             if CUI.IS_FOREVER then
-                _, height = W:DualRow(hostFrame, cursorY, trinketCfg, CUI.BlankRowCfg())
+                _, height = W:DualRow(parent, cursorY, trinketCfg, CUI.BlankRowCfg())
                 cursorY = cursorY - height
             end
         end
@@ -4452,7 +4452,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
     --  FocusKick is nameplate-pinned (no free position, no mover): dead controls there.
     -----------------------------------------------------------------
     if not focusKickBar then
-        _, height = W:SectionHeader(hostFrame, "ADDITIONAL BAR OFFSET", cursorY)
+        _, height = W:SectionHeader(parent, "ADDITIONAL BAR OFFSET", cursorY)
         cursorY = cursorY - height
         do
             local function SetAddOffset(axisKey, value)
@@ -4477,7 +4477,7 @@ local function BuildCDMBarsPage(page, hostFrame, yOffset)
                 end
                 Refresh()
             end
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 pixel = true,
                 text = "X Offset",

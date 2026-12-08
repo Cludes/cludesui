@@ -320,12 +320,12 @@ CUI.AtOptionsLogin(function()
 
     local _borderRefreshers = {} -- re-snap sizes when the scale changes
 
-    -- A pixel-perfect border round hostFrame (the shared PP border; raw
+    -- A pixel-perfect border round parent (the shared PP border; raw
     -- integer sizes, never scaled), as a small handle.
-    local function MakePreviewBorder(hostFrame, red, green, blue, a, size)
-        local holder = CreateFrame("Frame", nil, hostFrame)
-        holder:SetAllPoints(hostFrame)
-        holder:SetFrameLevel(hostFrame:GetFrameLevel() + 2)
+    local function MakePreviewBorder(parent, red, green, blue, a, size)
+        local holder = CreateFrame("Frame", nil, parent)
+        holder:SetAllPoints(parent)
+        holder:SetFrameLevel(parent:GetFrameLevel() + 2)
         local PP = CUI and CUI.PP
         if PP then PP.CreateBorder(holder, red, green, blue, a or 1, size or 1, "BORDER", 7) end
         local handle = { _frame = holder, edges = (PP and PP.GetBorders(holder)) or {} }
@@ -357,8 +357,8 @@ CUI.AtOptionsLogin(function()
     -- build reads. Always horizontal: the stack shows size and look, not
     -- placement or orientation.
     local PreviewBar = {}
-    function PreviewBar.Build(hostFrame)
-        local barRef = CreateFrame("Frame", nil, hostFrame)
+    function PreviewBar.Build(parent)
+        local barRef = CreateFrame("Frame", nil, parent)
         local fill = CreateFrame("StatusBar", nil, barRef)
         fill:SetAllPoints()
         fill:SetStatusBarTexture("Interface\\Buttons\\WHITE8x8")
@@ -3218,7 +3218,7 @@ CUI.AtOptionsLogin(function()
         end
 
         local function BuildFrame()
-            local hostFrame = rowConf.pageParent
+            local parent = rowConf.pageParent
             local INNERPAD = 10
             local ROW_H = 50
             local topY, botY = rowConf.pageTopY, rowConf.pageBotY() - (rowConf.pageBotExtra or 0)
@@ -3227,10 +3227,10 @@ CUI.AtOptionsLogin(function()
             -- Mode cycle can leave this lazily built frame with no rect, so
             -- its resolved anchors are kept: ToggleFrame sets them again
             -- (_reanchor) before every Show, which makes the rect resolve.
-            thresholdPage = CreateFrame("Frame", nil, hostFrame)
-            Pix.Point(thresholdPage, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, topY)
-            Pix.Point(thresholdPage, "TOPRIGHT", hostFrame, "TOPRIGHT", -CONTENT_PAD, topY)
-            Pix.Point(thresholdPage, "BOTTOMLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, botY)
+            thresholdPage = CreateFrame("Frame", nil, parent)
+            Pix.Point(thresholdPage, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, topY)
+            Pix.Point(thresholdPage, "TOPRIGHT", parent, "TOPRIGHT", -CONTENT_PAD, topY)
+            Pix.Point(thresholdPage, "BOTTOMLEFT", parent, "TOPLEFT", CONTENT_PAD, botY)
             local anchors = {}
             for i = 1, thresholdPage:GetNumPoints() do
                 anchors[i] = { thresholdPage:GetPoint(i) }
@@ -3241,7 +3241,7 @@ CUI.AtOptionsLogin(function()
                     thresholdPage:SetPoint(unpack(point))
                 end
             end
-            thresholdPage:SetFrameLevel(hostFrame:GetFrameLevel() + 50)
+            thresholdPage:SetFrameLevel(parent:GetFrameLevel() + 50)
             thresholdPage:EnableMouse(true)
             -- Joins the spec / talent watcher while shown. A value being typed in the pane commits
             -- first, so the refresh never writes the saved value over it.
@@ -5838,9 +5838,9 @@ CUI.AtOptionsLogin(function()
         -- Swing Timer only where the client has one (WoW Forever).
         pages = C_SwingTimer and { PAGE_DISPLAY, PAGE_CASTBAR, PAGE_GCD, PAGE_SWING, PAGE_TOTEM }
             or { PAGE_DISPLAY, PAGE_CASTBAR, PAGE_GCD, PAGE_TOTEM },
-        buildPage = function(pageName, hostFrame, yOffset)
+        buildPage = function(pageName, parent, yOffset)
             local page = PAGES[pageName]
-            if page then return mod[page.build](pageName, hostFrame, yOffset) end
+            if page then return mod[page.build](pageName, parent, yOffset) end
         end,
         getHeaderBuilder = function(pageName)
             local page = PAGES[pageName]

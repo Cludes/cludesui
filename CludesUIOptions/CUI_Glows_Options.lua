@@ -392,10 +392,10 @@ end
 -- A DualRow kept out of the search index: view controls and live counts are
 -- no search results (a count would also go stale there). The flag is restored
 -- even when the row errors.
-local function UnindexedDualRow(W, hostFrame, cursorY, leftX, right)
+local function UnindexedDualRow(W, parent, cursorY, leftX, right)
     local prev = CUI._searchIndexSuppress
     CUI._searchIndexSuppress = true
-    local success, row, height = pcall(W.DualRow, W, hostFrame, cursorY, leftX, right)
+    local success, row, height = pcall(W.DualRow, W, parent, cursorY, leftX, right)
     CUI._searchIndexSuppress = prev
     if not success then error(row, 0) end
     return row, height
@@ -451,37 +451,37 @@ end
 -- Light in-card group heading (a SectionHeader would split the card's search
 -- section); inline search matches it by its text.
 local SUB_H = 30
-local function SubHeader(hostFrame, cursorY, textValue)
+local function SubHeader(parent, cursorY, text)
     local Pix = CUI.PanelPP
-    local frame = CreateFrame("Frame", nil, hostFrame)
-    Pix.Size(frame, hostFrame:GetWidth() - CUI.CONTENT_PAD * 2, SUB_H)
-    Pix.Point(frame, "TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
+    local frame = CreateFrame("Frame", nil, parent)
+    Pix.Size(frame, parent:GetWidth() - CUI.CONTENT_PAD * 2, SUB_H)
+    Pix.Point(frame, "TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
     local fontStr = CUI.MakeFont(frame, 11, nil, 1, 1, 1, 0.55)
     Pix.Point(fontStr, "BOTTOMLEFT", frame, "BOTTOMLEFT", 20, 7)
-    fontStr:SetText(textValue)
+    fontStr:SetText(text)
     local line = frame:CreateTexture(nil, "ARTWORK")
     line:SetColorTexture(1, 1, 1, 0.06)
     line:SetHeight(1)
     Pix.Point(line, "LEFT", fontStr, "RIGHT", 10, 0)
     Pix.Point(line, "RIGHT", frame, "RIGHT", -20, 0)
-    frame._labelText = textValue
-    CUI._rowCounters[hostFrame] = 0
+    frame._labelText = text
+    CUI._rowCounters[parent] = 0
     return cursorY - SUB_H
 end
 
 -- Full-width rule between a card's control row and its glow rows.
 local DIV_H = 11
-local function CardDivider(hostFrame, cursorY)
+local function CardDivider(parent, cursorY)
     local Pix = CUI.PanelPP
-    local frame = CreateFrame("Frame", nil, hostFrame)
-    Pix.Size(frame, hostFrame:GetWidth() - CUI.CONTENT_PAD * 2, DIV_H)
-    Pix.Point(frame, "TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
+    local frame = CreateFrame("Frame", nil, parent)
+    Pix.Size(frame, parent:GetWidth() - CUI.CONTENT_PAD * 2, DIV_H)
+    Pix.Point(frame, "TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
     local line = frame:CreateTexture(nil, "ARTWORK")
     line:SetColorTexture(1, 1, 1, 0.1)
     line:SetHeight(1)
     Pix.Point(line, "LEFT", frame, "LEFT", 20, 0)
     Pix.Point(line, "RIGHT", frame, "RIGHT", -20, 0)
-    CUI._rowCounters[hostFrame] = 0
+    CUI._rowCounters[parent] = 0
     return cursorY - DIV_H
 end
 
@@ -531,10 +531,10 @@ end
 
 -- One info entry: label (hint as tooltip), its count, Go to Settings. The
 -- count is written after the build: a count is no search result.
-local function InfoRow(hostFrame, cursorY, W, entry)
+local function InfoRow(parent, cursorY, W, entry)
     local details = entry.info
     local row, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         { type = "label", text = entry.label, tooltip = details.tooltip },
         CUI.BlankRowCfg()
@@ -566,7 +566,7 @@ end
 -- One site: its own glow controls on the left, status + Apply + Open Settings
 -- right. The status word is written after the build (no search result); its
 -- tooltip rides the empty label from the start.
-local function SiteRow(hostFrame, cursorY, W, site)
+local function SiteRow(parent, cursorY, W, site)
     local desc = site.desc
     local leftX
     if desc.paramsOnly then
@@ -577,7 +577,7 @@ local function SiteRow(hostFrame, cursorY, W, site)
     local color, short, long = SiteStatus(site, GlowTemplate())
     local statusCfg = CUI.BlankRowCfg()
     statusCfg.tooltip = long
-    local row, height = W:DualRow(hostFrame, cursorY, leftX, statusCfg)
+    local row, height = W:DualRow(parent, cursorY, leftX, statusCfg)
     if not CUI._prebuilding then
         local rrgn = row._rightRegion
         if rrgn._label then rrgn._label:SetText(short) end
@@ -676,7 +676,7 @@ end
 -- Card body: a Hide Inactive toggle (off by default; greyed out when the card
 -- has nothing inactive) and the module's Apply, then the rows grouped under
 -- their sub headings. A card of hint rows only has neither.
-local function BuildCardContent(hostFrame, cursorY, W, tile)
+local function BuildCardContent(parent, cursorY, W, tile)
     local key = tile.key
     local showAll = _glHideInactive[key] ~= true
     local hasSites = #tile.sites > 0
@@ -695,7 +695,7 @@ local function BuildCardContent(hostFrame, cursorY, W, tile)
             disabledTooltip = CUI.L("Every glow in this module is active."),
             rawTooltip = true,
         }
-        row, height = UnindexedDualRow(W, hostFrame, cursorY, leftX, CUI.BlankRowCfg())
+        row, height = UnindexedDualRow(W, parent, cursorY, leftX, CUI.BlankRowCfg())
         cursorY = cursorY - height
         if not CUI._prebuilding then
             CUI.BuildInlineButton(
@@ -712,26 +712,26 @@ local function BuildCardContent(hostFrame, cursorY, W, tile)
                 }
             )
         end
-        cursorY = CardDivider(hostFrame, cursorY)
+        cursorY = CardDivider(parent, cursorY)
     end
     local lastSub
     -- Info entries lead the card (above any group) and never hide.
     for _, entry in ipairs(tile.infos) do
-        if entry.sub and entry.sub ~= lastSub then cursorY = SubHeader(hostFrame, cursorY, entry.sub) end
+        if entry.sub and entry.sub ~= lastSub then cursorY = SubHeader(parent, cursorY, entry.sub) end
         lastSub = entry.sub
-        cursorY = InfoRow(hostFrame, cursorY, W, entry)
+        cursorY = InfoRow(parent, cursorY, W, entry)
     end
     local isShown = 0
     for _, site in ipairs(tile.sites) do
         if showAll or IsActive(site) then
-            if site.sub and site.sub ~= lastSub then cursorY = SubHeader(hostFrame, cursorY, site.sub) end
+            if site.sub and site.sub ~= lastSub then cursorY = SubHeader(parent, cursorY, site.sub) end
             lastSub = site.sub
-            cursorY = SiteRow(hostFrame, cursorY, W, site)
+            cursorY = SiteRow(parent, cursorY, W, site)
             isShown = isShown + 1
         end
     end
     if hasSites and isShown == 0 then
-        row, height = UnindexedDualRow(W, hostFrame, cursorY, {
+        row, height = UnindexedDualRow(W, parent, cursorY, {
             type = "label",
             text = CUI.L("No active glows. Turn off Hide Inactive Glows to edit the others."),
         }, CUI.BlankRowCfg())
@@ -785,8 +785,8 @@ local function BuildTileList(sites, infos)
     return tiles
 end
 
-local function BuildGlowCard(hostFrame, cursorY, W, tile)
-    cursorY = CUI.BuildModuleCard(hostFrame, cursorY, W, tile, {
+local function BuildGlowCard(parent, cursorY, W, tile)
+    cursorY = CUI.BuildModuleCard(parent, cursorY, W, tile, {
         -- Sites register only from loaded modules' option files.
         enabled = true,
         expanded = _glExpanded,
@@ -833,17 +833,17 @@ end
 -------------------------------------------------------------------------------
 --  Page builder (dispatched from the Global Settings module registration)
 -------------------------------------------------------------------------------
-function _G._CUI_BuildGlowsPage(pageName, hostFrame, yOffset)
+function _G._CUI_BuildGlowsPage(pageName, parent, yOffset)
     local W = CUI.Widgets
     local Pix = CUI.PanelPP
     local cursorY = yOffset
     local _, height
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
-    local introHost = CreateFrame("Frame", nil, hostFrame)
-    Pix.Size(introHost, hostFrame:GetWidth() - CUI.CONTENT_PAD * 2, 62)
-    Pix.Point(introHost, "TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD, cursorY - 20)
+    local introHost = CreateFrame("Frame", nil, parent)
+    Pix.Size(introHost, parent:GetWidth() - CUI.CONTENT_PAD * 2, 62)
+    Pix.Point(introHost, "TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD, cursorY - 20)
     local intro = CUI.MakeFont(introHost, 14, nil, 1, 1, 1, 0.65)
     Pix.Point(intro, "TOPLEFT", introHost, "TOPLEFT", 0, -2)
     Pix.Point(intro, "TOPRIGHT", introHost, "TOPRIGHT", 0, -2)
@@ -861,14 +861,14 @@ function _G._CUI_BuildGlowsPage(pageName, hostFrame, yOffset)
     cursorY = cursorY - 66
 
     -- Template
-    _, height = W:SectionHeader(hostFrame, "GLOW TEMPLATE", cursorY)
+    _, height = W:SectionHeader(parent, "GLOW TEMPLATE", cursorY)
     cursorY = cursorY - height
     local tpl = TemplateDesc()
     local sites = CollectSites()
     local tplRow
     local styleSpec = GO.DropdownSpec(tpl, "Glow Style")
     styleSpec.tooltip = styleSpec.tooltip or "The glow template's effect: its shape and animation."
-    tplRow, height = W:DualRow(hostFrame, cursorY, styleSpec, CUI.BlankRowCfg())
+    tplRow, height = W:DualRow(parent, cursorY, styleSpec, CUI.BlankRowCfg())
     cursorY = cursorY - height
     if not CUI._prebuilding then
         local lrgn = tplRow._leftRegion
@@ -886,14 +886,14 @@ function _G._CUI_BuildGlowsPage(pageName, hostFrame, yOffset)
         )
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -- Module cards
-    _, height = W:SectionHeader(hostFrame, "MODULE GLOWS", cursorY)
+    _, height = W:SectionHeader(parent, "MODULE GLOWS", cursorY)
     cursorY = cursorY - height
     for _, tile in ipairs(BuildTileList(sites, CollectInfos())) do
-        cursorY = BuildGlowCard(hostFrame, cursorY, W, tile)
+        cursorY = BuildGlowCard(parent, cursorY, W, tile)
     end
 
     return math.abs(cursorY)

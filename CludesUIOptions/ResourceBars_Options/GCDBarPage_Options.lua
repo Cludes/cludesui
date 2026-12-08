@@ -13,7 +13,7 @@ if not mod then return end -- module disabled: no options page
 local CreateFrame = CUI._Pool.CreateFrame
 
 -- GCD Bar page
-function mod.ERB_BuildGCDBarPage(page, hostFrame, yOffset)
+function mod.ERB_BuildGCDBarPage(page, parent, yOffset)
     local environ = mod._CURB_OptEnv
     local DB, Pix, CLASS_COLORS, _clickMappings =
         environ.DB, environ.PP, environ.CLASS_COLORS, environ._clickMappings
@@ -23,7 +23,7 @@ function mod.ERB_BuildGCDBarPage(page, hostFrame, yOffset)
     local cursorY = yOffset
     local _, height
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     environ.SetGCDPreviewFill(math.random(30, 85) / 100)
     CUI:SetContentHeader(environ._gcdPreviewBuilder)
@@ -86,7 +86,7 @@ function mod.ERB_BuildGCDBarPage(page, hostFrame, yOffset)
     end
 
     local _sec
-    _sec, height = W:SectionHeader(hostFrame, "LAYOUT", cursorY)
+    _sec, height = W:SectionHeader(parent, "LAYOUT", cursorY)
     cursorY = cursorY - height
     CUI.BuildSectionUnlockJump(
         _sec,
@@ -99,7 +99,7 @@ function mod.ERB_BuildGCDBarPage(page, hostFrame, yOffset)
 
     -- Row: Enable GCD Bar (+ position cog) | Frame Strata
     local enableRow
-    enableRow, height = W:DualRow(hostFrame, cursorY, {
+    enableRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Enable GCD Bar",
         tooltip = "Shows a bar that fills over the global cooldown.",
@@ -192,7 +192,7 @@ function mod.ERB_BuildGCDBarPage(page, hostFrame, yOffset)
     local ghDis, ghTip, ghRaw = mod.OrientedMatchGuard("ERB_GCDBar", "Height", gcdOri, gcdOff, "GCD Bar")
     local gwDis, gwTip, gwRaw = mod.OrientedMatchGuard("ERB_GCDBar", "Width", gcdOri, gcdOff, "GCD Bar")
     local sizeRow
-    sizeRow, height = W:DualRow(hostFrame, cursorY, {
+    sizeRow, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Height",
         min = 1,
@@ -218,7 +218,7 @@ function mod.ERB_BuildGCDBarPage(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     -- Row: Orientation | Instance Only
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Orientation",
         disabled = gcdOff,
@@ -245,7 +245,7 @@ function mod.ERB_BuildGCDBarPage(page, hostFrame, yOffset)
 
     -- Row: Only Instant Casts | Always Show (+ idle fill cog)
     local gcdShowRow
-    gcdShowRow, height = W:DualRow(hostFrame, cursorY, {
+    gcdShowRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Only Instant Casts",
         tooltip = "Only show the GCD bar for instant-cast abilities. While hard-casting or channeling a spell, the bar stays hidden (the cast bar already shows that progress).",
@@ -291,10 +291,10 @@ function mod.ERB_BuildGCDBarPage(page, hostFrame, yOffset)
         })
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 16)
+    _, height = W:Spacer(parent, cursorY, 16)
     cursorY = cursorY - height
 
-    _sec, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+    _sec, height = W:SectionHeader(parent, "DISPLAY", cursorY)
     cursorY = cursorY - height
 
     -- Row: Border Style | Border Size (+ inline color swatch + offset cog)
@@ -302,7 +302,7 @@ function mod.ERB_BuildGCDBarPage(page, hostFrame, yOffset)
         local btValues, btOrder = CUI.GetBorderTextureDropdown()
         local bsRow
         bsRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "dropdown",
@@ -408,7 +408,7 @@ function mod.ERB_BuildGCDBarPage(page, hostFrame, yOffset)
                         CUI:RefreshPage()
                     end,
                 })
-                _, height = W:DualRow(hostFrame, cursorY, ocfgL, ocfgR)
+                _, height = W:DualRow(parent, cursorY, ocfgL, ocfgR)
                 cursorY = cursorY - height
             end
         end
@@ -647,7 +647,7 @@ function mod.ERB_BuildGCDBarPage(page, hostFrame, yOffset)
 
     -- Row: Color (gradient end / custom / class + gradient cog) | Background (+ bg swatch)
     local colorRow
-    colorRow, height = W:DualRow(hostFrame, cursorY, {
+    colorRow, height = W:DualRow(parent, cursorY, {
         type = "multiSwatch",
         text = "Color",
         disabled = gcdOff,
@@ -849,7 +849,7 @@ function mod.ERB_BuildGCDBarPage(page, hostFrame, yOffset)
 
     -- Row: Bar Texture | Show Spark
     local gcdTexRow
-    gcdTexRow, height = W:DualRow(hostFrame, cursorY, {
+    gcdTexRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Bar Texture",
         disabled = gcdOff,
@@ -879,7 +879,7 @@ function mod.ERB_BuildGCDBarPage(page, hostFrame, yOffset)
     end
 
     -- Row: Deplete Fill (left half only)
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Deplete Fill",
         tooltip = "Start the bar full and drain it as the global cooldown elapses, instead of filling it up.",

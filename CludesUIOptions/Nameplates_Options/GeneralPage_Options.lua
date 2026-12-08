@@ -15,9 +15,9 @@ local CreateFrame = CludesUI._Pool.CreateFrame
 -- A row half's slider label, for a "(Percent)" suffix beside it: the half's own
 -- label (a page built again keeps its earlier dresses' font strings, idle,
 -- among the half's regions).
-local function SetSliderLabel(region, textValue)
+local function SetSliderLabel(region, text)
     local labelText = region._label
-    if labelText and labelText.GetText and CludesUI.EnKey(labelText:GetText()) == textValue then
+    if labelText and labelText.GetText and CludesUI.EnKey(labelText:GetText()) == text then
         return labelText
     end
 end
@@ -25,7 +25,7 @@ end
 ---------------------------------------------------------------------------
 --  General page (Friendly settings, Spacing, Show All Debuffs); two-column DualRow layout where possible
 ---------------------------------------------------------------------------
-local function BuildGeneralPage(page, hostFrame, yOffset)
+local function BuildGeneralPage(page, parent, yOffset)
     local environ = mod._NPO_OptEnv
     local DB, DbValue, defaultSet, FOCUS_LETTER_ANCHOR_ORDER =
         environ.DB, environ.DBVal, environ.defaults, environ.FOCUS_LETTER_ANCHOR_ORDER
@@ -55,12 +55,12 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
     CludesUI:ClearContentHeader()
 
     -- Enable per-row center divider for the dual-column layout
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     -----------------------------------------------------------------------
     --  FRIENDLY NAMEPLATES
     -----------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, SECTION_FRIENDLY, cursorY)
+    _, height = W:SectionHeader(parent, SECTION_FRIENDLY, cursorY)
     cursorY = cursorY - height
 
     local function friendlyOff() return DbValue("showFriendlyPlayers") == false end
@@ -73,7 +73,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
     end
 
     local friendlyRow
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show CludesUI Friendly Player Nameplates",
         tooltip = "When off, CludesUI hands friendly player nameplates back to Blizzard. Use Blizzard's own Nameplate settings (Esc > Options > Nameplates) to control them.",
@@ -435,7 +435,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
     end
 
     local subtitleRow
-    subtitleRow, height = W:DualRow(hostFrame, cursorY, {
+    subtitleRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Subtitle Text",
         tooltip = "Show the player's title inline with their name, and/or their guild on a line below it, on friendly nameplates.",
@@ -521,7 +521,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
     end
 
     local npcRow
-    npcRow, height = W:DualRow(hostFrame, cursorY, {
+    npcRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Friendly NPC Nameplates",
         tooltip = "Shows nameplates on friendly NPCs.",
@@ -690,7 +690,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
         syncNpcSwatch()
     end
 
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Friendly Names Not Clickable",
         tooltip = "Make friendly player and NPC nameplates click-through so their names never block your mouse or cause accidental friendly targeting.\n\nUse this when friendly names get in the way of clicking the world or the enemy nameplates behind them.",
@@ -735,17 +735,17 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
         })
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -----------------------------------------------------------------------
     --  ENEMY NAMEPLATE SPACING
     -----------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, SECTION_ENEMY_NP, cursorY)
+    _, height = W:SectionHeader(parent, SECTION_ENEMY_NP, cursorY)
     cursorY = cursorY - height
 
     local stackingRow
-    stackingRow, height = W:DualRow(hostFrame, cursorY, {
+    stackingRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Stacking Nameplates",
         tooltip = "Stacks nameplates so they do not overlap.",
@@ -816,7 +816,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
     end
 
     local hitboxRow
-    hitboxRow, height = W:DualRow(hostFrame, cursorY, {
+    hitboxRow, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Hitbox Size X",
         min = 50,
@@ -932,18 +932,18 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
         end
         for idx = 1, #cvarRows, 2 do
             _, height =
-                W:DualRow(hostFrame, cursorY, cvarRows[idx], cvarRows[idx + 1] or CludesUI.BlankRowCfg())
+                W:DualRow(parent, cursorY, cvarRows[idx], cvarRows[idx + 1] or CludesUI.BlankRowCfg())
             cursorY = cursorY - height
         end
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -----------------------------------------------------------------------
     --  EXTRA AURA OPTIONS
     -----------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, SECTION_AURA, cursorY)
+    _, height = W:SectionHeader(parent, SECTION_AURA, cursorY)
     cursorY = cursorY - height
 
     local maxDbfOriginal = DbValue("maxDebuffs") or defaultSet.maxDebuffs
@@ -982,7 +982,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
         tooltip = "Maximum number of debuff icons shown on enemy nameplates.",
     }
     local debuffRow1
-    debuffRow1, height = W:DualRow(hostFrame, cursorY, maxDbfCfg, {
+    debuffRow1, height = W:DualRow(parent, cursorY, maxDbfCfg, {
         type = "toggle",
         text = "Show Buff / Debuff Tooltips",
         tooltip = "Show the spell tooltip when you hover a buff or debuff icon on a nameplate.\n\nWhile the cursor is over an icon, the plate behind it will not highlight or take mouseover targeting.",
@@ -1001,7 +1001,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
     local panDesc = npPandemicGlowDesc
     local panRow
     panRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         GO.DropdownSpec(
             panDesc,
@@ -1103,7 +1103,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
         end,
     }
     local dispelGlowRow
-    dispelGlowRow, height = W:DualRow(hostFrame, cursorY, buffFilterDropdown, dispelGlowDropdown)
+    dispelGlowRow, height = W:DualRow(parent, cursorY, buffFilterDropdown, dispelGlowDropdown)
     cursorY = cursorY - height
 
     GO.AttachInline(dispelGlowRow._rightRegion, dispelDesc)
@@ -1131,19 +1131,19 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
         })
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -----------------------------------------------------------------------
     --  TARGET AND FOCUS EFFECTS
     -----------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "TARGET AND FOCUS EFFECTS", cursorY)
+    _, height = W:SectionHeader(parent, "TARGET AND FOCUS EFFECTS", cursorY)
     cursorY = cursorY - height
 
     local function hashLineOff() return not (DbValue("hashLineEnabled")) end
 
     local row
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Hash Line on Target at Percent",
         tooltip = "A line on your target's health bar at this health percent.",
@@ -1226,7 +1226,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
 
     -- Row 2: Scale Target Nameplate | Non-Target Opacity
     local tfScaleRow
-    tfScaleRow, height = W:DualRow(hostFrame, cursorY, {
+    tfScaleRow, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Scale Target Nameplate",
         trackWidth = 110,
@@ -1353,7 +1353,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
     -- Row 3: Focus Cast Height | Focus Letter
     local focusLetterOff = function() return DbValue("focusLetterEnabled") ~= true end
     local tfFocusRow
-    tfFocusRow, height = W:DualRow(hostFrame, cursorY, {
+    tfFocusRow, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Focus Cast Height",
         trackWidth = 110,
@@ -1456,7 +1456,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
     -- Row 4: Distance to Target Text
     local tfRangeOff = function() return DbValue("rangeTextEnabled") ~= true end
     local tfRangeRow
-    tfRangeRow, height = W:DualRow(hostFrame, cursorY, {
+    tfRangeRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Distance to Target Text (Range)",
         tooltip = "Shows the approximate distance to your current target on its nameplate as a range bracket, e.g. 15+ when the target is 15-20 yards away.",
@@ -1546,18 +1546,18 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
         colorSwatch:EnableMouse(not tfRangeOff())
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -----------------------------------------------------------------------
     --  EXTRAS
     -----------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, SECTION_MISC, cursorY)
+    _, height = W:SectionHeader(parent, SECTION_MISC, cursorY)
     cursorY = cursorY - height
 
     -- Row 1: Scale Nameplate on Cast | Hide Enemy Name While Casting
     local exCastRow
-    exCastRow, height = W:DualRow(hostFrame, cursorY, {
+    exCastRow, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Scale Nameplate On Cast",
         trackWidth = 110,
@@ -1598,7 +1598,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
 
     -- Row 2: Name Raid Marker (target marker shown directly before the enemy name; size lives on inline cog) | Experimental: Cast Lockout as CC Icon.
     local nameRaidMarkerRow
-    nameRaidMarkerRow, height = W:DualRow(hostFrame, cursorY, {
+    nameRaidMarkerRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Name Raid Marker",
         tooltip = "Shows the target marker directly before the enemy name text. Uses its own size and does not use the Core Positions raid marker slot.",
@@ -1648,7 +1648,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
 
     -- Row 3: Out of Combat Opacity | Line of Sight Opacity
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         {
             type = "slider",
@@ -1683,7 +1683,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
 
     -- Row 4: Range Check (custom cutoff in the inline cog) | Out of Range Opacity
     local rangeCheckRow
-    rangeCheckRow, height = W:DualRow(hostFrame, cursorY, {
+    rangeCheckRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Range Check",
         values = { disabled = "Disabled", auto = "Auto (Class/Spec)", custom = "Custom" },
@@ -1763,7 +1763,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
     end
 
     -- Row 5: Execute Pulse Glow | Hide Enemy Nameplates out of Combat
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Execute Pulse Glow",
         tooltip = "Pulses a red glow on enemy nameplates below 30% health.",
@@ -1818,7 +1818,7 @@ local function BuildGeneralPage(page, hostFrame, yOffset)
         end
     end
     if classCfg then
-        _, height = W:DualRow(hostFrame, cursorY, classCfg, CludesUI.BlankRowCfg())
+        _, height = W:DualRow(parent, cursorY, classCfg, CludesUI.BlankRowCfg())
         cursorY = cursorY - height
     end
 

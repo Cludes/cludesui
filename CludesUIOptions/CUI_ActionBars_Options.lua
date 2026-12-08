@@ -511,7 +511,7 @@ CUI.AtOptionsLogin(function()
             ApplyCapsDisabled()
             CUI.RegisterWidgetRefresh(ApplyCapsDisabled)
 
-            local rowList = {}
+            local rows = {}
             if not C.stock then
                 -- WoW Forever's own art exists only on that client.
                 local values = { blizzard = "Modern", classic = "Classic" }
@@ -520,7 +520,7 @@ CUI.AtOptionsLogin(function()
                     values.forever = "WoW Forever"
                     sequence[#sequence + 1] = "forever"
                 end
-                rowList[#rowList + 1] = {
+                rows[#rows + 1] = {
                     type = "dropdown",
                     label = "Art",
                     values = values,
@@ -532,7 +532,7 @@ CUI.AtOptionsLogin(function()
                     set = function(value) o.write("endCapArt", value) end,
                 }
             end
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 type = "slider",
                 label = "Size",
                 min = 50,
@@ -542,7 +542,7 @@ CUI.AtOptionsLogin(function()
                 get = function() return mod.AB_CapsVal(o.key(), "endCapScale") or 100 end,
                 set = function(value) o.write("endCapScale", value) end,
             }
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 type = "slider",
                 label = "X Offset",
                 min = -100,
@@ -552,7 +552,7 @@ CUI.AtOptionsLogin(function()
                 get = function() return mod.AB_CapsVal(o.key(), "endCapOffsetX") or 0 end,
                 set = function(value) o.write("endCapOffsetX", value) end,
             }
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 type = "slider",
                 label = "Y Offset",
                 min = -100,
@@ -571,7 +571,7 @@ CUI.AtOptionsLogin(function()
                     return CUI.DisabledTooltip("Left Endcap or Right Endcap")
                 end,
                 rawTooltip = true,
-                rows = rowList,
+                rows = rows,
             })
 
             if o.syncKeys then
@@ -608,7 +608,7 @@ CUI.AtOptionsLogin(function()
         return C
     end
 
-    local function BuildSharedBarSettings(hostFrame, cursorY)
+    local function BuildSharedBarSettings(parent, cursorY)
         local W = CUI.Widgets
 
         ---------------------------------------------------------------
@@ -652,7 +652,7 @@ CUI.AtOptionsLogin(function()
             PickedBarCfg()[oyKey] = SettingOr(oyKey, 0) - py + ny
         end
         local function SUpdatePreviewAndResize() UpdatePreviewAndResize() end
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
         local visOnly = IsVisOnly()
         -- Row / section references for click-navigation
@@ -678,12 +678,12 @@ CUI.AtOptionsLogin(function()
             visOnly = visOnly,
             W = W,
         }
-        cursorY = mod.ABO_BuildBarVisibilityLayout(hostFrame, cursorY, context)
+        cursorY = mod.ABO_BuildBarVisibilityLayout(parent, cursorY, context)
 
         if not visOnly then
             local classColorBorderRow
             cursorY, iconsSectionHeader, textSectionHeader, keybindRow, chargesRow, classColorBorderRow =
-                mod.ABO_BuildBarAppearance(hostFrame, cursorY, context)
+                mod.ABO_BuildBarAppearance(parent, cursorY, context)
 
             -------------------------------------------------------------------
             --  CLICK NAVIGATION
@@ -772,7 +772,7 @@ CUI.AtOptionsLogin(function()
         return cursorY
     end
 
-    local function BuildBarDisplayPage(page, hostFrame, yOffset)
+    local function BuildBarDisplayPage(page, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
@@ -908,7 +908,7 @@ CUI.AtOptionsLogin(function()
         -------------------------------------------------------------------
         --  Build shared settings (single mode)
         -------------------------------------------------------------------
-        cursorY = BuildSharedBarSettings(hostFrame, cursorY)
+        cursorY = BuildSharedBarSettings(parent, cursorY)
 
         return math.abs(cursorY)
     end
@@ -920,7 +920,7 @@ CUI.AtOptionsLogin(function()
     ---------------------------------------------------------------------------
     --  Unlock Mode page  (opens CludesUI Unlock Mode overlay)
     ---------------------------------------------------------------------------
-    local function BuildUnlockPage(page, hostFrame, yOffset)
+    local function BuildUnlockPage(page, parent, yOffset)
         -- Defer to next frame so the page switch completes first
         C_Timer.After(0, function()
             if mod.OpenUnlockMode then mod.OpenUnlockMode() end
@@ -965,29 +965,29 @@ CUI.AtOptionsLogin(function()
         title = "Action Bars",
         description = "Configure visuals and behavior for your action bars.",
         pages = { PAGE_DISPLAY, PAGE_XPBAR, PAGE_MENUBAGSREP, PAGE_ANIMATIONS },
-        buildPage = function(page, hostFrame, yOffset)
+        buildPage = function(page, parent, yOffset)
             -- BuildBarDisplayPage calls ShowEditOverlay() unconditionally at build time, showing a
             -- real UIParent-parented overlay over the live action bars. A hidden search pre-build
             -- would flash it onscreen, so skip PAGE_DISPLAY here; it indexes on first visit.
             if CUI._prebuilding then
                 if page == PAGE_XPBAR then
-                    return mod.ABO_BuildXPBarPage(page, hostFrame, yOffset)
+                    return mod.ABO_BuildXPBarPage(page, parent, yOffset)
                 elseif page == PAGE_MENUBAGSREP then
-                    return mod.ABO_BuildMenuBagsRepPage(page, hostFrame, yOffset)
+                    return mod.ABO_BuildMenuBagsRepPage(page, parent, yOffset)
                 elseif page == PAGE_ANIMATIONS then
-                    return BuildAnimationsPage(page, hostFrame, yOffset)
+                    return BuildAnimationsPage(page, parent, yOffset)
                 end
                 return
             end
             if page ~= PAGE_DISPLAY then HideEditOverlay() end
             if page == PAGE_DISPLAY then
-                return BuildBarDisplayPage(page, hostFrame, yOffset)
+                return BuildBarDisplayPage(page, parent, yOffset)
             elseif page == PAGE_XPBAR then
-                return mod.ABO_BuildXPBarPage(page, hostFrame, yOffset)
+                return mod.ABO_BuildXPBarPage(page, parent, yOffset)
             elseif page == PAGE_MENUBAGSREP then
-                return mod.ABO_BuildMenuBagsRepPage(page, hostFrame, yOffset)
+                return mod.ABO_BuildMenuBagsRepPage(page, parent, yOffset)
             elseif page == PAGE_ANIMATIONS then
-                return BuildAnimationsPage(page, hostFrame, yOffset)
+                return BuildAnimationsPage(page, parent, yOffset)
             end
         end,
         getHeaderBuilder = function(page)

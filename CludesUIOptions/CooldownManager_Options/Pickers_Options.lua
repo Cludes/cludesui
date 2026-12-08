@@ -514,8 +514,8 @@ end
 local CUSTOM_SPELL_NOTE = { r = 0.9, g = 0.3, b = 0.3 }
 
 local function ShowCustomSpellIDPopup(barId, onAdded, withCharges)
-    local function SpellOf(textValue)
-        local spellRef = tonumber(textValue)
+    local function SpellOf(text)
+        local spellRef = tonumber(text)
         return spellRef and spellRef > 0 and math.floor(spellRef) or nil
     end
     CUI:ShowInputPopup({
@@ -535,8 +535,8 @@ local function ShowCustomSpellIDPopup(barId, onAdded, withCharges)
         -- "Show Charges" opt-in: a manually entered spell has no Blizzard charge
         -- frame, but its cast count can still be shown on request.
         checkbox = withCharges and CUI.L("Show Charges") or nil,
-        validate = function(textValue)
-            local spellRef = SpellOf(textValue)
+        validate = function(text)
+            local spellRef = SpellOf(text)
             if not spellRef then return CUI.L("Enter a valid spell ID") end
             if not C_Spell.GetSpellName(spellRef) then return CUI.L("Unknown spell ID") end
             -- Variant-aware, mirroring AddTrackedSpell's own dedup. An exact-only
@@ -553,8 +553,8 @@ local function ShowCustomSpellIDPopup(barId, onAdded, withCharges)
                 return CUI.L("Pick this spell from the spell list")
             end
         end,
-        onConfirm = function(textValue, showCharges)
-            local spellRef = SpellOf(textValue)
+        onConfirm = function(text, showCharges)
+            local spellRef = SpellOf(text)
             local sd = barId and mod.GetBarSpellData(barId)
             if sd then
                 if not sd.customSpellIDs then sd.customSpellIDs = {} end
@@ -648,11 +648,11 @@ local function ShowMarkerPopup(spec, barId, onAdded)
         _G[spec.name] = dialog
     end
 
-    local function SetDialogStatus(textValue, red, green, blue)
-        dialog._status:SetText(CUI.L(textValue))
+    local function SetDialogStatus(text, red, green, blue)
+        dialog._status:SetText(CUI.L(text))
         dialog._status:SetTextColor(red or 1, green or 0.3, blue or 0.3, 1)
         if dialog._statusTimer then dialog._statusTimer:Cancel() end
-        if textValue ~= "" then
+        if text ~= "" then
             dialog._statusTimer = C_Timer.NewTimer(2.5, function() dialog._status:SetText("") end)
         end
     end

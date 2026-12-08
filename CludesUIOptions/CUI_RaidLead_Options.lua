@@ -18,17 +18,17 @@ CUI.AtOptionsLogin(function()
         end
     end
 
-    local function BuildPage(_, hostFrame, yOffset)
+    local function BuildPage(_, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
 
         CUI:ClearContentHeader()
 
-        _, height = W:SectionHeader(hostFrame, "RAID GROUPS", cursorY)
+        _, height = W:SectionHeader(parent, "RAID GROUPS", cursorY)
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Sort by Role",
             buttonText = "Sort",
@@ -45,7 +45,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Put Everyone Back",
             buttonText = "Undo",
@@ -62,17 +62,17 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "label",
             text = "Melee and ranged are told apart by class, which is a guess for Druids, Shamans and Hunters. Results print in chat.",
         }, { type = "label", text = "" })
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "INVITES", cursorY)
+        _, height = W:SectionHeader(parent, "INVITES", cursorY)
         cursorY = cursorY - height
 
         local inv = mod.InviteSettings()
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "input",
             text = "Roster",
             inputWidth = 220,
@@ -90,7 +90,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "input",
             text = "Assistants",
             inputWidth = 220,
@@ -108,7 +108,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Promote Assistants When They Join",
             tooltip = "While you lead the raid, everyone on the assistants list is promoted as they join.",
@@ -117,11 +117,11 @@ CUI.AtOptionsLogin(function()
         }, { type = "label", text = "" })
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "READY CHECK", cursorY)
+        _, height = W:SectionHeader(parent, "READY CHECK", cursorY)
         cursorY = cursorY - height
 
         local rc = mod.ReadyCheckSettings()
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Gear and Cooldown Check",
             tooltip = "On every ready check, CludesUI users report their durability, item level, missing enchants and raid cooldowns that are not ready. The leader and assistants see a list.",
@@ -139,7 +139,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "See Your Own Report",
             buttonText = "Show",
@@ -155,10 +155,10 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "BREAK TIMER", cursorY)
+        _, height = W:SectionHeader(parent, "BREAK TIMER", cursorY)
         cursorY = cursorY - height
         local bt = mod.BreakSettings()
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Break Timers",
             tooltip = "When the leader or an assistant starts a break, a bar counts it down for every CludesUI user in the group. Move it in Edit Layout.",
@@ -172,7 +172,7 @@ CUI.AtOptionsLogin(function()
             setValue = function(val) bt.sound = val and true or false end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Start a Break",
             buttonText = "5 min",
@@ -189,10 +189,10 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "KICK ROTATION", cursorY)
+        _, height = W:SectionHeader(parent, "KICK ROTATION", cursorY)
         cursorY = cursorY - height
         local ks = mod.KickSettings()
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Kick Rotation",
             tooltip = "Shows whose interrupt is next. The order comes from an intstart / intend block in the boss's note (one line of names per rotation), or the Kick Order below for other fights. Each cast of the tracked unit moves the turn on.",
@@ -208,7 +208,7 @@ CUI.AtOptionsLogin(function()
             setValue = function(val) ks.unit = val end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "input",
             text = "Kick Order",
             inputWidth = 160,
@@ -216,7 +216,7 @@ CUI.AtOptionsLogin(function()
             placeholder = "Alice Bob Carol",
             tooltip = "Names in kick order, separated by spaces, for fights without a note block. Nicknames work.",
             getValue = function() return ks.order end,
-            setValue = function(textValue) ks.order = (textValue or ""):match("^%s*(.-)%s*$") end,
+            setValue = function(text) ks.order = (text or ""):match("^%s*(.-)%s*$") end,
         }, {
             type = "labeledButton",
             text = "Preview",
@@ -226,7 +226,7 @@ CUI.AtOptionsLogin(function()
             onClick = function() mod.PreviewKicks() end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Sound on Your Turn",
             tooltip = "Plays a sound when it is your turn.",
@@ -235,10 +235,10 @@ CUI.AtOptionsLogin(function()
         }, { type = "label", text = "" })
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "VERSIONS", cursorY)
+        _, height = W:SectionHeader(parent, "VERSIONS", cursorY)
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Check CludesUI Versions",
             buttonText = "Check",
@@ -262,7 +262,7 @@ CUI.AtOptionsLogin(function()
         CUI:RefreshPage(true)
     end
 
-    local function BuildTrackingPage(_, hostFrame, yOffset)
+    local function BuildTrackingPage(_, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
@@ -270,9 +270,9 @@ CUI.AtOptionsLogin(function()
 
         CUI:ClearContentHeader()
 
-        _, height = W:SectionHeader(hostFrame, "IMMUNITIES ON YOU", cursorY)
+        _, height = W:SectionHeader(parent, "IMMUNITIES ON YOU", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Immunities on You",
             tooltip = "Icons for Divine Shield, Blessing of Protection, Blessing of Spellwarding, Ice Block, Aspect of the Turtle and Cloak of Shadows while they are on you. Works in combat. Move it in Edit Layout.",
@@ -299,7 +299,7 @@ CUI.AtOptionsLogin(function()
             local num = C_Spell.GetSpellName(ident)
             extra[#extra + 1] = (type(num) == "string" and num or "Spell") .. " (" .. ident .. ")"
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "input",
             text = "Add an Immunity",
             inputStyle = "popup",
@@ -307,8 +307,8 @@ CUI.AtOptionsLogin(function()
             inputWidth = 110,
             tooltip = "The spell ID of another immunity buff to show.",
             getValue = function() return "" end,
-            setValue = function(textValue)
-                local ident = tonumber(textValue)
+            setValue = function(text)
+                local ident = tonumber(text)
                 if ident and ident > 0 then
                     table.insert(im.extra, math.floor(ident))
                     mod.RefreshImmunities()
@@ -328,7 +328,7 @@ CUI.AtOptionsLogin(function()
         } or { type = "label", text = "" })
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "AURA GLOWS", cursorY)
+        _, height = W:SectionHeader(parent, "AURA GLOWS", cursorY)
         cursorY = cursorY - height
         local ag = mod.AuraGlowSettings()
         local glowNames = {}
@@ -336,7 +336,7 @@ CUI.AtOptionsLogin(function()
             local num = C_Spell.GetSpellName(ident)
             glowNames[#glowNames + 1] = (type(num) == "string" and num or "Spell") .. " (" .. ident .. ")"
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Aura Glows",
             tooltip = "While an aura you add here is on you, its icon shows with a glowing border and its time. Works in boss fights. Changes apply out of combat. Move it in Edit Layout.",
@@ -358,7 +358,7 @@ CUI.AtOptionsLogin(function()
             end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "input",
             text = "Add an Aura",
             inputStyle = "popup",
@@ -366,8 +366,8 @@ CUI.AtOptionsLogin(function()
             inputWidth = 110,
             tooltip = "The spell ID of a buff or debuff to glow for. Several, separated by commas or spaces, work too.",
             getValue = function() return "" end,
-            setValue = function(textValue)
-                for _, ident in ipairs(mod.ParseSpellIDs(textValue)) do
+            setValue = function(text)
+                for _, ident in ipairs(mod.ParseSpellIDs(text)) do
                     table.insert(ag.spells, ident)
                 end
                 mod.RebuildAuraGlows()
@@ -386,14 +386,14 @@ CUI.AtOptionsLogin(function()
         } or { type = "label", text = "" })
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "GROUP HELPERS", cursorY)
+        _, height = W:SectionHeader(parent, "GROUP HELPERS", cursorY)
         cursorY = cursorY - height
         local hs = mod.HelperSettings()
         local function HSet(key, val)
             hs[key] = val and true or false
             mod.RefreshHelpers()
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Feast and Cauldron Alerts",
             tooltip = "A chat line naming who dropped a feast, cauldron, Soulwell or repair bot. Only drops by CludesUI users are seen: the game shows addons no one else's casts.",
@@ -407,7 +407,7 @@ CUI.AtOptionsLogin(function()
             setValue = function(val) HSet("dropSound", val) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Gateway Usable",
             tooltip = "Gateway usable shows while you are close enough to a warlock's Demonic Gateway to click it. Move it in Edit Layout.",
@@ -422,9 +422,9 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "BOSS PACE", cursorY)
+        _, height = W:SectionHeader(parent, "BOSS PACE", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Boss Pace",
             tooltip = "A bar with the boss's health and a marker for where it should be to kill it in your target time: green while ahead, red while behind. The pace is a straight line, so phases and intermissions throw it off. Move it in Edit Layout.",
@@ -438,25 +438,25 @@ CUI.AtOptionsLogin(function()
             inputWidth = 160,
             tooltip = "The boss's name as the game shows it at the pull. Set its target kill time below.",
             getValue = function() return "" end,
-            setValue = function(textValue)
-                textValue = textValue and textValue:match("^%s*(.-)%s*$") or ""
-                if textValue ~= "" then
-                    table.insert(pace.targets, { boss = textValue, seconds = 300 })
+            setValue = function(text)
+                text = text and text:match("^%s*(.-)%s*$") or ""
+                if text ~= "" then
+                    table.insert(pace.targets, { boss = text, seconds = 300 })
                     Refresh()
                 end
             end,
         })
         cursorY = cursorY - height
         for idx, t in ipairs(pace.targets) do
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "input",
                 text = t.boss .. ": Target Kill Time",
                 inputWidth = 80,
                 placeholder = "5:00",
                 tooltip = "Minutes and seconds, like 5:30. Press Enter to save.",
                 getValue = function() return mod.FormatDuration(t.seconds) end,
-                setValue = function(textValue)
-                    local s = mod.ParseDuration(textValue)
+                setValue = function(text)
+                    local s = mod.ParseDuration(text)
                     if s and s > 0 then t.seconds = s end
                 end,
             }, {
@@ -468,7 +468,7 @@ CUI.AtOptionsLogin(function()
                 onClick = function() mod.StartPace(t.boss, t.seconds) end,
             })
             cursorY = cursorY - height
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "labeledButton",
                 text = "Remove " .. t.boss,
                 buttonText = "Remove",
@@ -483,9 +483,9 @@ CUI.AtOptionsLogin(function()
 
         if mod.TimelineSettings then
             local tl = mod.TimelineSettings()
-            _, height = W:SectionHeader(hostFrame, "BOSS TIMELINES", cursorY)
+            _, height = W:SectionHeader(parent, "BOSS TIMELINES", cursorY)
             cursorY = cursorY - height
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Upcoming Ability Bars",
                 tooltip = "During a Midnight raid boss, the next abilities as countdown bars, colored by kind of mechanic. Each phase runs from when it really began, read from the boss's timeline; phases still to come are estimates, shown faded. Move them in Edit Layout.",
@@ -499,7 +499,7 @@ CUI.AtOptionsLogin(function()
                 setValue = function(val) tl.alerts = val and true or false end,
             })
             cursorY = cursorY - height
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Only My Role",
                 tooltip = "Bars and the timeline window show only the mechanics for your role: raid damage and soaks for healers, tankbusters and frontals for tanks.",
@@ -513,7 +513,7 @@ CUI.AtOptionsLogin(function()
                 setValue = function(val) tl.tts = val and true or false end,
             })
             cursorY = cursorY - height
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Bars Shown",
                 tooltip = "How many bars show at once.",
@@ -535,7 +535,7 @@ CUI.AtOptionsLogin(function()
                 setValue = function(val) tl.ahead = math.floor(val + 0.5) end,
             })
             cursorY = cursorY - height
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "labeledButton",
                 text = "Boss Timeline Window",
                 buttonText = "Open",
@@ -555,24 +555,24 @@ CUI.AtOptionsLogin(function()
         return math.abs(cursorY)
     end
 
-    local function BuildNicknamesPage(_, hostFrame, yOffset)
+    local function BuildNicknamesPage(_, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
 
         CUI:ClearContentHeader()
 
-        _, height = W:SectionHeader(hostFrame, "NICKNAMES", cursorY)
+        _, height = W:SectionHeader(parent, "NICKNAMES", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "input",
             text = "Your Nickname",
             inputWidth = 160,
             placeholder = "Nickname",
             tooltip = "Sent to your guild when you log in and to your group when it changes. Other CludesUI users see it on their raid and unit frames. Press Enter to save.",
             getValue = function() return mod.MyNickname() end,
-            setValue = function(textValue)
-                mod.SetMyNickname(textValue)
+            setValue = function(text)
+                mod.SetMyNickname(text)
                 Refresh()
             end,
         }, {
@@ -583,7 +583,7 @@ CUI.AtOptionsLogin(function()
             setValue = function(val) CludesUIDB.cuiNicknamesOff = not val or nil end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Paste Nicknames",
             buttonText = "Paste",
@@ -617,8 +617,8 @@ CUI.AtOptionsLogin(function()
         if CUI._mainFrame and CUI._mainFrame:IsShown() then Redraw() end
     end
 
-    local function Summary(textValue)
-        local entries, skipped = mod.NoteParser.Parse(textValue or "", function(ident)
+    local function Summary(note)
+        local entries, skipped = mod.NoteParser.Parse(note or "", function(ident)
             local num = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(ident)
             return type(num) == "string" and num or nil
         end)
@@ -629,7 +629,7 @@ CUI.AtOptionsLogin(function()
         return text
     end
 
-    local function BuildRemindersPage(_, hostFrame, yOffset)
+    local function BuildRemindersPage(_, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
@@ -637,10 +637,10 @@ CUI.AtOptionsLogin(function()
 
         CUI:ClearContentHeader()
 
-        _, height = W:SectionHeader(hostFrame, "REMINDERS", cursorY)
+        _, height = W:SectionHeader(parent, "REMINDERS", cursorY)
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Encounter Reminders",
             tooltip = "When a boss is pulled, its note's lines for you appear before their time with a countdown. Move them in Edit Layout.",
@@ -655,7 +655,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Show Seconds Before",
             tooltip = "How many seconds early a reminder shows.",
@@ -683,7 +683,7 @@ CUI.AtOptionsLogin(function()
             soundValues[f] = f:gsub("%.%a+$", ""):gsub("(%l)(%u)", "%1 %2")
             soundOrder[#soundOrder + 1] = f
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Speak Reminders",
             tooltip = "Reads each reminder aloud with the game's text to speech voice.",
@@ -703,10 +703,10 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "BOSS NOTES", cursorY)
+        _, height = W:SectionHeader(parent, "BOSS NOTES", cursorY)
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "input",
             text = "Add a Boss",
             inputStyle = "popup",
@@ -714,10 +714,10 @@ CUI.AtOptionsLogin(function()
             inputWidth = 160,
             tooltip = 'The boss\'s name as the game shows it at the pull. Use "any" for a note that runs on every boss.',
             getValue = function() return "" end,
-            setValue = function(textValue)
-                textValue = textValue and textValue:match("^%s*(.-)%s*$") or ""
-                if textValue == "" then return end
-                table.insert(r.notes, { boss = textValue, text = "" })
+            setValue = function(text)
+                text = text and text:match("^%s*(.-)%s*$") or ""
+                if text == "" then return end
+                table.insert(r.notes, { boss = text, text = "" })
                 Redraw()
             end,
         }, {
@@ -728,9 +728,9 @@ CUI.AtOptionsLogin(function()
 
         for idx, note in ipairs(r.notes) do
             _, height =
-                W:SectionHeader(hostFrame, note.boss:upper() .. "  -  " .. Summary(note.text), cursorY)
+                W:SectionHeader(parent, note.boss:upper() .. "  -  " .. Summary(note.text), cursorY)
             cursorY = cursorY - height
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "labeledButton",
                 text = "Paste or Replace the Note",
                 buttonText = "Paste",
@@ -761,7 +761,7 @@ CUI.AtOptionsLogin(function()
                 end,
             })
             cursorY = cursorY - height
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "labeledButton",
                 text = "Send to the Group",
                 buttonText = "Send",
@@ -783,11 +783,11 @@ CUI.AtOptionsLogin(function()
 
         local sharedAny = next(mod.sharedNotes)
         if sharedAny then
-            _, height = W:SectionHeader(hostFrame, "SENT BY THE RAID LEADER (THIS SESSION)", cursorY)
+            _, height = W:SectionHeader(parent, "SENT BY THE RAID LEADER (THIS SESSION)", cursorY)
             cursorY = cursorY - height
             for boss, s in pairs(mod.sharedNotes) do
                 _, height = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     { type = "label", text = boss .. ", from " .. s.from .. ": " .. Summary(s.text) },
                     {
@@ -836,7 +836,7 @@ CUI.AtOptionsLogin(function()
         return "Spell " .. ident
     end
 
-    local function BuildSoundsPage(_, hostFrame, yOffset)
+    local function BuildSoundsPage(_, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
@@ -844,10 +844,10 @@ CUI.AtOptionsLogin(function()
 
         CUI:ClearContentHeader()
 
-        _, height = W:SectionHeader(hostFrame, "AURA SOUNDS", cursorY)
+        _, height = W:SectionHeader(parent, "AURA SOUNDS", cursorY)
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "input",
             text = "Add a Spell ID",
             inputStyle = "popup",
@@ -855,8 +855,8 @@ CUI.AtOptionsLogin(function()
             inputWidth = 110,
             tooltip = "The spell ID of a buff or debuff that lands on you. It plays a siren when applied; change that below. The game plays these itself, so they work in boss fights.",
             getValue = function() return "" end,
-            setValue = function(textValue)
-                local ident = tonumber(textValue)
+            setValue = function(text)
+                local ident = tonumber(text)
                 if not ident or ident <= 0 then return end
                 entries[#entries + 1] =
                     { id = math.floor(ident), when = "added", sound = "WarningSiren.ogg", on = true }
@@ -867,9 +867,9 @@ CUI.AtOptionsLogin(function()
 
         for idx, entry in ipairs(entries) do
             local name = SpellName(entry.id)
-            _, height = W:SectionHeader(hostFrame, name:upper(), cursorY)
+            _, height = W:SectionHeader(parent, name:upper(), cursorY)
             cursorY = cursorY - height
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Play a Sound for " .. name,
                 tooltip = "Spell ID " .. entry.id,
@@ -890,7 +890,7 @@ CUI.AtOptionsLogin(function()
                 end,
             })
             cursorY = cursorY - height
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Sound",
                 values = soundValues,
@@ -921,12 +921,12 @@ CUI.AtOptionsLogin(function()
         title = "Raid Lead",
         description = "Tools for raid leaders: sort or split the raid, and sounds for auras on you.",
         pages = { PAGE, PAGE_REMINDERS, PAGE_TRACKING, PAGE_SOUNDS, PAGE_NICKNAMES },
-        buildPage = function(page, hostFrame, yOffset)
-            if page == PAGE then return BuildPage(page, hostFrame, yOffset) end
-            if page == PAGE_REMINDERS then return BuildRemindersPage(page, hostFrame, yOffset) end
-            if page == PAGE_TRACKING then return BuildTrackingPage(page, hostFrame, yOffset) end
-            if page == PAGE_NICKNAMES then return BuildNicknamesPage(page, hostFrame, yOffset) end
-            if page == PAGE_SOUNDS then return BuildSoundsPage(page, hostFrame, yOffset) end
+        buildPage = function(page, parent, yOffset)
+            if page == PAGE then return BuildPage(page, parent, yOffset) end
+            if page == PAGE_REMINDERS then return BuildRemindersPage(page, parent, yOffset) end
+            if page == PAGE_TRACKING then return BuildTrackingPage(page, parent, yOffset) end
+            if page == PAGE_NICKNAMES then return BuildNicknamesPage(page, parent, yOffset) end
+            if page == PAGE_SOUNDS then return BuildSoundsPage(page, parent, yOffset) end
         end,
     })
 end)

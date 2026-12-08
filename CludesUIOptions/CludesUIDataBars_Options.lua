@@ -647,13 +647,13 @@ CUI.AtOptionsLogin(function()
 
             local menuH = 4
             local barList = mod.BarsInOrder()
-            local rowList = dropMenu._rows
+            local rows = dropMenu._rows
             for position = 1, #barList do
                 local bar = barList[position]
-                local entry = rowList[position]
+                local entry = rows[position]
                 if not entry then
                     entry = dropMenu._makeRow()
-                    rowList[position] = entry
+                    rows[position] = entry
                 end
                 entry._bar = bar
                 entry._isSel = rowConf ~= nil and bar.id == rowConf.id
@@ -665,8 +665,8 @@ CUI.AtOptionsLogin(function()
                 entry:Show()
                 menuH = menuH + ITEM_H
             end
-            for position = #barList + 1, #rowList do
-                rowList[position]:Hide()
+            for position = #barList + 1, #rows do
+                rows[position]:Hide()
             end
 
             local div = dropMenu._div
@@ -1234,7 +1234,7 @@ CUI.AtOptionsLogin(function()
                 local ROW_H2 = 24
                 dropMenu = MenuShell(150)
                 local rowY = -3
-                local function AddRow(textValue, onClick)
+                local function AddRow(text, onClick)
                     local row = CreateFrame("Button", nil, dropMenu)
                     row:SetHeight(ROW_H2)
                     row:SetPoint("TOPLEFT", dropMenu, "TOPLEFT", 1, rowY)
@@ -1244,7 +1244,7 @@ CUI.AtOptionsLogin(function()
                     highlight:SetColorTexture(1, 1, 1, 0.08)
                     local labelFS = CUI.MakeFont(row, 11, nil, 1, 1, 1, 0.9)
                     labelFS:SetPoint("LEFT", row, "LEFT", 10, 0)
-                    labelFS:SetText(textValue)
+                    labelFS:SetText(text)
                     row:SetScript("OnClick", function()
                         dropMenu:Hide()
                         onClick()
@@ -1427,9 +1427,9 @@ CUI.AtOptionsLogin(function()
                 CloseOnOutsideClick(dropMenu)
                 _edbMenus.add = dropMenu
             end
-            local rowList = dropMenu._rows
-            for i = 1, #rowList do
-                local entry = rowList[i]
+            local rows = dropMenu._rows
+            for i = 1, #rows do
+                local entry = rows[i]
                 local typeKey = entry._typeKey
                 -- Types already on this bar render dimmed -- still fully clickable
                 -- (duplicates are legal), just an at-a-glance cue for what the bar is
@@ -1504,14 +1504,14 @@ CUI.AtOptionsLogin(function()
     ---------------------------------------------------------------------------
     --  Page body
     ---------------------------------------------------------------------------
-    local function BuildDataBarsPage(page, hostFrame, yOffset)
+    local function BuildDataBarsPage(page, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height, heading
         local row
 
-        hostFrame._showRowDivider = true
-        hostFrame._edbClickTargets = {}
+        parent._showRowDivider = true
+        parent._edbClickTargets = {}
 
         -------------------------------------------------------------------
         --  Click navigation (preview segments -> block sections). The map
@@ -1535,7 +1535,7 @@ CUI.AtOptionsLogin(function()
         end
 
         local function NavigateToSetting(barKey)
-            local targets = hostFrame._edbClickTargets
+            local targets = parent._edbClickTargets
             if not targets then return end
             local m = targets[barKey]
             if not m or not m.section or not m.target then return end
@@ -1568,7 +1568,7 @@ CUI.AtOptionsLogin(function()
         -- onPageCacheRestore too, the way _edbStripRelayout is.
         local function RearmHeldGlow()
             if not _edbHeldGlowKey then return end
-            local targets = hostFrame._edbClickTargets
+            local targets = parent._edbClickTargets
             local m = targets and targets[_edbHeldGlowKey]
             -- Absent from this build (another bar is selected): keep the key so
             -- coming back re-arms. Only a satisfied predicate retires it.
@@ -1613,16 +1613,16 @@ CUI.AtOptionsLogin(function()
         if not rowConf then
             local PADC = CUI.CONTENT_PAD
             if not PADC then PADC = 10 end
-            local hostW = hostFrame:GetWidth() - PADC * 2
+            local hostW = parent:GetWidth() - PADC * 2
             local gap = 12
             local cw = floor((hostW - gap) / 2)
             local ch = 76
             local hostH = 40 + ch * 2 + gap + 10
             -- Explicit size + single TOPLEFT anchor (search contract); the
             -- host doubles as a search pseudo-section.
-            local host = CreateFrame("Frame", nil, hostFrame)
+            local host = CreateFrame("Frame", nil, parent)
             Pix.Size(host, hostW, hostH)
-            Pix.Point(host, "TOPLEFT", hostFrame, "TOPLEFT", PADC, cursorY)
+            Pix.Point(host, "TOPLEFT", parent, "TOPLEFT", PADC, cursorY)
             host._isSectionHeader = true
             host._sectionName = "Create New DataBar"
             local hintText = CUI.MakeFont(host, 13, nil, 1, 1, 1, 0.55)
@@ -1659,7 +1659,7 @@ CUI.AtOptionsLogin(function()
         do
             local BTN_W, BTN_H = 150, 26
             local segment = CUI.BuildSegmentedControl({
-                parent = hostFrame,
+                parent = parent,
                 keys = { "auto", "even" },
                 labels = { auto = "Auto Sized", even = "Even Split" },
                 width = BTN_W * 2,
@@ -1673,14 +1673,14 @@ CUI.AtOptionsLogin(function()
                     FullRefresh()
                 end,
             })
-            segment:SetPoint("TOP", hostFrame, "TOP", 0, cursorY)
+            segment:SetPoint("TOP", parent, "TOP", 0, cursorY)
             cursorY = cursorY - (BTN_H + 15)
         end
 
         -------------------------------------------------------------------
         --  BAR SETTINGS
         -------------------------------------------------------------------
-        heading, height = W:SectionHeader(hostFrame, "BAR SETTINGS", cursorY)
+        heading, height = W:SectionHeader(parent, "BAR SETTINGS", cursorY)
         cursorY = cursorY - height
         -- The Move in Unlock Mode button on the selected bar's first section:
         -- the key is read at the click, so it highlights the bar the selector shows.
@@ -1696,7 +1696,7 @@ CUI.AtOptionsLogin(function()
         local visRow
         visRow, height = CUI.BuildVisibilityRow(
             W,
-            hostFrame,
+            parent,
             cursorY,
             {
                 getStore = function() return mod.GetBar(barId) end,
@@ -1757,7 +1757,7 @@ CUI.AtOptionsLogin(function()
 
         -- Orientation | Theme (inline cog = CludesUI Backdrop Dim)
         local themeRow
-        themeRow, height = W:DualRow(hostFrame, cursorY, {
+        themeRow, height = W:DualRow(parent, cursorY, {
             type = "segmented",
             text = "Orientation",
             tooltip = "Horizontal bars lay blocks left to right; vertical bars stack them top to bottom.",
@@ -1906,7 +1906,7 @@ CUI.AtOptionsLogin(function()
         -- Bar Opacity drives BOTH styles: the Modern flat color's alpha or
         -- the CludesUI shell's backdrop dim, whichever is active.
         local opacityRow
-        opacityRow, height = W:DualRow(hostFrame, cursorY, {
+        opacityRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Bar Opacity",
             min = 0,
@@ -1985,7 +1985,7 @@ CUI.AtOptionsLogin(function()
         else
             lenLabel, fullLabel, thickLabel = "Width", "Full Screen Width", "Height"
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = fullLabel,
             tooltip = "Sizes the bar to the full screen extent along its axis.",
@@ -2027,7 +2027,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         -- Width | Height (length + thickness in screen terms)
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = lenLabel,
             min = 100,
@@ -2066,7 +2066,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, scaleCfg, hoverBlocksCfg)
+        _, height = W:DualRow(parent, cursorY, scaleCfg, hoverBlocksCfg)
         cursorY = cursorY - height
 
         -- Bar deletion lives in the selector dropdown's inline delete -- no
@@ -2110,7 +2110,7 @@ CUI.AtOptionsLogin(function()
             if not typeLabel then typeLabel = block.type end
 
             local secHdr
-            secHdr, height = W:SectionHeader(hostFrame, string.upper(CUI.L(typeLabel)), cursorY)
+            secHdr, height = W:SectionHeader(parent, string.upper(CUI.L(typeLabel)), cursorY)
             cursorY = cursorY - height
 
             -- Bar-level sizing owns all widths now (Auto Sized / Even Split toggle at
@@ -2127,7 +2127,7 @@ CUI.AtOptionsLogin(function()
                 else
                     gapLLabel, gapRLabel = "Left Gap", "Right Gap"
                 end
-                sizingRow, height = W:DualRow(hostFrame, cursorY, {
+                sizingRow, height = W:DualRow(parent, cursorY, {
                     type = "slider",
                     text = gapLLabel,
                     min = 0,
@@ -2164,7 +2164,7 @@ CUI.AtOptionsLogin(function()
             end
             if barMode == "auto" then
                 local fillRow
-                fillRow, height = W:DualRow(hostFrame, cursorY, {
+                fillRow, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Set as 'Fill Remaining Space' Block",
                     tooltip = "Stretches this block to absorb the space the sized blocks leave over; exactly one block per bar fills.",
@@ -2205,7 +2205,7 @@ CUI.AtOptionsLogin(function()
                 }
             end
 
-            hostFrame._edbClickTargets["block:" .. blockId] =
+            parent._edbClickTargets["block:" .. blockId] =
                 { section = secHdr, target = sizingRow or secHdr }
 
             -- Text Align + X/Y offsets (skipped for spacers)
@@ -2256,7 +2256,7 @@ CUI.AtOptionsLogin(function()
                     }
                 end
                 local alignRow
-                alignRow, height = W:DualRow(hostFrame, cursorY, alignLeftCfg, {
+                alignRow, height = W:DualRow(parent, cursorY, alignLeftCfg, {
                     type = "slider",
                     text = "Content Scale",
                     min = 50,
@@ -2530,7 +2530,7 @@ CUI.AtOptionsLogin(function()
             else
                 bgRightCfg = colorCfg
             end
-            bgRow, height = W:DualRow(hostFrame, cursorY, {
+            bgRow, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Block Background",
                 tooltip = "Tints this block's slot with its own color.",
@@ -2875,7 +2875,7 @@ CUI.AtOptionsLogin(function()
                 if block.type == "travel" and CUI.IS_FOREVER then
                     travelIconCfg = iconColorCfg
                 else
-                    _, height = W:DualRow(hostFrame, cursorY, iconColorCfg, iconRowRight)
+                    _, height = W:DualRow(parent, cursorY, iconColorCfg, iconRowRight)
                     cursorY = cursorY - height
                 end
             end
@@ -3698,7 +3698,7 @@ CUI.AtOptionsLogin(function()
             for keyName = 1, #typeRowList, 2 do
                 local rightCfg = typeRowList[keyName + 1]
                 if not rightCfg then rightCfg = { type = "label", text = "" } end
-                row, height = W:DualRow(hostFrame, cursorY, typeRowList[keyName], rightCfg)
+                row, height = W:DualRow(parent, cursorY, typeRowList[keyName], rightCfg)
                 cursorY = cursorY - height
                 -- Travel: the first three rows hold the click dropdowns on their left.
                 if travelClickDD and keyName <= 5 then
@@ -3726,7 +3726,7 @@ CUI.AtOptionsLogin(function()
                     regionFrame._control = dropdown
                     regionFrame._lastInline = nil
                     if refresh then CUI.RegisterWidgetRefresh(refresh) end
-                    hostFrame._edbClickTargets["block:" .. blockId .. ":resources"] =
+                    parent._edbClickTargets["block:" .. blockId .. ":resources"] =
                         { section = secHdr, target = row, slotSide = "left" }
                 end
                 -- Latency: the Show Icon toggle rides this row's right slot and
@@ -3745,7 +3745,7 @@ CUI.AtOptionsLogin(function()
                 -- k == 1 IS the Currency dropdown: it heads the currency
                 -- typeRows built above. Prepend a row there and retarget here.
                 if block.type == "currency" and keyName == 1 then
-                    hostFrame._edbClickTargets["block:" .. blockId .. ":currency"] = {
+                    parent._edbClickTargets["block:" .. blockId .. ":currency"] = {
                         section = secHdr,
                         target = row,
                         slotSide = "left",
@@ -3762,7 +3762,7 @@ CUI.AtOptionsLogin(function()
                 -- clicking its placeholder on the live bar lands on the picker,
                 -- which pulses until it is filled in.
                 if block.type == "ldb" and keyName == 1 then
-                    hostFrame._edbClickTargets["block:" .. blockId .. ":ldb"] = {
+                    parent._edbClickTargets["block:" .. blockId .. ":ldb"] = {
                         section = secHdr,
                         target = row,
                         slotSide = "left",
@@ -3770,7 +3770,7 @@ CUI.AtOptionsLogin(function()
                     }
                 end
                 if block.type == "location" and keyName == 1 then
-                    hostFrame._edbClickTargets["block:" .. blockId .. ":maxwidth"] = {
+                    parent._edbClickTargets["block:" .. blockId .. ":maxwidth"] = {
                         section = secHdr,
                         target = row,
                         slotSide = "right",
@@ -4040,7 +4040,7 @@ CUI.AtOptionsLogin(function()
                     end
                 end
                 local mmRow
-                mmRow, height = W:DualRow(hostFrame, cursorY, {
+                mmRow, height = W:DualRow(parent, cursorY, {
                     type = "dropdown",
                     text = "Menu Elements",
                     tooltip = "Which micro menu buttons this block shows, and their order.",
@@ -4091,7 +4091,7 @@ CUI.AtOptionsLogin(function()
                 end
 
                 local notesRow
-                notesRow, height = W:DualRow(hostFrame, cursorY, {
+                notesRow, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Show Guild Notes",
                     tooltip = "Shows each online member's public note after their name in the Guild tooltip.",
@@ -4141,7 +4141,7 @@ CUI.AtOptionsLogin(function()
         -- on BOTH the preview segment and the live bar slot. Poll watcher is parented
         -- to the page wrapper, so it stops (and clears) when the page hides.
         if #blockHoverRegions > 0 and not CUI._prebuilding then
-            local watcher = CreateFrame("Frame", nil, hostFrame)
+            local watcher = CreateFrame("Frame", nil, parent)
             watcher:SetSize(1, 1)
             local acc = 0
             local curHL
@@ -4163,7 +4163,7 @@ CUI.AtOptionsLogin(function()
                 acc = acc + elapsed
                 if acc < 0.1 then return end
                 acc = 0
-                if not hostFrame:GetTop() or not hostFrame:IsMouseOver() then
+                if not parent:GetTop() or not parent:IsMouseOver() then
                     SetHighlight(nil)
                     return
                 end
@@ -4190,7 +4190,7 @@ CUI.AtOptionsLogin(function()
         end
 
         -- Adding blocks lives in the preview strip's "+" tile only -- no body section.
-        W:Spacer(hostFrame, cursorY, 20)
+        W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - 20
 
         -- Every click target of this build is registered by now. Same settle delay the
@@ -4199,9 +4199,9 @@ CUI.AtOptionsLogin(function()
         if not CUI._prebuilding then
             -- A kept page wrapper dressed again by a newer build by then holds
             -- that build's rows, and that build re-arms on its own.
-            local gen = Pool.Gen(hostFrame)
+            local gen = Pool.Gen(parent)
             C_Timer.After(0.05, function()
-                if Pool.Gen(hostFrame) ~= gen then return end
+                if Pool.Gen(parent) ~= gen then return end
                 RearmHeldGlow()
             end)
         end
@@ -4257,7 +4257,7 @@ CUI.AtOptionsLogin(function()
         title = "Info Bar",
         description = "User-created info bars: clock, gold, XP, micro menu and more.",
         pages = { PAGE_DATABARS },
-        buildPage = function(page, hostFrame, yOffset) return BuildDataBarsPage(page, hostFrame, yOffset) end,
+        buildPage = function(page, parent, yOffset) return BuildDataBarsPage(page, parent, yOffset) end,
         getHeaderBuilder = function(page)
             if page == PAGE_DATABARS then return _edbHeaderBuilder end
             return nil

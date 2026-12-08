@@ -41,7 +41,7 @@ local function CastTextSync(region, label, sizeKey, sizeDefault, colorKey, fitKe
     })
 end
 
-function mod.UFO_BuildCastBarSection(hostFrame, cursorY, context)
+function mod.UFO_BuildCastBarSection(parent, cursorY, context)
     local environ = mod._UFO_OptEnv
     local GROUP_ORDER, Pix, RegisterWidgetRefresh, RebuildAndReload =
         environ.GROUP_UNIT_ORDER, environ.PP, environ.RegisterWidgetRefresh, environ.ReloadAndUpdate
@@ -69,7 +69,7 @@ function mod.UFO_BuildCastBarSection(hostFrame, cursorY, context)
     --  CAST BAR
     -------------------------------------------------------------------
     local sharedCastHeader
-    sharedCastHeader, height = W:SectionHeader(hostFrame, "CAST BAR", cursorY)
+    sharedCastHeader, height = W:SectionHeader(parent, "CAST BAR", cursorY)
     cursorY = cursorY - height
 
     -- Helper: get/set castbar visibility per unit
@@ -129,7 +129,7 @@ function mod.UFO_BuildCastBarSection(hostFrame, cursorY, context)
         -- through the panel's own widget path; a transparent button over the row
         -- click-throughs to Resource & Cast Bars > Cast Bar (accent "click here").
         local hintRow
-        hintRow, height = W:DualRow(hostFrame, cursorY, { type = "label", text = hintText }, nil) -- cui-style: allow dualrow-nil
+        hintRow, height = W:DualRow(parent, cursorY, { type = "label", text = hintText }, nil) -- cui-style: allow dualrow-nil
         if not CUI._prebuilding then
             -- Labels are single-line by default; wrap this hint inside the full-width
             -- row so "click here" stays on screen.
@@ -169,7 +169,7 @@ function mod.UFO_BuildCastBarSection(hostFrame, cursorY, context)
         function() return not GetCastbarEnabled(optionState.selectedUnit) end,
         "Show Cast Bar"
     )
-    sharedCastRow1, height = W:DualRow(hostFrame, cursorY, {
+    sharedCastRow1, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Cast Bar",
         getValue = function() return GetCastbarEnabled(optionState.selectedUnit) end,
@@ -503,7 +503,7 @@ function mod.UFO_BuildCastBarSection(hostFrame, cursorY, context)
                 UNIT_SETTINGS[optionState.selectedUnit]().showCastIcon = val
             end
         end
-        castRow2, height = W:DualRow(hostFrame, cursorY, {
+        castRow2, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Icon",
             getValue = GetShowIcon,
@@ -842,7 +842,7 @@ function mod.UFO_BuildCastBarSection(hostFrame, cursorY, context)
         -- pushing same-side text. Size/X/Y live in each row's cog. Defaults: Name Left, Target Right, Duration Right.
         local castTextPosValues = { none = "None", left = "Left", right = "Right", center = "Center" }
         local castTextPosOrder = { "none", "left", "right", "center" }
-        castTextRow, height = W:DualRow(hostFrame, cursorY, {
+        castTextRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Spell Name",
             values = castTextPosValues,
@@ -1045,7 +1045,7 @@ function mod.UFO_BuildCastBarSection(hostFrame, cursorY, context)
         end
 
         -- Row 4: Spell Target (position dropdown + cog + swatch) | Reverse Fill
-        castTargetRow, height = W:DualRow(hostFrame, cursorY, {
+        castTargetRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Spell Target",
             values = castTextPosValues,
@@ -1155,7 +1155,7 @@ function mod.UFO_BuildCastBarSection(hostFrame, cursorY, context)
             cursorY = cursorY
                 - mod.UF_CastBorderRows(
                     W,
-                    hostFrame,
+                    parent,
                     cursorY,
                     function() return UNIT_SETTINGS[optionState.selectedUnit]() end,
                     RebuildAndReload,
@@ -1190,7 +1190,7 @@ function mod.UFO_BuildCastBarSection(hostFrame, cursorY, context)
         -- Classic WoW UI: Border Size closes the section (odd last slot).
         local classicH, classicRow = mod.UF_ClassicCastBorderRow(
             W,
-            hostFrame,
+            parent,
             cursorY,
             function() return UNIT_SETTINGS[optionState.selectedUnit]() end,
             mod.UF_CastClassicKey(optionState.selectedUnit),
@@ -1216,7 +1216,7 @@ function mod.UFO_BuildCastBarSection(hostFrame, cursorY, context)
             local impGlowRow, impGlowSide = classicRow, "_rightRegion"
             if not impGlowRow then
                 impGlowRow, height =
-                    W:DualRow(hostFrame, cursorY, impGlowCfg, { type = "label", text = "Glow Color" })
+                    W:DualRow(parent, cursorY, impGlowCfg, { type = "label", text = "Glow Color" })
                 cursorY = cursorY - height
                 impGlowSide = "_leftRegion"
             end
@@ -1300,7 +1300,7 @@ function mod.UFO_AuraSettingsRows(kind, get, set, maxMax, maxDefault, afterMax, 
     local environ = mod._UFO_OptEnv
     local growthKey, perRowKey, cropKey = kind .. "Growth", kind .. "MaxPerRow", kind .. "CropIcons"
     local maxKey = (kind == "buff") and "maxBuffs" or "maxDebuffs"
-    local rowList = {
+    local rows = {
         {
             type = "dropdown",
             label = "Growth Direction",
@@ -1320,8 +1320,8 @@ function mod.UFO_AuraSettingsRows(kind, get, set, maxMax, maxDefault, afterMax, 
             set = function(value) set(maxKey, value) end,
         },
     }
-    if afterMax then rowList[#rowList + 1] = afterMax end
-    rowList[#rowList + 1] = {
+    if afterMax then rows[#rows + 1] = afterMax end
+    rows[#rows + 1] = {
         type = "slider",
         label = "Max Per Row",
         min = 1,
@@ -1330,13 +1330,13 @@ function mod.UFO_AuraSettingsRows(kind, get, set, maxMax, maxDefault, afterMax, 
         get = function() return get(perRowKey, nil) or get(maxKey, maxDefault) end,
         set = function(value) set(perRowKey, value) end,
     }
-    rowList[#rowList + 1] = {
+    rows[#rows + 1] = {
         type = "toggle",
         label = "Cropped Icons",
         get = function() return get(cropKey, false) end,
         set = function(value) set(cropKey, value) end,
     }
-    return rowList
+    return rows
 end
 
 -- Max Important (target, focus and boss debuffs): Important or Own caps your
@@ -1412,7 +1412,7 @@ function mod.UFO_AuraPositionRows(kind, get, set)
     }
 end
 
-function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
+function mod.UFO_BuildBuffsDebuffsSection(parent, cursorY, context)
     local environ = mod._UFO_OptEnv
     local AttachDebuffModeWarn, DebuffModeDropdownCfg, Pix =
         environ.AttachDebuffModeWarn, environ.DebuffModeDropdownCfg, environ.PP
@@ -1443,7 +1443,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
     -------------------------------------------------------------------
     --  BUFFS AND DEBUFFS
     -------------------------------------------------------------------
-    sharedBuffDebuffHeader, height = W:SectionHeader(hostFrame, "BUFFS AND DEBUFFS", cursorY)
+    sharedBuffDebuffHeader, height = W:SectionHeader(parent, "BUFFS AND DEBUFFS", cursorY)
     cursorY = cursorY - height
 
     -- When Buff/Debuff Display is "none", everything in that column is disabled.
@@ -1487,7 +1487,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
 
     -- Buffs: Location | Icon Size + inline directions cog (X/Y)
     local sharedAddRow2
-    sharedAddRow2, height = W:DualRow(hostFrame, cursorY, {
+    sharedAddRow2, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Buff Display",
         values = buffDispValues,
@@ -1635,7 +1635,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
         local buffDurOff = function() return BuffsOff() or not SupportedOr("buffShowCooldownText", false) end
         local buffDurTip = function() return BuffsOff() and "Buff Display" or "Show Cooldown Text" end
         local sharedBuffRow2
-        sharedBuffRow2, height = W:DualRow(hostFrame, cursorY, {
+        sharedBuffRow2, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Buff Duration Size",
             min = 6,
@@ -1757,7 +1757,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
 
     -- Debuffs: Location | Icon Size + inline directions cog (X/Y)
     local sharedAddRow3
-    sharedAddRow3, height = W:DualRow(hostFrame, cursorY, {
+    sharedAddRow3, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Debuff Display",
         values = buffAnchorValues,
@@ -1881,7 +1881,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
         end
         local debuffDurTip = function() return DebuffsOff() and "Debuff Display" or "Show Cooldown Text" end
         local sharedDebuffRow2
-        sharedDebuffRow2, height = W:DualRow(hostFrame, cursorY, {
+        sharedDebuffRow2, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Debuff Duration Size",
             min = 6,
@@ -2012,7 +2012,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
             local texValues, texOrder = CUI.GetBorderTextureDropdown()
             local auraBorderRow
             auraBorderRow, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 CUI.BlizzStyle.Gate("unitframes", {
                     type = "dropdown",
@@ -2084,7 +2084,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
                         end,
                     })
                     _, height = W:DualRow(
-                        hostFrame,
+                        parent,
                         cursorY,
                         CUI.BlizzStyle.Gate("unitframes", ocfgL),
                         CUI.BlizzStyle.Gate("unitframes", ocfgR)
@@ -2291,7 +2291,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
                 )
             end
             local filterRow
-            filterRow, height = W:DualRow(hostFrame, cursorY, {
+            filterRow, height = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = unitLabel .. " Buff Filter",
                 values = { __placeholder = "..." },
@@ -2915,7 +2915,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
             return "This option requires a Border Size above 0."
         end
         local dispelRow
-        dispelRow, height = W:DualRow(hostFrame, cursorY, {
+        dispelRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Dispel Overlay",
             values = dispelOverlayValues,
@@ -3068,7 +3068,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
             iconPosOrder[idx + 1] = keyName
         end
         local iconRow
-        iconRow, height = W:DualRow(hostFrame, cursorY, {
+        iconRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Type Icon Position",
             values = CUI.POSITION_GRID_VALUES_NONE,
@@ -3161,7 +3161,7 @@ function mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
 
     AddAuraBorderSettings()
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     return cursorY, sharedBuffDebuffHeader, sharedAddRow2, sharedAddRow3

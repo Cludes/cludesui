@@ -53,14 +53,14 @@ CludesUI.AtOptionsLogin(function()
         end
     end
 
-    local function BuildPage(_, hostFrame, yOffset)
+    local function BuildPage(_, parent, yOffset)
         local W = CludesUI.Widgets
         local Pix = CludesUI.PP
         local cursorY = yOffset
         local row, height
 
         if CludesUI.ClearContentHeader then CludesUI:ClearContentHeader() end
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
         -- WoW Forever: our own tracker frame (latched until reload).
         local CUSTOM = mod.UseCustomTracker()
 
@@ -68,9 +68,9 @@ CludesUI.AtOptionsLogin(function()
         -- search system collects it as an orphan and auto-hides it during search.
         do
             local fontFile = CludesUI.GetFontPath() or STANDARD_TEXT_FONT
-            local infoFrame = CreateFrame("Frame", nil, hostFrame)
-            infoFrame:SetSize(hostFrame:GetWidth() or 400, 20)
-            infoFrame:SetPoint("TOP", hostFrame, "TOP", 0, cursorY - 20)
+            local infoFrame = CreateFrame("Frame", nil, parent)
+            infoFrame:SetSize(parent:GetWidth() or 400, 20)
+            infoFrame:SetPoint("TOP", parent, "TOP", 0, cursorY - 20)
             infoFrame._isSpacer = true
             local infoLabel = infoFrame:CreateFontString(nil, "OVERLAY")
             infoLabel:SetFont(fontFile, 15, "")
@@ -89,7 +89,7 @@ CludesUI.AtOptionsLogin(function()
             -- load by EQT.ApplyForceOnScreen(), so it persists through reload/logout.
             -- Edit Mode is opened so the user can reposition the frame after toggling.
             local ACC = CludesUI.CLUDES_GREEN
-            local fosBtn = CreateFrame("Button", nil, hostFrame)
+            local fosBtn = CreateFrame("Button", nil, parent)
             local fosFS = fosBtn:CreateFontString(nil, "OVERLAY")
             fosFS:SetFont(fontFile, 15, "")
             fosFS:SetTextColor(ACC.r, ACC.g, ACC.b, 0.75)
@@ -128,7 +128,7 @@ CludesUI.AtOptionsLogin(function()
 
         -- -- CUSTOM TRACKER (WoW Forever) ------------------------------------
         if CludesUI.IS_FOREVER then
-            _, height = W:SectionHeader(hostFrame, "CUSTOM TRACKER", cursorY)
+            _, height = W:SectionHeader(parent, "CUSTOM TRACKER", cursorY)
             cursorY = cursorY - height
             local function Off() return not CUSTOM end
 
@@ -136,7 +136,7 @@ CludesUI.AtOptionsLogin(function()
             -- the profile asks for (its own pick, else on under the CludesUI
             -- style alone); the tracker in use changes at the reload.
             local zoneRow
-            zoneRow, height = W:DualRow(hostFrame, cursorY, {
+            zoneRow, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Custom Quest Tracker",
                 tooltip = "Replaces Blizzard's tracker with CludesUI's own quest tracker, which never touches Blizzard's tracker or watch list. On by default under the CludesUI style. Requires a UI reload.",
@@ -226,7 +226,7 @@ CludesUI.AtOptionsLogin(function()
             local function ApplySize()
                 if EQT.SyncPosition then EQT.SyncPosition() end
             end
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Width",
                 min = wMin,
@@ -257,7 +257,7 @@ CludesUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Grow Direction | Scrollbar
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "segmented",
                 text = "Grow Direction",
                 tooltip = "Which way the tracker grows as quests are added. Up keeps its bottom edge in place.",
@@ -281,7 +281,7 @@ CludesUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Quest Click | Collapse Completed Quests
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Quest Click",
                 tooltip = "What left-clicking a quest does. Open Quest Details shows CludesUI's own details window and works in combat. Open Quest Log works out of combat only, for quests tracked in the quest log. Ctrl-click still collapses.",
@@ -303,7 +303,7 @@ CludesUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Quest Spacing | Objective Spacing
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Quest Spacing",
                 min = 0,
@@ -327,7 +327,7 @@ CludesUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Quest Focus | Wrap Quest Names
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Quest Focus",
                 tooltip = "Adds a focus button beside each quest, and Focus to its right-click menu. A focused quest gets the map waypoint.",
@@ -347,7 +347,7 @@ CludesUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Wrap Objectives | Zone Header Font Size
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Wrap Objectives",
                 tooltip = "Long objectives wrap onto more lines. Off: one line, cut short with ...",
@@ -369,7 +369,7 @@ CludesUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Quest Item Buttons | Flash Objective Updates
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Quest Item Buttons",
                 tooltip = "Adds a button beside quests that have a usable item. In combat, buttons stay where they are until combat ends.",
@@ -392,14 +392,14 @@ CludesUI.AtOptionsLogin(function()
         end
 
         -- -- DISPLAY ---------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+        _, height = W:SectionHeader(parent, "DISPLAY", cursorY)
         cursorY = cursorY - height
-        if BS then cursorY = BS.Note(hostFrame, cursorY, "questtracker") end
+        if BS then cursorY = BS.Note(parent, cursorY, "questtracker") end
 
         -- Row 1: Visibility | Hide When In Raid. The raid-hide dropdown moved up from
         -- the Background Opacity row into the slot the old Visibility Options dropdown
         -- left behind: it answers the same question the Visibility control does.
-        _, height = CludesUI.BuildVisibilityRow(W, hostFrame, cursorY, {
+        _, height = CludesUI.BuildVisibilityRow(W, parent, cursorY, {
             getStore = DB,
             legacyKey = "visibility",
             caps = { partyIncludesRaid = false, luaDragonriding = true },
@@ -424,7 +424,7 @@ CludesUI.AtOptionsLogin(function()
             -- Show Top Line moved up from the old trailing half-row to close the gap left
             -- by Hide When In Raid; both settings describe the tracker's background chrome.
             local bgRow
-            bgRow, height = W:DualRow(hostFrame, cursorY, {
+            bgRow, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Background Opacity",
                 min = 0,
@@ -493,7 +493,7 @@ CludesUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Row 3: Header Font Size | Title Font Size
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Header Font Size",
                 tooltip = "How big the headers are.",
@@ -517,7 +517,7 @@ CludesUI.AtOptionsLogin(function()
             -- Row 3b: Objective Font Size | Font
             do
                 local fontValues, fontOrder = CludesUI.BuildFontDropdownData()
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "slider",
                     text = "Objective Font Size",
                     tooltip = "How big the objectives are.",
@@ -572,7 +572,7 @@ CludesUI.AtOptionsLogin(function()
         }
         if BS then BS.Gate("questtracker", questIconsCfg) end
         if not CUSTOM then
-            _, height = W:DualRow(hostFrame, cursorY, questIconsCfg, {
+            _, height = W:DualRow(parent, cursorY, questIconsCfg, {
                 type = "toggle",
                 text = "Hide All Objectives",
                 tooltip = STOCK
@@ -595,7 +595,7 @@ CludesUI.AtOptionsLogin(function()
 
         if not STOCK then
             -- -- COLORS ----------------------------------------------------------
-            _, height = W:SectionHeader(hostFrame, "COLORS", cursorY)
+            _, height = W:SectionHeader(parent, "COLORS", cursorY)
             cursorY = cursorY - height
 
             -- `default` must mirror the fallback in the matching Get*RGB()
@@ -635,7 +635,7 @@ CludesUI.AtOptionsLogin(function()
             end
             local function MakeColorRow(leftLabel, leftKeys, leftDefault, rightLabel, rightKeys, rightDefault)
                 local r, rowH = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     { type = "label", text = leftLabel },
                     { type = "label", text = rightLabel }
@@ -654,7 +654,7 @@ CludesUI.AtOptionsLogin(function()
                 -- tracker reads; its inline swatch, the Title Color, greys out
                 -- while it is on. Retail has no quest title difficulty colors.
                 local r
-                r, height = W:DualRow(hostFrame, cursorY, {
+                r, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Title Difficulty Colors",
                     tooltip = "Colors quest titles by difficulty for your level. This is the game's own option, so its quest log follows it too.",
@@ -783,7 +783,7 @@ CludesUI.AtOptionsLogin(function()
             do
                 local hClass, hCustom, hAccent = MakeColorModeSwatches("header", { 1.0, 1.0, 1.0 })
                 local r, rowH = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     { type = "label", text = "Focused Color" },
                     { type = "multiSwatch", text = "Header Color", swatches = { hClass, hCustom, hAccent } }
@@ -819,7 +819,7 @@ CludesUI.AtOptionsLogin(function()
                 local lClass, lCustom, lAccent = MakeColorModeSwatches("line", { 1.0, 1.0, 1.0 })
                 local r
                 r, height = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     { type = "multiSwatch", text = "Line Color", swatches = { lClass, lCustom, lAccent } },
                     FOREVER
@@ -870,7 +870,7 @@ CludesUI.AtOptionsLogin(function()
 
             -- Dim Completed Objectives (+ opacity cog) | blank (WoW Forever only)
             if FOREVER then
-                row, height = W:DualRow(hostFrame, cursorY, {
+                row, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Dim Completed Objectives",
                     tooltip = "Fades objective lines that are already done.",
@@ -908,14 +908,14 @@ CludesUI.AtOptionsLogin(function()
             -- Sorting and filters edit the watch list; filtered quests are
             -- untracked and come back once they pass again. They wait behind the
             -- Experimental Quest Tools switch, which warns before it turns on.
-            _, height = W:SectionHeader(hostFrame, "TRACKING", cursorY)
+            _, height = W:SectionHeader(parent, "TRACKING", cursorY)
             cursorY = cursorY - height
             -- The rows change nothing while the map is open (watch list edits wait
             -- for it to close, CanEditWatches), so the note says so up front.
             -- The custom tracker sorts its own list, so none of that applies there.
             if not CUSTOM then
                 cursorY = CludesUI.BuildNoteRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     "Sorting, filtering and auto-tracking don't update while the map or quest log is open, in combat or in dungeons. Close the map to apply them.",
                     { banner = true }
@@ -1018,13 +1018,13 @@ CludesUI.AtOptionsLogin(function()
 
             if not toolsOn then
                 -- Experimental Quest Tools | Announce Progress, then the two sounds.
-                _, height = W:DualRow(hostFrame, cursorY, expCfg, announceCfg)
+                _, height = W:DualRow(parent, cursorY, expCfg, announceCfg)
                 cursorY = cursorY - height
-                _, height = W:DualRow(hostFrame, cursorY, objSoundCfg, questSoundCfg)
+                _, height = W:DualRow(parent, cursorY, objSoundCfg, questSoundCfg)
                 cursorY = cursorY - height
             else
                 -- Experimental Quest Tools | Sort Quests (+ completed placement cog)
-                row, height = W:DualRow(hostFrame, cursorY, expCfg, {
+                row, height = W:DualRow(parent, cursorY, expCfg, {
                     type = "dropdown",
                     text = "Sort Quests",
                     tooltip = "Reorders your tracked quests; Quest Log Order lists them as your quest log does.",
@@ -1083,7 +1083,7 @@ CludesUI.AtOptionsLogin(function()
                 cursorY = cursorY - height
 
                 -- Filter Quests (+ filters cog) | Auto Track Zone Quests
-                row, height = W:DualRow(hostFrame, cursorY, {
+                row, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Filter Quests",
                     tooltip = "Untracks quests that match the filters in the cog until they no longer match.",
@@ -1122,9 +1122,9 @@ CludesUI.AtOptionsLogin(function()
                 cursorY = cursorY - height
 
                 -- Announce Progress | Objective Complete Sound, then Quest Complete Sound
-                _, height = W:DualRow(hostFrame, cursorY, announceCfg, objSoundCfg)
+                _, height = W:DualRow(parent, cursorY, announceCfg, objSoundCfg)
                 cursorY = cursorY - height
-                _, height = W:DualRow(hostFrame, cursorY, questSoundCfg, CludesUI.BlankRowCfg())
+                _, height = W:DualRow(parent, cursorY, questSoundCfg, CludesUI.BlankRowCfg())
                 cursorY = cursorY - height
             end
 
@@ -1132,10 +1132,10 @@ CludesUI.AtOptionsLogin(function()
         end -- FOREVER
 
         -- -- EXTRAS ----------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "EXTRAS", cursorY)
+        _, height = W:SectionHeader(parent, "EXTRAS", cursorY)
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Auto Accept Quests",
             tooltip = "Accepts quests for you.",
@@ -1228,7 +1228,7 @@ CludesUI.AtOptionsLogin(function()
 
         -- Quest Item Hotkey row
         local kbRow
-        kbRow, height = W:DualRow(hostFrame, cursorY, { type = "label", text = "" }, {
+        kbRow, height = W:DualRow(parent, cursorY, { type = "label", text = "" }, {
             type = "toggle",
             text = "Wowhead Quest Links",
             tooltip = "Adds a copyable Wowhead link to the right-click menu of quests in the quest tracker and quest log.",

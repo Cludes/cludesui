@@ -944,7 +944,7 @@ CUI.AtOptionsLogin(function()
     end
     function glowPreview.Disarm() glowPreview.frame:UnregisterAllEvents() end
 
-    local function BuildBarGlowsPage(pageTitle, hostFrame, yOffset)
+    local function BuildBarGlowsPage(pageTitle, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
@@ -1631,16 +1631,16 @@ CUI.AtOptionsLogin(function()
                 glowPreview.frame = CreateFrame("Frame")
                 glowPreview.frame:SetScript("OnEvent", glowPreview.OnEvent)
             end
-            if hostFrame:IsVisible() then glowPreview.Arm() end
-            hostFrame:HookScript("OnShow", glowPreview.Arm)
-            hostFrame:HookScript("OnHide", glowPreview.Disarm)
+            if parent:IsVisible() then glowPreview.Arm() end
+            parent:HookScript("OnShow", glowPreview.Arm)
+            parent:HookScript("OnHide", glowPreview.Disarm)
         end
 
         -------------------------------------------------------------------
         --  Scrollable content area
         -------------------------------------------------------------------
 
-        _, height = W:Spacer(hostFrame, cursorY, 8)
+        _, height = W:Spacer(parent, cursorY, 8)
         cursorY = cursorY - height
 
         -- A selected slot that is (now) non-glowable shows no glow settings (the header tip stays).
@@ -1667,14 +1667,14 @@ CUI.AtOptionsLogin(function()
                 assignmentKey = mod.BarGlowAbilityKey(curRealBtn) or (curBar .. "_" .. curBtn)
             end
             local buffList = backdrop.assignments[assignmentKey] or {}
-            hostFrame._showRowDivider = true
+            parent._showRowDivider = true
 
             if #buffList == 0 then
-                _, height = W:Spacer(hostFrame, cursorY, 8)
+                _, height = W:Spacer(parent, cursorY, 8)
                 cursorY = cursorY - height
-                local emptyFrame = CreateFrame("Frame", nil, hostFrame)
-                emptyFrame:SetSize(hostFrame:GetWidth(), 30)
-                emptyFrame:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", 0, cursorY)
+                local emptyFrame = CreateFrame("Frame", nil, parent)
+                emptyFrame:SetSize(parent:GetWidth(), 30)
+                emptyFrame:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, cursorY)
                 local emptyText = emptyFrame:CreateFontString(nil, "OVERLAY")
                 emptyText:SetFont(FONT_PATH, 12, GetCDMOptOutline())
                 emptyText:SetTextColor(0.5, 0.5, 0.5, 1)
@@ -1690,12 +1690,12 @@ CUI.AtOptionsLogin(function()
                     -- Collapse bar across the top of the glow; collapsed shows the buff
                     -- icon and name and skips the rows below.
                     local expanded
-                    cursorY, expanded = mod.BuildBarGlowHeader(hostFrame, cursorY, record, aIdx, cdmSid)
+                    cursorY, expanded = mod.BuildBarGlowHeader(parent, cursorY, record, aIdx, cdmSid)
                     if expanded then
                         -- Row 1: When (icon) <buff> is [Active] | And [buff] is [Active] (toggle)
                         -- (CUI_CooldownManager_BarGlowConditions.lua)
                         local removeAIdx = aIdx
-                        cursorY = mod.BuildBarGlowWhenRow(W, hostFrame, cursorY, record, ApplyCDM, cdmSid)
+                        cursorY = mod.BuildBarGlowWhenRow(W, parent, cursorY, record, ApplyCDM, cdmSid)
 
                         -- Helper: resolve current glow color and restart preview if active
                         local pvKey = assignmentKey .. "_" .. aIdx
@@ -1731,7 +1731,7 @@ CUI.AtOptionsLogin(function()
                         -- and Glows cog): an unknown/secret application count never blocks
                         -- the glow.
                         local stackRow
-                        stackRow, height = W:DualRow(hostFrame, cursorY, {
+                        stackRow, height = W:DualRow(parent, cursorY, {
                             type = "toggle",
                             text = "At Stacks",
                             tooltip = "Only glow once the buff's stack count matches the comparison set via the gear.",
@@ -1951,7 +1951,7 @@ CUI.AtOptionsLogin(function()
                         local colorRow, colorRgn, removeRgn
                         if CUI.IS_FOREVER then
                             colorRow, height = W:DualRow(
-                                hostFrame,
+                                parent,
                                 cursorY,
                                 mod.BarGlowCombatCfg(record, ApplyCDM),
                                 glowColorCfg
@@ -1960,12 +1960,12 @@ CUI.AtOptionsLogin(function()
                             colorRgn = colorRow._rightRegion
                             local removeRow
                             removeRow, height =
-                                W:DualRow(hostFrame, cursorY, removeCfg, CUI.BlankRowCfg())
+                                W:DualRow(parent, cursorY, removeCfg, CUI.BlankRowCfg())
                             cursorY = cursorY - height
                             removeRgn = removeRow._leftRegion
                         else
-                            cursorY = mod.BuildBarGlowCombatRow(W, hostFrame, cursorY, record, ApplyCDM)
-                            colorRow, height = W:DualRow(hostFrame, cursorY, glowColorCfg, removeCfg)
+                            cursorY = mod.BuildBarGlowCombatRow(W, parent, cursorY, record, ApplyCDM)
+                            colorRow, height = W:DualRow(parent, cursorY, glowColorCfg, removeCfg)
                             cursorY = cursorY - height
                             colorRgn, removeRgn = colorRow._leftRegion, colorRow._rightRegion
                         end
@@ -2591,11 +2591,11 @@ CUI.AtOptionsLogin(function()
     ---------------------------------------------------------------------------
     --  Standalone Rotation Assist Icon (independent of the selected CDM bar)
     ---------------------------------------------------------------------------
-    local function BuildRotationAssistIconPage(pageTitle, hostFrame, yOffset)
+    local function BuildRotationAssistIconPage(pageTitle, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height, heading
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
         local function Settings() return DB().rotationAssistIcon end
         local function ApplyAssistIcon()
             mod.RefreshRotationAssistIcon()
@@ -2620,13 +2620,13 @@ CUI.AtOptionsLogin(function()
             mod.RefreshRotationAssistIcon()
         end
 
-        heading, height = W:SectionHeader(hostFrame, "ROTATION ASSIST ICON", cursorY)
+        heading, height = W:SectionHeader(parent, "ROTATION ASSIST ICON", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
             { key = "ECME_RotationAssistIcon", disabled = IconOff, disabledTooltip = IconLockTip }
         )
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Rotation Assist Icon",
             tooltip = "Show Blizzard's current recommendation in a separate icon. Requires Assisted Highlight to be enabled in Blizzard's options. Press the spell's normal keybind; this display never casts spells. Blizzard supplies one recommendation, not a queue of future casts.",
@@ -2656,7 +2656,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
         local kbRow
-        kbRow, height = W:DualRow(hostFrame, cursorY, {
+        kbRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Only in Combat",
             tooltip = "Hide outside combat. Edit Layout shows a placeholder when no recommendation is available.",
@@ -2681,7 +2681,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
         BuildKeybindStyleControls(kbRow, Settings, ApplyAssistIcon, IconLockTip)
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "X Offset",
             min = -2000,
@@ -2705,7 +2705,7 @@ CUI.AtOptionsLogin(function()
             setValue = function(val) SetOffset("y", val) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show GCD",
             tooltip = "Show the global cooldown as a swipe over the recommended ability. The swipe shows when the GCD ends; casting, channeling and ability requirements can still delay your next action.",
@@ -2724,7 +2724,7 @@ CUI.AtOptionsLogin(function()
     ---------------------------------------------------------------------------
     --  Unlock Mode page  (opens CludesUI Unlock Mode overlay)
     ---------------------------------------------------------------------------
-    local function BuildUnlockPage(pageTitle, hostFrame, yOffset)
+    local function BuildUnlockPage(pageTitle, parent, yOffset)
         C_Timer.After(0, function()
             if CUI and CUI._openUnlockMode then CUI._openUnlockMode() end
         end)
@@ -2816,7 +2816,7 @@ CUI.AtOptionsLogin(function()
         tabLabels = { [PAGE_CDM_BARS] = "Cooldown Bars" },
         disabledPages = {},
         disabledPageTooltips = {},
-        buildPage = function(pageTitle, hostFrame, yOffset)
+        buildPage = function(pageTitle, parent, yOffset)
             -- ns._tbbPlaceholderMode / ns._cdmBarsPageOpen reflect the page the player
             -- is REALLY on, not the pageName being built. A hidden search pre-build
             -- cycles pageName through all three pages, so the "switched away" cleanup
@@ -2830,11 +2830,11 @@ CUI.AtOptionsLogin(function()
             -- normally the first time the player visits it live.
             if CUI._prebuilding then
                 if pageTitle == PAGE_CDM_BARS then
-                    return mod.CDMO_BuildCDMBarsPage(pageTitle, hostFrame, yOffset)
+                    return mod.CDMO_BuildCDMBarsPage(pageTitle, parent, yOffset)
                 elseif pageTitle == PAGE_ROTATION_ICON then
-                    return BuildRotationAssistIconPage(pageTitle, hostFrame, yOffset)
+                    return BuildRotationAssistIconPage(pageTitle, parent, yOffset)
                 elseif pageTitle == PAGE_BAR_GLOWS then
-                    return BuildBarGlowsPage(pageTitle, hostFrame, yOffset)
+                    return BuildBarGlowsPage(pageTitle, parent, yOffset)
                 end
                 return
             end
@@ -2855,18 +2855,18 @@ CUI.AtOptionsLogin(function()
             end
             if pageTitle == PAGE_CDM_BARS then
                 mod._cdmBarsPageOpen = true
-                local h2 = mod.CDMO_BuildCDMBarsPage(pageTitle, hostFrame, yOffset)
+                local h2 = mod.CDMO_BuildCDMBarsPage(pageTitle, parent, yOffset)
                 if mod.UpdateCustomBuffBars then mod.UpdateCustomBuffBars() end
                 ShowBuffBarOverlay()
                 -- Show one-time button settings tip after preview renders
                 QueueCDMButtonTip()
                 return h2
             elseif pageTitle == PAGE_ROTATION_ICON then
-                return BuildRotationAssistIconPage(pageTitle, hostFrame, yOffset)
+                return BuildRotationAssistIconPage(pageTitle, parent, yOffset)
             elseif pageTitle == PAGE_BAR_GLOWS then
-                return BuildBarGlowsPage(pageTitle, hostFrame, yOffset)
+                return BuildBarGlowsPage(pageTitle, parent, yOffset)
             elseif pageTitle == PAGE_BUFF_BARS then
-                return BuildBuffBarsPage(pageTitle, hostFrame, yOffset)
+                return BuildBuffBarsPage(pageTitle, parent, yOffset)
             end
         end,
         getHeaderBuilder = function(pageTitle)

@@ -1189,7 +1189,7 @@ end
 -- Banner row under a section header: explains why rows are disabled and
 -- links back to the Style page. Adds nothing (returns y unchanged) while
 -- the module renders the CludesUI look, so existing pages are untouched.
-function BlizzStyle.Note(hostFrame, cursorY, key)
+function BlizzStyle.Note(parent, cursorY, key)
     local m = BY_KEY[key]
     -- The latched rendering state, like Gate: a profile whose flags differ
     -- from the running look (reload declined) must not banner live rows.
@@ -1198,11 +1198,11 @@ function BlizzStyle.Note(hostFrame, cursorY, key)
     -- The search prebuild only indexes rows: same y advance, no frames.
     if CUI._prebuilding then return cursorY - ROW_H end
     local Pix = CUI.PanelPP
-    local row = CreateFrame("Frame", nil, hostFrame)
-    Pix.Size(row, hostFrame:GetWidth() - CUI.CONTENT_PAD * 2, ROW_H)
-    Pix.Point(row, "TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
+    local row = CreateFrame("Frame", nil, parent)
+    Pix.Size(row, parent:GetWidth() - CUI.CONTENT_PAD * 2, ROW_H)
+    Pix.Point(row, "TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
     row._skipRowDivider = true
-    CUI.RowBg(row, hostFrame)
+    CUI.RowBg(row, parent)
 
     local labelFS = CUI.MakeFont(row, 12, nil, 1, 1, 1)
     labelFS:SetAlpha(0.6)
@@ -1291,7 +1291,7 @@ end
 --  Page builder (dispatched from the Global Settings module registration)
 -------------------------------------------------------------------------------
 
-function _G._CUI_BuildStylePage(page, hostFrame, yOffset)
+function _G._CUI_BuildStylePage(page, parent, yOffset)
     local Pix = CUI.PanelPP
     local cursorY = yOffset
 
@@ -1313,9 +1313,9 @@ function _G._CUI_BuildStylePage(page, hostFrame, yOffset)
     if hasHero and not CUI._prebuilding then
         local FONT = CUI._font or "Interface\\AddOns\\CludesUI\\media\\fonts\\Expressway.TTF"
         local ACC = CUI.CLUDES_GREEN
-        local host = CreateFrame("Frame", nil, hostFrame)
-        Pix.Size(host, hostFrame:GetWidth() - CUI.CONTENT_PAD * 2, HERO_H)
-        host:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD, cursorY - 20)
+        local host = CreateFrame("Frame", nil, parent)
+        Pix.Size(host, parent:GetWidth() - CUI.CONTENT_PAD * 2, HERO_H)
+        host:SetPoint("TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD, cursorY - 20)
 
         local eyebrow = host:CreateFontString(nil, "OVERLAY")
         eyebrow:SetFont(FONT, 13, "")

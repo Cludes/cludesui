@@ -32,7 +32,7 @@ CludesUI.AtLogin(function()
     local function APOff() return ModOff() or APGet("enabled", false) ~= true end
     local function APOffTip() return ModOff() and "Group Finder" or "Show Applications in Group Finder" end
 
-    local function BuildSearchPage(page, hostFrame, yOffset)
+    local function BuildSearchPage(page, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
@@ -43,16 +43,16 @@ CludesUI.AtLogin(function()
         elseif CUI.ClearContentHeader then
             CUI:ClearContentHeader()
         end
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
         -- the enable toggle reloads; the pgf warning takes the section's last row while it's loaded
         local PGFLoaded = mod.Blocked
         local function BgOpacity() return mod.OwnListGet("windowBgOpacity") or 100 end
         local function QuickOn() return CludesUIDB and CludesUIDB.quickSignup and true or false end
-        _, height = W:SectionHeader(hostFrame, "GENERAL", cursorY)
+        _, height = W:SectionHeader(parent, "GENERAL", cursorY)
         cursorY = cursorY - height
         local bgRow
-        bgRow, height = W:DualRow(hostFrame, cursorY, {
+        bgRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Enable Group Finder",
             disabled = function() return PGFLoaded() and not mod.Enabled() end,
@@ -112,7 +112,7 @@ CludesUI.AtLogin(function()
         -- both account-wide
         local noteRow
         noteRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             -- one dropdown over the account-wide quickSignup switch and this
             -- profile's click count
@@ -177,7 +177,7 @@ CludesUI.AtLogin(function()
                 end,
             })
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Cancel Oldest Application",
             tooltip = "At the application limit, clicking a group cancels your oldest pending application so you can sign up.",
@@ -186,7 +186,7 @@ CludesUI.AtLogin(function()
         }, CUI.BlankRowCfg())
         cursorY = cursorY - height
         if PGFLoaded() then
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "label",
                 text = CUI.COLOR_CODES.ERROR
                     .. CludesUI.L("Premade Groups Filter is loaded. Disable it to use the Group Finder.")
@@ -195,35 +195,35 @@ CludesUI.AtLogin(function()
             cursorY = cursorY - height
         end
 
-        cursorY = AddListSections(hostFrame, cursorY)
+        cursorY = AddListSections(parent, cursorY)
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        hostFrame:SetHeight(math.abs(cursorY - yOffset))
+        parent:SetHeight(math.abs(cursorY - yOffset))
         return math.abs(cursorY - yOffset)
     end
 
     -- applications page, reset buttons with it
-    local function BuildAppsPage(hostFrame, yOffset)
+    local function BuildAppsPage(parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
         if CUI.ClearContentHeader then CUI:ClearContentHeader() end
-        hostFrame._showRowDivider = true
-        cursorY = AddAppsSections(hostFrame, cursorY)
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        parent._showRowDivider = true
+        cursorY = AddAppsSections(parent, cursorY)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        hostFrame:SetHeight(math.abs(cursorY - yOffset))
+        parent:SetHeight(math.abs(cursorY - yOffset))
         return math.abs(cursorY - yOffset)
     end
 
     -- results list, display, the applicant list
-    function AddListSections(hostFrame, cursorY)
+    function AddListSections(parent, cursorY)
         local W = CUI.Widgets
         local _, height
-        _, height = W:SectionHeader(hostFrame, "RESULTS LIST", cursorY)
+        _, height = W:SectionHeader(parent, "RESULTS LIST", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Title Text Size",
             min = 8,
@@ -243,7 +243,7 @@ CludesUI.AtLogin(function()
             setValue = function(value) mod.SetOwnListSize("lineSize", value) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Dungeon / Raid Text Size",
             min = 8,
@@ -263,7 +263,7 @@ CludesUI.AtLogin(function()
             end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Row Height",
             min = 20,
@@ -293,7 +293,7 @@ CludesUI.AtLogin(function()
         }
         local lineRow
         lineRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             -- placeholder, the checklist replaces it
             {
@@ -373,7 +373,7 @@ CludesUI.AtLogin(function()
             })
         end
         local rioRow
-        rioRow, height = W:DualRow(hostFrame, cursorY, {
+        rioRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Raider.IO Rating Colors",
             tooltip = "Color the leader's rating with Raider.IO's score colors. Otherwise, use the game's rating colors.",
@@ -412,10 +412,10 @@ CludesUI.AtLogin(function()
             })
         end
 
-        _, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+        _, height = W:SectionHeader(parent, "DISPLAY", cursorY)
         cursorY = cursorY - height
         local function Circle() return mod.OwnListGet("iconShape") ~= "square" end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "segmented",
             text = "Icon Shape",
             tooltip = "The member and specialization icon shape.",
@@ -442,7 +442,7 @@ CludesUI.AtLogin(function()
         cursorY = cursorY - height
         local texValues, texOrder = CUI.GetBorderTextureDropdown()
         local borderRow
-        borderRow, height = W:DualRow(hostFrame, cursorY, {
+        borderRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Border Style",
             tooltip = "The border around square icons.",
@@ -490,7 +490,7 @@ CludesUI.AtLogin(function()
                 CUI.RegisterWidgetRefresh(update)
             end
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Missing Role Icons",
             tooltip = "When there is a missing role, add an icon to show you which one.",
@@ -522,7 +522,7 @@ CludesUI.AtLogin(function()
             mod.Cfg()[key] = value and true or false
             if mod.Redecorate then mod.Redecorate() end
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Specialization",
             tooltip = "Shows each member's specialization icon in place of the game's class and role icons. When off, the game's own icons stay.",
@@ -554,7 +554,7 @@ CludesUI.AtLogin(function()
                 setValue = function(value) SetLine("extraRegionTags", value) end,
             }
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Leader Rating",
             tooltip = "Shows the group leader's Mythic+ rating next to the role icons.",
@@ -576,9 +576,9 @@ CludesUI.AtLogin(function()
             setValue = function(value) mod.SetOwnListValue("groupNotes", value and true or false) end,
         }
         if tagsCfg then
-            _, height = W:DualRow(hostFrame, cursorY, tagsCfg, notesCfg)
+            _, height = W:DualRow(parent, cursorY, tagsCfg, notesCfg)
         else
-            _, height = W:DualRow(hostFrame, cursorY, notesCfg, CUI.BlankRowCfg())
+            _, height = W:DualRow(parent, cursorY, notesCfg, CUI.BlankRowCfg())
         end
         cursorY = cursorY - height
 
@@ -587,9 +587,9 @@ CludesUI.AtLogin(function()
             mod.Cfg()[key] = value and true or false
             if mod.Search_Layout then mod.Search_Layout() end
         end
-        _, height = W:SectionHeader(hostFrame, "DUNGEON / RAID ROW", cursorY)
+        _, height = W:SectionHeader(parent, "DUNGEON / RAID ROW", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Dungeon Names",
             tooltip = "Each dungeon square shows the dungeon's short name (e.g. KR for Kings' Rest).",
@@ -625,11 +625,11 @@ CludesUI.AtLogin(function()
             { key = "streamerSpec", label = "Specialization", tooltip = "Removes the spec column." },
             { key = "streamerNote", label = "Note", tooltip = "Hides each applicant's note." },
         }
-        _, height = W:SectionHeader(hostFrame, "APPLICANT LIST", cursorY)
+        _, height = W:SectionHeader(parent, "APPLICANT LIST", cursorY)
         cursorY = cursorY - height
         local applicantRow
         applicantRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "slider",
@@ -669,7 +669,7 @@ CludesUI.AtLogin(function()
             region._lastInline = nil
             CUI.RegisterWidgetRefresh(ddRefresh)
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Class Colored Role Icons",
             tooltip = "Each applicant's role icons take their class color, in place of the role's blue, green or red.",
@@ -686,15 +686,15 @@ CludesUI.AtLogin(function()
         return CludesUI.L("Reset the character application counts to zero?")
     end
 
-    AddAppsSections = function(hostFrame, cursorY)
+    AddAppsSections = function(parent, cursorY)
         local W = CUI.Widgets
         local _, height
 
-        _, height = W:SectionHeader(hostFrame, "M+ APPLICATIONS", cursorY)
+        _, height = W:SectionHeader(parent, "M+ APPLICATIONS", cursorY)
         cursorY = cursorY - height
 
         local scopeValues = { session = "Session", character = "Character", account = "Account" }
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Applications in Group Finder",
             tooltip = "A bar at the top of the Dungeons & Raids sidebar that counts your Mythic+ application results.",
@@ -751,7 +751,7 @@ CludesUI.AtLogin(function()
                 table.concat(words, " "),
                 CludesUI._buildingModule,
                 CludesUI._buildingPage,
-                hostFrame._currentSection and hostFrame._currentSection._sectionName
+                parent._currentSection and parent._currentSection._sectionName
             )
         end
 
@@ -768,7 +768,7 @@ CludesUI.AtLogin(function()
         }
         local visRow
         visRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             -- placeholder, the checklist replaces it
             {
@@ -818,7 +818,7 @@ CludesUI.AtLogin(function()
             CUI.RegisterWidgetRefresh(visDDRefresh)
         end
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Title",
             tooltip = 'The "M+ Applications" title above the bar.',
@@ -829,7 +829,7 @@ CludesUI.AtLogin(function()
         }, CUI.BlankRowCfg())
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "RESET APPLICATION COUNTS", cursorY)
+        _, height = W:SectionHeader(parent, "RESET APPLICATION COUNTS", cursorY)
         cursorY = cursorY - height
         local function Reset(labelText, scope)
             return function()
@@ -853,7 +853,7 @@ CludesUI.AtLogin(function()
             }
         end
         _, height = W:WideTripleButton(
-            hostFrame,
+            parent,
             "Reset Session",
             "Reset Character",
             "Reset Account",
@@ -872,9 +872,9 @@ CludesUI.AtLogin(function()
         title = "Group Finder",
         description = "Premade Groups search filters, group list, applicant list and application tools in the Dungeons & Raids window.",
         pages = { PAGE_SEARCH, PAGE_APPS },
-        buildPage = function(page, hostFrame, yOffset)
-            if page == PAGE_APPS then return BuildAppsPage(hostFrame, yOffset) end
-            return BuildSearchPage(page, hostFrame, yOffset)
+        buildPage = function(page, parent, yOffset)
+            if page == PAGE_APPS then return BuildAppsPage(parent, yOffset) end
+            return BuildSearchPage(page, parent, yOffset)
         end,
         -- a cached page whose header was dropped builds it again
         getHeaderBuilder = function(page)

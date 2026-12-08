@@ -400,11 +400,11 @@ function CUI.ShowTrackedAurasPopup(options)
         end)
 
         -- Rows: checkbox (enable/disable the entry without deleting it) + spell icon + name with the spell ID in gray parentheses + delete X. Disabled entries stay stored (false) and dim the whole row; only true entries reach the engine.
-        local rowList = {}
+        local rows = {}
         local function RedrawList()
             if PoolGen(shade) ~= dressGen then return end
-            for idx = 1, #rowList do
-                rowList[idx]:Hide()
+            for idx = 1, #rows do
+                rows[idx]:Hide()
             end
             local entries = listFn() or {}
             local sorted = {}
@@ -414,7 +414,7 @@ function CUI.ShowTrackedAurasPopup(options)
             end
             table.sort(sorted, function(lhs, rhs) return lhs.name < rhs.name end)
             for idx = 1, #sorted do
-                local row = rowList[idx]
+                local row = rows[idx]
                 if not row then
                     row = CreateFrame("Button", nil, childFrame)
                     row:SetSize(COL_W, 28)
@@ -491,7 +491,7 @@ function CUI.ShowTrackedAurasPopup(options)
                     end)
                     row:SetScript("OnEnter", function(self) self.hl:SetColorTexture(1, 1, 1, 0.04) end)
                     row:SetScript("OnLeave", function(self) self.hl:SetColorTexture(1, 1, 1, 0) end)
-                    rowList[idx] = row
+                    rows[idx] = row
                 end
                 local record = sorted[idx]
                 row._id = record.id
@@ -547,8 +547,8 @@ function CUI.ShowTrackedAurasPopup(options)
                 message = promptText,
                 confirmText = CUI.L("Add"),
                 cancelText = CUI.L("Cancel"),
-                onConfirm = function(textValue)
-                    local ident = tonumber(textValue or "")
+                onConfirm = function(text)
+                    local ident = tonumber(text or "")
                     local entries = ident and listFn()
                     if entries then
                         -- One list per spell: adding here removes it from the opposite list.
@@ -759,12 +759,12 @@ function CUI.ShowSpellBlacklistPopup(options)
     emptyLbl:SetTextColor(1, 1, 1, 0.35)
     emptyLbl:SetText(CUI.L("No blacklisted spells."))
 
-    local rowList = {}
+    local rows = {}
     local RebuildList
     RebuildList = function()
         if PoolGen(shade) ~= dressGen then return end
-        for idx = 1, #rowList do
-            rowList[idx]:Hide()
+        for idx = 1, #rows do
+            rows[idx]:Hide()
         end
         local map = (options.get and options.get()) or {}
         local ids = {}
@@ -775,7 +775,7 @@ function CUI.ShowSpellBlacklistPopup(options)
         local cursorY = 0
         for idx = 1, #ids do
             local ident = ids[idx]
-            local row = rowList[idx]
+            local row = rows[idx]
             if not row then
                 row = CreateFrame("Frame", nil, childFrame)
                 row:SetSize(PW - 24, 26)
@@ -804,7 +804,7 @@ function CUI.ShowSpellBlacklistPopup(options)
                 row.name:SetPoint("RIGHT", row.idText, "LEFT", -6, 0)
                 row.name:SetJustifyH("LEFT")
                 row.name:SetWordWrap(false)
-                rowList[idx] = row
+                rows[idx] = row
             end
             row:ClearAllPoints()
             row:SetPoint("TOPLEFT", childFrame, "TOPLEFT", 0, cursorY)

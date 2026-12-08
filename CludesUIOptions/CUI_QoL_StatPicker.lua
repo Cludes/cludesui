@@ -53,10 +53,10 @@ local function RefreshAll()
 end
 
 -- A text-only link (All / None / Check All) that brightens on hover.
-local function Link(textValue, onClick)
+local function Link(text, onClick)
     local widget = CreateFrame("Button", nil, panelFrame)
     local fontStr = CUI.MakeFont(widget, 12, "", 1, 1, 1, 0.5)
-    fontStr:SetText(textValue)
+    fontStr:SetText(text)
     fontStr:SetPoint("CENTER")
     widget:SetSize(fontStr:GetStringWidth() + 6, 16)
     widget:SetScript("OnEnter", function() fontStr:SetTextColor(1, 1, 1, 0.9) end)

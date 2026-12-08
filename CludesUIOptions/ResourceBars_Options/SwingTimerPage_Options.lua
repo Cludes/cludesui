@@ -42,14 +42,14 @@ end
 -- Swing Timer page (WoW Forever only: the page exists only where the client
 -- has C_SwingTimer; see CUI_ResourceBars_SwingTimer.lua). Same widget set as
 -- the GCD Bar page, plus the row/text/range rows the swing timer adds.
-function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
+function mod.ERB_BuildSwingTimerPage(page, parent, yOffset)
     local environ = mod._CURB_OptEnv
     local DB, Pix = environ.DB, environ.PP
     local W = CUI.Widgets
     local cursorY = yOffset
     local _, height
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     CUI.AppendSharedMediaTextures(
         _G._CURB_BarTextureNames or {},
@@ -104,7 +104,7 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
     end
 
     local _sec
-    _sec, height = W:SectionHeader(hostFrame, "LAYOUT", cursorY)
+    _sec, height = W:SectionHeader(parent, "LAYOUT", cursorY)
     cursorY = cursorY - height
     CUI.BuildSectionUnlockJump(
         _sec,
@@ -116,7 +116,7 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
 
     -- Row: Enable Swing Timer (+ position cog) | Frame Strata
     local enableRow
-    enableRow, height = W:DualRow(hostFrame, cursorY, {
+    enableRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Enable Swing Timer",
         tooltip = "One bar per weapon that can swing, each filling over the time to the next auto attack.",
@@ -207,7 +207,7 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
     -- Row: Row Height | Width. Height is per row; the mover reports the whole stack.
     local shDis, shTip, shRaw = CUI.MatchGuard("ERB_SwingTimer", "Height", stOff, SWING_TIP)
     local swDis, swTip, swRaw = CUI.MatchGuard("ERB_SwingTimer", "Width", stOff, SWING_TIP)
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Row Height",
         min = 1,
@@ -235,7 +235,7 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
 
     -- Row: Row Spacing | Text Size (+ text offsets cog)
     local stTextRow
-    stTextRow, height = W:DualRow(hostFrame, cursorY, {
+    stTextRow, height = W:DualRow(parent, cursorY, {
         type = "slider",
         pixel = true,
         text = "Row Spacing",
@@ -294,7 +294,7 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
 
     -- Row: Visibility (shared checklist) | Hide When Idle (+ idle fill cog)
     local stShowRow
-    stShowRow, height = CUI.BuildVisibilityRow(W, hostFrame, cursorY, {
+    stShowRow, height = CUI.BuildVisibilityRow(W, parent, cursorY, {
         getStore = function()
             local profile = DB()
             return profile and profile.swingTimer
@@ -402,10 +402,10 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
         })
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 16)
+    _, height = W:Spacer(parent, cursorY, 16)
     cursorY = cursorY - height
 
-    _sec, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+    _sec, height = W:SectionHeader(parent, "DISPLAY", cursorY)
     cursorY = cursorY - height
 
     -- Global Settings > Style: the rows wear the Resource Bars row's stock
@@ -417,7 +417,7 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
         if stStock then return CUI.BlizzStyle.Gate("resourcebars", rowConf) end
         return rowConf
     end
-    if stStock then cursorY = CUI.BlizzStyle.Note(hostFrame, cursorY, "resourcebars") end
+    if stStock then cursorY = CUI.BlizzStyle.Note(parent, cursorY, "resourcebars") end
 
     -- Row: Border Style | Border Size (+ inline color swatch + offset cog).
     -- Classic WoW UI: the Border Size slot sizes the vanilla frame instead.
@@ -425,7 +425,7 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
         local btValues, btOrder = CUI.GetBorderTextureDropdown()
         local bsRow
         bsRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Gate({
                 type = "dropdown",
@@ -544,7 +544,7 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
                         CUI:RefreshPage()
                     end,
                 })
-                _, height = W:DualRow(hostFrame, cursorY, Gate(ocfgL), Gate(ocfgR))
+                _, height = W:DualRow(parent, cursorY, Gate(ocfgL), Gate(ocfgR))
                 cursorY = cursorY - height
             end
         end
@@ -750,7 +750,7 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
         }
     end
     local colorRow
-    colorRow, height = W:DualRow(hostFrame, cursorY, {
+    colorRow, height = W:DualRow(parent, cursorY, {
         type = "multiSwatch",
         text = "Color",
         disabled = stOff,
@@ -877,7 +877,7 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
     end
 
     -- Row: Bar Texture | Deplete Fill
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Bar Texture",
         disabled = stOff,
@@ -899,7 +899,7 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
 
     -- Row: Show Spark | Tracked Weapons (checkbox dropdown, built below)
     local sparkRow
-    sparkRow, height = W:DualRow(hostFrame, cursorY, {
+    sparkRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Spark",
         tooltip = "Show a small glowing spark that moves along the leading edge of the fill while a swing is running.",
@@ -1095,7 +1095,7 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
     end
 
     -- Row: Show Time | Show Weapon Label
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Time",
         tooltip = "Show the seconds left to the next swing on each row.",
@@ -1167,7 +1167,7 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
 
     -- Row: Range Check (+ out-of-range alpha cog) | Attack State (+ colors cog)
     local stateRow
-    stateRow, height = W:DualRow(hostFrame, cursorY, {
+    stateRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Range Check",
         tooltip = "Dim a row and paint its text red while the current target is out of that weapon's auto attack range.",
@@ -1292,7 +1292,7 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
     -- Row: Movement Guide (+ GO / STILL colors and Text Cue cog) | Swing Window
     -- (+ length, latency and color cog)
     local guideRow
-    guideRow, height = W:DualRow(hostFrame, cursorY, {
+    guideRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Movement Guide",
         tooltip = "Marks when you can move (GO) and, for wand Shoot and Auto Shot, when you must stand still (STILL).",
@@ -1375,7 +1375,7 @@ function mod.ERB_BuildSwingTimerPage(page, hostFrame, yOffset)
         return not profile or profile.swingTimer.castClip ~= true
     end
     local sealRow
-    sealRow, height = W:DualRow(hostFrame, cursorY, {
+    sealRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Seal Colors",
         tooltip = "Color the melee rows by the seal you have up.",

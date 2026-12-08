@@ -450,7 +450,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
     -- Persistent preview icon frames (survive page cache restores)
     local _pushedPreview, _highlightPreview, _assistGlowPreview
 
-    local function BuildAnimationsPage(pageName, hostFrame, yOffset)
+    local function BuildAnimationsPage(pageName, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height, row
@@ -459,12 +459,12 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
         -- No content header for animations page (global settings, no bar selector)
         CUI:ClearContentHeader()
 
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
         -------------------------------------------------------------------
         --  BAR INTERACTIONS
         -------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, SECTION_BAR_INTERACTIONS, cursorY)
+        _, height = W:SectionHeader(parent, SECTION_BAR_INTERACTIONS, cursorY)
         cursorY = cursorY - height
 
         local INTERACTIONS_TIP =
@@ -505,7 +505,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
             CUI:RefreshPage()
         end
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "colorpicker",
             text = "Bar Interactions Color",
             tooltip = INTERACTIONS_TIP,
@@ -536,7 +536,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
         })
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Pushed Type",
             tooltip = "The overlay that appears on the icon when you press and hold a spell button.",
@@ -668,7 +668,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
             return false
         end
         local castRow
-        castRow, height = W:DualRow(hostFrame, cursorY, {
+        castRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Hide Casting Animations",
             tooltip = "This is the full overlay that swipes from right to left on the icon during its cast duration.",
@@ -725,19 +725,19 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
         })
         cursorY = cursorY - height
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
         -------------------------------------------------------------------
         --  PROC GLOW EFFECT
         -------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, SECTION_PROC_GLOW, cursorY)
+        _, height = W:SectionHeader(parent, SECTION_PROC_GLOW, cursorY)
         cursorY = cursorY - height
 
         local procSpec = GO.DropdownSpec(procGlowDesc, "Custom Proc Glow")
         local function AssistOff() return not (GetCVarBool and GetCVarBool("assistedCombatHighlight")) end
         -- Row 1: Custom Proc Glow | its color swatches.
-        row, height = W:DualRow(hostFrame, cursorY, procSpec, { type = "label", text = "Glow Color" })
+        row, height = W:DualRow(parent, cursorY, procSpec, { type = "label", text = "Glow Color" })
         if not CUI._prebuilding then
             local leftRegion = row._leftRegion
             GO.AttachInline(leftRegion, procGlowDesc, row._rightRegion)
@@ -796,7 +796,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
 
         -- Row 2: Assisted Highlight | Assisted Highlight Outset
         local assistRow
-        assistRow, height = W:DualRow(hostFrame, cursorY, {
+        assistRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Assisted Highlight",
             values = assistValues,
@@ -896,7 +896,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
 
         -- Row 3: Overlay Opacity (+ overlay color) | Fit Ring to Cropped Buttons
         local overlayRow
-        overlayRow, height = W:DualRow(hostFrame, cursorY, {
+        overlayRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Overlay Opacity",
             min = 0,
@@ -949,7 +949,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
 
         -- Row 4: the custom glow's colour source (its swatch sits beside the
         -- preview icon above).
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Use Class Color",
             tooltip = "Uses your class color.",

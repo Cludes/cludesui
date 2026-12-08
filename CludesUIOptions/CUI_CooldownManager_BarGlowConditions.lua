@@ -39,10 +39,10 @@ local function SpellLabel(spellRef)
 end
 
 -- A spell icon that shows the spell's tooltip on hover.
-function mod.BarGlowSpellIcon(hostFrame, size, spellId)
-    local frame = CreateFrame("Frame", nil, hostFrame)
+function mod.BarGlowSpellIcon(parent, size, spellId)
+    local frame = CreateFrame("Frame", nil, parent)
     frame:SetSize(size, size)
-    frame:SetFrameLevel(hostFrame:GetFrameLevel() + 3)
+    frame:SetFrameLevel(parent:GetFrameLevel() + 3)
     frame.tex = frame:CreateTexture(nil, "ARTWORK")
     frame.tex:SetAllPoints()
     frame.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
@@ -76,14 +76,14 @@ end
 -------------------------------------------------------------------------------
 local MENU_W, ITEM_H, MAX_H = 240, 26, 300
 local dropMenu, scroll, inner, emptyText, menuOpts, menuAnchor
-local rowList, divs = {}, {}
+local rows, divs = {}, {}
 
 local function RefreshChecks()
     local options = menuOpts
     if not options then return end
     local ACCENT = CUI.CLUDES_GREEN
-    for idx = 1, #rowList do
-        local r = rowList[idx]
+    for idx = 1, #rows do
+        local r = rows[idx]
         if r:IsShown() then
             if options.isChecked(r.sp.spellID) then
                 r.fill:Show()
@@ -142,7 +142,7 @@ local function BuildMenu()
 end
 
 local function Row(idx)
-    local r = rowList[idx]
+    local r = rows[idx]
     if r then return r end
     r = CreateFrame("Button", nil, inner)
     r:SetHeight(ITEM_H)
@@ -188,7 +188,7 @@ local function Row(idx)
         local options = menuOpts
         if options then options.onClick(self.sp, RefreshChecks) end
     end)
-    rowList[idx] = r
+    rows[idx] = r
     return r
 end
 
@@ -285,8 +285,8 @@ function mod.ShowBarGlowBuffMenu(anchor, options)
             Add(sp)
         end
     end
-    for idx = num + 1, #rowList do
-        rowList[idx]:Hide()
+    for idx = num + 1, #rows do
+        rows[idx]:Hide()
     end
     for idx = nd + 1, #divs do
         divs[idx]:Hide()
@@ -346,7 +346,7 @@ local USABLE_ORDER = { "USABLE" }
 -- right is a standard toggle row labelled "And"; while it is off the buff
 -- picker and its state grey out. Returns the new y.
 -- ownSid: the button's ability when the entry saves none (CDM icons).
-function mod.BuildBarGlowWhenRow(W, hostFrame, cursorY, record, onChange, ownSid)
+function mod.BuildBarGlowWhenRow(W, parent, cursorY, record, onChange, ownSid)
     local c = Cond(record)
     local Paint -- forward: the toggle repaints the right column
     local usable = record.mode == "USABLE"
@@ -354,7 +354,7 @@ function mod.BuildBarGlowWhenRow(W, hostFrame, cursorY, record, onChange, ownSid
     local ownName = (spellRef > 0) and SpellLabel(spellRef)
         or (usable and CUI.L("this ability") or "buff")
 
-    local row, height = W:DualRow(hostFrame, cursorY, {
+    local row, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = CUI.Lf("When %1$s Is", ownName),
         values = usable and USABLE_VALUES or STATE_VALUES,
@@ -398,11 +398,11 @@ function mod.BuildBarGlowWhenRow(W, hostFrame, cursorY, record, onChange, ownSid
         red, green, blue = lRef:GetTextColor()
     end
     local CTL_H = 30 -- the options dropdown height (Glow Type)
-    local function Word(host, textValue)
+    local function Word(host, text)
         local fontStr = host:CreateFontString(nil, "OVERLAY")
         fontStr:SetFont(font, size, "")
         fontStr:SetTextColor(red, green, blue, 1)
-        fontStr:SetText(textValue)
+        fontStr:SetText(text)
         return fontStr
     end
 
@@ -496,7 +496,7 @@ end
 -- Only In Combat | Hero Talent (the current spec's hero trees; glows are
 -- saved per spec). Retail only: WoW Forever has no hero talents, so the page
 -- pairs Only In Combat with Glow Color there instead. Returns the new y.
-function mod.BuildBarGlowCombatRow(W, hostFrame, cursorY, record, onChange)
+function mod.BuildBarGlowCombatRow(W, parent, cursorY, record, onChange)
     local combatCfg = mod.BarGlowCombatCfg(record, onChange)
     local heroValues, heroOrder = { any = CUI.L("Any") }, { "any" }
     for _, t in ipairs(mod.BarGlowHeroTrees and mod.BarGlowHeroTrees() or {}) do
@@ -509,7 +509,7 @@ function mod.BuildBarGlowCombatRow(W, hostFrame, cursorY, record, onChange)
         heroValues[tostring(current)] = "Hero Tree " .. current
         heroOrder[#heroOrder + 1] = tostring(current)
     end
-    local _, height = W:DualRow(hostFrame, cursorY, combatCfg, {
+    local _, height = W:DualRow(parent, cursorY, combatCfg, {
         type = "dropdown",
         text = "Hero Talent",
         tooltip = "Only use this glow while the chosen hero talent tree is active. Any: always.",
@@ -579,18 +579,18 @@ end
 local ARROW_DOWN = "Interface\\AddOns\\CludesUI\\media\\icons\\cui-arrow-down3.png"
 local ARROW_RIGHT = "Interface\\AddOns\\CludesUI\\media\\icons\\cui-arrow-right.png"
 
-function mod.BuildBarGlowHeader(hostFrame, cursorY, record, aIdx, ownSid)
+function mod.BuildBarGlowHeader(parent, cursorY, record, aIdx, ownSid)
     if not CUI._prebuilding then CUI._passReadSearchFlag = true end -- reads the search flag below
     if CUI._prebuilding or CUI._lessCommonSearchActive then return cursorY, true end
     local collapsed = record.collapsed == true
     if aIdx > 1 then cursorY = cursorY - 8 end
     local H = 38
     local pad = CUI.CONTENT_PAD or 20
-    local bar = CreateFrame("Button", nil, hostFrame)
-    bar:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", pad, cursorY)
-    bar:SetPoint("TOPRIGHT", hostFrame, "TOPRIGHT", -pad, cursorY)
+    local bar = CreateFrame("Button", nil, parent)
+    bar:SetPoint("TOPLEFT", parent, "TOPLEFT", pad, cursorY)
+    bar:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -pad, cursorY)
     bar:SetHeight(H)
-    bar:SetFrameLevel(hostFrame:GetFrameLevel() + 5)
+    bar:SetFrameLevel(parent:GetFrameLevel() + 5)
     local backdrop = bar:CreateTexture(nil, "BACKGROUND")
     backdrop:SetAllPoints()
     backdrop:SetColorTexture(1, 1, 1, 0.04)

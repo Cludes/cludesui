@@ -16,7 +16,7 @@ local CreateFrame = CUI._Pool.CreateFrame
 local PoolKept, PoolGen = CUI._Pool.Kept, CUI._Pool.Gen
 
 --- Build the live CDM bar preview in the content header (interactive)
-local function BuildCDMLivePreview(hostFrame, yOff)
+local function BuildCDMLivePreview(parent, yOff)
     local environ = mod._CDMO_OptEnv
     local _cdmActivePreviewOn, DB, FONT_PATH, GetCDMOptOutline =
         environ._cdmActivePreviewOn, environ.DB, environ.FONT_PATH, environ.GetCDMOptOutline
@@ -39,20 +39,20 @@ local function BuildCDMLivePreview(hostFrame, yOff)
     local PAD = CUI.CONTENT_PAD or 10
 
     -- Create preview container scale to match real in-game icon sizes
-    local previewScale = UIParent:GetEffectiveScale() / hostFrame:GetEffectiveScale()
-    local localParentW = (hostFrame:GetWidth() - PAD * 2) / previewScale
+    local previewScale = UIParent:GetEffectiveScale() / parent:GetEffectiveScale()
+    local localParentW = (parent:GetWidth() - PAD * 2) / previewScale
     local initH = (barInfo.iconSize or 36) + 10
 
     -- Max visible height for the preview area (in parent-space pixels)
     local PREVIEW_MAX_H = 200
 
     -- Wrapper frame at parent scale; holds the scroll frame and scrollbar
-    local wrapper = CreateFrame("Frame", nil, hostFrame)
-    wrapper:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", PAD, yOff)
-    wrapper:SetSize(hostFrame:GetWidth() - PAD * 2, PREVIEW_MAX_H)
+    local wrapper = CreateFrame("Frame", nil, parent)
+    wrapper:SetPoint("TOPLEFT", parent, "TOPLEFT", PAD, yOff)
+    wrapper:SetSize(parent:GetWidth() - PAD * 2, PREVIEW_MAX_H)
     wrapper:SetClipsChildren(true)
 
-    local popFrame = CreateFrame("Frame", nil, hostFrame)
+    local popFrame = CreateFrame("Frame", nil, parent)
     popFrame:SetClipsChildren(false)
     popFrame:SetScale(previewScale)
     popFrame:SetSize(localParentW, initH)
@@ -1816,7 +1816,7 @@ local function BuildCDMLivePreview(hostFrame, yOff)
 
         -- CDM preview: no scale-to-fit -- SetClipsChildren on the content
         -- header clips any overflow so icon scale remains accurate.
-        local curParentW = (hostFrame:GetWidth() - PAD * 2) / previewScale
+        local curParentW = (parent:GetWidth() - PAD * 2) / previewScale
         if curParentW > 0 then self:SetWidth(curParentW) end
         local startX = math.floor((curParentW - totalW) / 2)
         local startY = -5
@@ -2293,14 +2293,14 @@ local function BuildCDMLivePreview(hostFrame, yOff)
             rowHeight:SetTextColor(0.62, 0.62, 0.62, 0.9)
             self._reorderHintText = rowHeight
         end
-        local function ShowReorderHint(textValue)
+        local function ShowReorderHint(text)
             -- Override editing sessions: the per-icon menu is Remove Spell only.
             if CUI.SpecOverrides_EditSessionActive() then
-                textValue =
+                text =
                     "Drag to Reorder. Click to remove spells. Per-spell settings are not part of the override system."
             end
             local rowHeight = self._reorderHintText
-            rowHeight:SetText(CUI.L(textValue))
+            rowHeight:SetText(CUI.L(text))
             rowHeight:ClearAllPoints()
             rowHeight:SetPoint("TOP", self, "TOPLEFT", self:GetWidth() / 2, -(totalH + 14))
             rowHeight:SetWidth(self:GetWidth() - 20)

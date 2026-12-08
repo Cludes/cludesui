@@ -585,21 +585,21 @@ CUI.AtOptionsLogin(function()
             -- the block's width across the columns, and its height down the rows.
             local pmenu = MenuTable(editingMenu)
             local num = PreviewEntryCount(pmenu)
-            local cols, rowList
+            local cols, rows
             if previewWheel then
-                cols, rowList = previewWheel:GridDims()
+                cols, rows = previewWheel:GridDims()
             end
             -- The view answers from its last Layout, so it has nothing to say
             -- until the first one has run.
-            if not cols or rowList < 1 then
+            if not cols or rows < 1 then
                 cols = math.min(MenuGet("gridColumns") or 4, num)
-                rowList = math.ceil(num / cols)
+                rows = math.ceil(num / cols)
             end
             local pitch = iconSize + (MenuGet("fanGap") or 10)
             keyName = math.min(
                 PREVIEW_MAX_ZOOM,
                 BlockSpan(false) / (cols * pitch * 0.5 + iconSize * (zoom - 1) * 0.5),
-                BlockSpan(true) / (rowList * pitch * 0.5 + iconSize * (zoom - 1) * 0.5)
+                BlockSpan(true) / (rows * pitch * 0.5 + iconSize * (zoom - 1) * 0.5)
             )
         elseif layout ~= "ARC" then
             -- A fan's extent is the length of the strip rather than a radius,
@@ -651,7 +651,7 @@ CUI.AtOptionsLogin(function()
     local function PreviewTooltip(wdg)
         local pmenu = MenuTable(editingMenu)
         local ent = pmenu and pmenu.slots[wdg.index]
-        local textValue
+        local text
         if ent then
             local _, nm = mod.SlotDisplay(ent)
             local caption
@@ -705,7 +705,7 @@ CUI.AtOptionsLogin(function()
                     or (ent.kind == "dynamicrez" and "resurrection, chosen for this character")
                     or ent.kind
             end
-            textValue = CUI.L(nm or ent.kind)
+            text = CUI.L(nm or ent.kind)
                 .. "\n|cff999999"
                 .. CUI.L(caption)
                 .. "|r"
@@ -716,13 +716,13 @@ CUI.AtOptionsLogin(function()
                         .. "\nDrop an action here to replace it.|r"
                 )
         else
-            textValue = CUI.L(
+            text = CUI.L(
                 "Add an action"
                     .. "\n|cff66ccffLeft-click to pick an action from a list."
                     .. "\nYou can also drop an action from the cursor here.|r"
             )
         end
-        CUI.ShowWidgetTooltip(wdg, textValue)
+        CUI.ShowWidgetTooltip(wdg, text)
     end
 
     local function HidePreviewTooltip() CUI.HideWidgetTooltip() end
@@ -1652,10 +1652,10 @@ CUI.AtOptionsLogin(function()
         custom:Hide()
         dropMenu.custom = custom
 
-        local function MakeInput(hostFrame, height, multiline)
-            local boxFrame = CreateFrame("EditBox", nil, hostFrame)
+        local function MakeInput(parent, height, multiline)
+            local boxFrame = CreateFrame("EditBox", nil, parent)
             boxFrame:SetHeight(height)
-            boxFrame:SetFrameLevel(hostFrame:GetFrameLevel() + 1)
+            boxFrame:SetFrameLevel(parent:GetFrameLevel() + 1)
             boxFrame:SetFont(FONT, 11, "")
             boxFrame:SetTextColor(1, 1, 1, 0.9)
             boxFrame:SetAutoFocus(false)
@@ -1765,19 +1765,19 @@ CUI.AtOptionsLogin(function()
     end
 
     -- parent = nil for the root list, or the category whose sub-list to show.
-    ShowPickerCategories = function(hostFrame)
+    ShowPickerCategories = function(parent)
         local dropMenu = EnsurePickerMenu()
-        local cats = hostFrame and hostFrame.subs or PICKER_CATEGORIES
+        local cats = parent and parent.subs or PICKER_CATEGORIES
         -- No cat: this is a list of categories, and the search box has nothing
         -- to filter. The Back row is the one thing that differs between the two
         -- levels -- the root has nowhere above it.
         dropMenu.cat = nil
         dropMenu.title:SetText(
             CUI.L(
-                hostFrame and hostFrame.label or (pickerReplaceIndex and "Change Action" or "Add Action")
+                parent and parent.label or (pickerReplaceIndex and "Change Action" or "Add Action")
             )
         )
-        dropMenu.back:SetShown(hostFrame ~= nil)
+        dropMenu.back:SetShown(parent ~= nil)
         dropMenu.backText:SetText(CUI.L("Categories"))
         -- Focus first: hiding a focused edit box leaves the keyboard captured by
         -- a box that is no longer on screen.
@@ -1787,7 +1787,7 @@ CUI.AtOptionsLogin(function()
         dropMenu.scroll:Show()
         -- Only the root list carries the nest row, so only it draws the
         -- divider under row 1.
-        dropMenu.catDivider:SetShown(hostFrame == nil)
+        dropMenu.catDivider:SetShown(parent == nil)
 
         for i, category in ipairs(cats) do
             local rw = dropMenu:GetRow(i)
@@ -1816,7 +1816,7 @@ CUI.AtOptionsLogin(function()
         -- middle button. Root only -- inside a category the list is answers
         -- to "change it to what", and Back already leads out.
         local total = #cats
-        if hostFrame == nil and pickerReplaceIndex then
+        if parent == nil and pickerReplaceIndex then
             total = total + 1
             local rw = dropMenu:GetRow(total)
             rw.icon:Hide()
@@ -3103,7 +3103,7 @@ CUI.AtOptionsLogin(function()
 
     -- yPos is the running page offset; returns the height consumed. The
     -- search index prebuild only takes the height: the preview lists nothing.
-    local function BuildPreview(hostFrame, yPos)
+    local function BuildPreview(parent, yPos)
         if CUI._prebuilding then return PREVIEW_H end
         -- PanelPP, not PP: panel-context geometry snaps to the options window's
         -- own pixel grid, which is what every other options page uses.
@@ -3116,7 +3116,7 @@ CUI.AtOptionsLogin(function()
         ClosePicker()
 
         if not previewHost then
-            previewHost = CreateFrame("Frame", nil, hostFrame)
+            previewHost = CreateFrame("Frame", nil, parent)
             -- Held by this file across builds: out of its page's frame pool, so
             -- no later dress of the page hands it out for another use, and the
             -- live palette view built on it below stays as it is.
@@ -3209,26 +3209,26 @@ CUI.AtOptionsLogin(function()
             previewHost._dim = size
         end
 
-        previewHost:SetParent(hostFrame)
+        previewHost:SetParent(parent)
         -- The block reads as one row of its section's alternation: tick the
         -- same per-parent counter the widget rows use and take whatever shade
         -- this position lands on. A fixed shade only matches until the row
         -- count above changes -- which is not hypothetical, it is how the
         -- icon row's removal left this block the same color as its neighbor.
         local rc = CUI._rowCounters
-        rc[hostFrame] = (rc[hostFrame] or 0) + 1
+        rc[parent] = (rc[parent] or 0) + 1
         previewHost._bg:SetColorTexture(
             0,
             0,
             0,
-            (rc[hostFrame] % 2 == 0) and CUI.ROW_BG_EVEN or CUI.ROW_BG_ODD
+            (rc[parent] % 2 == 0) and CUI.ROW_BG_EVEN or CUI.ROW_BG_ODD
         )
         previewHost:ClearAllPoints()
         -- Anchored on both sides rather than sized from parent:GetWidth(): the
         -- wrapper's own width is not resolved yet on the first build, and this
         -- block is cached, so a zero read would stick for the panel's lifetime.
-        Pix.Point(previewHost, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, yPos)
-        Pix.Point(previewHost, "TOPRIGHT", hostFrame, "TOPRIGHT", -CONTENT_PAD, yPos)
+        Pix.Point(previewHost, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, yPos)
+        Pix.Point(previewHost, "TOPRIGHT", parent, "TOPRIGHT", -CONTENT_PAD, yPos)
         Pix.Height(previewHost, PREVIEW_H)
         -- Re-asserted per build: an explicit frame level is absolute, and the
         -- block's own level moves when it is re-parented to a fresh wrapper.
@@ -3405,7 +3405,7 @@ CUI.AtOptionsLogin(function()
     -- the chosen one onto the edited menu after a confirm popup; its getValue
     -- always returns the placeholder so the dropdown stores nothing, and the
     -- registered widget refresh snaps the label back after each pick.
-    local function BuildApplyRow(hostFrame, cursorY, withCopy)
+    local function BuildApplyRow(parent, cursorY, withCopy)
         local ROW_HEIGHT = 50
         -- Bespoke controls the search index does not list: its prebuild only
         -- takes the height.
@@ -3413,9 +3413,9 @@ CUI.AtOptionsLogin(function()
         local Pix = CUI.PanelPP
         local target = editingMenu
         local pad = CUI.CONTENT_PAD or 45
-        local strip = CreateFrame("Frame", nil, hostFrame)
-        Pix.Size(strip, hostFrame:GetWidth() - pad * 2, ROW_HEIGHT)
-        Pix.Point(strip, "TOPLEFT", hostFrame, "TOPLEFT", pad, cursorY)
+        local strip = CreateFrame("Frame", nil, parent)
+        Pix.Size(strip, parent:GetWidth() - pad * 2, ROW_HEIGHT)
+        Pix.Point(strip, "TOPLEFT", parent, "TOPLEFT", pad, cursorY)
 
         local DROP_W, LABEL_GAP, BETWEEN = 180, 12, 40
         -- Each pair is { caption, dropdown }.
@@ -3483,7 +3483,7 @@ CUI.AtOptionsLogin(function()
     ---------------------------------------------------------------------------
     --  Build Page
     ---------------------------------------------------------------------------
-    local function BuildPage(page, hostFrame, yOffset)
+    local function BuildPage(page, parent, yOffset)
         -- The search index prebuild leaves no page behind for the watcher to
         -- keep current, so the watcher waits for the first live build.
         if not CUI._prebuilding then EnsureBindWatcher() end
@@ -3493,7 +3493,7 @@ CUI.AtOptionsLogin(function()
         local _, row, height
 
         if CUI.ClearContentHeader then CUI:ClearContentHeader() end
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
         -- Not `== false`: the master switch is opt-in, so an absent key counts
         -- as off. The appearance sub-settings below stay nil-means-on.
@@ -3525,12 +3525,12 @@ CUI.AtOptionsLogin(function()
         -----------------------------------------------------------------------
         --  GENERAL
         -----------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "GENERAL", cursorY)
+        _, height = W:SectionHeader(parent, "GENERAL", cursorY)
         cursorY = cursorY - height
 
         local addPaletteBtn
         row, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "toggle",
@@ -3570,11 +3570,11 @@ CUI.AtOptionsLogin(function()
         -----------------------------------------------------------------------
         --  ACTION MENU SETUP
         -----------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "ACTION MENU SETUP", cursorY)
+        _, height = W:SectionHeader(parent, "ACTION MENU SETUP", cursorY)
         cursorY = cursorY - height
 
         row, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             -- Two label halves: the selector and the keybind button are both
             -- bespoke controls attached below. The selector is the custom
@@ -3607,7 +3607,7 @@ CUI.AtOptionsLogin(function()
         end
         local function HasSelectKey() return StoredChord("confirmKey") ~= nil end
         row, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             -- A label half, like the keybind row above: the control underneath
             -- is the same bespoke listening button, attached after the row.
@@ -3658,7 +3658,7 @@ CUI.AtOptionsLogin(function()
         -- stored while hidden and returns with the row.
         if HasSelectKey() then
             row, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 { type = "label", text = "Menu Cancel Action" },
                 { type = "label", text = "" }
@@ -3698,11 +3698,11 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
         end
 
-        cursorY = cursorY - BuildPreview(hostFrame, cursorY)
+        cursorY = cursorY - BuildPreview(parent, cursorY)
 
         -- Assign to Spec, and beside it Apply All Settings From while there is
         -- another menu to copy from.
-        cursorY = cursorY - BuildApplyRow(hostFrame, cursorY, paletteCount > 1)
+        cursorY = cursorY - BuildApplyRow(parent, cursorY, paletteCount > 1)
 
         -----------------------------------------------------------------------
         --  Row helpers for the two sections below
@@ -3738,7 +3738,7 @@ CUI.AtOptionsLogin(function()
         local function OnUnlessOff(value) return value ~= false end
         local function OffUnlessOn(value) return value == true end
         local function Put(left, right)
-            local made, height = W:DualRow(hostFrame, cursorY, left, right)
+            local made, height = W:DualRow(parent, cursorY, left, right)
             cursorY = cursorY - height
             return made
         end
@@ -3746,7 +3746,7 @@ CUI.AtOptionsLogin(function()
         -----------------------------------------------------------------------
         --  LAYOUT
         -----------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "LAYOUT", cursorY)
+        _, height = W:SectionHeader(parent, "LAYOUT", cursorY)
         cursorY = cursorY - height
 
         -- The page keeps the two decisions every menu needs (which layout it
@@ -4005,7 +4005,7 @@ CUI.AtOptionsLogin(function()
         -----------------------------------------------------------------------
         --  APPEARANCE
         -----------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "APPEARANCE", cursorY)
+        _, height = W:SectionHeader(parent, "APPEARANCE", cursorY)
         cursorY = cursorY - height
 
         Put(
@@ -4158,7 +4158,7 @@ CUI.AtOptionsLogin(function()
             },
         })
 
-        _, height = W:Spacer(hostFrame, cursorY, 10)
+        _, height = W:Spacer(parent, cursorY, 10)
         cursorY = cursorY - height
 
         return math.abs(cursorY)

@@ -169,13 +169,13 @@ local NOTE_ROW_H = 34
 -- The intro: chrome only, so the search index pass (which builds the page
 -- with CludesUI._prebuilding set) skips it but still steps past its space.
 -- A sized host with one TOPLEFT point, as the search geometry expects.
-local function BuildIntro(hostFrame, cursorY)
+local function BuildIntro(parent, cursorY)
     if CUI._prebuilding then return end
     local PP = CUI.PanelPP
     local pad = CUI.CONTENT_PAD
-    local host = CreateFrame("Frame", nil, hostFrame)
-    PP.Size(host, hostFrame:GetWidth() - pad * 2, 44)
-    PP.Point(host, "TOPLEFT", hostFrame, "TOPLEFT", pad, cursorY - 20)
+    local host = CreateFrame("Frame", nil, parent)
+    PP.Size(host, parent:GetWidth() - pad * 2, 44)
+    PP.Point(host, "TOPLEFT", parent, "TOPLEFT", pad, cursorY - 20)
     local text = CUI.MakeFont(host, 14, nil, 1, 1, 1, 0.65)
     text:SetPoint("TOPLEFT", host, "TOPLEFT", 0, -2)
     text:SetPoint("TOPRIGHT", host, "TOPRIGHT", 0, -2)
@@ -186,7 +186,7 @@ end
 
 -- Swaps the row's stand-in dropdown for the checklist of bars, and adds the
 -- note under it. Returns the new y.
-local function BuildBarChecklist(hostFrame, row, cursorY, mod)
+local function BuildBarChecklist(parent, row, cursorY, mod)
     local region = row._leftRegion
     if region._control then region._control:Hide() end
     local list, refresh = CUI.BuildVisOptsCBDropdown(
@@ -203,32 +203,32 @@ local function BuildBarChecklist(hostFrame, row, cursorY, mod)
     CUI.RegisterWidgetRefresh(refresh)
     -- Chrome only (no search entry).
     return CUI.BuildNoteRow(
-        hostFrame,
+        parent,
         cursorY,
         "Hidden bars still show in Quick Keybind mode so you can bind them."
     )
 end
 
--- Builds the page into hostFrame from yOffset down; returns its height.
-function _G._CUI_BuildGamepadPage(page, hostFrame, yOffset)
+-- Builds the page into parent from yOffset down; returns its height.
+function _G._CUI_BuildGamepadPage(page, parent, yOffset)
     local W = CUI.Widgets
     local cursorY = yOffset
     local _, row, height
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
-    BuildIntro(hostFrame, cursorY)
+    BuildIntro(parent, cursorY)
     cursorY = cursorY - 48
 
     -- Action bars. The row is built as a stand-in dropdown (rows only build
     -- plain widgets) so it carries the label, the tooltip and the disabled
     -- state while Action Bars is not loaded; with it loaded, the checklist
     -- takes the dropdown's place.
-    _, height = W:SectionHeader(hostFrame, "ACTION BARS", cursorY)
+    _, height = W:SectionHeader(parent, "ACTION BARS", cursorY)
     cursorY = cursorY - height
 
     local actionBars = ActionBars()
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Hide Action Bars",
         tooltip = Wording(
@@ -250,18 +250,18 @@ function _G._CUI_BuildGamepadPage(page, hostFrame, yOffset)
             -- where they really sit.
             cursorY = cursorY - NOTE_ROW_H
         else
-            cursorY = BuildBarChecklist(hostFrame, row, cursorY, actionBars)
+            cursorY = BuildBarChecklist(parent, row, cursorY, actionBars)
         end
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -- Cast bars.
-    _, height = W:SectionHeader(hostFrame, "CAST BARS", cursorY)
+    _, height = W:SectionHeader(parent, "CAST BARS", cursorY)
     cursorY = cursorY - height
 
-    _, height = W:DualRow(hostFrame, cursorY, CastBarToggle(CAST_BARS[1]), CastBarToggle(CAST_BARS[2]))
+    _, height = W:DualRow(parent, cursorY, CastBarToggle(CAST_BARS[1]), CastBarToggle(CAST_BARS[2]))
     cursorY = cursorY - height
 
     -- The page framework takes the content height as a positive number.

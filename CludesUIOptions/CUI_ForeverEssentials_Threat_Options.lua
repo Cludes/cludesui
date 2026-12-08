@@ -61,14 +61,14 @@ local PCT_POSITION_ORDER = { "RIGHT", "LEFT", "CENTER" }
 local PCT_MODES = { percent = "Threat %", gap = "Threat Gap" }
 local PCT_MODE_ORDER = { "percent", "gap" }
 
-_G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
+_G._CUI_BuildThreatMeterPage = function(page, parent, yOffset)
     local W = CUI.Widgets
     local BLANK = CUI.BlankRowCfg
     local BS = CUI.BlizzStyle
     local Get, GetStyle = mod.Get, mod.GetStyleValue
     local cursorY = yOffset
     local _, height, heading
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     -- Style page gates: Gate() for settings neither stock look uses,
     -- BlizzOnly() for those only Blizzard Style ignores.
@@ -120,10 +120,10 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
         return CUI.GetBorderCompanion(GetStyle("borders", key), role) ~= nil
     end
 
-    local function Toggle(key, textValue, tooltip, setValue)
+    local function Toggle(key, text, tooltip, setValue)
         return {
             type = "toggle",
-            text = textValue,
+            text = text,
             tooltip = tooltip,
             disabled = off,
             disabledTooltip = "Threat Meter",
@@ -133,15 +133,15 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
     end
     -- The threat list's own settings, which a Damage Meters Threat window shows
     -- too: editable whether or not this meter is on.
-    local function ListToggle(key, textValue, tooltip, setValue)
-        local rowConf = Toggle(key, textValue, tooltip, setValue)
+    local function ListToggle(key, text, tooltip, setValue)
+        local rowConf = Toggle(key, text, tooltip, setValue)
         rowConf.disabled, rowConf.disabledTooltip = nil, nil
         return rowConf
     end
-    local function Slider(key, textValue, low, high, tooltip)
+    local function Slider(key, text, low, high, tooltip)
         return {
             type = "slider",
-            text = textValue,
+            text = text,
             min = low,
             max = high,
             step = 1,
@@ -152,10 +152,10 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
             setValue = function(val) Set(key, val) end,
         }
     end
-    local function StyleToggle(set, key, textValue, gates)
+    local function StyleToggle(set, key, text, gates)
         return {
             type = "toggle",
-            text = textValue,
+            text = text,
             disabled = off,
             disabledTooltip = "Threat Meter",
             getValue = function() return GetStyle(set, key) end,
@@ -165,10 +165,10 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
             end,
         }
     end
-    local function StyleSlider(set, key, textValue, low, high, step)
+    local function StyleSlider(set, key, text, low, high, step)
         return {
             type = "slider",
-            text = textValue,
+            text = text,
             min = low,
             max = high,
             step = step or 1,
@@ -238,7 +238,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
     -- head (optional): a row above the offsets; the cog then takes the
     -- settings icon, as it holds more than a position.
     local function OffsetCog(regionFrame, title, keyX, keyY, disabled, disabledTooltip, rawTooltip, head)
-        local rowList = {
+        local rows = {
             {
                 type = "slider",
                 label = "X Offset",
@@ -258,29 +258,29 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
                 set = function(val) mod.SetStyleValue(keyY[1], keyY[2], val) end,
             },
         }
-        if head then table.insert(rowList, 1, head) end
+        if head then table.insert(rows, 1, head) end
         CUI.BuildInlineCog(regionFrame, {
             title = title,
             disabled = disabled,
             disabledTooltip = disabledTooltip,
             rawTooltip = rawTooltip,
-            rows = rowList,
+            rows = rows,
         })
     end
 
     ---------------------------------------------------------------------------
     --  THREAT METER
     ---------------------------------------------------------------------------
-    heading, height = W:SectionHeader(hostFrame, "THREAT METER", cursorY)
+    heading, height = W:SectionHeader(parent, "THREAT METER", cursorY)
     cursorY = cursorY - height
     CUI.BuildSectionUnlockJump(
         heading,
         { key = "CUI_ThreatMeter", disabled = off, disabledTooltip = "Threat Meter" }
     )
-    cursorY = BS.Note(hostFrame, cursorY, "threatmeter")
+    cursorY = BS.Note(parent, cursorY, "threatmeter")
 
     -- Lock state belongs to the lock icon on the meter itself.
-    _, height = CUI.BuildVisibilityRow(W, hostFrame, cursorY, {
+    _, height = CUI.BuildVisibilityRow(W, parent, cursorY, {
         leftCfg = {
             type = "toggle",
             text = "Threat Meter",
@@ -313,7 +313,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         ListToggle(
             "focusEnabled",
@@ -334,13 +334,13 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
     )
     cursorY = cursorY - height
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     ---------------------------------------------------------------------------
     --  WARNING (its settings are built while the sound is on)
     ---------------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "WARNING", cursorY)
+    _, height = W:SectionHeader(parent, "WARNING", cursorY)
     cursorY = cursorY - height
 
     local warnOn = Get("warnSound")
@@ -352,7 +352,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
     )
     if warnOn then
         local sndValues, sndOrder = CUI.BuildSoundDropdownValues(mod.Sounds())
-        _, height = W:DualRow(hostFrame, cursorY, warnToggle, {
+        _, height = W:DualRow(parent, cursorY, warnToggle, {
             type = "dropdown",
             text = "Sound",
             values = sndValues,
@@ -365,7 +365,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "slider",
@@ -388,11 +388,11 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
         )
         cursorY = cursorY - height
     else
-        _, height = W:DualRow(hostFrame, cursorY, warnToggle, BLANK())
+        _, height = W:DualRow(parent, cursorY, warnToggle, BLANK())
         cursorY = cursorY - height
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     ---------------------------------------------------------------------------
@@ -404,7 +404,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
     local hasNP = np and np.db
     local hasUF = uf and uf.db
     if hasNP or hasUF then
-        _, height = W:SectionHeader(hostFrame, "THREAT % TEXT", cursorY)
+        _, height = W:SectionHeader(parent, "THREAT % TEXT", cursorY)
         cursorY = cursorY - height
 
         -- Toggle | Position, the Threat % cog on the dropdown. blocked (optional)
@@ -413,7 +413,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
         -- the three inside spots. withGap (the nameplates) moves Color by Threat
         -- out of the cog into a Text Shows | Color by Threat row below.
         local function PctRow(
-            textValue,
+            text,
             tooltip,
             profile,
             apply,
@@ -431,7 +431,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
             local function pctOff() return (blocked and blocked()) or not PGet("threatPctEnabled") end
             local function pctOffTip()
                 if blocked and blocked() then return blockedTip end
-                return textValue
+                return text
             end
             local function Offset(key, labelText, low, high)
                 return {
@@ -445,9 +445,9 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
                 }
             end
             local row
-            row, height = W:DualRow(hostFrame, cursorY, {
+            row, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
-                text = textValue,
+                text = text,
                 tooltip = tooltip,
                 disabled = blocked and function() return blocked() and not PGet("threatPctEnabled") end,
                 disabledTooltip = blocked and blockedTip,
@@ -469,13 +469,13 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
             })
             cursorY = cursorY - height
             if not CUI._prebuilding then
-                local rowList = {
+                local rows = {
                     Offset("threatPctSize", "Size", 6, 20),
                     Offset("threatPctXOffset", "X Offset", -300, 300),
                     Offset("threatPctYOffset", "Y Offset", -300, 300),
                 }
                 if not withGap then
-                    table.insert(rowList, 1, {
+                    table.insert(rows, 1, {
                         type = "toggle",
                         label = "Color by Threat",
                         tooltip = "Colors the number by threat status. When off, it shows in white.",
@@ -487,7 +487,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
                     title = "Threat %",
                     disabled = pctOff,
                     disabledTooltip = pctOffTip,
-                    rows = rowList,
+                    rows = rows,
                 })
             end
             -- What the text shows and how it is coloured. The Threat Gap colours
@@ -496,7 +496,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
                 local function Gap() return PGet("threatPctMode") == "gap" end
                 local function ColorOff() return not PGet("threatPctColorByThreat") end
                 local modeRow
-                modeRow, height = W:DualRow(hostFrame, cursorY, {
+                modeRow, height = W:DualRow(parent, cursorY, {
                     type = "dropdown",
                     text = "Text Shows",
                     values = PCT_MODES,
@@ -590,18 +590,18 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
             end
         end
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
     end
 
     ---------------------------------------------------------------------------
     --  BARS
     ---------------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "BARS", cursorY)
+    _, height = W:SectionHeader(parent, "BARS", cursorY)
     cursorY = cursorY - height
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Slider("barHeight", "Bar Height", 8, 40),
         Slider("barSpacing", "Bar Spacing", 0, 10)
@@ -621,7 +621,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
         }
     end
     local iconRow
-    iconRow, height = W:DualRow(hostFrame, cursorY, {
+    iconRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Bar Texture",
         values = texValues,
@@ -677,7 +677,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
 
     local pullRow
     pullRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         ListToggle(
             "pullBar",
@@ -700,13 +700,13 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
         )
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     ---------------------------------------------------------------------------
     --  HEADER (its settings are built while the header is shown)
     ---------------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "HEADER", cursorY)
+    _, height = W:SectionHeader(parent, "HEADER", cursorY)
     cursorY = cursorY - height
 
     local headerToggle = Toggle(
@@ -717,7 +717,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
     )
     if Get("showHeader") then
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             headerToggle,
             StyleSlider("header", "hdrHeight", "Header Height", 14, 40)
@@ -726,7 +726,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
 
         local textRow
         textRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             StyleSlider("header", "hdrFontSize", "Header Text Size", 8, 20),
             StyleToggle("header", "hdrTextUseAccent", "Accent Header Text", true)
@@ -761,7 +761,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
         local function LineState() return not off() and SeparatorShown() and "disabled" or nil end
         local bgRow
         bgRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             StyleSlider("header", "hdrBgAlpha", "Header Opacity", 0, 1, 0.01),
             ThreatGate({
@@ -845,17 +845,17 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
             CUI.RegisterWidgetRefresh(SyncSepCog)
         end
     else
-        _, height = W:DualRow(hostFrame, cursorY, headerToggle, BLANK())
+        _, height = W:DualRow(parent, cursorY, headerToggle, BLANK())
         cursorY = cursorY - height
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     ---------------------------------------------------------------------------
     --  COLORS
     ---------------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "COLORS", cursorY)
+    _, height = W:SectionHeader(parent, "COLORS", cursorY)
     cursorY = cursorY - height
 
     local function BarColorMode()
@@ -871,7 +871,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
         end
     end
     local fillRow
-    fillRow, height = W:DualRow(hostFrame, cursorY, {
+    fillRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Bar Color",
         tooltip = "The bars' color.",
@@ -899,7 +899,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
 
     local customRow
     customRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         ListToggle(
             "playerColorOn",
@@ -952,7 +952,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
 
     local barBgRow
     barBgRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         BlizzOnly(StyleToggle("colors", "barBgUseClassColor", "Class-Colored Background", true)),
         BlizzOnly(StyleSlider("colors", "barBgAlpha", "Bar Background Opacity", 0, 1, 0.01))
@@ -971,16 +971,16 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
         )
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     ---------------------------------------------------------------------------
     --  BAR TEXT
     ---------------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "BAR TEXT", cursorY)
+    _, height = W:SectionHeader(parent, "BAR TEXT", cursorY)
     cursorY = cursorY - height
 
-    _, height = W:DualRow(hostFrame, cursorY, Slider("fontSize", "Text Size", 8, 24), {
+    _, height = W:DualRow(parent, cursorY, Slider("fontSize", "Text Size", 8, 24), {
         type = "dropdown",
         text = "Displayed Value",
         tooltip = "Pull % reaches 100 where a player would take aggro, Tank % where they match the tank's threat.",
@@ -997,7 +997,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
 
     do
         local fontValues, fontOrder = CUI.BuildFontDropdownData()
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Font",
             values = fontValues,
@@ -1034,7 +1034,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
     end
     local nameRow
     nameRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         StyleToggle("colors", "leftTextUseClassColor", "Class-Colored Names", true),
         valuesToggle
@@ -1109,13 +1109,13 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
         })
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     ---------------------------------------------------------------------------
     --  WINDOW & BORDERS
     ---------------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "WINDOW & BORDERS", cursorY)
+    _, height = W:SectionHeader(parent, "WINDOW & BORDERS", cursorY)
     cursorY = cursorY - height
 
     local windowBorderOff, windowBorderTip = Needs(
@@ -1127,7 +1127,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
     includeHeader.disabled, includeHeader.disabledTooltip = windowBorderOff, windowBorderTip
     local bgRow
     bgRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         ThreatGate({
             type = "dropdown",
@@ -1158,11 +1158,11 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
     for idx = #barOrder, 1, -1 do
         if barOrder[idx] == "shadow" then table.remove(barOrder, idx) end
     end
-    local function BorderStyle(window, textValue)
+    local function BorderStyle(window, text)
         local key = window and "windowBorderTexture" or "borderTexture"
         return {
             type = "dropdown",
-            text = textValue,
+            text = text,
             values = window and borderValues or barValues,
             order = window and borderOrder or barOrder,
             disabled = off,
@@ -1189,12 +1189,12 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
     -- One slider write can change both the size step and its exact pixels; they
     -- land together in one restyle.
     local pending = {}
-    local function BorderSize(window, textValue)
+    local function BorderSize(window, text)
         local stepKey = window and "windowBorderSize" or "borderSize"
         local pxKey = window and "windowBorderSizePx" or "borderSizePx"
         local texKey = window and "windowBorderTexture" or "borderTexture"
         return CUI.BorderPxSliderCfg({
-            text = textValue,
+            text = text,
             disabled = off,
             disabledTooltip = "Threat Meter",
             getStep = function() return GetStyle("borders", stepKey) end,
@@ -1213,7 +1213,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
 
     local windowRow
     windowRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         ThreatGate(BorderStyle(true, "Window Border Style")),
         ThreatGate(BorderSize(true, "Window Border Size"))
@@ -1227,7 +1227,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
 
     local barBorderRow
     barBorderRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         ThreatGate(BorderStyle(false, "Bar Border Style")),
         ThreatGate(BorderSize(false, "Bar Border Size"))
@@ -1264,7 +1264,7 @@ _G._CUI_BuildThreatMeterPage = function(page, hostFrame, yOffset)
         Swatch(barBorderRow._rightRegion, ThreatGate(sc))
     end
 
-    _, height = W:DualRow(hostFrame, cursorY, ThreatGate(includeHeader), BLANK())
+    _, height = W:DualRow(parent, cursorY, ThreatGate(includeHeader), BLANK())
     cursorY = cursorY - height
 
     return math.abs(cursorY)

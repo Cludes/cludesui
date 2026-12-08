@@ -61,7 +61,7 @@ local GRADIENT_DIR_VALUES = {
 }
 local GRADIENT_DIR_ORDER = { "HORIZONTAL", "HORIZONTAL_REV", "VERTICAL", "VERTICAL_REV" }
 
-function _G._CUI_BuildColorsPage(page, hostFrame, yOffset)
+function _G._CUI_BuildColorsPage(page, parent, yOffset)
     local W = CUI.Widgets
     local cursorY = yOffset
     local _, height
@@ -75,7 +75,7 @@ function _G._CUI_BuildColorsPage(page, hostFrame, yOffset)
     local DEFAULT_POWER_COLORS = CUI.DEFAULT_POWER_COLORS
     local CONTENT_PAD = CUI.CONTENT_PAD or 20
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     -- Helper to save a color entry
     local function SaveColorEntry(category, key, payload)
@@ -210,7 +210,7 @@ function _G._CUI_BuildColorsPage(page, hostFrame, yOffset)
     --  Resource Bars (RB ignores the opacity sliders). "Darken" sliders
     --  blacken class/power/class-resource colours inside the colour getters, reaching every module with no extra wiring.
     -------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "DARK MODE", cursorY)
+    _, height = W:SectionHeader(parent, "DARK MODE", cursorY)
     cursorY = cursorY - height
     do
         local DM_DEF = CUI.DEFAULT_DARK_MODE
@@ -255,7 +255,7 @@ function _G._CUI_BuildColorsPage(page, hostFrame, yOffset)
         -- Row 1: Dark Mode (checkbox dropdown) | Color Darkening (slider
         -- dropdown: the class / resource / power / BG power darken amounts).
         local dmRow
-        dmRow, height = W:DualRow(hostFrame, cursorY, {
+        dmRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Dark Mode",
             tooltip = "Turns Dark Mode on or off for each module.",
@@ -278,7 +278,7 @@ function _G._CUI_BuildColorsPage(page, hostFrame, yOffset)
         -- colour as an inline swatch (Resource Bars use the colours but ignore
         -- the opacity).
         local fillRow
-        fillRow, height = W:DualRow(hostFrame, cursorY, {
+        fillRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Dark Mode Fill",
             min = 0,
@@ -403,7 +403,7 @@ function _G._CUI_BuildColorsPage(page, hostFrame, yOffset)
         end
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -------------------------------------------------------------------
@@ -421,7 +421,7 @@ function _G._CUI_BuildColorsPage(page, hostFrame, yOffset)
     end
     local _colorGates = {} -- { section, top, bot } per section grid
     local function AddSourceRow(section)
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Apply to All Profiles",
             tooltip = "Share this section's colors across profiles.",
@@ -454,7 +454,7 @@ function _G._CUI_BuildColorsPage(page, hostFrame, yOffset)
     -------------------------------------------------------------------
     --  CLASS COLORS section
     -------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "CLASS COLORS", cursorY)
+    _, height = W:SectionHeader(parent, "CLASS COLORS", cursorY)
     cursorY = cursorY - height
     AddSourceRow("class")
 
@@ -480,17 +480,17 @@ function _G._CUI_BuildColorsPage(page, hostFrame, yOffset)
         }
     end
 
-    height = BuildColorGrid(hostFrame, cursorY, classItems)
+    height = BuildColorGrid(parent, cursorY, classItems)
     cursorY = cursorY - height
     _colorGates[#_colorGates].bot = cursorY
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -------------------------------------------------------------------
     --  POWER COLORS section
     -------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "POWER COLORS", cursorY)
+    _, height = W:SectionHeader(parent, "POWER COLORS", cursorY)
     cursorY = cursorY - height
     AddSourceRow("power")
 
@@ -524,18 +524,18 @@ function _G._CUI_BuildColorsPage(page, hostFrame, yOffset)
         }
     end
 
-    height = BuildColorGrid(hostFrame, cursorY, powerItems)
+    height = BuildColorGrid(parent, cursorY, powerItems)
     cursorY = cursorY - height
     _colorGates[#_colorGates].bot = cursorY
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -------------------------------------------------------------------
     --  CLASS RESOURCE COLORS section -- standalone swatches mirroring the
     --  POWER COLORS pattern, saved under the "classResource" custom-colors category (not yet consumed).
     -------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "CLASS RESOURCE COLORS", cursorY)
+    _, height = W:SectionHeader(parent, "CLASS RESOURCE COLORS", cursorY)
     cursorY = cursorY - height
     AddSourceRow("classResource")
     do
@@ -569,12 +569,12 @@ function _G._CUI_BuildColorsPage(page, hostFrame, yOffset)
                 end,
             }
         end
-        height = BuildColorGrid(hostFrame, cursorY, resourceItems)
+        height = BuildColorGrid(parent, cursorY, resourceItems)
     end
     cursorY = cursorY - height
     _colorGates[#_colorGates].bot = cursorY
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -- Colour-edit gate: a GLOBAL-mode section takes its palette from ONE profile, so its editing is blocked while viewing any other. ONE
@@ -585,11 +585,11 @@ function _G._CUI_BuildColorsPage(page, hostFrame, yOffset)
         local CPAD = CUI.CONTENT_PAD or 20 -- side inset so the overlay matches the grid content width
         local function MakeColorGate(section, topY, botY)
             if not topY or not botY then return end
-            local shade = CreateFrame("Frame", nil, hostFrame)
-            shade:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", CPAD, topY)
-            shade:SetPoint("TOPRIGHT", hostFrame, "TOPRIGHT", -CPAD, topY)
+            local shade = CreateFrame("Frame", nil, parent)
+            shade:SetPoint("TOPLEFT", parent, "TOPLEFT", CPAD, topY)
+            shade:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -CPAD, topY)
             shade:SetHeight(math.abs(botY - topY))
-            shade:SetFrameLevel(hostFrame:GetFrameLevel() + 100)
+            shade:SetFrameLevel(parent:GetFrameLevel() + 100)
             shade:EnableMouse(true)
             shade:Hide()
             local texture = shade:CreateTexture(nil, "OVERLAY")
@@ -597,7 +597,7 @@ function _G._CUI_BuildColorsPage(page, hostFrame, yOffset)
             texture:SetColorTexture(17 / 255, 15 / 255, 12 / 255, 0.98)
             local msg = CUI.MakeFont(shade, 13, nil, 1, 1, 1)
             msg:SetTextColor(1, 1, 1, 0.56)
-            msg:SetWidth(hostFrame:GetWidth() - 100)
+            msg:SetWidth(parent:GetWidth() - 100)
             msg:SetJustifyH("CENTER")
             msg:SetPoint("CENTER", shade, "CENTER", 0, 0)
             shade._msg = msg

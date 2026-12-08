@@ -20,7 +20,7 @@ local CreateFrame = CUI._Pool.CreateFrame
 --- @param parent  Frame   scrollChild content parent
 --- @param yOff    number  current y offset in the page layout
 --- @return number height consumed by the preview
-local function BuildLivePreview(hostFrame, yOff)
+local function BuildLivePreview(parent, yOff)
     local environ = mod._ABO_OptEnv
     local BAR_LOOKUP, ABAR, FirstBarButton, floor =
         environ.BAR_LOOKUP, environ.EAB, environ.FirstBarButton, environ.floor
@@ -58,20 +58,20 @@ local function BuildLivePreview(hostFrame, yOff)
     -- Initial height estimate (will be recalculated in Update)
     local initH = baseBtnH + 20
 
-    local popFrame = CreateFrame("Frame", nil, hostFrame)
+    local popFrame = CreateFrame("Frame", nil, parent)
     -- Scale the preview so it matches real action bar size on screen.
-    local previewScale = UIParent:GetEffectiveScale() / hostFrame:GetEffectiveScale()
+    local previewScale = UIParent:GetEffectiveScale() / parent:GetEffectiveScale()
     popFrame:SetScale(previewScale)
-    local localParentW = (hostFrame:GetWidth() - PAD * 2) / previewScale
+    local localParentW = (parent:GetWidth() - PAD * 2) / previewScale
     Pix.Size(popFrame, localParentW, initH)
 
     -- Max visible height for the preview area (in parent-space pixels)
     local PREVIEW_MAX_H = 200
 
     -- Wrapper frame at parent scale; holds the scroll frame and scrollbar
-    local wrapper = CreateFrame("Frame", nil, hostFrame)
-    wrapper:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", PAD, yOff)
-    wrapper:SetSize(hostFrame:GetWidth() - PAD * 2, PREVIEW_MAX_H)
+    local wrapper = CreateFrame("Frame", nil, parent)
+    wrapper:SetPoint("TOPLEFT", parent, "TOPLEFT", PAD, yOff)
+    wrapper:SetSize(parent:GetWidth() - PAD * 2, PREVIEW_MAX_H)
     wrapper:SetClipsChildren(true)
 
     local scrollFrame = CreateFrame("ScrollFrame", nil, wrapper)

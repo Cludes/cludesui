@@ -880,7 +880,7 @@ function CUI.AttachVisibilityChecklist(regionFrame, options)
     end
 end
 
-function CUI.BuildVisibilityRow(W, hostFrame, cursorY, options, rightCfg)
+function CUI.BuildVisibilityRow(W, parent, cursorY, options, rightCfg)
     -- The placeholder slot the checklist replaces; W:DualRow only knows plain widgets.
     local function Slot(o)
         return {
@@ -906,10 +906,10 @@ function CUI.BuildVisibilityRow(W, hostFrame, cursorY, options, rightCfg)
     local leftCfg = options.leftCfg
     local row, height
     if leftCfg then
-        row, height = W:DualRow(hostFrame, cursorY, leftCfg, Slot(options))
+        row, height = W:DualRow(parent, cursorY, leftCfg, Slot(options))
     else
         row, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Slot(options),
             rightVis and Slot(rightVis) or rightCfg or { type = "label", text = "" }

@@ -153,15 +153,15 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     --        .offColors  {trackR,trackG,trackB,trackA, knobR,knobG,knobB,knobA}
     --        .onColors   {trackA, knobR,knobG,knobB,knobA}  (track RGB = accent)
     -------------------------------------------------------------------------------
-    local function BuildToggleControl(hostFrame, frameLevel, getValue, setValue, options)
+    local function BuildToggleControl(parent, frameLevel, getValue, setValue, options)
         -- Spec Overrides auto-capture: report every write + host frame for slot attribution during an active Editing-as session.
         -- The slot is read BEFORE the setter runs: a setter that rebuilds the page may dress this frame again for another slot.
         do
             local _s = setValue
             setValue = function(...)
-                local snap = CUI._SOAttribution(hostFrame)
+                local snap = CUI._SOAttribution(parent)
                 _s(...)
-                CUI._NotifySettingWrite(hostFrame, snap)
+                CUI._NotifySettingWrite(parent, snap)
             end
         end
         do
@@ -197,7 +197,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         local onKB = options.onColors and options.onColors[4] or TG.KNOB_ON_B
         local onKA = options.onColors and options.onColors[5] or TG.KNOB_ON_A
 
-        local toggle = CreateFrame("Button", nil, hostFrame)
+        local toggle = CreateFrame("Button", nil, parent)
         RealPP.Size(toggle, TOGGLE_W, TOGGLE_H)
         toggle:SetFrameLevel(frameLevel)
 
@@ -306,12 +306,12 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     --  Returns: box (Frame), check (Texture), boxBorder, applyVisual (fn)
     --  applyVisual(isOn, isHovering) updates colors/visibility.
     -------------------------------------------------------------------------------
-    local function BuildCheckboxControl(hostFrame, frameLevel)
+    local function BuildCheckboxControl(parent, frameLevel)
         local RealPP = CUI.PP
         local BOX_SZ = 18
         local BOX_PAD = 2
 
-        local boxFrame = CreateFrame("Frame", nil, hostFrame)
+        local boxFrame = CreateFrame("Frame", nil, parent)
         RealPP.Size(boxFrame, BOX_SZ, BOX_SZ)
         boxFrame:SetFrameLevel(frameLevel)
 
@@ -386,10 +386,10 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     local ShowWidgetTooltip, HideWidgetTooltip = CUI.ShowWidgetTooltip, CUI.HideWidgetTooltip
 
     -- Global search index registration for ONE setting. Single-setting rows go via TagOptionRow; multi-slot rows (DualRow, TripleRow, offset rows, wide button rows) call this once per slot so every result is exactly one setting, never a concatenated row label. No-op until the optional CludesUI_GlobalSearch.lua defines it.
-    local function IndexSlotForSearch(hostFrame, labelText, tooltipText)
+    local function IndexSlotForSearch(parent, labelText, tooltipText)
         if not CUI._RegisterSearchEntry then return end
         if not labelText or labelText == "" then return end
-        local sectionName = hostFrame._currentSection and hostFrame._currentSection._sectionName
+        local sectionName = parent._currentSection and parent._currentSection._sectionName
         local loc = CUI.L(labelText)
         -- Some pages show different content per internal selector (CDM bar / action bar / unit); see _buildingSelector.
         local sel = CUI._buildingSelector
@@ -406,14 +406,14 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     end
 
     -- Search metadata: tag a row frame so inline search can find it. Combined multi-slot label stays on the FRAME (page search matches whole rows, then narrows to slots); multiSlot=true skips global indexing here because the caller indexes each slot via IndexSlotForSearch.
-    local function TagOptionRow(widget, hostFrame, labelText, tooltipText, multiSlot)
+    local function TagOptionRow(widget, parent, labelText, tooltipText, multiSlot)
         widget._isOptionRow = true
         widget._labelText = labelText
         -- Bilingual search: store the localized label only when it differs from the English key (nil on enUS).
         local _loc = CUI.L(labelText)
         if _loc ~= labelText then widget._labelTextLoc = _loc end
-        widget._sectionHeader = hostFrame._currentSection
-        if not multiSlot then IndexSlotForSearch(hostFrame, labelText, tooltipText) end
+        widget._sectionHeader = parent._currentSection
+        if not multiSlot then IndexSlotForSearch(parent, labelText, tooltipText) end
     end
 
     -- Disabled-widget tooltip wrapper lives in CludesUI_UICore.lua.
@@ -441,11 +441,11 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -- Disabled-tooltip overlay on a control frame (slider region, toggle, swatch): shows tooltip centered when hovered while disabled.
     local function AddControlDisabledTooltip(controlAnchor, rowConf)
         if not rowConf.disabledTooltip or not rowConf.disabled then return end
-        local hostFrame = controlAnchor:GetParent()
-        local hitArea = CreateFrame("Frame", nil, hostFrame)
+        local parent = controlAnchor:GetParent()
+        local hitArea = CreateFrame("Frame", nil, parent)
         hitArea:SetAllPoints(controlAnchor)
         local baseLevel = controlAnchor.GetFrameLevel and controlAnchor:GetFrameLevel()
-            or hostFrame:GetFrameLevel()
+            or parent:GetFrameLevel()
         hitArea:SetFrameLevel(baseLevel + 10)
         hitArea:SetMouseClickEnabled(false)
         hitArea:SetMouseMotionEnabled(false)
@@ -1473,10 +1473,10 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                     entry._highlight:SetAlpha(isChild and DD_ITEM_SEL_A or 0)
                     entry._label:SetAlpha(1)
                     entry._label:SetTextColor(TEXT_DIM_R, TEXT_DIM_G, TEXT_DIM_B, TEXT_DIM_A)
-                    local rowList = entry._flyoutRows
-                    if rowList then
-                        for idx = 1, #rowList do
-                            local childFrame = rowList[idx]
+                    local rows = entry._flyoutRows
+                    if rows then
+                        for idx = 1, #rows do
+                            local childFrame = rows[idx]
                             childFrame._highlight:SetAlpha(childFrame._key == current and DD_ITEM_SEL_A or 0)
                         end
                     end
@@ -1826,7 +1826,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
 
     -- Slider core (track + fill + thumb + input + drag logic). Returns: trackFrame, valBox, RefreshSlider, thumb
     local function BuildSliderCore(
-        hostFrame,
+        parent,
         trackW,
         trackH,
         thumbSz,
@@ -1848,9 +1848,9 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         do
             local write = setValue
             setValue = function(...)
-                local snap = CUI._SOAttribution(hostFrame)
+                local snap = CUI._SOAttribution(parent)
                 write(...)
-                CUI._NotifySettingWrite(hostFrame, snap)
+                CUI._NotifySettingWrite(parent, snap)
                 CUI._settingsChanged = true
             end
         end
@@ -1861,9 +1861,9 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             inputAlpha = math.min(1, inputAlpha + SL.MW_INPUT_BOOST)
         end
 
-        local trackBar = CreateFrame("Frame", nil, hostFrame)
+        local trackBar = CreateFrame("Frame", nil, parent)
         Pix.Size(trackBar, trackW, 20)
-        trackBar:SetFrameLevel(hostFrame:GetFrameLevel() + 1)
+        trackBar:SetFrameLevel(parent:GetFrameLevel() + 1)
 
         -- trackDark and trackFill only measure, never draw (the drag reads
         -- trackDark's left edge, the thumb rides trackFill's right edge); the
@@ -1907,9 +1907,9 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         Lay.trackRef, Lay.thumbRef = trackDark, knob
         Lay:Fit()
 
-        local valueBox = CreateFrame("EditBox", nil, hostFrame)
+        local valueBox = CreateFrame("EditBox", nil, parent)
         Pix.Size(valueBox, inputW, inputH)
-        valueBox:SetFrameLevel(hostFrame:GetFrameLevel() + 2)
+        valueBox:SetFrameLevel(parent:GetFrameLevel() + 2)
         valueBox:SetAutoFocus(false)
         valueBox:SetNumeric(false)
         valueBox:SetMaxLetters(6)
@@ -2404,10 +2404,10 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         local lo, hi = specInfo.min or -25, specInfo.max or 25
         -- A value as the slider shows it (SnapStep: whole units, clamped).
         local function Unit(posX) return math.max(lo, math.min(hi, math.floor(posX + 0.5))) end
-        local function Make(textValue, get, set, pick)
+        local function Make(text, get, set, pick)
             local rowConf = {
                 type = "slider",
-                text = textValue,
+                text = text,
                 min = lo,
                 max = hi,
                 step = 1,
@@ -2526,12 +2526,12 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     local function CardDimRows(cardFrame)
         if not (cardFrame.enable and cardFrame.bottomY) then return end
         local enabled = cardFrame.enable.getValue() and true or false
-        local hostFrame = cardFrame.frame:GetParent()
-        for _, childFrame in ipairs({ hostFrame:GetChildren() }) do
+        local parent = cardFrame.frame:GetParent()
+        for _, childFrame in ipairs({ parent:GetChildren() }) do
             if childFrame ~= cardFrame.frame and childFrame:GetNumPoints() > 0 then
                 local point, relTo, relPoint, _, cursorY = childFrame:GetPoint(1)
                 if
-                    relTo == hostFrame
+                    relTo == parent
                     and point == "TOPLEFT"
                     and relPoint == "TOPLEFT"
                     and cursorY
@@ -2566,9 +2566,9 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         b:SetPoint("BOTTOMRIGHT", body, "BOTTOMRIGHT", 0, 0)
     end
 
-    local function BuildSectionCard(hostFrame, widget, cursorY)
+    local function BuildSectionCard(parent, widget, cursorY)
         local function Tex(subMenu, a)
-            local tex = hostFrame:CreateTexture(nil, "BACKGROUND", nil, subMenu)
+            local tex = parent:CreateTexture(nil, "BACKGROUND", nil, subMenu)
             tex:SetColorTexture(1, 1, 1, a)
             return tex
         end
@@ -2630,15 +2630,15 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     end
 
     -- The lowest point (in parent TOPLEFT offsets) of the rows placed on parent.
-    local function LowestRowOffset(hostFrame)
+    local function LowestRowOffset(parent)
         local lowest
-        for _, childFrame in ipairs({ hostFrame:GetChildren() }) do
+        for _, childFrame in ipairs({ parent:GetChildren() }) do
             local num = childFrame:GetNumPoints()
             if num and num > 0 and childFrame:IsShown() then
                 local point, relTo, relPoint, _, cursorY = childFrame:GetPoint(1)
                 local height = childFrame:GetHeight()
                 if
-                    relTo == hostFrame
+                    relTo == parent
                     and point == "TOPLEFT"
                     and relPoint == "TOPLEFT"
                     and cursorY
@@ -2660,9 +2660,9 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     function CUI._CloseSectionCards()
         local open = CARD.open
         CARD.open = {}
-        for hostFrame, cardFrame in pairs(open) do
+        for parent, cardFrame in pairs(open) do
             pcall(function()
-                local lowest = LowestRowOffset(hostFrame)
+                local lowest = LowestRowOffset(parent)
                 if lowest then
                     CardSetBottom(cardFrame, lowest - 10)
                     CardDimRows(cardFrame)
@@ -2692,15 +2692,15 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -- enable (optional, opt-in): { getValue, setValue, tooltip } puts an on/off
     -- box at the right of the card's header, for a section with a master switch
     -- (which then needs no row of its own); the card's rows dim while it is off.
-    function WidgetFactory:SectionHeader(hostFrame, textValue, yOffset, tooltip, enable)
-        local widget = CreateFrame("Frame", nil, hostFrame)
-        Pix.Size(widget, hostFrame:GetWidth() - CONTENT_PAD * 2, 40)
-        Pix.Point(widget, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, yOffset)
+    function WidgetFactory:SectionHeader(parent, text, yOffset, tooltip, enable)
+        local widget = CreateFrame("Frame", nil, parent)
+        Pix.Size(widget, parent:GetWidth() - CONTENT_PAD * 2, 40)
+        Pix.Point(widget, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, yOffset)
 
         -- The card's title: white capitals in its header band.
         local label = MakeFont(widget, 13, nil, TEXT_WHITE.r, TEXT_WHITE.g, TEXT_WHITE.b, 0.92)
         Pix.Point(label, "BOTTOMLEFT", widget, "BOTTOMLEFT", 0, 9)
-        label:SetText(CUI.L(textValue):upper())
+        label:SetText(CUI.L(text):upper())
         widget._label = label
 
         -- Title tooltip: a hit frame round the title, as a row label's; clicks
@@ -2720,13 +2720,13 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         -- decoration and must never stop its page from building.
         pcall(function()
             local cy = tonumber(yOffset) or 0
-            local prev = CARD.open[hostFrame]
+            local prev = CARD.open[parent]
             if prev then
                 CardSetBottom(prev, cy - CARD.GAP)
                 CardDimRows(prev)
             end
-            local cardFrame = BuildSectionCard(hostFrame, widget, cy)
-            CARD.open[hostFrame] = cardFrame
+            local cardFrame = BuildSectionCard(parent, widget, cy)
+            CARD.open[parent] = cardFrame
             if type(enable) == "table" and enable.getValue and enable.setValue then
                 cardFrame.enable = enable
                 local button = CreateFrame("Button", nil, widget)
@@ -2778,26 +2778,26 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         end)
 
         -- Restart the alternating row counter so each section begins fresh
-        CUI._rowCounters[hostFrame] = 0
+        CUI._rowCounters[parent] = 0
 
         -- Search metadata: mark as section header and track it on the parent
         widget._isSectionHeader = true
-        widget._sectionName = textValue
+        widget._sectionName = text
         -- Bilingual search: localized name, set only when it differs (nil on enUS).
-        local _snLoc = CUI.L(textValue)
-        if _snLoc ~= textValue then widget._sectionNameLoc = _snLoc end
-        hostFrame._currentSection = widget
+        local _snLoc = CUI.L(text)
+        if _snLoc ~= text then widget._sectionNameLoc = _snLoc end
+        parent._currentSection = widget
 
         -- Global search index hook (see TagOptionRow); no-op without the optional CludesUI_GlobalSearch.lua. Trailing true marks this a SECTION so results render as "Section: Title Case" instead of an option row.
         if CUI._RegisterSearchEntry then
             local sel = CUI._buildingSelector
             CUI._RegisterSearchEntry(
-                textValue,
+                text,
                 widget._sectionNameLoc,
                 nil,
                 CUI._buildingModule,
                 CUI._buildingPage,
-                textValue,
+                text,
                 sel and sel.setter,
                 sel and sel.key,
                 true
@@ -2862,7 +2862,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
 
     -- Fully wired dropdown control (button + bg + border + label + arrow + menu). Returns ddBtn, ddLbl so the caller can position it and register a refresh. Menu is built lazily on first click to cut initial allocation.
     local function BuildDropdownControl(
-        hostFrame,
+        parent,
         ddW,
         fLevel,
         values,
@@ -2871,7 +2871,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         setValue,
         disabledValuesFn
     )
-        local dropdownBtn = CreateFrame("Button", nil, hostFrame)
+        local dropdownBtn = CreateFrame("Button", nil, parent)
         Pix.Size(dropdownBtn, ddW, 30)
         dropdownBtn:SetFrameLevel(fLevel)
         local ddBg = SolidTex(dropdownBtn, "BACKGROUND", DD_BG_R, DD_BG_G, DD_BG_B, DD_BG_A)
@@ -2932,7 +2932,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     end
 
     -- Bound a row label between its left inset and the control so overflow ellipsizes instead of running into the control (or off the row, for checkboxes). When truncated, the full label surfaces on hover: folded into the description tooltip when there is one, alone otherwise. Returns the hover text (nil if none) and whether it truncated.
-    local function ClampRowLabel(label, rightFrame, rightPoint, gap, textValue, tooltip)
+    local function ClampRowLabel(label, rightFrame, rightPoint, gap, text, tooltip)
         label:SetJustifyH("LEFT")
         label:SetWordWrap(false)
         label:SetMaxLines(1)
@@ -2946,17 +2946,17 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
 
         if truncated and tooltip then
             -- Both parts pre-localized; the composite is not a catalog key, so ShowWidgetTooltip's L() leaves it untouched.
-            return CUI.L(textValue) .. "\n" .. CUI.L(tooltip), true
+            return CUI.L(text) .. "\n" .. CUI.L(tooltip), true
         elseif truncated then
-            return textValue, true
+            return text, true
         end
         return tooltip, false
     end
 
     -- Label hover region (motion only, clicks pass through); created only when there is something to show.
-    local function AttachLabelHover(hostFrame, label, hoverText)
+    local function AttachLabelHover(parent, label, hoverText)
         if not hoverText then return end
-        local hitArea = CreateFrame("Frame", nil, hostFrame)
+        local hitArea = CreateFrame("Frame", nil, parent)
         hitArea:SetPoint("TOPLEFT", label, "TOPLEFT", -5, 5)
         hitArea:SetPoint("BOTTOMRIGHT", label, "BOTTOMRIGHT", 5, -5)
         hitArea:SetScript("OnEnter", function() ShowWidgetTooltip(label, hoverText) end)
@@ -3057,40 +3057,40 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
 
     -- An option row: the content width at yOffset, height tall, with the row
     -- background and the search tag for its label and tooltip.
-    local function OptionRow(hostFrame, yOffset, height, textValue, tooltip)
-        local widget = CreateFrame("Frame", nil, hostFrame)
-        Pix.Size(widget, hostFrame:GetWidth() - CONTENT_PAD * 2, height)
-        Pix.Point(widget, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, yOffset)
-        RowBg(widget, hostFrame)
-        TagOptionRow(widget, hostFrame, textValue, tooltip)
+    local function OptionRow(parent, yOffset, height, text, tooltip)
+        local widget = CreateFrame("Frame", nil, parent)
+        Pix.Size(widget, parent:GetWidth() - CONTENT_PAD * 2, height)
+        Pix.Point(widget, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, yOffset)
+        RowBg(widget, parent)
+        TagOptionRow(widget, parent, text, tooltip)
         return widget
     end
 
     -- Toggle switch  (pill-shaped, teal when ON, dark when OFF, animated)
-    function WidgetFactory:Toggle(hostFrame, textValue, yOffset, getValue, setValue, tooltip)
+    function WidgetFactory:Toggle(parent, text, yOffset, getValue, setValue, tooltip)
         local ROW_H = 50
-        local widget = OptionRow(hostFrame, yOffset, ROW_H, textValue, tooltip)
+        local widget = OptionRow(parent, yOffset, ROW_H, text, tooltip)
         local label = MakeFont(widget, 14, nil, TEXT_WHITE.r, TEXT_WHITE.g, TEXT_WHITE.b)
         label:SetPoint("LEFT", widget, "LEFT", 20, 0)
-        label:SetText(CUI.L(textValue))
+        label:SetText(CUI.L(text))
 
         local toggle, _, tgSnap = BuildToggleControl(widget, widget:GetFrameLevel() + 1, getValue, setValue)
         toggle:SetPoint("RIGHT", widget, "RIGHT", -20, 0)
 
-        AttachLabelHover(widget, label, (ClampRowLabel(label, toggle, "LEFT", 12, textValue, tooltip)))
+        AttachLabelHover(widget, label, (ClampRowLabel(label, toggle, "LEFT", 12, text, tooltip)))
 
         RegisterWidgetRefresh(tgSnap)
 
         -- Spec Overrides capture: see DualRow BuildHalf.
-        widget._captureCfg = { type = "toggle", text = textValue, getValue = getValue, setValue = setValue }
+        widget._captureCfg = { type = "toggle", text = text, getValue = getValue, setValue = setValue }
 
         return widget, ROW_H
     end
 
     -- Slider with teal fill bar
     function WidgetFactory:Slider(
-        hostFrame,
-        textValue,
+        parent,
+        text,
         yOffset,
         minVal,
         maxVal,
@@ -3101,10 +3101,10 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         pixel
     )
         local ROW_H = 50
-        local widget = OptionRow(hostFrame, yOffset, ROW_H, textValue, tooltip)
+        local widget = OptionRow(parent, yOffset, ROW_H, text, tooltip)
         local label = MakeFont(widget, 14, nil, TEXT_WHITE_R, TEXT_WHITE_G, TEXT_WHITE_B)
         Pix.Point(label, "LEFT", widget, "LEFT", 20, 0)
-        label:SetText(CUI.L(textValue))
+        label:SetText(CUI.L(text))
         local scfg = PixelizeSliderCfg({
             pixel = pixel,
             min = minVal,
@@ -3130,11 +3130,11 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         )
         Pix.Point(valueBox, "RIGHT", widget, "RIGHT", -20, 0)
         Pix.Point(trackBar, "RIGHT", valueBox, "LEFT", -16, 0)
-        AttachLabelHover(widget, label, (ClampRowLabel(label, trackBar, "LEFT", 12, textValue, tooltip)))
+        AttachLabelHover(widget, label, (ClampRowLabel(label, trackBar, "LEFT", 12, text, tooltip)))
         -- Spec Overrides capture: see DualRow BuildHalf.
         widget._captureCfg = {
             type = "slider",
-            text = textValue,
+            text = text,
             min = minVal,
             max = maxVal,
             step = step,
@@ -3146,8 +3146,8 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
 
     -- Dropdown  (optional 'order' is an array of keys for display order)
     function WidgetFactory:Dropdown(
-        hostFrame,
-        textValue,
+        parent,
+        text,
         yOffset,
         values,
         getValue,
@@ -3156,11 +3156,11 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         tooltip
     )
         local ROW_H = 50
-        local widget = OptionRow(hostFrame, yOffset, ROW_H, textValue, tooltip)
+        local widget = OptionRow(parent, yOffset, ROW_H, text, tooltip)
         local label = MakeFont(widget, 14, nil, TEXT_WHITE_R, TEXT_WHITE_G, TEXT_WHITE_B)
         label:SetAlpha(1)
         Pix.Point(label, "LEFT", widget, "LEFT", 20, 0)
-        label:SetText(CUI.L(textValue))
+        label:SetText(CUI.L(text))
         local dropdownBtn, dropCaption = BuildDropdownControl(
             widget,
             200,
@@ -3171,7 +3171,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             setValue
         )
         Pix.Point(dropdownBtn, "RIGHT", widget, "RIGHT", -20, 0)
-        local hoverText = ClampRowLabel(label, dropdownBtn, "LEFT", 12, textValue, tooltip)
+        local hoverText = ClampRowLabel(label, dropdownBtn, "LEFT", 12, text, tooltip)
         if hoverText then
             local hitFrame = CreateFrame("Frame", nil, widget)
             hitFrame:SetPoint("TOPLEFT", label, "TOPLEFT", -5, 5)
@@ -3192,7 +3192,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     end
 
     -- Checkbox (small square box with checkmark, label to the right)
-    function WidgetFactory:Checkbox(hostFrame, textValue, yOffset, getValue, setValue, tooltip)
+    function WidgetFactory:Checkbox(parent, text, yOffset, getValue, setValue, tooltip)
         do
             local _r = setValue
             setValue = function(...)
@@ -3201,10 +3201,10 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             end
         end
         local ROW_H = 36
-        local widget = OptionRow(hostFrame, yOffset, ROW_H, textValue, tooltip)
+        local widget = OptionRow(parent, yOffset, ROW_H, text, tooltip)
 
         local button = CreateFrame("Button", nil, widget)
-        Pix.Size(button, hostFrame:GetWidth() - CONTENT_PAD * 2, ROW_H)
+        Pix.Size(button, parent:GetWidth() - CONTENT_PAD * 2, ROW_H)
         button:SetAllPoints(widget)
 
         local boxFrame, check, boxBorder, cbApply = BuildCheckboxControl(button, widget:GetFrameLevel() + 1)
@@ -3212,9 +3212,9 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
 
         local label = MakeFont(button, 14, nil, TEXT_WHITE.r, TEXT_WHITE.g, TEXT_WHITE.b)
         label:SetPoint("LEFT", boxFrame, "RIGHT", 10, 0)
-        label:SetText(CUI.L(textValue))
+        label:SetText(CUI.L(text))
 
-        AttachLabelHover(button, label, (ClampRowLabel(label, button, "RIGHT", 20, textValue, tooltip)))
+        AttachLabelHover(button, label, (ClampRowLabel(label, button, "RIGHT", 20, text, tooltip)))
 
         local isHovering = false
 
@@ -3259,10 +3259,10 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -- builder returns this stand-in instead of building it: an absorber that takes
     -- the control's calls and serves as its refresh function. Nil for a real parent
     -- and outside the pass.
-    local function PrebuildStandIn(hostFrame)
-        if not CUI._prebuilding or type(hostFrame) ~= "table" then return nil end
-        if type(hostFrame.GetObjectType) == "function" then return nil end
-        return hostFrame.prebuildStandIn
+    local function PrebuildStandIn(parent)
+        if not CUI._prebuilding or type(parent) ~= "table" then return nil end
+        if type(parent.GetObjectType) == "function" then return nil end
+        return parent.prebuildStandIn
     end
 
     -- Helpers the other CludesUI_Widgets_*.lua files share; not public API.
@@ -3737,17 +3737,17 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         dropMenu._child:SetSize(width, math.max(listH, 1))
         dropMenu._scroll:SetVerticalScroll(0)
 
-        local rowList = dropMenu._rows
+        local rows = dropMenu._rows
         for idx, entry in ipairs(itemList) do
-            local line = rowList[idx]
+            local line = rows[idx]
             if not line then
                 line = BuildPickRow(dropMenu, idx)
-                rowList[idx] = line
+                rows[idx] = line
             end
             DressPickRow(line, entry, fontFile)
         end
-        for idx = #itemList + 1, #rowList do
-            rowList[idx]:Hide()
+        for idx = #itemList + 1, #rows do
+            rows[idx]:Hide()
         end
         dropMenu._onPick = options.onPick
 

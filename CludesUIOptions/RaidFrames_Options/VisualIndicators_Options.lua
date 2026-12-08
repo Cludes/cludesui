@@ -44,7 +44,7 @@ local function StopPGPreviewOnHide()
 end
 
 local function BuildVisualIndicators(
-    hostFrame,
+    parent,
     cursorY,
     W,
     onSection,
@@ -73,7 +73,7 @@ local function BuildVisualIndicators(
     --  INDICATORS
     -------------------------------------------------------------------
     local indicatorHeader
-    indicatorHeader, height = W:SectionHeader(hostFrame, "INDICATORS", cursorY)
+    indicatorHeader, height = W:SectionHeader(parent, "INDICATORS", cursorY)
     cursorY = cursorY - height
 
     -- Eyeball: toggle indicator visibility on preview (raid + party); none in
@@ -182,7 +182,7 @@ local function BuildVisualIndicators(
             "bottomright",
         }
         local mbRow
-        mbRow, height = W:DualRow(hostFrame, cursorY, {
+        mbRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Missing Buffs",
             values = mbPositionValues,
@@ -333,7 +333,7 @@ local function BuildVisualIndicators(
                 local function OpenExceptions(_, dropdownBtn)
                     if not exShow then
                         local reset = "Use the " .. labelText:gsub(" Blessing", "") .. " List"
-                        local rowList = {}
+                        local rows = {}
                         for _, token in ipairs(ROLE_CLASSES[role]) do
                             local name = LOCALIZED_CLASS_NAMES_MALE[token] or token
                             local color = CUI.GetClassColor(token)
@@ -345,12 +345,12 @@ local function BuildVisualIndicators(
                             r.tail = { { key = "reset", label = reset } }
                             r.onTail = function() SetOwn(token, nil) end
                             r.tailSelected = function() return Own(token) == nil end
-                            rowList[#rowList + 1] = r
+                            rows[#rows + 1] = r
                         end
                         local popFrame = dropdownBtn:GetParent()
                         local _, show = CUI.BuildCogPopup({
                             title = ROLE_TITLE[role],
-                            rows = rowList,
+                            rows = rows,
                             noOwnerDim = true,
                         })
                         exShow = show
@@ -379,7 +379,7 @@ local function BuildVisualIndicators(
                 r.onTail = OpenExceptions
                 return r
             end
-            local rowList = {
+            local rows = {
                 -- One switch per buff (all on by default). The list is the
                 -- profile's, shared across classes, so every buff is listed;
                 -- only the ones this character can cast ever show. The
@@ -451,11 +451,11 @@ local function BuildVisualIndicators(
             -- Global Settings > Glows); the Pixel Glow rows show only
             -- while Pixel Glow is picked.
             for _, r in ipairs(CUI.GlowOptions.PopupRows(MissingGlowDesc(SettingOr, StoreSetting), "Glow", true)) do
-                rowList[#rowList + 1] = r
+                rows[#rows + 1] = r
             end
             CUI.BuildInlineCog(region, {
                 title = "Missing Buffs",
-                rows = rowList,
+                rows = rows,
                 disabled = function() return not SettingOr("showMissingBuffs", true) end,
                 disabledTooltip = "Missing Buffs",
             })
@@ -502,7 +502,7 @@ local function BuildVisualIndicators(
         "classic",
         "blizzDefault",
     }
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Role Icons",
         tooltip = "The look of the role icons.",
@@ -624,7 +624,7 @@ local function BuildVisualIndicators(
     -- Party Frames kit: role, ready check and leader take the stock spots
     -- (their offset cogs stay live).
     roleRow2, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         mod.RF_PartyKitGate({
             type = "dropdown",
@@ -711,7 +711,7 @@ local function BuildVisualIndicators(
         "bottom",
         "bottomright",
     }
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Marker Position",
         tooltip = "Where the raid target marker sits.",
@@ -774,7 +774,7 @@ local function BuildVisualIndicators(
     local lessCommonOpen = true
     if not optionState._partyCtx then
         lessCommonOpen, cursorY = CUI.BuildLessCommonExpander(
-            hostFrame,
+            parent,
             cursorY,
             "rfIndicators",
             "Show Less Common Indicator Options"
@@ -796,7 +796,7 @@ local function BuildVisualIndicators(
         local readyCheckPositionOrder = CUI.POSITION_GRID_ORDER
         local rcRow
         rcRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             mod.RF_PartyKitGate({
                 type = "dropdown",
@@ -888,7 +888,7 @@ local function BuildVisualIndicators(
             "bottomright",
         }
         local stRow
-        stRow, height = W:DualRow(hostFrame, cursorY, {
+        stRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Status Text",
             tooltip = "Where status text such as Offline or Dead sits.",
@@ -981,7 +981,7 @@ local function BuildVisualIndicators(
         }
         -- (The dropdown is also the leader icon's on/off switch, so under the
         -- kit it keeps that job: shown at the stock spot, or None.)
-        row, height = W:DualRow(hostFrame, cursorY, mod.RF_OptPartyKit() and {
+        row, height = W:DualRow(parent, cursorY, mod.RF_OptPartyKit() and {
             type = "segmented",
             text = "Leader Icon",
             tooltip = "Shows the crown on the group leader.",
@@ -1099,7 +1099,7 @@ local function BuildVisualIndicators(
         local combatStyleOrder =
             { "standard", "class", "combat0", "combat1", "combat2", "combat3", "combat4", "combat5" }
         local ciRow
-        ciRow, height = W:DualRow(hostFrame, cursorY, {
+        ciRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Combat Icon",
             tooltip = "Shows an icon on players who are in combat.",
@@ -1202,7 +1202,7 @@ local function BuildVisualIndicators(
         -- Show Group Numbers | Number Size (+ alpha swatch). Raid only: party has no groups. Size + color also drive the always-on preview group labels; the toggle gates only the real frames.
         if not optionState._partyCtx then
             local gnRow
-            gnRow, height = W:DualRow(hostFrame, cursorY, {
+            gnRow, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Show Group Numbers",
                 getValue = SValRow("showGroupNumbers", false),
@@ -1286,7 +1286,7 @@ local function BuildVisualIndicators(
             "bottomright",
         }
         local pingRow
-        pingRow, height = W:DualRow(hostFrame, cursorY, {
+        pingRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Ping Marker",
             values = pingPositionValues,
@@ -1348,7 +1348,7 @@ local function BuildVisualIndicators(
     -- While expanded the shared link re-renders here in its "Hide ..." form; no-op while collapsed or in party ctx.
     if not optionState._partyCtx then
         cursorY = CUI.FinishLessCommonExpander(
-            hostFrame,
+            parent,
             cursorY,
             "rfIndicators",
             "Show Less Common Indicator Options"
@@ -1361,7 +1361,7 @@ local function BuildVisualIndicators(
     local dispelHeader
     if onSection then onSection("indicators", _secY, cursorY) end
     _secY = cursorY
-    dispelHeader, height = W:SectionHeader(hostFrame, "DISPELS", cursorY)
+    dispelHeader, height = W:SectionHeader(parent, "DISPELS", cursorY)
     cursorY = cursorY - height
 
     -- Eyeball: toggle dispel visibility on preview (raid + party); none in
@@ -1442,7 +1442,7 @@ local function BuildVisualIndicators(
     }
     local dispelOverlayOrder = { "none", "fill", "full", "gradient", "gradient_sharp", "gradient_reverse" }
 
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Dispel Overlay",
         tooltip = "How a frame is tinted when it has a debuff you can dispel.",
@@ -1491,7 +1491,7 @@ local function BuildVisualIndicators(
         "bottom",
         "bottomright",
     }
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Frame Border",
         tooltip = "The border around each frame.",
@@ -1597,7 +1597,7 @@ local function BuildVisualIndicators(
     end
 
     -- Dispel Colors: five always-active swatches, one per type. Unlike Name Color (a mode picker) each is independently editable, so no onClick/refreshAlpha -- the default click opens the picker.
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "multiSwatch",
         text = "Dispel Colors",
         tooltip = "The colors used for each dispellable debuff type.",
@@ -1688,13 +1688,13 @@ local function BuildVisualIndicators(
         -------------------------------------------------------------------
         --  TOP NAME BAR
         -------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "TOP NAME BAR", cursorY)
+        _, height = W:SectionHeader(parent, "TOP NAME BAR", cursorY)
         cursorY = cursorY - height
 
         local function TNBOff() return not SettingOr("topNameBarEnabled", false) end
 
         -- Enable Top Name Bar | Height. The master toggle HIDES the dependent rows while off; SectionToggleSetValue forces that rebuild.
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Enable Top Name Bar",
             tooltip = "A separate bar above each frame that holds the name.",
@@ -1747,7 +1747,7 @@ local function BuildVisualIndicators(
 
         if not TNBOff() then
             local tnbRow2
-            tnbRow2, height = W:DualRow(hostFrame, cursorY, {
+            tnbRow2, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Background",
                 min = 0,
@@ -1807,7 +1807,7 @@ local function BuildVisualIndicators(
 
             -- Align dropdown plus a custom/class swatch pair that doubles as the color-mode selector (as with Health Text). Defaults to class.
             local tnbRow3
-            tnbRow3, height = W:DualRow(hostFrame, cursorY, {
+            tnbRow3, height = W:DualRow(parent, cursorY, {
                 type = "segmented",
                 text = "Alignment & Color",
                 values = { center = "Center", left = "Left", right = "Right" },
@@ -1876,7 +1876,7 @@ local function BuildVisualIndicators(
 
             -- Attach Role Icons: the role icon sits on this bar, placed by the arrow cog
             local tnbRow4
-            tnbRow4, height = W:DualRow(hostFrame, cursorY, {
+            tnbRow4, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Attach Role Icons",
                 tooltip = "Places role icons on the Top Name Bar, in the same spot on every frame whether or not it shows a power bar.",
@@ -1932,7 +1932,7 @@ local function BuildVisualIndicators(
     --  FRIENDLY BOSS FRAMES (raid tab only)
     -------------------------------------------------------------------
     if not optionState._partyCtx then
-        _, height = W:SectionHeader(hostFrame, "FRIENDLY BOSS FRAMES", cursorY)
+        _, height = W:SectionHeader(parent, "FRIENDLY BOSS FRAMES", cursorY)
         cursorY = cursorY - height
 
         local function FriendlyBossCfg()
@@ -1946,7 +1946,7 @@ local function BuildVisualIndicators(
         local function FBEnabled() return (FriendlyBossCfg().display or "never") ~= "never" end
         local FB_DISABLED_TIP = "This option requires Add Friendly Boss Group to be set to Healers or Always."
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "segmented",
             text = "Add Friendly Boss Group",
             tooltip = "Adds friendly bosses you can heal as their own small group: never, for healers, or always.",
@@ -2000,7 +2000,7 @@ local function BuildVisualIndicators(
         if FBEnabled() then
             -- Free Move Position: label left, Move Frames button right (Free Move only). Right slot: Boss Health Color.
             row, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 { type = "label", text = "Free Move Position" },
                 { type = "label", text = "Boss Health Color" }
@@ -2067,7 +2067,7 @@ local function BuildVisualIndicators(
             end
 
             -- Row 3: size offset on top of the shared raid frame size
-            row, height = W:DualRow(hostFrame, cursorY, {
+            row, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Extra Width",
                 min = -50,
@@ -2103,7 +2103,7 @@ local function BuildVisualIndicators(
         -------------------------------------------------------------------
         --  EXTRA FRAMES (raid tab only)
         -------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "EXTRA FRAMES", cursorY)
+        _, height = W:SectionHeader(parent, "EXTRA FRAMES", cursorY)
         cursorY = cursorY - height
 
         local function ExtraFramesCfg()
@@ -2118,7 +2118,7 @@ local function BuildVisualIndicators(
             return ExtraFramesCfg().showTanks == true or (CludesUIDB and CludesUIDB.extraFramesKey) ~= nil
         end
         -- Row 1: Add to Extra Group Hotkey (capture) | Show Tanks toggle
-        row, height = W:DualRow(hostFrame, cursorY, { type = "label", text = "Add to Extra Group Hotkey" }, {
+        row, height = W:DualRow(parent, cursorY, { type = "label", text = "Add to Extra Group Hotkey" }, {
             type = "toggle",
             text = "Show Tanks in Extra Group",
             tooltip = "Automatically duplicates the raid's tanks into the Extra Frames group. Shares the frame cap with hotkey picks.",
@@ -2189,7 +2189,7 @@ local function BuildVisualIndicators(
         -- Rows 2-4 are HIDDEN while unconfigured (no tanks toggle AND no hotkey); the triggers above rebuild when that state flips.
         if ExtraFramesConfigured() then
             -- Row 2: Position | Free Move Position (Move Frames)
-            row, height = W:DualRow(hostFrame, cursorY, {
+            row, height = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Position",
                 values = { left = "Before First Group", right = "After Last Group", free = "Free Move" },
@@ -2227,7 +2227,7 @@ local function BuildVisualIndicators(
 
                 -- The wrap dropdown only offers the two directions perpendicular to the primary run, so a grow change forces a full rebuild to swap its value set.
                 local xfHoriz = (ExtraGrowDir() == "RIGHT" or ExtraGrowDir() == "LEFT")
-                row, height = W:DualRow(hostFrame, cursorY, {
+                row, height = W:DualRow(parent, cursorY, {
                     type = "dropdown",
                     text = "Grow Direction",
                     tooltip = "Direction the frames are laid out.",
@@ -2284,7 +2284,7 @@ local function BuildVisualIndicators(
             end -- Free Move only row
 
             -- Row 4: size offset on top of the shared raid frame size
-            row, height = W:DualRow(hostFrame, cursorY, {
+            row, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Extra Width",
                 min = -50,
@@ -2348,7 +2348,7 @@ local function BuildVisualIndicators(
     -------------------------------------------------------------------
     -- Not a synced section: no onSection call, so the party tab never overlays it.
     do
-        _, height = W:SectionHeader(hostFrame, "PET FRAMES", cursorY)
+        _, height = W:SectionHeader(parent, "PET FRAMES", cursorY)
         cursorY = cursorY - height
 
         local function PFSet()
@@ -2379,7 +2379,7 @@ local function BuildVisualIndicators(
         end
         local BLANK = CUI.BlankRowCfg
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Pets",
             tooltip = "Adds your group's pets beside these frames, with their health, name, range and click-casting.",
@@ -2418,7 +2418,7 @@ local function BuildVisualIndicators(
         cursorY = cursorY - height
 
         if PFEnabled() then
-            row, height = W:DualRow(hostFrame, cursorY, {
+            row, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Extra Width",
                 min = -50,
@@ -2451,7 +2451,7 @@ local function BuildVisualIndicators(
 
             local placement = PFPlacement()
             if placement == "free" then
-                row, height = W:DualRow(hostFrame, cursorY, { type = "label", text = "Free Move Position" }, {
+                row, height = W:DualRow(parent, cursorY, { type = "label", text = "Free Move Position" }, {
                     type = "dropdown",
                     text = "Growth Direction",
                     tooltip = "Match Frames grows the pets the same way as the frames.",
@@ -2479,7 +2479,7 @@ local function BuildVisualIndicators(
             elseif placement == "owner" then
                 -- Across the party frames' stack only: beside stacked frames, above or below
                 -- horizontal ones (the other sides hold the next frame).
-                row, height = W:DualRow(hostFrame, cursorY, {
+                row, height = W:DualRow(parent, cursorY, {
                     type = "dropdown",
                     text = "Pet Side",
                     values = { right = "Right", left = "Left", above = "Above", below = "Below" },
@@ -2508,7 +2508,7 @@ local function BuildVisualIndicators(
     -------------------------------------------------------------------
     --  RANGE & TOOLTIP
     -------------------------------------------------------------------
-    heading, height = W:SectionHeader(hostFrame, "EXTRAS", cursorY)
+    heading, height = W:SectionHeader(parent, "EXTRAS", cursorY)
     cursorY = cursorY - height
     -- The Healer Mana Display's Move in Unlock Mode button, on the raid tab
     -- only: both tabs build this section and the display's settings are
@@ -2533,7 +2533,7 @@ local function BuildVisualIndicators(
         if CludesUIDB and CludesUIDB.showUnitTooltipsInCombat then return "always" end
         return "outOfCombat"
     end
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Out of Range Alpha",
         tooltip = "How faded frames are when the player is out of range.",
@@ -2614,7 +2614,7 @@ local function BuildVisualIndicators(
         if mod.HM_Rebuild then mod.HM_Rebuild() end
     end
     local hmRow
-    hmRow, height = W:DualRow(hostFrame, cursorY, {
+    hmRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Healer Mana Display",
         tooltip = "Shows a mana percentage row for every healer in your group as its own movable text display. Position it in Edit Layout.",
@@ -2878,7 +2878,7 @@ local function BuildVisualIndicators(
             }
         end
         local pgRow
-        pgRow, height = W:DualRow(hostFrame, cursorY, {
+        pgRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Player Group Label",
             tooltip = "Shows your raid group number in its own movable frame. Position it in Edit Layout.",
@@ -2900,7 +2900,7 @@ local function BuildVisualIndicators(
             swatches = PGModeSwatches("textColorMode", "textColor"),
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "multiSwatch",
             text = "Group Label Background",
             tooltip = "The background behind each group's label.",
@@ -3045,7 +3045,7 @@ local function BuildVisualIndicators(
     end
 
     -- Hide Blizzard Party Panel shares the exact global setting and apply function as Quality of Life's Hide Blizzard Elements > Party Panel (CludesUIDB.hideBlizzardPartyFrame -> CludesUI._applyHideBlizzardPartyFrame): one setting, changeable on either page. Off when unset.
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Hide Blizzard Party Panel",
         tooltip = "Hides the collapsed Blizzard party/raid sidebar panel on the side of the screen.",
@@ -3091,7 +3091,7 @@ local function BuildVisualIndicators(
     cursorY = cursorY - height
 
     -- Right-click + drag over a raid/party frame turns the camera (mouselook).
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Right Mouse Camera Unlock",
         tooltip = "Allows free camera movement while holding and dragging right mouse button over raid and party frames. Right-click tap still opens the unit menu.",

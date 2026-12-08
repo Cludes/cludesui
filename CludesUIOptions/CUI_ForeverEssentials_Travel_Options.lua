@@ -22,12 +22,12 @@ local function HeaderBuilder(header, width)
 end
 _G._CUI_TravelHeaderBuilder = HeaderBuilder
 
-_G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
+_G._CUI_BuildFlightTimerPage = function(page, parent, yOffset)
     local W = CUI.Widgets
     local FT = CUI._FlightTimer
     local cursorY = yOffset
     local _, height, heading
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     CUI:SetContentHeader(HeaderBuilder)
 
@@ -96,14 +96,14 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     --  GENERAL
     ---------------------------------------------------------------------------
-    heading, height = W:SectionHeader(hostFrame, "FLIGHT TIMER", cursorY)
+    heading, height = W:SectionHeader(parent, "FLIGHT TIMER", cursorY)
     cursorY = cursorY - height
     CUI.BuildSectionUnlockJump(
         heading,
         { key = "CUI_FlightTimer", disabled = off, disabledTooltip = "Flight Timer" }
     )
 
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Flight Timer",
         tooltip = "Shows a bar with the time left while you ride a flight path.",
@@ -124,17 +124,17 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     })
     cursorY = cursorY - height
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     ---------------------------------------------------------------------------
     --  LAYOUT
     ---------------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "LAYOUT", cursorY)
+    _, height = W:SectionHeader(parent, "LAYOUT", cursorY)
     cursorY = cursorY - height
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         {
             type = "slider",
@@ -162,13 +162,13 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     )
     cursorY = cursorY - height
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     ---------------------------------------------------------------------------
     --  DISPLAY
     ---------------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+    _, height = W:SectionHeader(parent, "DISPLAY", cursorY)
     cursorY = cursorY - height
 
     local texValues, texOrder = {}, {}
@@ -184,7 +184,7 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     local borderValues, borderOrder = CUI.GetBorderTextureDropdown()
     local borderRow
     borderRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         {
             type = "dropdown",
@@ -278,7 +278,7 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
         }, { disabled = off, disabledTooltip = "Flight Timer" })
     end
 
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Bar Texture",
         values = texValues,
@@ -301,7 +301,7 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     local colorRow
-    colorRow, height = W:DualRow(hostFrame, cursorY, {
+    colorRow, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Fill Color",
         min = 0,
@@ -383,7 +383,7 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     end
 
     local textRow
-    textRow, height = W:DualRow(hostFrame, cursorY, {
+    textRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Time",
         tooltip = "The time left on the bar.",
@@ -413,7 +413,7 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     })
 
     local exitRow
-    exitRow, height = W:DualRow(hostFrame, cursorY, {
+    exitRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Names",
         tooltip = "The flight's destination on the bar.",
@@ -479,7 +479,7 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     })
 
     local separatorRow
-    separatorRow, height = W:DualRow(hostFrame, cursorY, {
+    separatorRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show End Caps",
         tooltip = "The dots at the two ends of the track.",
@@ -530,7 +530,7 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     })
 
     local sparkRow
-    sparkRow, height = W:DualRow(hostFrame, cursorY, {
+    sparkRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Spark",
         tooltip = "Shows a Pixels glow line at the moving end of the bar fill.",
@@ -567,16 +567,16 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
             FP.Cfg()[key] = val
             FP.Apply()
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
         local fpHeading
-        fpHeading, height = W:SectionHeader(hostFrame, "FLIGHT POINT REMINDER", cursorY)
+        fpHeading, height = W:SectionHeader(parent, "FLIGHT POINT REMINDER", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             fpHeading,
             { key = "CUI_FlightPoints", disabled = fpOff, disabledTooltip = "Flight Point Reminder" }
         )
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Flight Point Reminder",
             tooltip = "Reminds you to learn a flight point when you reach a town whose flight master you have not spoken to, and for a few seconds as you enter a zone that has one. Open a flight master's map once per continent so it knows the points you have.",
@@ -609,11 +609,11 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
             JY.Apply()
         end
         local function jOff() return not JY.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "JOURNEYS", cursorY)
+        _, height = W:SectionHeader(parent, "JOURNEYS", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Journeys",
             tooltip = "Place a map pin and a small card shows the fastest way there, over walking, the flights you know, boats, zeppelins, the tram, your Hearthstone and class teleports, with an arrow pointing to the next step. Open a flight master's map once so it knows your flights. Move the card in Edit Layout.",
@@ -628,7 +628,7 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
             setValue = function(val) Set("hearth", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Use Class Teleports",
             disabled = jOff,
@@ -656,15 +656,15 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
             TR2.Cfg()[key] = val
             TR2.Apply()
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "BOAT AND ZEPPELIN TIMERS", cursorY)
+        heading, height = W:SectionHeader(parent, "BOAT AND ZEPPELIN TIMERS", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
             { key = "CUI_ShipTimer", disabled = tOff, disabledTooltip = "Boat and Zeppelin Timer" }
         )
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Boat and Zeppelin Timers",
             tooltip = "When each ship leaves and arrives, on minimap pins at its docks. A ship is timed when you ride it, when you click its pin as it arrives (left) or leaves (right), or from players who share timings.",
@@ -679,7 +679,7 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
             setValue = function(val) Set("zone", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Share Timings",
             disabled = tOff,
@@ -706,10 +706,10 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     local TWN = CUI._TownMap
     if TWN then
         local function nOff() return not TWN.Get("enabled") end
-        local function Tog(key, textValue, tipText, dis)
+        local function Tog(key, text, tipText, dis)
             return {
                 type = "toggle",
-                text = textValue,
+                text = text,
                 tooltip = tipText,
                 disabled = dis or nOff,
                 getValue = function() return TWN.Get(key) end,
@@ -719,12 +719,12 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
                 end,
             }
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "TOWN MAP", cursorY)
+        _, height = W:SectionHeader(parent, "TOWN MAP", cursorY)
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog(
                 "enabled",
@@ -740,7 +740,7 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog("minimapMail", "Mailboxes on Minimap", "Pins the mailboxes near you on the minimap."),
             Tog(
@@ -751,38 +751,38 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog("mail", "Mailboxes", "Every mailbox, in towns and out in the world."),
             Tog("spirit", "Spirit Healers", "Every graveyard's spirit healer, in towns and out in the world.")
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog("class", "Class Trainers", "Your own class's trainers only."),
             Tog("profession", "Profession Trainers")
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog("flight", "Flight Masters", "Hidden here while Map Markers shows its Flight Points pins."),
             Tog("inn", "Innkeepers")
         )
         cursorY = cursorY - height
         _, height =
-            W:DualRow(hostFrame, cursorY, Tog("bank", "Bank and Auction House"), Tog("repair", "Repairs"))
+            W:DualRow(parent, cursorY, Tog("bank", "Bank and Auction House"), Tog("repair", "Repairs"))
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog("supplies", "Reagents, Ammo and Food"),
             Tog("stable", "Stable Masters", "Hunters only.")
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog("vendors", "Other Vendors", "Trade goods and every other merchant."),
             {
@@ -809,11 +809,11 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     local LY = CUI._Layers
     if LY then
         local ls = LY.swap
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "LAYERS", cursorY)
+        _, height = W:SectionHeader(parent, "LAYERS", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Auto-Accept Layer Swap",
             tooltip = "Confirms the game's layer swap prompt when you join a group.",
@@ -829,11 +829,11 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     local AD = CUI._AutoDismount
     if AD then
         local function adOff() return not AD.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "MOUNT", cursorY)
+        _, height = W:SectionHeader(parent, "MOUNT", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Auto Dismount",
             tooltip = "When a spell, an attack or a flight fails because you are mounted, you are taken off the mount, so pressing it again works. Opening a flight map dismounts you too.",
@@ -858,11 +858,11 @@ _G._CUI_BuildFlightTimerPage = function(page, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local CF = CUI._CorpseFinder
     if CF then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "CORPSE FINDER", cursorY)
+        _, height = W:SectionHeader(parent, "CORPSE FINDER", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Corpse Finder",
             tooltip = "While you are a ghost out in the world, a line at the top of the screen says how far your corpse is and which way to turn. Not inside dungeons, where the game hides positions.",

@@ -44,7 +44,7 @@ local function StopAnimEyesOnHide()
     end
 end
 
-local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
+local function BuildVisualBars(parent, cursorY, W, onSection, EYE)
     local environ = mod._RFO_OptEnv
     local AbbreviateNumbers, absorbStyleOrder, absorbStyleValues, saved =
         environ.AbbreviateNumbers, environ.absorbStyleOrder, environ.absorbStyleValues, environ.db
@@ -72,7 +72,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
     -------------------------------------------------------------------
     _secY = cursorY
     local healthHeader
-    healthHeader, height = W:SectionHeader(hostFrame, "HEALTH BAR", cursorY)
+    healthHeader, height = W:SectionHeader(parent, "HEALTH BAR", cursorY)
     cursorY = cursorY - height
 
     -- Eyeball: animate health bars (damage/healing simulation); built on raid + party pages, reads the active frame set via ns.PvActiveFrames().
@@ -290,7 +290,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
     end -- health eyeball
 
     local texRow
-    texRow, height = W:DualRow(hostFrame, cursorY, {
+    texRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Health Bar Texture",
         values = hbtValues,
@@ -339,7 +339,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
     end
     cursorY = cursorY - height
 
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Fill Color",
         values = healthColorValues,
@@ -552,7 +552,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
     local editTargets = CUI._prebuilding and {} or mod._editTargets
 
     local healPredRow
-    healPredRow, height = W:DualRow(hostFrame, cursorY, {
+    healPredRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Heal Prediction",
         tooltip = "Shows incoming heals on the health bar.",
@@ -618,7 +618,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
     end
 
     local smoothThreatRow
-    smoothThreatRow, height = W:DualRow(hostFrame, cursorY, {
+    smoothThreatRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Smooth Health Bars",
         getValue = SValRow("smoothBars", true),
@@ -676,7 +676,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
     local absorbsHeader
     if onSection then onSection("healthBar", _secY, cursorY) end
     _secY = cursorY
-    absorbsHeader, height = W:SectionHeader(hostFrame, "ABSORBS", cursorY)
+    absorbsHeader, height = W:SectionHeader(parent, "ABSORBS", cursorY)
     cursorY = cursorY - height
 
     -- Eyeball: toggle shield/heal-absorb effects on the preview frames.
@@ -747,7 +747,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
     end -- absorbs eyeball
 
     local absorbRow
-    absorbRow, height = W:DualRow(hostFrame, cursorY, {
+    absorbRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Absorb Style",
         tooltip = "How shields are drawn on the health bar.",
@@ -931,7 +931,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
         return SettingOr("absorbBarEnabled", false) and "aboveRight" or "none"
     end
     local absorbBarRow
-    absorbBarRow, height = W:DualRow(hostFrame, cursorY, {
+    absorbBarRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Absorb Bar",
         tooltip = "Shows shields over the health bar.",
@@ -1023,7 +1023,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
     end
 
     local healAbsorbRow
-    healAbsorbRow, height = W:DualRow(hostFrame, cursorY, {
+    healAbsorbRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Heal Absorb Style",
         tooltip = "How heal absorbs are drawn on the health bar.",
@@ -1147,7 +1147,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
     do
         local function CurHealAbsorbBarPos() return ReadSetting("healAbsorbBarPosition") or "none" end
         local healAbsorbBarRow
-        healAbsorbBarRow, height = W:DualRow(hostFrame, cursorY, {
+        healAbsorbBarRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Heal Absorb Bar",
             tooltip = "Shows heal absorbs over the health bar.",
@@ -1258,7 +1258,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
     -- Max Health Texture (+cog+swatch) | Max Health Opacity. Styles mirror Heal Absorb plus "Max Health Stripes" first; no placement control, overlay is always right-anchored.
     do
         local maxHealthRow
-        maxHealthRow, height = W:DualRow(hostFrame, cursorY, {
+        maxHealthRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Max Health Style",
             tooltip = "How lost maximum health is drawn at the end of the bar.",
@@ -1342,7 +1342,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
     local powerHeader
     if onSection then onSection("absorbs", _secY, cursorY) end
     _secY = cursorY
-    powerHeader, height = W:SectionHeader(hostFrame, "POWER BAR", cursorY)
+    powerHeader, height = W:SectionHeader(parent, "POWER BAR", cursorY)
     cursorY = cursorY - height
 
     -- Power bar animation: same pattern as health, serves raid + party.
@@ -1506,7 +1506,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
         -- Party Frames kit: the stock mana bar always shows at the stock
         -- size, so this row (and its cog) hides on the Party page.
         row, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             mod.RF_PartyKitGate({
                 type = "dropdown",
@@ -1626,7 +1626,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
         }
     end
     pwBdrRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         mod.RF_PartyKitGate(PwClassicGate({
             type = "dropdown",
@@ -1736,7 +1736,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
     end
 
     local pwBgRow
-    pwBgRow, height = W:DualRow(hostFrame, cursorY, {
+    pwBgRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Smooth Power Bars",
         tooltip = "Power changes slide smoothly instead of jumping.",
@@ -1823,12 +1823,12 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
     -------------------------------------------------------------------
     if onSection then onSection("powerBar", _secY, cursorY) end
     _secY = cursorY
-    _, height = W:SectionHeader(hostFrame, "TEXT DISPLAY", cursorY)
+    _, height = W:SectionHeader(parent, "TEXT DISPLAY", cursorY)
     cursorY = cursorY - height
 
     cursorY = mod.RFO_BuildTextDisplay(
         W,
-        hostFrame,
+        parent,
         cursorY,
         { page = CUI._buildingPage, party = optionState._partyCtx }
     )
@@ -1841,7 +1841,7 @@ local function BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
             function() return SettingOr("nameFormat", "full") end,
             Set
         )
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Name Format",
             tooltip = "How names are shortened.",

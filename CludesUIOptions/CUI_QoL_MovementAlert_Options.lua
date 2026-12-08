@@ -361,7 +361,7 @@ end
 -------------------------------------------------------------------------------
 --  Page builder
 -------------------------------------------------------------------------------
-local function BuildMovementAlertPage(page, hostFrame, yOffset)
+local function BuildMovementAlertPage(page, parent, yOffset)
     local W = CUI.Widgets
     local Pix = CUI.PanelPP
     local FONT = CUI._font or "Interface\\AddOns\\CludesUI\\media\\fonts\\Expressway.TTF"
@@ -384,9 +384,9 @@ local function BuildMovementAlertPage(page, hostFrame, yOffset)
     local cursorY = yOffset
     local _, height, heading
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
-    _, height = W:Spacer(hostFrame, cursorY, 12)
+    _, height = W:Spacer(parent, cursorY, 12)
     cursorY = cursorY - height
 
     -- Activate / Deactivate Movement Preview -- centered wide button matching
@@ -400,7 +400,7 @@ local function BuildMovementAlertPage(page, hostFrame, yOffset)
             or CUI.L("Activate Movement Preview")
     end
     local previewBtnFrame
-    previewBtnFrame, height = W:WideButton(hostFrame, PreviewLabel(), cursorY, function()
+    previewBtnFrame, height = W:WideButton(parent, PreviewLabel(), cursorY, function()
         if not CUI._MovementAlertPreview then return end
         CUI._MovementAlertPreview(not CUI._MovementAlertPreviewActive())
         if previewBtnLbl then previewBtnLbl:SetText(PreviewLabel()) end
@@ -443,13 +443,13 @@ local function BuildMovementAlertPage(page, hostFrame, yOffset)
         end)
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 8)
+    _, height = W:Spacer(parent, cursorY, 8)
     cursorY = cursorY - height
 
     -------------------------------------------------------------------------
     --  MOVEMENT COOLDOWN ALERT
     -------------------------------------------------------------------------
-    heading, height = W:SectionHeader(hostFrame, "MOVEMENT COOLDOWN ALERT", cursorY)
+    heading, height = W:SectionHeader(parent, "MOVEMENT COOLDOWN ALERT", cursorY)
     cursorY = cursorY - height
 
     -- Off = no class checked at all (enabledClasses nil), the Totem Bar
@@ -464,7 +464,7 @@ local function BuildMovementAlertPage(page, hostFrame, yOffset)
     })
 
     local enableRow
-    enableRow, height = W:DualRow(hostFrame, cursorY, {
+    enableRow, height = W:DualRow(parent, cursorY, {
         type = "label",
         text = "Enable Movement Alerts",
         tooltip = "Shows the checked classes' mobility spell(s) counting down on cooldown. Nothing checked = feature disabled. Use Edit Layout to reposition/resize.",
@@ -588,7 +588,7 @@ local function BuildMovementAlertPage(page, hostFrame, yOffset)
     local function DMSwatchesDisabled() return maOff() or ma.displayMode == "icon" end
 
     local dmRow
-    dmRow, height = W:DualRow(hostFrame, cursorY, {
+    dmRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Display Mode",
         values = DISPLAY_MODE_VALUES,
@@ -779,7 +779,7 @@ local function BuildMovementAlertPage(page, hostFrame, yOffset)
     -- view over the old maTtsEnabled/maTtsVoiceID keys. It speaks the
     -- ability name (or its per-spell Custom Text); volume lives in the cog.
     local ttsRow
-    ttsRow, height = W:DualRow(hostFrame, cursorY, {
+    ttsRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Sound",
         values = sndValues,
@@ -836,13 +836,13 @@ local function BuildMovementAlertPage(page, hostFrame, yOffset)
         })
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 16)
+    _, height = W:Spacer(parent, cursorY, 16)
     cursorY = cursorY - height
 
     -------------------------------------------------------------------------
     --  TRACKED SPELLS
     -------------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "TRACKED SPELLS", cursorY)
+    _, height = W:SectionHeader(parent, "TRACKED SPELLS", cursorY)
     cursorY = cursorY - height
     cursorY = cursorY - 6
 
@@ -947,15 +947,15 @@ local function BuildMovementAlertPage(page, hostFrame, yOffset)
         itemList[#itemList + 1] = { addButton = true }
 
         local totalRows = math.ceil(#itemList / GRID_COLS)
-        local totalW = hostFrame:GetWidth() - GRID_PAD * 2
+        local totalW = parent:GetWidth() - GRID_PAD * 2
         local colW = math.floor(totalW / GRID_COLS)
 
         for row = 0, totalRows - 1 do
-            local rowFrame = CreateFrame("Frame", nil, hostFrame)
+            local rowFrame = CreateFrame("Frame", nil, parent)
             Pix.Size(rowFrame, totalW, GRID_ROW_H)
-            Pix.Point(rowFrame, "TOPLEFT", hostFrame, "TOPLEFT", GRID_PAD, cursorY - row * GRID_ROW_H)
+            Pix.Point(rowFrame, "TOPLEFT", parent, "TOPLEFT", GRID_PAD, cursorY - row * GRID_ROW_H)
             rowFrame._skipRowDivider = true
-            CUI.RowBg(rowFrame, hostFrame)
+            CUI.RowBg(rowFrame, parent)
 
             for d = 1, GRID_COLS - 1 do
                 local div = rowFrame:CreateTexture(nil, "ARTWORK")
@@ -1159,13 +1159,13 @@ local function BuildMovementAlertPage(page, hostFrame, yOffset)
         cursorY = cursorY - totalRows * GRID_ROW_H
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 16)
+    _, height = W:Spacer(parent, cursorY, 16)
     cursorY = cursorY - height
 
     -------------------------------------------------------------------------
     --  EXTRA TRACKING
     -------------------------------------------------------------------------
-    heading, height = W:SectionHeader(hostFrame, "EXTRA TRACKING", cursorY)
+    heading, height = W:SectionHeader(parent, "EXTRA TRACKING", cursorY)
     cursorY = cursorY - height
 
     -- The two sibling trackers' master toggles, each carrying its full settings cog.
@@ -1179,7 +1179,7 @@ local function BuildMovementAlertPage(page, hostFrame, yOffset)
     )
 
     local extraRow
-    extraRow, height = W:DualRow(hostFrame, cursorY, {
+    extraRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Enable Time Spiral Tracker",
         tooltip = "Flashes a banner whenever a tracked mobility spell's cooldown is proc-reset. Use Edit Layout to reposition/resize.",
@@ -1387,7 +1387,7 @@ local function BuildMovementAlertPage(page, hostFrame, yOffset)
         })
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     return math.abs(cursorY)

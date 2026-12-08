@@ -15,10 +15,10 @@ local PAGE = "Title Line"
 CUI.AtOptionsLogin(function()
     local function DB() return _G.CludesUITitleLineDB or {} end
 
-    local function Toggle(textValue, key, tooltip, default)
+    local function Toggle(text, key, tooltip, default)
         return {
             type = "toggle",
-            text = textValue,
+            text = text,
             tooltip = tooltip,
             getValue = function()
                 local val = DB()[key]
@@ -47,17 +47,17 @@ CUI.AtOptionsLogin(function()
         }
     end
 
-    local function BuildPage(_, hostFrame, yOffset)
+    local function BuildPage(_, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
 
         CUI:ClearContentHeader()
 
-        _, height = W:SectionHeader(hostFrame, "GRAPH", cursorY)
+        _, height = W:SectionHeader(parent, "GRAPH", cursorY)
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Season Graph",
             buttonText = "Open",
@@ -84,7 +84,7 @@ CUI.AtOptionsLogin(function()
         local tiers = mod.TIERS or {}
         if #tiers > 0 then
             _, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 LineToggle(tiers[1]),
                 tiers[2] and LineToggle(tiers[2]) or { type = "label", text = "" }
@@ -92,11 +92,11 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
         end
 
-        _, height = W:SectionHeader(hostFrame, "MESSAGES", cursorY)
+        _, height = W:SectionHeader(parent, "MESSAGES", cursorY)
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Toggle(
                 "Distance to the Lines After a Key",
@@ -120,8 +120,8 @@ CUI.AtOptionsLogin(function()
         title = "Title Line",
         description = "Your Mythic+ rating against the 0.1% and 1% title lines.",
         pages = { PAGE },
-        buildPage = function(page, hostFrame, yOffset)
-            if page == PAGE then return BuildPage(page, hostFrame, yOffset) end
+        buildPage = function(page, parent, yOffset)
+            if page == PAGE then return BuildPage(page, parent, yOffset) end
         end,
     })
 end)

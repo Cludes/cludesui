@@ -225,13 +225,13 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             -- col = { measure = the rows its width is measured from, title,
             -- first, last = its rows' range in rows }; colStart[i] = the column
             -- rows[i] starts. A rows popup is one column with no title.
-            local rowList, cols, colStart = {}, {}, {}
+            local rows, cols, colStart = {}, {}, {}
             local notifying = PopupRows()
             local multi = false -- one column per shown section
             if not options.sections then
                 for _, row in ipairs(options.rows) do
                     if not (dynamic and row.hidden and row.hidden()) then
-                        rowList[#rowList + 1] = (notifying and notifying[row]) or row
+                        rows[#rows + 1] = (notifying and notifying[row]) or row
                     end
                 end
                 cols[1] = { measure = options.rows }
@@ -263,9 +263,9 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                 for _, sec in ipairs(isShown) do
                     local col = cols[1]
                     if multi then
-                        col = { measure = sec.rows, title = sec.title, first = #rowList + 1 }
+                        col = { measure = sec.rows, title = sec.title, first = #rows + 1 }
                         cols[#cols + 1] = col
-                        colStart[#rowList + 1] = col
+                        colStart[#rows + 1] = col
                     else
                         for _, row in ipairs(sec.rows) do
                             col.measure[#col.measure + 1] = row
@@ -273,15 +273,15 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                     end
                     for _, row in ipairs(sec.rows) do
                         if not (row.hidden and row.hidden()) then
-                            rowList[#rowList + 1] = (notifying and notifying[row]) or row
+                            rows[#rows + 1] = (notifying and notifying[row]) or row
                         end
                     end
-                    col.last = #rowList
+                    col.last = #rows
                 end
             end
             if not multi then
                 colStart[1] = cols[1]
-                cols[1].first, cols[1].last = 1, #rowList
+                cols[1].first, cols[1].last = 1, #rows
             end
             -- Measure slider labels to find maxLblW: per column, each sizing its
             -- sliders and its width as a one-column popup does
@@ -383,7 +383,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             local contentBottom -- columns: the last band's bottom
             if not multi then
                 cols[1].y = -totalH
-                for idx, row in ipairs(rowList) do
+                for idx, row in ipairs(rows) do
                     if idx > 1 then totalH = totalH + GAP end
                     totalH = totalH + RowH(row)
                 end
@@ -398,7 +398,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                     local height = col.title and (HDR_H + HDR_GAP) or 0
                     for idx = col.first, col.last do
                         if idx > col.first then height = height + GAP end
-                        height = height + RowH(rowList[idx])
+                        height = height + RowH(rows[idx])
                     end
                     if (ci - 1) % perBand == 0 then
                         if band then totalH = totalH + band.h + BAND_GAP end
@@ -528,7 +528,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                 end
                 return caption
             end
-            for idx, row in ipairs(rowList) do
+            for idx, row in ipairs(rows) do
                 local col = colStart[idx]
                 if col then
                     -- A column's first row: the column's frame, widths, top and title.

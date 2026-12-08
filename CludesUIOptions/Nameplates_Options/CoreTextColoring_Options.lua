@@ -11,7 +11,7 @@ local CUI = CludesUI
 local mod = CUI._ModuleNS["CludesUINameplates"]
 if not mod then return end -- module disabled: no options page
 
-local function BuildCoreTextColoring(hostFrame, cursorY, W)
+local function BuildCoreTextColoring(parent, cursorY, W)
     local environ = mod._NPO_OptEnv
     local DB, DbValue, defaultSet = environ.DB, environ.DBVal, environ.defaults
     local Pix, RepaintPreview, RedrawPlates = environ.PP, environ.UpdatePreview, environ.RefreshAllPlates
@@ -25,10 +25,10 @@ local function BuildCoreTextColoring(hostFrame, cursorY, W)
     end
     if #isShown == 0 then return cursorY end
 
-    local _, height = W:SectionHeader(hostFrame, "CORE TEXT COLORING", cursorY)
+    local _, height = W:SectionHeader(parent, "CORE TEXT COLORING", cursorY)
     cursorY = cursorY - height
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     -- Text Coloring halves: one per assigned text, in their own section. The
     -- dropdown picks the slot's colour mode; ns.NP_SlotColorMode reads the saved
@@ -254,7 +254,7 @@ local function BuildCoreTextColoring(hostFrame, cursorY, W)
     for keyName = 1, #isShown, 2 do
         local l, r = isShown[keyName], isShown[keyName + 1]
         local row, rowH = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             TextColoringCfg(l.key, l.coloring),
             r and TextColoringCfg(r.key, r.coloring) or CUI.BlankRowCfg()
@@ -266,7 +266,7 @@ local function BuildCoreTextColoring(hostFrame, cursorY, W)
         cursorY = cursorY - rowH
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     return cursorY

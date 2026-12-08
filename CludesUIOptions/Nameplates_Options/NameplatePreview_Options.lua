@@ -271,7 +271,7 @@ end
 --- @param parent  Frame   contentHeaderFrame
 --- @param parentW number  available width
 --- @return number height consumed
-local function BuildNameplatePreview(hostFrame, parentW)
+local function BuildNameplatePreview(parent, parentW)
     local environ = mod._NPO_OptEnv
     local ADDON_NAME, BAR_W, DB, DbValue = environ.ADDON_NAME, environ.BAR_W, environ.DB, environ.DBVal
     local defaultSet, displayCastIcons, GetNPOptOutline, NAME_RAID_MARKER_GAP =
@@ -287,11 +287,11 @@ local function BuildNameplatePreview(hostFrame, parentW)
     local BORDER_TEX = "Interface\\AddOns\\CludesUINameplates\\Media\\border-colorless.png"
 
     -- Container sized in Update()
-    local popFrame = CreateFrame("Frame", nil, hostFrame)
-    popFrame:SetPoint("TOP", hostFrame, "TOP", 0, 0)
+    local popFrame = CreateFrame("Frame", nil, parent)
+    popFrame:SetPoint("TOP", parent, "TOP", 0, 0)
 
     -- Scale so the preview matches real nameplate size: real plates render at UIParent's effective scale, the panel's is smaller; this ratio keeps pixel values (bar/font/icon) physically sized, and Snap() still works via pf:GetEffectiveScale().
-    local previewScale = UIParent:GetEffectiveScale() / hostFrame:GetEffectiveScale()
+    local previewScale = UIParent:GetEffectiveScale() / parent:GetEffectiveScale()
     popFrame:SetScale(previewScale)
     -- parentW in preview-local coordinates (used for centering the bar)
     local localParentW = parentW / previewScale
@@ -474,10 +474,10 @@ local function BuildNameplatePreview(hostFrame, parentW)
     healthHolder:SetFrameLevel(healthBar:GetFrameLevel() + 4)
 
     -- Border set builder: 9-slice image border on a plain Frame, using PixelUtil (mirrors the UnitFrames preview).
-    local function CreatePreviewBorderSet(hostFrame, texture)
+    local function CreatePreviewBorderSet(parent, texture)
         local bc = (DB() and DB().borderColor) or defaultSet.borderColor
-        local f = CreateFrame("Frame", nil, hostFrame)
-        f:SetFrameLevel(hostFrame:GetFrameLevel() + 1)
+        local f = CreateFrame("Frame", nil, parent)
+        f:SetFrameLevel(parent:GetFrameLevel() + 1)
         f:SetAllPoints()
         f._texs = {}
         local function Mk()

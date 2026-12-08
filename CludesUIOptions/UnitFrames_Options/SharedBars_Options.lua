@@ -20,7 +20,7 @@ local CreateFrame = CUI._Pool.CreateFrame
 -- another addon could replace.
 local PoolIsIdle = CUI._Pool.IsIdle
 
-function mod.UFO_BuildHealthBarSection(hostFrame, cursorY, context)
+function mod.UFO_BuildHealthBarSection(parent, cursorY, context)
     local environ = mod._UFO_OptEnv
     local AddDarkModeBlock, GROUP_ORDER, Pix, RegisterWidgetRefresh =
         environ.AddDarkModeBlock, environ.GROUP_UNIT_ORDER, environ.PP, environ.RegisterWidgetRefresh
@@ -51,7 +51,7 @@ function mod.UFO_BuildHealthBarSection(hostFrame, cursorY, context)
     --  HEALTH BAR
     -------------------------------------------------------------------
     local sharedBarsHeader
-    sharedBarsHeader, height = W:SectionHeader(hostFrame, "HEALTH BAR", cursorY)
+    sharedBarsHeader, height = W:SectionHeader(parent, "HEALTH BAR", cursorY)
     cursorY = cursorY - height
 
     -- Row 1: Bar Height + Bar Width
@@ -61,7 +61,7 @@ function mod.UFO_BuildHealthBarSection(hostFrame, cursorY, context)
     -- Vertical Fill wants tall, narrow bars: the Vertical Fill toggle rebuilds the page.
     local vertFill = ReadSetting("healthVerticalFill", false) == true
     sharedSizeRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         CUI.BlizzStyle.Gate("unitframes", {
             type = "slider",
@@ -94,7 +94,7 @@ function mod.UFO_BuildHealthBarSection(hostFrame, cursorY, context)
     local sharedScaleRow
     if CUI.BlizzStyle.Get("unitframes") then
         sharedScaleRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "slider",
@@ -174,7 +174,7 @@ function mod.UFO_BuildHealthBarSection(hostFrame, cursorY, context)
 
     -- Row 2: Bar Color (multiSwatch) + Bar Background (slider + inline swatch)
     local sharedHealthColorRow
-    sharedHealthColorRow, height = W:DualRow(hostFrame, cursorY, {
+    sharedHealthColorRow, height = W:DualRow(parent, cursorY, {
         type = "multiSwatch",
         text = "Fill Color",
         swatches = {
@@ -560,7 +560,7 @@ function mod.UFO_BuildHealthBarSection(hostFrame, cursorY, context)
 
     -- Row 3: Smooth Health Bars + Bar Opacity
     local sharedOpacityRow
-    sharedOpacityRow, height = W:DualRow(hostFrame, cursorY, {
+    sharedOpacityRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Smooth Health Bars",
         getValue = SValRow("smoothBars", false),
@@ -592,7 +592,7 @@ function mod.UFO_BuildHealthBarSection(hostFrame, cursorY, context)
     -- the preview level text's click target (stashed on the page: the
     -- targets table at the end reads it).
     if CUI.BlizzStyle.Get("unitframes") then
-        hostFrame._ufLevelRow, height = W:DualRow(hostFrame, cursorY, {
+        parent._ufLevelRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Level",
             tooltip = "Shows the unit's level in the frame's level circle, as the default UI does.",
@@ -605,7 +605,7 @@ function mod.UFO_BuildHealthBarSection(hostFrame, cursorY, context)
         }, { type = "label", text = "" })
         cursorY = cursorY - height
         if not CUI._prebuilding then
-            CUI.BuildInlineCog(hostFrame._ufLevelRow._leftRegion, {
+            CUI.BuildInlineCog(parent._ufLevelRow._leftRegion, {
                 disabled = function() return not ReadSetting("blizzShowLevel", true) end,
                 disabledTooltip = "This option requires Show Level.",
                 title = "Level Text Settings",
@@ -1953,7 +1953,7 @@ function mod.UFO_BuildHealthBarSection(hostFrame, cursorY, context)
         end,
     }
     local sharedTextRow, sharedCenterTextRow
-    cursorY, sharedTextRow = mod.UFO_BuildTextSlots(W, hostFrame, cursorY, {
+    cursorY, sharedTextRow = mod.UFO_BuildTextSlots(W, parent, cursorY, {
         slots = textSlots,
         values = healthTextValues,
         contentOrder = textSlots[1].cfg.order,
@@ -1968,13 +1968,13 @@ function mod.UFO_BuildHealthBarSection(hostFrame, cursorY, context)
     })
     sharedCenterTextRow = sharedTextRow
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     return cursorY, sharedBarsHeader, sharedScaleRow, sharedSizeRow, sharedTextRow, sharedCenterTextRow
 end
 
-function mod.UFO_BuildPowerBarSection(hostFrame, cursorY, context)
+function mod.UFO_BuildPowerBarSection(parent, cursorY, context)
     local environ = mod._UFO_OptEnv
     local GROUP_ORDER, Pix, RegisterWidgetRefresh, RebuildAndReload =
         environ.GROUP_UNIT_ORDER, environ.PP, environ.RegisterWidgetRefresh, environ.ReloadAndUpdate
@@ -2004,7 +2004,7 @@ function mod.UFO_BuildPowerBarSection(hostFrame, cursorY, context)
     --  POWER BAR
     -------------------------------------------------------------------
     local sharedPowerHeader
-    sharedPowerHeader, height = W:SectionHeader(hostFrame, "POWER BAR", cursorY)
+    sharedPowerHeader, height = W:SectionHeader(parent, "POWER BAR", cursorY)
     cursorY = cursorY - height
 
     local ppPosValues = {
@@ -2078,7 +2078,7 @@ function mod.UFO_BuildPowerBarSection(hostFrame, cursorY, context)
     end
     local sharedPowerRow1
     sharedPowerRow1, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         powerLeftCfg,
         CUI.BlizzStyle.Gate("unitframes", {
@@ -2234,7 +2234,7 @@ function mod.UFO_BuildPowerBarSection(hostFrame, cursorY, context)
             )
         end
     )
-    sharedPowerRow2, height = W:DualRow(hostFrame, cursorY, {
+    sharedPowerRow2, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Power Text",
         tooltip = "How the power amount is written.",
@@ -2302,7 +2302,7 @@ function mod.UFO_BuildPowerBarSection(hostFrame, cursorY, context)
 
     -- Row 3: Bar Color (multiSwatch) + Bar Background (slider + inline swatch)
     local sharedPowerRow3
-    sharedPowerRow3, height = W:DualRow(hostFrame, cursorY, {
+    sharedPowerRow3, height = W:DualRow(parent, cursorY, {
         type = "multiSwatch",
         text = "Fill Color",
         swatches = {
@@ -2588,7 +2588,7 @@ function mod.UFO_BuildPowerBarSection(hostFrame, cursorY, context)
 
     -- Row 4: Text Position + Text Color
     local sharedPowerRow4
-    sharedPowerRow4, height = W:DualRow(hostFrame, cursorY, {
+    sharedPowerRow4, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Text Position",
         tooltip = "Where the power text sits.",
@@ -2723,7 +2723,7 @@ function mod.UFO_BuildPowerBarSection(hostFrame, cursorY, context)
     local pbTexValues, pbTexOrder = CUI.GetBorderTextureDropdown()
     local sharedPowerBorderRow
     sharedPowerBorderRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         CUI.BlizzStyle.Gate("unitframes", {
             type = "dropdown",
@@ -2818,7 +2818,7 @@ function mod.UFO_BuildPowerBarSection(hostFrame, cursorY, context)
                 apply = RebuildAndReload,
             })
             _, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 CUI.BlizzStyle.Gate("unitframes", ocfgL),
                 CUI.BlizzStyle.Gate("unitframes", ocfgR)
@@ -2927,7 +2927,7 @@ function mod.UFO_BuildPowerBarSection(hostFrame, cursorY, context)
     -- color and the preview read its color rule.
     if optionState.selectedUnit == "player" and CUI.SpellCostPrediction then
         local costRow
-        costRow, height = W:DualRow(hostFrame, cursorY, {
+        costRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Spell Cost Prediction",
             tooltip = "While you cast, shows on the bar the mana the spell will cost.",
@@ -2985,7 +2985,7 @@ function mod.UFO_BuildPowerBarSection(hostFrame, cursorY, context)
         if playerClass == "DRUID" then
             local powerTypeRow
             powerTypeRow, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 -- Mana + Form Power: Mana plus foreverFormBar (a second bar
                 -- with the form's power, CUI_UnitFrames_ForeverFormBar.lua).
@@ -3070,7 +3070,7 @@ function mod.UFO_BuildPowerBarSection(hostFrame, cursorY, context)
             -- only with Mana + Form Power (Power Type rebuilds the page).
             if not NoFormBar() then
                 local formTextRow
-                formTextRow, height = W:DualRow(hostFrame, cursorY, {
+                formTextRow, height = W:DualRow(parent, cursorY, {
                     type = "dropdown",
                     text = "Form Power Text",
                     values = ppFmtValues,
@@ -3211,7 +3211,7 @@ function mod.UFO_BuildPowerBarSection(hostFrame, cursorY, context)
                 end
             end
         elseif CUI.ManaRegenSpark then
-            _, height = W:DualRow(hostFrame, cursorY, sparkCfg, CUI.BlankRowCfg())
+            _, height = W:DualRow(parent, cursorY, sparkCfg, CUI.BlankRowCfg())
             cursorY = cursorY - height
         end
     end
@@ -3264,7 +3264,7 @@ function mod.UFO_BuildPowerBarSection(hostFrame, cursorY, context)
             FillPowerTypeValues(labelSpec)
 
             local sharedPowerRow5
-            sharedPowerRow5, height = W:DualRow(hostFrame, cursorY, {
+            sharedPowerRow5, height = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Power Type",
                 tooltip = classAlts.tip,
@@ -3323,13 +3323,13 @@ function mod.UFO_BuildPowerBarSection(hostFrame, cursorY, context)
         end
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     return cursorY, sharedPowerHeader, sharedPowerRow1, sharedPowerRow2
 end
 
-function mod.UFO_BuildClassResourceSection(hostFrame, cursorY, context)
+function mod.UFO_BuildClassResourceSection(parent, cursorY, context)
     local environ = mod._UFO_OptEnv
     local RegisterWidgetRefresh, RebuildAndReload = environ.RegisterWidgetRefresh, environ.ReloadAndUpdate
     local UNIT_SETTINGS, RepaintPreview, classPowerPosOrder, classPowerPosValues =
@@ -3351,13 +3351,13 @@ function mod.UFO_BuildClassResourceSection(hostFrame, cursorY, context)
     -- Declared outside the gate: returned for the click mapping.
     local sharedClassResHeader, sharedClassResRow
     if _showClassRes then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
         -------------------------------------------------------------------
         --  CLASS RESOURCE
         -------------------------------------------------------------------
-        sharedClassResHeader, height = W:SectionHeader(hostFrame, "CLASS RESOURCE", cursorY)
+        sharedClassResHeader, height = W:SectionHeader(parent, "CLASS RESOURCE", cursorY)
         cursorY = cursorY - height
 
         -- The class resource style that builds: WoW Forever outside its own
@@ -3371,7 +3371,7 @@ function mod.UFO_BuildClassResourceSection(hostFrame, cursorY, context)
         end
 
         -- Row 1: Enable Class Resource + Class Colors (with inline swatch)
-        sharedClassResRow, height = W:DualRow(hostFrame, cursorY, {
+        sharedClassResRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Enable Class Resource",
             values = classPowerStyleValues,
@@ -3561,7 +3561,7 @@ function mod.UFO_BuildClassResourceSection(hostFrame, cursorY, context)
         -- (the dropdown's DependentSetValue forces the rebuild on flips).
         if ClassPowerStyle() ~= "none" then
             -- Row 2: Position (with cog for x/y) + Size
-            row, height = W:DualRow(hostFrame, cursorY, {
+            row, height = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Position",
                 tooltip = "Where the class resource sits on the frame.",
@@ -3666,7 +3666,7 @@ function mod.UFO_BuildClassResourceSection(hostFrame, cursorY, context)
 
             -- Row 3: Bar Spacing + Background Color (with alpha)
             local sharedClassResRow3
-            sharedClassResRow3, height = W:DualRow(hostFrame, cursorY, {
+            sharedClassResRow3, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 pixel = true,
                 text = "Bar Spacing",
@@ -3745,7 +3745,7 @@ function mod.UFO_BuildClassResourceSection(hostFrame, cursorY, context)
                 and CUI.BlizzStyle.Forever("unitframes")
                 and mod.UF_ComboClass()
             then
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "dropdown",
                     text = "Combo Points",
                     tooltip = "Choose where your combo points show.",
@@ -3777,13 +3777,13 @@ function mod.UFO_BuildClassResourceSection(hostFrame, cursorY, context)
         end -- close Class Resource hidden-while-None gate
     end -- _showClassRes
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     return cursorY, sharedClassResHeader, sharedClassResRow
 end
 
-function mod.UFO_BuildAbsorbsHealsSection(hostFrame, cursorY, context)
+function mod.UFO_BuildAbsorbsHealsSection(parent, cursorY, context)
     local environ = mod._UFO_OptEnv
     local RegisterWidgetRefresh, RebuildAndReload = environ.RegisterWidgetRefresh, environ.ReloadAndUpdate
     local UNIT_SETTINGS, RepaintPreview, saved, optionState =
@@ -3813,7 +3813,7 @@ function mod.UFO_BuildAbsorbsHealsSection(hostFrame, cursorY, context)
         or optionState.selectedUnit == "focus"
     )
     if _supportsAbsorbs then
-        sharedAbsorbsHeader, height = W:SectionHeader(hostFrame, "ABSORBS AND HEALS", cursorY)
+        sharedAbsorbsHeader, height = W:SectionHeader(parent, "ABSORBS AND HEALS", cursorY)
         cursorY = cursorY - height
 
         -- Names and orders live on ns (CUI_UnitFrames_Absorb.lua, shared with the
@@ -3946,7 +3946,7 @@ function mod.UFO_BuildAbsorbsHealsSection(hostFrame, cursorY, context)
         end
 
         -- Row 1: Absorb Style (+ placement cog + color swatch) | Absorb Opacity
-        absorbRow, height = W:DualRow(hostFrame, cursorY, {
+        absorbRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Absorb Style",
             values = absorbStyleValues,
@@ -4159,7 +4159,7 @@ function mod.UFO_BuildAbsorbsHealsSection(hostFrame, cursorY, context)
         end
 
         -- Row 2: Heal Absorb Style (+ placement cog + color swatch) | Heal Absorb Opacity
-        healAbsorbRow, height = W:DualRow(hostFrame, cursorY, {
+        healAbsorbRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Heal Absorb Style",
             values = absorbStyleValues,
@@ -4310,7 +4310,7 @@ function mod.UFO_BuildAbsorbsHealsSection(hostFrame, cursorY, context)
 
         -- Row 3: Absorb Bar (position dropdown) | Bar Height (+ alpha swatch)
         local absorbBarRow
-        absorbBarRow, height = W:DualRow(hostFrame, cursorY, {
+        absorbBarRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Absorb Bar",
             values = {
@@ -4365,7 +4365,7 @@ function mod.UFO_BuildAbsorbsHealsSection(hostFrame, cursorY, context)
 
         -- Row 4: Heal Absorb Bar (position dropdown) | Bar Height (+ alpha swatch)
         local healAbsorbBarRow
-        healAbsorbBarRow, height = W:DualRow(hostFrame, cursorY, {
+        healAbsorbBarRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Heal Absorb Bar",
             values = {
@@ -4440,7 +4440,7 @@ function mod.UFO_BuildAbsorbsHealsSection(hostFrame, cursorY, context)
         -- Max Health Style (+ eyeball, backing cog, swatch) | Max Health Opacity: Raid Frames
         -- parity; the overlay is always on the bar's far end. Boss frames use Target's.
         local maxHealthRow
-        maxHealthRow, height = W:DualRow(hostFrame, cursorY, {
+        maxHealthRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Max Health Style",
             values = absorbStyleValues,
@@ -4515,7 +4515,7 @@ function mod.UFO_BuildAbsorbsHealsSection(hostFrame, cursorY, context)
 
         -- Row 5: Heal Prediction (+ your / others' color swatches) | Prediction Opacity
         local healPredRow
-        healPredRow, height = W:DualRow(hostFrame, cursorY, {
+        healPredRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Heal Prediction",
             tooltip = "Shows incoming heals past the health bar: yours, then other players'.",
@@ -4605,7 +4605,7 @@ function mod.UFO_BuildAbsorbsHealsSection(hostFrame, cursorY, context)
             end,
         }
         local overhealRow
-        overhealRow, height = W:DualRow(hostFrame, cursorY, {
+        overhealRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Overheal",
             min = 0,
@@ -4633,7 +4633,7 @@ function mod.UFO_BuildAbsorbsHealsSection(hostFrame, cursorY, context)
         ApplySupported(overhealRow._leftRegion, "healPredOverheal")
         ApplySupported(overhealRow._rightRegion, "healPredTexture")
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
     end -- _supportsAbsorbs
 

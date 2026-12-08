@@ -40,14 +40,14 @@ CUI.AtOptionsLogin(function()
         if CHAT.RefreshVisibility then CHAT.RefreshVisibility() end
     end
 
-    local function BuildPage(pageName, hostFrame, yOffset)
+    local function BuildPage(pageName, parent, yOffset)
         local W = CUI.Widgets
         local Pix = CUI.PP
         local cursorY = yOffset
         local _, height
 
         if CUI.ClearContentHeader then CUI:ClearContentHeader() end
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
         local isChat = pageName == "Chat"
         local isTabs = pageName == "Tabs"
@@ -65,7 +65,7 @@ CUI.AtOptionsLogin(function()
         -- typography come back; every other stock gate stays.
         local FV = STOCK and BS.Forever("chat")
         if isTabs and STOCK then
-            cursorY = BS.Note(hostFrame, cursorY, "chat")
+            cursorY = BS.Note(parent, cursorY, "chat")
             if BS.Active("chat") == "blizzard" and not FV then isTabs = false end
         end
 
@@ -75,13 +75,13 @@ CUI.AtOptionsLogin(function()
 
             -- -- DISPLAY -----------------------------------------------------------
             local heading
-            heading, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+            heading, height = W:SectionHeader(parent, "DISPLAY", cursorY)
             cursorY = cursorY - height
             CUI.BuildSectionUnlockJump(heading, { key = "ECHAT_MainChat" })
-            if BS then cursorY = BS.Note(hostFrame, cursorY, "chat") end
+            if BS then cursorY = BS.Note(parent, cursorY, "chat") end
 
             -- Row 1: Visibility (one control; no mouseover for chat frames) | Lock Main Chat Size
-            _, height = CUI.BuildVisibilityRow(W, hostFrame, cursorY, {
+            _, height = CUI.BuildVisibilityRow(W, parent, cursorY, {
                 getStore = DB,
                 legacyKey = "visibility",
                 caps = { partyIncludesRaid = false, noMouseover = true, luaDragonriding = true },
@@ -126,7 +126,7 @@ CUI.AtOptionsLogin(function()
                     }
                 end
                 local bgRow
-                bgRow, height = W:DualRow(hostFrame, cursorY, {
+                bgRow, height = W:DualRow(parent, cursorY, {
                     type = "slider",
                     text = "Background Opacity",
                     min = 0,
@@ -179,7 +179,7 @@ CUI.AtOptionsLogin(function()
             do
                 local fontValues, fontOrder = CUI.BuildFontDropdownData()
                 local fontRow
-                fontRow, height = W:DualRow(hostFrame, cursorY, {
+                fontRow, height = W:DualRow(parent, cursorY, {
                     type = "dropdown",
                     text = "Font",
                     values = fontValues,
@@ -259,7 +259,7 @@ CUI.AtOptionsLogin(function()
                 local texValues, texOrder = CUI.GetBorderTextureDropdown()
                 local borderRow
                 borderRow, height = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     {
                         type = "dropdown",
@@ -338,7 +338,7 @@ CUI.AtOptionsLogin(function()
                                 if CHAT.ApplyExtendedBackground then CHAT.ApplyExtendedBackground() end
                             end,
                         })
-                        _, height = W:DualRow(hostFrame, cursorY, ocfgL, ocfgR)
+                        _, height = W:DualRow(parent, cursorY, ocfgL, ocfgR)
                         cursorY = cursorY - height
                     end
                 end
@@ -504,7 +504,7 @@ CUI.AtOptionsLogin(function()
             -- for a reload; a kind this client has no art for draws Slim
             -- (CludesUI.ForeverBorderKind). Odd last slot of the section.
             if FV then
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "dropdown",
                     text = "Border Style",
                     tooltip = "WoW Forever's frame round the chat panel, input box, tabs and sidebar buttons. Slim Textured uses Blizzard's current art; a style whose art this client lacks draws Slim. Applies after a UI reload.",
@@ -530,11 +530,11 @@ CUI.AtOptionsLogin(function()
             end
 
             -- -- IDLE FADE ---------------------------------------------------------
-            _, height = W:SectionHeader(hostFrame, "IDLE FADE", cursorY)
+            _, height = W:SectionHeader(parent, "IDLE FADE", cursorY)
             cursorY = cursorY - height
 
             -- Row 1: Enable Idle Fade | Fade Delay
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Enable Idle Fade",
                 tooltip = "Fades the chat out when nothing new arrives.",
@@ -563,7 +563,7 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Row 2 (odd last slot): Fade Strength | (empty)
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Fade Strength",
                 tooltip = "How far the chat fades.",
@@ -583,9 +583,9 @@ CUI.AtOptionsLogin(function()
 
         -- -- SIDEBAR -----------------------------------------------------------
         if isSidebar then
-            _, height = W:SectionHeader(hostFrame, "SIDEBAR", cursorY)
+            _, height = W:SectionHeader(parent, "SIDEBAR", cursorY)
             cursorY = cursorY - height
-            if STOCK then cursorY = BS.Note(hostFrame, cursorY, "chat") end
+            if STOCK then cursorY = BS.Note(parent, cursorY, "chat") end
 
             -- Row 1: Sidebar Visibility (+ cog) | Sidebar Background
             local sidebarVisValues = {
@@ -625,7 +625,7 @@ CUI.AtOptionsLogin(function()
                 { key = "showScroll", label = "Scroll to Bottom", fixed = true }
             local sidebarRow
             sidebarRow, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 {
                     type = "dropdown",
@@ -676,7 +676,7 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             local sidebarLayoutRow
-            sidebarLayoutRow, height = W:DualRow(hostFrame, cursorY, {
+            sidebarLayoutRow, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Sidebar Width",
                 tooltip = "How wide the sidebar is.",
@@ -729,7 +729,7 @@ CUI.AtOptionsLogin(function()
             end
             cursorY = cursorY - height
 
-            _, height = W:SectionHeader(hostFrame, "ICONS", cursorY)
+            _, height = W:SectionHeader(parent, "ICONS", cursorY)
             cursorY = cursorY - height
 
             -- Row 2: Sidebar Icons Color | (empty)
@@ -777,7 +777,7 @@ CUI.AtOptionsLogin(function()
             end
             local iconOptionsRow
             iconOptionsRow, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 -- The stock styles keep the stock column art (no tint).
                 CUI.BlizzStyle.Gate(
@@ -842,7 +842,7 @@ CUI.AtOptionsLogin(function()
 
             -- Row 3: Sidebar Icon Size (+ cog: Icon Spacing) | Free Move Icons
             local sizeRow
-            sizeRow, height = W:DualRow(hostFrame, cursorY, {
+            sizeRow, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Sidebar Icon Size",
                 tooltip = "How big the sidebar icons are.",
@@ -923,7 +923,7 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Row 4: Scroll Button on Chat Panel | (empty)
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Scroll Button on Chat Panel",
                 tooltip = "Anchors the Scroll to Bottom button to the bottom-right corner of the chat panel instead of the sidebar.",
@@ -942,10 +942,10 @@ CUI.AtOptionsLogin(function()
             -- bronze tab) paint at Blizzard's tab geometry: only the
             -- TYPOGRAPHY section applies there.
             if not STOCK then
-                _, height = W:SectionHeader(hostFrame, "LAYOUT", cursorY)
+                _, height = W:SectionHeader(parent, "LAYOUT", cursorY)
                 cursorY = cursorY - height
 
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Tabs Inside Chat Panel",
                     tooltip = "Places the tabs inside one continuous chat panel background, including the sidebar when visible.",
@@ -974,7 +974,7 @@ CUI.AtOptionsLogin(function()
                 })
                 cursorY = cursorY - height
 
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "slider",
                     text = "Tab Height",
                     tooltip = "How tall the tabs are.",
@@ -1002,11 +1002,11 @@ CUI.AtOptionsLogin(function()
                 cursorY = cursorY - height
             end -- not STOCK (LAYOUT)
 
-            _, height = W:SectionHeader(hostFrame, "TYPOGRAPHY", cursorY)
+            _, height = W:SectionHeader(parent, "TYPOGRAPHY", cursorY)
             cursorY = cursorY - height
             do
                 local fontValues, fontOrder = CUI.BuildFontDropdownData()
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "dropdown",
                     text = "Tab Font",
                     tooltip = "The tabs' font.",
@@ -1117,7 +1117,7 @@ CUI.AtOptionsLogin(function()
                 )
             end
             _, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 { type = "multiSwatch", text = "Tab Font Color", swatches = FontColorSwatch(false) },
                 { type = "multiSwatch", text = "Tab Font Color Active", swatches = FontColorSwatch(true) }
@@ -1125,7 +1125,7 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             if not STOCK then
-                _, height = W:SectionHeader(hostFrame, "APPEARANCE", cursorY)
+                _, height = W:SectionHeader(parent, "APPEARANCE", cursorY)
                 cursorY = cursorY - height
                 -- The inactive background is a single custom color picker. The
                 -- active background uses the common Custom, Accent, Class order;
@@ -1162,7 +1162,7 @@ CUI.AtOptionsLogin(function()
                     )
                 end
                 local tabBgRow
-                tabBgRow, height = W:DualRow(hostFrame, cursorY, {
+                tabBgRow, height = W:DualRow(parent, cursorY, {
                     type = "multiSwatch",
                     text = "Tab Background Color",
                     tooltip = "The background of the tabs.",
@@ -1288,7 +1288,7 @@ CUI.AtOptionsLogin(function()
                     }
                 end
                 local underlineRow
-                underlineRow, height = W:DualRow(hostFrame, cursorY, {
+                underlineRow, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Active Underline",
                     tooltip = "A line under the selected tab.",
@@ -1319,9 +1319,9 @@ CUI.AtOptionsLogin(function()
                 -- the setting visibly did nothing. Tabs fade with the chat panel
                 -- via the dock; see _ApplyAlpha in CUI_Chat_Visibility.lua.)
 
-                _, height = W:SectionHeader(hostFrame, "BORDER", cursorY)
+                _, height = W:SectionHeader(parent, "BORDER", cursorY)
                 cursorY = cursorY - height
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Sync Border with Chat Panel",
                     tooltip = "For tabs outside the chat panel, uses the chat panel's border style and color instead of separate tab border settings.",
@@ -1345,7 +1345,7 @@ CUI.AtOptionsLogin(function()
                 local texValues, texOrder = CUI.GetBorderTextureDropdown()
                 local borderRow
                 borderRow, height = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     {
                         type = "dropdown",
@@ -1431,7 +1431,7 @@ CUI.AtOptionsLogin(function()
                                 if CHAT.ApplyTabBorders then CHAT.ApplyTabBorders() end
                             end,
                         })
-                        _, height = W:DualRow(hostFrame, cursorY, ocfgL, ocfgR)
+                        _, height = W:DualRow(parent, cursorY, ocfgL, ocfgR)
                         cursorY = cursorY - height
                     end
                 end
@@ -1564,7 +1564,7 @@ CUI.AtOptionsLogin(function()
 
                 -- Row: Active Tab Border (+ inline color swatch)
                 local activeBorderRow
-                activeBorderRow, height = W:DualRow(hostFrame, cursorY, {
+                activeBorderRow, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Active Tab Border",
                     tooltip = "Gives the selected tab its own border color.",
@@ -1614,7 +1614,7 @@ CUI.AtOptionsLogin(function()
 
         if isChat then
             -- -- INPUT FIELD -------------------------------------------------------
-            _, height = W:SectionHeader(hostFrame, "INPUT FIELD", cursorY)
+            _, height = W:SectionHeader(parent, "INPUT FIELD", cursorY)
             cursorY = cursorY - height
 
             -- Stock styles keep Blizzard's own input box, its height and place.
@@ -1634,9 +1634,9 @@ CUI.AtOptionsLogin(function()
                     end,
                 }
                 if FV then
-                    _, height = W:DualRow(hostFrame, cursorY, ebHeightCfg, CUI.BlankRowCfg())
+                    _, height = W:DualRow(parent, cursorY, ebHeightCfg, CUI.BlankRowCfg())
                 else
-                    _, height = W:DualRow(hostFrame, cursorY, {
+                    _, height = W:DualRow(parent, cursorY, {
                         type = "toggle",
                         text = "Input on Top",
                         tooltip = "Puts the box you type in above the chat.",
@@ -1654,7 +1654,7 @@ CUI.AtOptionsLogin(function()
                 local fontValues, fontOrder = CUI.BuildFontDropdownData()
                 fontValues.__chat = "Chat Font"
                 table.insert(fontOrder, 1, "__chat")
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "dropdown",
                     text = "Edit Box Font",
                     tooltip = "The font of the box you type in.",
@@ -1687,12 +1687,12 @@ CUI.AtOptionsLogin(function()
             end
 
             -- -- EXTRAS ------------------------------------------------------------
-            _, height = W:SectionHeader(hostFrame, "EXTRAS", cursorY)
+            _, height = W:SectionHeader(parent, "EXTRAS", cursorY)
             cursorY = cursorY - height
 
             -- Row 1: Remember Last Chat Lines (+ cog: Max Lines) | Hide Tooltip on Hover
             local histRow
-            histRow, height = W:DualRow(hostFrame, cursorY, {
+            histRow, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Remember Last Chat Lines",
                 tooltip = "Saves the most recent lines per chat tab (per character), except Blizzard's combat log window, so they reappear after /reload or relog. Stored separately from layout profiles.",
@@ -1776,7 +1776,7 @@ CUI.AtOptionsLogin(function()
             }
             if BS then BS.Gate("chat", hideBordersCfg) end
             local extrasBorderRow
-            extrasBorderRow, height = W:DualRow(hostFrame, cursorY, hideBordersCfg, {
+            extrasBorderRow, height = W:DualRow(parent, cursorY, hideBordersCfg, {
                 type = "dropdown",
                 text = "Whisper Sound",
                 tooltip = "Blizzard Default keeps the game's whisper sound. Any other sound replaces it, and None plays no sound.",
@@ -1889,7 +1889,7 @@ CUI.AtOptionsLogin(function()
                     "%H:%M ",
                     "%H:%M:%S ",
                 }
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Timestamp All Messages",
                     tooltip = "Adds timestamps to system messages, loot, achievements, and addon messages, not just player chat.",
@@ -1919,7 +1919,7 @@ CUI.AtOptionsLogin(function()
 
             -- Row 4: Shortened Channel Names (+ Use Letters cog) | Class Colored Names
             local abbrevRow
-            abbrevRow, height = W:DualRow(hostFrame, cursorY, {
+            abbrevRow, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Shortened Channel Names",
                 tooltip = "Abbreviates channel prefixes, like [Party] to [P] and [Guild] to [G]; world channels show their number.",

@@ -25,13 +25,13 @@ _G._CUI_LootHeaderBuilder = HeaderBuilder
 local STYLES = { BOX = "Box", BAR = "Accent Bar", TRAY = "Icon Tray", TOAST = "Loot Toast" }
 local STYLE_ORDER = { "BOX", "BAR", "TRAY", "TOAST" }
 
-_G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
+_G._CUI_BuildLootFeedPage = function(page, parent, yOffset)
     local W = CUI.Widgets
     local LF = CUI._LootFeed
     local BLANK = CUI.BlankRowCfg
     local cursorY = yOffset
     local _, height, heading
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     CUI:SetContentHeader(HeaderBuilder)
 
@@ -70,18 +70,18 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
             end
         return rowConf
     end
-    local function Toggle(key, textValue, tooltip, apply, disabled, disabledTooltip)
+    local function Toggle(key, text, tooltip, apply, disabled, disabledTooltip)
         return Bind(
-            { type = "toggle", text = textValue, tooltip = tooltip },
+            { type = "toggle", text = text, tooltip = tooltip },
             key,
             apply,
             disabled,
             disabledTooltip
         )
     end
-    local function Slider(key, textValue, min, max, tooltip, apply)
+    local function Slider(key, text, min, max, tooltip, apply)
         return Bind(
-            { type = "slider", text = textValue, tooltip = tooltip, min = min, max = max, step = 1 },
+            { type = "slider", text = text, tooltip = tooltip, min = min, max = max, step = 1 },
             key,
             apply or LF.ApplyStyle
         )
@@ -111,14 +111,14 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     --  GENERAL
     ---------------------------------------------------------------------------
-    heading, height = W:SectionHeader(hostFrame, "LOOT FEED", cursorY)
+    heading, height = W:SectionHeader(parent, "LOOT FEED", cursorY)
     cursorY = cursorY - height
     CUI.BuildSectionUnlockJump(
         heading,
         { key = "CUI_LootFeed", disabled = off, disabledTooltip = "Loot Feed" }
     )
 
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Loot Feed",
         tooltip = "Shows what you loot and gain as short-lived rows that fade out.",
@@ -139,7 +139,7 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Bind({ type = "dropdown", text = "Style", values = STYLES, order = STYLE_ORDER }, "style", function()
             LF.ApplyStyle()
@@ -165,17 +165,17 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     )
     cursorY = cursorY - height
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     ---------------------------------------------------------------------------
     --  SOURCES
     ---------------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "SOURCES", cursorY)
+    _, height = W:SectionHeader(parent, "SOURCES", cursorY)
     cursorY = cursorY - height
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Toggle("items", "Items", "Items you loot or receive.", ApplyLootFeed),
         Toggle("money", "Money", "Money you loot.", ApplyLootFeed)
@@ -183,7 +183,7 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Toggle(
             "reputation",
@@ -201,7 +201,7 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Toggle("skills", "Skill Ups", "Weapon and profession skill increases.", ApplyLootFeed),
         Toggle(
@@ -214,7 +214,7 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Toggle("tracker", "Gold per Hour Tracker", "Pins a row with your gold per hour.", function()
             LF.Apply()
@@ -227,19 +227,19 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     )
     cursorY = cursorY - height
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     ---------------------------------------------------------------------------
     --  ITEMS
     ---------------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "ITEMS", cursorY)
+    _, height = W:SectionHeader(parent, "ITEMS", cursorY)
     cursorY = cursorY - height
 
     local qualityValues, qualityOrder = _G._CUI_ItemQualityValues(Enum.ItemQuality.Legendary)
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Bind({
             type = "dropdown",
@@ -265,7 +265,7 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Toggle("showPrice", "Show Item Price", "Shows what the looted stack is worth.", function()
             LF.RefreshPreview()
@@ -282,17 +282,17 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     )
     cursorY = cursorY - height
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     ---------------------------------------------------------------------------
     --  LAYOUT
     ---------------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "LAYOUT", cursorY)
+    _, height = W:SectionHeader(parent, "LAYOUT", cursorY)
     cursorY = cursorY - height
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Slider("width", "Width", 150, 600),
         Slider("rowHeight", "Row Height", 20, 60, "Tile size in the Icon Tray style.")
@@ -300,7 +300,7 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Slider("maxRows", "Max Rows", 1, 12),
         Slider("duration", "Display Time", 1, 30, "Seconds a row stays before it fades out.")
@@ -308,7 +308,7 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Bind({
             type = "segmented",
@@ -321,7 +321,7 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Slider(
             "spacing",
@@ -334,19 +334,19 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     )
     cursorY = cursorY - height
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     ---------------------------------------------------------------------------
     --  DISPLAY
     ---------------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+    _, height = W:SectionHeader(parent, "DISPLAY", cursorY)
     cursorY = cursorY - height
 
     local _, textureValues, textureOrder = CUI.BuildBarTextureTables()
     local displayRow
     displayRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Bind(
             { type = "dropdown", text = "Background Texture", values = textureValues, order = textureOrder },
@@ -373,7 +373,7 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     local borderValues, borderOrder = CUI.GetBorderTextureDropdown()
     local borderRow
     borderRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Bind({
             type = "dropdown",
@@ -492,7 +492,7 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     end
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Toggle(
             "qualityBorder",
@@ -514,11 +514,11 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local AG = CUI._AutoGreed
     if AG then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "AUTO GREED", cursorY)
+        _, height = W:SectionHeader(parent, "AUTO GREED", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Auto Greed on Greens",
             tooltip = "In a group, every green item that comes up for a roll gets Greed for you, and chat says which. Blue and better are always yours to roll, and so is a green on your BiS list or one rated an upgrade for you. A bind-on-pickup green still asks you first.",
@@ -546,11 +546,11 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     local RT = CUI._RollTracker
     if RT then
         local function rtOff() return not RT.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "ROLL TRACKER", cursorY)
+        _, height = W:SectionHeader(parent, "ROLL TRACKER", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Roll Tracker",
             tooltip = "Lists every /roll in your group, highest first, in a small window. A second roll from the same player or a roll that is not 1-100 never wins. Announce says the winner in group chat. Slash command: /croll.",
@@ -575,11 +575,11 @@ _G._CUI_BuildLootFeedPage = function(page, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local LL = CUI._LootLog
     if LL then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "LOOT LOG", cursorY)
+        _, height = W:SectionHeader(parent, "LOOT LOG", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Loot Log",
             tooltip = "Keeps every green or better item looted in your group this session, with who got it and when. Chat is not changed.",

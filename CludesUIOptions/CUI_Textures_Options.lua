@@ -101,9 +101,9 @@ end
 
 local BLANK, LinkRow, NoteRow = CUI.BlankRowCfg, CUI.BuildLinkRow, CUI.BuildNoteRow
 
-local function DisabledTile(hostFrame, cursorY, W, tile)
+local function DisabledTile(parent, cursorY, W, tile)
     return NoteRow(
-        hostFrame,
+        parent,
         cursorY,
         CUI.Lf("Enable %1$s to edit its texture settings.", CUI.L(tile.display))
     )
@@ -130,9 +130,9 @@ end
 --  Per-module card content builders
 -------------------------------------------------------------------------------
 
-local function TileActionBars(hostFrame, cursorY, W, tile)
+local function TileActionBars(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    if not mod then return DisabledTile(hostFrame, cursorY, W, tile) end
+    if not mod then return DisabledTile(parent, cursorY, W, tile) end
     local ABAR = mod.EAB
     CUI.AppendSharedMediaTextures(
         mod.dataBarTextureNames or {},
@@ -173,7 +173,7 @@ local function TileActionBars(hostFrame, cursorY, W, tile)
         }
     end
     local _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         barTexCfg("XP Bar Texture", "XPBar"),
         barTexCfg("Reputation Bar Texture", "RepBar")
@@ -181,11 +181,11 @@ local function TileActionBars(hostFrame, cursorY, W, tile)
     cursorY = cursorY - height
     -- WoW Forever has no House Favor bar: its row is not built there.
     if not CUI.IS_FOREVER then
-        _, height = W:DualRow(hostFrame, cursorY, barTexCfg("House Favor Bar Texture", "FavorBar"), BLANK())
+        _, height = W:DualRow(parent, cursorY, barTexCfg("House Favor Bar Texture", "FavorBar"), BLANK())
         cursorY = cursorY - height
     end -- not IS_FOREVER
     cursorY = LinkRow(
-        hostFrame,
+        parent,
         cursorY,
         "Bar & Button Border Styles",
         tile.folder,
@@ -196,9 +196,9 @@ local function TileActionBars(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileNameplates(hostFrame, cursorY, W, tile)
+local function TileNameplates(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    if not mod then return DisabledTile(hostFrame, cursorY, W, tile) end
+    if not mod then return DisabledTile(parent, cursorY, W, tile) end
     local function saved() return mod.db and mod.db.profile end
     local DEF = mod.defaults or {}
     CUI.AppendSharedMediaTextures(
@@ -364,7 +364,7 @@ local function TileNameplates(hostFrame, cursorY, W, tile)
 
     local _, texRow, height
     texRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         texCfg("Bar Texture", "healthBarTexture"),
         texCfg("Cast Bar Texture", "castBarTexture")
@@ -379,7 +379,7 @@ local function TileNameplates(hostFrame, cursorY, W, tile)
     end
     AddTexBgCog(texRow._leftRegion, TexRowCfg("health"), "nameplates")
     AddTexBgCog(texRow._rightRegion, TexRowCfg("cast"), "nameplates")
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Absorb Style",
         values = absorbStyleValues,
@@ -400,14 +400,14 @@ local function TileNameplates(hostFrame, cursorY, W, tile)
     }, overlayCfg("Hover Texture", "hoverOverlayTexture", "RefreshHoverEffect"))
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         overlayCfg("Target Texture", "targetOverlayTexture", "RefreshAllSettings"),
         overlayCfg("Focus Texture", "focusOverlayTexture", "RefreshAllSettings")
     )
     cursorY = cursorY - height
     cursorY = LinkRow(
-        hostFrame,
+        parent,
         cursorY,
         "Custom Border Style",
         tile.folder,
@@ -418,9 +418,9 @@ local function TileNameplates(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileUnitFrames(hostFrame, cursorY, W, tile)
+local function TileUnitFrames(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    if not mod then return DisabledTile(hostFrame, cursorY, W, tile) end
+    if not mod then return DisabledTile(parent, cursorY, W, tile) end
     local function saved() return mod.db and mod.db.profile end
     CUI.AppendSharedMediaTextures(
         mod.healthBarTextureNames or {},
@@ -547,15 +547,15 @@ local function TileUnitFrames(hostFrame, cursorY, W, tile)
         CUI.BlizzStyle.Gate("unitframes", castTexCfg)
     end
     local _, focusRow, castRow
-    local ptRow, height = W:DualRow(hostFrame, cursorY, barTexCfg("player"), barTexCfg("target"))
+    local ptRow, height = W:DualRow(parent, cursorY, barTexCfg("player"), barTexCfg("target"))
     cursorY = cursorY - height
-    focusRow, height = W:DualRow(hostFrame, cursorY, barTexCfg("focus"), absorbCfg("player"))
+    focusRow, height = W:DualRow(parent, cursorY, barTexCfg("focus"), absorbCfg("player"))
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, absorbCfg("target"), absorbCfg("focus"))
+    _, height = W:DualRow(parent, cursorY, absorbCfg("target"), absorbCfg("focus"))
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, healAbsorbCfg("player"), healAbsorbCfg("target"))
+    _, height = W:DualRow(parent, cursorY, healAbsorbCfg("player"), healAbsorbCfg("target"))
     cursorY = cursorY - height
-    castRow, height = W:DualRow(hostFrame, cursorY, healAbsorbCfg("focus"), castTexCfg)
+    castRow, height = W:DualRow(parent, cursorY, healAbsorbCfg("focus"), castTexCfg)
     cursorY = cursorY - height
     -- Textured Background cogs (u nil: the cast bars' row).
     local environ = mod._UFO_OptEnv
@@ -570,7 +570,7 @@ local function TileUnitFrames(hostFrame, cursorY, W, tile)
     AddTexBgCog(focusRow._leftRegion, TexRowCfg("focus"))
     AddTexBgCog(castRow._rightRegion, TexRowCfg(), "unitframes")
     cursorY = LinkRow(
-        hostFrame,
+        parent,
         cursorY,
         "Pet, Target-of-Target & Boss Bar Textures",
         tile.folder,
@@ -579,7 +579,7 @@ local function TileUnitFrames(hostFrame, cursorY, W, tile)
         "Bar Texture"
     )
     cursorY = LinkRow(
-        hostFrame,
+        parent,
         cursorY,
         "Frame, Power & Aura Border Styles",
         tile.folder,
@@ -590,9 +590,9 @@ local function TileUnitFrames(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileRaidFrames(hostFrame, cursorY, W, tile)
+local function TileRaidFrames(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    if not mod then return DisabledTile(hostFrame, cursorY, W, tile) end
+    if not mod then return DisabledTile(parent, cursorY, W, tile) end
     local function saved() return mod.db and mod.db.profile end
     CUI.AppendSharedMediaTextures(
         mod.healthBarTextureNames or {},
@@ -700,7 +700,7 @@ local function TileRaidFrames(hostFrame, cursorY, W, tile)
     -- Mirrors write the RAID keys (same as the Raid tab); the Party tab's
     -- unsynced party_ variants stay in the module and are linked below.
     local _, texRow, height
-    texRow, height = W:DualRow(hostFrame, cursorY, {
+    texRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Health Bar Texture",
         values = hbtValues,
@@ -762,7 +762,7 @@ local function TileRaidFrames(hostFrame, cursorY, W, tile)
         local environ = mod._RFO_OptEnv
         return environ and environ.TexBgRowCfg(RaidRead, RaidWrite)
     end)
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Heal Absorb Style",
         values = absorbStyleValues,
@@ -796,7 +796,7 @@ local function TileRaidFrames(hostFrame, cursorY, W, tile)
     })
     cursorY = cursorY - height
     cursorY = LinkRow(
-        hostFrame,
+        parent,
         cursorY,
         "Party-Specific Textures",
         tile.folder,
@@ -805,7 +805,7 @@ local function TileRaidFrames(hostFrame, cursorY, W, tile)
         "Health Bar Texture"
     )
     cursorY = LinkRow(
-        hostFrame,
+        parent,
         cursorY,
         "Frame Border Style",
         tile.folder,
@@ -816,11 +816,11 @@ local function TileRaidFrames(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileCooldownManager(hostFrame, cursorY, W, tile)
+local function TileCooldownManager(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    if not mod then return DisabledTile(hostFrame, cursorY, W, tile) end
+    if not mod then return DisabledTile(parent, cursorY, W, tile) end
     cursorY = LinkRow(
-        hostFrame,
+        parent,
         cursorY,
         "Tracking Bar Texture & Border (per bar)",
         tile.folder,
@@ -829,7 +829,7 @@ local function TileCooldownManager(hostFrame, cursorY, W, tile)
         "Bar Texture"
     )
     cursorY = LinkRow(
-        hostFrame,
+        parent,
         cursorY,
         "Icon Border Styles (per bar)",
         tile.folder,
@@ -840,9 +840,9 @@ local function TileCooldownManager(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileResourceBars(hostFrame, cursorY, W, tile)
+local function TileResourceBars(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    if not mod then return DisabledTile(hostFrame, cursorY, W, tile) end
+    if not mod then return DisabledTile(parent, cursorY, W, tile) end
     local function saved() return _G._CURB_AceDB and _G._CURB_AceDB.profile end
     local function ApplyResourceBars()
         if _G._CURB_Apply then _G._CURB_Apply() end
@@ -873,7 +873,7 @@ local function TileResourceBars(hostFrame, cursorY, W, tile)
     -- page's cached build when that starts or ends, so reading the flag at build time holds.
     local p0 = saved()
     local split = p0 and p0.splitTex == true
-    local barTexRow, height = W:DualRow(hostFrame, cursorY, {
+    local barTexRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Bar Texture",
         values = barValues,
@@ -916,7 +916,7 @@ local function TileResourceBars(hostFrame, cursorY, W, tile)
     AddTexBgCog(barTexRow._leftRegion, TexRowCfg("bars"))
     AddTexBgCog(barTexRow._rightRegion, TexRowCfg("cast"), "castbar")
     if split then
-        local function BarRow(textValue, barId)
+        local function BarRow(text, barId)
             local value, o =
                 CopyBarDD(_G._CURB_BarTextureNames, _G._CURB_BarTextureOrder, _G._CURB_BarTextures, false)
             value.__match = "Match Main Texture"
@@ -924,7 +924,7 @@ local function TileResourceBars(hostFrame, cursorY, W, tile)
             table.insert(o, 1, "__match")
             return {
                 type = "dropdown",
-                text = textValue,
+                text = text,
                 values = value,
                 order = o,
                 getValue = function()
@@ -943,7 +943,7 @@ local function TileResourceBars(hostFrame, cursorY, W, tile)
         end
         local _
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             BarRow("Health Bar Texture", "health"),
             BarRow("Power Bar Texture", "primary")
@@ -951,7 +951,7 @@ local function TileResourceBars(hostFrame, cursorY, W, tile)
         cursorY = cursorY - height
     end
     local gcdTexRow
-    gcdTexRow, height = W:DualRow(hostFrame, cursorY, {
+    gcdTexRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "GCD Bar Texture",
         values = gcdValues,
@@ -971,7 +971,7 @@ local function TileResourceBars(hostFrame, cursorY, W, tile)
     cursorY = cursorY - height
     AddTexBgCog(gcdTexRow._leftRegion, TexRowCfg("gcd"))
     cursorY = LinkRow(
-        hostFrame,
+        parent,
         cursorY,
         "Border Styles (per bar)",
         tile.folder,
@@ -982,9 +982,9 @@ local function TileResourceBars(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileChat(hostFrame, cursorY, W, tile)
+local function TileChat(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    if not mod then return DisabledTile(hostFrame, cursorY, W, tile) end
+    if not mod then return DisabledTile(parent, cursorY, W, tile) end
     local CHAT = mod.ECHAT
     local function saved() return _G._CUCHAT_DB and _G._CUCHAT_DB.profile and _G._CUCHAT_DB.profile.chat end
     -- Stock styles (Style page): Blizzard's own chat background, and either
@@ -993,7 +993,7 @@ local function TileChat(hostFrame, cursorY, W, tile)
     local BS = CUI.BlizzStyle
     if BS and BS.Get("chat") then
         return NoteRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.Lf(
                 "%1$s is active: chat keeps Blizzard's own background and tab art.",
@@ -1007,7 +1007,7 @@ local function TileChat(hostFrame, cursorY, W, tile)
         CopyBarDD(mod.chatBgTextureNames, mod.chatBgTextureOrder, mod.chatBgTextures, true)
     local tabValues, tabOrder =
         CopyBarDD(mod.chatBgTextureNames, mod.chatBgTextureOrder, mod.chatBgTextures, true)
-    local _, height = W:DualRow(hostFrame, cursorY, {
+    local _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Background Texture",
         values = btValues,
@@ -1042,7 +1042,7 @@ local function TileChat(hostFrame, cursorY, W, tile)
     })
     cursorY = cursorY - height
     cursorY = LinkRow(
-        hostFrame,
+        parent,
         cursorY,
         "Panel & Tab Border Styles",
         tile.folder,
@@ -1053,9 +1053,9 @@ local function TileChat(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileQoL(hostFrame, cursorY, W, tile)
+local function TileQoL(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    if not mod then return DisabledTile(hostFrame, cursorY, W, tile) end
+    if not mod then return DisabledTile(parent, cursorY, W, tile) end
     -- Movement alert bar texture: module-owned registered tables.
     local mt = CUI._MovementBarTextures
     local maCfg
@@ -1159,16 +1159,16 @@ local function TileQoL(hostFrame, cursorY, W, tile)
         end,
     }
 
-    local _, height = W:DualRow(hostFrame, cursorY, maCfg or BLANK(), cursorCfg)
+    local _, height = W:DualRow(parent, cursorY, maCfg or BLANK(), cursorCfg)
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, gcdRingCfg, castRingCfg)
+    _, height = W:DualRow(parent, cursorY, gcdRingCfg, castRingCfg)
     cursorY = cursorY - height
     return cursorY
 end
 
-local function TileMythicTimer(hostFrame, cursorY, W, tile)
+local function TileMythicTimer(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    if not mod then return DisabledTile(hostFrame, cursorY, W, tile) end
+    if not mod then return DisabledTile(parent, cursorY, W, tile) end
     local function saved() return _G._CUMT_AceDB and _G._CUMT_AceDB.profile end
     local function MTApply()
         if _G._CUMT_ApplyTimer then _G._CUMT_ApplyTimer() end
@@ -1235,28 +1235,28 @@ local function TileMythicTimer(hostFrame, cursorY, W, tile)
         return profile and profile.kickTracker
     end
     local _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         texCfg("Timer Bar Texture", "barTexture"),
         texCfg("Timer Background Texture", "barBgTexture")
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         texCfg("Forces Bar Texture", "enemyBarTexture"),
         texCfg("Forces Background Texture", "enemyBarBgTexture")
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         subTexCfg("Cast Bars Texture", tsb, "TSB_Refresh"),
         subTexCfg("Target Cast Bar Texture", tfbT, "TFB_Refresh")
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         subTexCfg("Focus Cast Bar Texture", tfbF, "TFB_Refresh"),
         subTexCfg("Kick Tracker Bar Texture", kt, "KT_Refresh")
@@ -1265,9 +1265,9 @@ local function TileMythicTimer(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileDamageMeters(hostFrame, cursorY, W, tile)
+local function TileDamageMeters(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    if not mod then return DisabledTile(hostFrame, cursorY, W, tile) end
+    if not mod then return DisabledTile(parent, cursorY, W, tile) end
     local function saved() return _G._CUDM_DB and _G._CUDM_DB.profile and _G._CUDM_DB.profile.dm end
     CUI.AppendSharedMediaTextures(
         _G._CUDM_BarTextureNames or {},
@@ -1284,7 +1284,7 @@ local function TileDamageMeters(hostFrame, cursorY, W, tile)
     matchValues.match = "Match Damage Meters"
     table.insert(matchOrder, 1, "---")
     table.insert(matchOrder, 1, "match")
-    local _, height = W:DualRow(hostFrame, cursorY, {
+    local _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Bar Texture",
         values = dmValues,
@@ -1317,7 +1317,7 @@ local function TileDamageMeters(hostFrame, cursorY, W, tile)
         end,
     })
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Spell History Bar Texture",
         values = matchValues,
@@ -1337,7 +1337,7 @@ local function TileDamageMeters(hostFrame, cursorY, W, tile)
     }, BLANK())
     cursorY = cursorY - height
     cursorY = LinkRow(
-        hostFrame,
+        parent,
         cursorY,
         "Window & Bar Border Styles",
         tile.folder,
@@ -1348,11 +1348,11 @@ local function TileDamageMeters(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileDataBars(hostFrame, cursorY, W, tile)
+local function TileDataBars(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    if not mod then return DisabledTile(hostFrame, cursorY, W, tile) end
+    if not mod then return DisabledTile(parent, cursorY, W, tile) end
     cursorY = LinkRow(
-        hostFrame,
+        parent,
         cursorY,
         "Bar Texture (per data bar)",
         tile.folder,
@@ -1363,12 +1363,12 @@ local function TileDataBars(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileBlizzardSkin(hostFrame, cursorY, W, tile)
+local function TileBlizzardSkin(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    if not mod then return DisabledTile(hostFrame, cursorY, W, tile) end
+    if not mod then return DisabledTile(parent, cursorY, W, tile) end
     local category = OwnBarCatalogue("edr", nil)
     local values, sequence = CopyBarDD(category.names, category.order, category.lookup, true)
-    local _, height = W:DualRow(hostFrame, cursorY, {
+    local _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Dragonriding Bar Texture",
         values = values,
@@ -1386,7 +1386,7 @@ local function TileBlizzardSkin(hostFrame, cursorY, W, tile)
     }, BLANK())
     cursorY = cursorY - height
     cursorY = LinkRow(
-        hostFrame,
+        parent,
         cursorY,
         "Popup & Tooltip Border Styles",
         tile.folder,
@@ -1397,11 +1397,11 @@ local function TileBlizzardSkin(hostFrame, cursorY, W, tile)
     return cursorY
 end
 
-local function TileMinimap(hostFrame, cursorY, W, tile)
+local function TileMinimap(parent, cursorY, W, tile)
     local mod = NS(tile.folder)
-    if not mod then return DisabledTile(hostFrame, cursorY, W, tile) end
+    if not mod then return DisabledTile(parent, cursorY, W, tile) end
     cursorY =
-        LinkRow(hostFrame, cursorY, "Minimap Border Style", tile.folder, "Minimap", "DISPLAY", "Border Style")
+        LinkRow(parent, cursorY, "Minimap Border Style", tile.folder, "Minimap", "DISPLAY", "Border Style")
     return cursorY
 end
 
@@ -1451,8 +1451,8 @@ end
 
 local TX_GLYPH_TEX = "Interface\\AddOns\\CludesUI\\media\\textures\\melli.tga"
 
-local function BuildTexCard(hostFrame, cursorY, W, tile)
-    return CUI.BuildModuleCard(hostFrame, cursorY, W, tile, {
+local function BuildTexCard(parent, cursorY, W, tile)
+    return CUI.BuildModuleCard(parent, cursorY, W, tile, {
         enabled = NS(tile.folder) ~= nil,
         expanded = _txExpanded,
         descW = 560,
@@ -1505,24 +1505,24 @@ end
 --  Page builder (dispatched from the Global Settings module registration)
 -------------------------------------------------------------------------------
 
-function _G._CUI_BuildTexturesPage(page, hostFrame, yOffset)
+function _G._CUI_BuildTexturesPage(page, parent, yOffset)
     local W = CUI.Widgets
     local Pix = CUI.PanelPP
     local cursorY = yOffset
     local _, height
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     -- Orientation note above the section title: everything on this page is a
     -- write-through mirror, not a separate setting. Sized host + single
     -- TOPLEFT point per the search framework's geometry contract (raw
     -- parent-level regions are invisible to the search and float over
     -- filtered results).
-    local introHost = CreateFrame("Frame", nil, hostFrame)
-    Pix.Size(introHost, hostFrame:GetWidth() - CUI.CONTENT_PAD * 2, 44)
+    local introHost = CreateFrame("Frame", nil, parent)
+    Pix.Size(introHost, parent:GetWidth() - CUI.CONTENT_PAD * 2, 44)
     -- 10px breathing room above; the host's slack below is trimmed the same
     -- amount so the section title sits tighter under the text.
-    introHost:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD, cursorY - 20)
+    introHost:SetPoint("TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD, cursorY - 20)
     local intro = CUI.MakeFont(introHost, 14, nil, 1, 1, 1, 0.65)
     intro:SetPoint("TOPLEFT", introHost, "TOPLEFT", 0, -2)
     intro:SetPoint("TOPRIGHT", introHost, "TOPRIGHT", 0, -2)
@@ -1535,11 +1535,11 @@ function _G._CUI_BuildTexturesPage(page, hostFrame, yOffset)
     )
     cursorY = cursorY - 48
 
-    _, height = W:SectionHeader(hostFrame, "MODULE TEXTURES", cursorY)
+    _, height = W:SectionHeader(parent, "MODULE TEXTURES", cursorY)
     cursorY = cursorY - height
 
     for _, tile in ipairs(BuildTileList()) do
-        cursorY = BuildTexCard(hostFrame, cursorY, W, tile)
+        cursorY = BuildTexCard(parent, cursorY, W, tile)
     end
 
     -- Framework contract: return the positive total content height.

@@ -26,7 +26,7 @@ local function OnAccent(object, paint) CUI.RegAccent({ type = "callback", obj = 
 -------------------------------------------------------------------------------
 local whatsNewOpen = {}
 local NOTES_ICON = "Interface\\AddOns\\CludesUI\\media\\icons\\sidebar\\notes-off.png"
-function CUI._BuildWhatsNewPage(pageName, hostFrame, yOffset)
+function CUI._BuildWhatsNewPage(pageName, parent, yOffset)
     local Pix = CUI.PanelPP
     local ACC = CUI.CLUDES_GREEN
     local PAD = CUI.CONTENT_PAD
@@ -35,10 +35,10 @@ function CUI._BuildWhatsNewPage(pageName, hostFrame, yOffset)
     local MakeBorder = CUI.MakeBorder
 
     -- This page is a free-form feed, not a DualRow split layout.
-    hostFrame._showRowDivider = nil
+    parent._showRowDivider = nil
 
     local cursorY = yOffset
-    local totalW = hostFrame:GetWidth() - PAD * 2
+    local totalW = parent:GetWidth() - PAD * 2
     local CARD_GAP = 14
 
     -- Display prefix: "Module: " on every entry, and "WoW Forever - " in the
@@ -106,10 +106,10 @@ function CUI._BuildWhatsNewPage(pageName, hostFrame, yOffset)
 
     -- Tier 1: clickable hero card -- dark fill, faint border, green top accent, title + wrapping description, hover lift.
     local function MakeHeroCard(posX, cy, wid, height, record)
-        local cardFrame = CreateFrame("Button", nil, hostFrame)
+        local cardFrame = CreateFrame("Button", nil, parent)
         Pix.Size(cardFrame, wid, height)
-        Pix.Point(cardFrame, "TOPLEFT", hostFrame, "TOPLEFT", posX, cy)
-        cardFrame:SetFrameLevel(hostFrame:GetFrameLevel() + 2)
+        Pix.Point(cardFrame, "TOPLEFT", parent, "TOPLEFT", posX, cy)
+        cardFrame:SetFrameLevel(parent:GetFrameLevel() + 2)
 
         local brd = CUI.MakeRoundedCard(cardFrame, 0.12, 0.50, 2)
         local backdrop, accent = brd.bg, brd.accent
@@ -163,11 +163,11 @@ function CUI._BuildWhatsNewPage(pageName, hostFrame, yOffset)
     -- text (cost stepping down left, fps stepping up right). Takes a whole row; height
     -- follows description. Static unless the entry carries a nav.
     local function MakeBannerCard(posX, cy, wid, record)
-        local cardFrame = CreateFrame("Button", nil, hostFrame)
+        local cardFrame = CreateFrame("Button", nil, parent)
         -- Width set FIRST (height provisional): description anchors L+R to the card, so a width-0 card would truncate it to one line instead of wrapping.
         Pix.Size(cardFrame, wid, 100)
-        Pix.Point(cardFrame, "TOPLEFT", hostFrame, "TOPLEFT", posX, cy)
-        cardFrame:SetFrameLevel(hostFrame:GetFrameLevel() + 2)
+        Pix.Point(cardFrame, "TOPLEFT", parent, "TOPLEFT", posX, cy)
+        cardFrame:SetFrameLevel(parent:GetFrameLevel() + 2)
 
         local brd = CUI.MakeRoundedCard(cardFrame, 0.15, 0.92, 2)
         local backdrop, accent = brd.bg, brd.accent
@@ -286,10 +286,10 @@ function CUI._BuildWhatsNewPage(pageName, hostFrame, yOffset)
     -- Tier 2: clickable small listing -- title + subtitle, no card chrome, faint row highlight on hover.
     local function MakeListing(posX, cy, wid, record)
         local ROW_H = 48
-        local row = CreateFrame("Button", nil, hostFrame)
+        local row = CreateFrame("Button", nil, parent)
         Pix.Size(row, wid, ROW_H)
-        Pix.Point(row, "TOPLEFT", hostFrame, "TOPLEFT", posX, cy)
-        row:SetFrameLevel(hostFrame:GetFrameLevel() + 2)
+        Pix.Point(row, "TOPLEFT", parent, "TOPLEFT", posX, cy)
+        row:SetFrameLevel(parent:GetFrameLevel() + 2)
 
         local hov = row:CreateTexture(nil, "BACKGROUND")
         hov:SetAllPoints()
@@ -334,56 +334,56 @@ function CUI._BuildWhatsNewPage(pageName, hostFrame, yOffset)
 
     -- Tier 3: a plain bug-fix line (bullet + wrapping text, not clickable),
     -- drawn on `host` (above the patch card's fill) from x to the card's inset.
-    local function MakeFixLine(host, posX, rightInset, cy, textValue)
+    local function MakeFixLine(host, posX, rightInset, cy, text)
         local dot = MakeFont(host, 12, nil, ACC.r, ACC.g, ACC.b, 0.55)
         OnAccent(dot, function(red, green, blue) dot:SetTextColor(red, green, blue, 0.55) end)
-        Pix.Point(dot, "TOPLEFT", hostFrame, "TOPLEFT", posX + 2, cy - 1)
+        Pix.Point(dot, "TOPLEFT", parent, "TOPLEFT", posX + 2, cy - 1)
         dot:SetText("\226\128\162") -- bullet glyph (ASCII-safe UTF-8 escape)
         local fontStr = MakeFont(host, 12, nil, 1, 1, 1, 0.5)
-        Pix.Point(fontStr, "TOPLEFT", hostFrame, "TOPLEFT", posX + 18, cy)
-        Pix.Point(fontStr, "RIGHT", hostFrame, "RIGHT", -rightInset, 0)
+        Pix.Point(fontStr, "TOPLEFT", parent, "TOPLEFT", posX + 18, cy)
+        Pix.Point(fontStr, "RIGHT", parent, "RIGHT", -rightInset, 0)
         fontStr:SetJustifyH("LEFT")
         fontStr:SetWordWrap(true)
-        fontStr:SetText(textValue or "")
+        fontStr:SetText(text or "")
         local th = fontStr:GetStringHeight() or 14
         return math.max(22, math.ceil(th) + 8)
     end
 
     -- A tier's title (already localized) inside a patch card: the section label
     -- colour and a faint rule under it, inset with the card's content.
-    local function TierHeader(host, posX, cy, wid, textValue)
+    local function TierHeader(host, posX, cy, wid, text)
         local ts = CUI.TEXT_SECTION
         local labelText = MakeFont(host, 12, nil, ts.r, ts.g, ts.b, ts.a)
-        Pix.Point(labelText, "TOPLEFT", hostFrame, "TOPLEFT", posX, cy - 16)
-        labelText:SetText(textValue)
+        Pix.Point(labelText, "TOPLEFT", parent, "TOPLEFT", posX, cy - 16)
+        labelText:SetText(text)
         local rule = host:CreateTexture(nil, "ARTWORK")
         rule:SetColorTexture(1, 1, 1, 0.07)
         Pix.Size(rule, wid, 1)
-        Pix.Point(rule, "TOPLEFT", hostFrame, "TOPLEFT", posX, cy - 34)
+        Pix.Point(rule, "TOPLEFT", parent, "TOPLEFT", posX, cy - 34)
         if Pix.DisablePixelSnap then Pix.DisablePixelSnap(rule) end
         return 40
     end
 
     local patches = CUI._WHATSNEW_PATCHES
     if not patches or #patches == 0 then
-        local none = MakeFont(hostFrame, 13, nil, 1, 1, 1, 0.5)
-        Pix.Point(none, "TOPLEFT", hostFrame, "TOPLEFT", PAD, cursorY - 20)
+        local none = MakeFont(parent, 13, nil, 1, 1, 1, 0.5)
+        Pix.Point(none, "TOPLEFT", parent, "TOPLEFT", PAD, cursorY - 20)
         none:SetText(CUI.L("No patch notes yet."))
         return math.abs(cursorY) + 60
     end
 
     -- Intro hint: centered, with 20px of breathing room above and below.
     cursorY = cursorY - 20
-    local hint = MakeFont(hostFrame, 14, nil, 1, 1, 1, 0.5)
-    Pix.Point(hint, "TOP", hostFrame, "TOP", 0, cursorY)
+    local hint = MakeFont(parent, 14, nil, 1, 1, 1, 0.5)
+    Pix.Point(hint, "TOP", parent, "TOP", 0, cursorY)
     hint:SetJustifyH("CENTER")
     hint:SetText(CUI.L("Click any new feature to go directly to the setting"))
 
     -- "New Patch Reminder Dot" opt-out for the pulsing sidebar dot shown when the account version increases (Patch Notes button in CludesUI.lua).
     do
         local BOX = 14
-        local row = CreateFrame("Button", nil, hostFrame)
-        row:SetFrameLevel(hostFrame:GetFrameLevel() + 2)
+        local row = CreateFrame("Button", nil, parent)
+        row:SetFrameLevel(parent:GetFrameLevel() + 2)
         local boxFrame = CreateFrame("Frame", nil, row)
         Pix.Size(boxFrame, BOX, BOX)
         Pix.Point(boxFrame, "LEFT", row, "LEFT", 0, 0)
@@ -399,7 +399,7 @@ function CUI._BuildWhatsNewPage(pageName, hostFrame, yOffset)
         Pix.Point(labelFS, "LEFT", boxFrame, "RIGHT", 7, 0)
         labelFS:SetText(CUI.L("New Patch Reminder Dot"))
         row:SetSize(BOX + 10 + (labelFS:GetStringWidth() or 130), 20)
-        Pix.Point(row, "TOPRIGHT", hostFrame, "TOPRIGHT", -PAD, cursorY + 2)
+        Pix.Point(row, "TOPRIGHT", parent, "TOPRIGHT", -PAD, cursorY + 2)
         local function PaintPatchDot()
             local on = not (CludesUIDB and CludesUIDB.patchDotDisabled)
             check:SetShown(on)
@@ -444,9 +444,9 @@ function CUI._BuildWhatsNewPage(pageName, hostFrame, yOffset)
     local function BuildPatchContent(patch, cy)
         -- A "mini" patch is bugfix-only: just a `fixes` tier.
         local isMini = patch.mini
-        local host = CreateFrame("Frame", nil, hostFrame)
-        host:SetAllPoints(hostFrame)
-        host:SetFrameLevel(hostFrame:GetFrameLevel() + 2)
+        local host = CreateFrame("Frame", nil, parent)
+        host:SetAllPoints(parent)
+        host:SetFrameLevel(parent:GetFrameLevel() + 2)
         cy = cy - 6
 
         -- Tier 1: hero cards, two per row, AUTHORED order (not module-sorted like features/fixes) -- reorder entries in _WHATSNEW_PATCHES to reorder cards.
@@ -532,7 +532,7 @@ function CUI._BuildWhatsNewPage(pageName, hostFrame, yOffset)
             buildContent = function(_, cy) return BuildPatchContent(patch, cy) end,
         }
         local newest = pi == 1
-        cursorY = CUI.BuildModuleCard(hostFrame, cursorY, W, tile, {
+        cursorY = CUI.BuildModuleCard(parent, cursorY, W, tile, {
             enabled = true,
             expanded = whatsNewOpen,
             descW = 560,

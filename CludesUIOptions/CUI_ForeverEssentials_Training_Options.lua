@@ -10,7 +10,7 @@ if not mod then return end
 
 local COMING_LEVELS = 6 -- how many coming levels the page lists
 
-function _G._CUI_BuildForeverTrainingPage(_, hostFrame, yOffset)
+function _G._CUI_BuildForeverTrainingPage(_, parent, yOffset)
     local W = CUI.Widgets
     local cursorY = yOffset
     local _, height
@@ -18,9 +18,9 @@ function _G._CUI_BuildForeverTrainingPage(_, hostFrame, yOffset)
 
     CUI:ClearContentHeader()
 
-    _, height = W:SectionHeader(hostFrame, "TRAINING PLANNER", cursorY)
+    _, height = W:SectionHeader(parent, "TRAINING PLANNER", cursorY)
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Message on Level Up",
         tooltip = "When you level up, a chat line says how many new spells your trainer has for you and what they cost.",
@@ -40,29 +40,29 @@ function _G._CUI_BuildForeverTrainingPage(_, hostFrame, yOffset)
         for idx = 1, #entries, 2 do
             local function Slot(e)
                 if not e then return { type = "label", text = "" } end
-                local textValue = mod.TrainingSpellLabel(e.id)
+                local text = mod.TrainingSpellLabel(e.id)
                     .. "  |cff9aa6b2"
                     .. mod.TrainingMoney(e.cost)
                     .. "|r"
-                if showLevel then textValue = "|cff4cc9f0" .. e.level .. "|r  " .. textValue end
+                if showLevel then text = "|cff4cc9f0" .. e.level .. "|r  " .. text end
                 if e.needs then
-                    textValue = textValue
+                    text = text
                         .. "  |cffffb040needs "
                         .. (C_Spell.GetSpellName(e.needs) or ("spell " .. e.needs))
                         .. "|r"
                 end
                 if e.skillLevel then
-                    textValue = textValue .. "  |cff9aa6b2Poisons " .. e.skillLevel .. "|r"
+                    text = text .. "  |cff9aa6b2Poisons " .. e.skillLevel .. "|r"
                 end
-                return { type = "label", text = textValue, tooltip = textValue }
+                return { type = "label", text = text, tooltip = text }
             end
-            _, height = W:DualRow(hostFrame, cursorY, Slot(entries[idx]), Slot(entries[idx + 1]))
+            _, height = W:DualRow(parent, cursorY, Slot(entries[idx]), Slot(entries[idx + 1]))
             cursorY = cursorY - height
         end
     end
 
     _, height = W:SectionHeader(
-        hostFrame,
+        parent,
         ("TRAIN NOW  -  %d SPELL%s, %s"):format(
             #plan.now,
             #plan.now == 1 and "" or "S",
@@ -73,7 +73,7 @@ function _G._CUI_BuildForeverTrainingPage(_, hostFrame, yOffset)
     cursorY = cursorY - height
     if #plan.now == 0 then
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             { type = "label", text = "Nothing to train right now." },
             { type = "label", text = "" }
@@ -84,7 +84,7 @@ function _G._CUI_BuildForeverTrainingPage(_, hostFrame, yOffset)
     end
 
     if #plan.blocked > 0 then
-        _, height = W:SectionHeader(hostFrame, "WAITING ON A TALENT OR QUEST", cursorY)
+        _, height = W:SectionHeader(parent, "WAITING ON A TALENT OR QUEST", cursorY)
         cursorY = cursorY - height
         List(plan.blocked, true)
     end
@@ -97,7 +97,7 @@ function _G._CUI_BuildForeverTrainingPage(_, hostFrame, yOffset)
             cost = cost + entry.cost
         end
         _, height =
-            W:SectionHeader(hostFrame, ("LEVEL %d  -  %s"):format(lvl, mod.TrainingMoney(cost)), cursorY)
+            W:SectionHeader(parent, ("LEVEL %d  -  %s"):format(lvl, mod.TrainingMoney(cost)), cursorY)
         cursorY = cursorY - height
         List(entries, false)
     end

@@ -85,7 +85,7 @@ CUI.AtLogin(function()
         ApplyRaidTools()
     end
 
-    local function BuildPage(page, hostFrame, yOffset)
+    local function BuildPage(page, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height, heading
@@ -99,7 +99,7 @@ CUI.AtLogin(function()
         if not CUI._prebuilding and _G._CUI_RaidTools_Preview then _G._CUI_RaidTools_Preview(true) end
 
         -- GENERAL
-        heading, height = W:SectionHeader(hostFrame, "GENERAL", cursorY)
+        heading, height = W:SectionHeader(parent, "GENERAL", cursorY)
         cursorY = cursorY - height
         -- The Show as choice decides which shell has a mover: the Compact
         -- Band, the Markers window alone, or the Group & Pull window (which
@@ -120,7 +120,7 @@ CUI.AtLogin(function()
         -- built at all (no frames, events, bindings or unlock rows), which is
         -- why there is no separate Enable toggle.
         local kbRow
-        kbRow, height = W:DualRow(hostFrame, cursorY, {
+        kbRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Show Raid Tools",
             tooltip = "A raid control panel with ready check, pull timer and raid markers. In a raid it only shows while you are the leader or an assistant, since none of its buttons work without that; in a party it always shows.",
@@ -183,7 +183,7 @@ CUI.AtLogin(function()
         end
 
         -- Row 2: collapsed-when-shown default | window composition.
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Default to Collapsed When Shown",
             tooltip = "Full-window modes only. Shows start as a small icon, and the keybind switches between the icon and the full windows.",
@@ -216,7 +216,7 @@ CUI.AtLogin(function()
         cursorY = cursorY - height
 
         -- Row 3: one scale for every layout | legacy menu grow direction.
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Window Scale",
             min = 0.5,
@@ -250,11 +250,11 @@ CUI.AtLogin(function()
 
         -- QUICK FIRE
         -- An explicitly enabled, empty-by-default set of world-marker binds.
-        _, height = W:SectionHeader(hostFrame, "QUICK FIRE", cursorY)
+        _, height = W:SectionHeader(parent, "QUICK FIRE", cursorY)
         cursorY = cursorY - height
 
         local qfEnableRow
-        qfEnableRow, height = W:DualRow(hostFrame, cursorY, {
+        qfEnableRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Enable Quick Fire",
             tooltip = "Adds three optional world-marker keybinds that remain usable in combat. Place drops the first free marker at the cursor in Star to Skull order; Undo removes the last marker placed through Quick Fire; Clear removes all world markers. Every binding starts empty. Marker changes made elsewhere during combat are picked up afterward.",
@@ -270,7 +270,7 @@ CUI.AtLogin(function()
 
         local qfKeysRow
         qfKeysRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             { type = "label", text = "Undo Last Marker" },
             { type = "label", text = "Clear All Markers" }
@@ -320,13 +320,13 @@ CUI.AtLogin(function()
         -- One switch per optional action. Ready Check has none: it is the
         -- reason the panel exists. Turning a button off closes the gap it
         -- leaves -- the survivors re-flow across the rows.
-        _, height = W:SectionHeader(hostFrame, "GROUP BUTTONS", cursorY)
+        _, height = W:SectionHeader(parent, "GROUP BUTTONS", cursorY)
         cursorY = cursorY - height
 
-        local function ButtonToggle(key, textValue, tooltip, disabled)
+        local function ButtonToggle(key, text, tooltip, disabled)
             return {
                 type = "toggle",
-                text = textValue,
+                text = text,
                 tooltip = tooltip,
                 disabled = disabled or ModeNever,
                 getValue = function() return RaidToolsCfg(key) ~= false end,
@@ -338,7 +338,7 @@ CUI.AtLogin(function()
         end
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             ButtonToggle(
                 "showRoleCheck",
@@ -355,7 +355,7 @@ CUI.AtLogin(function()
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             ButtonToggle(
                 "showDisband",
@@ -385,10 +385,10 @@ CUI.AtLogin(function()
 
         -- RAID BUFF CHECK (retail only)
         if not CUI.IS_FOREVER then
-            _, height = W:SectionHeader(hostFrame, "RAID BUFF CHECK", cursorY)
+            _, height = W:SectionHeader(parent, "RAID BUFF CHECK", cursorY)
             cursorY = cursorY - height
 
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Raid Buff Check",
                 tooltip = "A window of each group member's flask, food, augment and vantus runes and missing raid buffs.",
@@ -414,7 +414,7 @@ CUI.AtLogin(function()
         end -- not IS_FOREVER
 
         -- PULL TIMER
-        _, height = W:SectionHeader(hostFrame, "PULL TIMER", cursorY)
+        _, height = W:SectionHeader(parent, "PULL TIMER", cursorY)
         cursorY = cursorY - height
 
         local PULL_LABELS = { "First Timer", "Second Timer", "Third Timer" }
@@ -434,9 +434,9 @@ CUI.AtLogin(function()
             }
         end
 
-        _, height = W:DualRow(hostFrame, cursorY, PullSlider(1), PullSlider(2))
+        _, height = W:DualRow(parent, cursorY, PullSlider(1), PullSlider(2))
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, PullSlider(3), { type = "spacer" })
+        _, height = W:DualRow(parent, cursorY, PullSlider(3), { type = "spacer" })
         cursorY = cursorY - height
 
         return math.abs(cursorY)

@@ -249,45 +249,45 @@ local function EditAnnounceText()
         showCount = true,
         allowEmpty = true,
         confirmText = "Save",
-        onConfirm = function(textValue)
-            textValue = strtrim(textValue or "")
-            if textValue == "" or textValue == AnnounceDefault() then textValue = nil end
-            Set("announceText", textValue)
+        onConfirm = function(text)
+            text = strtrim(text or "")
+            if text == "" or text == AnnounceDefault() then text = nil end
+            Set("announceText", text)
         end,
     })
 end
 
-mod._KT_BuildPage = function(page, hostFrame, yOffset)
+mod._KT_BuildPage = function(page, parent, yOffset)
     local W = CUI.Widgets
     local cursorY = yOffset
     local _, row, height
 
     CUI:SetContentHeader(mod._KT_HeaderBuilder)
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     -- The experimental notice between the header preview and the settings, in
     -- the empty-selection warning's red. The page wrapper is a pool host, so a
     -- rebuild hands this font string back instead of making a new one.
     if not CUI._prebuilding then
         local pad = CUI.CONTENT_PAD
-        local warn = CUI.MakeFont(hostFrame, 15, nil, 1, 0.4, 0.4)
+        local warn = CUI.MakeFont(parent, 15, nil, 1, 0.4, 0.4)
         warn:SetJustifyH("CENTER")
         warn:SetWordWrap(true)
         warn:SetSpacing(4)
-        warn:SetWidth(hostFrame:GetWidth() - pad * 2)
+        warn:SetWidth(parent:GetWidth() - pad * 2)
         warn:SetText(
             CUI.L(
                 "Like all current kick trackers, this feature is experimental and may stop working if\nBlizzard decides to hotfix the workaround that makes this possible."
             )
         )
-        CUI.PP.Point(warn, "TOPLEFT", hostFrame, "TOPLEFT", pad, cursorY - 10)
+        CUI.PP.Point(warn, "TOPLEFT", parent, "TOPLEFT", pad, cursorY - 10)
         cursorY = cursorY - 10 - math.ceil(warn:GetStringHeight()) - 2
     end
 
-    _, height = W:SectionHeader(hostFrame, "KICK TRACKER", cursorY)
+    _, height = W:SectionHeader(parent, "KICK TRACKER", cursorY)
     cursorY = cursorY - height
 
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Enable Kick Tracker",
         tooltip = "Who in the group kicked each enemy and when their interrupt comes back, read from Blizzard's own damage meter (which must be on). Others' cooldowns follow their class, spec and talents, read before a key starts; yours follow your own talents.",
@@ -335,7 +335,7 @@ mod._KT_BuildPage = function(page, hostFrame, yOffset)
         CUI.RegisterWidgetRefresh(whereRefresh)
     end
 
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Focus Announce",
         tooltip = "Tells the party your focus marker at ready checks.",
@@ -383,10 +383,10 @@ mod._KT_BuildPage = function(page, hostFrame, yOffset)
 
     -- The rest of the page exists only while the feature is on.
     if On() then
-        _, height = W:SectionHeader(hostFrame, "NAMEPLATE ICON", cursorY)
+        _, height = W:SectionHeader(parent, "NAMEPLATE ICON", cursorY)
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show on Nameplates",
             tooltip = "Kick icons with their cooldown on the kicked enemies' nameplates.",
@@ -408,7 +408,7 @@ mod._KT_BuildPage = function(page, hostFrame, yOffset)
         })
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Icon Size",
             min = 16,
@@ -485,7 +485,7 @@ mod._KT_BuildPage = function(page, hostFrame, yOffset)
             })
         end
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Cooldown Timer",
             tooltip = "The seconds left on the kicker's interrupt.",
@@ -576,7 +576,7 @@ mod._KT_BuildPage = function(page, hostFrame, yOffset)
             })
         end
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Above Overlapping Nameplates",
             tooltip = "The icons draw over every other nameplate, so an overlapping plate never hides one. When off, an icon stays inside its own nameplate, behind any plate that covers it.",
@@ -590,14 +590,14 @@ mod._KT_BuildPage = function(page, hostFrame, yOffset)
         -- The Move in Unlock Mode button on the bars' first section, built
         -- whatever Show Bars says: its disabled state explains itself.
         local heading
-        heading, height = W:SectionHeader(hostFrame, "BARS", cursorY)
+        heading, height = W:SectionHeader(parent, "BARS", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
             { key = "EMT_KickBars", disabled = BarsHidden, disabledTooltip = REQ_BARS }
         )
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Bars",
             tooltip = "A row per group member with an interrupt: the interrupt's icon, their name on a bar in their class color, and the seconds left while it is on cooldown.",
@@ -620,7 +620,7 @@ mod._KT_BuildPage = function(page, hostFrame, yOffset)
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Bar Height",
             min = 6,
@@ -650,7 +650,7 @@ mod._KT_BuildPage = function(page, hostFrame, yOffset)
         if mod._MT_BuildBarTexDropdown then
             texValues, texOrder = mod._MT_BuildBarTexDropdown()
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "segmented",
             text = "Grow Direction",
             tooltip = "Which way the rows stack.",
@@ -672,7 +672,7 @@ mod._KT_BuildPage = function(page, hostFrame, yOffset)
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "multiSwatch",
             text = "Background Color",
             tooltip = "Behind each row: a darkened version of the member's class color, or one custom color.",
@@ -740,7 +740,7 @@ mod._KT_BuildPage = function(page, hostFrame, yOffset)
         })
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Display Elements",
             tooltip = "The interrupt's icon, the member's name, the seconds left on the interrupt and the raid marker of the enemy they interrupted.",
@@ -814,7 +814,7 @@ mod._KT_BuildPage = function(page, hostFrame, yOffset)
         end
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
-    hostFrame:SetHeight(math.abs(cursorY - yOffset))
+    parent:SetHeight(math.abs(cursorY - yOffset))
 end

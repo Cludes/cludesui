@@ -803,7 +803,7 @@ end
 
 -- Dev mode only: a pooled frame that something re-parents while it is idle is
 -- held by module state (it must be Pool.Keep'd, plan C2).
-local function O_DevSetParent(self, hostFrame, ...)
+local function O_DevSetParent(self, parent, ...)
     local record = FrameRecs[self]
     if record and record.idle and record.cls == "pooled" then
         local site = _G.debugstack and _G.debugstack(2, 1, 0) or "?"
@@ -812,7 +812,7 @@ local function O_DevSetParent(self, hostFrame, ...)
             "an idle pooled object was re-parented (held by module state?) at " .. site
         )
     end
-    return getmetatable(self).__index.SetParent(self, hostFrame, ...)
+    return getmetatable(self).__index.SetParent(self, parent, ...)
 end
 
 local function Install(object, set)
@@ -836,13 +836,13 @@ local function StripOverrides(object, frameType)
     if rawget(object, "SetParent") == O_DevSetParent then rawset(object, "SetParent", nil) end
 end
 
-local function NewFrameRec(cls, kindName, frameType, template, hostFrame)
+local function NewFrameRec(cls, kindName, frameType, template, parent)
     return {
         cls = cls,
         kind = kindName,
         ftype = frameType,
         tmpl = template,
-        host = hostFrame,
+        host = parent,
         gen = 1,
         idle = false,
         isFrame = true,
@@ -1118,7 +1118,7 @@ local function FreezeTo(frame, ref)
     frame:SetSize(wid, height)
 end
 
-local function FreezeWalk(hostFrame, hostRec, hostMoved)
+local function FreezeWalk(parent, hostRec, hostMoved)
     walkSerial = walkSerial + 1
     local serial = walkSerial
     frzN = 0
@@ -1126,9 +1126,9 @@ local function FreezeWalk(hostFrame, hostRec, hostMoved)
     if hostMoved then hostRec.fm = serial end
     -- the host's own parts are dressed again by its pass, whether or not the
     -- host itself is
-    Parts(hostFrame, hostRec, true, 1)
+    Parts(parent, hostRec, true, 1)
     if frzN == 0 then return end
-    local ref = hostMoved and PlacedBy(hostFrame) or hostFrame
+    local ref = hostMoved and PlacedBy(parent) or parent
     for i = 1, frzN do
         local frame = frzList[i]
         depBudget = 64
@@ -1138,10 +1138,10 @@ end
 
 -- Called once per pass, before its host's parts move (ResetContents). A pass
 -- that starts while one pins (a script a pin fires) leaves it to that one.
-local function FreezeUnder(hostFrame, hostRec, hostMoved)
+local function FreezeUnder(parent, hostRec, hostMoved)
     if walking then return end
     walking = true
-    local success, err = pcall(FreezeWalk, hostFrame, hostRec, hostMoved)
+    local success, err = pcall(FreezeWalk, parent, hostRec, hostMoved)
     walking = false
     for i = 1, frzN do
         frzList[i] = nil
@@ -1417,7 +1417,7 @@ end
 -- pass-through or keyboard flag in combat: only an out-of-combat reset may
 -- clear it). pass: see ResetContents. hidden: left hidden at the end (shown
 -- by the code that dresses it), so no OnShow runs at the reset.
-local function ResetFrame(object, record, hostFrame, pass, hidden)
+local function ResetFrame(object, record, parent, pass, hidden)
     local meta = getmetatable(object).__index
     local details = KindInfo(record)
     if _G.InCombatLockdown() and (HasPropagate(object, meta) or KeyboardChanged(object, meta, details)) then
@@ -1505,10 +1505,10 @@ local function ResetFrame(object, record, hostFrame, pass, hidden)
         end
     end
     -- placement: the parent, its strata and the level a new child gets
-    if object:GetParent() ~= hostFrame then meta.SetParent(object, hostFrame) end
-    local strata = hostFrame and hostFrame:GetFrameStrata() or "MEDIUM"
+    if object:GetParent() ~= parent then meta.SetParent(object, parent) end
+    local strata = parent and parent:GetFrameStrata() or "MEDIUM"
     if object:GetFrameStrata() ~= strata then object:SetFrameStrata(strata) end
-    object:SetFrameLevel(hostFrame and (hostFrame:GetFrameLevel() + 1) or 0)
+    object:SetFrameLevel(parent and (parent:GetFrameLevel() + 1) or 0)
     -- the engine's regions of known roles (named by ResetContents)
     local named = record.engRegs
     if named and next(named) then ResetEngineRegions(object, record, details, named) end
@@ -1607,7 +1607,7 @@ local function RetireAG(animGroup)
     end
 end
 
-local function ResetRegion(object, record, hostFrame, layer, subMenu)
+local function ResetRegion(object, record, parent, layer, subMenu)
     local meta = getmetatable(object).__index
     if object:IsShown() then object:Hide() end
     ResetScripts(object, record, meta, nil)
@@ -1645,7 +1645,7 @@ local function ResetRegion(object, record, hostFrame, layer, subMenu)
     end
     ForgetPixelSnap(object)
     object:SetDrawLayer(layer, subMenu)
-    if object:GetParent() ~= hostFrame then meta.SetParent(object, hostFrame) end
+    if object:GetParent() ~= parent then meta.SetParent(object, parent) end
     object:Show()
     record.layer, record.sub = layer, subMenu
     record.gen = record.gen + 1
@@ -1675,7 +1675,7 @@ end
 -- Objects that cannot be reset now go to the end of the list (each candidate
 -- is tried once) and mark it (list.skipped); objects with a region the pool
 -- cannot name are retired.
-local function TakeFrame(entries, i, hostFrame)
+local function TakeFrame(entries, i, parent)
     -- Out of combat an idle object a combat reset skipped is taken first, so
     -- it is reset and reused instead of idling behind the newer ones; the
     -- mark clears on the first look that finds none.
@@ -1695,7 +1695,7 @@ local function TakeFrame(entries, i, hostFrame)
         tries = tries - 1
         local object = entries[i]
         local record = FrameRecs[object]
-        if ResetFrame(object, record, hostFrame) then
+        if ResetFrame(object, record, parent) then
             if not record.engine then return object end
             tremove(entries, i)
             Retire(object)
@@ -1708,7 +1708,7 @@ local function TakeFrame(entries, i, hostFrame)
     return nil
 end
 
-local function AcquireFrame(hostFrame, hostRec, frameType, template)
+local function AcquireFrame(parent, hostRec, frameType, template)
     local kindName = template and (frameType .. "|" .. template) or frameType
     local poolMap = hostRec.pools
     if not poolMap then
@@ -1722,18 +1722,18 @@ local function AcquireFrame(hostFrame, hostRec, frameType, template)
         poolMap[kindName] = entries
     end
     local i = (hostRec.cur[kindName] or 0) + 1
-    local object = TakeFrame(entries, i, hostFrame)
+    local object = TakeFrame(entries, i, parent)
     if not object then
-        object = _G.CreateFrame(frameType, nil, hostFrame, template)
-        RegisterFrame(object, NewFrameRec("pooled", kindName, frameType, template, hostFrame))
+        object = _G.CreateFrame(frameType, nil, parent, template)
+        RegisterFrame(object, NewFrameRec("pooled", kindName, frameType, template, parent))
         tinsert(entries, i, object)
     end
     hostRec.cur[kindName] = i
     return object
 end
 
-AcquireRegion = function(hostFrame, kindName, method, layer, subMenu)
-    local hostRec = FrameRecs[hostFrame]
+AcquireRegion = function(parent, kindName, method, layer, subMenu)
+    local hostRec = FrameRecs[parent]
     local poolMap = hostRec.pools
     if not poolMap then
         poolMap = {}
@@ -1751,17 +1751,17 @@ AcquireRegion = function(hostFrame, kindName, method, layer, subMenu)
     local nSub = (kindName ~= "FontString" and tonumber(subMenu)) or 0
     local object = entries[i]
     if object then
-        ResetRegion(object, FrameRecs[object], hostFrame, nLayer, nSub)
+        ResetRegion(object, FrameRecs[object], parent, nLayer, nSub)
     else
         if kindName == "FontString" then
-            object = getmetatable(hostFrame).__index.CreateFontString(hostFrame, nil, layer)
+            object = getmetatable(parent).__index.CreateFontString(parent, nil, layer)
         else
-            object = getmetatable(hostFrame).__index[method](hostFrame, nil, layer, nil, subMenu)
+            object = getmetatable(parent).__index[method](parent, nil, layer, nil, subMenu)
         end
         FrameRecs[object] = {
             cls = "pooled",
             kind = kindName,
-            host = hostFrame,
+            host = parent,
             gen = 1,
             idle = false,
             region = true,
@@ -1777,8 +1777,8 @@ AcquireRegion = function(hostFrame, kindName, method, layer, subMenu)
     return object
 end
 
-AcquireAG = function(hostFrame)
-    local hostRec = FrameRecs[hostFrame]
+AcquireAG = function(parent)
+    local hostRec = FrameRecs[parent]
     local poolMap = hostRec.pools
     if not poolMap then
         poolMap = {}
@@ -1800,9 +1800,9 @@ AcquireAG = function(hostFrame)
         end
     end
     if not animGroup then
-        animGroup = getmetatable(hostFrame).__index.CreateAnimationGroup(hostFrame)
+        animGroup = getmetatable(parent).__index.CreateAnimationGroup(parent)
         FrameRecs[animGroup] =
-            { cls = "pooled", kind = "AnimationGroup", host = hostFrame, gen = 1, idle = false, isAG = true }
+            { cls = "pooled", kind = "AnimationGroup", host = parent, gen = 1, idle = false, isAG = true }
         Install(animGroup, AG_OVERRIDES)
         entries[i] = animGroup
     end
@@ -1855,15 +1855,15 @@ local function CanonicalType(frameType)
     return FRAME_TYPES[frameType] or FRAME_TYPES[frameType:lower()]
 end
 
-function Pool.CreateFrame(frameType, label, hostFrame, template, ident)
-    if label == nil and ident == nil and hostFrame ~= nil and not CUI._prebuilding then
-        local prec = FrameRecs[hostFrame]
+function Pool.CreateFrame(frameType, label, parent, template, ident)
+    if label == nil and ident == nil and parent ~= nil and not CUI._prebuilding then
+        local prec = FrameRecs[parent]
         if prec and prec.isFrame and (template == nil or TEMPLATES[template]) then
             local ft = CanonicalType(frameType)
-            if ft then return AcquireFrame(hostFrame, prec, ft, template) end
+            if ft then return AcquireFrame(parent, prec, ft, template) end
         end
     end
-    return _G.CreateFrame(frameType, label, hostFrame, template, ident)
+    return _G.CreateFrame(frameType, label, parent, template, ident)
 end
 
 -- A new frame for Pool.Kept, hidden when asked (it has no OnShow script yet,
@@ -1874,13 +1874,13 @@ local function NewKept(object, hidden)
 end
 
 -- Every reset of a kept frame starts a pass on it (ResetContents).
-function Pool.Kept(ownerFrame, key, frameType, hostFrame, template, label, hidden)
+function Pool.Kept(ownerFrame, key, frameType, parent, template, label, hidden)
     if CUI._prebuilding or ownerFrame == nil or key == nil then
-        return NewKept(_G.CreateFrame(frameType, label, hostFrame, template), hidden)
+        return NewKept(_G.CreateFrame(frameType, label, parent, template), hidden)
     end
     local ft = CanonicalType(frameType)
     if not ft or (template ~= nil and not TEMPLATES[template]) then
-        return NewKept(_G.CreateFrame(frameType, label, hostFrame, template), hidden)
+        return NewKept(_G.CreateFrame(frameType, label, parent, template), hidden)
     end
     SyncDevMode()
     local map = KEPT[ownerFrame]
@@ -1891,25 +1891,25 @@ function Pool.Kept(ownerFrame, key, frameType, hostFrame, template, label, hidde
     local object = map[key]
     if object then
         local record = FrameRecs[object]
-        if record and ResetFrame(object, record, hostFrame, PASS_RESET, hidden) and not record.engine then
-            record.host = hostFrame
+        if record and ResetFrame(object, record, parent, PASS_RESET, hidden) and not record.engine then
+            record.host = parent
             return object, false
         end
         map[key] = nil
         Retire(object)
     end
-    object = _G.CreateFrame(ft, label, hostFrame, template)
-    local record = NewFrameRec("kept", template and (ft .. "|" .. template) or ft, ft, template, hostFrame)
+    object = _G.CreateFrame(ft, label, parent, template)
+    local record = NewFrameRec("kept", template and (ft .. "|" .. template) or ft, ft, template, parent)
     record.key = key
     RegisterFrame(object, record)
     map[key] = object
     return NewKept(object, hidden)
 end
 
-function Pool.Owned(ownerFrame, labelText, frameType, hostFrame, template)
+function Pool.Owned(ownerFrame, labelText, frameType, parent, template)
     local ft = CanonicalType(frameType)
     if CUI._prebuilding or ownerFrame == nil or not ft or (template ~= nil and not TEMPLATES[template]) then
-        return _G.CreateFrame(frameType, nil, hostFrame, template)
+        return _G.CreateFrame(frameType, nil, parent, template)
     end
     local om = OWNED[ownerFrame]
     if not om then
@@ -1923,26 +1923,26 @@ function Pool.Owned(ownerFrame, labelText, frameType, hostFrame, template)
         om[skey] = slotIndex
     end
     local i = slotIndex.cur + 1
-    local object = TakeFrame(slotIndex.list, i, hostFrame)
+    local object = TakeFrame(slotIndex.list, i, parent)
     if not object then
-        object = _G.CreateFrame(ft, nil, hostFrame, template)
+        object = _G.CreateFrame(ft, nil, parent, template)
         local record =
-            NewFrameRec("owned", template and (ft .. "|" .. template) or ft, ft, template, hostFrame)
+            NewFrameRec("owned", template and (ft .. "|" .. template) or ft, ft, template, parent)
         RegisterFrame(object, record)
         tinsert(slotIndex.list, i, object)
     end
     local orec = FrameRecs[object]
-    orec.host = hostFrame
+    orec.host = parent
     slotIndex.cur = i
     return object
 end
 
-function Pool.Begin(hostFrame)
+function Pool.Begin(parent)
     if CUI._prebuilding then return end
-    local record = FrameRecs[hostFrame]
+    local record = FrameRecs[parent]
     if not (record and record.isFrame) then return end
     SyncDevMode()
-    ResetContents(hostFrame, record, KindInfo(record), PASS_BEGIN)
+    ResetContents(parent, record, KindInfo(record), PASS_BEGIN)
     -- the host itself is not reset: its own engine regions stay as they are
     local named = record.engRegs
     if named then
@@ -1957,10 +1957,10 @@ end
 -- what the host is placed by before that pass starts (the panel collapses the
 -- content header before its header root is dressed again). The pass then
 -- finds those objects placed by what the host is placed by and leaves them.
-function Pool.Pin(hostFrame)
+function Pool.Pin(parent)
     if CUI._prebuilding then return end
-    local record = FrameRecs[hostFrame]
-    if record and record.isFrame then FreezeUnder(hostFrame, record, true) end
+    local record = FrameRecs[parent]
+    if record and record.isFrame then FreezeUnder(parent, record, true) end
 end
 
 -- Records whenever obj is a pooled object, also during the global search's
@@ -1994,9 +1994,9 @@ end
 
 -- Records whenever host is a pooled object, also during the global search's
 -- prebuild (a border made then on a live pooled frame must stay on it).
-function Pool.Attach(hostFrame, object, key, onReset)
+function Pool.Attach(parent, object, key, onReset)
     if object == nil then return false end
-    local hostRec = FrameRecs[hostFrame]
+    local hostRec = FrameRecs[parent]
     if not hostRec then return false end
     local orec = FrameRecs[object]
     if orec and orec.cls ~= "attach" then return false end
@@ -2004,8 +2004,8 @@ function Pool.Attach(hostFrame, object, key, onReset)
         orec = { cls = "attach" }
         FrameRecs[object] = orec
     end
-    if orec.host ~= hostFrame then
-        orec.host = hostFrame
+    if orec.host ~= parent then
+        orec.host = parent
         local att = hostRec.attach
         if not att then
             att = {}
@@ -2094,16 +2094,16 @@ local function DevIdleShown(record, labelText, level)
         end
     end
 end
-function Pool._DevEndPass(hostFrame, labelText)
-    if not devOn or hostFrame == nil then return end
-    local record = FrameRecs[hostFrame]
+function Pool._DevEndPass(parent, labelText)
+    if not devOn or parent == nil then return end
+    local record = FrameRecs[parent]
     if record then DevIdleShown(record, labelText, 0) end
     -- kept frames another owner placed on this host (a section a module keeps
     -- on a page wrapper) hold pools of their own: walked too
     for _, map in pairs(KEPT) do
         for _, keyName in pairs(map) do
             local kr = FrameRecs[keyName]
-            if kr and kr.host == hostFrame then
+            if kr and kr.host == parent then
                 DevIdleShown(kr, tostring(labelText) .. "/" .. tostring(kr.key), 0)
             end
         end
@@ -2177,10 +2177,10 @@ function Pool._DevVerifyReset()
     local result, kinds = {}, 0
     refusedLog = {}
     verifyOwner = verifyOwner or {}
-    local hostFrame = Pool.Kept(verifyOwner, "host", "Frame", _G.UIParent)
-    hostFrame:Hide()
-    hostFrame:SetSize(200, 200)
-    hostFrame:SetPoint("CENTER")
+    local parent = Pool.Kept(verifyOwner, "host", "Frame", _G.UIParent)
+    parent:Hide()
+    parent:SetSize(200, 200)
+    parent:SetPoint("CENTER")
 
     -- a vector (a texture's rotation point) prints its values
     local function Fmt(val)
@@ -2236,7 +2236,7 @@ function Pool._DevVerifyReset()
             local success, val = pcall(fg, a)
             if success then pcall(set, b, not val) end
         elseif type(cfg.v) == "function" then
-            pcall(set, b, cfg.v(hostFrame))
+            pcall(set, b, cfg.v(parent))
         else
             pcall(set, b, unpack(cfg.v or EMPTY))
         end
@@ -2481,14 +2481,14 @@ function Pool._DevVerifyReset()
     local function DressFrame(o)
         o:SetSize(40, 20)
         o:ClearAllPoints()
-        o:SetPoint("CENTER", hostFrame)
+        o:SetPoint("CENTER", parent)
         if o.SetFont and o:GetObjectType() == "EditBox" then o:SetFont(FONT, 12, "") end
     end
 
     local function CheckPooledFrame(frameType, template, entries)
         local kindName = template and (frameType .. "|" .. template) or frameType
-        local a = _G.CreateFrame(frameType, nil, hostFrame, template)
-        local widget = Pool.CreateFrame(frameType, nil, hostFrame, template)
+        local a = _G.CreateFrame(frameType, nil, parent, template)
+        local widget = Pool.CreateFrame(frameType, nil, parent, template)
         if not FrameRecs[widget] then
             Say(kindName, "pool", "pooled", "not pooled")
             return
@@ -2569,8 +2569,8 @@ function Pool._DevVerifyReset()
     end
 
     local function VerifyRegion(kindName, method, entries)
-        local a = getmetatable(hostFrame).__index[method](hostFrame, nil, "ARTWORK")
-        local b = hostFrame[method](hostFrame, nil, "ARTWORK")
+        local a = getmetatable(parent).__index[method](parent, nil, "ARTWORK")
+        local b = parent[method](parent, nil, "ARTWORK")
         if not FrameRecs[b] then
             Say(kindName, "pool", "pooled", "not pooled")
             return
@@ -2578,11 +2578,11 @@ function Pool._DevVerifyReset()
         local finish = Run(kindName, entries, a, b, function(o)
             o:ClearAllPoints()
             if kindName == "Line" then
-                o:SetStartPoint("TOPLEFT", hostFrame)
-                o:SetEndPoint("BOTTOMRIGHT", hostFrame)
+                o:SetStartPoint("TOPLEFT", parent)
+                o:SetEndPoint("BOTTOMRIGHT", parent)
             else
                 o:SetSize(32, 16)
-                o:SetPoint("CENTER", hostFrame)
+                o:SetPoint("CENTER", parent)
             end
             if kindName == "FontString" then
                 o:SetFont(FONT, 12, "")
@@ -2596,9 +2596,9 @@ function Pool._DevVerifyReset()
     end
 
     local function VerifyAnimations()
-        local fa = getmetatable(hostFrame).__index.CreateAnimationGroup(hostFrame)
+        local fa = getmetatable(parent).__index.CreateAnimationGroup(parent)
         local faA = fa:CreateAnimation("Alpha")
-        local gb = hostFrame:CreateAnimationGroup()
+        local gb = parent:CreateAnimationGroup()
         local gbA = gb:CreateAnimation("Alpha")
         if not FrameRecs[gb] then
             Say("AnimationGroup", "pool", "pooled", "not pooled")
@@ -2641,8 +2641,8 @@ function Pool._DevVerifyReset()
     -- an edit box whose history lines changed: when its reset cannot put them
     -- back, the pool must retire it (never hand it out again)
     do
-        local a = _G.CreateFrame("EditBox", nil, hostFrame)
-        local widget = Pool.CreateFrame("EditBox", nil, hostFrame)
+        local a = _G.CreateFrame("EditBox", nil, parent)
+        local widget = Pool.CreateFrame("EditBox", nil, parent)
         if FrameRecs[widget] and pcall(widget.SetHistoryLines, widget, 5) then
             Pool._ResetForTest(widget)
             local r = FrameRecs[widget]
@@ -2660,9 +2660,9 @@ function Pool._DevVerifyReset()
     end
     -- the same for an animation's smoothing: its group must be retired
     do
-        local fa = getmetatable(hostFrame).__index.CreateAnimationGroup(hostFrame)
+        local fa = getmetatable(parent).__index.CreateAnimationGroup(parent)
         local faA = fa:CreateAnimation("Alpha")
-        local gb = hostFrame:CreateAnimationGroup()
+        local gb = parent:CreateAnimationGroup()
         local gbA = gb:CreateAnimation("Alpha")
         if FrameRecs[gb] and pcall(gbA.SetSmoothing, gbA, "IN") then
             Pool._ResetForTest(gb)

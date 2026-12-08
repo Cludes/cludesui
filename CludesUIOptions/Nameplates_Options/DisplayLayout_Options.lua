@@ -192,7 +192,7 @@ local function CogOwnerGone()
     return g ~= cogPopupOwnerGen or not ownerFrame:IsVisible()
 end
 
-local function BuildDisplayLayout(hostFrame, cursorY, context)
+local function BuildDisplayLayout(parent, cursorY, context)
     local environ = mod._NPO_OptEnv
     local DB, DbValue, defaultSet, GetNPOptOutline =
         environ.DB, environ.DBVal, environ.defaults, environ.GetNPOptOutline
@@ -215,9 +215,9 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
     --  STYLE
     -----------------------------------------------------------------------
     local styleHeader
-    styleHeader, height = W:SectionHeader(hostFrame, "STYLE", cursorY)
+    styleHeader, height = W:SectionHeader(parent, "STYLE", cursorY)
     cursorY = cursorY - height
-    cursorY = CludesUI.BlizzStyle.Note(hostFrame, cursorY, "nameplates")
+    cursorY = CludesUI.BlizzStyle.Note(parent, cursorY, "nameplates")
 
     local function RedrawTextures()
         mod.RefreshAllSettings()
@@ -231,7 +231,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
     -- Both stock styles gate both slots: they draw their own art (the stock background, the vanilla border sheets) and stand every CUI border down.
     local borderStyleRow
     borderStyleRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         CludesUI.BlizzStyle.Gate("nameplates", {
             type = "segmented",
@@ -467,7 +467,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
     -- is no plate to fill; the if-body scopes its locals.
     if CludesUI.BlizzStyle.Active("nameplates") == "classic" then
         local classicPlateRow
-        classicPlateRow, height = W:DualRow(hostFrame, cursorY, {
+        classicPlateRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Level Size",
             min = 0,
@@ -497,7 +497,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
         cursorY = cursorY - height
         -- Reached by the preview's click navigation (the level in the
         -- border's plate scrolls here), which is built further down.
-        hostFrame._classicPlateRow = classicPlateRow
+        parent._classicPlateRow = classicPlateRow
         if not CludesUI._prebuilding then
             local function PlateOffsetCog(region, title, xKey, yKey)
                 CludesUI.BuildInlineCog(region, {
@@ -549,7 +549,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
         local cbTexValues, cbTexOrder = CludesUI.GetBorderTextureDropdown()
         local customBorderRow
         customBorderRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             CludesUI.BlizzStyle.Gate("nameplates", {
                 type = "dropdown",
@@ -617,7 +617,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
                     end,
                 })
                 _, height = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     CludesUI.BlizzStyle.Gate("nameplates", ocfgL),
                     CludesUI.BlizzStyle.Gate("nameplates", ocfgR)
@@ -851,7 +851,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
     end
     local bgHoverRow
     bgHoverRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         mod.NP_BlizzOnlyGate({
             type = "slider",
@@ -1030,7 +1030,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
     -- Row 3: Bar Texture | Cast Bar Texture -- share the same texture set (CUI built-ins + SharedMedia) and resolve identically; Bar Texture drives the health bar, Cast Bar Texture drives the cast bar.
     local texRow
     texRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         -- Bar Texture stays live under Blizzard Style: the health fill is the
         -- user's own texture under the stock background art.
@@ -1089,7 +1089,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
     -- to set to Level. Not built on any other look.
     if CludesUI.BlizzStyle.Forever("nameplates") then
         local foreverBoxRow
-        foreverBoxRow, height = W:DualRow(hostFrame, cursorY, {
+        foreverBoxRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Level Box",
             tooltip = "Shows the level box right of the health bar; with it off, Left Text can show the level instead.",
@@ -1102,17 +1102,17 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
         }, CludesUI.BlankRowCfg())
         cursorY = cursorY - height
         -- Reached by the preview's click navigation (the level box).
-        hostFrame._foreverBoxRow = foreverBoxRow
+        parent._foreverBoxRow = foreverBoxRow
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -----------------------------------------------------------------------
     --  CORE POSITIONS
     -----------------------------------------------------------------------
     local coreHeader
-    coreHeader, height = W:SectionHeader(hostFrame, "CORE POSITIONS", cursorY)
+    coreHeader, height = W:SectionHeader(parent, "CORE POSITIONS", cursorY)
     cursorY = cursorY - height
 
     -- Subtitle hint next to the section header's title (the header's own label:
@@ -2672,10 +2672,10 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
         return button
     end
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     -- Row 1: Top | Right
-    coreRow1, height = W:DualRow(hostFrame, cursorY, {
+    coreRow1, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Top",
         values = coreElementValues,
@@ -2707,7 +2707,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
     end
 
     -- Row 2: Left | Top Right
-    coreRow2, height = W:DualRow(hostFrame, cursorY, {
+    coreRow2, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Left",
         values = coreElementValues,
@@ -2739,7 +2739,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
     end
 
     -- Row 3: Top Left | Bottom
-    coreRow3, height = W:DualRow(hostFrame, cursorY, {
+    coreRow3, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Top Left",
         values = coreElementValues,
@@ -2798,9 +2798,9 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
         local EYE_VISIBLE = CludesUI.EYE_VISIBLE_ICON
         local EYE_INVISIBLE = CludesUI.EYE_INVISIBLE_ICON
         local EYE_SLOTS = { "top", "right", "left", "topright", "topleft", "bottom" }
-        local eyeButton = CreateFrame("Button", nil, hostFrame)
+        local eyeButton = CreateFrame("Button", nil, parent)
         eyeButton:SetSize(26, 26)
-        eyeButton:SetFrameLevel(hostFrame:GetFrameLevel() + 10)
+        eyeButton:SetFrameLevel(parent:GetFrameLevel() + 10)
         CludesUI.SetGlyphAlpha(eyeButton, 0.4)
         local eyeTex = eyeButton:CreateTexture(nil, "OVERLAY")
         eyeTex:SetAllPoints()
@@ -2851,14 +2851,14 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
         _refreshCoreEyePos()
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -----------------------------------------------------------------------
     --  CORE TEXT POSITIONS
     -----------------------------------------------------------------------
     local coreTextHeader
-    coreTextHeader, height = W:SectionHeader(hostFrame, "CORE TEXT POSITIONS", cursorY)
+    coreTextHeader, height = W:SectionHeader(parent, "CORE TEXT POSITIONS", cursorY)
     cursorY = cursorY - height
 
     -- Subtitle hint next to the section header's title (same style as Core Positions)
@@ -3070,7 +3070,7 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
         return button
     end
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     -- The list: one cell per position that shows a text, two to a row in
     -- position order, then Add Text Slot. A text's name opens the positions it
@@ -3292,16 +3292,16 @@ local function BuildDisplayLayout(hostFrame, cursorY, context)
     end
     for keyName = 1, #cells, 2 do
         local row
-        row, height = W:DualRow(hostFrame, cursorY, CellCfg(cells[keyName]), CellCfg(cells[keyName + 1]))
+        row, height = W:DualRow(parent, cursorY, CellCfg(cells[keyName]), CellCfg(cells[keyName + 1]))
         cursorY = cursorY - height
         FinishCell(row, "_leftRegion", cells[keyName])
         FinishCell(row, "_rightRegion", cells[keyName + 1])
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
-    cursorY = mod.NPO_BuildCoreTextColoring(hostFrame, cursorY, W)
+    cursorY = mod.NPO_BuildCoreTextColoring(parent, cursorY, W)
     -- The structure this build shows, for the cached page's restore check.
     if not CludesUI._prebuilding then optionState._npTextFP = mod.NPO_TextStructureFP() end
 

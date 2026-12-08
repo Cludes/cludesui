@@ -531,7 +531,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -- (as ResolveDisabledTip): greyed, click-blocked, without hover colours and
     -- explaining itself on hover while disabled, re-checked with the page's
     -- widgets. Returns the button; nil during the search prebuild.
-    function CUI.BuildInlineButton(region, textValue, onClick, options)
+    function CUI.BuildInlineButton(region, text, onClick, options)
         if CUI._prebuilding then return end
         options = options or {}
         local button = CreateFrame("Button", nil, region)
@@ -544,7 +544,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         end
         if options.chain ~= false then region._lastInline = button end
         button:SetFrameLevel(region:GetFrameLevel() + 5)
-        MakeStyledButton(button, textValue, 11, WB_COLOURS, onClick)
+        MakeStyledButton(button, text, 11, WB_COLOURS, onClick)
         local tipText, disabled = options.tip, options.disabled
         if not (tipText or disabled) then return button end
         -- The styled button's hover scripts paint its hover colours; these wrap
@@ -918,19 +918,19 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -- renders where the hidden rows would start (via BuildLessCommonExpander), expanded it renders below the
     -- revealed rows (via FinishLessCommonExpander). Expanded state flips it into the collapse form: up arrows and a
     -- "Hide ..." label -- the Hide key is derived from the ENGLISH label before localization so both variants are proper L() lookup keys.
-    local function BuildLessCommonLink(hostFrame, cursorY, sectionKey, labelText, expanded)
+    local function BuildLessCommonLink(parent, cursorY, sectionKey, labelText, expanded)
         local ARROW_SZ, ARROW_GAP = 12, 6
-        local button = CreateFrame("Button", nil, hostFrame)
+        local button = CreateFrame("Button", nil, parent)
         button:SetHeight(22)
-        button:SetPoint("TOP", hostFrame, "TOP", 0, cursorY - 12)
-        button:SetFrameLevel(hostFrame:GetFrameLevel() + 5)
+        button:SetPoint("TOP", parent, "TOP", 0, cursorY - 12)
+        button:SetFrameLevel(parent:GetFrameLevel() + 5)
 
         local arrowTex = expanded and LESS_COMMON_ARROW_UP or LESS_COMMON_ARROW_DOWN
-        local textValue = expanded and (labelText:gsub("^Show", "Hide", 1)) or labelText
+        local text = expanded and (labelText:gsub("^Show", "Hide", 1)) or labelText
 
         local fontStr = CUI.MakeFont(button, 13, nil, 1, 1, 1)
         fontStr:SetPoint("LEFT", button, "LEFT", ARROW_SZ + ARROW_GAP, 0)
-        fontStr:SetText(CUI.L(textValue))
+        fontStr:SetText(CUI.L(text))
         fontStr:SetAlpha(0.7)
 
         local leftArrow = button:CreateTexture(nil, "OVERLAY")
@@ -977,7 +977,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         return cursorY - 40
     end
 
-    local function BuildLessCommonExpander(hostFrame, cursorY, sectionKey, labelText)
+    local function BuildLessCommonExpander(parent, cursorY, sectionKey, labelText)
         -- Hidden search pre-build: always build the wrapped rows so they register in the global search index; no link (the page is never shown).
         if CUI._prebuilding then return true, cursorY end
         -- This page reads the search flag: a search transition rebuilds it (SetLessCommonSearchActive).
@@ -991,17 +991,17 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         end
         -- Expanded: render nothing here -- the caller builds the rows, then FinishLessCommonExpander places the "Hide ..." link below them.
         if sess[sectionKey] then return true, cursorY end
-        return false, BuildLessCommonLink(hostFrame, cursorY, sectionKey, labelText, false)
+        return false, BuildLessCommonLink(parent, cursorY, sectionKey, labelText, false)
     end
 
     -- Call after the wrapped rows (safe to call unconditionally: no-ops while the section is collapsed, during the search pre-build or during an active search).
-    local function FinishLessCommonExpander(hostFrame, cursorY, sectionKey, labelText)
+    local function FinishLessCommonExpander(parent, cursorY, sectionKey, labelText)
         if CUI._prebuilding then return cursorY end
         CUI._passReadSearchFlag = true
         if CUI._lessCommonSearchActive then return cursorY end
         local sess = CUI._lessCommonExpanded
         if not (sess and sess[sectionKey]) then return cursorY end
-        return BuildLessCommonLink(hostFrame, cursorY, sectionKey, labelText, true)
+        return BuildLessCommonLink(parent, cursorY, sectionKey, labelText, true)
     end
 
     -- Search-driven expansion (both the sidebar global box and the top-bar module box call this with query ~= ""). While active, every less-common section renders expanded with no link; on clear, sections fall back to their session Show/Hide state. Idempotent -- only transitions act, and only on the pages whose last build read the flag (the expanders above, Bar Glows): those go (or are marked for a rebuild), and the active one is rebuilt in place, unless a page switch is clearing the box (the page being left is rebuilt on its next visit).
@@ -1176,11 +1176,11 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -------------------------------------------------------------------------------
     local function BuildCursorAnchorRow(options)
         local W = options.W
-        local hostFrame = options.parent
+        local parent = options.parent
         local getData = options.getData
         local onApply = options.onApply
 
-        local row, height = W:DualRow(hostFrame, options.y, {
+        local row, height = W:DualRow(parent, options.y, {
             type = "toggle",
             text = "Anchor to Cursor",
             disabled = options.disabledFn,

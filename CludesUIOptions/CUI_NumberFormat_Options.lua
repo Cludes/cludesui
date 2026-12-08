@@ -438,11 +438,11 @@ end
 -- (last, so hiding it moves nothing) and re-aimed and shown or hidden on
 -- every refresh (a type pick, a cache restore). The inline search leaves
 -- it alone: clearing a search shows every row it collected.
-local function BuildOverrideNote(hostFrame, cursorY)
+local function BuildOverrideNote(parent, cursorY)
     local active, note, module, page, section, setting = Override(shownType)
     local row
     cursorY, row =
-        CUI.BuildLinkRow(hostFrame, cursorY, note, module, page, section, setting, { warn = true })
+        CUI.BuildLinkRow(parent, cursorY, note, module, page, section, setting, { warn = true })
     row._searchIgnore = true
     row:SetShown(active)
     CUI.RegisterWidgetRefresh(function()
@@ -453,8 +453,8 @@ local function BuildOverrideNote(hostFrame, cursorY)
     return cursorY
 end
 
--- Builds the page into hostFrame from yOffset down; returns its height.
-function _G._CUI_BuildNumberFormatPage(pageName, hostFrame, yOffset)
+-- Builds the page into parent from yOffset down; returns its height.
+function _G._CUI_BuildNumberFormatPage(pageName, parent, yOffset)
     local W = CUI.Widgets
     local cursorY = yOffset
     local _, height
@@ -462,15 +462,15 @@ function _G._CUI_BuildNumberFormatPage(pageName, hostFrame, yOffset)
     CUI:SetContentHeader(BuildHeader)
     RegisterHeaderSearch(shownType)
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
-    _, height = W:SectionHeader(hostFrame, "UNITS (GLOBAL)", cursorY)
+    _, height = W:SectionHeader(parent, "UNITS (GLOBAL)", cursorY)
     cursorY = cursorY - height
 
-    _, height = W:DualRow(hostFrame, cursorY, LetterCaseRow(), UnitStyleRow())
+    _, height = W:DualRow(parent, cursorY, LetterCaseRow(), UnitStyleRow())
     cursorY = cursorY - height
 
-    cursorY = BuildOverrideNote(hostFrame, cursorY)
+    cursorY = BuildOverrideNote(parent, cursorY)
 
     -- The page framework takes the content height as a positive number.
     return math.abs(cursorY)

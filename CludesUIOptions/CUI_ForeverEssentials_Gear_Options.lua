@@ -7,7 +7,7 @@ local CUI = CludesUI
 -------------------------------------------------------------------------------
 if not CUI._ModuleNS["CludesUIForeverEssentials"] then return end
 
-function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
+function _G._CUI_BuildForeverGearPage(_, parent, yOffset)
     local W = CUI.Widgets
     local cursorY = yOffset
     local _, height, heading
@@ -26,11 +26,11 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
         local function shortenOff() return not SS.Get("shorten") end
         local function colorsOff() return not SS.Get("colors") end
 
-        _, height = W:SectionHeader(hostFrame, "SIMPLIFIED STATS", cursorY)
+        _, height = W:SectionHeader(parent, "SIMPLIFIED STATS", cursorY)
         cursorY = cursorY - height
 
         -- Shorten Equip Lines | Color Stats
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Shorten Equip Lines",
             tooltip = "Shortens Equip: and Set: stat lines on item tooltips to +X Stat.",
@@ -46,7 +46,7 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
         cursorY = cursorY - height
 
         -- Merge Equal Spell Power | Number Color
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Merge Equal Spell Power",
             tooltip = "Shows equal spell damage and healing as one Spell Power line.",
@@ -87,15 +87,15 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
             return values, sequence
         end
         local values, sequence = SetChoices()
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "GEAR SETS", cursorY)
+        heading, height = W:SectionHeader(parent, "GEAR SETS", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
             { key = "CUI_GearSets", disabled = gsOff, disabledTooltip = "Gear Sets" }
         )
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Gear Sets Bar",
             tooltip = "Your equipment sets on a bar; click one to wear it. The set you are wearing is lit. Armor cannot change in combat, so a click in combat waits for the fight to end.",
@@ -109,13 +109,13 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
             placeholder = "Set name",
             tooltip = "Type a name to save the gear you have on as a set. Using an existing name saves over it.",
             getValue = function() return "" end,
-            setValue = function(textValue)
-                GS.Save(textValue)
+            setValue = function(text)
+                GS.Save(text)
                 C_Timer.After(0.5, function() CUI:RefreshPage(true) end)
             end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "While Mounted",
             values = values,
@@ -147,11 +147,11 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
             GSC.Cfg()[key] = val
             GSC.Apply()
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "GEAR SCORE", cursorY)
+        _, height = W:SectionHeader(parent, "GEAR SCORE", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Gear Score",
             tooltip = "One number for a character's gear on the item level scale: 26.4 is worth a full set of level 26 epics. Colored by how close it is to dungeon blues five levels over their level. Shown under your level on the character sheet, under item level on the inspect sheet, and in Group Inspect.",
@@ -166,7 +166,7 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
             setValue = function(val) Set("tooltip", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Inspect Players You Hover",
             disabled = gOff,
@@ -187,11 +187,11 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
             TB.Cfg()[key] = val
             TB.Apply()
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "TALENT BUILDS", cursorY)
+        _, height = W:SectionHeader(parent, "TALENT BUILDS", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Talent Builds",
             tooltip = "/cbuilds: talent builds as the order you spend points, per class on this account. Save your talents now, import and export them as a line, follow one: its next talent lights up in CludesUI's talent window, and Learn spends your unspent points along it.",
@@ -207,7 +207,7 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
             onClick = function() TB.Builds.Toggle() end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Next Talent on Level-Up",
             disabled = tOff,
@@ -224,11 +224,11 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
     local BI = CUI._BiS
     if BI then
         local function BSet(key, val) BI.Cfg()[key] = val and true or false end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "BEST IN SLOT", cursorY)
+        _, height = W:SectionHeader(parent, "BEST IN SLOT", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Your BiS List",
             buttonText = "Open",
@@ -243,7 +243,7 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
             setValue = function(val) BSet("enabled", val) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Mark BiS on Tooltips",
             disabled = function() return not BI.Get("enabled") end,
@@ -259,7 +259,7 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
             setValue = function(val) BSet("alert", val) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "input",
             text = "Export",
             inputWidth = 160,
@@ -275,7 +275,7 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
             placeholder = "CUIBIS1:...",
             tooltip = "Paste a CludesUI BiS line for your class. It replaces your list.",
             getValue = function() return "" end,
-            setValue = function(textValue) BI.Import(textValue) end,
+            setValue = function(text) BI.Import(text) end,
         })
         cursorY = cursorY - height
     end
@@ -294,11 +294,11 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
             values[spec.key] = spec.name
             sequence[#sequence + 1] = spec.key
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "STAT WEIGHTS", cursorY)
+        _, height = W:SectionHeader(parent, "STAT WEIGHTS", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Upgrades on Tooltips",
             tooltip = "Gear that is an upgrade for your spec says so on its tooltip, as a percent over what you wear. The BiS window shows each pick's gain too. An estimate from these weights.",
@@ -343,10 +343,10 @@ function _G._CUI_BuildForeverGearPage(_, hostFrame, yOffset)
                 }
             end
             for idx = 1, #entries, 2 do
-                _, height = W:DualRow(hostFrame, cursorY, Slider(entries[idx]), Slider(entries[idx + 1]))
+                _, height = W:DualRow(parent, cursorY, Slider(entries[idx]), Slider(entries[idx + 1]))
                 cursorY = cursorY - height
             end
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "labeledButton",
                 text = "Weights for " .. (SWt.Spec(key) and SWt.Spec(key).name or "?"),
                 buttonText = "Reset",

@@ -18,9 +18,9 @@ local CreateFrame, PoolKept, PoolGen = Pool.CreateFrame, Pool.Kept, Pool.Gen
 -- Global search prebuild: the stand-in a builder below returns in place of a
 -- control on an absorber row (PrebuildStandIn, CludesUI_Widgets.lua). Nil
 -- outside the pass and for a real parent.
-local function StandIn(hostFrame)
+local function StandIn(parent)
     if not CUI._prebuilding then return nil end
-    return CUI._widgetInternals.PrebuildStandIn(hostFrame)
+    return CUI._widgetInternals.PrebuildStandIn(parent)
 end
 
 -- Empty-selection warning for a filter dropdown whose selection is allowed
@@ -300,8 +300,8 @@ function CUI.BuildVisOptsCBDropdown(
         return row
     end
     -- Label row: a top action (parent: the menu) or an action item (the scroll child).
-    local function MakeTextRow(hostFrame)
-        local row = CreateFrame("Button", nil, hostFrame)
+    local function MakeTextRow(parent)
+        local row = CreateFrame("Button", nil, parent)
         row:SetHeight(ITEM_HEIGHT)
         local labelFS = row:CreateFontString(nil, "OVERLAY")
         labelFS:SetFont(fontFile, 13, "")
@@ -1506,7 +1506,7 @@ end
 --  host's level + 2 and float at + 10. Every row gets row:_cancelDrag().
 -------------------------------------------------------------------------------
 function CUI.AttachRowReorder(host, specInfo)
-    local rowList, movable, ITEM_HEIGHT, SlotY = specInfo.rows, specInfo.items, specInfo.itemH, specInfo.slotY
+    local rows, movable, ITEM_HEIGHT, SlotY = specInfo.rows, specInfo.items, specInfo.itemH, specInfo.slotY
     local insLine, status = specInfo.insLine, specInfo.state
     -- Read live: a host raised after this call (a cog popup lifts its open
     -- dropdown menu) would otherwise park dropped rows behind its background.
@@ -1534,8 +1534,8 @@ function CUI.AttachRowReorder(host, specInfo)
         end
         return math.max(1, math.min(iI, #movable + 1))
     end
-    for idx = 1, #rowList do
-        local row = rowList[idx]
+    for idx = 1, #rows do
+        local row = rows[idx]
         local dsY, dgO, dgFrom
         local DragUpdate
         row:SetScript("OnMouseDown", function(self, b)

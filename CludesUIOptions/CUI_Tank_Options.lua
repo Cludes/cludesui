@@ -48,10 +48,10 @@ CUI.AtOptionsLogin(function()
     end
 
     -- A slider bound to one numeric setting.
-    local function Slider(textValue, key, default, min, max, step, apply, tooltip)
+    local function Slider(text, key, default, min, max, step, apply, tooltip)
         return {
             type = "slider",
-            text = textValue,
+            text = text,
             min = min,
             max = max,
             step = step or 1,
@@ -65,10 +65,10 @@ CUI.AtOptionsLogin(function()
     end
 
     -- A switch bound to one on/off setting.
-    local function Toggle(textValue, key, apply, tooltip)
+    local function Toggle(text, key, apply, tooltip)
         return {
             type = "toggle",
-            text = textValue,
+            text = text,
             tooltip = tooltip,
             getValue = function() return DB()[key] and true or false end,
             setValue = function(val)
@@ -79,10 +79,10 @@ CUI.AtOptionsLogin(function()
     end
 
     -- A colour picker bound to one of the module's text colours.
-    local function Colour(textValue, key, apply)
+    local function Colour(text, key, apply)
         return {
             type = "colorpicker",
-            text = textValue,
+            text = text,
             hasAlpha = false,
             getValue = function() return mod.FontColor(key) end,
             setValue = function(red, green, blue)
@@ -95,14 +95,14 @@ CUI.AtOptionsLogin(function()
     ---------------------------------------------------------------------------
     --  Frame page
     ---------------------------------------------------------------------------
-    local function BuildFramePage(_, hostFrame, yOffset)
+    local function BuildFramePage(_, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
 
         CUI:ClearContentHeader()
 
-        _, height = W:SectionHeader(hostFrame, "TEXT", cursorY)
+        _, height = W:SectionHeader(parent, "TEXT", cursorY)
         cursorY = cursorY - height
 
         local fontValues, fontOrder = { [GLOBAL_FONT] = "CludesUI Global Font" }, { GLOBAL_FONT }
@@ -111,7 +111,7 @@ CUI.AtOptionsLogin(function()
             fontOrder[#fontOrder + 1] = f.id
         end
         local flagValues, flagOrder = Choices(K.FONT_FLAGS)
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Font",
             values = fontValues,
@@ -136,7 +136,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Slider(
                 "Name Size",
@@ -160,18 +160,18 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Colour("Name Color", "nameTextColor", mod.RefreshAllFonts),
             Colour("Health Text Color", "hpTextColor", mod.RefreshAllFonts)
         )
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "FRAME SIZE", cursorY)
+        _, height = W:SectionHeader(parent, "FRAME SIZE", cursorY)
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Slider("Width", "frameWidth", K.DEFAULT_WIDTH, K.MIN_WIDTH, K.MAX_WIDTH, 5, function(val)
                 local frame = Frame()
@@ -189,11 +189,11 @@ CUI.AtOptionsLogin(function()
         )
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "CO-TANK DEBUFFS", cursorY)
+        _, height = W:SectionHeader(parent, "CO-TANK DEBUFFS", cursorY)
         cursorY = cursorY - height
 
         local filterValues, filterOrder = Choices(K.DEBUFF_FILTER_MODES)
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Co-Tank Debuffs",
             tooltip = "The row of harmful effects on your co-tank.",
@@ -218,7 +218,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Slider(
                 "Debuff Icons",
@@ -248,7 +248,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Slider(
                 "Highlight at Stacks",
@@ -265,7 +265,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Toggle(
                 "Alert Text at That Stack Count",
@@ -278,7 +278,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Toggle("Hide Icon Tooltips in Combat", "hideTooltipsInCombat", IconsChanged),
             Slider(
@@ -300,12 +300,12 @@ CUI.AtOptionsLogin(function()
         )
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "EXTERNALS ON YOU", cursorY)
+        _, height = W:SectionHeader(parent, "EXTERNALS ON YOU", cursorY)
         cursorY = cursorY - height
 
         local EXT = mod.EXT
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "toggle",
@@ -331,7 +331,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Slider("Icon Size", "extSize", EXT.DEFAULT_SIZE, EXT.MIN_SIZE, EXT.MAX_SIZE, 1, function()
                 mod.RefreshExternals()
@@ -349,12 +349,12 @@ CUI.AtOptionsLogin(function()
         )
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "ICON LABELS", cursorY)
+        _, height = W:SectionHeader(parent, "ICON LABELS", cursorY)
         cursorY = cursorY - height
 
         local posValues, posOrder = Choices(K.STACK_COUNT_POSITIONS)
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Slider(
                 "Stack Count Size",
@@ -382,7 +382,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Slider(
                 "Stack Count Nudge X",
@@ -406,7 +406,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "segmented",
@@ -434,7 +434,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Slider(
                 "Above-Icon Timer Size",
@@ -450,19 +450,19 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Colour("Stack Count Color", "stackCountColor", mod.RefreshAllFonts),
             Colour("Timer Color", "timerTextColor", mod.RefreshAllFonts)
         )
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "PRIVATE AURAS", cursorY)
+        _, height = W:SectionHeader(parent, "PRIVATE AURAS", cursorY)
         cursorY = cursorY - height
 
         local growValues, growOrder = Choices(K.PRIVATE_AURA_GROW_DIRECTIONS)
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Slider(
                 "Private Aura Slots",
@@ -497,7 +497,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "dropdown",
@@ -524,7 +524,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Slider(
                 "Border Scale",
@@ -560,12 +560,12 @@ CUI.AtOptionsLogin(function()
     end
 
     -- One alert: a switch on the left, its stack threshold on the right.
-    local function AlertRow(W, hostFrame, cursorY, labelText, key, tooltip)
+    local function AlertRow(W, parent, cursorY, labelText, key, tooltip)
         local function Entry()
             local alerts = DB().spellAlerts
             return alerts and alerts[key]
         end
-        local _, height = W:DualRow(hostFrame, cursorY, {
+        local _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = labelText,
             tooltip = tooltip,
@@ -599,7 +599,7 @@ CUI.AtOptionsLogin(function()
         return height
     end
 
-    local function BuildAlertsPage(_, hostFrame, yOffset)
+    local function BuildAlertsPage(_, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
@@ -608,17 +608,17 @@ CUI.AtOptionsLogin(function()
         CUI:ClearContentHeader()
         mod.SpellData.SeedDefaults(saved)
 
-        _, height = W:SectionHeader(hostFrame, "ALERT", cursorY)
+        _, height = W:SectionHeader(parent, "ALERT", cursorY)
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "input",
             text = "Alert Text",
             inputWidth = 170,
             placeholder = "TAUNT",
             tooltip = "The words shown on screen when an alert fires. Press Enter to save.",
             getValue = function() return DB().alertText or "TAUNT" end,
-            setValue = function(textValue) mod.Alert:SetText(textValue) end,
+            setValue = function(text) mod.Alert:SetText(text) end,
         }, {
             type = "slider",
             text = "Alert Text Size",
@@ -631,7 +631,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Try the Alert",
             buttonText = "Test",
@@ -646,8 +646,8 @@ CUI.AtOptionsLogin(function()
             inputWidth = 110,
             tooltip = "Type the spell ID of a tank debuff and press Enter. It is added below at 1 stack; change the count there.",
             getValue = function() return "" end,
-            setValue = function(textValue)
-                local spellRef = tonumber(textValue)
+            setValue = function(text)
+                local spellRef = tonumber(text)
                 if not spellRef or spellRef <= 0 then return end
                 spellRef = math.floor(spellRef)
                 local profile = DB()
@@ -666,13 +666,13 @@ CUI.AtOptionsLogin(function()
 
         local custom = mod.SpellData.CustomAlerts(saved)
         if #custom > 0 then
-            _, height = W:SectionHeader(hostFrame, "YOUR ALERTS", cursorY)
+            _, height = W:SectionHeader(parent, "YOUR ALERTS", cursorY)
             cursorY = cursorY - height
             for _, record in ipairs(custom) do
                 local name = mod.Alert.SpellName(record.id) or ("Spell " .. record.id)
                 cursorY = cursorY
-                    - AlertRow(W, hostFrame, cursorY, name, record.key, "Spell ID " .. record.id)
-                _, height = W:DualRow(hostFrame, cursorY, {
+                    - AlertRow(W, parent, cursorY, name, record.key, "Spell ID " .. record.id)
+                _, height = W:DualRow(parent, cursorY, {
                     type = "labeledButton",
                     text = "Remove " .. name,
                     buttonText = "Remove",
@@ -689,7 +689,7 @@ CUI.AtOptionsLogin(function()
         end
 
         for _, raid in ipairs(mod.SpellData.raids) do
-            _, height = W:SectionHeader(hostFrame, raid.name:upper(), cursorY)
+            _, height = W:SectionHeader(parent, raid.name:upper(), cursorY)
             cursorY = cursorY - height
             for _, boss in ipairs(raid.bosses) do
                 for _, spell in ipairs(boss.spells) do
@@ -697,7 +697,7 @@ CUI.AtOptionsLogin(function()
                     cursorY = cursorY
                         - AlertRow(
                             W,
-                            hostFrame,
+                            parent,
                             cursorY,
                             labelText,
                             spell.id,
@@ -713,17 +713,17 @@ CUI.AtOptionsLogin(function()
     ---------------------------------------------------------------------------
     --  Tools page
     ---------------------------------------------------------------------------
-    local function BuildToolsPage(_, hostFrame, yOffset)
+    local function BuildToolsPage(_, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
 
         CUI:ClearContentHeader()
 
-        _, height = W:SectionHeader(hostFrame, "FRAME", cursorY)
+        _, height = W:SectionHeader(parent, "FRAME", cursorY)
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Test Mode",
             tooltip = "Shows the frame on yourself with sample debuffs, so you can set it up without a co-tank. Not available in combat.",
@@ -745,7 +745,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Click Through",
             tooltip = "The frame ignores the mouse. Not available in combat.",
@@ -772,7 +772,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "CO-TANK", cursorY)
+        _, height = W:SectionHeader(parent, "CO-TANK", cursorY)
         cursorY = cursorY - height
 
         local pinned = DB().pinnedTank
@@ -780,7 +780,7 @@ CUI.AtOptionsLogin(function()
         local foundName = found and UnitName(found)
         local status = pinned and ("Pinned: " .. pinned)
             or ("Auto-detect: " .. ((type(foundName) == "string" and foundName) or "none found"))
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "input",
             text = "Pin a Co-Tank by Name",
             inputWidth = 170,
@@ -788,9 +788,9 @@ CUI.AtOptionsLogin(function()
             tooltip = status
                 .. ". Pin a player when there are more than two tanks in the group. Press Enter to save.",
             getValue = function() return DB().pinnedTank or "" end,
-            setValue = function(textValue)
-                textValue = textValue and textValue:match("^%s*(.-)%s*$") or ""
-                DB().pinnedTank = (textValue ~= "") and textValue or nil
+            setValue = function(text)
+                text = text and text:match("^%s*(.-)%s*$") or ""
+                DB().pinnedTank = (text ~= "") and text or nil
                 Rebuild()
             end,
         }, {
@@ -821,10 +821,10 @@ CUI.AtOptionsLogin(function()
         title = "Tank Kit",
         description = "For tanks: your co-tank's health, debuffs and defensives, and TAUNT alerts.",
         pages = { PAGE_FRAME, PAGE_ALERTS, PAGE_TOOLS },
-        buildPage = function(page, hostFrame, yOffset)
-            if page == PAGE_FRAME then return BuildFramePage(page, hostFrame, yOffset) end
-            if page == PAGE_ALERTS then return BuildAlertsPage(page, hostFrame, yOffset) end
-            if page == PAGE_TOOLS then return BuildToolsPage(page, hostFrame, yOffset) end
+        buildPage = function(page, parent, yOffset)
+            if page == PAGE_FRAME then return BuildFramePage(page, parent, yOffset) end
+            if page == PAGE_ALERTS then return BuildAlertsPage(page, parent, yOffset) end
+            if page == PAGE_TOOLS then return BuildToolsPage(page, parent, yOffset) end
         end,
         onReset = function()
             if InCombatLockdown() then return end

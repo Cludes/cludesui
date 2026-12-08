@@ -107,7 +107,7 @@ local inheritSel = nil
 local function Loc(s) return CUI.L(s) or s end
 
 -- The managers share the unit-frame aura border controls and size/offset helpers.
-function mod.RFO_AuraBorderSettings(hostFrame, cursorY, W, get, set, apply, disabled, dispel)
+function mod.RFO_AuraBorderSettings(parent, cursorY, W, get, set, apply, disabled, dispel)
     local function Val(keyName, fallback)
         local val = get(keyName)
         if val ~= nil then return val end
@@ -115,7 +115,7 @@ function mod.RFO_AuraBorderSettings(hostFrame, cursorY, W, get, set, apply, disa
     end
     local values, sequence = CUI.GetBorderTextureDropdown()
     local row, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         {
             type = "dropdown",
@@ -170,9 +170,9 @@ function mod.RFO_AuraBorderSettings(hostFrame, cursorY, W, get, set, apply, disa
     end
     local texture = Val("Texture", "solid")
     if texture ~= "solid" and texture ~= "" and not CUI._prebuilding then
-        local rowList = {}
+        local rows = {}
         for idx, axis in ipairs({ "X", "Y" }) do
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 type = "slider",
                 label = "Shift " .. axis,
                 min = -10,
@@ -203,10 +203,10 @@ function mod.RFO_AuraBorderSettings(hostFrame, cursorY, W, get, set, apply, disa
             setY = function(val) set("TextureOffsetY", val) end,
             apply = apply,
         })
-        rowList[#rowList + 1] = offX
-        rowList[#rowList + 1] = offY
+        rows[#rows + 1] = offX
+        rows[#rows + 1] = offY
         if dispel then
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 type = "toggle",
                 label = "Textured Dispel Ring",
                 get = function() return Val("DispelTextured", false) end,
@@ -218,7 +218,7 @@ function mod.RFO_AuraBorderSettings(hostFrame, cursorY, W, get, set, apply, disa
         end
         CUI.BuildInlineCog(row._leftRegion, {
             title = "Border Options",
-            rows = rowList,
+            rows = rows,
             disabled = disabled,
             disabledTooltip = "Hide Icons",
             requireState = "disabled",
@@ -2674,7 +2674,7 @@ function mod.DMP_RefreshPreview()
     preview._dmGlowUsed = nil
 end
 
-function mod.DMP_BuildPage(page, hostFrame, yOffset)
+function mod.DMP_BuildPage(page, parent, yOffset)
     local scrollFrame = CUI._scrollFrame
     if not scrollFrame then return 0 end
     local fontFile = (CUI.GetFontPath("raidFrames")) or "Fonts\\FRIZQT__.TTF"
@@ -2958,10 +2958,10 @@ function mod.DMP_BuildPage(page, hostFrame, yOffset)
                     placeholder = current,
                     confirmText = Loc("Rename"),
                     cancelText = Loc("Cancel"),
-                    onConfirm = function(textValue)
-                        textValue = textValue and textValue:gsub("^%s+", ""):gsub("%s+$", "") or ""
+                    onConfirm = function(text)
+                        text = text and text:gsub("^%s+", ""):gsub("%s+$", "") or ""
                         -- Empty reverts to the type-name default.
-                        tbl.name = (textValue ~= "") and textValue or nil
+                        tbl.name = (text ~= "") and text or nil
                         CUI:RefreshPage(true)
                     end,
                 })
@@ -3880,17 +3880,17 @@ end
 -- "Custom ID" link that opens the standard input popup. Built on the
 -- canonical placeholder-dropdown hosting pattern (hide rgn._control, mount
 -- the CB dropdown, re-point, register its refresh).
-function mod.BMP_BuildAssignedFilters(hostFrame, sy, indicator, fontFile)
+function mod.BMP_BuildAssignedFilters(parent, sy, indicator, fontFile)
     local W = CUI.Widgets
     local Pix = CUI.PP or CUI.PanelPP
     if not (W and Pix) then return sy end
     local hh
     local _r
-    _r, hh = W:SectionHeader(hostFrame, "ASSIGNED BUFFS", sy)
+    _r, hh = W:SectionHeader(parent, "ASSIGNED BUFFS", sy)
     sy = sy - hh
 
     local row
-    row, hh = W:DualRow(hostFrame, sy, {
+    row, hh = W:DualRow(parent, sy, {
         type = "dropdown",
         text = "Filters",
         values = { __placeholder = "..." },
@@ -4193,7 +4193,7 @@ function mod.BMP_BuildAssignedFilters(hostFrame, sy, indicator, fontFile)
             return mine
         end
         local orow
-        orow, hh = W:DualRow(hostFrame, sy, showInCfg, {
+        orow, hh = W:DualRow(parent, sy, showInCfg, {
             type = "toggle",
             text = "Custom Order",
             tooltip = "Show this indicator's buffs in the exact order you arrange (the first 10 arranged buffs are guaranteed; any beyond follow the default sorting).",
@@ -4275,7 +4275,7 @@ function mod.BMP_BuildAssignedFilters(hostFrame, sy, indicator, fontFile)
             })
         end
     else
-        _r, hh = W:DualRow(hostFrame, sy, showInCfg, { type = "label", text = "" })
+        _r, hh = W:DualRow(parent, sy, showInCfg, { type = "label", text = "" })
         sy = sy - hh
     end
 

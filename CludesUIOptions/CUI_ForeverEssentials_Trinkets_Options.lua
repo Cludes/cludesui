@@ -287,7 +287,7 @@ end
 -------------------------------------------------------------------------------
 local page = { rows = {} } -- the last build's row settings, for the headless test
 
-function _G._CUI_BuildForeverTrinketsPage(_, hostFrame, yOffset)
+function _G._CUI_BuildForeverTrinketsPage(_, parent, yOffset)
     local W = CUI.Widgets
     local cursorY = yOffset
     local _, height
@@ -295,16 +295,16 @@ function _G._CUI_BuildForeverTrinketsPage(_, hostFrame, yOffset)
     wipe(page.rows)
 
     local function Header(text)
-        _, height = W:Spacer(hostFrame, cursorY, cursorY == yOffset and 0 or 20)
+        _, height = W:Spacer(parent, cursorY, cursorY == yOffset and 0 or 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, tostring(text):upper(), cursorY)
+        _, height = W:SectionHeader(parent, tostring(text):upper(), cursorY)
         cursorY = cursorY - height
     end
     local function Row(left, right)
         left, right = left or Empty(), right or Empty()
         page.rows[#page.rows + 1] = left
         page.rows[#page.rows + 1] = right
-        _, height = W:DualRow(hostFrame, cursorY, left, right)
+        _, height = W:DualRow(parent, cursorY, left, right)
         cursorY = cursorY - height
     end
 

@@ -15,7 +15,7 @@ local CreateFrame = CUI._Pool.CreateFrame
 -- Shared, context-aware HEALTH section builder. ctx.cfg() -> health config table
 -- (DB().health). Returns the y after the rendered rows. ctx.advanced is always
 -- false: the Advanced per-spec page was retired.
-function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
+function mod.ERB_BuildHealthSection(parent, cursorY, context)
     local environ = mod._CURB_OptEnv
     local DB, Pix, Refresh, GentleRefresh = environ.DB, environ.PP, environ.Refresh, environ.SmoothRefresh
     local RefreshHealth, RebuildHealth, AddFormBarBtn, AddFormTextBtn =
@@ -51,19 +51,19 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
     end
 
     local heading
-    heading, height = W:SectionHeader(hostFrame, "HEALTH BAR", cursorY)
+    heading, height = W:SectionHeader(parent, "HEALTH BAR", cursorY)
     cursorY = cursorY - height
     -- Move in Unlock Mode on the title; handed back so the page's preview eye sits after it.
     local unlockJump = CUI.BuildSectionUnlockJump(
         heading,
         { key = "ERB_Health", disabled = healthBarOff, disabledTooltip = "Health Bar" }
     )
-    cursorY = CUI.BlizzStyle.Note(hostFrame, cursorY, "resourcebars")
+    cursorY = CUI.BlizzStyle.Note(parent, cursorY, "resourcebars")
 
     local _advTop = cursorY -- content top; also used by the Simple override overlay
     -- Row 1: Show Health Bar | Orientation
     local healthEnableRow
-    healthEnableRow, height = W:DualRow(hostFrame, cursorY, {
+    healthEnableRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Health Bar",
         tooltip = "Shows a health bar.",
@@ -233,7 +233,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
             end
             local function styleIsNone() return styleOf() == "none" end
             local absorbRow
-            absorbRow, height = W:DualRow(hostFrame, cursorY, {
+            absorbRow, height = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = styleText,
                 values = hiNames,
@@ -308,7 +308,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
                             or readValue("absorbEdgeMode", "overlayReverse") == "left"
                     end
                     syncEdgeLabels()
-                    local rowList = {
+                    local rows = {
                         {
                             type = "dropdown",
                             label = "Placement",
@@ -326,7 +326,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
                         },
                     }
                     if isHeal then
-                        rowList[2] = {
+                        rows[2] = {
                             type = "slider",
                             label = "Backing Opacity",
                             min = 0,
@@ -338,7 +338,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
                             set = function(val) set("healAbsorbBgOpacity", val) end,
                         }
                     else
-                        rowList[2] = {
+                        rows[2] = {
                             type = "dropdown",
                             label = "Show Overshield",
                             tooltip = "Overshield is the part of an absorb exceeding your empty health. Always backfills it over current health from the shield's edge; From Left grows it from the opposite end of the bar; Never hides it.",
@@ -351,7 +351,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
                             get = function() return readValue("overshieldMode", "always") end,
                             set = function(val) set("overshieldMode", val) end,
                         }
-                        rowList[3] = {
+                        rows[3] = {
                             type = "toggle",
                             label = "Blizzard Glow Line",
                             tooltip = "Adds the Blizzard shield glow line where the shield meets current health.",
@@ -366,7 +366,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
                             get = function() return readValue("absorbGlowLine", false) == true end,
                             set = function(val) set("absorbGlowLine", val) end,
                         }
-                        rowList[4] = {
+                        rows[4] = {
                             type = "dropdown",
                             label = "Glow Line Texture",
                             tooltip = "Art used for the glow line and the overshield edge.",
@@ -386,7 +386,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
                     end
                     local _, cogShow = CUI.BuildInlineCog(region, {
                         title = isHeal and "Heal Absorb Rendering" or "Absorb Rendering",
-                        rows = rowList,
+                        rows = rows,
                     })
                     CUI.RegisterWidgetRefresh(function()
                         if not syncEdgeLabels() then return end
@@ -459,7 +459,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
         local hhDis, hhTip, hhRaw = guard("Height")
         local hwDis, hwTip, hwRaw = guard("Width")
         local healthSizeRow
-        healthSizeRow, height = W:DualRow(hostFrame, cursorY, {
+        healthSizeRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Height",
             min = 1,
@@ -553,7 +553,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
             local texValues, texOrder = CUI.GetBorderTextureDropdown()
             local hpBsRow
             hpBsRow, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 CUI.BlizzStyle.Gate("resourcebars", {
                     type = "dropdown",
@@ -672,7 +672,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
                         end,
                     })
                     _, height = W:DualRow(
-                        hostFrame,
+                        parent,
                         cursorY,
                         CUI.BlizzStyle.Gate("resourcebars", ocfgL),
                         CUI.BlizzStyle.Gate("resourcebars", ocfgR)
@@ -984,7 +984,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
 
         -- Row 4: Opacity | Fill Color (gradient/custom/class). The Opacity "apply to all" sync icon is Simple-only; the gradient swatch disables while threshold coloring is on.
         local healthBorderRow
-        healthBorderRow, height = W:DualRow(hostFrame, cursorY, {
+        healthBorderRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Opacity",
             min = 0,
@@ -1243,7 +1243,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
         end
 
         local healthTextSizeRow
-        healthTextSizeRow, height = W:DualRow(hostFrame, cursorY, {
+        healthTextSizeRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Health Text",
             disabled = healthBarOff,
@@ -1379,7 +1379,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
 
         -- Row 5: Text Size | Threshold & Hash Lines
         local healthColorRow
-        healthColorRow, height = W:DualRow(hostFrame, cursorY, {
+        healthColorRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Text Size",
             min = 8,
@@ -1397,7 +1397,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
             local healthSettingsBtn = BuildThresholdSettingsButton({
                 parentRgn = healthColorRow._rightRegion,
                 getBarData = function() return rowConf() end,
-                pageParent = hostFrame,
+                pageParent = parent,
                 pageTopY = _advTop,
                 pageBotY = function() return cursorY end,
                 refreshFn = function()
@@ -1436,7 +1436,7 @@ function mod.ERB_BuildHealthSection(hostFrame, cursorY, context)
     end -- close Health Bar hidden-while-disabled gate
 
     -- Simple page: cover these controls when the current spec overrides Health in Advanced, so edits here aren't silently ignored.
-    if not context.advanced then mod.ERB_SimpleOverrideOverlay(hostFrame, _advTop, cursorY, "health") end
+    if not context.advanced then mod.ERB_SimpleOverrideOverlay(parent, _advTop, cursorY, "health") end
 
     return cursorY, heading, healthEnableRow, unlockJump
 end

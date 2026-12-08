@@ -109,7 +109,7 @@ end
 -- the Art Style alone (2D or class art). `PSSet` is the Party page's setter
 -- (the full party pass, for the box-width changes); every other setting
 -- takes the light path. Returns the new y.
-function mod.RF_BuildPartyPortrait(hostFrame, cursorY, W, PSSet)
+function mod.RF_BuildPartyPortrait(parent, cursorY, W, PSSet)
     local db = mod.db
     local kit = mod.RF_OptPartyKit() -- build time only (the page rebuilds)
     local _, height
@@ -149,7 +149,7 @@ function mod.RF_BuildPartyPortrait(hostFrame, cursorY, W, PSSet)
         return side == "insideleft" or side == "insideright" or side == "insidecenter"
     end
 
-    _, height = W:SectionHeader(hostFrame, "PORTRAIT", cursorY)
+    _, height = W:SectionHeader(parent, "PORTRAIT", cursorY)
     cursorY = cursorY - height
 
     -- An Art Style pick, with the side effects of leaving and entering 3D
@@ -213,7 +213,7 @@ function mod.RF_BuildPartyPortrait(hostFrame, cursorY, W, PSSet)
     -- (the full party pass) and shows or hides the rows below (a rebuild).
     local modeRow
     modeRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         mod.RF_PartyKitGate({
             type = "dropdown",
@@ -331,7 +331,7 @@ function mod.RF_BuildPartyPortrait(hostFrame, cursorY, W, PSSet)
 
     -- Row 2: Size | Position.
     local sizePosRow
-    sizePosRow, height = W:DualRow(hostFrame, cursorY, {
+    sizePosRow, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Size",
         min = -50,
@@ -451,7 +451,7 @@ function mod.RF_BuildPartyPortrait(hostFrame, cursorY, W, PSSet)
 
     -- Row 3 (Detached): Shape | Shape Border (custom colour or class coloured).
     local shapeRow
-    shapeRow, height = W:DualRow(hostFrame, cursorY, {
+    shapeRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Shape",
         values = {
@@ -551,7 +551,7 @@ end
 -- Width | Height and Position (offsets cog). Party-only keys on db.profile;
 -- each setter takes the runtime's own light path (restyle, layout or the
 -- include edge), never a party reload. Returns the new y.
-function mod.RF_BuildPartyTargets(hostFrame, cursorY, W)
+function mod.RF_BuildPartyTargets(parent, cursorY, W)
     local db = mod.db
     local BLANK = CUI.BlankRowCfg
     local _, height, row
@@ -587,13 +587,13 @@ function mod.RF_BuildPartyTargets(hostFrame, cursorY, W)
     local DARK_TIP =
         "Not available in Dark Mode. Dark Mode colors can be adjusted in Core Settings > Colors."
 
-    _, height = W:SectionHeader(hostFrame, "PARTY TARGETS", cursorY)
+    _, height = W:SectionHeader(parent, "PARTY TARGETS", cursorY)
     cursorY = cursorY - height
 
     -- Row 1: Enable | Include Own Target. The rows below are HIDDEN while
     -- off, so the flip rebuilds the page.
     local on = db.profile.partyShowTargets == true -- build time (the page rebuilds)
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Enable Party Targets",
         tooltip = "Show a smaller secure target button beside each party frame. Left-click a button to target that party member's current target.",
@@ -633,7 +633,7 @@ function mod.RF_BuildPartyTargets(hostFrame, cursorY, W)
 
     -- Row 2: Fill Color | Background (the Health Bar row's controls on the
     -- target frames' own keys).
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Fill Color",
         values = { class = "Class Color", dark = "Dark Mode", classic = "Classic", custom = "Custom Color" },
@@ -768,7 +768,7 @@ function mod.RF_BuildPartyTargets(hostFrame, cursorY, W)
     end
 
     -- Row 3: Width | Height (absolute, not scaled with the party frames).
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Width",
         min = 20,
@@ -792,7 +792,7 @@ function mod.RF_BuildPartyTargets(hostFrame, cursorY, W)
     -- the side an unset Position shows (the kit's move included) is stored
     -- as unset, so it keeps following the layout and the frame style.
     -- Under the Party Frames kit the stacked frames' buff side is taken.
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Position",
         tooltip = "Right by default, or Bottom with Horizontal Frames. With Frame Style: Party Frames, the side holding the buffs is not available.",
@@ -1258,26 +1258,26 @@ CUI.AtLogin(function()
         -- Recomputed at row build time and from ns._RebuildPvOverlay (view/spec/conditional changes).
         function mod._UpdatePvModeChrome()
             if not next(pvModeCtrls) then return end
-            local textValue
+            local text
             if (db.profile.previewMode or "overlay") == "real" then
                 -- Editing-as session: preview shows THAT session's values (effective overlay off there by design), so name it.
                 local sessName = CUI.SpecOverrides_EditSessionName()
                 if sessName then
-                    textValue = CUI.Lf("Previewing Override: %1$s", sessName)
+                    text = CUI.Lf("Previewing Override: %1$s", sessName)
                 elseif CUI.SpecOverrides_PeekEffectiveValues then
                     local _, specSrc, condSrc =
                         CUI.SpecOverrides_PeekEffectiveValues("CludesUIRaidFrames")
                     if specSrc and condSrc then
-                        textValue = CUI.Lf("Previewing Overrides: %1$s, %2$s", specSrc, condSrc)
+                        text = CUI.Lf("Previewing Overrides: %1$s, %2$s", specSrc, condSrc)
                     elseif specSrc or condSrc then
-                        textValue = CUI.Lf("Previewing Override: %1$s", specSrc or condSrc)
+                        text = CUI.Lf("Previewing Override: %1$s", specSrc or condSrc)
                     end
                 end
             end
             for _, ctrl in pairs(pvModeCtrls) do
                 if PvEntryLive(ctrl) then
-                    ctrl.gold:SetShown(textValue ~= nil)
-                    ctrl.ctrl._ttText = textValue
+                    ctrl.gold:SetShown(text ~= nil)
+                    ctrl.ctrl._ttText = text
                     ctrl.ctrl._ttOpts = nil
                 end
             end
@@ -1287,7 +1287,7 @@ CUI.AtLogin(function()
         local function IsPreviewOff() return (db.profile.previewMode or "overlay") == "none" end
 
         -- Builds the "Preview Mode" row at the top of a page; returns the new y.
-        local function BuildPreviewModeRow(hostFrame, cursorY)
+        local function BuildPreviewModeRow(parent, cursorY)
             local ROW_H = 50
             local fontFile = (CUI.GetFontPath("raidFrames")) or "Fonts\\FRIZQT__.TTF"
             local contentPad = CUI.CONTENT_PAD or 45
@@ -1295,9 +1295,9 @@ CUI.AtLogin(function()
             local pvCtx = optionState._partyCtx and "party" or "raid"
 
             cursorY = cursorY - 10
-            local modeRow = CreateFrame("Frame", nil, hostFrame)
-            Pix.Size(modeRow, hostFrame:GetWidth() - contentPad * 2, ROW_H)
-            Pix.Point(modeRow, "TOPLEFT", hostFrame, "TOPLEFT", contentPad, cursorY)
+            local modeRow = CreateFrame("Frame", nil, parent)
+            Pix.Size(modeRow, parent:GetWidth() - contentPad * 2, ROW_H)
+            Pix.Point(modeRow, "TOPLEFT", parent, "TOPLEFT", contentPad, cursorY)
             cursorY = cursorY - ROW_H
 
             local modeLabel = modeRow:CreateFontString(nil, "OVERLAY")
@@ -1380,7 +1380,7 @@ CUI.AtLogin(function()
         ---------------------------------------------------------------------------
         --  Visual settings sections (shared by raid + party pages)
         ---------------------------------------------------------------------------
-        local function BuildVisualSections(hostFrame, cursorY, W, onSection)
+        local function BuildVisualSections(parent, cursorY, W, onSection)
             -- Eyeball handles are per-context (raid vs party) so the two page builds don't clobber each other's eye-icon refreshers. Animation start/stop stay on ns: one shared ticker resolves the active preview at call time via ns.PvActiveFrames.
             local _eyeCtx = optionState._partyCtx and "party" or "raid"
             mod._eye = mod._eye or {}
@@ -1391,9 +1391,9 @@ CUI.AtLogin(function()
             -- Dispels reuses the Health Bar custom-border gates.
             local CustomBorderOff, CustomBorderOffTip
             cursorY, CustomBorderOff, CustomBorderOffTip =
-                mod.RFO_BuildVisualBars(hostFrame, cursorY, W, onSection, EYE)
+                mod.RFO_BuildVisualBars(parent, cursorY, W, onSection, EYE)
             cursorY = mod.RFO_BuildVisualIndicators(
-                hostFrame,
+                parent,
                 cursorY,
                 W,
                 onSection,
@@ -1407,10 +1407,10 @@ CUI.AtLogin(function()
         ---------------------------------------------------------------------------
         --  Buff Manager page (placeholder)
         ---------------------------------------------------------------------------
-        local function BuildBuffManagerPage(pageName, hostFrame, yOffset)
+        local function BuildBuffManagerPage(pageName, parent, yOffset)
             -- Buff Manager v2 runs INSIDE the legacy page shell.
             -- The from-scratch replacement page was rejected in field review and is not routed to; do not wire it up.
-            if mod.BM_BuildPage then return mod.BM_BuildPage(pageName, hostFrame, yOffset) end
+            if mod.BM_BuildPage then return mod.BM_BuildPage(pageName, parent, yOffset) end
             return math.abs(yOffset)
         end
 
@@ -1504,11 +1504,11 @@ CUI.AtLogin(function()
 
             local cy = -PAD
 
-            local function SectionHeader(textValue)
+            local function SectionHeader(text)
                 cy = cy - 10
                 local labelFS = MakeFont(panelFrame, 11, 1, 1, 1, 0.75)
                 labelFS:SetPoint("TOPLEFT", panelFrame, "TOPLEFT", PAD, cy)
-                labelFS:SetText(CUI.L(textValue))
+                labelFS:SetText(CUI.L(text))
                 local line = panelFrame:CreateTexture(nil, "ARTWORK")
                 line:SetHeight(1)
                 line:SetPoint("LEFT", labelFS, "RIGHT", 8, 0)
@@ -2224,7 +2224,7 @@ CUI.AtLogin(function()
             -- The managers draw over the scroll frame: no inline search there.
             noSearchPages = { [PAGE_BUFFS] = true, [PAGE_DM] = true, [PAGE_CLICKCAST] = true },
             searchTerms = rfSearchTerms,
-            buildPage = function(pageName, hostFrame, yOffset)
+            buildPage = function(pageName, parent, yOffset)
                 -- The cleanup/preview logic below acts on live state (BM/CC roots, raid/party preview overlays over the player's real frames) keyed only on the pageName being built, not what the player is actually looking at. An off-screen search pre-build cycles pageName through every page in `pages`, so NONE of it may run here.
                 -- PAGE_BUFFS / PAGE_CLICKCAST go further: their builders (BuildBuffManagerPage -> ns.BM_BuildPage, ns.CC_BuildPage) bypass `parent` and build directly onto the live shared CludesUI._scrollFrame, so building them here would inject visible UI over whatever is on screen. Skip them; they index normally on the player's first live visit.
                 --
@@ -2235,7 +2235,7 @@ CUI.AtLogin(function()
                         optionState._partyCtx = (pageName == PAGE_PARTY)
                         local build = (pageName == PAGE_PARTY) and mod.RFO_BuildPartyPage
                             or mod.RFO_BuildMainPage
-                        return RestorePartyCtx(saved, xpcall(build, WithStack, pageName, hostFrame, yOffset))
+                        return RestorePartyCtx(saved, xpcall(build, WithStack, pageName, parent, yOffset))
                     end
                     return
                 end
@@ -2272,16 +2272,16 @@ CUI.AtLogin(function()
                 optionState._partyCtx = (pageName == PAGE_PARTY)
 
                 if pageName == PAGE_MAIN then
-                    return mod.RFO_BuildMainPage(pageName, hostFrame, yOffset)
+                    return mod.RFO_BuildMainPage(pageName, parent, yOffset)
                 elseif pageName == PAGE_PARTY then
-                    return mod.RFO_BuildPartyPage(pageName, hostFrame, yOffset)
+                    return mod.RFO_BuildPartyPage(pageName, parent, yOffset)
                 elseif pageName == PAGE_DM then
-                    if mod.DMP_BuildPage then return mod.DMP_BuildPage(pageName, hostFrame, yOffset) end
+                    if mod.DMP_BuildPage then return mod.DMP_BuildPage(pageName, parent, yOffset) end
                     return math.abs(yOffset)
                 elseif pageName == PAGE_BUFFS then
-                    return BuildBuffManagerPage(pageName, hostFrame, yOffset)
+                    return BuildBuffManagerPage(pageName, parent, yOffset)
                 elseif pageName == PAGE_CLICKCAST then
-                    if mod.CC_BuildPage then return mod.CC_BuildPage(pageName, hostFrame, yOffset) end
+                    if mod.CC_BuildPage then return mod.CC_BuildPage(pageName, parent, yOffset) end
                     return math.abs(yOffset)
                 end
             end,

@@ -106,7 +106,7 @@ CUI.AtOptionsLogin(function()
     ---------------------------------------------------------------------------
     --  Cursor Circle page  (Appearance + GCD + Cast Bar sections)
     ---------------------------------------------------------------------------
-    local function BuildCursorPage(page, hostFrame, yOffset)
+    local function BuildCursorPage(page, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height, row, heading
@@ -116,11 +116,11 @@ CUI.AtOptionsLogin(function()
         -----------------------------------------------------------------------
         --  APPEARANCE
         -----------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, SECTION_APPEARANCE, cursorY)
+        _, height = W:SectionHeader(parent, SECTION_APPEARANCE, cursorY)
         cursorY = cursorY - height
 
         -- Enable Cursor Circle ---- Color (multiSwatch: custom left, class colored right)
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Enable Cursor Circle",
             tooltip = "Shows a circle around your cursor.",
@@ -253,7 +253,7 @@ CUI.AtOptionsLogin(function()
         -- toggle's DependentSetValue forces the rebuild on flips).
         if DB() and DB().enabled ~= false then
             -- Texture ---- Scale
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Texture",
                 values = {
@@ -303,7 +303,7 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Circle Opacity ---- Cursor Trail
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Circle Opacity",
                 tooltip = "How visible the circle is.",
@@ -338,7 +338,7 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Only Show in Instances ---- Only Show When Hidden
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Only Show in Instances",
                 tooltip = "Shows it only in dungeons and raids.",
@@ -370,7 +370,7 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Combat Only ---- Center Reticle
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Combat Only",
                 tooltip = "Only shows the cursor circle while you are in combat.",
@@ -403,13 +403,13 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
         end -- close Cursor Circle hidden-while-disabled gate
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
         -----------------------------------------------------------------------
         --  GLOBAL COOLDOWN
         -----------------------------------------------------------------------
-        heading, height = W:SectionHeader(hostFrame, SECTION_GCD, cursorY)
+        heading, height = W:SectionHeader(parent, SECTION_GCD, cursorY)
         cursorY = cursorY - height
         -- The circle has a mover only while enabled and detached from the
         -- cursor, so the button names whichever of the two it still needs.
@@ -424,7 +424,7 @@ CUI.AtOptionsLogin(function()
         })
 
         -- Enable GCD Circle ---- Color (multiSwatch: custom left, class colored right)
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Enable GCD Circle",
             tooltip = "Shows the global cooldown as a circle at the cursor.",
@@ -546,7 +546,7 @@ CUI.AtOptionsLogin(function()
         -- toggle's DependentSetValue forces the rebuild on flips).
         if GcdCfg().enabled then
             -- Ring Texture ---- Scale
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Ring Texture",
                 values = ringTexValues,
@@ -571,7 +571,7 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Circle Opacity ---- Attach to Cursor
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Circle Opacity",
                 tooltip = "How visible the circle is.",
@@ -596,7 +596,7 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Only Show in Instances ---- Combat Only
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Only Show in Instances",
                 tooltip = "Shows it only in dungeons and raids.",
@@ -619,13 +619,13 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
         end -- close GCD Circle hidden-while-disabled gate
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
         -----------------------------------------------------------------------
         --  CAST BAR
         -----------------------------------------------------------------------
-        heading, height = W:SectionHeader(hostFrame, SECTION_CAST, cursorY)
+        heading, height = W:SectionHeader(parent, SECTION_CAST, cursorY)
         cursorY = cursorY - height
         -- As the GCD circle: a mover only while enabled and detached.
         CUI.BuildSectionUnlockJump(heading, {
@@ -639,7 +639,7 @@ CUI.AtOptionsLogin(function()
         })
 
         -- Enable Cast Bar Circle ---- Color (multiSwatch: custom left, class colored right)
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Enable Cast Bar Circle",
             tooltip = "Shows your cast progress as a circle at the cursor.",
@@ -784,7 +784,7 @@ CUI.AtOptionsLogin(function()
         -- (the toggle's DependentSetValue forces the rebuild on flips).
         if CastCfg().enabled then
             -- Ring Texture ---- Scale
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Ring Texture",
                 values = ringTexValues,
@@ -809,7 +809,7 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Circle Opacity ---- Attach to Cursor
-            row, height = W:DualRow(hostFrame, cursorY, {
+            row, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Circle Opacity",
                 tooltip = "How visible the circle is.",
@@ -834,7 +834,7 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Only Show in Instances ---- Combat Only
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Only Show in Instances",
                 tooltip = "Shows it only in dungeons and raids.",

@@ -13,7 +13,7 @@ if not mod then return end -- module disabled: no options page
 local CreateFrame = CUI._Pool.CreateFrame
 
 -- Shared, context-aware POWER section builder; mirrors the health one. ctx.cfg() -> power table (DB().primary Simple, per-spec override Advanced).
-function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
+function mod.ERB_BuildPowerSection(parent, cursorY, context)
     local environ = mod._CURB_OptEnv
     local DB, Pix, Refresh, GentleRefresh = environ.DB, environ.PP, environ.Refresh, environ.SmoothRefresh
     local RefreshPower, RebuildPower, AddFormBarBtn, AddFormTextBtn =
@@ -50,7 +50,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
     local powerDisTip = "Power Bar"
 
     local heading
-    heading, height = W:SectionHeader(hostFrame, "POWER BAR", cursorY)
+    heading, height = W:SectionHeader(parent, "POWER BAR", cursorY)
     cursorY = cursorY - height
     -- Move in Unlock Mode on the title; handed back so the page's preview eye sits after it.
     local unlockJump = CUI.BuildSectionUnlockJump(
@@ -61,7 +61,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
     local _advTop = cursorY -- content top; also used by the Simple override overlay
     -- Row 1: Show Power Bar | Orientation
     local powerEnableRow
-    powerEnableRow, height = W:DualRow(hostFrame, cursorY, {
+    powerEnableRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Power Bar",
         tooltip = "Shows a power bar.",
@@ -111,7 +111,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
         local phDis, phTip, phRaw = guard("Height")
         local pwDis, pwTip, pwRaw = guard("Width")
         local powerSizeRow
-        powerSizeRow, height = W:DualRow(hostFrame, cursorY, {
+        powerSizeRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Height",
             min = 1,
@@ -205,7 +205,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
             local texValues, texOrder = CUI.GetBorderTextureDropdown()
             local pwrBsRow
             pwrBsRow, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 CUI.BlizzStyle.Gate("resourcebars", {
                     type = "dropdown",
@@ -323,7 +323,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
                         end,
                     })
                     _, height = W:DualRow(
-                        hostFrame,
+                        parent,
                         cursorY,
                         CUI.BlizzStyle.Gate("resourcebars", ocfgL),
                         CUI.BlizzStyle.Gate("resourcebars", ocfgR)
@@ -764,7 +764,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
 
         -- Row 4: Opacity | Fill Color (gradient/custom/power-colored)
         local powerBorderRow
-        powerBorderRow, height = W:DualRow(hostFrame, cursorY, {
+        powerBorderRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Opacity",
             min = 0,
@@ -976,7 +976,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
         -- Out of Combat Opacity & Visibility cog: Fade Out of Combat dims the Power bar to this alpha out of combat (100 = no fade; ns.ResolveBarAlpha in UpdateVisibility, which reacts to combat). Show When Energy / Focus / Mana Missing show the bar at its normal opacity while that resource is below full, a rule-hidden bar and a faded one alike (ns.ERB_MissingWanted / ns.ERB_MissingLiftFloor, same pass); Mana also covers a WoW Forever druid's Mana Bar while Shapeshifted.
         if not CUI._prebuilding then
             local region = powerBorderRow._leftRegion
-            local rowList = {
+            local rows = {
                 {
                     type = "toggle",
                     label = "Fade Out of Combat",
@@ -1024,7 +1024,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
                     "Shows the Power bar while your energy is below full, even when its Visibility setting hides it."
             end
             if restLabel then
-                rowList[#rowList + 1] = {
+                rows[#rows + 1] = {
                     type = "toggle",
                     label = restLabel,
                     tooltip = restTip,
@@ -1046,7 +1046,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
                 or classTok == "EVOKER"
                 or (classTok == "HUNTER" and fv)
             then
-                rowList[#rowList + 1] = {
+                rows[#rows + 1] = {
                     type = "toggle",
                     label = "Show When Mana Missing",
                     tooltip = (fv and classTok == "DRUID")
@@ -1065,8 +1065,8 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
                     return rowCfg and not rowCfg.enabled
                 end,
                 disabledTooltip = powerDisTip,
-                title = (#rowList > 2) and "Out of Combat Opacity & Visibility" or "Out of Combat Opacity",
-                rows = rowList,
+                title = (#rows > 2) and "Out of Combat Opacity & Visibility" or "Out of Combat Opacity",
+                rows = rows,
             })
         end
 
@@ -1084,7 +1084,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
         end
 
         local powerTextSizeRow
-        powerTextSizeRow, height = W:DualRow(hostFrame, cursorY, {
+        powerTextSizeRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Power Text",
             tooltip = "How the power amount is written.",
@@ -1177,7 +1177,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
 
         -- Row 5: Text Size | Threshold & Hash Lines
         local powerColorRow
-        powerColorRow, height = W:DualRow(hostFrame, cursorY, {
+        powerColorRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Text Size",
             min = 8,
@@ -1244,7 +1244,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
             local powerSettingsBtn = BuildThresholdSettingsButton({
                 parentRgn = powerColorRow._rightRegion,
                 getBarData = function() return rowConf() end,
-                pageParent = hostFrame,
+                pageParent = parent,
                 pageTopY = _advTop,
                 pageBotY = function() return cursorY end,
                 refreshFn = function()
@@ -1318,7 +1318,7 @@ function mod.ERB_BuildPowerSection(hostFrame, cursorY, context)
     end -- close Power Bar hidden-while-disabled gate
 
     -- Simple page: cover these controls when the current spec overrides Power in Advanced, so edits here aren't silently ignored.
-    if not context.advanced then mod.ERB_SimpleOverrideOverlay(hostFrame, _advTop, cursorY, "primary") end
+    if not context.advanced then mod.ERB_SimpleOverrideOverlay(parent, _advTop, cursorY, "primary") end
 
     return cursorY, heading, powerEnableRow, unlockJump
 end

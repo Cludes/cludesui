@@ -47,7 +47,7 @@ local MINI_ENABLE_LABELS = {
 ---------------------------------------------------------------------------
 local function BuildMiniTextAndSize(
     W,
-    hostFrame,
+    parent,
     posY,
     unitSettings,
     unitName,
@@ -87,7 +87,7 @@ local function BuildMiniTextAndSize(
 
     -- DISPLAY
     local headerFrame
-    headerFrame, height = W:SectionHeader(hostFrame, "DISPLAY", posY)
+    headerFrame, height = W:SectionHeader(parent, "DISPLAY", posY)
     posY = posY - height
     -- The Move in Unlock Mode button on the frame's first section: its mover
     -- exists only for the CludesUI frame source, so the button explains
@@ -100,19 +100,19 @@ local function BuildMiniTextAndSize(
             return "This option requires the CludesUI Frame Source."
         end,
     })
-    posY = CUI.BlizzStyle.Note(hostFrame, posY, "unitframes")
+    posY = CUI.BlizzStyle.Note(parent, posY, "unitframes")
 
     -- Enable row (passed in from each builder)
     local enableRowFrame
     if enableRow then
-        enableRowFrame, height = enableRow(W, hostFrame, posY)
+        enableRowFrame, height = enableRow(W, parent, posY)
         posY = posY - height
     end
 
     -- If this unit isn't on the CludesUI frame, skip the (inapplicable)
     -- settings below and show a short notice instead.
     if enableRow and mod.GetUnitFrameSource(unitName) ~= "cui" then
-        posY = BuildInactiveNotice(hostFrame, posY, mod.GetUnitFrameSource(unitName))
+        posY = BuildInactiveNotice(parent, posY, mod.GetUnitFrameSource(unitName))
         return posY, headerFrame, nil, nil, nil, enableRowFrame
     end
 
@@ -173,7 +173,7 @@ local function BuildMiniTextAndSize(
             }
         end
         local barTexRow
-        barTexRow, height = W:DualRow(hostFrame, posY, {
+        barTexRow, height = W:DualRow(parent, posY, {
             type = "dropdown",
             text = "Bar Texture",
             values = mtVals,
@@ -279,7 +279,7 @@ local function BuildMiniTextAndSize(
     -- while the style reads Inherit. Full pairs, so Strata | Dark Mode below
     -- stays the section's last row.
     if unitName == "boss" then
-        posY = posY - mod.UF_BossFrameBorderRows(W, hostFrame, posY, unitSettings, RebuildAndReload)
+        posY = posY - mod.UF_BossFrameBorderRows(W, parent, posY, unitSettings, RebuildAndReload)
     end
 
     -- Dark Mode for this frame alone, as on the Main Frames page (unset follows the
@@ -314,7 +314,7 @@ local function BuildMiniTextAndSize(
         local bossStrataValues = CUI.FRAME_STRATA_LABELS
         local bossStrataOrder = CUI.FRAME_STRATA_ORDER_BASE
         local strataRow
-        strataRow, height = W:DualRow(hostFrame, posY, {
+        strataRow, height = W:DualRow(parent, posY, {
             type = "dropdown",
             text = "Strata",
             tooltip = "Overrides the Frame Strata set in the main frames for this frame only. Controls the order that overlapping frames display in; set higher to show above other frames.",
@@ -336,7 +336,7 @@ local function BuildMiniTextAndSize(
     -- their own Border Style | Border Size row above instead.
     if unitName ~= "boss" then
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             posY,
             CUI.BlizzStyle.Gate("unitframes", {
                 type = "slider",
@@ -364,17 +364,17 @@ local function BuildMiniTextAndSize(
         )
         posY = posY - height
         local darkRow
-        darkRow, height = W:DualRow(hostFrame, posY, darkCfg, CUI.BlankRowCfg())
+        darkRow, height = W:DualRow(parent, posY, darkCfg, CUI.BlankRowCfg())
         posY = posY - height
         LockDark(darkRow._leftRegion)
     end
 
     -- Optional extra rows after enable (e.g. portrait, cast icon, indicators)
-    if afterSizeRow then posY = afterSizeRow(W, hostFrame, posY) end
+    if afterSizeRow then posY = afterSizeRow(W, parent, posY) end
 
     -- HEALTH BAR section
     local textHeader
-    textHeader, height = W:SectionHeader(hostFrame, "HEALTH BAR", posY)
+    textHeader, height = W:SectionHeader(parent, "HEALTH BAR", posY)
     posY = posY - height
 
     -- Row 1: Bar Height + Bar Width
@@ -420,7 +420,7 @@ local function BuildMiniTextAndSize(
         })
     end
     sizeRow, height = W:DualRow(
-        hostFrame,
+        parent,
         posY,
         CUI.BlizzStyle.Gate("unitframes", {
             type = "slider",
@@ -540,7 +540,7 @@ local function BuildMiniTextAndSize(
         end
 
         local colorRow
-        colorRow, height = W:DualRow(hostFrame, posY, leftSlot2, rightSlot2)
+        colorRow, height = W:DualRow(parent, posY, leftSlot2, rightSlot2)
         posY = posY - height
 
         if bossUnit then
@@ -617,7 +617,7 @@ local function BuildMiniTextAndSize(
         end,
     }
     if unitName == "boss" then
-        _, height = W:DualRow(hostFrame, posY, smoothBarsWidget, reverseFillWidget)
+        _, height = W:DualRow(parent, posY, smoothBarsWidget, reverseFillWidget)
         posY = posY - height
     else
         -- Bar Background (opacity slider + inline color swatch) | Reverse Fill.
@@ -625,7 +625,7 @@ local function BuildMiniTextAndSize(
         -- variables -- same as the Boss frames and the runtime health bg, so
         -- no saved option changes.
         local bgRow
-        bgRow, height = W:DualRow(hostFrame, posY, {
+        bgRow, height = W:DualRow(parent, posY, {
             type = "slider",
             text = "Bar Background",
             tooltip = "How visible the bar's background is.",
@@ -688,7 +688,7 @@ local function BuildMiniTextAndSize(
     -- Vertical Fill swaps the fill AXIS (Reverse Fill above flips direction within
     -- it, so vertical+reverse fills top-to-bottom); own row since Reverse Fill's row is already full on both layouts.
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         posY,
         CUI.BlizzStyle.Gate("unitframes", {
             type = "toggle",
@@ -710,7 +710,7 @@ local function BuildMiniTextAndSize(
     -- offsets on a cog. The row is the preview level text's click target
     -- (stashed on the page: the boss targets table reads it).
     if unitName == "boss" and CUI.BlizzStyle.Get("unitframes") then
-        hostFrame._ufLevelRow, height = W:DualRow(hostFrame, posY, {
+        parent._ufLevelRow, height = W:DualRow(parent, posY, {
             type = "toggle",
             text = "Show Level",
             tooltip = "Shows the unit's level in the frame's level circle, as the default UI does.",
@@ -723,7 +723,7 @@ local function BuildMiniTextAndSize(
         }, { type = "label", text = "" })
         posY = posY - height
         if not CUI._prebuilding then
-            CUI.BuildInlineCog(hostFrame._ufLevelRow._leftRegion, {
+            CUI.BuildInlineCog(parent._ufLevelRow._leftRegion, {
                 disabled = function() return unitSettings.blizzShowLevel == false end,
                 disabledTooltip = "This option requires Show Level.",
                 title = "Level Text Settings",
@@ -1011,7 +1011,7 @@ local function BuildMiniTextAndSize(
         })
     end
     local textRow
-    posY, textRow = mod.UFO_BuildTextSlots(W, hostFrame, posY, {
+    posY, textRow = mod.UFO_BuildTextSlots(W, parent, posY, {
         slots = textSlots,
         values = healthTextValues,
         contentOrder = textSlots[1].cfg.order,
@@ -1027,13 +1027,13 @@ local function BuildMiniTextAndSize(
     -- a height of 0 effectively hides the bar.
     if options.hasPowerBar then
         local powerHeader
-        powerHeader, height = W:SectionHeader(hostFrame, "POWER BAR", posY)
+        powerHeader, height = W:SectionHeader(parent, "POWER BAR", posY)
         posY = posY - height
 
         -- Row 1: Power Bar Height (+ Reverse Fill cog) | Above Health Bar toggle
         local pwrRow1
         pwrRow1, height = W:DualRow(
-            hostFrame,
+            parent,
             posY,
             -- Blizzard Style: the stock track fixes height and spot; the
             -- Reverse Fill cog on this slot keeps working (keepRow).
@@ -1057,8 +1057,8 @@ local function BuildMiniTextAndSize(
         posY = posY - height
         -- Expose the Power Bar Height row + POWER BAR header so the boss
         -- preview's power-bar click overlay can scroll here.
-        hostFrame._powerHeaderFrame = powerHeader
-        hostFrame._powerHeightRow = pwrRow1
+        parent._powerHeaderFrame = powerHeader
+        parent._powerHeightRow = pwrRow1
         -- Reverse Fill cog on Power Bar Height (left) -- mirrors Main Frames.
         if not CUI._prebuilding then
             local region = pwrRow1._leftRegion
@@ -1079,7 +1079,7 @@ local function BuildMiniTextAndSize(
         -- Fill Color (opacity slider + power/custom fill swatches). Mirrors the
         -- Main Frames power bar; the opacity sliders replace the old plain ones.
         local pwrRow2
-        pwrRow2, height = W:DualRow(hostFrame, posY, {
+        pwrRow2, height = W:DualRow(parent, posY, {
             type = "slider",
             text = "Bar Background",
             tooltip = "How visible the power bar's background is.",
@@ -1212,7 +1212,7 @@ local function BuildMiniTextAndSize(
             -- The page stays, so the menu is rebuilt for Custom's pencil.
             mod.UFO_RefreshMenus(pwrTextRow and pwrTextRow._leftRegion)
         end
-        pwrTextRow, height = W:DualRow(hostFrame, posY, {
+        pwrTextRow, height = W:DualRow(parent, posY, {
             type = "dropdown",
             text = "Power Text",
             tooltip = "How the power amount is written.",
@@ -1258,7 +1258,7 @@ local function BuildMiniTextAndSize(
         posY = posY - height
         -- Expose the power-text row so the preview's power-text click overlay
         -- can scroll here (mirrors parent._powerHeightRow / _powerHeaderFrame).
-        hostFrame._powerTextRow = pwrTextRow
+        parent._powerTextRow = pwrTextRow
         if not CUI._prebuilding then
             mod.UFO_AddCustomFormatAccessor(
                 pwrTextRow._leftRegion,
@@ -1391,7 +1391,7 @@ local function BuildMiniTextAndSize(
 
         -- Power bar border size and color, matching Player/Target/Focus.
         local pwrBorderRow
-        pwrBorderRow, height = W:DualRow(hostFrame, posY, {
+        pwrBorderRow, height = W:DualRow(parent, posY, {
             type = "slider",
             text = "Border Size",
             min = 0,
@@ -1427,7 +1427,7 @@ local function BuildMiniTextAndSize(
     end
 
     -- Extra section rendered at the very bottom, below the Power Bar (boss "Indicators").
-    if options.afterPowerRow then posY = options.afterPowerRow(W, hostFrame, posY) end
+    if options.afterPowerRow then posY = options.afterPowerRow(W, parent, posY) end
 
     return posY, headerFrame, sizeRow, textHeader, textRow, enableRowFrame
 end
@@ -1444,7 +1444,7 @@ local function AttachPortraitSideCog(region, unitSettings, withArtStyle, unitNam
         environ.classThemeSubOrder,
         environ.classThemeSubValues
     local _, portraitShow
-    local rowList = {
+    local rows = {
         {
             type = "toggle",
             label = "Portrait on Right",
@@ -1457,7 +1457,7 @@ local function AttachPortraitSideCog(region, unitSettings, withArtStyle, unitNam
         },
     }
     if withArtStyle then
-        rowList[#rowList + 1] = {
+        rows[#rows + 1] = {
             type = "dropdown",
             label = "Art Style",
             values = { ["2d"] = "2D Portrait", ["class"] = "Class" },
@@ -1485,7 +1485,7 @@ local function AttachPortraitSideCog(region, unitSettings, withArtStyle, unitNam
                 ApplyPortraitArt()
             end,
         }
-        rowList[#rowList + 1] = {
+        rows[#rows + 1] = {
             type = "dropdown",
             label = "Class Style",
             values = classThemeSubValues,
@@ -1501,7 +1501,7 @@ local function AttachPortraitSideCog(region, unitSettings, withArtStyle, unitNam
             rawTooltip = true,
         }
         -- The Non-Player Portrait opt-in and its choice, as on the main frames.
-        rowList[#rowList + 1] = {
+        rows[#rows + 1] = {
             type = "toggle",
             label = "Custom Non-Player Portrait",
             tooltip = "Pick what NPCs show in Class art instead of their 2D portrait.",
@@ -1513,7 +1513,7 @@ local function AttachPortraitSideCog(region, unitSettings, withArtStyle, unitNam
         }
         -- No 3D here: a mini frame's fade never reaches a model (the
         -- runtime resolves a saved "3d" to 2D the same way).
-        rowList[#rowList + 1] = {
+        rows[#rows + 1] = {
             type = "dropdown",
             label = "Non-Player Portrait",
             values = { ["2d"] = "2D Portrait", ["none"] = "Nothing" },
@@ -1535,7 +1535,7 @@ local function AttachPortraitSideCog(region, unitSettings, withArtStyle, unitNam
         }
     end
     if unitName == "targettarget" or unitName == "boss" then
-        rowList[#rowList + 1] = {
+        rows[#rows + 1] = {
             type = "toggle",
             label = "Mirror Portrait",
             tooltip = "Mirrors playable-race portraits in 2D. Always flips class art horizontally.",
@@ -1565,7 +1565,7 @@ local function AttachPortraitSideCog(region, unitSettings, withArtStyle, unitNam
                 ApplyPortraitMirror()
             end,
         }
-        rowList[#rowList + 1] = {
+        rows[#rows + 1] = {
             type = "toggle",
             label = "Vertical Border Separator",
             tooltip = "Draws the selected border style between the attached portrait and the bars.",
@@ -1600,14 +1600,14 @@ local function AttachPortraitSideCog(region, unitSettings, withArtStyle, unitNam
             return unitSettings.showPortrait == false and not CUI.BlizzStyle.Get("unitframes")
         end,
         disabledTooltip = "Show Portrait",
-        rows = rowList,
+        rows = rows,
     })
 end
 
 -- Shared builder for the two independent mini frames (Target of Target,
 -- Focus Target). settingsTable/unitKey select which one; each renders its
 -- own single enable toggle + Show Portrait (right slot), Pet-style.
-function mod.UFO_BuildFoTToTOptions(W, hostFrame, posY, unitSettings, unitName)
+function mod.UFO_BuildFoTToTOptions(W, parent, posY, unitSettings, unitName)
     local environ = mod._UFO_OptEnv
     local AddFrameSourceCog, BuildApplyAllRow, MINI_GROUP_ORDER, AskReloadIfUnspawned =
         environ.AttachFrameSourceCog,
@@ -1620,7 +1620,7 @@ function mod.UFO_BuildFoTToTOptions(W, hostFrame, posY, unitSettings, unitName)
     local enableText = (unitName == "focustarget") and "Enable Focus Target" or "Enable Target of Target"
     local _, height
 
-    _, height = BuildApplyAllRow(hostFrame, posY, MINI_GROUP_ORDER, unitName, true)
+    _, height = BuildApplyAllRow(parent, posY, MINI_GROUP_ORDER, unitName, true)
     posY = posY - height
 
     local portraitLine
@@ -1678,32 +1678,32 @@ function mod.UFO_BuildFoTToTOptions(W, hostFrame, posY, unitSettings, unitName)
 
     local headerFrame, sizeRow, textHeader, textRow
     posY, headerFrame, sizeRow, textHeader, textRow =
-        BuildMiniTextAndSize(W, hostFrame, posY, unitSettings, unitName, enableRow)
+        BuildMiniTextAndSize(W, parent, posY, unitSettings, unitName, enableRow)
 
     -- Store click targets for hover highlight system
-    hostFrame._ufClickTargets = {
+    parent._ufClickTargets = {
         healthBar = { section = headerFrame, target = sizeRow },
         portrait = { section = headerFrame, target = portraitLine, slotSide = "right" },
         nameText = mod.UFO_TextClickTarget(
-            hostFrame,
+            parent,
             "leftText",
             textHeader or headerFrame,
             textRow or sizeRow
         ),
         healthText = mod.UFO_TextClickTarget(
-            hostFrame,
+            parent,
             "rightText",
             textHeader or headerFrame,
             textRow or sizeRow
         ),
         centerText = mod.UFO_TextClickTarget(
-            hostFrame,
+            parent,
             "centerText",
             textHeader or headerFrame,
             textRow or sizeRow
         ),
         extraText = mod.UFO_TextClickTarget(
-            hostFrame,
+            parent,
             "extraText",
             textHeader or headerFrame,
             textRow or sizeRow
@@ -1713,7 +1713,7 @@ function mod.UFO_BuildFoTToTOptions(W, hostFrame, posY, unitSettings, unitName)
     return abs(posY)
 end
 
-function mod.UFO_BuildPetOptions(W, hostFrame, posY)
+function mod.UFO_BuildPetOptions(W, parent, posY)
     local environ = mod._UFO_OptEnv
     local AddFrameSourceCog, BuildApplyAllRow, MINI_GROUP_ORDER, AskReloadIfUnspawned =
         environ.AttachFrameSourceCog,
@@ -1724,7 +1724,7 @@ function mod.UFO_BuildPetOptions(W, hostFrame, posY)
         environ.ReloadAndUpdate, environ.UpdatePreview, environ.abs, environ.db
     local _, height
 
-    _, height = BuildApplyAllRow(hostFrame, posY, MINI_GROUP_ORDER, "pet", true)
+    _, height = BuildApplyAllRow(parent, posY, MINI_GROUP_ORDER, "pet", true)
     posY = posY - height
 
     local portraitLine
@@ -1877,7 +1877,7 @@ function mod.UFO_BuildPetOptions(W, hostFrame, posY)
 
     local headerFrame, sizeRow, textHeader, textRow
     posY, headerFrame, sizeRow, textHeader, textRow =
-        BuildMiniTextAndSize(W, hostFrame, posY, saved.profile.pet, "pet", enableRow, nil, petOpts)
+        BuildMiniTextAndSize(W, parent, posY, saved.profile.pet, "pet", enableRow, nil, petOpts)
 
     -- BUFFS AND DEBUFFS, on the CludesUI pet frame only (an inactive frame
     -- shows the notice above instead). Location, size (Cropped Icons
@@ -1912,12 +1912,12 @@ function mod.UFO_BuildPetOptions(W, hostFrame, posY)
                 CUI:RefreshPage()
             end)
         end
-        auraHeader, height = W:SectionHeader(hostFrame, "BUFFS AND DEBUFFS", posY)
+        auraHeader, height = W:SectionHeader(parent, "BUFFS AND DEBUFFS", posY)
         posY = posY - height
 
         -- Buffs Location | Buff Size, then Debuffs Location | Debuff Size: the
         -- settings cog on each Location, the position cog on each Size.
-        buffRow, height = W:DualRow(hostFrame, posY, {
+        buffRow, height = W:DualRow(parent, posY, {
             type = "dropdown",
             text = "Buffs Location",
             values = environ.buffAnchorValues,
@@ -1940,7 +1940,7 @@ function mod.UFO_BuildPetOptions(W, hostFrame, posY)
             setValue = function(value) PSet("buffSize", value) end,
         })
         posY = posY - height
-        debuffRow, height = W:DualRow(hostFrame, posY, {
+        debuffRow, height = W:DualRow(parent, posY, {
             type = "dropdown",
             text = "Debuffs Location",
             values = environ.buffAnchorValues,
@@ -1966,7 +1966,7 @@ function mod.UFO_BuildPetOptions(W, hostFrame, posY)
         -- no pick follows. Every pick is stored, so it sticks when Copy Look
         -- From changes later.
         if anyOn() then
-            _, height = W:DualRow(hostFrame, posY, {
+            _, height = W:DualRow(parent, posY, {
                 type = "segmented",
                 text = "Copy Auras From",
                 tooltip = "The frame whose aura look the pet copies.",
@@ -2023,9 +2023,9 @@ function mod.UFO_BuildPetOptions(W, hostFrame, posY)
     if mod.GetUnitFrameSource("pet") == "cui" then
         local P = saved.profile.pet
         local function castOff() return P.showCastbar ~= true end
-        _, height = W:SectionHeader(hostFrame, "CAST BAR", posY)
+        _, height = W:SectionHeader(parent, "CAST BAR", posY)
         posY = posY - height
-        _, height = W:DualRow(hostFrame, posY, {
+        _, height = W:DualRow(parent, posY, {
             type = "toggle",
             text = "Show Cast Bar",
             tooltip = "Shows a cast bar for your pet's spells (e.g. Seduction). Turning it on needs a reload. Position it in Edit Layout.",
@@ -2060,7 +2060,7 @@ function mod.UFO_BuildPetOptions(W, hostFrame, posY)
             end,
         })
         posY = posY - height
-        _, height = W:DualRow(hostFrame, posY, {
+        _, height = W:DualRow(parent, posY, {
             type = "slider",
             text = "Cast Bar Height",
             min = 1,
@@ -2089,29 +2089,29 @@ function mod.UFO_BuildPetOptions(W, hostFrame, posY)
     end
 
     -- Store click targets for hover highlight system
-    hostFrame._ufClickTargets = {
+    parent._ufClickTargets = {
         healthBar = { section = headerFrame, target = sizeRow },
         portrait = { section = headerFrame, target = portraitLine, slotSide = "right" },
         nameText = mod.UFO_TextClickTarget(
-            hostFrame,
+            parent,
             "leftText",
             textHeader or headerFrame,
             textRow or sizeRow
         ),
         healthText = mod.UFO_TextClickTarget(
-            hostFrame,
+            parent,
             "rightText",
             textHeader or headerFrame,
             textRow or sizeRow
         ),
         centerText = mod.UFO_TextClickTarget(
-            hostFrame,
+            parent,
             "centerText",
             textHeader or headerFrame,
             textRow or sizeRow
         ),
         extraText = mod.UFO_TextClickTarget(
-            hostFrame,
+            parent,
             "extraText",
             textHeader or headerFrame,
             textRow or sizeRow
@@ -2122,15 +2122,15 @@ function mod.UFO_BuildPetOptions(W, hostFrame, posY)
     -- WoW Forever: the preview's power bar, power text and happiness icon
     -- (only once the sections exist: an inactive frame builds none).
     if happyRow then
-        local tg = hostFrame._ufClickTargets
+        local tg = parent._ufClickTargets
         if petPower then
             tg.powerBar = {
-                section = hostFrame._powerHeaderFrame,
-                target = hostFrame._powerHeightRow,
+                section = parent._powerHeaderFrame,
+                target = parent._powerHeightRow,
                 slotSide = "left",
             }
             tg.powerBarText =
-                { section = hostFrame._powerHeaderFrame, target = hostFrame._powerTextRow, slotSide = "left" }
+                { section = parent._powerHeaderFrame, target = parent._powerTextRow, slotSide = "left" }
         end
         tg.petHappiness = { section = happyHeader, target = happyRow, slotSide = "left" }
     end
@@ -2138,7 +2138,7 @@ function mod.UFO_BuildPetOptions(W, hostFrame, posY)
     return abs(posY)
 end
 
-function mod.UFO_BuildBossOptions(W, hostFrame, posY)
+function mod.UFO_BuildBossOptions(W, parent, posY)
     local environ = mod._UFO_OptEnv
     local AttachDebuffModeWarn, AddFrameSourceCog, DebuffModeDropdownCfg, Pix =
         environ.AttachDebuffModeWarn, environ.AttachFrameSourceCog, environ.DebuffModeDropdownCfg, environ.PP
@@ -2201,7 +2201,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
             or CUI.L("Activate Boss Preview")
     end
     local function BossFramesDisabled() return mod.GetUnitFrameSource("boss") ~= "cui" end
-    activateBtnFrame, height = W:WideButton(hostFrame, BossPreviewLabel(), posY, function()
+    activateBtnFrame, height = W:WideButton(parent, BossPreviewLabel(), posY, function()
         if BossFramesDisabled() then return end
         if not mod.SetBossPreview then return end
         mod.SetBossPreview(not mod._bossPreviewActive)
@@ -4475,7 +4475,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
 
     local headerFrame, sizeRow, textHeader, textRow
     posY, headerFrame, sizeRow, textHeader, textRow =
-        BuildMiniTextAndSize(W, hostFrame, posY, saved.profile.boss, "boss", enableRow, bossAfterSize, {
+        BuildMiniTextAndSize(W, parent, posY, saved.profile.boss, "boss", enableRow, bossAfterSize, {
             hasPowerBar = true,
             afterPowerRow = function(Ww, profile, rowY)
                 rowY = bossCastBar(Ww, profile, rowY)
@@ -4484,41 +4484,41 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
         })
 
     -- Store click targets for hover highlight system
-    hostFrame._ufClickTargets = {
+    parent._ufClickTargets = {
         -- Health bar -> Health Bar Height (sizeRow left, HEALTH BAR section);
         -- Power bar -> Power Bar Height (pwrRow1 left, POWER BAR section).
         healthBar = { section = textHeader or headerFrame, target = sizeRow, slotSide = "left" },
         powerBar = {
-            section = hostFrame._powerHeaderFrame or headerFrame,
-            target = hostFrame._powerHeightRow,
+            section = parent._powerHeaderFrame or headerFrame,
+            target = parent._powerHeightRow,
             slotSide = "left",
         },
         powerBarText = {
-            section = hostFrame._powerHeaderFrame or headerFrame,
-            target = hostFrame._powerTextRow,
+            section = parent._powerHeaderFrame or headerFrame,
+            target = parent._powerTextRow,
             slotSide = "left",
         },
         portrait = { section = headerFrame, target = portraitLine, slotSide = "right" },
         nameText = mod.UFO_TextClickTarget(
-            hostFrame,
+            parent,
             "leftText",
             textHeader or headerFrame,
             textRow or sizeRow
         ),
         healthText = mod.UFO_TextClickTarget(
-            hostFrame,
+            parent,
             "rightText",
             textHeader or headerFrame,
             textRow or sizeRow
         ),
         centerText = mod.UFO_TextClickTarget(
-            hostFrame,
+            parent,
             "centerText",
             textHeader or headerFrame,
             textRow or sizeRow
         ),
         extraText = mod.UFO_TextClickTarget(
-            hostFrame,
+            parent,
             "extraText",
             textHeader or headerFrame,
             textRow or sizeRow
@@ -4526,7 +4526,7 @@ function mod.UFO_BuildBossOptions(W, hostFrame, posY)
         -- Blizzard Style level number -> Show Level (+ its cog).
         levelText = {
             section = textHeader or headerFrame,
-            target = hostFrame._ufLevelRow,
+            target = parent._ufLevelRow,
             slotSide = "left",
         },
         -- Cast bar -> Cast Bar Height; spell icon -> Show Cast Icon. Both live

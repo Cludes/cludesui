@@ -259,12 +259,12 @@ local function StyleLock(desc)
 end
 
 -- DualRow half spec for the style dropdown.
-function GlowOpts.DropdownSpec(desc, textValue, tooltip)
+function GlowOpts.DropdownSpec(desc, text, tooltip)
     local values, sequence = GlowOpts.StyleValues(desc)
     local lockFn, lockTip, lockRaw = StyleLock(desc)
     return {
         type = "dropdown",
-        text = textValue or "Glow",
+        text = text or "Glow",
         values = values,
         order = sequence,
         tooltip = tooltip,
@@ -307,11 +307,11 @@ end
 -- Pixel Glow cog rows (Lines / Thickness / Speed / Background), plus the
 -- site's own extra rows. The Pixel Glow ones carry pixelRow (see PopupRows).
 local function CogRows(desc)
-    local rowList = {}
+    local rows = {}
     local caps = desc.caps or {}
     local notPixel = NotPixel(desc)
     if caps.params then
-        rowList[#rowList + 1] = {
+        rows[#rows + 1] = {
             type = "slider",
             label = "Lines",
             min = 2,
@@ -326,7 +326,7 @@ local function CogRows(desc)
             disabledTooltip = "Pixel Glow",
             pixelRow = true,
         }
-        rowList[#rowList + 1] = {
+        rows[#rows + 1] = {
             type = "slider",
             label = "Thickness",
             min = 1,
@@ -341,7 +341,7 @@ local function CogRows(desc)
             disabledTooltip = "Pixel Glow",
             pixelRow = true,
         }
-        rowList[#rowList + 1] = {
+        rows[#rows + 1] = {
             type = "slider",
             label = "Speed",
             min = 1,
@@ -358,7 +358,7 @@ local function CogRows(desc)
         }
     end
     if caps.bg then
-        rowList[#rowList + 1] = {
+        rows[#rows + 1] = {
             type = "toggle",
             label = "Background",
             get = function() return desc.get("bg") == true end,
@@ -370,7 +370,7 @@ local function CogRows(desc)
             disabledTooltip = "Pixel Glow",
             pixelRow = true,
         }
-        rowList[#rowList + 1] = {
+        rows[#rows + 1] = {
             type = "colorpicker",
             label = "Background Color",
             get = function()
@@ -388,10 +388,10 @@ local function CogRows(desc)
     end
     if desc.cogRows then
         for _, r in ipairs(desc.cogRows) do
-            rowList[#rowList + 1] = r
+            rows[#rows + 1] = r
         end
     end
-    return rowList
+    return rows
 end
 
 GlowOpts.CogRows = CogRows
@@ -466,10 +466,10 @@ end
 -- is picked (row.hidden: the popup swaps its rows as the style changes).
 function GlowOpts.PopupRows(desc, styleLabel, hidePixel)
     local values, sequence = GlowOpts.StyleValues(desc)
-    local rowList = {}
+    local rows = {}
     local off = function() return not GlowOpts.Renders(desc) end
     local lockFn, lockTip, lockRaw = StyleLock(desc)
-    rowList[#rowList + 1] = {
+    rows[#rows + 1] = {
         type = "dropdown",
         label = styleLabel or "Glow Style",
         values = values,
@@ -493,13 +493,13 @@ function GlowOpts.PopupRows(desc, styleLabel, hidePixel)
         end,
     }
     local caps = desc.caps or {}
-    if caps.mode then rowList[#rowList + 1] = ColorRow(desc, function() return off() or NoColor(desc) end) end
+    if caps.mode then rows[#rows + 1] = ColorRow(desc, function() return off() or NoColor(desc) end) end
     local notPixel = hidePixel and NotPixel(desc) or nil
     for _, r in ipairs(CogRows(desc)) do
         if notPixel and r.pixelRow then r.hidden = notPixel end
-        rowList[#rowList + 1] = r
+        rows[#rows + 1] = r
     end
-    return rowList
+    return rows
 end
 
 -- The Pixel Glow cog and the color swatches, chained left of the region's control (the cog closest).
@@ -559,13 +559,13 @@ function GlowOpts.AttachInline(region, desc, colorRgn)
     local colorInCog = desc.colorInCog and caps.mode
 
     local cog
-    local rowList = CogRows(desc)
-    if colorInCog then table.insert(rowList, 1, ColorRow(desc, colorOff)) end
-    if #rowList > 0 then
+    local rows = CogRows(desc)
+    if colorInCog then table.insert(rows, 1, ColorRow(desc, colorOff)) end
+    if #rows > 0 then
         local hasExtra = (desc.cogRows and #desc.cogRows > 0) or colorInCog
         cog = CUI.BuildInlineCog(region, {
             title = "Glow Settings",
-            rows = rowList,
+            rows = rows,
             captureRegion = region,
             disabled = function()
                 if off() then return true end
@@ -636,8 +636,8 @@ end
 -------------------------------------------------------------------------------
 local PREVIEW_ICON = 136197
 
-function GlowOpts.BuildPreview(hostFrame, desc, options)
-    if CUI._prebuilding or not hostFrame then return end
+function GlowOpts.BuildPreview(parent, desc, options)
+    if CUI._prebuilding or not parent then return end
     options = options or {}
     local Pix = CUI.PanelPP
     local isBar = options.bar
@@ -645,7 +645,7 @@ function GlowOpts.BuildPreview(hostFrame, desc, options)
     local wid = options.width or (isBar and 110 or 36)
     local height = options.height or (isBar and 16 or 36)
 
-    local frame = CreateFrame("Frame", nil, hostFrame)
+    local frame = CreateFrame("Frame", nil, parent)
     -- This build's dress of the preview: the descriptor keeps Refresh past later
     -- builds (desc._preview), which can dress these frames for another use.
     local dressGen = PoolGen(frame)
@@ -1169,8 +1169,8 @@ function CUI.BuildFilterSidebar(side, sideW, filters, opts)
                     placeholder = opts.renamePlaceholder(f),
                     confirmText = CUI.L("Rename"),
                     cancelText = CUI.L("Cancel"),
-                    onConfirm = function(textValue)
-                        opts.rename(f.id, textValue)
+                    onConfirm = function(text)
+                        opts.rename(f.id, text)
                         opts.rebuild()
                     end,
                 })
@@ -1184,8 +1184,8 @@ function CUI.BuildFilterSidebar(side, sideW, filters, opts)
             message = CUI.L("Name the new filter."),
             confirmText = CUI.L("Add"),
             cancelText = CUI.L("Cancel"),
-            onConfirm = function(textValue)
-                local f = opts.add((textValue and textValue ~= "" and textValue) or CUI.L("New Filter"))
+            onConfirm = function(text)
+                local f = opts.add((text and text ~= "" and text) or CUI.L("New Filter"))
                 if f then opts.onAdded(f.id) end
                 opts.rebuild()
             end,
@@ -1475,8 +1475,8 @@ function CUI.BuildFilterDetail(dialog, sideW, popupW, sel, opts)
                 placeholder = opts.renamePlaceholder,
                 confirmText = Loc("Rename"),
                 cancelText = Loc("Cancel"),
-                onConfirm = function(textValue)
-                    opts.rename(sel.id, textValue)
+                onConfirm = function(text)
+                    opts.rename(sel.id, text)
                     opts.rebuild()
                 end,
             })
@@ -1532,8 +1532,8 @@ function CUI.BuildFilterDetail(dialog, sideW, popupW, sel, opts)
             message = Loc("Enter the spell ID to add to this filter."),
             confirmText = Loc("Add"),
             cancelText = Loc("Cancel"),
-            onConfirm = function(textValue)
-                local id = tonumber(textValue or "")
+            onConfirm = function(text)
+                local id = tonumber(text or "")
                 if id then Added(opts.addTyped(id)) end
             end,
         })

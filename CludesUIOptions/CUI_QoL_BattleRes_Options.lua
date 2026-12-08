@@ -162,21 +162,21 @@ local function AttachToggleCog(region, title, labelText, get, set, offFn, offReq
     })
 end
 
-local function BuildBattleResPage(page, hostFrame, yOffset)
+local function BuildBattleResPage(page, parent, yOffset)
     local W = CUI.Widgets
     local Pix = CUI.PP
     local cursorY = yOffset
     local _, height, row
 
     if CUI.ClearContentHeader then CUI:ClearContentHeader() end
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     -- -- BATTLE RES ----------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "BATTLE RES", cursorY)
+    _, height = W:SectionHeader(parent, "BATTLE RES", cursorY)
     cursorY = cursorY - height
 
     -- Enable + Icon Size
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Enable BattleRes Icon",
         tooltip = "Shows an icon for the group's battle resurrections.",
@@ -203,7 +203,7 @@ local function BuildBattleResPage(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     -- Shape | Border Color
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Icon Shape",
         disabled = function() return ResCfg("visibility") == "NEVER" end,
@@ -223,7 +223,7 @@ local function BuildBattleResPage(page, hostFrame, yOffset)
 
     -- Border Size | Icon Zoom
     row, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         BorderSizeSliderCfg(
             ResCfg,
@@ -255,7 +255,7 @@ local function BuildBattleResPage(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     -- Duration Size | Count Size, each with inline cog (X/Y offsets)
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Duration Size",
         tooltip = "How big the duration text is.",
@@ -322,10 +322,10 @@ local function BuildBattleResPage(page, hostFrame, yOffset)
         _attachOffsetCog(row._rightRegion, "Count Position", "countOffsetX", "countOffsetY")
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
-    hostFrame:SetHeight(math.abs(cursorY - yOffset))
+    parent:SetHeight(math.abs(cursorY - yOffset))
 end
 
 _G._CUI_BuildBattleResPage = BuildBattleResPage
@@ -362,11 +362,11 @@ end
 
 -- Section-only builder for embedding in the Keys, Logs & Brez tab.
 -- Returns total height consumed.
-_G._CUI_BuildBattleResSection = function(hostFrame, yOffset, W, Pix)
+_G._CUI_BuildBattleResSection = function(parent, yOffset, W, Pix)
     local cursorY = yOffset
     local _, height, row, heading
 
-    heading, height = W:SectionHeader(hostFrame, "BATTLE RES", cursorY)
+    heading, height = W:SectionHeader(parent, "BATTLE RES", cursorY)
     cursorY = cursorY - height
     CUI.BuildSectionUnlockJump(heading, {
         key = "CUI_BattleRes",
@@ -381,21 +381,21 @@ _G._CUI_BuildBattleResSection = function(hostFrame, yOffset, W, Pix)
     -- pages and re-shows the wrapper without re-running this builder, so without it
     -- the preview would arm on the first visit only.
     if not CUI._prebuilding and _G._CUI_BattleRes_SetPreviewOwner then
-        _G._CUI_BattleRes_SetPreviewOwner((not PreviewHidden("brez")) and hostFrame or nil)
-        if not hostFrame._brPreviewHooked then
-            hostFrame._brPreviewHooked = true
-            hostFrame:HookScript("OnShow", function()
+        _G._CUI_BattleRes_SetPreviewOwner((not PreviewHidden("brez")) and parent or nil)
+        if not parent._brPreviewHooked then
+            parent._brPreviewHooked = true
+            parent:HookScript("OnShow", function()
                 if _G._CUI_BattleRes_SetPreviewOwner then
-                    _G._CUI_BattleRes_SetPreviewOwner((not PreviewHidden("brez")) and hostFrame or nil)
+                    _G._CUI_BattleRes_SetPreviewOwner((not PreviewHidden("brez")) and parent or nil)
                 end
             end)
-            hostFrame:HookScript("OnHide", function()
+            parent:HookScript("OnHide", function()
                 if _G._CUI_BattleRes_UpdateVisibility then _G._CUI_BattleRes_UpdateVisibility() end
             end)
         end
     end
 
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Enable BattleRes Icon",
         tooltip = "Shows an icon for the group's battle resurrections.",
@@ -432,7 +432,7 @@ _G._CUI_BuildBattleResSection = function(hostFrame, yOffset, W, Pix)
     -- Rows below are HIDDEN entirely while the icon is set to Never (the
     -- dropdown's DependentSetValue forces the rebuild on flips).
     if ResCfg("visibility") ~= "NEVER" then
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Icon Shape",
             disabled = ShowsText,
@@ -455,13 +455,13 @@ _G._CUI_BuildBattleResSection = function(hostFrame, yOffset, W, Pix)
                 "Show Battle Res preview",
                 "Hide Battle Res preview",
                 "_CUI_BattleRes_SetPreviewOwner",
-                hostFrame
+                parent
             )
         end
         cursorY = cursorY - height
 
         row, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             BorderSizeSliderCfg(ResCfg, Set, ApplyBattleRes, ShowsText, ICON_ROWS_TIP),
             {
@@ -486,7 +486,7 @@ _G._CUI_BuildBattleResSection = function(hostFrame, yOffset, W, Pix)
         )
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Duration Size",
             tooltip = "How big the duration text is.",
@@ -555,7 +555,7 @@ _G._CUI_BuildBattleResSection = function(hostFrame, yOffset, W, Pix)
         -- Display Style (icon vs text) + text-mode appearance. The count / timer
         -- color swatches sit inline on the dropdown, disabled outside text mode.
         local dispRow
-        dispRow, height = W:DualRow(hostFrame, cursorY, {
+        dispRow, height = W:DualRow(parent, cursorY, {
             type = "segmented",
             text = "Display Style",
             tooltip = "Show the tracker as the Rebirth icon or as a compact text line with charges and time until the next one.",
@@ -659,7 +659,7 @@ _G._CUI_BuildBattleResSection = function(hostFrame, yOffset, W, Pix)
                 ["thick"] = { text = "Thick Outline" },
             }
             local outlineOrder = { "__global", "none", "outline", "thick" }
-            row, height = W:DualRow(hostFrame, cursorY, {
+            row, height = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Font",
                 disabled = function() return not ShowsText() end,
@@ -682,7 +682,7 @@ _G._CUI_BuildBattleResSection = function(hostFrame, yOffset, W, Pix)
         end
     end -- close BattleRes hidden-while-Never gate
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     return math.abs(cursorY - yOffset)
@@ -800,11 +800,11 @@ end
 
 -- Section-only builder for embedding in the Keys, Logs & Brez tab, directly
 -- below the Battle Res section. Returns total height consumed.
-_G._CUI_BuildBloodlustSection = function(hostFrame, yOffset, W, Pix)
+_G._CUI_BuildBloodlustSection = function(parent, yOffset, W, Pix)
     local cursorY = yOffset
     local _, height, row, heading
 
-    heading, height = W:SectionHeader(hostFrame, "BLOODLUST TRACKER", cursorY)
+    heading, height = W:SectionHeader(parent, "BLOODLUST TRACKER", cursorY)
     cursorY = cursorY - height
     CUI.BuildSectionUnlockJump(heading, {
         key = "CUI_Bloodlust",
@@ -820,21 +820,21 @@ _G._CUI_BuildBloodlustSection = function(hostFrame, yOffset, W, Pix)
     -- pages and re-shows the wrapper without re-running this builder, so without it
     -- the preview would arm on the first visit only.
     if not CUI._prebuilding and _G._CUI_Bloodlust_SetPreviewOwner then
-        _G._CUI_Bloodlust_SetPreviewOwner((not PreviewHidden("lust")) and hostFrame or nil)
-        if not hostFrame._blPreviewHooked then
-            hostFrame._blPreviewHooked = true
-            hostFrame:HookScript("OnShow", function()
+        _G._CUI_Bloodlust_SetPreviewOwner((not PreviewHidden("lust")) and parent or nil)
+        if not parent._blPreviewHooked then
+            parent._blPreviewHooked = true
+            parent:HookScript("OnShow", function()
                 if _G._CUI_Bloodlust_SetPreviewOwner then
-                    _G._CUI_Bloodlust_SetPreviewOwner((not PreviewHidden("lust")) and hostFrame or nil)
+                    _G._CUI_Bloodlust_SetPreviewOwner((not PreviewHidden("lust")) and parent or nil)
                 end
             end)
-            hostFrame:HookScript("OnHide", function()
+            parent:HookScript("OnHide", function()
                 if _G._CUI_Bloodlust_UpdateVisibility then _G._CUI_Bloodlust_UpdateVisibility() end
             end)
         end
     end
 
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Enable Bloodlust Icon",
         tooltip = "Shows an icon while Bloodlust or a similar effect is on you.",
@@ -875,7 +875,7 @@ _G._CUI_BuildBloodlustSection = function(hostFrame, yOffset, W, Pix)
     -- Rows below are HIDDEN entirely while the icon is set to Never (the
     -- dropdown's DependentSetValue forces the rebuild on flips).
     if LustCfg("visibility") ~= "NEVER" then
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Icon Shape",
             values = SHAPE_VALUES,
@@ -897,12 +897,12 @@ _G._CUI_BuildBloodlustSection = function(hostFrame, yOffset, W, Pix)
                 "Show Bloodlust preview",
                 "Hide Bloodlust preview",
                 "_CUI_Bloodlust_SetPreviewOwner",
-                hostFrame
+                parent
             )
         end
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, BorderSizeSliderCfg(LustCfg, BL_Set, ApplyBloodlust), {
+        row, height = W:DualRow(parent, cursorY, BorderSizeSliderCfg(LustCfg, BL_Set, ApplyBloodlust), {
             type = "slider",
             text = "Icon Zoom",
             disabled = function()
@@ -922,7 +922,7 @@ _G._CUI_BuildBloodlustSection = function(hostFrame, yOffset, W, Pix)
         })
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Duration Size",
             tooltip = "How big the duration text is.",
@@ -1011,7 +1011,7 @@ _G._CUI_BuildBloodlustSection = function(hostFrame, yOffset, W, Pix)
             -- Toggle controls don't self-trigger a refresh pass (unlike sliders/
             -- dropdowns), so without the explicit RefreshPage() the Ready row below
             -- stays stale (not greyed/ungreyed) until something else repaints the page.
-            row, height = W:DualRow(hostFrame, cursorY, {
+            row, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Show Icon When Sated",
                 tooltip = "Show the Sated/Exhaustion lockout countdown on the icon.",
@@ -1053,7 +1053,7 @@ _G._CUI_BuildBloodlustSection = function(hostFrame, yOffset, W, Pix)
             -- disabled (not hidden) while Show Ready is off so the layout never
             -- reshuffles on the toggle.
             local function readyOff() return LustCfg("showReady") ~= true end
-            row, height = W:DualRow(hostFrame, cursorY, {
+            row, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Ready Size",
                 disabled = readyOff,
@@ -1124,7 +1124,7 @@ _G._CUI_BuildBloodlustSection = function(hostFrame, yOffset, W, Pix)
         end
     end -- close Bloodlust hidden-while-Never gate
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     return math.abs(cursorY - yOffset)

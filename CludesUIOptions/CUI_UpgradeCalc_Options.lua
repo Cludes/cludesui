@@ -22,13 +22,13 @@ local function CalcAddonDB()
     return CludesUIQoLDB.upgradeCalcOpts
 end
 
-local function BuildUpgradeCalcPage(page, hostFrame, yOffset)
+local function BuildUpgradeCalcPage(page, parent, yOffset)
     local W = CUI.Widgets
     local Pix = CUI.PanelPP
     local cursorY = yOffset
     local _, height
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     if CUI.ClearContentHeader then CUI:ClearContentHeader() end
 
@@ -45,10 +45,10 @@ local function BuildUpgradeCalcPage(page, hostFrame, yOffset)
         local BTN_H = 38
         local GAP = 40
         local ROW_H = BTN_H + 20
-        local row = CreateFrame("Frame", nil, hostFrame)
-        local totalW = hostFrame:GetWidth() - CUI.CONTENT_PAD * 2
+        local row = CreateFrame("Frame", nil, parent)
+        local totalW = parent:GetWidth() - CUI.CONTENT_PAD * 2
         Pix.Size(row, totalW, ROW_H)
-        Pix.Point(row, "TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
+        Pix.Point(row, "TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
 
         local openBtn = CreateFrame("Button", nil, row)
         Pix.Size(openBtn, BTN_W, BTN_H)
@@ -79,9 +79,9 @@ local function BuildUpgradeCalcPage(page, hostFrame, yOffset)
     -- Reposition hint
     do
         local fontFile = (CUI.GetFontPath()) or "Fonts\\FRIZQT__.TTF"
-        local infoFrame = CreateFrame("Frame", nil, hostFrame)
-        infoFrame:SetSize(hostFrame:GetWidth(), 20)
-        infoFrame:SetPoint("TOP", hostFrame, "TOP", 0, cursorY - 10)
+        local infoFrame = CreateFrame("Frame", nil, parent)
+        infoFrame:SetSize(parent:GetWidth(), 20)
+        infoFrame:SetPoint("TOP", parent, "TOP", 0, cursorY - 10)
         infoFrame._isSpacer = true
         local line1 = infoFrame:CreateFontString(nil, "OVERLAY")
         line1:SetFont(fontFile, 15, "")
@@ -95,11 +95,11 @@ local function BuildUpgradeCalcPage(page, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     --  DISPLAY
     ---------------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+    _, height = W:SectionHeader(parent, "DISPLAY", cursorY)
     cursorY = cursorY - height
 
     -- Row 1: Open with Character Sheet | Window Scale
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Open with Character Sheet",
         tooltip = "Automatically opens and closes the Upgrade Calculator when the Character Sheet is opened or closed.",
@@ -120,7 +120,7 @@ local function BuildUpgradeCalcPage(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     -- Row 2: Show Fully-Upgraded Items | Hide Crafted Items
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Fully-Upgraded Items",
         tooltip = "Show gear tiles for items already at their maximum item level.",
@@ -157,7 +157,7 @@ local function BuildUpgradeCalcPage(page, hostFrame, yOffset)
         { key = "Myth", label = "Myth" },
     }
 
-    local filterRow, filterRowH = W:DualRow(hostFrame, cursorY, {
+    local filterRow, filterRowH = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Slot Groups",
         values = { __placeholder = "..." },
@@ -223,7 +223,7 @@ local function BuildUpgradeCalcPage(page, hostFrame, yOffset)
     cursorY = cursorY - filterRowH
 
     -- Row 4: Show Earned/Cap Column | Show Still Available Column
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Earned / Cap Column",
         tooltip = "Show the seasonal Earned / Cap column in the crest table.",
@@ -263,7 +263,7 @@ local function BuildUpgradeCalcPage(page, hostFrame, yOffset)
         calcBtnCfg.disabledTooltip = "Character Sheet: Blizz Default"
         calcBtnCfg.requireState = "disabled"
     end
-    _, height = W:DualRow(hostFrame, cursorY, calcBtnCfg, {
+    _, height = W:DualRow(parent, cursorY, calcBtnCfg, {
         type = "toggle",
         text = "Open with Crest Upgrader",
         tooltip = "Automatically opens the Upgrade Calculator when the Crest Upgrade NPC window is opened.",
@@ -272,9 +272,9 @@ local function BuildUpgradeCalcPage(page, hostFrame, yOffset)
     })
     cursorY = cursorY - height
 
-    _, height = W:SectionHeader(hostFrame, "TOOLTIPS", cursorY)
+    _, height = W:SectionHeader(parent, "TOOLTIPS", cursorY)
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Enhanced Upgrade Tooltips",
         tooltip = "Replaces the Upgrade Level line with a colored rank, track and potential item-level range, including Ascension for eligible weapons, trinkets and necklaces. Shows the upgrade currency beside it while upgrades remain. Unmatched tracks keep Blizzard's text.",
@@ -286,10 +286,10 @@ local function BuildUpgradeCalcPage(page, hostFrame, yOffset)
     }, CUI.BlankRowCfg())
     cursorY = cursorY - height
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
-    hostFrame:SetHeight(math.abs(cursorY - yOffset))
+    parent:SetHeight(math.abs(cursorY - yOffset))
 
     return math.abs(cursorY)
 end

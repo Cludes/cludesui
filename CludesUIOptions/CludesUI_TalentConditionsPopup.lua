@@ -543,8 +543,8 @@ LayoutOffTree = function()
     local num = #offTree
     local height = POPUP_H
     if num > 0 then
-        local rowList = math.ceil(num / CHIP_COLS)
-        local stripH = OFF_LABEL_H + rowList * CHIP_H + (rowList - 1) * CHIP_GAP_Y
+        local rows = math.ceil(num / CHIP_COLS)
+        local stripH = OFF_LABEL_H + rows * CHIP_H + (rows - 1) * CHIP_GAP_Y
         height = POPUP_H + OFF_PAD + stripH
         offFrame:SetHeight(stripH)
         local accR, accG, accB = CUI.GetAccentColor()

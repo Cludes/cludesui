@@ -134,8 +134,8 @@ CUI.AtOptionsLogin(function()
     -- and the option axes are Show/Hide lanes of the same list now. Storage is
     -- unchanged, so nothing else in this module had to move. The right DualRow slot
     -- the old Visibility Options dropdown occupied is free.
-    local function BuildVisibilityRow(W, hostFrame, cursorY, getCfg, refreshFn, rightCfg)
-        local visRow, visH = CUI.BuildVisibilityRow(W, hostFrame, cursorY, {
+    local function BuildVisibilityRow(W, parent, cursorY, getCfg, refreshFn, rightCfg)
+        local visRow, visH = CUI.BuildVisibilityRow(W, parent, cursorY, {
             getStore = getCfg,
             legacyKey = "visibility",
             caps = { partyIncludesRaid = false, luaDragonriding = true },
@@ -163,19 +163,19 @@ CUI.AtOptionsLogin(function()
     -- first drag and kept here (never as a key on Blizzard's frame).
     local sizeDragOverlay
 
-    local function BuildMinimapPage(page, hostFrame, yOffset)
+    local function BuildMinimapPage(page, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
 
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
         CUI:ClearContentHeader()
 
         local heading
-        heading, height = W:SectionHeader(hostFrame, SECTION_MINIMAP, cursorY)
+        heading, height = W:SectionHeader(parent, SECTION_MINIMAP, cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(heading, { key = "EBS_Minimap" })
-        cursorY = CUI.BlizzStyle.Note(hostFrame, cursorY, "minimap")
+        cursorY = CUI.BlizzStyle.Note(parent, cursorY, "minimap")
 
         -- A square frame on the Forever client (the WoW Forever look's Forever
         -- Square, or Blizzard Style's Square in the slim line): the map renders
@@ -300,7 +300,7 @@ CUI.AtOptionsLogin(function()
             })
         end
         local visRow
-        height, visRow = BuildVisibilityRow(W, hostFrame, cursorY, MinimapDB, ApplyMinimap, shapeCfg)
+        height, visRow = BuildVisibilityRow(W, parent, cursorY, MinimapDB, ApplyMinimap, shapeCfg)
         cursorY = cursorY - height
         -- Inline cog on Visibility: Opacity of the shown map (showing and hiding stay
         -- with Visibility). Greyed while the map never shows; the checklist refreshes
@@ -339,7 +339,7 @@ CUI.AtOptionsLogin(function()
 
         -- Row 2: Size (+ Icon Size cog) | Interactable Button Size
         local sizeRow
-        sizeRow, height = W:DualRow(hostFrame, cursorY, {
+        sizeRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Size",
             min = 100,
@@ -427,7 +427,7 @@ CUI.AtOptionsLogin(function()
         local texValues, texOrder = CUI.GetBorderTextureDropdown()
         local borderRow
         borderRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.BlizzStyle.Gate("minimap", {
                 type = "dropdown",
@@ -546,7 +546,7 @@ CUI.AtOptionsLogin(function()
                     apply = ApplyMinimap,
                 })
                 _, height = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     CUI.BlizzStyle.Gate("minimap", ocfgL),
                     CUI.BlizzStyle.Gate("minimap", ocfgR)
@@ -773,7 +773,7 @@ CUI.AtOptionsLogin(function()
         -- Reset Zoom (+ seconds) | Rotate Minimap. Off (default) keeps the
         -- rotateMinimap CVar at 0; on sets it to 1 (enforced in ApplyMinimap).
         local fmRow
-        fmRow, height = W:DualRow(hostFrame, cursorY, {
+        fmRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Reset Zoom",
             min = 0,
@@ -825,7 +825,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - 10
 
         -- MINIMAP & QOL BUTTONS section header
-        _, height = W:SectionHeader(hostFrame, "MINIMAP & QOL BUTTONS", cursorY)
+        _, height = W:SectionHeader(parent, "MINIMAP & QOL BUTTONS", cursorY)
         cursorY = cursorY - height
 
         -- Ungroup Minimap Buttons | In-Group Button Size
@@ -838,7 +838,7 @@ CUI.AtOptionsLogin(function()
             return num < 2
         end
         local ungroupRow
-        ungroupRow, height = W:DualRow(hostFrame, cursorY, {
+        ungroupRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Ungroup Minimap Buttons",
             tooltip = "Shows addon buttons around the minimap instead of in one group.",
@@ -962,7 +962,7 @@ CUI.AtOptionsLogin(function()
 
         -- Show Extra Buttons (checkbox dropdown with drag-to-reorder)
         local extraBtnRow
-        extraBtnRow, height = W:DualRow(hostFrame, cursorY, {
+        extraBtnRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Show Extra Buttons",
             tooltip = "Shows extra buttons beside the minimap.",
@@ -1097,15 +1097,15 @@ CUI.AtOptionsLogin(function()
             end,
         }
         if CUI.IS_FOREVER then
-            _, height = W:DualRow(hostFrame, cursorY, middleClickCfg, { type = "label", text = "" })
+            _, height = W:DualRow(parent, cursorY, middleClickCfg, { type = "label", text = "" })
         else
-            _, height = W:DualRow(hostFrame, cursorY, portalsScaleCfg, middleClickCfg)
+            _, height = W:DualRow(parent, cursorY, portalsScaleCfg, middleClickCfg)
         end
         cursorY = cursorY - height
 
         -- Friends Tooltip Cap (+ cog: Show Notes) | Custom Tooltip Size
         local friendsCapRow
-        friendsCapRow, height = W:DualRow(hostFrame, cursorY, {
+        friendsCapRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Friends Tooltip Cap",
             min = 0,
@@ -1178,7 +1178,7 @@ CUI.AtOptionsLogin(function()
 
         -- Button Row Position (+ spacing cog) | Free Move Buttons (+ cog: Button Backgrounds; "Reset" link)
         local btnRowRow
-        btnRowRow, height = W:DualRow(hostFrame, cursorY, {
+        btnRowRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Button Row Position",
             tooltip = "Which minimap corner the button row builds out from and the direction it grows.",
@@ -1297,7 +1297,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - 10
 
         -- BLIZZARD ELEMENTS section header
-        _, height = W:SectionHeader(hostFrame, "BLIZZARD ELEMENTS", cursorY)
+        _, height = W:SectionHeader(parent, "BLIZZARD ELEMENTS", cursorY)
         cursorY = cursorY - height
 
         -- Show Omnium Folio (expansion landing page button) | inline X/Y cog
@@ -1313,7 +1313,7 @@ CUI.AtOptionsLogin(function()
                 return "always"
             end
             local omniumRow
-            omniumRow, height = W:DualRow(hostFrame, cursorY, {
+            omniumRow, height = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Show Omnium Folio",
                 tooltip = "Show the expansion landing page (Omnium Folio) button on the minimap. Use the cog to choose its corner and nudge its position.",
@@ -1404,7 +1404,7 @@ CUI.AtOptionsLogin(function()
             return (mapDB and mapDB.hideAddonCompartment) or false
         end
         local compartmentRow
-        compartmentRow, height = W:DualRow(hostFrame, cursorY, {
+        compartmentRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Addon Compartment",
             tooltip = "Show Blizzard's addon compartment button on the minimap. Use the cog to choose its corner and nudge its position.",
@@ -1502,7 +1502,7 @@ CUI.AtOptionsLogin(function()
             { key = "zoom", label = "Zoom +/- Icons", hideKey = "hideZoomButtons" },
         }
         local blizzRow
-        blizzRow, height = W:DualRow(hostFrame, cursorY, {
+        blizzRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Show Blizzard Elements",
             tooltip = "Shows the game's own minimap buttons.",
@@ -1569,7 +1569,7 @@ CUI.AtOptionsLogin(function()
         -- Element Row Position (+ spacing cog) | (empty)
         local elRowRow
         elRowRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             -- Blizzard Style lays the elements out round the stock top bar.
             Gate({
@@ -1661,7 +1661,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - 10
 
         -- TEXT section header
-        _, height = W:SectionHeader(hostFrame, "TEXT", cursorY)
+        _, height = W:SectionHeader(parent, "TEXT", cursorY)
         cursorY = cursorY - height
 
         -- Shared anchor-position choices (clock, zone text, coordinates)
@@ -1702,7 +1702,7 @@ CUI.AtOptionsLogin(function()
             return (mapDB.clockInside == false) and "edge" or "inside"
         end
         local clockRow
-        clockRow, height = W:DualRow(hostFrame, cursorY, {
+        clockRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Clock Style",
             tooltip = "How the clock shows the time.",
@@ -1772,7 +1772,7 @@ CUI.AtOptionsLogin(function()
         end
         local zoneRow
         zoneRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "dropdown",
@@ -1865,7 +1865,7 @@ CUI.AtOptionsLogin(function()
             return mapDB.coordsMode or (mapDB.coordsBelow and "always") or "always"
         end
         local coordsRow
-        coordsRow, height = W:DualRow(hostFrame, cursorY, {
+        coordsRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Show Coordinates",
             tooltip = "Shows your map coordinates.",
@@ -1942,7 +1942,7 @@ CUI.AtOptionsLogin(function()
             return not (mapDB and mapDB.showFPS)
         end
         local fpsRow
-        fpsRow, height = W:DualRow(hostFrame, cursorY, {
+        fpsRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show FPS/MS",
             tooltip = "Shows frames per second and latency.",
@@ -2036,7 +2036,7 @@ CUI.AtOptionsLogin(function()
             HOVER_TT_VALUES.vault = nil
             HOVER_TT_ORDER = { "none", "lockouts" }
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Show on FPS/MS Hover",
             tooltip = "What hovering the FPS text shows.",
@@ -2079,7 +2079,7 @@ CUI.AtOptionsLogin(function()
             return (mapDB and mapDB.diffTextEnabled) or false
         end
         local diffRow
-        diffRow, height = W:DualRow(hostFrame, cursorY, {
+        diffRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Instance Difficulty as Text",
             tooltip = "Writes the instance difficulty instead of showing its icon.",
@@ -2148,7 +2148,7 @@ CUI.AtOptionsLogin(function()
             },
         }
         local accentRow
-        accentRow, height = W:DualRow(hostFrame, cursorY, {
+        accentRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Accented Text",
             values = { ["_placeholder"] = "..." },
@@ -2290,8 +2290,8 @@ CUI.AtOptionsLogin(function()
         title = "Minimap",
         description = "Custom minimap skin and layout.",
         pages = { "Minimap" },
-        buildPage = function(page, hostFrame, yOffset)
-            if page == "Minimap" then return BuildMinimapPage(page, hostFrame, yOffset) end
+        buildPage = function(page, parent, yOffset)
+            if page == "Minimap" then return BuildMinimapPage(page, parent, yOffset) end
         end,
         onReset = function()
             if _G._CUMM_DB and _G._CUMM_DB.ResetProfile then _G._CUMM_DB:ResetProfile() end

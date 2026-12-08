@@ -804,8 +804,8 @@ local function Canon(text)
     )
 end
 
-function B.ParseLine(textValue)
-    local text = strtrim(textValue)
+function B.ParseLine(line)
+    local text = strtrim(line)
     local l
     local cmd, rest = text:match("^(/%S+)%s*(.*)$")
     if cmd then
@@ -844,7 +844,7 @@ function B.ParseLine(textValue)
         end
     end
     local lt = l and B.LineText(l)
-    if not l or (lt ~= textValue and Canon(lt) ~= Canon(text)) then l = B.NewLine("raw", textValue) end
+    if not l or (lt ~= line and Canon(lt) ~= Canon(text)) then l = B.NewLine("raw", line) end
     return l
 end
 

@@ -7,7 +7,7 @@ local CUI = CludesUI
 -------------------------------------------------------------------------------
 if not CUI._ModuleNS["CludesUIForeverEssentials"] then return end
 
-function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
+function _G._CUI_BuildForeverTradePage(_, parent, yOffset)
     local W = CUI.Widgets
     local cursorY = yOffset
     local _, height, heading
@@ -24,9 +24,9 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             PF.Cfg()[key] = val
             PF.Apply()
         end
-        _, height = W:SectionHeader(hostFrame, "PROFESSIONS", cursorY)
+        _, height = W:SectionHeader(parent, "PROFESSIONS", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Professions",
             tooltip = "A window (/cprof) for each of your professions: the next rank and where to get it, the recipes you know that still give skill, and every recipe you have not learned with where it comes from. Open your profession window once so it knows what you have learned.",
@@ -42,7 +42,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             onClick = function() PF.Open() end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Next Rank Alert",
             disabled = pOff,
@@ -59,7 +59,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         })
         cursorY = cursorY - height
         if CUI._ReagentUses then
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Reagent Uses on Tooltips",
                 tooltip = "An item's tooltip names the recipes you know that use it. Open each of your profession windows once so it knows your recipes.",
@@ -71,7 +71,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             }, { type = "label", text = "" })
             cursorY = cursorY - height
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Recipe Window",
             disabled = pOff,
@@ -87,7 +87,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             setValue = function(val) Set("skillUpChances", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Skill-up Levels",
             disabled = function() return pOff() or not PF.Get("craftWindow") end,
@@ -103,7 +103,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             setValue = function(val) Set("altProfessions", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Craft Orders",
             disabled = function() return pOff() or not PF.Get("craftWindow") end,
@@ -119,7 +119,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             setValue = function(val) Set("skillUpPlan", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Craft Profit",
             disabled = function() return pOff() or not PF.Get("craftWindow") end,
@@ -135,7 +135,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             setValue = function(val) Set("disenchant", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Disenchant on Tooltips",
             disabled = function() return pOff() or not PF.Get("disenchant") end,
@@ -159,11 +159,11 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
     local PC = CUI._ProfessionCooldowns
     if PC then
         local function pcOff() return not PC.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "PROFESSION COOLDOWNS", cursorY)
+        _, height = W:SectionHeader(parent, "PROFESSION COOLDOWNS", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Profession Cooldowns",
             tooltip = "Remembers your long profession cooldowns (transmutes, Mooncloth and the like) per character as you use them, so /ccd shows when each is ready on all your characters.",
@@ -181,7 +181,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             setValue = function(val) PC.Cfg().remindAtLogin = val and true or false end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "All Characters",
             buttonText = "Show",
@@ -210,11 +210,11 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             MK.Cfg()[key] = val
             MK.Apply()
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "THE MARKET", cursorY)
+        _, height = W:SectionHeader(parent, "THE MARKET", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Auction Prices",
             tooltip = function()
@@ -232,7 +232,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             setValue = function(val) Set("tooltip", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Scan on Opening",
             disabled = mOff,
@@ -248,7 +248,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             setValue = function(val) Set("capture", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Market Panel",
             disabled = mOff,
@@ -264,7 +264,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             setValue = function(val) Set("undercutAlert", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Shopping Tab",
             disabled = function() return mOff() or not MK.Get("panel") end,
@@ -280,10 +280,10 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local MA = CUI._MailAlts
     if MA then
-        local function Tog(key, textValue, tipText)
+        local function Tog(key, text, tipText)
             return {
                 type = "toggle",
-                text = textValue,
+                text = text,
                 tooltip = tipText,
                 getValue = function() return MA.Get(key) end,
                 setValue = function(val)
@@ -292,12 +292,12 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
                 end,
             }
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "MAIL AND ALTS", cursorY)
+        _, height = W:SectionHeader(parent, "MAIL AND ALTS", cursorY)
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog(
                 "altCounts",
@@ -312,7 +312,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog(
                 "quickAttach",
@@ -326,7 +326,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             )
         )
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Forget a Character",
             buttonText = "Forget",
@@ -351,11 +351,11 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local TN = CUI._TradeNote
     if TN then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "TRADING", cursorY)
+        _, height = W:SectionHeader(parent, "TRADING", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Trade Partner Note",
             tooltip = "When a trade window opens, a chat line names who you are trading with, with their level, class and guild.",
@@ -373,11 +373,11 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local KV = CUI._KnownAtVendor
     if KV then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "VENDORS", cursorY)
+        _, height = W:SectionHeader(parent, "VENDORS", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Tint Known Items",
             tooltip = "On a vendor, recipes and anything else you already know are tinted green, so you never buy them twice.",
@@ -413,16 +413,16 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         })
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
-    heading, height = W:SectionHeader(hostFrame, "JUNK ITEMS", cursorY)
+    heading, height = W:SectionHeader(parent, "JUNK ITEMS", cursorY)
     cursorY = cursorY - height
     CUI.BuildSectionUnlockJump(
         heading,
         { key = "CUI_JunkList", disabled = junkOff, disabledTooltip = "Junk Items Window" }
     )
 
-    _, height = CUI.BuildVisibilityRow(W, hostFrame, cursorY, {
+    _, height = CUI.BuildVisibilityRow(W, parent, cursorY, {
         leftCfg = {
             type = "toggle",
             text = "Junk Items Window",
@@ -447,7 +447,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         -- both lists stop at Uncommon.
         local qualityValues, qualityOrder = _G._CUI_ItemQualityValues(Enum.ItemQuality.Uncommon)
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Items Shown",
             min = 1,
@@ -468,7 +468,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Delete Without Confirming",
             values = qualityValues,
@@ -486,7 +486,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Icon Size",
             min = 16,
@@ -508,7 +508,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Price Position",
             tooltip = "Where each item's price sits: below or above its icon.",
@@ -527,7 +527,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
 
         -- Only Show When Bag Space Is Low (its threshold in the cog) | Use Auctionator Prices
         local lowRow
-        lowRow, height = W:DualRow(hostFrame, cursorY, {
+        lowRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Only Show When Bag Space Is Low",
             tooltip = "Shows the window only while few bag slots are free. Use the cog to set how few.",
@@ -572,16 +572,16 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local BS = CUI._BagSpace
     if BS then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "BAG SPACE", cursorY)
+        heading, height = W:SectionHeader(parent, "BAG SPACE", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(heading, {
             key = "CUI_BagSpace",
             disabled = function() return not BS.Get("enabled") end,
             disabledTooltip = "Bag Space",
         })
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Bag Space",
             tooltip = "Free bag slots on screen, amber when nearly full and red when full. Hover it for the cheapest items you carry; click it to open your bags.",
@@ -614,20 +614,20 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             f.Cfg()[key] = val
             if f.Apply then f.Apply() end
         end
-        local function Tog(f, key, textValue, tipText, off)
+        local function Tog(f, key, text, tipText, off)
             return {
                 type = "toggle",
-                text = textValue,
+                text = text,
                 tooltip = tipText,
                 disabled = off,
                 getValue = function() return f.Get(key) end,
                 setValue = function(val) Set(f, key, val and true or false) end,
             }
         end
-        local function Num(f, key, textValue, min, max, step, off)
+        local function Num(f, key, text, min, max, step, off)
             return {
                 type = "slider",
-                text = textValue,
+                text = text,
                 min = min,
                 max = max,
                 step = step,
@@ -638,16 +638,16 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             }
         end
         local function rsOff() return not rs.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "RESTOCK REMINDER", cursorY)
+        heading, height = W:SectionHeader(parent, "RESTOCK REMINDER", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
             { key = "CUI_Restock", disabled = rsOff, disabledTooltip = "Restock Reminder" }
         )
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog(
                 rs,
@@ -665,28 +665,28 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog(rs, "reagents", "Class Reagents", "Warns when you run low on the reagents your class spells use.", rsOff),
             Tog(rs, "ammo", "Ammo (thrown, arrows, shot)", "Warns when your arrows, shot or thrown weapons run low.", rsOff)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Num(rs, "ammoTarget", "Ammo to Carry", 50, 4000, 50, rsOff),
             Tog(rs, "food", "Food & Drink", "Warriors and rogues do not need drink.", rsOff)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Num(rs, "foodBelow", "Food & Drink Below", 1, 40, 1, rsOff),
             Tog(rs, "vendor", "Junk & Full Bags", "Adds junk to sell and nearly full bags to the list.", rsOff)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Num(rs, "foodMinLevel", "Food Minimum Level", 0, 60, 1, rsOff),
             Num(rs, "foodMaxLevel", "Food Maximum Level", 0, 60, 1, rsOff)
@@ -694,7 +694,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         cursorY = cursorY - height
         if rs.Class == "HUNTER" then
             _, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 Tog(
                     rs,
@@ -708,7 +708,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             cursorY = cursorY - height
         end
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Num(rs, "bagsBelow", "Free Slots Below", 1, 20, 1, rsOff),
             Num(rs, "size", "Text Size", 10, 32, 1, rsOff)
@@ -736,13 +736,13 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
                     end,
                 }
             end
-            _, height = W:DualRow(hostFrame, cursorY, Carry(reagents[idx]), Carry(reagents[idx + 1]))
+            _, height = W:DualRow(parent, cursorY, Carry(reagents[idx]), Carry(reagents[idx + 1]))
             cursorY = cursorY - height
         end
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "OTHER REMINDERS", cursorY)
+        heading, height = W:SectionHeader(parent, "OTHER REMINDERS", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(heading, {
             key = "CUI_GearReminders",
@@ -750,7 +750,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             disabledTooltip = "Gear Reminders",
         })
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog(
                 lk,
@@ -767,7 +767,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog(
                 gr,
@@ -778,7 +778,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             Tog(gr, "pole", "Fishing Pole Reminder", "An icon while you have a fishing pole equipped.")
         )
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Fishing Pole Shows In",
             tooltip = "Where the fishing pole icon shows: everywhere, or only in dungeons and raids.",
@@ -800,9 +800,9 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         FI.Apply()
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
-    heading, height = W:SectionHeader(hostFrame, "FISHING", cursorY)
+    heading, height = W:SectionHeader(parent, "FISHING", cursorY)
     cursorY = cursorY - height
     -- The Bobber Indicator's mover exists only while the indicator can show:
     -- the Fishing Key bound with Reel In and Bobber Indicator on (the cog's
@@ -819,7 +819,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
 
     -- Fishing Key (keybind, its options in the cog) | Double-Click to Cast
     local fishKeyRow
-    fishKeyRow, height = W:DualRow(hostFrame, cursorY, {
+    fishKeyRow, height = W:DualRow(parent, cursorY, {
         type = "label",
         text = "Fishing Key",
         tooltip = "One key casts your line, equipping your best fishing pole first. Use the cog for reeling in, the bobber indicator and lures.",
@@ -905,7 +905,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         })
     end
 
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Fishing Sounds",
         tooltip = "While you fish: music and ambience down, effects up, sound on in the background.",
@@ -929,23 +929,23 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             GL.Apply()
             if refresh then CUI:RefreshPage() end
         end
-        local function Tog(key, textValue, tipText, off, refresh)
+        local function Tog(key, text, tipText, off, refresh)
             return {
                 type = "toggle",
-                text = textValue,
+                text = text,
                 tooltip = tipText,
                 disabled = off,
                 getValue = function() return GL.Get(key) == true end,
                 setValue = function(val) GLSet(key, val and true or false, refresh) end,
             }
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "GLIMMER", cursorY)
+        _, height = W:SectionHeader(parent, "GLIMMER", cursorY)
         cursorY = cursorY - height
         local lookRow
         lookRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog(
                 "enabled",
@@ -1046,7 +1046,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
                 return Tog(key, NAMES[key], nil, glOff)
             end
             local catRow
-            catRow, height = W:DualRow(hostFrame, cursorY, Cat(cats[idx]), Cat(cats[idx + 1]))
+            catRow, height = W:DualRow(parent, cursorY, Cat(cats[idx]), Cat(cats[idx + 1]))
             cursorY = cursorY - height
             if not CUI._prebuilding then
                 for side, key in pairs({ _leftRegion = cats[idx], _rightRegion = cats[idx + 1] }) do
@@ -1065,7 +1065,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
             end
         end
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog(
                 "minimapIcons",
@@ -1082,7 +1082,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog("myProfessions", "Only My Gathering Skills", "Minimap spots only for Herbalism or Mining you have.", glOff),
             {
@@ -1099,7 +1099,7 @@ function _G._CUI_BuildForeverTradePage(_, hostFrame, yOffset)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog(
                 "route",

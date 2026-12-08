@@ -85,7 +85,7 @@ end
 -- by class token, for the session (the player's starts expanded).
 local addedDebuff
 local debuffColorOpen = {}
-function mod.NP_BuildDebuffColorsOptions(hostFrame, cursorY)
+function mod.NP_BuildDebuffColorsOptions(parent, cursorY)
     local DC = mod.DebuffColorKit
     if not DC then return cursorY end
     local W = CUI.Widgets
@@ -360,9 +360,9 @@ function mod.NP_BuildDebuffColorsOptions(hostFrame, cursorY)
         return true
     end
     local _, height, modeRow
-    _, height = W:SectionHeader(hostFrame, "DEBUFF BASED NAMEPLATE COLORING", cursorY)
+    _, height = W:SectionHeader(parent, "DEBUFF BASED NAMEPLATE COLORING", cursorY)
     cursorY = cursorY - height
-    modeRow, height = W:DualRow(hostFrame, cursorY, {
+    modeRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Debuff Coloring",
         values = {
@@ -438,7 +438,7 @@ function mod.NP_BuildDebuffColorsOptions(hostFrame, cursorY)
     -- the health bar's own).
     if Mode() == "texture" then
         local environ = mod._NPO_OptEnv
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Texture",
             values = environ.hbtValues,
@@ -456,7 +456,7 @@ function mod.NP_BuildDebuffColorsOptions(hostFrame, cursorY)
     -- Section gate: the rows below exist only while Debuff Coloring is on (the
     -- dropdown's SectionToggleSetValue rebuilds the page).
     if Off() then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
         return cursorY
     end
@@ -584,8 +584,8 @@ function mod.NP_BuildDebuffColorsOptions(hostFrame, cursorY)
                     message = "Enter the debuff's spell ID.",
                     placeholder = "Spell ID",
                     maxLetters = 10,
-                    onConfirm = function(textValue)
-                        local value = DC.SpellID((textValue or ""):match("^%s*(%d+)%s*$"))
+                    onConfirm = function(text)
+                        local value = DC.SpellID((text or ""):match("^%s*(%d+)%s*$"))
                         if not (value and C_Spell and C_Spell.GetSpellInfo(value)) then
                             CUI.PrintError(CUI.L("Enter a valid debuff spell ID."))
                             return
@@ -978,7 +978,7 @@ function mod.NP_BuildDebuffColorsOptions(hostFrame, cursorY)
     local function ClassRows(classFile, singles, combos, cy)
         local titles, ch
         titles, ch = W:DualRow(
-            hostFrame,
+            parent,
             cy,
             { type = "label", text = "DEBUFFS", tooltip = SINGLE_TIP },
             { type = "label", text = "COMBOS", tooltip = COMBO_TIP }
@@ -1003,7 +1003,7 @@ function mod.NP_BuildDebuffColorsOptions(hostFrame, cursorY)
         for keyName = 1, math.max(#leftX, #right) do
             local l, r = leftX[keyName], right[keyName]
             local row
-            row, ch = W:DualRow(hostFrame, cy, CellCfg(l), CellCfg(r))
+            row, ch = W:DualRow(parent, cy, CellCfg(l), CellCfg(r))
             cy = cy - ch
             CellChrome(row._leftRegion, l)
             CellChrome(row._rightRegion, r)
@@ -1057,7 +1057,7 @@ function mod.NP_BuildDebuffColorsOptions(hostFrame, cursorY)
             desc = CUI.L(DEBUFFS) .. ": " .. #singles .. "    " .. CUI.L(COMBOS) .. ": " .. #combos,
             buildContent = function(_, cy) return ClassRows(classFile, singles, combos, cy) end,
         }
-        cursorY = CUI.BuildModuleCard(hostFrame, cursorY, W, tile, {
+        cursorY = CUI.BuildModuleCard(parent, cursorY, W, tile, {
             enabled = true,
             expanded = debuffColorOpen,
             descW = 440,
@@ -1076,7 +1076,7 @@ function mod.NP_BuildDebuffColorsOptions(hostFrame, cursorY)
     -- Add Class: a first, unchosen debuff gives the picked class its card.
     if #unlisted > 0 then
         local openClass, wide
-        wide, height = W:WideButton(hostFrame, "+ Add Class", cursorY, function()
+        wide, height = W:WideButton(parent, "+ Add Class", cursorY, function()
             if openClass then openClass() end
         end, CLASS_W)
         cursorY = cursorY - height
@@ -1094,7 +1094,7 @@ function mod.NP_BuildDebuffColorsOptions(hostFrame, cursorY)
             if button then openClass = AddPicker(button, unlisted, AddSingle) end
         end
     end
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
     return cursorY
 end
@@ -1123,11 +1123,11 @@ local function MakeColorPreviewBar(parentRow, colorType, colorKey, anchorFrame)
     boxHolder:SetFrameLevel(parentRow:GetFrameLevel() + 2)
 
     -- Simple 1px solid border using the user's nameplate border color; two-point anchoring for pixel-perfect rendering inside the scroll frame.
-    local function MakePreviewBorder(hostFrame)
+    local function MakePreviewBorder(parent)
         local bc = (DB() and DB().borderColor) or defaultSet.borderColor
         local edges = {}
         local function mkE()
-            local tex = hostFrame:CreateTexture(nil, "OVERLAY", nil, 7)
+            local tex = parent:CreateTexture(nil, "OVERLAY", nil, 7)
             tex:SetColorTexture(bc.r, bc.g, bc.b, 1)
             edges[#edges + 1] = tex
             return tex
@@ -1588,7 +1588,7 @@ local function MakeColorPreviewBar(parentRow, colorType, colorKey, anchorFrame)
     return boxHolder
 end
 
-local function BuildColorsPage(page, hostFrame, yOffset)
+local function BuildColorsPage(page, parent, yOffset)
     local environ = mod._NPO_OptEnv
     local _colorPagePreviews, DB, DBColor, DbValue =
         environ._colorPagePreviews, environ.DB, environ.DBColor, environ.DBVal
@@ -1607,7 +1607,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
     CUI:ClearContentHeader()
 
     -- Enable per-row center divider for the dual-column layout (same as Display tab)
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     -- Track all mini previews for border style refresh
     _G._CUI_ColorPreviews = {}
@@ -1617,7 +1617,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
     -----------------------------------------------------------------------
     --  ENEMY COLORS
     -----------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, SECTION_ENEMY, cursorY)
+    _, height = W:SectionHeader(parent, SECTION_ENEMY, cursorY)
     cursorY = cursorY - height
 
     -- Modify Out of Combat is a view over darkenEnemiesOOC + darkenOOCRecolor (the
@@ -1642,7 +1642,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
 
     -- Enemy Types | Modify Out of Combat
     local enemyTypesRow
-    enemyTypesRow, height = W:DualRow(hostFrame, cursorY, {
+    enemyTypesRow, height = W:DualRow(parent, cursorY, {
         type = "multiSwatch",
         text = "Enemy Types",
         tooltip = "Health colors for enemies by type, in and out of combat.",
@@ -1765,7 +1765,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
 
     -- Neutral & Mini Enemies | Enable Quest Mob Color
     local neutralMiniRow
-    neutralMiniRow, height = W:DualRow(hostFrame, cursorY, {
+    neutralMiniRow, height = W:DualRow(parent, cursorY, {
         type = "multiSwatch",
         text = "Neutral & Mini Enemies",
         tooltip = "The health color for neutral enemies.",
@@ -1866,7 +1866,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
 
     -- Color Casting Enemies | Enemy Players Use Enemy Color
     local castingRow
-    castingRow, height = W:DualRow(hostFrame, cursorY, {
+    castingRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Color Casting Enemies",
         getValue = function() return DbValue("castingEnemyColors") == true end,
@@ -1942,13 +1942,13 @@ local function BuildColorsPage(page, hostFrame, yOffset)
         }, { disabled = isCastingOff, disabledTooltip = "Color Casting Enemies" })
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -----------------------------------------------------------------------
     --  THREAT COLORS
     -----------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, SECTION_THREAT, cursorY)
+    _, height = W:SectionHeader(parent, SECTION_THREAT, cursorY)
     cursorY = cursorY - height
 
     -- Show Threat Colors (threatColorMode): Never / Instances (dungeons, raids and
@@ -1968,7 +1968,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
     local function noThreat() return threatModeGet() == "never" end
 
     -- Row 1: Show Threat Colors (left) ---- Tank Threat (right)
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Show Threat Colors",
         tooltip = "Where nameplates show threat colors.",
@@ -2061,7 +2061,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
 
     -- Row 2: Non-Tank Threat (left) ---- DPS: Show Special "No Aggro" Color (right)
     local nonTankRow
-    nonTankRow, height = W:DualRow(hostFrame, cursorY, {
+    nonTankRow, height = W:DualRow(parent, cursorY, {
         type = "multiSwatch",
         text = "Non-Tank Threat",
         tooltip = "Threat colors while you are not tanking.",
@@ -2219,7 +2219,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
 
     -- Row 3: Classic Tank Aggro (left) ---- Tank: Show Special "Has Aggro" Color (right)
     local tankAggroRow
-    tankAggroRow, height = W:DualRow(hostFrame, cursorY, {
+    tankAggroRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Classic Tank Aggro",
         tooltip = "Enables a three-tier tank aggro system: has aggro, losing aggro, and no aggro colors override all mob-type colors.",
@@ -2387,7 +2387,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
     -- Row 4: Tank: Show Special "Off-Tank" Color (left) ---- Show Threat On (right);
     -- on WoW Forever the right slot is Show Threat % on Nameplates.
     local offTankRow
-    offTankRow, height = W:DualRow(hostFrame, cursorY, {
+    offTankRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = 'Tank: Show Special "Off-Tank" Color',
         tooltip = "Shows a special color for nameplates that another tank in your raid has aggro on.",
@@ -2424,7 +2424,7 @@ local function BuildColorsPage(page, hostFrame, yOffset)
     local chanRow = offTankRow
     if CUI.IS_FOREVER then
         local threatPctRow
-        threatPctRow, height = W:DualRow(hostFrame, cursorY, {
+        threatPctRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Threat % Position",
             values = THREAT_PCT_POSITIONS,
@@ -2522,10 +2522,10 @@ local function BuildColorsPage(page, hostFrame, yOffset)
         CUI.RegisterWidgetRefresh(ApplyChanDisabled)
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
-    cursorY = mod.NP_BuildDebuffColorsOptions(hostFrame, cursorY)
+    cursorY = mod.NP_BuildDebuffColorsOptions(parent, cursorY)
 
     -- Build a refresh-all function for page cache restore
     optionState._colorPreviewRefreshAll = function()

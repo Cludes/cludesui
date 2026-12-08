@@ -187,11 +187,11 @@ end
 local function XPPreviewPaint(noRetry)
     local cfg = mod._ABO_OptEnv.EAB.db.profile.bars[XP]
     local frame = preview.frame
-    local hostFrame = frame:GetParent()
+    local parent = frame:GetParent()
     local wid, height = cfg.width or 400, cfg.height or 18
-    local scale = UIParent:GetEffectiveScale() / hostFrame:GetEffectiveScale()
+    local scale = UIParent:GetEffectiveScale() / parent:GetEffectiveScale()
     -- The header's width now (a resized panel), else the one it was built at.
-    local hdrW = hostFrame:GetWidth()
+    local hdrW = parent:GetWidth()
     if not hdrW or hdrW <= 0 then hdrW = preview.hdrW end
     local availW = hdrW - CUI.CONTENT_PAD * 2
     -- Started from the last paint's overhang, so an unchanged layout styles
@@ -227,7 +227,7 @@ local function XPPreviewPaint(noRetry)
     end
     local fullH = height + oT + oB
     frame:ClearAllPoints()
-    mod._ABO_OptEnv.PP.Point(frame, "CENTER", hostFrame, "CENTER", (oL - oR) / 2, (oB - oT) / 2)
+    mod._ABO_OptEnv.PP.Point(frame, "CENTER", parent, "CENTER", (oL - oR) / 2, (oB - oT) / 2)
     return math.floor(fullH * scale * fit + PV_PAD * 2 + 0.5)
 end
 
@@ -291,10 +291,10 @@ end
 mod._dataBarPreview = mod._dataBarPreview or {}
 mod._dataBarPreview[XP] = XPPreviewRepaint
 
-local function BuildXPBarPage(page, hostFrame, yOffset)
+local function BuildXPBarPage(page, parent, yOffset)
     local ABAR = mod._ABO_OptEnv.EAB
     local W = CUI.Widgets
-    local K = mod.ABO_DataBarKit(hostFrame)
+    local K = mod.ABO_DataBarKit(parent)
     local BLIZZ_DIS_TIP, _blizzDis = K.BLIZZ_DIS_TIP, K.BlizzDis
     local function BarCfg() return ABAR.db.profile.bars[XP] end
     local function IsVertical() return BarCfg().orientation == "VERTICAL" end
@@ -312,12 +312,12 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
     else
         CUI:ClearContentHeader()
     end
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     -------------------------------------------------------------------
     --  CORE
     -------------------------------------------------------------------
-    heading, height = W:SectionHeader(hostFrame, "CORE", cursorY)
+    heading, height = W:SectionHeader(parent, "CORE", cursorY)
     cursorY = cursorY - height
     -- The Move in Unlock Mode button on the bar's first section: greyed while
     -- Blizzard's bars are in use, since our bar (and its mover) is not built then.
@@ -370,7 +370,7 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
         setValue = function(val) K.AfterSwitch(CUI._SetXPBarStyle(val)) end,
     }
     local visRow
-    visRow, height = CUI.BuildVisibilityRow(W, hostFrame, cursorY, visOpts)
+    visRow, height = CUI.BuildVisibilityRow(W, parent, cursorY, visOpts)
     cursorY = cursorY - height
     if chrome then
         local region = visRow._rightRegion
@@ -388,7 +388,7 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
     -- Show Dividers (its 5% and 10% colours inline; its settings row below
     -- exists only while it is on) | Orientation (its cog: Vertical Text).
     local divRowTop
-    divRowTop, height = W:DualRow(hostFrame, cursorY, {
+    divRowTop, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Dividers",
         tooltip = "Lines that split the bar into segments.",
@@ -462,7 +462,7 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
     -- Dividers is on.
     if BarCfg().showDividers then
         local divRow
-        divRow, height = W:DualRow(hostFrame, cursorY, {
+        divRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "5% Line Style",
             values = { dashed = "Dashed", dotted = "Dotted", solid = "Solid", none = "None" },
@@ -576,13 +576,13 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
         end
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 12)
+    _, height = W:Spacer(parent, cursorY, 12)
     cursorY = cursorY - height
 
     -------------------------------------------------------------------
     --  CORE TEXT POSITIONS
     -------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "CORE TEXT POSITIONS", cursorY)
+    _, height = W:SectionHeader(parent, "CORE TEXT POSITIONS", cursorY)
     cursorY = cursorY - height
 
     -- Show Time to Level: the Leveling In text (time to level at your XP per
@@ -599,7 +599,7 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
             end
             return false
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Time to Level",
             tooltip = "Shows how long until your next level at your current XP per hour, under the bar. The same as picking Leveling In for a text below.",
@@ -869,9 +869,9 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
         local stem, i = e.pos.stem, e.i
         local own = {}
         local emptied
-        local rowList = {}
+        local rows = {}
         for num, it in ipairs(TOP_ITEMS) do
-            rowList[num] = { key = it.key, label = it.label }
+            rows[num] = { key = it.key, label = it.label }
         end
         local function Checked(keyName)
             if SlotChoices(stem, i, own) ~= "top" then return false end
@@ -904,7 +904,7 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
             region,
             ddW,
             region:GetFrameLevel() + 2,
-            rowList,
+            rows,
             Checked,
             function(keyName, val, sequence) WriteChecked(sequence, keyName, val) end,
             {
@@ -987,7 +987,7 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
         local stem, i = e.pos.stem, e.i
         local key = SlotKey(stem, i)
         local sizeKey, xKey, yKey = key .. "Size", key .. "XOffset", key .. "YOffset"
-        local rowList = {
+        local rows = {
             {
                 type = "slider",
                 label = "Size",
@@ -1025,7 +1025,7 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
                 end,
             },
         }
-        rowList[#rowList + 1] = RestedRow(stem, i)
+        rows[#rows + 1] = RestedRow(stem, i)
         CUI.BuildInlineCog(region, {
             title = EntryLabel(e),
             anchorTo = region._control,
@@ -1033,7 +1033,7 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
             disabled = function() return EntryOff(e) end,
             disabledTooltip = SlotLockTip,
             rawTooltip = _blizzDis,
-            rows = rowList,
+            rows = rows,
         })
     end
     -- The text's name with a white chevron (the accent while hovered or open;
@@ -1269,26 +1269,26 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
     for keyName = 1, #cells, 2 do
         local l, r = cells[keyName], cells[keyName + 1]
         local row
-        row, height = W:DualRow(hostFrame, cursorY, CellCfg(l), CellCfg(r))
+        row, height = W:DualRow(parent, cursorY, CellCfg(l), CellCfg(r))
         cursorY = cursorY - height
         CellChrome(row._leftRegion, l)
         CellChrome(row._rightRegion, r)
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 12)
+    _, height = W:Spacer(parent, cursorY, 12)
     cursorY = cursorY - height
 
     -------------------------------------------------------------------
     --  DISPLAY
     -------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+    _, height = W:SectionHeader(parent, "DISPLAY", cursorY)
     cursorY = cursorY - height
 
     -- Text Size (the bar text's, and every other text's until its own is
     -- set) | Text Background (its colour and opacity inline): a box behind
     -- every text shown.
     local textBgRow
-    textBgRow, height = W:DualRow(hostFrame, cursorY, K.TextSizeCfg(XP), {
+    textBgRow, height = W:DualRow(parent, cursorY, K.TextSizeCfg(XP), {
         type = "toggle",
         text = "Text Background",
         tooltip = "A background behind the text.",
@@ -1370,7 +1370,7 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
     -- Rested Color: the rested XP shown ahead of the fill (dark blue at half
     -- opacity until set).
     local fillRow
-    fillRow, height = W:DualRow(hostFrame, cursorY, {
+    fillRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Fill Style",
         values = fillVals,
@@ -1509,7 +1509,7 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
     -- its colour inline, locked at 0%; both fall back to the style's own
     -- background until set, ns.XPBarBackground) | Bar Texture.
     local bgRow
-    bgRow, height = W:DualRow(hostFrame, cursorY, {
+    bgRow, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Background",
         min = 0,
@@ -1563,7 +1563,7 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
     -- Quest XP Overlay: the completed / incomplete colours as inline swatches
     -- (green / gold at 60% until set, ns.XPQuestColor), the filters in its cog.
     local questRow
-    questRow, height = W:DualRow(hostFrame, cursorY, {
+    questRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Quest XP Overlay",
         tooltip = "Shows the XP from quests in your quest log ahead of the fill.",
@@ -1654,13 +1654,13 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
         })
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 12)
+    _, height = W:Spacer(parent, cursorY, 12)
     cursorY = cursorY - height
 
     -------------------------------------------------------------------
     --  EFFECTS (CUI_ActionBars_XPBarFX.lua; nil = on, showInPvP nil = hidden)
     -------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "EFFECTS", cursorY)
+    _, height = W:SectionHeader(parent, "EFFECTS", cursorY)
     cursorY = cursorY - height
 
     local function Effect(key, text, tooltip)
@@ -1693,10 +1693,10 @@ local function BuildXPBarPage(page, hostFrame, yOffset)
         },
     }
     for _, pair in ipairs(effectRows) do
-        _, height = W:DualRow(hostFrame, cursorY, pair[1], pair[2])
+        _, height = W:DualRow(parent, cursorY, pair[1], pair[2])
         cursorY = cursorY - height
     end
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show in Battlegrounds",
         tooltip = "Off: the bar hides in battlegrounds and arenas.",

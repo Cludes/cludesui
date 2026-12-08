@@ -104,14 +104,14 @@ CUI.AtOptionsLogin(function()
     end
     matchTexValues._menuOpts = textureValues._menuOpts
 
-    local function BuildPage(_, hostFrame, yOffset)
+    local function BuildPage(_, parent, yOffset)
         local W = CUI.Widgets
         local Pix = CUI.PP
         local cursorY = yOffset
         local height, heading
 
         if CUI.ClearContentHeader then CUI:ClearContentHeader() end
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
         local function RefreshMeters()
             if mod.RefreshMeter then mod.RefreshMeter() end
@@ -130,19 +130,19 @@ CUI.AtOptionsLogin(function()
         end
 
         -- ── DISPLAY ─────────────────────────────────────────────────────
-        heading, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+        heading, height = W:SectionHeader(parent, "DISPLAY", cursorY)
         cursorY = cursorY - height
         -- Every setting here is shared by all the windows, so the one button
         -- selects window 1, which always exists (its header button is New Window).
         CUI.BuildSectionUnlockJump(heading, { key = "EDM_Win1" })
-        cursorY = CUI.BlizzStyle.Note(hostFrame, cursorY, "damagemeters")
+        cursorY = CUI.BlizzStyle.Note(parent, cursorY, "damagemeters")
 
         -- Visibility (one control)
         local function VisApply() CUI.RequestVisibilityUpdate() end
         local visRow
         visRow, height = CUI.BuildVisibilityRow(
             W,
-            hostFrame,
+            parent,
             cursorY,
             {
                 getStore = DB,
@@ -220,7 +220,7 @@ CUI.AtOptionsLogin(function()
         local windowTexValues, windowTexOrder = CUI.GetBorderTextureDropdown()
         local windowBorderRow
         windowBorderRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.BlizzStyle.Gate("damagemeters", {
                 type = "dropdown",
@@ -329,7 +329,7 @@ CUI.AtOptionsLogin(function()
                     apply = ApplyWindowBorderLook,
                 })
                 _, height = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     CUI.BlizzStyle.Gate("damagemeters", ocfgL),
                     CUI.BlizzStyle.Gate("damagemeters", ocfgR)
@@ -371,7 +371,7 @@ CUI.AtOptionsLogin(function()
             }
         local bgRow
         bgRow, height =
-            W:DualRow(hostFrame, cursorY, fvBorderCfg or CUI.BlizzStyle.Gate("damagemeters", {
+            W:DualRow(parent, cursorY, fvBorderCfg or CUI.BlizzStyle.Gate("damagemeters", {
                 type = "dropdown",
                 text = "Background Texture",
                 tooltip = "The texture behind the window.",
@@ -419,7 +419,7 @@ CUI.AtOptionsLogin(function()
 
         -- Always Show Player | Reset Data Keybind
         local rrRow
-        rrRow, height = W:DualRow(hostFrame, cursorY, {
+        rrRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Always Show Player",
             tooltip = "This will pin your bar to the window when it is not within the visible area.",
@@ -504,12 +504,12 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         -- ── HEADER ──────────────────────────────────────────────────────
-        _, height = W:SectionHeader(hostFrame, "HEADER", cursorY)
+        _, height = W:SectionHeader(parent, "HEADER", cursorY)
         cursorY = cursorY - height
 
         -- Row 1: Header Height | Opacity (+ inline bg color swatch)
         local hdrRow1
-        hdrRow1, height = W:DualRow(hostFrame, cursorY, {
+        hdrRow1, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Header Height",
             tooltip = "How tall the header is.",
@@ -564,7 +564,7 @@ CUI.AtOptionsLogin(function()
         -- Row 2: Header Bottom Border (+ inline swatch) | Icon Size (+ inline dual swatches)
         local hdrBorderRow
         hdrBorderRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             -- Solid-only: a 0-4 px slider view over the same numeric key (no companion).
             CUI.BlizzStyle.Gate("damagemeters", {
@@ -747,7 +747,7 @@ CUI.AtOptionsLogin(function()
 
         -- Row 3: Top Text Size (+ inline dual swatches)
         local hdrRow2
-        hdrRow2, height = W:DualRow(hostFrame, cursorY, {
+        hdrRow2, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Text Size",
             min = 8,
@@ -859,12 +859,12 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         -- ── BAR DESIGN ──────────────────────────────────────────────────
-        _, height = W:SectionHeader(hostFrame, "BARS", cursorY)
+        _, height = W:SectionHeader(parent, "BARS", cursorY)
         cursorY = cursorY - height
 
         -- Bar Texture | Bar Height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             DMBlizzGate({
                 type = "dropdown",
@@ -894,7 +894,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         -- Bar Color | Bar Fill Opacity
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "multiSwatch",
             text = "Color",
             swatches = {
@@ -977,7 +977,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         -- Bar Spacing | Icon Style
-        local iconRow, height = W:DualRow(hostFrame, cursorY, {
+        local iconRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             pixel = true,
             text = "Spacing",
@@ -1012,7 +1012,7 @@ CUI.AtOptionsLogin(function()
                 local style = MeterGet("iconStyle") or "spec"
                 return (style == "spec" or style == "blizzard") and "classIconZoom" or "spriteIconZoom"
             end
-            local rowList = {
+            local rows = {
                 {
                     type = "slider",
                     label = "Zoom",
@@ -1030,7 +1030,7 @@ CUI.AtOptionsLogin(function()
                 },
             }
             if CUI.GetBorderCompanion(MeterGet("borderTexture"), "sepV") then
-                rowList[#rowList + 1] = CUI.BlizzStyle.Gate("damagemeters", {
+                rows[#rows + 1] = CUI.BlizzStyle.Gate("damagemeters", {
                     type = "toggle",
                     label = "Separator",
                     tooltip = "Adds a divider between each icon and its bar.",
@@ -1045,7 +1045,7 @@ CUI.AtOptionsLogin(function()
             end
             CUI.BuildInlineCog(region, {
                 title = "Icon Settings",
-                rows = rowList,
+                rows = rows,
                 chain = false,
                 disabled = function() return MeterGet("iconStyle") == "none" end,
                 disabledTooltip = "Icon Style",
@@ -1062,7 +1062,7 @@ CUI.AtOptionsLogin(function()
         end
         local bsRow
         bsRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.BlizzStyle.Gate("damagemeters", {
                 type = "dropdown",
@@ -1138,7 +1138,7 @@ CUI.AtOptionsLogin(function()
                     apply = ApplyBorderLook,
                 })
                 _, height = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     CUI.BlizzStyle.Gate("damagemeters", ocfgL),
                     CUI.BlizzStyle.Gate("damagemeters", ocfgR)
@@ -1286,7 +1286,7 @@ CUI.AtOptionsLogin(function()
         if MeterGet("customIconBorder") then
             local ibsRow
             ibsRow, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 {
                     type = "dropdown",
@@ -1356,7 +1356,7 @@ CUI.AtOptionsLogin(function()
                         setY = function(val) MeterSet("iconBorderTextureOffsetY", val) end,
                         apply = ApplyIconBorderLook,
                     })
-                    _, height = W:DualRow(hostFrame, cursorY, ocfgL, ocfgR)
+                    _, height = W:DualRow(parent, cursorY, ocfgL, ocfgR)
                     cursorY = cursorY - height
                 end
             end
@@ -1450,7 +1450,7 @@ CUI.AtOptionsLogin(function()
         -- Show Breakdown on Hover (+ inline cog) | Background (opacity + swatch)
         local bdRow
         bdRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "toggle",
@@ -1604,12 +1604,12 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         -- ── BAR TEXT ────────────────────────────────────────────────────
-        _, height = W:SectionHeader(hostFrame, "BAR TEXT", cursorY)
+        _, height = W:SectionHeader(parent, "BAR TEXT", cursorY)
         cursorY = cursorY - height
 
         -- Number Format | Hide Rank Numbers
         local hnRow
-        hnRow, height = W:DualRow(hostFrame, cursorY, {
+        hnRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Number Format",
             tooltip = "How numbers are written.",
@@ -1661,7 +1661,7 @@ CUI.AtOptionsLogin(function()
 
         -- Left Text Size (+ inline custom/class swatches) | Right Text Size (+ inline custom/class swatches)
         local btRow
-        btRow, height = W:DualRow(hostFrame, cursorY, {
+        btRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Left Text Size",
             tooltip = "How big the left text is.",
@@ -1931,7 +1931,7 @@ CUI.AtOptionsLogin(function()
         -- CludesUI_NumberFormat.lua): every other locale already gets
         -- K/M/B and the toggle would be a no-op, so the row is skipped for them.
         if CUI.LocaleHasNumberAbbreviation() then
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Force English Units (K/M/B)",
                 tooltip = "Always use K/M/B instead of localized units.",
@@ -1946,7 +1946,7 @@ CUI.AtOptionsLogin(function()
         end
 
         -- ── STANDALONE COMBAT TIMER ──────────────────────────────────
-        heading, height = W:SectionHeader(hostFrame, "STANDALONE COMBAT TIMER", cursorY)
+        heading, height = W:SectionHeader(parent, "STANDALONE COMBAT TIMER", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(heading, {
             key = "EDM_CombatTimer",
@@ -1960,7 +1960,7 @@ CUI.AtOptionsLogin(function()
 
         -- Standalone Combat Timer (with inline cog) | Timer Text Color
         local satRow
-        satRow, height = W:DualRow(hostFrame, cursorY, {
+        satRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Standalone Combat Timer",
             tooltip = "Shows the combat timer in its own frame.",
@@ -2189,7 +2189,7 @@ CUI.AtOptionsLogin(function()
         if MeterGet("standaloneTimer") then
             -- Show Out of Combat (with inline cog) | Anchor to Windows
             local oocRow
-            oocRow, height = W:DualRow(hostFrame, cursorY, {
+            oocRow, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Show Out of Combat",
                 tooltip = "Keep the timer visible out of combat, showing the last fight's duration.",
@@ -2242,7 +2242,7 @@ CUI.AtOptionsLogin(function()
 
             -- "Hold Shift+Click..." label | Lock Position & Disable Click
             _, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 { type = "label", text = "Hold Shift+Click to Freely Move Standalone Timer" },
                 {
@@ -2260,12 +2260,12 @@ CUI.AtOptionsLogin(function()
         end
 
         -- ── EXTRAS ───────────────────────────────────────────────────
-        _, height = W:SectionHeader(hostFrame, "EXTRAS", cursorY)
+        _, height = W:SectionHeader(parent, "EXTRAS", cursorY)
         cursorY = cursorY - height
 
         -- Show Spell Tooltips | Show/Hide Windows Keybind (+ inline cog: what the keybind covers)
         local extrasRow
-        extrasRow, height = W:DualRow(hostFrame, cursorY, {
+        extrasRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Spell Tooltips on Hover",
             tooltip = "Show the game's spell tooltip when you hover a spell in a breakdown window.",
@@ -2337,13 +2337,13 @@ CUI.AtOptionsLogin(function()
         if mod.ApplySpellHistory then mod.ApplySpellHistory() end
     end
 
-    local function BuildSpellHistoryPage(page, hostFrame, yOffset)
+    local function BuildSpellHistoryPage(page, parent, yOffset)
         local W = CUI.Widgets
         local Pix = CUI.PP
         local cursorY = yOffset
         local _, height, heading
 
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
         local iconOff = function() return not SpellHistoryDB().iconEnabled end
         local barsOff = function() return not SpellHistoryDB().barEnabled end
@@ -2351,7 +2351,7 @@ CUI.AtOptionsLogin(function()
         -- =====================================================================
         --  ICON HISTORY
         -- =====================================================================
-        heading, height = W:SectionHeader(hostFrame, "ICON HISTORY", cursorY)
+        heading, height = W:SectionHeader(parent, "ICON HISTORY", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
@@ -2359,7 +2359,7 @@ CUI.AtOptionsLogin(function()
         )
 
         -- Row 1: Enable Icon History | "Hold Shift+Click..." label
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Enable Icon History",
             tooltip = "Shows a movable strip of recent spell icons. Shift-drag to reposition.",
@@ -2390,7 +2390,7 @@ CUI.AtOptionsLogin(function()
             end
         end
         local iconVisRow
-        iconVisRow, height = W:DualRow(hostFrame, cursorY, {
+        iconVisRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Grow Direction",
             tooltip = "Direction the icon strip grows as new spells are cast.",
@@ -2436,7 +2436,7 @@ CUI.AtOptionsLogin(function()
 
         -- Row 3: Icon Size (+ icon zoom cog) | Max Icons
         local shSizeRow
-        shSizeRow, height = W:DualRow(hostFrame, cursorY, {
+        shSizeRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Icon Size",
             min = 20,
@@ -2492,7 +2492,7 @@ CUI.AtOptionsLogin(function()
         end
 
         -- Row 4: Icon Spacing | Opacity
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             pixel = true,
             text = "Icon Spacing",
@@ -2529,7 +2529,7 @@ CUI.AtOptionsLogin(function()
             fly = "Fly In",
         }
         local shAnimOrder = { "none", "slide", "fly" }
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Animation Style",
             tooltip = "How icons appear and leave.",
@@ -2559,7 +2559,7 @@ CUI.AtOptionsLogin(function()
         -- =====================================================================
         --  BAR HISTORY
         -- =====================================================================
-        _, height = W:SectionHeader(hostFrame, "BAR HISTORY", cursorY)
+        _, height = W:SectionHeader(parent, "BAR HISTORY", cursorY)
         cursorY = cursorY - height
 
         -- Row 1: Enable Bar History | Visibility Options
@@ -2577,7 +2577,7 @@ CUI.AtOptionsLogin(function()
             end
         end
         local barVisRow
-        barVisRow, height = W:DualRow(hostFrame, cursorY, {
+        barVisRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Enable Bar History",
             tooltip = "Shows a standalone window with spell cast history as bars. Matches your Damage Meters styling.",
@@ -2620,7 +2620,7 @@ CUI.AtOptionsLogin(function()
 
         -- Row 2: Background Opacity (+ inline color swatch) | Hide Top Bar
         local bgRow
-        bgRow, height = W:DualRow(hostFrame, cursorY, {
+        bgRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Background Opacity",
             min = 0,
@@ -2698,7 +2698,7 @@ CUI.AtOptionsLogin(function()
         end
 
         -- Row 3: Bar Height | Max Bars
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Bar Height",
             min = 12,
@@ -2731,7 +2731,7 @@ CUI.AtOptionsLogin(function()
         -- Row 4: Bar Texture | Text Size (+ inline dual swatches)
         local textRow
         textRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             DMBlizzGate({
                 type = "dropdown",
@@ -2764,7 +2764,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         -- Row 5: Bar Color | Opacity
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "multiSwatch",
             text = "Bar Color",
             tooltip = "The bars' color.",

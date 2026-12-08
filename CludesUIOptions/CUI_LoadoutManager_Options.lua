@@ -37,13 +37,13 @@ CUI.AtOptionsLogin(function()
     --  widgets draw them; the lines this page writes itself go through L/Lf.
     ---------------------------------------------------------------------------
     local DIM = CUI.COLOR_CODES.DIM
-    local function Dimmed(textValue) return DIM .. tostring(textValue) .. "|r" end
+    local function Dimmed(text) return DIM .. tostring(text) .. "|r" end
 
     -- Assigned names in the suite accent, read on every call so a theme change
     -- lands with the next refresh.
-    local function Accent(textValue)
+    local function Accent(text)
         local color = CUI.CLUDES_GREEN
-        return CUI.HexColor(color.r, color.g, color.b) .. tostring(textValue) .. "|r"
+        return CUI.HexColor(color.r, color.g, color.b) .. tostring(text) .. "|r"
     end
 
     local ALL_SPECS_TEXT = CUI.L("All Specs")
@@ -326,8 +326,8 @@ CUI.AtOptionsLogin(function()
     -- Compact button on a half-row. Inline controls chain right to left, so
     -- the first one built sits rightmost. tip shows while enabled, disabledTip
     -- (a sentence, or a function returning one) while disabled.
-    local function InlineButton(regionFrame, textValue, onClick, tipText, disabledFn, disabledTip)
-        CUI.BuildInlineButton(regionFrame, textValue, onClick, {
+    local function InlineButton(regionFrame, text, onClick, tipText, disabledFn, disabledTip)
+        CUI.BuildInlineButton(regionFrame, text, onClick, {
             width = 58,
             tip = tipText,
             disabled = disabledFn,
@@ -340,7 +340,7 @@ CUI.AtOptionsLogin(function()
     -- page's, so the module registers the events behind the live rows only
     -- while the page is on screen.
     local pageWatch
-    local function WatchPage(hostFrame)
+    local function WatchPage(parent)
         if CUI._prebuilding then return end
         if not pageWatch then
             pageWatch = CreateFrame("Frame")
@@ -349,22 +349,22 @@ CUI.AtOptionsLogin(function()
             pageWatch:SetScript("OnHide", function() mod.SetPageShown(false) end)
         end
         pageWatch:Hide()
-        pageWatch:SetParent(hostFrame)
+        pageWatch:SetParent(parent)
         pageWatch:Show()
     end
 
     ---------------------------------------------------------------------------
     --  Page
     ---------------------------------------------------------------------------
-    local function BuildPage(page, hostFrame, yOffset)
+    local function BuildPage(page, parent, yOffset)
         local W = CUI.Widgets
         local Pix = CUI.PanelPP
         local cursorY = yOffset
         local _, height
 
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
         CUI:ClearContentHeader()
-        WatchPage(hostFrame)
+        WatchPage(parent)
 
         local scopeName = ScopeLabel()
 
@@ -372,12 +372,12 @@ CUI.AtOptionsLogin(function()
         --  General: the master switch, what swaps on its own (timing on the
         --  cog), and the two ways a swap is announced
         -----------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "GENERAL", cursorY)
+        _, height = W:SectionHeader(parent, "GENERAL", cursorY)
         cursorY = cursorY - height
 
         local swapRow
         swapRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "toggle",
@@ -462,7 +462,7 @@ CUI.AtOptionsLogin(function()
             })
         end
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Talent-Change Warning",
             tooltip = "Show DON'T MOVE while talents change.",
@@ -479,11 +479,11 @@ CUI.AtOptionsLogin(function()
         -----------------------------------------------------------------------
         --  Current location: where you are and what applies here (live)
         -----------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "CURRENT LOCATION", cursorY)
+        _, height = W:SectionHeader(parent, "CURRENT LOCATION", cursorY)
         cursorY = cursorY - height
 
         local whereRow
-        whereRow, height = W:DualRow(hostFrame, cursorY, {
+        whereRow, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Location",
             buttonText = "Check Now",
@@ -507,7 +507,7 @@ CUI.AtOptionsLogin(function()
 
         local hereRow
         hereRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             { type = "label", text = "Gear Here", tooltip = "The gear set that applies here." },
             { type = "label", text = "Talents Here", tooltip = "The talent loadout that applies here." }
@@ -528,7 +528,7 @@ CUI.AtOptionsLogin(function()
         -----------------------------------------------------------------------
         --  Selected loadout: what the Save buttons assign, and to which layer
         -----------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "SELECTED LOADOUT", cursorY)
+        _, height = W:SectionHeader(parent, "SELECTED LOADOUT", cursorY)
         cursorY = cursorY - height
 
         local gearValues, gearOrder, gearUpdate, gearAttach =
@@ -577,7 +577,7 @@ CUI.AtOptionsLogin(function()
         end
 
         local pickRow
-        pickRow, height = W:DualRow(hostFrame, cursorY, {
+        pickRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Gear Set",
             values = gearValues,
@@ -618,7 +618,7 @@ CUI.AtOptionsLogin(function()
         local scopeRow
         do
             local values, sequence = ScopeValues()
-            scopeRow, height = W:DualRow(hostFrame, cursorY, {
+            scopeRow, height = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Assign For",
                 values = values,
@@ -649,9 +649,9 @@ CUI.AtOptionsLogin(function()
         if not CUI._prebuilding then
             local current = mod.GetScope()
             local copyTitle = CUI.Lf("Copy Into %1$s", scopeName)
-            local rowList, cogShow = {}, nil
+            local rows, cogShow = {}, nil
             local function AddCopy(sourceID, name)
-                rowList[#rowList + 1] = {
+                rows[#rows + 1] = {
                     type = "button",
                     label = CUI.Lf("Copy From %1$s", name),
                     action = function()
@@ -678,13 +678,13 @@ CUI.AtOptionsLogin(function()
             for _, specInfo in ipairs(mod.GetSpecList()) do
                 if specInfo.id ~= current then AddCopy(specInfo.id, specInfo.name) end
             end
-            if #rowList > 0 then
+            if #rows > 0 then
                 cogShow = select(
                     2,
                     CUI.BuildInlineCog(scopeRow._leftRegion, {
                         title = copyTitle,
                         minWidth = 220,
-                        rows = rowList,
+                        rows = rows,
                     })
                 )
             end
@@ -694,7 +694,7 @@ CUI.AtOptionsLogin(function()
         --  Instances: this instance's two slots, each with Save and Clear,
         --  then every saved instance, which can be cleared from anywhere
         -----------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "INSTANCES", cursorY)
+        _, height = W:SectionHeader(parent, "INSTANCES", cursorY)
         cursorY = cursorY - height
 
         -- The Save and Clear tips name the scope the buttons write to.
@@ -704,7 +704,7 @@ CUI.AtOptionsLogin(function()
 
         local instRow
         instRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             { type = "label", text = "Any Difficulty", tooltip = "This instance on any difficulty." },
             { type = "label", text = "This Difficulty", tooltip = "This instance on this difficulty only." }
@@ -763,7 +763,7 @@ CUI.AtOptionsLogin(function()
         CUI.RegisterWidgetRefresh(savedUpdate)
 
         local savedRow
-        savedRow, height = W:DualRow(hostFrame, cursorY, {
+        savedRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Saved Instances",
             values = savedValues,
@@ -809,7 +809,7 @@ CUI.AtOptionsLogin(function()
         -----------------------------------------------------------------------
         --  Content type defaults: two per row, each with Save and Clear
         -----------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "CONTENT TYPE DEFAULTS", cursorY)
+        _, height = W:SectionHeader(parent, "CONTENT TYPE DEFAULTS", cursorY)
         cursorY = cursorY - height
 
         local function TypeHalf(details)
@@ -858,16 +858,16 @@ CUI.AtOptionsLogin(function()
         for idx = 1, #TYPE_LAYOUT, 2 do
             local leftX, right = TYPE_INFO[TYPE_LAYOUT[idx]], TYPE_INFO[TYPE_LAYOUT[idx + 1]]
             local row
-            row, height = W:DualRow(hostFrame, cursorY, TypeHalf(leftX), TypeHalf(right))
+            row, height = W:DualRow(parent, cursorY, TypeHalf(leftX), TypeHalf(right))
             cursorY = cursorY - height
             TypeControls(row._leftRegion, leftX)
             if right then TypeControls(row._rightRegion, right) end
         end
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
-        hostFrame:SetHeight(math.abs(cursorY - yOffset))
+        parent:SetHeight(math.abs(cursorY - yOffset))
         return math.abs(cursorY)
     end
 

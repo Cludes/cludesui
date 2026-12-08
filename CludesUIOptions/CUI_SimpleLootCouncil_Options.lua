@@ -15,31 +15,31 @@ CUI.AtLogin(function()
             title = "Simple Loot Council",
             description = MODULE_DESC,
             pages = { PAGE_INERT },
-            buildPage = function(pageName, hostFrame, yOffset)
+            buildPage = function(pageName, parent, yOffset)
                 if pageName ~= PAGE_INERT then return end
                 local W, Pix, PAD = CUI.Widgets, CUI.PanelPP, CUI.CONTENT_PAD
                 local cursorY, _, hgt = yOffset
                 CUI:ClearContentHeader()
-                if not CUI.IsSearchPrebuild() then hostFrame._showRowDivider = true end
-                _, hgt = W:SectionHeader(hostFrame, CUI.L("OLDER STANDALONE ADDON"), cursorY)
+                if not CUI.IsSearchPrebuild() then parent._showRowDivider = true end
+                _, hgt = W:SectionHeader(parent, CUI.L("OLDER STANDALONE ADDON"), cursorY)
                 cursorY = cursorY - hgt
-                local row = CreateFrame("Frame", nil, hostFrame)
+                local row = CreateFrame("Frame", nil, parent)
                 row._skipRowDivider = true
                 local labelText = CUI.MakeFont(row, 12, nil, 1, 1, 1)
                 labelText:SetAlpha(0.85)
                 labelText:SetJustifyH("LEFT")
                 labelText:SetWordWrap(true)
-                labelText:SetWidth(hostFrame:GetWidth() - PAD * 2 - 40)
+                labelText:SetWidth(parent:GetWidth() - PAD * 2 - 40)
                 labelText:SetPoint("TOPLEFT", row, "TOPLEFT", 20, -10)
                 labelText:SetText(
                     CUI.L(
                         "An older SimpleLootCouncil addon is enabled, so the Simple Loot Council module is off until that addon is disabled or updated."
                     )
                 )
-                Pix.Size(row, hostFrame:GetWidth() - PAD * 2, 54)
-                Pix.Point(row, "TOPLEFT", hostFrame, "TOPLEFT", PAD, cursorY)
+                Pix.Size(row, parent:GetWidth() - PAD * 2, 54)
+                Pix.Point(row, "TOPLEFT", parent, "TOPLEFT", PAD, cursorY)
                 cursorY = cursorY - 54
-                _, hgt = W:DualRow(hostFrame, cursorY, {
+                _, hgt = W:DualRow(parent, cursorY, {
                     type = "button",
                     text = CUI.L("Disable and Reload"),
                     noCapture = true,
@@ -279,10 +279,10 @@ CUI.AtLogin(function()
         end
     end
 
-    local function StyledTag(hostFrame, width, onClick, make)
-        local button = (make or CreateFrame)("Button", nil, hostFrame)
+    local function StyledTag(parent, width, onClick, make)
+        local button = (make or CreateFrame)("Button", nil, parent)
         CUI.PanelPP.Size(button, width, 24)
-        button:SetFrameLevel(hostFrame:GetFrameLevel() + 5)
+        button:SetFrameLevel(parent:GetFrameLevel() + 5)
         local _, border, labelText = CUI.MakeStyledButton(button, "", 11, CUI.WB_COLOURS)
 
         local function PaintEdge()
@@ -443,9 +443,9 @@ CUI.AtLogin(function()
 
     local function FindTitle(widget, depth, translated)
         for _, regionFrame in ipairs({ widget:GetRegions() }) do
-            local textValue = regionFrame.GetText and regionFrame:GetText()
+            local text = regionFrame.GetText and regionFrame:GetText()
             if
-                (textValue == MODULE_TITLE or textValue == translated)
+                (text == MODULE_TITLE or text == translated)
                 and (select(2, regionFrame:GetFont()) or 0) >= 30
             then
                 return regionFrame
@@ -458,13 +458,13 @@ CUI.AtLogin(function()
         end
     end
 
-    local function FindText(widget, depth, textValue)
+    local function FindText(widget, depth, text)
         for _, regionFrame in ipairs({ widget:GetRegions() }) do
-            if regionFrame.GetText and regionFrame:GetText() == textValue then return regionFrame end
+            if regionFrame.GetText and regionFrame:GetText() == text then return regionFrame end
         end
         if depth == 0 then return nil end
         for _, childFrame in ipairs({ widget:GetChildren() }) do
-            local found = FindText(childFrame, depth - 1, textValue)
+            local found = FindText(childFrame, depth - 1, text)
             if found then return found end
         end
     end
@@ -620,9 +620,9 @@ CUI.AtLogin(function()
     local lockCovers, searching = {}, false
     local function PaintCover(entry) entry.cover:SetShown(not searching and entry.locked() and true or false) end
     hooksecurefunc(CUI, "ApplyInlineSearch", function(_, query)
-        local nowTime = query ~= nil and query ~= ""
-        if nowTime == searching then return end
-        searching = nowTime
+        local now = query ~= nil and query ~= ""
+        if now == searching then return end
+        searching = now
         for _, covers in pairs(lockCovers) do
             for _, entry in ipairs(covers) do
                 PaintCover(entry)
@@ -630,7 +630,7 @@ CUI.AtLogin(function()
         end
     end)
 
-    local function BuildSettingsPage(pageName, hostFrame, yOffset)
+    local function BuildSettingsPage(pageName, parent, yOffset)
         local W = CUI.Widgets
         local Pix = CUI.PanelPP
         local PAD = CUI.CONTENT_PAD
@@ -644,7 +644,7 @@ CUI.AtLogin(function()
         local slc = CouncilAddon()
         if not slc then return math.abs(cursorY) end
 
-        if not prebuild then hostFrame._showRowDivider = true end
+        if not prebuild then parent._showRowDivider = true end
         councilDirty = true
         local Schema, S = slc.UI.OptionsSchema, slc.Style
 
@@ -654,12 +654,12 @@ CUI.AtLogin(function()
 
         local covers = {}
         if not prebuild then lockCovers[pageName] = covers end
-        local function LockCover(topY, bottom, textValue, locked, onLock)
-            local cover = CreateFrame("Frame", nil, hostFrame)
+        local function LockCover(topY, bottom, text, locked, onLock)
+            local cover = CreateFrame("Frame", nil, parent)
             cover._searchIgnore = true
-            Pix.Size(cover, hostFrame:GetWidth() - PAD * 2, topY - bottom)
-            Pix.Point(cover, "TOPLEFT", hostFrame, "TOPLEFT", PAD, topY)
-            cover:SetFrameLevel(hostFrame:GetFrameLevel() + 30)
+            Pix.Size(cover, parent:GetWidth() - PAD * 2, topY - bottom)
+            Pix.Point(cover, "TOPLEFT", parent, "TOPLEFT", PAD, topY)
+            cover:SetFrameLevel(parent:GetFrameLevel() + 30)
             cover:EnableMouse(true)
             cover:EnableMouseWheel(true)
             cover:SetScript("OnMouseWheel", function(_, delta)
@@ -673,7 +673,7 @@ CUI.AtLogin(function()
             shade:SetColorTexture(0.05, 0.05, 0.05, 0.8)
             local lockLabel = CUI.MakeFont(cover, 14, nil, 1, 1, 1)
             lockLabel:SetPoint("CENTER", cover, "CENTER", 0, 0)
-            lockLabel:SetText(textValue)
+            lockLabel:SetText(text)
             local entry = { cover = cover, locked = locked }
             covers[#covers + 1] = entry
             AddRefresh(function()
@@ -683,20 +683,20 @@ CUI.AtLogin(function()
         end
 
         local colX, colW = 0, nil
-        local function Width() return colW or (hostFrame:GetWidth() - PAD * 2) end
+        local function Width() return colW or (parent:GetWidth() - PAD * 2) end
 
         local function Row(height)
-            local row = CreateFrame("Frame", nil, hostFrame)
+            local row = CreateFrame("Frame", nil, parent)
             Pix.Size(row, Width(), height)
-            Pix.Point(row, "TOPLEFT", hostFrame, "TOPLEFT", PAD + colX, cursorY)
+            Pix.Point(row, "TOPLEFT", parent, "TOPLEFT", PAD + colX, cursorY)
             row._skipRowDivider = true
-            CUI.RowBg(row, hostFrame)
+            CUI.RowBg(row, parent)
             cursorY = cursorY - height
             return row
         end
 
-        local function Note(textValue, alpha)
-            local row = CreateFrame("Frame", nil, hostFrame)
+        local function Note(text, alpha)
+            local row = CreateFrame("Frame", nil, parent)
             row._skipRowDivider = true
             local labelText = CUI.MakeFont(row, 12, nil, 1, 1, 1)
             labelText:SetAlpha(alpha or 0.45)
@@ -704,19 +704,19 @@ CUI.AtLogin(function()
             labelText:SetWordWrap(true)
             labelText:SetWidth(Width() - 40)
             labelText:SetPoint("TOPLEFT", row, "TOPLEFT", 20, -10)
-            labelText:SetText(textValue)
+            labelText:SetText(text)
             local textH = labelText:GetStringHeight()
             if type(textH) ~= "number" or (issecretvalue and issecretvalue(textH)) then textH = 14 end
             local height = math.max(34, math.ceil(textH) + 20)
             Pix.Size(row, Width(), height)
-            Pix.Point(row, "TOPLEFT", hostFrame, "TOPLEFT", PAD + colX, cursorY)
+            Pix.Point(row, "TOPLEFT", parent, "TOPLEFT", PAD + colX, cursorY)
             cursorY = cursorY - height
             return labelText
         end
 
-        local function ClassText(class, textValue, fallback)
+        local function ClassText(class, text, fallback)
             local red, green, blue = S.ClassColor(class)
-            return S.Colorize(red and { red, green, blue } or fallback or S.color.text, textValue)
+            return S.Colorize(red and { red, green, blue } or fallback or S.color.text, text)
         end
         local function PlayerText(fullName)
             local record = slc.Player:Get(fullName)
@@ -732,7 +732,7 @@ CUI.AtLogin(function()
                 return
             end
             local widget
-            widget, hgt = W:DualRow(hostFrame, cursorY, pending.cfg, rowConf)
+            widget, hgt = W:DualRow(parent, cursorY, pending.cfg, rowConf)
             cursorY = cursorY - hgt
             if not prebuild then
                 if pending.decorate then pending.decorate(widget._leftRegion) end
@@ -745,11 +745,11 @@ CUI.AtLogin(function()
             if not pending then return end
             local widget
             if pending.dependsOn and pending.dependsOn == lastRightId then
-                widget, hgt = W:DualRow(hostFrame, cursorY, CUI.BlankRowCfg(), pending.cfg)
+                widget, hgt = W:DualRow(parent, cursorY, CUI.BlankRowCfg(), pending.cfg)
                 cursorY = cursorY - hgt
                 if not prebuild and pending.decorate then pending.decorate(widget._rightRegion) end
             else
-                widget, hgt = W:DualRow(hostFrame, cursorY, pending.cfg, CUI.BlankRowCfg())
+                widget, hgt = W:DualRow(parent, cursorY, pending.cfg, CUI.BlankRowCfg())
                 cursorY = cursorY - hgt
                 if not prebuild and pending.decorate then pending.decorate(widget._leftRegion) end
             end
@@ -778,11 +778,11 @@ CUI.AtLogin(function()
         end
 
         if withTools then
-            _, hgt = W:SectionHeader(hostFrame, T["Tools"]:upper(), cursorY)
+            _, hgt = W:SectionHeader(parent, T["Tools"]:upper(), cursorY)
             cursorY = cursorY - hgt
             for idx = 1, #actions, 2 do
                 local a, b = actions[idx], actions[idx + 1]
-                _, hgt = W:WideDualButton(hostFrame, a.text, b and b.text, cursorY, Open(a), b and Open(b))
+                _, hgt = W:WideDualButton(parent, a.text, b and b.text, cursorY, Open(a), b and Open(b))
                 cursorY = cursorY - hgt
             end
         end
@@ -790,14 +790,14 @@ CUI.AtLogin(function()
         local councilCols
         if not withStatus then
         elseif prebuild then
-            _, hgt = W:WideDualButton(hostFrame, main.openText, main.historyText, cursorY)
+            _, hgt = W:WideDualButton(parent, main.openText, main.historyText, cursorY)
             cursorY = cursorY - hgt
             cursorY = cursorY - 32
         else
-            _, hgt = W:Spacer(hostFrame, cursorY, 10)
+            _, hgt = W:Spacer(parent, cursorY, 10)
             cursorY = cursorY - hgt
             local cards
-            cursorY, cards = CUI.BuildActionCardRow(hostFrame, cursorY, {
+            cursorY, cards = CUI.BuildActionCardRow(parent, cursorY, {
                 {
                     icon = ICON_OPEN,
                     title = main.openText,
@@ -823,38 +823,38 @@ CUI.AtLogin(function()
                 if cards[1].SetPulse then cards[1]:SetPulse(main.live()) end
             end)
 
-            _, hgt = W:Spacer(hostFrame, cursorY, 14)
+            _, hgt = W:Spacer(parent, cursorY, 14)
             cursorY = cursorY - hgt
 
-            local full = hostFrame:GetWidth() - PAD * 2
+            local full = parent:GetWidth() - PAD * 2
             councilCols = CouncilColumns(full)
             local lines = CouncilLines(#CouncilMembers(inForce, PlayerText, ColoredRank), councilCols)
             local capacity = lines * councilCols
             local height = LIST_Y + lines * COUNCIL_CELL_H + COUNCIL_BOTTOM
 
-            local block = CreateFrame("Frame", nil, hostFrame)
+            local block = CreateFrame("Frame", nil, parent)
             Pix.Size(block, full, height)
-            Pix.Point(block, "TOPLEFT", hostFrame, "TOPLEFT", PAD, cursorY)
+            Pix.Point(block, "TOPLEFT", parent, "TOPLEFT", PAD, cursorY)
             block._skipRowDivider = true
-            CUI.RowBg(block, hostFrame)
+            CUI.RowBg(block, parent)
             cursorY = cursorY - height
 
-            local itemLink = CreateFrame("Button", nil, hostFrame)
+            local itemLink = CreateFrame("Button", nil, parent)
             itemLink._isSpacer = true
-            itemLink:SetSize(hostFrame:GetWidth(), 20)
-            itemLink:SetPoint("TOP", hostFrame, "TOP", 0, cursorY - 15)
-            local textValue = itemLink:CreateFontString(nil, "OVERLAY")
-            textValue:SetFont(CUI.GetFontPath() or "Fonts\\FRIZQT__.TTF", 15, "")
-            textValue:SetTextColor(1, 1, 1, 0.75)
-            textValue:SetPoint("TOP", itemLink, "TOP", 0, 0)
-            textValue:SetText(CUI.L("Friends not running CludesUI? Download the standalone version here!"))
+            itemLink:SetSize(parent:GetWidth(), 20)
+            itemLink:SetPoint("TOP", parent, "TOP", 0, cursorY - 15)
+            local label = itemLink:CreateFontString(nil, "OVERLAY")
+            label:SetFont(CUI.GetFontPath() or "Fonts\\FRIZQT__.TTF", 15, "")
+            label:SetTextColor(1, 1, 1, 0.75)
+            label:SetPoint("TOP", itemLink, "TOP", 0, 0)
+            label:SetText(CUI.L("Friends not running CludesUI? Download the standalone version here!"))
 
-            local width = textValue.GetStringWidth and textValue:GetStringWidth()
+            local width = label.GetStringWidth and label:GetStringWidth()
             if type(width) == "number" and not (issecretvalue and issecretvalue(width)) then
                 itemLink:SetSize(width + 4, 20)
             end
-            itemLink:SetScript("OnEnter", function() textValue:SetTextColor(1, 1, 1, 1) end)
-            itemLink:SetScript("OnLeave", function() textValue:SetTextColor(1, 1, 1, 0.75) end)
+            itemLink:SetScript("OnEnter", function() label:SetTextColor(1, 1, 1, 1) end)
+            itemLink:SetScript("OnLeave", function() label:SetTextColor(1, 1, 1, 0.75) end)
             itemLink:SetScript("OnClick", function(self)
                 if CUI.ShowLinkPopup then
                     CUI.ShowLinkPopup(STANDALONE_URL, self)
@@ -1070,8 +1070,8 @@ CUI.AtLogin(function()
                     noCapture = true,
                     getValue = function() return entry.text or "" end,
 
-                    setValue = function(textValue)
-                        specInfo.setName(index, textValue)
+                    setValue = function(text)
+                        specInfo.setName(index, text)
                         InvalidateOptions()
                     end,
                 }, function(regionFrame)
@@ -1202,10 +1202,10 @@ CUI.AtLogin(function()
 
         local PRIDE_ON = { ["i am gay"] = true, ["im gay"] = true }
         local PRIDE_OFF = { ["i am not gay"] = true, ["im not gay"] = true }
-        local function PrideRequest(textValue)
-            if textValue:find("-", 1, true) then return nil end
+        local function PrideRequest(text)
+            if text:find("-", 1, true) then return nil end
             local phrase = slc.Locale
-                .Fold(textValue)
+                .Fold(text)
                 :gsub("\226\128\153", "")
                 :gsub("'", "")
                 :gsub("%s+", " ")
@@ -1215,13 +1215,13 @@ CUI.AtLogin(function()
             return nil
         end
 
-        local function Rainbow(textValue)
-            if textValue:find("[\128-\255]") then return textValue end
-            return S.Rainbow(textValue)
+        local function Rainbow(text)
+            if text:find("[\128-\255]") then return text end
+            return S.Rainbow(text)
         end
 
-        local function TryPride(textValue)
-            local wanted = PrideRequest(textValue)
+        local function TryPride(text)
+            local wanted = PrideRequest(text)
             if wanted == nil then return false end
             local current = slc.db and slc.db.pride and true or false
             if wanted == current then
@@ -1327,11 +1327,11 @@ CUI.AtLogin(function()
                 if not userInput then return end
                 HideSuggestions()
                 isShown = {}
-                local textValue = (widget:GetText() or ""):trim()
+                local text = (widget:GetText() or ""):trim()
 
-                if select(2, textValue:gsub("[^\128-\191]", "")) < SUGGEST_MIN_CHARS then return end
-                if PrideRequest(textValue) ~= nil then return end
-                isShown = specInfo.suggest(textValue, SUGGEST_MAX)
+                if select(2, text:gsub("[^\128-\191]", "")) < SUGGEST_MIN_CHARS then return end
+                if PrideRequest(text) ~= nil then return end
+                isShown = specInfo.suggest(text, SUGGEST_MAX)
                 ShowList(widget)
             end
             local function Arrow(_, key)
@@ -1374,7 +1374,7 @@ CUI.AtLogin(function()
                 AddRefresh(function()
                     entry = entries[index]
                     present = entry.kind ~= "rank" and (here[entry.fullName] and true or false)
-                    local nowTime = present
+                    local now = present
                     if entry.kind == "rank" then
                         local name = ColoredRank(entry.name)
                         if not entry.known then
@@ -1399,7 +1399,7 @@ CUI.AtLogin(function()
                         )
                     else
                         local short = ClassText(entry.classFile, Ambiguate(entry.fullName or "?", "short"))
-                        labelText:SetText(nowTime and short or Format(T["%s%s  not here|r"], short, faint))
+                        labelText:SetText(now and short or Format(T["%s%s  not here|r"], short, faint))
                     end
                 end)
 
@@ -1407,13 +1407,13 @@ CUI.AtLogin(function()
                 row:SetScript("OnEnter", function(r)
                     if not entry then return end
                     local title, lines = specInfo.describe(entry, present)
-                    local textValue = { S.Colorize(S.color.accent, title) }
+                    local text = { S.Colorize(S.color.accent, title) }
                     for _, line in ipairs(lines) do
                         local body = line.value and (slc.Locale.SectionTitle(line.text) .. " " .. line.value)
                             or line.text
-                        textValue[#textValue + 1] = line.tone and S.Colorize(S.color[line.tone], body) or body
+                        text[#text + 1] = line.tone and S.Colorize(S.color[line.tone], body) or body
                     end
-                    CUI.ShowWidgetTooltip(r, table.concat(textValue, "\n"), { justify = "LEFT" })
+                    CUI.ShowWidgetTooltip(r, table.concat(text, "\n"), { justify = "LEFT" })
                 end)
                 row:SetScript("OnLeave", function() CUI.HideWidgetTooltip() end)
                 CUI.BuildInlineButton(row, T["Remove"], function()
@@ -1439,9 +1439,9 @@ CUI.AtLogin(function()
             if prebuild then
                 cursorY = cursorY - viewH
             elseif count > 0 then
-                local scrollFrame = CreateFrame("ScrollFrame", nil, hostFrame)
+                local scrollFrame = CreateFrame("ScrollFrame", nil, parent)
                 Pix.Size(scrollFrame, Width(), viewH)
-                Pix.Point(scrollFrame, "TOPLEFT", hostFrame, "TOPLEFT", PAD + colX, cursorY)
+                Pix.Point(scrollFrame, "TOPLEFT", parent, "TOPLEFT", PAD + colX, cursorY)
                 cursorY = cursorY - viewH
                 local list = CreateFrame("Frame", nil, scrollFrame)
                 Pix.Size(list, Width(), count * RANK_ROW_H)
@@ -1501,7 +1501,7 @@ CUI.AtLogin(function()
 
         function custom.councilPair(councilSpec, rankSpec)
             local GAP = 20
-            local full = hostFrame:GetWidth() - PAD * 2
+            local full = parent:GetWidth() - PAD * 2
             local half = math.floor((full - GAP) / 2)
             local topY = cursorY
             colX, colW = 0, half
@@ -1514,11 +1514,11 @@ CUI.AtLogin(function()
             colX, colW = 0, nil
             cursorY = math.min(leftEnd, rightEnd)
             if not prebuild then
-                local rule = hostFrame:CreateTexture(nil, "ARTWORK")
+                local rule = parent:CreateTexture(nil, "ARTWORK")
                 rule:SetColorTexture(1, 1, 1, 0.08)
                 rule:SetWidth(1)
-                rule:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", PAD + half + GAP / 2, topY - 4)
-                rule:SetPoint("BOTTOMLEFT", hostFrame, "TOPLEFT", PAD + half + GAP / 2, cursorY + 4)
+                rule:SetPoint("TOPLEFT", parent, "TOPLEFT", PAD + half + GAP / 2, topY - 4)
+                rule:SetPoint("BOTTOMLEFT", parent, "TOPLEFT", PAD + half + GAP / 2, cursorY + 4)
             end
         end
 
@@ -1539,11 +1539,11 @@ CUI.AtLogin(function()
                 AddRefresh(function() mainLine:SetText(Format(T["Main: %s"], Qualified(specInfo.main()))) end)
             end
 
-            local function Box(textValue, submit)
+            local function Box(text, submit)
                 local kept = ""
                 return {
                     type = "input",
-                    text = textValue,
+                    text = text,
                     inputStyle = "popup",
                     inputWidth = 200,
                     placeholder = specInfo.hint(),
@@ -1600,7 +1600,7 @@ CUI.AtLogin(function()
 
         local sections = PageSections(Schema, pageName)
         for _, section in ipairs(sections) do
-            _, hgt = W:SectionHeader(hostFrame, section.title:upper(), cursorY)
+            _, hgt = W:SectionHeader(parent, section.title:upper(), cursorY)
             cursorY = cursorY - hgt
             local rowsTop = cursorY
             for _, row in ipairs(section.rows) do
@@ -1681,9 +1681,9 @@ CUI.AtLogin(function()
 
         Subscribe(slc, Schema)
 
-        hostFrame:SetScript("OnShow", function() Listen(true) end)
-        hostFrame:SetScript("OnHide", function() Listen(false) end)
-        if hostFrame:IsVisible() then Listen(true) end
+        parent:SetScript("OnShow", function() Listen(true) end)
+        parent:SetScript("OnHide", function() Listen(false) end)
+        if parent:IsVisible() then Listen(true) end
         if not prebuild then ShowBanner() end
 
         return math.abs(cursorY)
@@ -1693,8 +1693,8 @@ CUI.AtLogin(function()
         title = "Simple Loot Council",
         description = MODULE_DESC,
         pages = PAGES,
-        buildPage = function(pageName, hostFrame, yOffset)
-            if PAGE_SECTIONS[pageName] then return BuildSettingsPage(pageName, hostFrame, yOffset) end
+        buildPage = function(pageName, parent, yOffset)
+            if PAGE_SECTIONS[pageName] then return BuildSettingsPage(pageName, parent, yOffset) end
         end,
 
         onPageCacheRestore = function()

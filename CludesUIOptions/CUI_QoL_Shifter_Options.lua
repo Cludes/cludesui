@@ -25,7 +25,7 @@ local function PrettifyName(name)
     return pretty
 end
 
-_G._CUI_BuildShifterPage = function(page, hostFrame, yOffset)
+_G._CUI_BuildShifterPage = function(page, parent, yOffset)
     local W = CUI.Widgets
     local cursorY = yOffset
     local _, height, heading
@@ -33,9 +33,9 @@ _G._CUI_BuildShifterPage = function(page, hostFrame, yOffset)
     -- Info text (top of page, matching bags pattern)
     do
         local fontFile = (CUI.GetFontPath()) or "Fonts\\FRIZQT__.TTF"
-        local infoFrame = CreateFrame("Frame", nil, hostFrame)
-        infoFrame:SetSize(hostFrame:GetWidth(), 34)
-        infoFrame:SetPoint("TOP", hostFrame, "TOP", 0, cursorY - 10)
+        local infoFrame = CreateFrame("Frame", nil, parent)
+        infoFrame:SetSize(parent:GetWidth(), 34)
+        infoFrame:SetPoint("TOP", parent, "TOP", 0, cursorY - 10)
         infoFrame._isSpacer = true
         local line1 = infoFrame:CreateFontString(nil, "OVERLAY")
         line1:SetFont(fontFile, 15, "")
@@ -63,7 +63,7 @@ _G._CUI_BuildShifterPage = function(page, hostFrame, yOffset)
     end
 
     -- Reset All button
-    _, height = W:WideButton(hostFrame, "Reset All Positions & Zoom", cursorY, function()
+    _, height = W:WideButton(parent, "Reset All Positions & Zoom", cursorY, function()
         CUI:ShowConfirmPopup({
             title = "Reset Shifter Positions & Zoom",
             message = "This will reset all saved panel positions and zoom levels and reload your UI.",
@@ -80,10 +80,10 @@ _G._CUI_BuildShifterPage = function(page, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     --  SHIFTER
     ---------------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "SHIFTER", cursorY)
+    _, height = W:SectionHeader(parent, "SHIFTER", cursorY)
     cursorY = cursorY - height
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     -- Build dropdown values for Reset Specific Window (any window with a
     -- saved position OR a saved zoom)
@@ -107,7 +107,7 @@ _G._CUI_BuildShifterPage = function(page, hostFrame, yOffset)
     end
 
     -- Row 1: Enable Shifter | Reset Specific Window
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Enable Shifter",
         tooltip = "Lets you move Blizzard windows.",
@@ -153,7 +153,7 @@ _G._CUI_BuildShifterPage = function(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     -- Row 2: Move windows without shift
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Move Windows Without Shift",
         tooltip = "Dragging a window with the left mouse button saves its position without holding Shift. Ctrl+drag still does a temporary move.",
@@ -165,7 +165,7 @@ _G._CUI_BuildShifterPage = function(page, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     --  LOOT WINDOWS
     ---------------------------------------------------------------------------
-    heading, height = W:SectionHeader(hostFrame, "LOOT WINDOWS", cursorY)
+    heading, height = W:SectionHeader(parent, "LOOT WINDOWS", cursorY)
     cursorY = cursorY - height
 
     local function lootUnlockOff() return not (CludesUIDB and CludesUIDB.shifterLootUnlock) end
@@ -176,7 +176,7 @@ _G._CUI_BuildShifterPage = function(page, hostFrame, yOffset)
         disabledTooltip = "Move Loot Windows in Edit Layout",
     })
 
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Move Loot Windows in Edit Layout",
         tooltip = "Adds Bonus Roll, Group Loot, and Alert Toast movers to Edit Layout.",
@@ -204,7 +204,7 @@ _G._CUI_BuildShifterPage = function(page, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     --  BLIZZARD TOP BAR EVENT TEXT
     ---------------------------------------------------------------------------
-    heading, height = W:SectionHeader(hostFrame, "BLIZZARD TOP BAR EVENT TEXT", cursorY)
+    heading, height = W:SectionHeader(parent, "BLIZZARD TOP BAR EVENT TEXT", cursorY)
     cursorY = cursorY - height
 
     local function topBarUnlockOff() return not (CludesUIDB and CludesUIDB.shifterTopBarUnlock) end
@@ -214,7 +214,7 @@ _G._CUI_BuildShifterPage = function(page, hostFrame, yOffset)
         disabledTooltip = "Move Top Bar Event Text in Edit Layout",
     })
 
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Move Top Bar Event Text in Edit Layout",
         tooltip = "Adds a mover for Blizzard's top-center event text and widgets (scenario, event, and encounter bars).",
@@ -242,7 +242,7 @@ _G._CUI_BuildShifterPage = function(page, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     --  BATTLEGROUND FRAMES
     ---------------------------------------------------------------------------
-    heading, height = W:SectionHeader(hostFrame, "BATTLEGROUND FRAMES", cursorY)
+    heading, height = W:SectionHeader(parent, "BATTLEGROUND FRAMES", cursorY)
     cursorY = cursorY - height
 
     local function battlegroundUnlockOff() return not (CludesUIDB and CludesUIDB.shifterBattlegroundUnlock) end
@@ -253,7 +253,7 @@ _G._CUI_BuildShifterPage = function(page, hostFrame, yOffset)
         disabledTooltip = "Move Battleground Frames in Edit Layout",
     })
 
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Move Battleground Frames in Edit Layout",
         tooltip = "Adds movers for the battleground flag carriers and the capture bar to Edit Layout.",

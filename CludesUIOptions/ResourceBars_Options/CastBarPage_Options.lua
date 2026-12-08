@@ -13,7 +13,7 @@ if not mod then return end -- module disabled: no options page
 local CreateFrame = CUI._Pool.CreateFrame
 
 -- Cast Bar page
-function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
+function mod.ERB_BuildCastBarPage(page, parent, yOffset)
     local environ = mod._CURB_OptEnv
     local DB, Pix, CLASS_COLORS, _clickMappings =
         environ.DB, environ.PP, environ.CLASS_COLORS, environ._clickMappings
@@ -24,7 +24,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
     local cursorY = yOffset
     local _, height
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     environ.SetCastBarPreviewFill(math.random(30, 85) / 100)
     ShuffleCastBarIcons()
@@ -94,7 +94,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
     end
 
     local castSection
-    castSection, height = W:SectionHeader(hostFrame, "LAYOUT", cursorY)
+    castSection, height = W:SectionHeader(parent, "LAYOUT", cursorY)
     cursorY = cursorY - height
     CUI.BuildSectionUnlockJump(
         castSection,
@@ -107,7 +107,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
 
     -- Row 1: Enable Player Cast Bar | Frame Strata
     local castEnableRow
-    castEnableRow, height = W:DualRow(hostFrame, cursorY, {
+    castEnableRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Enable Player Cast Bar",
         tooltip = "Shows your own cast bar.",
@@ -131,7 +131,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
     local classSizeRow
     local cbhDis, cbhTip, cbhRaw = CUI.MatchGuard("ERB_CastBar", "Height", castBarOff, "Player Cast Bar")
     local cbwDis, cbwTip, cbwRaw = CUI.MatchGuard("ERB_CastBar", "Width", castBarOff, "Player Cast Bar")
-    classSizeRow, height = W:DualRow(hostFrame, cursorY, {
+    classSizeRow, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Height",
         min = 1,
@@ -158,7 +158,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
 
     -- Row 3: Show Spell Icon (cog: side, divider, size, offsets) | Show Spark
     local iconRow
-    iconRow, height = W:DualRow(hostFrame, cursorY, {
+    iconRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Spell Icon",
         tooltip = "Shows the spell's icon.",
@@ -339,7 +339,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
     end
 
     -- Row 4: Always Show
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Always Show",
         tooltip = "Keep the cast bar visible (sitting empty) when you are not casting, instead of hiding it.",
@@ -370,20 +370,20 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
     })
     cursorY = cursorY - height
 
-    _, height = W:Spacer(hostFrame, cursorY, 16)
+    _, height = W:Spacer(parent, cursorY, 16)
     cursorY = cursorY - height
 
     local displaySection
-    displaySection, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+    displaySection, height = W:SectionHeader(parent, "DISPLAY", cursorY)
     cursorY = cursorY - height
-    cursorY = CUI.BlizzStyle.Note(hostFrame, cursorY, "castbar")
+    cursorY = CUI.BlizzStyle.Note(parent, cursorY, "castbar")
 
     -- Row: Cast Bar Border Style dropdown (+ inline offset cog)
     do
         local texValues, texOrder = CUI.GetBorderTextureDropdown()
         local cbBsRow
         cbBsRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.BlizzStyle.Gate("castbar", {
                 type = "dropdown",
@@ -505,7 +505,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
                     end,
                 })
                 _, height = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     CUI.BlizzStyle.Gate("castbar", ocfgL),
                     CUI.BlizzStyle.Gate("castbar", ocfgR)
@@ -758,7 +758,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
     -- Row 2: Fill Color (opacity slider + cog: gradient + inline swatches) | Background
     local castColorRow
     castColorRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         {
             type = "slider",
@@ -1086,7 +1086,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
         CUI.BlizzStyle.Gate("castbar", castTexCfg)
     end
     local textRow
-    textRow, height = W:DualRow(hostFrame, cursorY, castTexCfg, {
+    textRow, height = W:DualRow(parent, cursorY, castTexCfg, {
         type = "dropdown",
         text = "Spell Text",
         tooltip = "Shows the spell's name.",
@@ -1209,7 +1209,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
     end
     -- Row 4: Duration Text (cog RESIZE: timer size + x/y) | Show Total Duration
     local timerRow
-    timerRow, height = W:DualRow(hostFrame, cursorY, {
+    timerRow, height = W:DualRow(parent, cursorY, {
         type = "segmented",
         text = "Duration Text",
         tooltip = "Shows the time left on the cast.",
@@ -1321,7 +1321,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
 
     -- Row 5: Craft Batches, plus Show Spell Rank (spell ranks exist only on WoW Forever)
     -- Craft Batches is stored as fullCraftTime (text) and mergeCrafts (bar + text).
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Craft Batches",
         tooltip = "How the cast bar shows a batch of crafts.",
@@ -1361,7 +1361,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     -- MARKS section
-    _, height = W:SectionHeader(hostFrame, "TICK MARKERS", cursorY)
+    _, height = W:SectionHeader(parent, "TICK MARKERS", cursorY)
     cursorY = cursorY - height
 
     local marksOff = function()
@@ -1404,7 +1404,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
 
     -- Marks Row 1: Enable Tick Markers (master) | Channel Ticks (+ color)
     local marksRow1
-    marksRow1, height = W:DualRow(hostFrame, cursorY, {
+    marksRow1, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Enable Tick Markers",
         tooltip = "Marks each tick of channelled spells.",
@@ -1451,7 +1451,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
 
     -- Marks Row 2: Last Tick (+ color) | Colored Empowered Stages
     local marksRow2
-    marksRow2, height = W:DualRow(hostFrame, cursorY, {
+    marksRow2, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Last Tick",
         tooltip = "Highlights the final damage tick. Requires a supported channeled spell.",
@@ -1488,7 +1488,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
     end, function() return marksOff() or not (DB() and DB().castBar.showLastTick) end, "Last Tick")
 
     -- LATENCY section
-    _, height = W:SectionHeader(hostFrame, "LATENCY", cursorY)
+    _, height = W:SectionHeader(parent, "LATENCY", cursorY)
     cursorY = cursorY - height
 
     local latOff = function()
@@ -1498,7 +1498,7 @@ function mod.ERB_BuildCastBarPage(page, hostFrame, yOffset)
 
     -- Latency Row 1: Enable Latency Overlay (+ color) | Show Latency Text
     local latRow1
-    latRow1, height = W:DualRow(hostFrame, cursorY, {
+    latRow1, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Enable Latency Overlay",
         tooltip = "Shows a colored overlay at the end of the cast bar representing your network latency for each spell. Helps you time spell queuing.",

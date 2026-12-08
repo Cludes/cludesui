@@ -71,10 +71,10 @@ end
 --  Shared parts
 -------------------------------------------------------------------------------
 -- Small icon button (row move / remove glyphs).
-local function Glyph(hostFrame, size, file, onClick, tipText)
-    local widget = CreateFrame("Button", nil, hostFrame)
+local function Glyph(parent, size, file, onClick, tipText)
+    local widget = CreateFrame("Button", nil, parent)
     widget:SetSize(size, size)
-    widget:SetFrameLevel(hostFrame:GetFrameLevel() + 6)
+    widget:SetFrameLevel(parent:GetFrameLevel() + 6)
     local tex = widget:CreateTexture(nil, "OVERLAY")
     tex:SetAllPoints()
     if file then tex:SetTexture(ICONS .. file) end
@@ -125,8 +125,8 @@ end
 
 -- Multi-line macro text box (input popup look). box.onChange(text, user),
 -- box.onBlur().
-local function TextBox(hostFrame, wid, height)
-    local boxFrame = CreateFrame("Frame", nil, hostFrame)
+local function TextBox(parent, wid, height)
+    local boxFrame = CreateFrame("Frame", nil, parent)
     boxFrame:SetSize(wid, height)
     local boxBg = SolidTex(boxFrame, "BACKGROUND", 0, 0, 0, 0.5)
     boxBg:SetAllPoints()
@@ -178,12 +178,12 @@ local function TextBox(hostFrame, wid, height)
 end
 
 -- Info line, counter and text box as one block of the page.
-local function TextBlock(hostFrame, cursorY)
+local function TextBlock(parent, cursorY)
     local pad = CUI.CONTENT_PAD
-    local wid = hostFrame:GetWidth() - pad * 2
-    local frame = CreateFrame("Frame", nil, hostFrame)
+    local wid = parent:GetWidth() - pad * 2
+    local frame = CreateFrame("Frame", nil, parent)
     frame:SetSize(wid, TEXT_H)
-    frame:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", pad, cursorY)
+    frame:SetPoint("TOPLEFT", parent, "TOPLEFT", pad, cursorY)
     local details = MakeFont(frame, 11, nil, 1, 1, 1, CUI.TEXT_DIM_A)
     details:SetPoint("TOPLEFT", 0, -8)
     local total = MakeFont(frame, 11, nil, 1, 1, 1, CUI.TEXT_DIM_A)
@@ -198,10 +198,10 @@ end
 
 -- Icon cell of the macro grid. Its scripts read the cell when they run: c.m
 -- (the macro it shows) or c.newCell (the "+" cell).
-local function NewCell(hostFrame)
-    local c = CreateFrame("Button", nil, hostFrame)
+local function NewCell(parent)
+    local c = CreateFrame("Button", nil, parent)
     c:SetSize(CELL - 4, CELL - 4)
-    c:SetFrameLevel(hostFrame:GetFrameLevel() + 1)
+    c:SetFrameLevel(parent:GetFrameLevel() + 1)
     c:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     c:RegisterForDrag("LeftButton")
     SolidTex(c, "BACKGROUND", 0, 0, 0, 0.5):SetAllPoints()
@@ -709,11 +709,11 @@ local function EmitCells(body, cursorY, cells)
     return cursorY
 end
 
-local function Input(textValue, get, set, opts)
+local function Input(text, get, set, opts)
     opts = opts or {}
     return {
         type = "input",
-        text = textValue,
+        text = text,
         inputStyle = "popup",
         inputWidth = opts.width or 200,
         placeholder = opts.ph,
@@ -730,10 +730,10 @@ local function Input(textValue, get, set, opts)
     }
 end
 
-local function Dropdown(textValue, values, sequence, get, set, tipText)
+local function Dropdown(text, values, sequence, get, set, tipText)
     return {
         type = "dropdown",
-        text = textValue,
+        text = text,
         values = values,
         order = sequence,
         getValue = get,
@@ -827,8 +827,8 @@ local function LineRows(body, cursorY, context, l)
                 NotifyChange()
             end))
         elseif K.arg and K.arg ~= "spells" and K.key ~= "chat" then
-            local textValue = K.arg == "spell" and "Spell" or (K.arg == "unit" and "Unit or Name" or "Text")
-            Add(Input(textValue, function() return val.arg end, function(t)
+            local text = K.arg == "spell" and "Spell" or (K.arg == "unit" and "Unit or Name" or "Text")
+            Add(Input(text, function() return val.arg end, function(t)
                 val.arg = t
                 NotifyChange()
             end, { ph = K.ph, suggest = K.arg == "spell" or nil }))
@@ -924,7 +924,7 @@ local function LineRows(body, cursorY, context, l)
             -- One value row per condition with a value.
             for _, prm in ipairs(val.params) do
                 local P = B.PARAM[prm.key] or {}
-                local textValue = (prm.no and (L("not") .. " ") or "") .. L(P.label or prm.key)
+                local text = (prm.no and (L("not") .. " ") or "") .. L(P.label or prm.key)
                 local function SetVal(t)
                     prm.value = t
                     NotifyChange()
@@ -936,7 +936,7 @@ local function LineRows(body, cursorY, context, l)
                         itemList[idx] = { key = o.value, label = o.label }
                     end
                     local cell = Dropdown(
-                        textValue,
+                        text,
                         { _p = "" },
                         { "_p" },
                         function() return "_p" end,
@@ -958,7 +958,7 @@ local function LineRows(body, cursorY, context, l)
                     }
                     Add(cell)
                 elseif P.spell then
-                    Add(Input(textValue, function() return prm.value end, SetVal, {
+                    Add(Input(text, function() return prm.value end, SetVal, {
                         suggest = true,
                         tip = P.tip,
                         ph = "Spell (several: Spell1/Spell2)",
@@ -966,7 +966,7 @@ local function LineRows(body, cursorY, context, l)
                 else
                     Add(
                         Input(
-                            textValue,
+                            text,
                             function() return prm.value end,
                             SetVal,
                             { ph = P.text, tip = P.tip }
@@ -1096,8 +1096,8 @@ local function Guard(func)
     end
 end
 
-local function SetStatus(textValue, bad)
-    statusText, statusBad = textValue, bad
+local function SetStatus(text, bad)
+    statusText, statusBad = text, bad
     if not D.info then return end
     if bad then
         D.info:SetTextColor(1, 0.35, 0.35, 1)
@@ -1105,7 +1105,7 @@ local function SetStatus(textValue, bad)
         local ac = Accent()
         D.info:SetTextColor(ac.r, ac.g, ac.b, 1)
     end
-    D.info:SetText(textValue or "")
+    D.info:SetText(text or "")
 end
 
 local function UpdateMacroText()
@@ -1208,12 +1208,12 @@ local function LayoutGrid(g, heading, cursorY, wid, total, bind)
     end
     g.frame:SetParent(heading)
     local perRow = max(1, floor((wid + 4) / CELL))
-    local rowList = math.ceil(total / perRow)
-    local height = max(1, min(rowList, GRID_ROWS)) * CELL
+    local rows = math.ceil(total / perRow)
+    local height = max(1, min(rows, GRID_ROWS)) * CELL
     g.frame:ClearAllPoints()
     g.frame:SetPoint("TOP", heading, "TOP", 0, cursorY)
     g.frame:SetSize(wid, height)
-    g.child:SetSize(wid, rowList * CELL)
+    g.child:SetSize(wid, rows * CELL)
     for idx = 1, total do
         local cell = g.cells[idx]
         if not cell then
@@ -1521,9 +1521,9 @@ end
 -- are the page's, so the events are registered only while the page is shown.
 -- Made under the page and kept out of its pool (Pool.Keep): a later build of
 -- the page hides it with the page instead of handing it out again.
-local function WatchEvents(hostFrame)
+local function WatchEvents(parent)
     if not evf then
-        evf = PoolKeep(CreateFrame("Frame", nil, hostFrame))
+        evf = PoolKeep(CreateFrame("Frame", nil, parent))
         evf._searchIgnore = true -- the inline search never hides it
         evf:SetScript("OnEvent", OnEvent)
         evf:SetScript("OnShow", function(self)
@@ -1556,18 +1556,18 @@ local function WatchEvents(hostFrame)
         end)
     end
     evf:Hide()
-    evf:SetParent(hostFrame)
+    evf:SetParent(parent)
     evf:Show()
 end
 
 -------------------------------------------------------------------------------
 --  Page body
 -------------------------------------------------------------------------------
-local function BuildMacroBody(hostFrame, cursorY, enable)
+local function BuildMacroBody(parent, cursorY, enable)
     local W = CUI.Widgets
     local _, height
     edCtx.model = cur.model
-    cursorY = EmitCells(hostFrame, cursorY, {
+    cursorY = EmitCells(parent, cursorY, {
         enable,
         Input("Name", function() return cur.name end, function(t)
             t = MM.CleanName(t)
@@ -1626,39 +1626,39 @@ local function BuildMacroBody(hostFrame, cursorY, enable)
         }),
     })
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
     -- The LINES rows show live macro text: kept out of the search index (the
     -- flag is restored even when a row errors).
     local prev = CUI._searchIndexSuppress
     CUI._searchIndexSuppress = true
-    local success, ny = pcall(BuildLines, hostFrame, cursorY, edCtx)
+    local success, ny = pcall(BuildLines, parent, cursorY, edCtx)
     CUI._searchIndexSuppress = prev
     if not success then error(ny, 0) end
     cursorY = ny
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
-    _, height = W:SectionHeader(hostFrame, "MACRO TEXT", cursorY)
+    _, height = W:SectionHeader(parent, "MACRO TEXT", cursorY)
     cursorY = cursorY - height
-    local boxFrame, total, details = TextBlock(hostFrame, cursorY)
+    local boxFrame, total, details = TextBlock(parent, cursorY)
     cursorY = cursorY - TEXT_H
     D.text, D.count, D.info = boxFrame, total, details
     boxFrame:SetText(cur.text)
     PaintCounter(total, strlenutf8(cur.text))
     SetStatus(statusText, statusBad)
     -- Typing is read into lines on blur (and at Save), not per keystroke.
-    boxFrame.onChange = function(textValue, user)
+    boxFrame.onChange = function(text, user)
         if not user then return end
-        cur.text, textDirty = textValue, true
+        cur.text, textDirty = text, true
         MarkUnsaved()
-        PaintCounter(total, strlenutf8(textValue))
+        PaintCounter(total, strlenutf8(text))
     end
     boxFrame.onBlur = ReadText
 
     local notSaved = { disabled = true, tooltip = CUI.L("Save the macro first.") }
     -- Deleting the open macro leaves no ref until the body is built again.
-    _, height = W:WideTripleButton(hostFrame, "Save", "Pick Up", "Delete", cursorY, Save, function()
+    _, height = W:WideTripleButton(parent, "Save", "Pick Up", "Delete", cursorY, Save, function()
         if cur.ref then PickupRef(cur.ref) end
     end, function()
         if cur.ref then DeleteMacro(cur.ref) end
@@ -1671,13 +1671,13 @@ end
 -------------------------------------------------------------------------------
 --  Page entry point
 -------------------------------------------------------------------------------
-_G._CUI_BuildForeverMacrosPage = function(page, hostFrame, yOffset)
+_G._CUI_BuildForeverMacrosPage = function(page, parent, yOffset)
     local W = CUI.Widgets
     local KIT = CUI._MacroManager
     local cursorY = yOffset
     local _, height
-    hostFrame._showRowDivider = true
-    _, height = W:SectionHeader(hostFrame, "MACRO", cursorY)
+    parent._showRowDivider = true
+    _, height = W:SectionHeader(parent, "MACRO", cursorY)
     cursorY = cursorY - height
     local enable = {
         type = "toggle",
@@ -1697,7 +1697,7 @@ _G._CUI_BuildForeverMacrosPage = function(page, hostFrame, yOffset)
     }
     -- Off, and in the search pre-build: the switch alone.
     if CUI._prebuilding or not KIT.Enabled() then
-        _, height = W:DualRow(hostFrame, cursorY, enable, CUI.BlankRowCfg())
+        _, height = W:DualRow(parent, cursorY, enable, CUI.BlankRowCfg())
         cursorY = cursorY - height
         return math.abs(cursorY)
     end
@@ -1708,7 +1708,7 @@ _G._CUI_BuildForeverMacrosPage = function(page, hostFrame, yOffset)
     wipe(D)
     stanceV, stanceO = nil, nil -- forms can be learned between builds
     CUI:SetContentHeader(HeaderBuilder)
-    cursorY = BuildMacroBody(hostFrame, cursorY, enable)
-    WatchEvents(hostFrame) -- after the header: a re-show compares with what it painted
+    cursorY = BuildMacroBody(parent, cursorY, enable)
+    WatchEvents(parent) -- after the header: a re-show compares with what it painted
     return math.abs(cursorY)
 end

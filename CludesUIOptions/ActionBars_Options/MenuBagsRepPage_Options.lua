@@ -60,7 +60,7 @@ end
 
 -- The kit for one page build on `parent`. Every builder takes the page's y
 -- cursor and returns the new one.
-local function DataBarKit(hostFrame)
+local function DataBarKit(parent)
     local environ = mod._ABO_OptEnv
     local ApplyVisibilityKey, ABAR, GetVisibilityKey =
         environ.ApplyVisibilityKey, environ.EAB, environ.GetVisibilityKey
@@ -132,7 +132,7 @@ local function DataBarKit(hostFrame)
     local function BuildVisRow(cursorY, barId, leftLabel, disabledFn, disTip, trackNeverFlip, rightCfg)
         local visRow, visH = CUI.BuildVisibilityRow(
             W,
-            hostFrame,
+            parent,
             cursorY,
             VisibilityOptions(barId, leftLabel, disabledFn, disTip, trackNeverFlip),
             rightCfg
@@ -239,7 +239,7 @@ local function DataBarKit(hostFrame)
                 end
             end
         end
-        local rowList = {
+        local rows = {
             {
                 type = "toggle",
                 label = "Rotate Bar Text",
@@ -249,7 +249,7 @@ local function DataBarKit(hostFrame)
             },
         }
         if dividers then
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 type = "toggle",
                 label = "Rotate Divider Labels",
                 tooltip = "Runs the divider percentages along the bar.",
@@ -257,7 +257,7 @@ local function DataBarKit(hostFrame)
                 set = function(val) SetFlag("rotateDividerText", val) end,
             }
         end
-        rowList[#rowList + 1] = {
+        rows[#rows + 1] = {
             type = "toggle",
             label = "Read Downward",
             tooltip = "Rotated text reads from top to bottom.",
@@ -281,7 +281,7 @@ local function DataBarKit(hostFrame)
                 return "This option requires the Vertical orientation."
             end,
             rawTooltip = true,
-            rows = rowList,
+            rows = rows,
         })
     end
 
@@ -289,7 +289,7 @@ local function DataBarKit(hostFrame)
     -- cog (dividers: the bars draw dividers, so the cog also offers Rotate
     -- Divider Labels).
     function K.StyleRow(cursorY, leftCfg, keyList, dividers)
-        local row, height = W:DualRow(hostFrame, cursorY, leftCfg, K.OrientCfg(keyList))
+        local row, height = W:DualRow(parent, cursorY, leftCfg, K.OrientCfg(keyList))
         K.OrientCog(row._rightRegion, keyList, dividers)
         return cursorY - height
     end
@@ -456,7 +456,7 @@ local function DataBarKit(hostFrame)
         local function BorderOff() return (mod.ResolveBorderThickness(V())) <= 0 end
         local brdRow
         brdRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "dropdown",
@@ -528,7 +528,7 @@ local function DataBarKit(hostFrame)
                 setY = function(val) Wr().borderTextureOffsetY = val end,
                 apply = FinishToggle,
             })
-            _, height = W:DualRow(hostFrame, cursorY, ocfgL, ocfgR)
+            _, height = W:DualRow(parent, cursorY, ocfgL, ocfgR)
             cursorY = cursorY - height
         end
 
@@ -670,7 +670,7 @@ local function DataBarKit(hostFrame)
         local _dbLenMax = math.floor(_dbVert and UIParent:GetHeight() or UIParent:GetWidth())
         local _dbWMin, _dbWMax = (_dbVert and 4 or 50), (_dbVert and 100 or _dbLenMax)
         local _dbHMin, _dbHMax = (_dbVert and 50 or 4), (_dbVert and _dbLenMax or 100)
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Width",
             min = _dbWMin,
@@ -887,7 +887,7 @@ local function DataBarKit(hostFrame)
         local _, height, heading
         local function BarCfg() return ABAR.db.profile.bars[barId] end
 
-        heading, height = W:SectionHeader(hostFrame, sectionTitle, cursorY)
+        heading, height = W:SectionHeader(parent, sectionTitle, cursorY)
         cursorY = cursorY - height
         -- The Move in Unlock Mode button on this bar's section: greyed while
         -- Blizzard's bars are in use, since our bar (and its mover) is not built then.
@@ -923,14 +923,14 @@ local function DataBarKit(hostFrame)
         if BarCfg().customBorder then cursorY = K.BorderRows(cursorY, barId) end
         cursorY = K.SizeRow(cursorY, barId)
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             { type = "multiSwatch", text = "Color", swatches = K.ColorSwatches(barId) },
             K.TexCfg(barId)
         )
         cursorY = cursorY - height
         local textRow
-        textRow, height = W:DualRow(hostFrame, cursorY, K.ClickThroughCfg(barId), K.TextSizeCfg(barId))
+        textRow, height = W:DualRow(parent, cursorY, K.ClickThroughCfg(barId), K.TextSizeCfg(barId))
         cursorY = cursorY - height
         K.TextCog(textRow._rightRegion, barId)
         return cursorY, visRow
@@ -945,30 +945,30 @@ mod.ABO_DataBarKit = DataBarKit
 --  Menu, Bags & Rep Bars page  (dedicated tab)
 ---------------------------------------------------------------------------
 
-local function BuildMenuBagsRepPage(page, hostFrame, yOffset)
+local function BuildMenuBagsRepPage(page, parent, yOffset)
     local environ = mod._ABO_OptEnv
     local ABAR, EndCapsCtl = environ.EAB, environ.EndCapsCtl
     local W = CUI.Widgets
-    local K = DataBarKit(hostFrame)
+    local K = DataBarKit(parent)
     local VisibilityOptions = K.VisOpts
     local cursorY = yOffset
     local _, height
 
     -- Global settings page, no bar selector header
     CUI:ClearContentHeader()
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     -------------------------------------------------------------------
     --  MICRO MENU & BAGS
     -------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "MICRO MENU & BAGS", cursorY)
+    _, height = W:SectionHeader(parent, "MICRO MENU & BAGS", cursorY)
     cursorY = cursorY - height
     -- Both bars' Visibility in ONE row: same kind of control, and pairing them
     -- leaves no half-empty slot behind now that Visibility Options is folded in.
     do
         local microOpts = VisibilityOptions("MicroBar", "Micro Menu Visibility")
         microOpts.rightVis = VisibilityOptions("BagBar", "Bag Bar Visibility")
-        _, height = CUI.BuildVisibilityRow(W, hostFrame, cursorY, microOpts)
+        _, height = CUI.BuildVisibilityRow(W, parent, cursorY, microOpts)
         cursorY = cursorY - height
     end
     -- Their skins: the Blizzard Skins+ Micro Menu and Bag Bar cards' style,
@@ -1007,25 +1007,25 @@ local function BuildMenuBagsRepPage(page, hostFrame, yOffset)
         local mc, bc = Ctl("MicroBar", "Micro Menu End Caps"), Ctl("BagBar", "Bag Bar End Caps")
         local row
         if microSkin and bagSkin then
-            _, height = W:DualRow(hostFrame, cursorY, microSkin, bagSkin)
+            _, height = W:DualRow(parent, cursorY, microSkin, bagSkin)
             cursorY = cursorY - height
         end
         if microSkin and not bagSkin then
-            row, height = W:DualRow(hostFrame, cursorY, microSkin, mc.Cfg())
+            row, height = W:DualRow(parent, cursorY, microSkin, mc.Cfg())
             cursorY = cursorY - height
             mc.Build(row._rightRegion)
-            row, height = W:DualRow(hostFrame, cursorY, bc.Cfg(), CUI.BlankRowCfg())
+            row, height = W:DualRow(parent, cursorY, bc.Cfg(), CUI.BlankRowCfg())
             cursorY = cursorY - height
             bc.Build(row._leftRegion)
         else
-            row, height = W:DualRow(hostFrame, cursorY, mc.Cfg(), bc.Cfg())
+            row, height = W:DualRow(parent, cursorY, mc.Cfg(), bc.Cfg())
             cursorY = cursorY - height
             mc.Build(row._leftRegion)
             bc.Build(row._rightRegion)
         end
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 12)
+    _, height = W:Spacer(parent, cursorY, 12)
     cursorY = cursorY - height
 
     -------------------------------------------------------------------
@@ -1045,21 +1045,21 @@ local function BuildMenuBagsRepPage(page, hostFrame, yOffset)
         }, { "RepBar", "FavorBar" })
     end)
     if not CUI.IS_FOREVER then
-        _, height = W:Spacer(hostFrame, cursorY, 12)
+        _, height = W:Spacer(parent, cursorY, 12)
         cursorY = cursorY - height
         cursorY = K.Section(cursorY, "FavorBar", "HOUSE FAVOR BAR", "Favor Bar Visibility")
     end -- not IS_FOREVER
 
-    _, height = W:Spacer(hostFrame, cursorY, 12)
+    _, height = W:Spacer(parent, cursorY, 12)
     cursorY = cursorY - height
 
     -------------------------------------------------------------------
     --  VEHICLE BAR
     -------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "VEHICLE BAR", cursorY)
+    _, height = W:SectionHeader(parent, "VEHICLE BAR", cursorY)
     cursorY = cursorY - height
 
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Hide Blizzard's Vehicle Bar",
         getValue = function() return ABAR.db.profile.hideBlizzardVehicleBar end,

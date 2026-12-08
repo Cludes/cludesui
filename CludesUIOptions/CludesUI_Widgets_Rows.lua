@@ -179,35 +179,35 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     end
 
     -- Button  (execute action, matches the reset/reload button style)
-    function WidgetFactory:Button(hostFrame, textValue, yOffset, onClick)
+    function WidgetFactory:Button(parent, text, yOffset, onClick)
         local ROW_HEIGHT = 50
-        local widget = CreateFrame("Frame", nil, hostFrame)
-        Pix.Size(widget, hostFrame:GetWidth() - CONTENT_PAD * 2, ROW_HEIGHT)
-        Pix.Point(widget, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, yOffset)
-        RowBg(widget, hostFrame)
-        TagOptionRow(widget, hostFrame, textValue)
+        local widget = CreateFrame("Frame", nil, parent)
+        Pix.Size(widget, parent:GetWidth() - CONTENT_PAD * 2, ROW_HEIGHT)
+        Pix.Point(widget, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, yOffset)
+        RowBg(widget, parent)
+        TagOptionRow(widget, parent, text)
         local button = CreateFrame("Button", nil, widget)
         Pix.Size(button, 200, 32)
         Pix.Point(button, "LEFT", widget, "LEFT", 20, 0)
         button:SetFrameLevel(widget:GetFrameLevel() + 1)
-        MakeStyledButton(button, textValue, 13, RB_COLOURS, onClick)
+        MakeStyledButton(button, text, 13, RB_COLOURS, onClick)
         return widget, ROW_HEIGHT
     end
 
     -- WideButton  (centered, no row background, customizable width -- for prominent actions)
-    function WidgetFactory:WideButton(hostFrame, textValue, yOffset, onClick, btnWidth)
+    function WidgetFactory:WideButton(parent, text, yOffset, onClick, btnWidth)
         btnWidth = btnWidth or 450
         local BTN_H = 42
         local ROW_HEIGHT = BTN_H + 20
-        local widget = CreateFrame("Frame", nil, hostFrame)
-        Pix.Size(widget, hostFrame:GetWidth() - CONTENT_PAD * 2, ROW_HEIGHT)
-        Pix.Point(widget, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, yOffset)
-        TagOptionRow(widget, hostFrame, textValue)
+        local widget = CreateFrame("Frame", nil, parent)
+        Pix.Size(widget, parent:GetWidth() - CONTENT_PAD * 2, ROW_HEIGHT)
+        Pix.Point(widget, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, yOffset)
+        TagOptionRow(widget, parent, text)
         local button = CreateFrame("Button", nil, widget)
         Pix.Size(button, btnWidth, BTN_H)
         Pix.Point(button, "CENTER", widget, "CENTER", 0, 0)
         button:SetFrameLevel(widget:GetFrameLevel() + 1)
-        MakeStyledButton(button, textValue, 14, WB_COLOURS, onClick)
+        MakeStyledButton(button, text, 14, WB_COLOURS, onClick)
         return widget, ROW_HEIGHT
     end
 
@@ -242,11 +242,11 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -- plainMouse (with mouse: an armed bare left/right click binds too, so unbind
     -- is a right-click from rest), canArm (returns false to refuse arming).
     -- Returns btn, refresh.
-    function CUI.BuildKeybindButton(hostFrame, options)
-        local button = CreateFrame("Button", nil, hostFrame)
+    function CUI.BuildKeybindButton(parent, options)
+        local button = CreateFrame("Button", nil, parent)
         local pp = options.pp or Pix
         pp.Size(button, options.w, options.h)
-        button:SetFrameLevel(hostFrame:GetFrameLevel() + (options.level or 2))
+        button:SetFrameLevel(parent:GetFrameLevel() + (options.level or 2))
         if options.mouse then
             button:RegisterForClicks("AnyUp")
         else
@@ -291,7 +291,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                 local off = disabled()
                 -- Mouse stays on so the disabled tooltip can show; OnClick refuses.
                 button:SetAlpha(off and 0.3 or 1)
-                if hostFrame._label then hostFrame._label:SetAlpha(off and 0.3 or 1) end
+                if parent._label then parent._label:SetAlpha(off and 0.3 or 1) end
                 if off and listening then StopListening() end
             end
             if not listening then labelFS:SetText(FormatKey(options.get())) end
@@ -532,7 +532,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         end
     end
 
-    function WidgetFactory:DualRow(hostFrame, yOffset, leftCfg, rightCfg)
+    function WidgetFactory:DualRow(parent, yOffset, leftCfg, rightCfg)
         WithGenericHint(leftCfg)
         WithGenericHint(rightCfg)
         local ROW_HEIGHT = 50
@@ -540,19 +540,19 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         -- Blizzard Style: a row whose every control is gated for the active style is built (callers still hang cogs and sync icons on its regions) but hidden, takes no row background or search entry, and returns no height, so the page reads as if it were not there.
         local BS = CUI.BlizzStyle
         local hiddenRow = BS and BS.RowHidden and BS.RowHidden(leftCfg, rightCfg)
-        local widget = CreateFrame("Frame", nil, hostFrame)
-        local totalW = hostFrame:GetWidth() - CONTENT_PAD * 2
+        local widget = CreateFrame("Frame", nil, parent)
+        local totalW = parent:GetWidth() - CONTENT_PAD * 2
         Pix.Size(widget, totalW, ROW_HEIGHT)
-        Pix.Point(widget, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, yOffset)
+        Pix.Point(widget, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, yOffset)
         if not rightCfg then widget._skipRowDivider = true end
         if not hiddenRow then
-            RowBg(widget, hostFrame)
+            RowBg(widget, parent)
             -- Search metadata: combined label on the frame (inline page search), one global-index entry per slot.
             local dualLabel = (leftCfg and leftCfg.text or "")
             if rightCfg and rightCfg.text then dualLabel = dualLabel .. " " .. rightCfg.text end
-            TagOptionRow(widget, hostFrame, dualLabel, nil, true)
-            IndexSlotForSearch(hostFrame, leftCfg and leftCfg.text, leftCfg and leftCfg.tooltip)
-            IndexSlotForSearch(hostFrame, rightCfg and rightCfg.text, rightCfg and rightCfg.tooltip)
+            TagOptionRow(widget, parent, dualLabel, nil, true)
+            IndexSlotForSearch(parent, leftCfg and leftCfg.text, leftCfg and leftCfg.tooltip)
+            IndexSlotForSearch(parent, rightCfg and rightCfg.text, rightCfg and rightCfg.tooltip)
         end
 
         -- Half regions: invisible, anchoring only
@@ -1069,28 +1069,28 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     end
 
     -- TripleRow: three widgets on one full-width row, 1px dividers at the splits. Each column uses the DualRow cfg format.
-    function WidgetFactory:TripleRow(hostFrame, yOffset, leftCfg, midCfg, rightCfg, splits)
+    function WidgetFactory:TripleRow(parent, yOffset, leftCfg, midCfg, rightCfg, splits)
         WithGenericHint(leftCfg)
         WithGenericHint(midCfg)
         WithGenericHint(rightCfg)
         local ROW_HEIGHT = (splits and splits.rowHeight) or 50
         local SIDE_PAD = 20
-        local widget = CreateFrame("Frame", nil, hostFrame)
-        local totalW = hostFrame:GetWidth() - CONTENT_PAD * 2
+        local widget = CreateFrame("Frame", nil, parent)
+        local totalW = parent:GetWidth() - CONTENT_PAD * 2
         Pix.Size(widget, totalW, ROW_HEIGHT)
-        Pix.Point(widget, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, yOffset)
+        Pix.Point(widget, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, yOffset)
         widget._skipRowDivider = true
-        RowBg(widget, hostFrame)
+        RowBg(widget, parent)
         -- Search metadata: combined label on the frame, one global-index entry per slot
         local triLabel = (leftCfg and leftCfg.text or "")
             .. " "
             .. (midCfg and midCfg.text or "")
             .. " "
             .. (rightCfg and rightCfg.text or "")
-        TagOptionRow(widget, hostFrame, triLabel, nil, true)
-        IndexSlotForSearch(hostFrame, leftCfg and leftCfg.text, leftCfg and leftCfg.tooltip)
-        IndexSlotForSearch(hostFrame, midCfg and midCfg.text, midCfg and midCfg.tooltip)
-        IndexSlotForSearch(hostFrame, rightCfg and rightCfg.text, rightCfg and rightCfg.tooltip)
+        TagOptionRow(widget, parent, triLabel, nil, true)
+        IndexSlotForSearch(parent, leftCfg and leftCfg.text, leftCfg and leftCfg.tooltip)
+        IndexSlotForSearch(parent, midCfg and midCfg.text, midCfg and midCfg.tooltip)
+        IndexSlotForSearch(parent, rightCfg and rightCfg.text, rightCfg and rightCfg.tooltip)
 
         -- Custom or default 44% / 28% / 28% split
         local leftW = math.floor(totalW * ((splits and splits[1]) or 0.44))
@@ -1414,17 +1414,17 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -- MultiSwatchRow: label left, N full-size color swatches right with tooltips.
     -- cfg = { text = "Row Label", swatches = {
     --   { tooltip = "Swatch 1", getValue = fn, setValue = fn, hasAlpha = bool }, ... } }
-    function WidgetFactory:MultiSwatchRow(hostFrame, yOffset, rowConf)
+    function WidgetFactory:MultiSwatchRow(parent, yOffset, rowConf)
         local ROW_HEIGHT = 50
         local SIDE_PAD = 20
         local SWATCH_GAP = 8
-        local widget = CreateFrame("Frame", nil, hostFrame)
-        local totalW = hostFrame:GetWidth() - CONTENT_PAD * 2
+        local widget = CreateFrame("Frame", nil, parent)
+        local totalW = parent:GetWidth() - CONTENT_PAD * 2
         Pix.Size(widget, totalW, ROW_HEIGHT)
-        Pix.Point(widget, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, yOffset)
+        Pix.Point(widget, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, yOffset)
         widget._skipRowDivider = true
-        RowBg(widget, hostFrame)
-        TagOptionRow(widget, hostFrame, rowConf.text or "")
+        RowBg(widget, parent)
+        TagOptionRow(widget, parent, rowConf.text or "")
 
         local labelText = MakeFont(widget, 14, nil, TEXT_WHITE_R, TEXT_WHITE_G, TEXT_WHITE_B)
         Pix.Point(labelText, "LEFT", widget, "LEFT", SIDE_PAD, 0)
@@ -1505,17 +1505,17 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -- dropdownCfg: DualRow dropdown cfg (text, values, order, getValue, setValue,
     --              disabledValues, disabled).
     -- xSliderCfg / ySliderCfg: { text, min, max, step, getValue, setValue, disabled }
-    function WidgetFactory:DropdownWithOffsets(hostFrame, yOffset, dropdownCfg, xSliderCfg, ySliderCfg)
+    function WidgetFactory:DropdownWithOffsets(parent, yOffset, dropdownCfg, xSliderCfg, ySliderCfg)
         local ROW_HEIGHT = 50
         local SIDE_PAD = 20
-        local widget = CreateFrame("Frame", nil, hostFrame)
-        local totalW = hostFrame:GetWidth() - CONTENT_PAD * 2
+        local widget = CreateFrame("Frame", nil, parent)
+        local totalW = parent:GetWidth() - CONTENT_PAD * 2
         Pix.Size(widget, totalW, ROW_HEIGHT)
-        Pix.Point(widget, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, yOffset)
-        RowBg(widget, hostFrame)
+        Pix.Point(widget, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, yOffset)
+        RowBg(widget, parent)
         TagOptionRow(
             widget,
-            hostFrame,
+            parent,
             (dropdownCfg and dropdownCfg.text or "")
                 .. " "
                 .. (xSliderCfg and xSliderCfg.text or "")
@@ -1524,9 +1524,9 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             nil,
             true
         )
-        IndexSlotForSearch(hostFrame, dropdownCfg and dropdownCfg.text, dropdownCfg and dropdownCfg.tooltip)
-        IndexSlotForSearch(hostFrame, xSliderCfg and xSliderCfg.text, xSliderCfg and xSliderCfg.tooltip)
-        IndexSlotForSearch(hostFrame, ySliderCfg and ySliderCfg.text, ySliderCfg and ySliderCfg.tooltip)
+        IndexSlotForSearch(parent, dropdownCfg and dropdownCfg.text, dropdownCfg and dropdownCfg.tooltip)
+        IndexSlotForSearch(parent, xSliderCfg and xSliderCfg.text, xSliderCfg and xSliderCfg.tooltip)
+        IndexSlotForSearch(parent, ySliderCfg and ySliderCfg.text, ySliderCfg and ySliderCfg.tooltip)
 
         local halfW = math.floor(totalW / 2)
 
@@ -1658,16 +1658,16 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     end
 
     -- WideDualButton: two centered buttons side by side (each 100px narrower and 5px shorter than WideButton)
-    function WidgetFactory:WideDualButton(hostFrame, text1, text2, yOffset, onClick1, onClick2, btnWidth)
+    function WidgetFactory:WideDualButton(parent, text1, text2, yOffset, onClick1, onClick2, btnWidth)
         btnWidth = btnWidth or DUAL_ITEM_W
         local BTN_H = 37
         local ROW_HEIGHT = BTN_H + 20
-        local widget = CreateFrame("Frame", nil, hostFrame)
-        Pix.Size(widget, hostFrame:GetWidth() - CONTENT_PAD * 2, ROW_HEIGHT)
-        Pix.Point(widget, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, yOffset)
-        TagOptionRow(widget, hostFrame, (text1 or "") .. " " .. (text2 or ""), nil, true)
-        IndexSlotForSearch(hostFrame, text1)
-        IndexSlotForSearch(hostFrame, text2)
+        local widget = CreateFrame("Frame", nil, parent)
+        Pix.Size(widget, parent:GetWidth() - CONTENT_PAD * 2, ROW_HEIGHT)
+        Pix.Point(widget, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, yOffset)
+        TagOptionRow(widget, parent, (text1 or "") .. " " .. (text2 or ""), nil, true)
+        IndexSlotForSearch(parent, text1)
+        IndexSlotForSearch(parent, text2)
         local halfGap = DUAL_GAP / 2
         for i, details in ipairs({
             { text1, -(btnWidth / 2 + halfGap), onClick1 },
@@ -1684,7 +1684,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
 
     -- WideTripleButton: three centered buttons side by side, for action rows. disabledOpts (optional): keyed by button index 1..3, e.g. { [3] = { disabled = true, tooltip = "why it's off" } }. A disabled button is dimmed, ignores hover highlight + clicks, and shows its tooltip on hover. Evaluated at build time (callers rebuild on RefreshPage).
     function WidgetFactory:WideTripleButton(
-        hostFrame,
+        parent,
         text1,
         text2,
         text3,
@@ -1698,19 +1698,19 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         btnWidth = btnWidth or 205
         local BTN_H = 37
         local ROW_HEIGHT = BTN_H + 20
-        local widget = CreateFrame("Frame", nil, hostFrame)
-        Pix.Size(widget, hostFrame:GetWidth() - CONTENT_PAD * 2, ROW_HEIGHT)
-        Pix.Point(widget, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, yOffset)
+        local widget = CreateFrame("Frame", nil, parent)
+        Pix.Size(widget, parent:GetWidth() - CONTENT_PAD * 2, ROW_HEIGHT)
+        Pix.Point(widget, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, yOffset)
         TagOptionRow(
             widget,
-            hostFrame,
+            parent,
             (text1 or "") .. " " .. (text2 or "") .. " " .. (text3 or ""),
             nil,
             true
         )
-        IndexSlotForSearch(hostFrame, text1)
-        IndexSlotForSearch(hostFrame, text2)
-        IndexSlotForSearch(hostFrame, text3)
+        IndexSlotForSearch(parent, text1)
+        IndexSlotForSearch(parent, text2)
+        IndexSlotForSearch(parent, text3)
         local gap = DUAL_GAP
         local offsets = { -(btnWidth + gap), 0, (btnWidth + gap) }
         for i, details in ipairs({ { text1, onClick1 }, { text2, onClick2 }, { text3, onClick3 } }) do
@@ -1736,7 +1736,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -- Its menu is built on the first click, as BuildDropdownControl's: a page
     -- build makes none.
     function WidgetFactory:WideDropdown(
-        hostFrame,
+        parent,
         title,
         yOffset,
         values,
@@ -1749,10 +1749,10 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         btnWidth = btnWidth or 450
         local BTN_H, TITLE_H, GAP = 38, 20, 12
         local ROW_HEIGHT = TITLE_H + GAP + BTN_H + 5
-        local widget = CreateFrame("Frame", nil, hostFrame)
-        Pix.Size(widget, hostFrame:GetWidth() - CONTENT_PAD * 2, ROW_HEIGHT)
-        Pix.Point(widget, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, yOffset)
-        TagOptionRow(widget, hostFrame, title)
+        local widget = CreateFrame("Frame", nil, parent)
+        Pix.Size(widget, parent:GetWidth() - CONTENT_PAD * 2, ROW_HEIGHT)
+        Pix.Point(widget, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, yOffset)
+        TagOptionRow(widget, parent, title)
         local titleLabel = MakeFont(
             widget,
             13,
@@ -1812,16 +1812,16 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     end
 
     -- TripleDropdown: 3 normal-sized dropdowns side by side, centered, each with a small title above
-    function WidgetFactory:TripleDropdown(hostFrame, configs, yOffset)
+    function WidgetFactory:TripleDropdown(parent, configs, yOffset)
         local DD_W, DD_H, TITLE_H, GAP_Y = TRIPLE_ITEM_W, 30, 16, 6
         local ROW_HEIGHT = TITLE_H + GAP_Y + DD_H + 12
-        local widget = CreateFrame("Frame", nil, hostFrame)
-        local frameW = hostFrame:GetWidth() - CONTENT_PAD * 2
+        local widget = CreateFrame("Frame", nil, parent)
+        local frameW = parent:GetWidth() - CONTENT_PAD * 2
         Pix.Size(widget, frameW, ROW_HEIGHT)
-        Pix.Point(widget, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, yOffset)
+        Pix.Point(widget, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, yOffset)
         TagOptionRow(
             widget,
-            hostFrame,
+            parent,
             (configs[1] and configs[1][1] or "")
                 .. " "
                 .. (configs[2] and configs[2][1] or "")
@@ -1830,9 +1830,9 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             nil,
             true
         )
-        IndexSlotForSearch(hostFrame, configs[1] and configs[1][1])
-        IndexSlotForSearch(hostFrame, configs[2] and configs[2][1])
-        IndexSlotForSearch(hostFrame, configs[3] and configs[3][1])
+        IndexSlotForSearch(parent, configs[1] and configs[1][1])
+        IndexSlotForSearch(parent, configs[2] and configs[2][1])
+        IndexSlotForSearch(parent, configs[3] and configs[3][1])
         local totalW = DD_W * 3 + TRIPLE_GAP * 2
         local startX = (frameW - totalW) / 2
         for position, rowConf in ipairs(configs) do
@@ -1870,14 +1870,14 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     end
 
     -- TripleSlider: three mini-sliders side by side, mirroring TripleDropdown columns. configs = exactly 3 x { title (unused), minVal, maxVal, step, getValue, setValue }
-    function WidgetFactory:TripleSlider(hostFrame, configs, yOffset)
+    function WidgetFactory:TripleSlider(parent, configs, yOffset)
         local SL_W, SL_H = TRIPLE_ITEM_W, 26
         local ROW_HEIGHT = SL_H + 12
-        local widget = CreateFrame("Frame", nil, hostFrame)
-        local frameW = hostFrame:GetWidth() - CONTENT_PAD * 2
+        local widget = CreateFrame("Frame", nil, parent)
+        local frameW = parent:GetWidth() - CONTENT_PAD * 2
         Pix.Size(widget, frameW, ROW_HEIGHT)
-        Pix.Point(widget, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, yOffset)
-        TagOptionRow(widget, hostFrame, "")
+        Pix.Point(widget, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, yOffset)
+        TagOptionRow(widget, parent, "")
         local totalW = SL_W * 3 + TRIPLE_GAP * 2
         local startX = (frameW - totalW) / 2
         for position, rowConf in ipairs(configs) do
@@ -1914,11 +1914,11 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     end
 
     -- Spacer
-    function WidgetFactory:Spacer(hostFrame, yOffset, height)
+    function WidgetFactory:Spacer(parent, yOffset, height)
         height = height or 16
-        local widget = CreateFrame("Frame", nil, hostFrame)
-        Pix.Size(widget, hostFrame:GetWidth(), height)
-        Pix.Point(widget, "TOPLEFT", hostFrame, "TOPLEFT", 0, yOffset)
+        local widget = CreateFrame("Frame", nil, parent)
+        Pix.Size(widget, parent:GetWidth(), height)
+        Pix.Point(widget, "TOPLEFT", parent, "TOPLEFT", 0, yOffset)
         widget._isSpacer = true
         return widget, height
     end

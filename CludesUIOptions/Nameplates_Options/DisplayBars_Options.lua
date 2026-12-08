@@ -16,7 +16,7 @@ if not mod then return end -- module disabled: no options page
 local CreateFrame = CUI._Pool.CreateFrame
 local PoolGen, PoolIsIdle = CUI._Pool.Gen, CUI._Pool.IsIdle
 
-local function BuildDisplayBars(hostFrame, cursorY, context)
+local function BuildDisplayBars(parent, cursorY, context)
     local environ = mod._NPO_OptEnv
     local BAR_W, DB, DBColor, DbValue = environ.BAR_W, environ.DB, environ.DBColor, environ.DBVal
     local defaultSet, displayCastIcons, hbtOrder, hbtValues =
@@ -38,11 +38,11 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
     --  HEALTH BAR
     -----------------------------------------------------------------------
     local healthBarHeader
-    healthBarHeader, height = W:SectionHeader(hostFrame, "HEALTH AND CAST BAR", cursorY)
+    healthBarHeader, height = W:SectionHeader(parent, "HEALTH AND CAST BAR", cursorY)
     cursorY = cursorY - height
 
     local healthBarHeightRow
-    healthBarHeightRow, height = W:DualRow(hostFrame, cursorY, {
+    healthBarHeightRow, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Health Bar Width",
         tooltip = "How wide the health bar is.",
@@ -109,7 +109,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
     local function castIconOff() return DB() and DB().showCastIcon == false end
 
     local castBarHeightRow
-    castBarHeightRow, height = W:DualRow(hostFrame, cursorY, {
+    castBarHeightRow, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Cast Bar Height",
         tooltip = "How tall the cast bar is.",
@@ -305,7 +305,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
     -- Cast Background Opacity (+ swatch) | Cast Bar Border (+ swatch)
     local castBgRow
     castBgRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         mod.NP_BlizzOnlyGate({
             type = "slider",
@@ -397,7 +397,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
 
     -- Cast Timer: position dropdown (None/Right/Left), styled like the duration dropdowns. "None" hides it; Right/Left choose the side (reserving space, pushing shared-side cast text); Size/X/Y live in the inline cog.
     local castTimerRow
-    castTimerRow, height = W:DualRow(hostFrame, cursorY, {
+    castTimerRow, height = W:DualRow(parent, cursorY, {
         type = "segmented",
         text = "Cast Timer",
         tooltip = "Shows the time left on the cast.",
@@ -498,20 +498,20 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
         CUI.RegisterWidgetRefresh(function() ctUpdateSwatch() end)
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -----------------------------------------------------------------------
     --  CAST COLORS AND EFFECTS
     -----------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, SECTION_CASTBAR, cursorY)
+    _, height = W:SectionHeader(parent, SECTION_CASTBAR, cursorY)
     cursorY = cursorY - height
 
     -- Cast Color ---- Kick Ready Mid-Cast Hint
     local kickHintValues = { none = "None", tick = "Tick", tickbar = "Tick + Bar" }
     local kickHintOrder = { "none", "tick", "tickbar" }
     local castColorRow
-    castColorRow, height = W:DualRow(hostFrame, cursorY, {
+    castColorRow, height = W:DualRow(parent, cursorY, {
         type = "multiSwatch",
         text = "Cast Color",
         tooltip = "The cast bar's color.",
@@ -730,7 +730,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
 
         local impGlowRow
         impGlowRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             GO.DropdownSpec(
                 impDesc,
@@ -819,7 +819,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
                 end
                 return nil
             end
-            row3, height = W:DualRow(hostFrame, cursorY, {
+            row3, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Focus Text Reminders",
                 tooltip = 'Display the word "FOCUS" below caster/miniboss mobs in M+ if you have not set your focus. This is the same setting as in the FocusKick bar options. Disabled for specs with no kick.',
@@ -836,10 +836,10 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
             }, flashCfg)
             cursorY = cursorY - height
             swatchRegion = row3._rightRegion
-            _, height = W:DualRow(hostFrame, cursorY, inFrontCfg, CUI.BlankRowCfg())
+            _, height = W:DualRow(parent, cursorY, inFrontCfg, CUI.BlankRowCfg())
             cursorY = cursorY - height
         else
-            row3, height = W:DualRow(hostFrame, cursorY, flashCfg, inFrontCfg)
+            row3, height = W:DualRow(parent, cursorY, flashCfg, inFrontCfg)
             cursorY = cursorY - height
             swatchRegion = row3._leftRegion
         end
@@ -886,14 +886,14 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
         end
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -----------------------------------------------------------------------
     --  TARGET, FOCUS & HOVER EFFECTS
     -----------------------------------------------------------------------
     local tfxHeader
-    tfxHeader, height = W:SectionHeader(hostFrame, "TARGET, FOCUS & HOVER EFFECTS", cursorY)
+    tfxHeader, height = W:SectionHeader(parent, "TARGET, FOCUS & HOVER EFFECTS", cursorY)
     cursorY = cursorY - height
 
     local targetGlowRow
@@ -919,7 +919,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
             return math.floor(arrowStyle.w * 24 / 16 + 0.5)
         end,
     }
-    targetGlowRow, height = W:DualRow(hostFrame, cursorY, {
+    targetGlowRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Target Effect",
         tooltip = "The effect on your target's nameplate.",
@@ -1369,7 +1369,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
     end
 
     local targetColorRow
-    targetColorRow, height = W:DualRow(hostFrame, cursorY, {
+    targetColorRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Enable Target Color",
         tooltip = "Colors your target's nameplate.",
@@ -1517,7 +1517,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
         }
     end
     local textureDualRow
-    textureDualRow, height = W:DualRow(hostFrame, cursorY, {
+    textureDualRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Target Texture",
         tooltip = "The texture on your target's nameplate.",
@@ -1727,7 +1727,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
     -- Target Preview ---- Focus Preview
     local previewRow
     previewRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         { type = "label", text = "Target Preview" },
         { type = "label", text = "Focus Preview" }
@@ -1847,7 +1847,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
     end
     do
         local hoverRow
-        hoverRow, height = W:DualRow(hostFrame, cursorY, {
+        hoverRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Hover Texture",
             tooltip = "Uses the Hover Effect color and opacity. Set to None for the flat hover highlight.",
@@ -2106,7 +2106,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
     --  CLASS RESOURCE
     -----------------------------------------------------------------------
     local classResourceHeader
-    classResourceHeader, height = W:SectionHeader(hostFrame, "CLASS RESOURCE", cursorY)
+    classResourceHeader, height = W:SectionHeader(parent, "CLASS RESOURCE", cursorY)
     cursorY = cursorY - height
 
     local function classPowerOff() return DbValue("showClassPower") ~= true end
@@ -2114,7 +2114,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
     local classResourceSectionTop = cursorY -- track top of content rows
 
     local classResourceToggleRow
-    classResourceToggleRow, height = W:DualRow(hostFrame, cursorY, {
+    classResourceToggleRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Class Resource",
         tooltip = "Shows your class resource.",
@@ -2199,7 +2199,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
     if not classPowerOff() then
         -- Row 2: Position (with inline cog for X/Y) | Size
         local classResourceRow2
-        classResourceRow2, height = W:DualRow(hostFrame, cursorY, {
+        classResourceRow2, height = W:DualRow(parent, cursorY, {
             type = "segmented",
             text = "Position",
             values = { top = "Top", bottom = "Bottom" },
@@ -2255,7 +2255,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
 
         -- Row 3: Bar Spacing + Background Color (with alpha)
         local classResourceRow3
-        classResourceRow3, height = W:DualRow(hostFrame, cursorY, {
+        classResourceRow3, height = W:DualRow(parent, cursorY, {
             type = "slider",
             pixel = true,
             text = "Bar Spacing",
@@ -2288,7 +2288,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
 
         -- Row 4: Shape | Border (inline thickness cog + color swatch on Border)
         local classResourceRow4
-        classResourceRow4, height = W:DualRow(hostFrame, cursorY, {
+        classResourceRow4, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Shape",
             values = {
@@ -2397,22 +2397,22 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
     -- (none in the search pre-build, which wires no click navigation)
     local classResourceSection
     if not CUI._prebuilding then
-        classResourceSection = CreateFrame("Frame", nil, hostFrame)
+        classResourceSection = CreateFrame("Frame", nil, parent)
         local crPad = CUI.CONTENT_PAD or 20
-        classResourceSection:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", crPad, classResourceSectionTop)
-        classResourceSection:SetPoint("TOPRIGHT", hostFrame, "TOPRIGHT", -crPad, classResourceSectionTop)
+        classResourceSection:SetPoint("TOPLEFT", parent, "TOPLEFT", crPad, classResourceSectionTop)
+        classResourceSection:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -crPad, classResourceSectionTop)
         classResourceSection:SetHeight(math.abs(classResourceSectionTop - cursorY))
         classResourceSection._isSpacer = true -- hide from search layout
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -----------------------------------------------------------------------
     --  GENERAL TEXT
     -----------------------------------------------------------------------
     local generalTextHeader
-    generalTextHeader, height = W:SectionHeader(hostFrame, "GENERAL TEXT", cursorY)
+    generalTextHeader, height = W:SectionHeader(parent, "GENERAL TEXT", cursorY)
     cursorY = cursorY - height
 
     -- Duration controls are per aura type. "None" is the show/hide switch.
@@ -2515,7 +2515,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
 
         local durationRow1
         durationRow1, height =
-            W:DualRow(hostFrame, cursorY, DurationDropdown("debuff"), DurationDropdown("buff"))
+            W:DualRow(parent, cursorY, DurationDropdown("debuff"), DurationDropdown("buff"))
         cursorY = cursorY - height
         auraDurPosRow = durationRow1
         if not CUI._prebuilding then
@@ -2524,7 +2524,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
         end
 
         local durationRow2
-        durationRow2, height = W:DualRow(hostFrame, cursorY, DurationDropdown("cc"), {
+        durationRow2, height = W:DualRow(parent, cursorY, DurationDropdown("cc"), {
             type = "dropdown",
             text = "Aura Stacks",
             tooltip = "The stack count text on aura icons.",
@@ -2617,7 +2617,7 @@ local function BuildDisplayBars(hostFrame, cursorY, context)
     local castTextPosValues = { none = "None", left = "Left", right = "Right", center = "Center" }
     local castTextPosOrder = { "none", "left", "right", "center" }
     local spellNameRow
-    spellNameRow, height = W:DualRow(hostFrame, cursorY, {
+    spellNameRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Spell Name",
         tooltip = "Shows the spell's name on the cast bar.",

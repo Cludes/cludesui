@@ -117,45 +117,45 @@ CUI.AtLogin(function()
             "looking for group",
             "lfg",
         },
-        buildPage = function(page, hostFrame, yOffset)
+        buildPage = function(page, parent, yOffset)
             if page == PAGE_GENERAL and _G._CUI_BuildForeverGeneralPage then
-                return _G._CUI_BuildForeverGeneralPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildForeverGeneralPage(page, parent, yOffset)
             end
             if page == PAGE_QUESTING and _G._CUI_BuildForeverQuestingPage then
-                return _G._CUI_BuildForeverQuestingPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildForeverQuestingPage(page, parent, yOffset)
             end
             if page == PAGE_COMBAT and _G._CUI_BuildForeverCombatPage then
-                return _G._CUI_BuildForeverCombatPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildForeverCombatPage(page, parent, yOffset)
             end
             if page == PAGE_GEAR and _G._CUI_BuildForeverGearPage then
-                return _G._CUI_BuildForeverGearPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildForeverGearPage(page, parent, yOffset)
             end
             if page == PAGE_TRADE and _G._CUI_BuildForeverTradePage then
-                return _G._CUI_BuildForeverTradePage(page, hostFrame, yOffset)
+                return _G._CUI_BuildForeverTradePage(page, parent, yOffset)
             end
             if page == PAGE_DUNGEONS and _G._CUI_BuildForeverDungeonsPage then
-                return _G._CUI_BuildForeverDungeonsPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildForeverDungeonsPage(page, parent, yOffset)
             end
             if page == PAGE_TRAVEL and _G._CUI_BuildFlightTimerPage then
-                return _G._CUI_BuildFlightTimerPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildFlightTimerPage(page, parent, yOffset)
             end
             if page == PAGE_THREAT and _G._CUI_BuildThreatMeterPage then
-                return _G._CUI_BuildThreatMeterPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildThreatMeterPage(page, parent, yOffset)
             end
             if page == PAGE_LOOT and _G._CUI_BuildLootFeedPage then
-                return _G._CUI_BuildLootFeedPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildLootFeedPage(page, parent, yOffset)
             end
             if page == PAGE_MACROS and _G._CUI_BuildForeverMacrosPage then
-                return _G._CUI_BuildForeverMacrosPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildForeverMacrosPage(page, parent, yOffset)
             end
             if page == PAGE_TRAINING and _G._CUI_BuildForeverTrainingPage then
-                return _G._CUI_BuildForeverTrainingPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildForeverTrainingPage(page, parent, yOffset)
             end
             if page == PAGE_TRINKETS and _G._CUI_BuildForeverTrinketsPage then
-                return _G._CUI_BuildForeverTrinketsPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildForeverTrinketsPage(page, parent, yOffset)
             end
             if page == PAGE_PVP and _G._CUI_BuildForeverPvPPage then
-                return _G._CUI_BuildForeverPvPPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildForeverPvPPage(page, parent, yOffset)
             end
         end,
         -- The Travel, Threat, Loot and Macros headers live in the content header; declaring a

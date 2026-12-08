@@ -7,7 +7,7 @@ local CUI = CludesUI
 -------------------------------------------------------------------------------
 if not CUI._ModuleNS["CludesUIForeverEssentials"] then return end
 
-function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
+function _G._CUI_BuildForeverCombatPage(_, parent, yOffset)
     local W = CUI.Widgets
     local cursorY = yOffset
     local _, height, heading
@@ -31,14 +31,14 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             or class == "HUNTER" and "Show Current Aspect"
             or "Show Current Stance / Form"
 
-        heading, height = W:SectionHeader(hostFrame, "ACTIVE STANCE, FORM, ASPECT & AURA", cursorY)
+        heading, height = W:SectionHeader(parent, "ACTIVE STANCE, FORM, ASPECT & AURA", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
             { key = "CUI_ActiveForm", disabled = afOff, disabledTooltip = labelText }
         )
 
-        _, height = CUI.BuildVisibilityRow(W, hostFrame, cursorY, {
+        _, height = CUI.BuildVisibilityRow(W, parent, cursorY, {
             leftCfg = {
                 type = "toggle",
                 text = labelText,
@@ -59,7 +59,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
 
         if not afOff() then
             -- Icon Size | Icon Zoom
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Icon Size",
                 min = 16,
@@ -85,7 +85,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             local texValues, texOrder = CUI.GetBorderTextureDropdown()
             local borderRow
             borderRow, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 {
                     type = "dropdown",
@@ -154,7 +154,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
                     setY = function(val) AF.Cfg().borderTextureOffsetY = val end,
                     apply = AF.Apply,
                 })
-                _, height = W:DualRow(hostFrame, cursorY, offL, offR)
+                _, height = W:DualRow(parent, cursorY, offL, offR)
                 cursorY = cursorY - height
             end
         end
@@ -166,11 +166,11 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
     local WS = CUI._WeaponSkills
     if WS then
         local function wsOff() return not WS.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "WEAPON SKILLS", cursorY)
+        _, height = W:SectionHeader(parent, "WEAPON SKILLS", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Weapon Skill Warning",
             tooltip = "When you log in or level up, chat warns when the weapon in your hands has a skill well behind its cap: a low weapon skill misses more. /cskills lists every weapon skill below its cap.",
@@ -191,7 +191,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) WS.Cfg().behind = math.floor(val + 0.5) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Your Weapon Skills",
             buttonText = "Show",
@@ -208,11 +208,11 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
     local PH = CUI._PetHappiness
     if PH and select(2, UnitClass("player")) == "HUNTER" then
         local function phOff() return not PH.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "PET HAPPINESS ALERT", cursorY)
+        _, height = W:SectionHeader(parent, "PET HAPPINESS ALERT", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Pet Happiness Alert",
             tooltip = "When your pet becomes unhappy, a message on screen and in chat says so, with the damage it is doing and what it eats, so you feed it before it runs off.",
@@ -238,11 +238,11 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
     local RA = CUI._ReadyAlert
     if RA then
         local function raOff() return not RA.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "FULL HEALTH AND MANA ALERT", cursorY)
+        _, height = W:SectionHeader(parent, "FULL HEALTH AND MANA ALERT", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Full Health and Mana Alert",
             tooltip = "After your health or mana drops below 60% out of combat, a sound plays and the game's taskbar icon flashes when both are full again, so you can eat and drink with the game in the background.",
@@ -272,15 +272,15 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             TR.Cfg()[key] = val
             TR.Apply()
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "TRACKING REMINDER", cursorY)
+        heading, height = W:SectionHeader(parent, "TRACKING REMINDER", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
             { key = "CUI_TrackingReminder", disabled = trOff, disabledTooltip = "Tracking Reminder" }
         )
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Tracking Reminder",
             tooltip = "A row of icons for the tracking you know but have not turned on: Find Treasure, hunter tracks, Track Humanoids in Cat Form, Sense Undead, Sense Demons. Click one to turn it on. Hidden in combat.",
@@ -295,7 +295,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) TRSet("gathering", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Icon Size",
             min = 16,
@@ -319,15 +319,15 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             STm.Cfg()[key] = val
             STm.Apply()
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "SWING TIMER", cursorY)
+        heading, height = W:SectionHeader(parent, "SWING TIMER", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
             { key = "CUI_SwingTimer", disabled = stOff, disabledTooltip = "Swing Timer" }
         )
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Swing Timer",
             tooltip = "A bar per weapon that fills to your next auto attack. The game sends each swing's real length, so haste and parry haste are already counted.",
@@ -342,7 +342,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) STSet("hideIdle", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Off Hand Bar",
             tooltip = "A second bar for your off-hand weapon while you dual wield.",
@@ -358,7 +358,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) STSet("ranged", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Width",
             min = 80,
@@ -392,15 +392,15 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             DM.Cfg()[key] = val
             DM.Apply()
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "MANA BAR", cursorY)
+        heading, height = W:SectionHeader(parent, "MANA BAR", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
             { key = "CUI_ManaBar", disabled = dmOff, disabledTooltip = "Mana Bar" }
         )
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Mana Bar",
             tooltip = "Shows a druid's mana while in Bear, Cat or another form that hides it.",
@@ -415,7 +415,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) DMSet("fiveSecond", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Always Show",
             disabled = dmOff,
@@ -446,15 +446,15 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             CB.Cfg()[key] = val
             CB.Apply()
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "CONSUMABLE BAR", cursorY)
+        heading, height = W:SectionHeader(parent, "CONSUMABLE BAR", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
             { key = "CUI_ConsumableBar", disabled = cbOff, disabledTooltip = "Consumable Bar" }
         )
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Consumable Bar",
             tooltip = "The consumables in your bags on a bar you can click, with how many you carry and their cooldowns. It works in combat; an item you run out of in a fight keeps its icon until the fight ends.",
@@ -484,10 +484,10 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
                     setValue = function(val) CBSet(cfg.key, val and true or false) end,
                 }
             end
-            _, height = W:DualRow(hostFrame, cursorY, Toggle(cats[idx]), Toggle(cats[idx + 1]))
+            _, height = W:DualRow(parent, cursorY, Toggle(cats[idx]), Toggle(cats[idx + 1]))
             cursorY = cursorY - height
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Most Icons",
             tooltip = "The most consumables the bar shows at once.",
@@ -514,11 +514,11 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         local function Off(f)
             return function() return not f.Get("enabled") end
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "COMBAT EXTRAS", cursorY)
+        _, height = W:SectionHeader(parent, "COMBAT EXTRAS", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Combat Timer",
             tooltip = "How long the current fight has run, held for a few seconds after it ends. Move it in Edit Layout.",
@@ -533,7 +533,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) Set(CE.timer, "chat", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Combat Alert",
             tooltip = "+ Combat and - Combat fade in the middle of the screen as you enter and leave combat.",
@@ -548,7 +548,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) Set(CE.alert, "sound", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Stealth Reminder",
             tooltip = "For rogues, and druids in Cat Form: \"Not stealthed\" shows while you are out of combat and out of stealth. Never in an inn or a city, or while mounted.",
@@ -575,20 +575,20 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             BL.Cfg()[key] = val
             BL.Apply()
         end
-        local function Tog(key, textValue, tipText)
+        local function Tog(key, text, tipText)
             return {
                 type = "toggle",
-                text = textValue,
+                text = text,
                 tooltip = tipText,
                 disabled = bOff,
                 getValue = function() return BL.Get(key) end,
                 setValue = function(val) Set(key, val and true or false) end,
             }
         end
-        local function Slider(key, textValue, lo, hi, tipText)
+        local function Slider(key, text, lo, hi, tipText)
             return {
                 type = "slider",
-                text = textValue,
+                text = text,
                 tooltip = tipText,
                 min = lo,
                 max = hi,
@@ -606,15 +606,15 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             kings = "Blessing of Kings",
         }
         local ROLE_ORDER = { "none", "might", "wisdom", "kings" }
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "PALADIN BLESSINGS", cursorY)
+        heading, height = W:SectionHeader(parent, "PALADIN BLESSINGS", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
             { key = "CUI_BlessingBar", disabled = bOff, disabledTooltip = "Blessing Bar" }
         )
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Blessing Bar",
             tooltip = "For paladins: your aura and a button per class in the group. Left-click a class to bless the next member who needs it, missing first; in combat each click steps to the next. Right-click a class for its blessing, its player list or the assignments. Plans are shared with the group's other paladins, and PallyPower users' plans are read too.",
@@ -631,7 +631,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         })
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog("showAura", "Aura Button", "Casts your aura. Right-click it to choose which, wheel to cycle."),
             Tog(
@@ -642,7 +642,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog("showSeal", "Seal Button", "Casts your seal. Right-click it to choose which, wheel to cycle."),
             Tog(
@@ -653,7 +653,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog(
                 "autoGreater",
@@ -664,7 +664,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog(
                 "playerList",
@@ -675,7 +675,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog(
                 "labels",
@@ -690,7 +690,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog(
                 "smart",
@@ -705,7 +705,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog("wait", "Wait for Players", "Cast a Greater Blessing only when the whole class is in range."),
             Tog(
@@ -716,13 +716,13 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog("inParty", "Use in Party", "Show the bar in a party. It always shows in a raid."),
             Tog("solo", "Use When Solo", "Show the bar when you are not in a group.")
         )
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Main Tank Blessing",
             values = ROLE_VALUES,
@@ -743,7 +743,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         })
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Tog(
                 "vertical",
@@ -763,14 +763,14 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Slider("size", "Button Size", 20, 60),
             Slider("spacing", "Button Spacing", 0, 30)
         )
         cursorY = cursorY - height
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Slider(
                 "groupGap",
@@ -782,7 +782,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             Slider("perRow", "Class Buttons per Row", 1, 9)
         )
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, Slider("timerSize", "Timer Text Size", 8, 20), {
+        _, height = W:DualRow(parent, cursorY, Slider("timerSize", "Timer Text Size", 8, 20), {
             type = "label",
             text = "Key bindings: Next Blessing and Next Greater Blessing, under CludesUI in the game's Key Bindings.",
         })
@@ -796,11 +796,11 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
     if SE then
         local function seOff() return not SE.Get("enabled") end
         local function SESet(key, val) SE.Cfg()[key] = val end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "MANA EFFICIENCY", cursorY)
+        _, height = W:SectionHeader(parent, "MANA EFFICIENCY", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Mana Efficiency",
             tooltip = "A line on a mana spell's tooltip (and a macro that casts one) with its healing or damage per mana and per second, with your spell power and talents counted.",
@@ -817,7 +817,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) SESet("show", val) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Per Mana",
             tooltip = "Healing or damage for each point of mana spent.",
@@ -833,7 +833,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) SESet("perSecond", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Per Mana per Second",
             tooltip = "Healing or damage per mana for each second of casting, which favors fast, cheap spells.",
@@ -850,7 +850,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) SESet("style", val) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Count Spell Power",
             tooltip = "Adds your spell power to the numbers. When off, they use the spell's base values.",
@@ -866,7 +866,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) SESet("talents", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Decimals",
             min = 0,
@@ -892,15 +892,15 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         end
         local function hmOff() return not hm.Get("enabled") end
         local function ptOff() return not pt.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "HEALER MANA", cursorY)
+        heading, height = W:SectionHeader(parent, "HEALER MANA", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
             { key = "CUI_HealerMana", disabled = hmOff, disabledTooltip = "Healer Mana" }
         )
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Healer Mana",
             tooltip = "Your group's healers and their mana, lowest first, with a cup beside anyone drinking. Move it in Edit Layout.",
@@ -917,7 +917,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) Set(hm, "where", val) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Yourself",
             tooltip = "Includes your own mana in the list.",
@@ -933,7 +933,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) Set(hm, "drinking", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Say When You Drink",
             tooltip = "As a healer in a dungeon or raid group, sitting down to drink says \"Drinking (25% mana)\" in group chat, and \"Mana full\" once you are ready. Works even with the Healer Mana list off.",
@@ -947,7 +947,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) Set(hm, "sayLow", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Width",
             min = 100,
@@ -970,15 +970,15 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
         })
         cursorY = cursorY - height
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, "PET TRACKER", cursorY)
+        heading, height = W:SectionHeader(parent, "PET TRACKER", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
             { key = "CUI_PetTracker", disabled = ptOff, disabledTooltip = "Pet Tracker" }
         )
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Pet Tracker",
             tooltip = "A warning while a hunter or warlock has no pet out. A warlock who sacrificed their demon, and a hunter with Lone Wolf, are left alone.",
@@ -993,7 +993,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) Set(pt, "passive", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Warn on Low Pet Health",
             tooltip = "Warns when your pet's health drops below the amount you choose.",
@@ -1013,7 +1013,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) Set(pt, "lowBelow", math.floor(val + 0.5)) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Only in Combat",
             tooltip = "Pet warnings show only while you are in combat.",
@@ -1029,7 +1029,7 @@ function _G._CUI_BuildForeverCombatPage(_, hostFrame, yOffset)
             setValue = function(val) Set(pt, "instanceOnly", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Hide While Mounted",
             tooltip = "No pet warnings while you are mounted.",

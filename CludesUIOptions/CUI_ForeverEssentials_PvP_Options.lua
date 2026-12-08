@@ -6,7 +6,7 @@ local CUI = CludesUI
 -------------------------------------------------------------------------------
 if not CUI._ModuleNS["CludesUIForeverEssentials"] then return end
 
-function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
+function _G._CUI_BuildForeverPvPPage(_, parent, yOffset)
     local P = CUI._PvP
     if not P then return 0 end
     local W = CUI.Widgets
@@ -14,10 +14,10 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
     local _, height
     local rowConf = P.Cfg()
     local function Off() return not P.Get("enabled") end
-    local function Tog(key, textValue, tipText, off)
+    local function Tog(key, text, tipText, off)
         return {
             type = "toggle",
-            text = textValue,
+            text = text,
             tooltip = tipText,
             disabled = off,
             getValue = function() return P.Get(key) end,
@@ -30,10 +30,10 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
 
     CUI:ClearContentHeader()
 
-    _, height = W:SectionHeader(hostFrame, "ENEMY DETECTION", cursorY)
+    _, height = W:SectionHeader(parent, "ENEMY DETECTION", cursorY)
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Tog(
             "enabled",
@@ -48,7 +48,7 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
         )
     )
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "labeledButton",
         text = "Enemy List",
         buttonText = "Open",
@@ -64,7 +64,7 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
         onClick = function() P.Stats() end,
     })
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Keep on Nearby List For (seconds)",
         min = 30,
@@ -89,7 +89,7 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
     })
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Tog(
             "battlegrounds",
@@ -101,10 +101,10 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
     )
     cursorY = cursorY - height
 
-    _, height = W:SectionHeader(hostFrame, "ALERTS", cursorY)
+    _, height = W:SectionHeader(parent, "ALERTS", cursorY)
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Tog(
             "sound",
@@ -121,7 +121,7 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Tog(
             "kosWarn",
@@ -138,7 +138,7 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Tog(
             "announceKoS",
@@ -150,10 +150,10 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
     )
     cursorY = cursorY - height
 
-    _, height = W:SectionHeader(hostFrame, "SHARING AND TOOLS", cursorY)
+    _, height = W:SectionHeader(parent, "SHARING AND TOOLS", cursorY)
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Tog(
             "share",
@@ -170,7 +170,7 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Tog(
             "kosButton",
@@ -187,10 +187,10 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
     )
     cursorY = cursorY - height
 
-    _, height = W:SectionHeader(hostFrame, "WATCH LIST AND MAP", cursorY)
+    _, height = W:SectionHeader(parent, "WATCH LIST AND MAP", cursorY)
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Tog(
             "watchWarn",
@@ -207,7 +207,7 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
     )
     cursorY = cursorY - height
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         Tog(
             "combatMap",
@@ -224,7 +224,7 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
             tooltip = "Zones or subzones, separated by commas, where enemy detection pauses (a city you idle in, for example).",
             disabled = Off,
             getValue = function() return P.Get("offZones") end,
-            setValue = function(textValue) rowConf.offZones = textValue or "" end,
+            setValue = function(text) rowConf.offZones = text or "" end,
         }
     )
     cursorY = cursorY - height
@@ -235,11 +235,11 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
     local DD = CUI._DeclineDuels
     if DD then
         local function ddOff() return not DD.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "DUELS", cursorY)
+        _, height = W:SectionHeader(parent, "DUELS", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Decline Duels",
             tooltip = "Duel requests are turned down for you, and chat says who asked.",
@@ -264,11 +264,11 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local BR = CUI._BGRelease
     if BR then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "BATTLEGROUNDS", cursorY)
+        _, height = W:SectionHeader(parent, "BATTLEGROUNDS", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Release in Battlegrounds",
             tooltip = "Dying in a battleground releases your spirit straight away, so you make the next graveyard wave. With a soulstone or another way to come back where you fell, the game's own choice stays up.",
@@ -290,7 +290,7 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
         cursorY = cursorY - height
         local BH = CUI._BGHistory
         if BH then
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Battleground History",
                 tooltip = "When a battleground ends, chat sums up your game (won or lost, how long, killing blows, honorable kills, deaths, honor) and your record in that battleground. /cbg lists your record in each.",
@@ -311,7 +311,7 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
         end
         local HM = CUI._BGHealers
         if HM then
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Healer Marks",
                 tooltip = "In battlegrounds, a healer icon above each enemy healer's nameplate. Healers are read from the scoreboard (healing at least twice their damage), so one shows once they have healed.",
@@ -325,13 +325,13 @@ function _G._CUI_BuildForeverPvPPage(_, hostFrame, yOffset)
         end
     end
 
-    cursorY = _G._CUI_BuildForeverPvPAuras(hostFrame, cursorY)
+    cursorY = _G._CUI_BuildForeverPvPAuras(parent, cursorY)
     return math.abs(cursorY)
 end
 
 -- PvP Auras and Battleground Displays (CludesUIForeverEssentials_PvPAuras.lua),
 -- after the enemy detection sections. Returns the new cursor.
-function _G._CUI_BuildForeverPvPAuras(hostFrame, cursorY)
+function _G._CUI_BuildForeverPvPAuras(parent, cursorY)
     local A = CUI._PvPAuras
     if not A then return cursorY end
     local W = CUI.Widgets
@@ -345,20 +345,20 @@ function _G._CUI_BuildForeverPvPAuras(hostFrame, cursorY)
     local function Needs(key)
         return function() return Off() or not A.Get(key) end
     end
-    local function Tog(key, textValue, tipText, off, refresh)
+    local function Tog(key, text, tipText, off, refresh)
         return {
             type = "toggle",
-            text = textValue,
+            text = text,
             tooltip = tipText,
             disabled = off,
             getValue = function() return A.Get(key) == true end,
             setValue = function(val) Set(key, val and true or false, refresh) end,
         }
     end
-    local function Slider(key, textValue, minV, maxV, step, tipText, off)
+    local function Slider(key, text, minV, maxV, step, tipText, off)
         return {
             type = "slider",
-            text = textValue,
+            text = text,
             tooltip = tipText,
             min = minV,
             max = maxV,
@@ -370,13 +370,13 @@ function _G._CUI_BuildForeverPvPAuras(hostFrame, cursorY)
         }
     end
     local function Row(left, right)
-        _, height = W:DualRow(hostFrame, cursorY, left, right or { type = "label", text = "" })
+        _, height = W:DualRow(parent, cursorY, left, right or { type = "label", text = "" })
         cursorY = cursorY - height
     end
-    local function Header(textValue, unlockKey, label)
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+    local function Header(text, unlockKey, label)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        heading, height = W:SectionHeader(hostFrame, textValue, cursorY)
+        heading, height = W:SectionHeader(parent, text, cursorY)
         cursorY = cursorY - height
         if unlockKey then
             CUI.BuildSectionUnlockJump(heading, { key = unlockKey, disabled = Off, disabledTooltip = label })
@@ -536,7 +536,7 @@ function _G._CUI_BuildForeverPvPAuras(hostFrame, cursorY)
         tooltip = "More debuffs to show by spell ID, separated by spaces or commas (Wowhead has the ID).",
         disabled = Off,
         getValue = function() return A.Get("debuffExtra") end,
-        setValue = function(textValue) Set("debuffExtra", textValue or "") end,
+        setValue = function(text) Set("debuffExtra", text or "") end,
     }, {
         type = "labeledButton",
         text = "Every Debuff",
@@ -549,9 +549,9 @@ function _G._CUI_BuildForeverPvPAuras(hostFrame, cursorY)
     SpellGrid(A.Spells.debuffs, A.DEBUFF_PREFIX, Off)
 
     -- Battleground Countdown: its own switch, apart from PvP Auras.
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
-    heading, height = W:SectionHeader(hostFrame, "BATTLEGROUND DISPLAYS", cursorY)
+    heading, height = W:SectionHeader(parent, "BATTLEGROUND DISPLAYS", cursorY)
     cursorY = cursorY - height
     CUI.BuildSectionUnlockJump(heading, {
         key = "CUI_BGCountdown",

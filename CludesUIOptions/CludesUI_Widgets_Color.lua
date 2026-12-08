@@ -783,10 +783,10 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         local SWATCH_SZ = 19
         local SWATCH_SPACING = 4
 
-        local function MakeSwatchBtn(hostFrame, isFavorites)
-            local button = CreateFrame("Button", nil, hostFrame)
+        local function MakeSwatchBtn(parent, isFavorites)
+            local button = CreateFrame("Button", nil, parent)
             button:SetSize(SWATCH_SZ, SWATCH_SZ)
-            button:SetFrameLevel(hostFrame:GetFrameLevel() + 2)
+            button:SetFrameLevel(parent:GetFrameLevel() + 2)
             local texture = button:CreateTexture(nil, "ARTWORK")
             texture:SetAllPoints()
             button._tex = texture
@@ -1185,18 +1185,18 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     end
 
     -- Color Picker row (swatch that opens the CludesUI picker popup)
-    function WidgetFactory:ColorPicker(hostFrame, textValue, yOffset, getValue, setValue, hasAlpha)
+    function WidgetFactory:ColorPicker(parent, text, yOffset, getValue, setValue, hasAlpha)
         local ROW_H = 50
-        local widget = CreateFrame("Frame", nil, hostFrame)
-        Pix.Size(widget, hostFrame:GetWidth() - CONTENT_PAD * 2, ROW_H)
-        Pix.Point(widget, "TOPLEFT", hostFrame, "TOPLEFT", CONTENT_PAD, yOffset)
+        local widget = CreateFrame("Frame", nil, parent)
+        Pix.Size(widget, parent:GetWidth() - CONTENT_PAD * 2, ROW_H)
+        Pix.Point(widget, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, yOffset)
 
-        RowBg(widget, hostFrame)
-        TagOptionRow(widget, hostFrame, textValue)
+        RowBg(widget, parent)
+        TagOptionRow(widget, parent, text)
 
         local labelText = MakeFont(widget, 14, nil, TEXT_WHITE.r, TEXT_WHITE.g, TEXT_WHITE.b)
         Pix.Point(labelText, "LEFT", widget, "LEFT", 20, 0)
-        labelText:SetText(CUI.L(textValue))
+        labelText:SetText(CUI.L(text))
 
         local colorSwatch, UpdateSwatch =
             BuildColorSwatch(widget, widget:GetFrameLevel() + 1, getValue, setValue, hasAlpha)

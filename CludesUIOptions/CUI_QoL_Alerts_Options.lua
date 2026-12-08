@@ -75,18 +75,18 @@ local function AlertCogRows(prefixText, applyFrame, preview)
     }
 end
 
-_G._CUI_BuildAlertsSection = function(hostFrame, yOffset, W, Pix)
+_G._CUI_BuildAlertsSection = function(parent, yOffset, W, Pix)
     local cursorY = yOffset
     local _, height, heading
 
-    heading, height = W:SectionHeader(hostFrame, "ALERTS", cursorY)
+    heading, height = W:SectionHeader(parent, "ALERTS", cursorY)
     cursorY = cursorY - height
     -- One anchor carries the Combat, Potion Ready and Unspent Talents alerts,
     -- each with its own enable, so the button has no single requirement.
     CUI.BuildSectionUnlockJump(heading, { key = "CUI_CombatAlert" })
 
     local row1
-    row1, height = W:DualRow(hostFrame, cursorY, {
+    row1, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Combat Alert",
         tooltip = 'Shows a large on-screen text when you enter and/or leave combat (e.g. "+Combat" / "-Combat"). Use the cog to set the display text, size, colors and which transitions are shown; use Layout Mode to reposition the alert.',
@@ -110,7 +110,7 @@ _G._CUI_BuildAlertsSection = function(hostFrame, yOffset, W, Pix)
     cursorY = cursorY - height
 
     local row2
-    row2, height = W:DualRow(hostFrame, cursorY, {
+    row2, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Unspent Talents Alert",
         tooltip = "Shows on-screen text while you have unspent talent points. It stays up until you spend them or open your talents, and returns after a level-up. Use the cog to set the text, size and color; use Edit Layout to reposition the alerts.",
@@ -313,7 +313,7 @@ _G._CUI_BuildAlertsSection = function(hostFrame, yOffset, W, Pix)
         })
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     return math.abs(cursorY - yOffset)

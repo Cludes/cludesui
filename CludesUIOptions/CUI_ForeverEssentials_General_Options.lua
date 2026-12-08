@@ -197,13 +197,13 @@ local function NameFormatSources()
     return entries
 end
 
-_G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
+_G._CUI_BuildForeverGeneralPage = function(page, parent, yOffset)
     local W = CUI.Widgets
     local SU, CS, CT = CUI._SpellUprank, CUI._ClassicSpellbook, CUI._ClassicTalents
     local MT = CUI._MapTravel
     local cursorY = yOffset
     local _, height, heading
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     ---------------------------------------------------------------------------
     --  GENERAL: Auto Uprank Spells on Bars | Classic Windows (the vanilla
@@ -215,7 +215,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
     --  runs that feature's own apply.
     ---------------------------------------------------------------------------
     local QR, GS = CUI._QuestRewards, CUI._GatherSkill
-    _, height = W:SectionHeader(hostFrame, "GENERAL", cursorY)
+    _, height = W:SectionHeader(parent, "GENERAL", cursorY)
     cursorY = cursorY - height
 
     local CW_LABEL = "Classic Windows"
@@ -259,12 +259,12 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             table.concat(words, " "),
             CUI._buildingModule,
             CUI._buildingPage,
-            hostFrame._currentSection and hostFrame._currentSection._sectionName
+            parent._currentSection and parent._currentSection._sectionName
         )
     end
 
     local generalRow
-    generalRow, height = W:DualRow(hostFrame, cursorY, {
+    generalRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Auto Uprank Spells on Bars",
         tooltip = "Swaps new spell ranks, yours and your pet's, onto your action bars.",
@@ -280,7 +280,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
     })
     cursorY = cursorY - height
     if CUI._LowRankTip then
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Low Rank on Tooltips",
             tooltip = "Hovering a spell that is not your highest rank of it adds an orange line naming the rank you know, so old ranks left on your bars stand out.",
@@ -313,7 +313,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
     end
 
     local rewardRow
-    rewardRow, height = W:DualRow(hostFrame, cursorY, {
+    rewardRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Most Valuable Quest Reward",
         tooltip = "Among a quest's reward choices, a money bag marks the one that sells for most, its count included.",
@@ -358,7 +358,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
     -- (CludesUIForeverEssentials_PetSummon.lua), while the Pet Journal exists.
     local PS = CUI._PetSummon
     if PS and C_PetJournal then
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Auto Summon Pet",
             tooltip = "Brings a random favorite pet back after loading screens, flights and deaths; a pet you dismiss stays away.",
@@ -400,7 +400,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
     -- keeps it, PvP on or off).
     local pvp = CUI._PvP
     if pvp then
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Known Levels Instead of ??",
             tooltip = "Unit frames, nameplates and tooltips show ?? for anything 10 or more levels above you. This shows the real level instead: the one the game still gives addons, or for a player whose level is hidden, the level they had when you last saw it (or a groupmate's PvP sharing sent it).",
@@ -415,16 +415,16 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local sources = NameFormatSources()
     if #sources > 0 then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "NAME FORMAT", cursorY)
+        _, height = W:SectionHeader(parent, "NAME FORMAT", cursorY)
         cursorY = cursorY - height
         -- Placeholder dropdowns keep the labels, tooltips and search entries; the
         -- checkbox dropdowns replace them (DualRow only builds plain widgets).
-        local function Slot(textValue, tooltip)
+        local function Slot(text, tooltip)
             return {
                 type = "dropdown",
-                text = textValue,
+                text = text,
                 tooltip = tooltip,
                 values = { __placeholder = "..." },
                 order = { "__placeholder" },
@@ -434,7 +434,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         end
         local row
         row, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             Slot(
                 "First Name",
@@ -506,9 +506,9 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
     local ZL = CUI._ZoneLevels
     local function revealOff() return not MR.Get("enabled") end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
-    _, height = W:SectionHeader(hostFrame, "WORLD MAP", cursorY)
+    _, height = W:SectionHeader(parent, "WORLD MAP", cursorY)
     cursorY = cursorY - height
 
     -- Fade Map While Moving | Show the Game Behind the Map. Runtime in
@@ -519,7 +519,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         MF.Apply()
     end
 
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Fade Map While Moving",
         tooltip = "The world map fades while you move and comes back when you stop or hover it.",
@@ -535,7 +535,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     local revealRow
-    revealRow, height = W:DualRow(hostFrame, cursorY, {
+    revealRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Reveal Unexplored Areas",
         tooltip = "Shows the parts of the world map you have not explored yet. Use the cog to pick their color.",
@@ -558,7 +558,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
     cursorY = cursorY - height
 
     local markersRow
-    markersRow, height = W:DualRow(hostFrame, cursorY, {
+    markersRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Show Map Markers",
         tooltip = "Shows boats, zeppelins, dungeon entrances, flight points and zone exits on the world map; click one to link it in chat.",
@@ -579,7 +579,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         end,
     })
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "labeledButton",
         text = "Where to Level",
         buttonText = "Show",
@@ -597,7 +597,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         end,
     })
     cursorY = cursorY - height
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Dungeon Level Note",
         tooltip = "When you enter a dungeon or raid, a chat line gives its level range against your level, once per dungeon each time you log in.",
@@ -629,7 +629,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             }
         end
         local tintRow
-        tintRow, height = W:DualRow(hostFrame, cursorY, {
+        tintRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Quest Area Tint",
             tooltip = "Colors the quest objective areas on the world map, with a glowing edge. The colors need a full game restart the first time.",
@@ -740,7 +740,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
                 end,
             }
         end
-        local rowList = {
+        local rows = {
             setRow(
                 "Transports",
                 "Boats, zeppelins and the tram, from the world map down, with where each one goes when you hover it.",
@@ -764,7 +764,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         }
         CUI.BuildInlineCog(markersRow._leftRegion, {
             title = "Map Markers",
-            rows = rowList,
+            rows = rows,
             disabled = function() return not MT.Get("enabled") end,
             disabledTooltip = "Show Map Markers",
         })
@@ -790,11 +790,11 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         local function Rebuild()
             C_Timer.After(0.1, function() CUI:RefreshPage(true) end)
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "ACTION BAR PROFILES", cursorY)
+        _, height = W:SectionHeader(parent, "ACTION BAR PROFILES", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "input",
             text = "Save Your Bars",
             inputWidth = 140,
@@ -802,9 +802,9 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             placeholder = "Profile name",
             tooltip = "Saves every action bar slot under this name, for any character of your class on this account. /cbars save <name> does the same.",
             getValue = function() return "" end,
-            setValue = function(textValue)
-                AP.Save(textValue)
-                rowConf.selected = (textValue or ""):match("^%s*(.-)%s*$")
+            setValue = function(text)
+                AP.Save(text)
+                rowConf.selected = (text or ""):match("^%s*(.-)%s*$")
                 Rebuild()
             end,
         }, {
@@ -815,7 +815,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             setValue = function(val) rowConf.bindings = val and true or false end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Profile",
             tooltip = "The saved profile to load or delete.",
@@ -834,7 +834,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Delete It",
             buttonText = "Delete",
@@ -855,11 +855,11 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
     ---------------------------------------------------------------------------
     local LS = CUI._LootSparkles
     if LS then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "LOOT SPARKLES", cursorY)
+        _, height = W:SectionHeader(parent, "LOOT SPARKLES", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Quest Item Sparkles",
             tooltip = "Keeps the game's sparkle on lootable quest items, even after a graphics preset turns it off. Your outline mode is left as you set it. Switching this off takes effect after restarting the game.",
@@ -879,11 +879,11 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             PH.Apply()
         end
         local function pOff() return not PH.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "PLAYER HISTORY", cursorY)
+        _, height = W:SectionHeader(parent, "PLAYER HISTORY", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Player History",
             tooltip = "Remembers the players you group with on this computer: how often, the dungeons and raids together, and your last sessions. /chistory lists them. Right-click a player for Player Note to tag them and write a note.",
@@ -898,7 +898,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             setValue = function(val) Set("chats", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Forget After (days)",
             tooltip = "Players you have not grouped with for this many days drop out of the history.",
@@ -916,7 +916,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             setValue = function(val) PH.Cfg().tooltip = val and true or false end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Player History",
             buttonText = "Open",
@@ -942,11 +942,11 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             SC.Apply()
         end
         local function sOff() return not SC.Get("enabled") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "CREATURE SCOUT", cursorY)
+        _, height = W:SectionHeader(parent, "CREATURE SCOUT", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Creature Scout",
             tooltip = "Adds what a creature can do to its tooltip: the spells it uses, its armor and how much of your physical damage that takes, and what it is immune to or resists.",
@@ -961,7 +961,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             setValue = function(val) Set("abilities", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Armor and Damage Taken",
             disabled = sOff,
@@ -977,7 +977,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             setValue = function(val) Set("immunities", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Details Key",
             disabled = sOff,
@@ -995,7 +995,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             setValue = function(val) Set("hint", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Pet Family",
             disabled = sOff,
@@ -1024,11 +1024,11 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         end
         local function zOff() return not CZ.Get("enabled") end
         local function chatOff() return zOff() or not CZ.Get("chat") end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "CHAT ZONES", cursorY)
+        _, height = W:SectionHeader(parent, "CHAT ZONES", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Chat Zones",
             tooltip = "Shows where other players are: in front of their chat messages, and on Group Finder listings. The game never says where a stranger is, so a player shows once they turn up in the Group Finder, your guild, your friends, your group or a /who.",
@@ -1043,7 +1043,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             setValue = function(val) Set("chat", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Level",
             disabled = chatOff,
@@ -1059,7 +1059,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             setValue = function(val) Set("classColor", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Zones in Whispers",
             disabled = chatOff,
@@ -1068,7 +1068,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             setValue = function(val) Set("whispers", val and true or false) end,
         }, { type = "label", text = "" })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Where? on Whispers",
             disabled = function() return chatOff() or not CZ.Get("whispers") end,
@@ -1084,7 +1084,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
             setValue = function(val) Set("finder", val and true or false) end,
         })
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Forget After (minutes)",
             min = 1,
@@ -1105,11 +1105,11 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
     local SF = CUI._SpamFilter
     local DG = CUI._DeclineGuild
     if SF or DG then
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        _, height = W:SectionHeader(hostFrame, "SPAM FILTER", cursorY)
+        _, height = W:SectionHeader(parent, "SPAM FILTER", cursorY)
         cursorY = cursorY - height
-        _, height = W:DualRow(hostFrame, cursorY, SF and {
+        _, height = W:DualRow(parent, cursorY, SF and {
             type = "toggle",
             text = "Gold Spam Filter",
             tooltip = "Hides gold-seller and boosting adverts in channels, say, yell and whispers: lines that name a website and sell gold, leveling or boosts. Ordinary trade chat stays, and friends, guildmates and your group are never hidden.",
@@ -1130,7 +1130,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, hostFrame, yOffset)
         } or { type = "label", text = "" })
         cursorY = cursorY - height
         if CUI._DeclineParty then
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Decline Invites from Strangers",
                 tooltip = "Party invites from anyone not on your friends list and not in your guild are turned down for you, and chat says who asked. Friends, guildmates and anyone you whispered in the last 15 minutes still get the game's prompt.",

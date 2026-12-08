@@ -774,11 +774,11 @@ local function InitBuffBarsPage(
         dialog._durBox:SetText(barCfg.customDuration and tostring(barCfg.customDuration) or "")
         dialog._status:SetText("")
 
-        local function SetStatus(textValue)
-            dialog._status:SetText(CUI.L(textValue))
+        local function SetStatus(text)
+            dialog._status:SetText(CUI.L(text))
             dialog._status:SetTextColor(1, 0.3, 0.3, 1)
             if dialog._statusTimer then dialog._statusTimer:Cancel() end
-            if textValue ~= "" then
+            if text ~= "" then
                 dialog._statusTimer = C_Timer.NewTimer(2.5, function() dialog._status:SetText("") end)
             end
         end
@@ -1547,7 +1547,7 @@ local function InitBuffBarsPage(
         soundPopup:Show()
     end
 
-    local function BuildBuffBarsPage(page, hostFrame, yOffset)
+    local function BuildBuffBarsPage(page, body, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height, heading
@@ -1556,7 +1556,7 @@ local function InitBuffBarsPage(
         local usingBlizz = DB() and DB().cdmBars and DB().cdmBars.useBlizzardBuffBars
         if usingBlizz then
             _, height = W:WideDualButton(
-                hostFrame,
+                body,
                 "Enable Tracking Bars",
                 "Open Blizzard CDM",
                 cursorY,
@@ -1625,7 +1625,7 @@ local function InitBuffBarsPage(
 
         -------------------------------------------------------------------
         --  CLICK NAVIGATION (preview elements -> option rows). The map lives on
-        --  hostFrame._tbbClickTargets (filled by the bar-mode build below) and is
+        --  body._tbbClickTargets (filled by the bar-mode build below) and is
         --  read at click time, so a header rebuild never holds stale rows.
         -------------------------------------------------------------------
         local PlaySettingGlow = CUI.MakeSettingGlow({ color = CUI.CLUDES_GREEN })
@@ -1634,7 +1634,7 @@ local function InitBuffBarsPage(
         -- and glows it, or its slot's region, a moment later, unless a rebuild has
         -- dressed that row again for another setting by then.
         local function NavigateToSetting(barKey)
-            local m = hostFrame._tbbClickTargets and hostFrame._tbbClickTargets[barKey]
+            local m = body._tbbClickTargets and body._tbbClickTargets[barKey]
             if not (m and m.section and m.target) then return end
             CludesUIDB = CludesUIDB or {}
             CludesUIDB.previewHintDismissed = true
@@ -1989,10 +1989,10 @@ local function InitBuffBarsPage(
                 -- add row: after the last; a bar row: the half the cursor is in).
                 -- nil when the drop would leave the order as it is.
                 local function ReorderTarget(dropZone, over)
-                    local rowList = dropZone and dropZone.rows
-                    if not (rowList and over and dragState.idx) then return nil end
+                    local rows = dropZone and dropZone.rows
+                    if not (rows and over and dragState.idx) then return nil end
                     local from, gap
-                    for keyName, r in ipairs(rowList) do
+                    for keyName, r in ipairs(rows) do
                         if r.idx == dragState.idx then from = keyName end
                         if r.frame == over then
                             local _, curY = GetCursorPosition()
@@ -2003,7 +2003,7 @@ local function InitBuffBarsPage(
                     if over == dropZone.head then
                         gap = 1
                     elseif over == dropZone.tail then
-                        gap = #rowList + 1
+                        gap = #rows + 1
                     end
                     if not (from and gap) or gap == from or gap == from + 1 then return nil end
                     return (gap > from) and gap - 1 or gap, gap
@@ -2014,9 +2014,9 @@ local function InitBuffBarsPage(
                 local green = CUI.CLUDES_GREEN
                 insertLine:SetColorTexture(green.r, green.g, green.b, 0.9)
                 insertLine:Hide()
-                local function ShowInsLine(rowList, gap)
-                    local r = rowList[gap] or rowList[#rowList]
-                    local edge = rowList[gap] and "TOP" or "BOTTOM"
+                local function ShowInsLine(rows, gap)
+                    local r = rows[gap] or rows[#rows]
+                    local edge = rows[gap] and "TOP" or "BOTTOM"
                     insertLine:ClearAllPoints()
                     insertLine:SetPoint("LEFT", r.frame, edge .. "LEFT", 18, 0)
                     insertLine:SetPoint("RIGHT", r.frame, edge .. "RIGHT", -8, 0)
@@ -2155,12 +2155,12 @@ local function InitBuffBarsPage(
                     if menuH > 4 then menuH = menuH + 4 end
                 end
 
-                local function AddHeaderRow(textValue)
+                local function AddHeaderRow(text)
                     SectionGap()
                     local label = MenuFont(innerFrame, 10)
                     label:SetTextColor(1, 1, 1, 0.9)
                     label:SetPoint("TOPLEFT", innerFrame, "TOPLEFT", 10, -menuH - 5)
-                    label:SetText(textValue)
+                    label:SetText(text)
                     menuH = menuH + 20
                 end
 
@@ -2414,12 +2414,12 @@ local function InitBuffBarsPage(
                     return entry
                 end
 
-                local function AddActionItem(textValue, indent, onClick)
+                local function AddActionItem(text, indent, onClick)
                     local entry = MenuRow(ITEM_H)
                     local label = MenuFont(entry, 11)
                     label:SetPoint("LEFT", entry, "LEFT", 10 + (indent or 0), 0)
                     label:SetJustifyH("LEFT")
-                    label:SetText(textValue)
+                    label:SetText(text)
                     label:SetTextColor(accR, accG, accB, 0.85)
                     local highlight = RowHighlight(entry, 0)
                     entry:SetScript("OnEnter", function()
@@ -2632,12 +2632,12 @@ local function InitBuffBarsPage(
             local EGc = CUI.CLUDES_GREEN
             local PADc = CUI.CONTENT_PAD or 10
             local CARD_H, CARD_GAP, CARD_ICON = 60, 12, 24
-            local cardTotalW = hostFrame:GetWidth() - PADc * 2
+            local cardTotalW = body:GetWidth() - PADc * 2
             local CARD_W = math.floor((cardTotalW - CARD_GAP * 2) / 3)
             cursorY = cursorY - 10
-            local cardRow = CreateFrame("Frame", nil, hostFrame)
+            local cardRow = CreateFrame("Frame", nil, body)
             Pix.Size(cardRow, cardTotalW, CARD_H)
-            Pix.Point(cardRow, "TOPLEFT", hostFrame, "TOPLEFT", PADc, cursorY)
+            Pix.Point(cardRow, "TOPLEFT", body, "TOPLEFT", PADc, cursorY)
 
             -- A card: accent top edge, icon, title and one-line description; hover
             -- lifts it. disabledTip: dimmed, and the tip says why.
@@ -2796,9 +2796,9 @@ local function InitBuffBarsPage(
             local DD_W = math.floor(innerW * 0.30)
             local BTN_W = math.floor((innerW - DD_W - GAP_DD - GAP_BTN * 2) / 3)
 
-            local prRow = CreateFrame("Frame", nil, hostFrame)
+            local prRow = CreateFrame("Frame", nil, body)
             Pix.Size(prRow, cardTotalW, PR_ROW_H)
-            Pix.Point(prRow, "TOPLEFT", hostFrame, "TOPLEFT", PADc, cursorY)
+            Pix.Point(prRow, "TOPLEFT", body, "TOPLEFT", PADc, cursorY)
             CUI.MakeRoundedCard(prRow, 0.10, 0.50)
             -- "Preset Style" in the accent, as "Active Profile" is.
             local prLbl = CUI.MakeFont(prRow, 12, nil, EGc.r, EGc.g, EGc.b, 0.7)
@@ -3148,14 +3148,14 @@ local function InitBuffBarsPage(
             cursorY = cursorY - PR_ROW_H - 14
 
             -- Currently Editing: centered label + the bar/group management dropdown, between the preset panel and the settings sections.
-            local ceLbl = CUI.MakeFont(hostFrame, 12, nil, 1, 1, 1, 0.85)
-            Pix.Point(ceLbl, "TOP", hostFrame, "TOP", 0, cursorY)
+            local ceLbl = CUI.MakeFont(body, 12, nil, 1, 1, 1, 0.85)
+            Pix.Point(ceLbl, "TOP", body, "TOP", 0, cursorY)
             ceLbl:SetText(CUI.L("Currently Editing:"))
             ceLbl:SetJustifyH("CENTER")
             cursorY = cursorY - 16 - 6
 
-            local mgmtDD = BuildManagementDropdown(hostFrame)
-            Pix.Point(mgmtDD, "TOP", hostFrame, "TOP", 0, cursorY)
+            local mgmtDD = BuildManagementDropdown(body)
+            Pix.Point(mgmtDD, "TOP", body, "TOP", 0, cursorY)
             cursorY = cursorY - 34 - 14
         end
 
@@ -3164,8 +3164,8 @@ local function InitBuffBarsPage(
         -------------------------------------------------------------------
         if _tbbSelectedGroup then
             local groupId = _tbbSelectedGroup
-            hostFrame._showRowDivider = true
-            hostFrame._tbbClickTargets = nil
+            body._showRowDivider = true
+            body._tbbClickTargets = nil
             -- A group layout edit: rebuild the bars, repaint the popout (the soft
             -- page refresh takes the fast path past it) and refresh the page.
             local function GroupLayoutChanged()
@@ -3179,7 +3179,7 @@ local function InitBuffBarsPage(
                 return gk and mod.TBBGlobalGroup and mod.TBBGlobalGroup(gk) or nil
             end
 
-            heading, height = W:SectionHeader(hostFrame, "GROUP SETTINGS", cursorY)
+            heading, height = W:SectionHeader(body, "GROUP SETTINGS", cursorY)
             cursorY = cursorY - height
             -- The group's mover: a global group's TBBG_ element, else its anchor
             -- bar's (nil while no member is enabled: the click then does nothing).
@@ -3192,7 +3192,7 @@ local function InitBuffBarsPage(
                 end,
             })
 
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(body, cursorY, {
                 type = "dropdown",
                 text = "Grow Direction",
                 values = { DOWN = "Down", UP = "Up", LEFT = "Left", RIGHT = "Right" },
@@ -3218,7 +3218,7 @@ local function InitBuffBarsPage(
             cursorY = cursorY - height
 
             -- Group Name (blank = the default "Group N") | Auto-Add
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(body, cursorY, {
                 type = "input",
                 text = "Group Name",
                 inputWidth = 160,
@@ -3226,8 +3226,8 @@ local function InitBuffBarsPage(
                 placeholder = CUI.L("Group") .. " " .. groupId,
                 tooltip = "Rename this group; leave blank for the default name.",
                 getValue = function() return (mod.TBBGroupName and mod.TBBGroupName(groupId)) or "" end,
-                setValue = function(textValue)
-                    if mod.TBBSetGroupName then mod.TBBSetGroupName(groupId, textValue) end
+                setValue = function(text)
+                    if mod.TBBSetGroupName then mod.TBBSetGroupName(groupId, text) end
                     QueueBuffBarRefresh()
                     -- Soft refresh: the "Currently Editing:" label picks up the new name now.
                     CUI:RefreshPage()
@@ -3250,7 +3250,7 @@ local function InitBuffBarsPage(
             -- Global Group | Shift Elements If No Bars (+ Extra Y Offset cog,
             -- the Resource Bars "Shift Elements If No Resource" twin).
             local shiftRow
-            shiftRow, height = W:DualRow(hostFrame, cursorY, {
+            shiftRow, height = W:DualRow(body, cursorY, {
                 type = "toggle",
                 text = "Global Group",
                 tooltip = "Share this group's name, layout, and position across all specs.",
@@ -3353,7 +3353,7 @@ local function InitBuffBarsPage(
                 background = function(barKey) return lookup[barKey] end,
             }
         end
-        hostFrame._showRowDivider = true
+        body._showRowDivider = true
 
         -- The bar's group id (0 = independent) and each other member of it.
         local function GroupOf(barData) return barData and mod.TBBBarGroupID(barData) or 0 end
@@ -3381,7 +3381,7 @@ local function InitBuffBarsPage(
         --  BAR LAYOUT
         -------------------------------------------------------------------
         local layoutHeader
-        layoutHeader, height = W:SectionHeader(hostFrame, "BAR LAYOUT", cursorY)
+        layoutHeader, height = W:SectionHeader(body, "BAR LAYOUT", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(layoutHeader, {
             key = function() return MoverKey(SelectedTBB()) end,
@@ -3427,7 +3427,7 @@ local function InitBuffBarsPage(
         end
         local sizeRow
         sizeRow, height = W:DualRow(
-            hostFrame,
+            body,
             cursorY,
             SizeSlider("Height", "height", 24),
             SizeSlider("Width", "width", 270)
@@ -3498,7 +3498,7 @@ local function InitBuffBarsPage(
             CUI:RefreshPage(true)
         end
         _, height = W:DualRow(
-            hostFrame,
+            body,
             cursorY,
             {
                 type = "toggle",
@@ -3664,7 +3664,7 @@ local function InitBuffBarsPage(
         nameCfg.disabledTooltip = VERTICAL_NAME_TIP
         local nameRow
         nameRow, height = W:DualRow(
-            hostFrame,
+            body,
             cursorY,
             nameCfg,
             PositionDropdown("Duration Text", "timer", "right", "showTimer")
@@ -3768,11 +3768,11 @@ local function InitBuffBarsPage(
                         local barData = SelectedTBB()
                         return barData and barData.customName or ""
                     end,
-                    set = function(textValue)
+                    set = function(text)
                         local barData = SelectedTBB()
                         if barData then
-                            textValue = strtrim(textValue or "")
-                            barData.customName = textValue ~= "" and textValue or nil
+                            text = strtrim(text or "")
+                            barData.customName = text ~= "" and text or nil
                             QueueBuffBarRefresh()
                         end
                     end,
@@ -3817,7 +3817,7 @@ local function InitBuffBarsPage(
         -- bar's whole group shares one).
         local stacksRow
         stacksRow, height =
-            W:DualRow(hostFrame, cursorY, PositionDropdown("Stacks Text", "stacks", "center"), {
+            W:DualRow(body, cursorY, PositionDropdown("Stacks Text", "stacks", "center"), {
                 type = "dropdown",
                 text = "Bar Strata",
                 tooltip = "Screen layer the bar renders on; changing a grouped bar changes its whole group.",
@@ -3869,7 +3869,7 @@ local function InitBuffBarsPage(
         -- Named distinctly: `fillRow` is already taken further down by the
         -- Fill Color row, which preview click-nav targets by reference.
         local fillDirRow
-        fillDirRow, height = W:DualRow(hostFrame, cursorY, {
+        fillDirRow, height = W:DualRow(body, cursorY, {
             type = "toggle",
             text = "Reverse Fill",
             tooltip = "Mirrors which end of the bar the fill is anchored to. It does not change the direction the bar travels: use Fill Up for that.",
@@ -3927,7 +3927,7 @@ local function InitBuffBarsPage(
         }
         local SMOOTH_DEFAULT = { buffs = true, cooldowns = false }
         local chargeHashRow
-        chargeHashRow, height = W:DualRow(hostFrame, cursorY, {
+        chargeHashRow, height = W:DualRow(body, cursorY, {
             type = "toggle",
             text = "Charge Hash Lines",
             tooltip = "Divides a cooldown-tracking bar into one recovery section per ability charge. The timer shows the next charge's cooldown.",
@@ -4051,9 +4051,9 @@ local function InitBuffBarsPage(
         --  DISPLAY
         -------------------------------------------------------------------
         local displayHeader
-        displayHeader, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+        displayHeader, height = W:SectionHeader(body, "DISPLAY", cursorY)
         cursorY = cursorY - height
-        cursorY = CUI.BlizzStyle.Note(hostFrame, cursorY, "cdmbars")
+        cursorY = CUI.BlizzStyle.Note(body, cursorY, "cdmbars")
 
         -- A bar field write that refreshes the bars.
         local function SetBar(barKey)
@@ -4070,7 +4070,7 @@ local function InitBuffBarsPage(
         -- Inactive row (single-lane, so it rides in as an extraItem). No mouseover for
         -- CDM-family bars; "Only in Combat" is the In Combat axis. Show Icon sits in
         -- the slot the Visibility Options dropdown left.
-        local _, tbbVisH = CUI.BuildVisibilityRow(W, hostFrame, cursorY, {
+        local _, tbbVisH = CUI.BuildVisibilityRow(W, body, cursorY, {
             getStore = SelectedTBB,
             legacyKey = "barVisibility",
             caps = { partyIncludesRaid = false, noMouseover = true, luaDragonriding = true },
@@ -4108,7 +4108,7 @@ local function InitBuffBarsPage(
 
         -- Opacity | Background Color
         local iconRow
-        iconRow, height = W:DualRow(hostFrame, cursorY, {
+        iconRow, height = W:DualRow(body, cursorY, {
             type = "slider",
             text = "Opacity",
             min = 0,
@@ -4155,7 +4155,7 @@ local function InitBuffBarsPage(
         -- swatches) | Show Spark. A legacy "auto" reads as Custom (no migration).
         local fillRow
         fillRow, height = W:DualRow(
-            hostFrame,
+            body,
             cursorY,
             CUI.BlizzStyle.Gate("cdmbars", {
                 type = "dropdown",
@@ -4377,7 +4377,7 @@ local function InitBuffBarsPage(
             end
             local borderRow
             borderRow, height = W:DualRow(
-                hostFrame,
+                body,
                 cursorY,
                 CUI.BlizzStyle.Gate("cdmbars", {
                     type = "dropdown",
@@ -4406,7 +4406,7 @@ local function InitBuffBarsPage(
                     apply = Repaint,
                 })
                 _, height = W:DualRow(
-                    hostFrame,
+                    body,
                     cursorY,
                     CUI.BlizzStyle.Gate("cdmbars", left),
                     CUI.BlizzStyle.Gate("cdmbars", right)
@@ -4474,7 +4474,7 @@ local function InitBuffBarsPage(
         -----------------------------------------------------------------------
         --  EXTRAS
         -----------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "EXTRAS", cursorY)
+        _, height = W:SectionHeader(body, "EXTRAS", cursorY)
         cursorY = cursorY - height
 
         -- An overlay over target (or the span from target to corner) that takes
@@ -4530,7 +4530,7 @@ local function InitBuffBarsPage(
             local antiClip = mod.CDM_ANTI_CLIP
             local glowRow
             glowRow, height = W:DualRow(
-                hostFrame,
+                body,
                 cursorY,
                 GO.DropdownSpec(
                     glowDesc,
@@ -4574,7 +4574,7 @@ local function InitBuffBarsPage(
             return not barData or not barData.stackThresholdMaxEnabled
         end
         local maxStacksRow
-        maxStacksRow, height = W:DualRow(hostFrame, cursorY, {
+        maxStacksRow, height = W:DualRow(body, cursorY, {
             type = "toggle",
             text = "Enable Max Stacks",
             getValue = function()
@@ -4746,7 +4746,7 @@ local function InitBuffBarsPage(
             return not (barData and barData.stackThresholdEnabled) or MultiThresholds()
         end
         local threshRow
-        threshRow, height = W:DualRow(hostFrame, cursorY, {
+        threshRow, height = W:DualRow(body, cursorY, {
             type = "toggle",
             text = "Enable Stack Threshold",
             tooltip = "This will change the color of your bar if you have more than your chosen number of stacks.",
@@ -4850,7 +4850,7 @@ local function InitBuffBarsPage(
 
         -- Preview click-navigation map: preview element -> section + row.
         -- Resolved at click time by NavigateToSetting.
-        hostFrame._tbbClickTargets = {
+        body._tbbClickTargets = {
             barFill = { section = displayHeader, target = fillRow, slotSide = "left" },
             icon = { section = displayHeader, target = iconRow, slotSide = "left" },
             nameText = { section = layoutHeader, target = nameRow, slotSide = "left" },

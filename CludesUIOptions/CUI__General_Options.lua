@@ -1212,14 +1212,14 @@ CUI.AtOptionsLogin(function()
     ---------------------------------------------------------------------------
     --  General page
     ---------------------------------------------------------------------------
-    local function BuildGeneralPage(page, hostFrame, yOffset)
+    local function BuildGeneralPage(page, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
 
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
         -------------------------------------------------------------------
@@ -1510,7 +1510,7 @@ CUI.AtOptionsLogin(function()
         -------------------------------------------------------------------
         --  DISPLAY
         -------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+        _, height = W:SectionHeader(parent, "DISPLAY", cursorY)
         cursorY = cursorY - height
 
         local themeValues = {}
@@ -1519,7 +1519,7 @@ CUI.AtOptionsLogin(function()
         end
 
         -- Row 1: CUI Options Theme | UI Accent Color (the accent follows the theme)
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "CUI Options Theme",
             tooltip = "The look of this options window: its frame art and colors.",
@@ -1583,7 +1583,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Command Rail Sidebar",
             tooltip = "The sidebar shows one icon per section down its left edge, and only the picked section's modules beside it. Off: every section in one long list.",
@@ -1679,7 +1679,7 @@ CUI.AtOptionsLogin(function()
         end
 
         -- Row 2: UI Scale | CUI Options Language
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "UI Scale",
             min = 0.40,
@@ -1744,7 +1744,7 @@ CUI.AtOptionsLogin(function()
             { key = "minimap", label = "Show Minimap Button" },
         }
         local cuiBtnRow
-        cuiBtnRow, height = W:DualRow(hostFrame, cursorY, {
+        cuiBtnRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "CludesUI Buttons",
             tooltip = "Toggle CludesUI's optional buttons: the Escape menu buttons and the minimap button.",
@@ -1822,13 +1822,13 @@ CUI.AtOptionsLogin(function()
             })
         end
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "EDIT LAYOUT", cursorY)
+        _, height = W:SectionHeader(parent, "EDIT LAYOUT", cursorY)
         cursorY = cursorY - height
         local pointAnchorRow
-        pointAnchorRow, height = W:DualRow(hostFrame, cursorY, {
+        pointAnchorRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Point Anchoring",
             tooltip = "Show nine source points after clicking Anchor in Edit Layout. Choose a source point, then a target point. Turning this off hides the handles and preserves saved point anchors.",
@@ -1882,13 +1882,13 @@ CUI.AtOptionsLogin(function()
                 disabledTooltip = "Point Anchoring",
             })
         end
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "COMBAT", cursorY)
+        _, height = W:SectionHeader(parent, "COMBAT", cursorY)
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Max Camera Distance",
             tooltip = "How far the camera can zoom out.",
@@ -1909,7 +1909,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Cast Actions on Key Down",
             tooltip = "Keybinds respond on key down instead of key up. This helps make your abilities feel more responsive.",
@@ -2102,7 +2102,7 @@ CUI.AtOptionsLogin(function()
             if C_CVar.GetCVarInfo(entry.key) then COMBAT_TEXT[#COMBAT_TEXT + 1] = entry end
         end
         local combatTextRow
-        combatTextRow, height = W:DualRow(hostFrame, cursorY, { type = "label", text = "Combat Text" }, {
+        combatTextRow, height = W:DualRow(parent, cursorY, { type = "label", text = "Combat Text" }, {
             type = "dropdown",
             text = "Combat Text Font",
             tooltip = "WARNING: This feature requires you to re-log or restart WoW to take effect.",
@@ -2192,7 +2192,7 @@ CUI.AtOptionsLogin(function()
         -- Row 4: Round Timer Seconds Down | Prevent Swiftmend Icon Dim. Every
         -- timer keeps the formatter it was given (AuraKit reads the setting
         -- once), so a change waits for a reload.
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Round Timer Seconds Down",
             tooltip = "Timer seconds round down like Blizzard's buff frame, so a timer reads 0 in its last second. When off, it reads 1 until it ends.",
@@ -2210,18 +2210,18 @@ CUI.AtOptionsLogin(function()
         }, swiftmendCfg)
         cursorY = cursorY - height
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
         -------------------------------------------------------------------
         --  MAINTENANCE: the account-wide actions, kept at the foot of the page
         --  so they are at hand without being the first thing on it.
         -------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "MAINTENANCE", cursorY)
+        _, height = W:SectionHeader(parent, "MAINTENANCE", cursorY)
         cursorY = cursorY - height
         do
             local restore = HasGfxBackup()
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "labeledButton",
                 text = restore and "Restore My Graphics Settings" or "Optimize My FPS and Graphics",
                 buttonText = restore and "Restore" or "Optimize",
@@ -2246,7 +2246,7 @@ CUI.AtOptionsLogin(function()
                 onClick = ShowOptimizeInfo,
             })
             cursorY = cursorY - height
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "labeledButton",
                 text = "Reset CUI Module Settings",
                 buttonText = "Reset",
@@ -2268,7 +2268,7 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
         end
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
         -------------------------------------------------------------------
@@ -2281,10 +2281,10 @@ CUI.AtOptionsLogin(function()
             and C_AddOns.IsAddOnLoaded("CludesUIQoL")
             and C_AddOns.IsAddOnLoaded("CludesUIBlizzardSkin")
         if not _devDupesAvailable then
-            _, height = W:SectionHeader(hostFrame, "DEVELOPER", cursorY)
+            _, height = W:SectionHeader(parent, "DEVELOPER", cursorY)
             cursorY = cursorY - height
 
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Suppress Lua Errors",
                 tooltip = "Turns off the game's own Lua error pop-ups. Error addons such as BugSack still catch them.",
@@ -2306,7 +2306,7 @@ CUI.AtOptionsLogin(function()
             })
             cursorY = cursorY - height
 
-            _, height = W:Spacer(hostFrame, cursorY, 20)
+            _, height = W:Spacer(parent, cursorY, 20)
             cursorY = cursorY - height
         end
 
@@ -2361,56 +2361,56 @@ CUI.AtOptionsLogin(function()
         title = "Global Settings",
         description = "General options for all CludesUI addons.",
         pages = globalPages,
-        buildPage = function(page, hostFrame, yOffset)
+        buildPage = function(page, parent, yOffset)
             -- CleanupProfilesRoot hides/nils the LIVE _profilesRoot, not anything scoped to this pageName. An off-screen search pre-build
             -- cycles pageName through PAGE_GENERAL/PAGE_FONTS/PAGE_TEXTURES/PAGE_COLORS regardless of what the player has open, so it would yank their real Profiles
             -- page away. This module's config.pages never includes PAGE_PROFILES anyway.
             if CUI._prebuilding then
                 if page == PAGE_GENERAL then
-                    return BuildGeneralPage(page, hostFrame, yOffset)
+                    return BuildGeneralPage(page, parent, yOffset)
                 elseif page == PAGE_FONTS then
-                    return _G._CUI_BuildFontsPage and _G._CUI_BuildFontsPage(page, hostFrame, yOffset)
+                    return _G._CUI_BuildFontsPage and _G._CUI_BuildFontsPage(page, parent, yOffset)
                 elseif page == PAGE_TEXTURES then
-                    return _G._CUI_BuildTexturesPage and _G._CUI_BuildTexturesPage(page, hostFrame, yOffset)
+                    return _G._CUI_BuildTexturesPage and _G._CUI_BuildTexturesPage(page, parent, yOffset)
                 elseif page == PAGE_GLOWS then
-                    return _G._CUI_BuildGlowsPage and _G._CUI_BuildGlowsPage(page, hostFrame, yOffset)
+                    return _G._CUI_BuildGlowsPage and _G._CUI_BuildGlowsPage(page, parent, yOffset)
                 elseif page == PAGE_GAMEPAD then
-                    return _G._CUI_BuildGamepadPage and _G._CUI_BuildGamepadPage(page, hostFrame, yOffset)
+                    return _G._CUI_BuildGamepadPage and _G._CUI_BuildGamepadPage(page, parent, yOffset)
                 elseif page == PAGE_NUMBERS then
                     return _G._CUI_BuildNumberFormatPage
-                        and _G._CUI_BuildNumberFormatPage(page, hostFrame, yOffset)
+                        and _G._CUI_BuildNumberFormatPage(page, parent, yOffset)
                 elseif page == PAGE_STYLE then
-                    return _G._CUI_BuildStylePage and _G._CUI_BuildStylePage(page, hostFrame, yOffset)
+                    return _G._CUI_BuildStylePage and _G._CUI_BuildStylePage(page, parent, yOffset)
                 elseif page == PAGE_COLORS then
-                    return _G._CUI_BuildColorsPage(page, hostFrame, yOffset)
+                    return _G._CUI_BuildColorsPage(page, parent, yOffset)
                 elseif page == PAGE_WHATSNEW then
-                    return CUI._BuildWhatsNewPage(page, hostFrame, yOffset)
+                    return CUI._BuildWhatsNewPage(page, parent, yOffset)
                 end
                 return
             end
             -- Clean up profiles root when switching to a non-Profiles tab
             if page ~= PAGE_PROFILES then HideProfilesRoot() end
             if page == PAGE_GENERAL then
-                return BuildGeneralPage(page, hostFrame, yOffset)
+                return BuildGeneralPage(page, parent, yOffset)
             elseif page == PAGE_FONTS then
-                return _G._CUI_BuildFontsPage and _G._CUI_BuildFontsPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildFontsPage and _G._CUI_BuildFontsPage(page, parent, yOffset)
             elseif page == PAGE_TEXTURES then
-                return _G._CUI_BuildTexturesPage and _G._CUI_BuildTexturesPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildTexturesPage and _G._CUI_BuildTexturesPage(page, parent, yOffset)
             elseif page == PAGE_GLOWS then
-                return _G._CUI_BuildGlowsPage and _G._CUI_BuildGlowsPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildGlowsPage and _G._CUI_BuildGlowsPage(page, parent, yOffset)
             elseif page == PAGE_GAMEPAD then
-                return _G._CUI_BuildGamepadPage and _G._CUI_BuildGamepadPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildGamepadPage and _G._CUI_BuildGamepadPage(page, parent, yOffset)
             elseif page == PAGE_NUMBERS then
                 return _G._CUI_BuildNumberFormatPage
-                    and _G._CUI_BuildNumberFormatPage(page, hostFrame, yOffset)
+                    and _G._CUI_BuildNumberFormatPage(page, parent, yOffset)
             elseif page == PAGE_STYLE then
-                return _G._CUI_BuildStylePage and _G._CUI_BuildStylePage(page, hostFrame, yOffset)
+                return _G._CUI_BuildStylePage and _G._CUI_BuildStylePage(page, parent, yOffset)
             elseif page == PAGE_COLORS then
-                return _G._CUI_BuildColorsPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildColorsPage(page, parent, yOffset)
             elseif page == PAGE_PROFILES then
-                return _G._CUI_BuildProfilesPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildProfilesPage(page, parent, yOffset)
             elseif page == PAGE_WHATSNEW then
-                return CUI._BuildWhatsNewPage(page, hostFrame, yOffset)
+                return CUI._BuildWhatsNewPage(page, parent, yOffset)
             end
         end,
         -- Number Format: the value type picker and preview header, and one search
@@ -2531,11 +2531,11 @@ CUI.AtOptionsLogin(function()
 
     -- Builds the centered mode toggle, returning the vertical space used. Plain local closure on purpose: no widget row, no capture config, no saved state.
     -- The shared segmented control draws it, so it looks like every other segment switch.
-    local function BuildOverridesModeToggle(hostFrame, cursorY)
+    local function BuildOverridesModeToggle(parent, cursorY)
         -- Wider than the Raid Frames pair (162): "Conditional Overrides" is a longer label than "Custom Buff Display" and must not clip.
         local BTN_W, BTN_H = 180, 31
         local seg = CUI.BuildSegmentedControl({
-            parent = hostFrame,
+            parent = parent,
             keys = { "spec", "cond" },
             labels = { spec = "Spec Overrides", cond = "Conditional Overrides" },
             width = BTN_W * 2,
@@ -2549,8 +2549,8 @@ CUI.AtOptionsLogin(function()
                 CUI:RefreshPage(true)
             end,
         })
-        seg:SetPoint("TOP", hostFrame, "TOP", 0, cursorY - 14)
-        seg:SetFrameLevel(hostFrame:GetFrameLevel() + 1)
+        seg:SetPoint("TOP", parent, "TOP", 0, cursorY - 14)
+        seg:SetFrameLevel(parent:GetFrameLevel() + 1)
         -- 14 above + 15 below the buttons.
         return BTN_H + 29
     end
@@ -2559,16 +2559,16 @@ CUI.AtOptionsLogin(function()
     -- Profiles tab's export flow, so nothing here changes a normal profile string.
     local PAGE_FULLEXPORT = "Full Export"
 
-    local function BuildFullExportPage(hostFrame, yOffset)
+    local function BuildFullExportPage(parent, yOffset)
         local PAD = CUI.CONTENT_PAD or 40
         local cursorY = yOffset - 10
-        local width = hostFrame:GetWidth() - PAD * 2
+        local width = parent:GetWidth() - PAD * 2
 
         -- Warning card (red-bordered, full width).
-        local warn = CreateFrame("Frame", nil, hostFrame)
-        warn:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", PAD, cursorY)
+        local warn = CreateFrame("Frame", nil, parent)
+        warn:SetPoint("TOPLEFT", parent, "TOPLEFT", PAD, cursorY)
         warn:SetWidth(width)
-        warn:SetFrameLevel(hostFrame:GetFrameLevel() + 2)
+        warn:SetFrameLevel(parent:GetFrameLevel() + 2)
         local wbg = CUI.SolidTex(warn, "BACKGROUND", 0.10, 0.04, 0.04, 0.55)
         wbg:SetAllPoints()
         CUI.MakeRoundedBorder(warn, 0.8, 0.2, 0.2, 0.55, wbg)
@@ -2587,10 +2587,10 @@ CUI.AtOptionsLogin(function()
 
         -- Centered export button.
         local BTN_W, BTN_H = 300, 38
-        local button = CreateFrame("Button", nil, hostFrame)
+        local button = CreateFrame("Button", nil, parent)
         button:SetSize(BTN_W, BTN_H)
-        button:SetPoint("TOP", hostFrame, "TOP", 0, cursorY)
-        button:SetFrameLevel(hostFrame:GetFrameLevel() + 5)
+        button:SetPoint("TOP", parent, "TOP", 0, cursorY)
+        button:SetFrameLevel(parent:GetFrameLevel() + 5)
         local DARK_BG = CUI.DARK_BG
         local bbg = CUI.SolidTex(button, "BACKGROUND", DARK_BG.r, DARK_BG.g, DARK_BG.b, 0.92)
         bbg:SetAllPoints()
@@ -2626,12 +2626,12 @@ CUI.AtOptionsLogin(function()
 
     -- Runs the toggle, then the selected mode's builder. Builders return total content height measured from the ORIGINAL page top (they
     -- accumulate from the startY handed in), so the toggle's space is already included.
-    local function BuildOverridesPage(hostFrame, yOffset)
-        local cursorY = yOffset - BuildOverridesModeToggle(hostFrame, yOffset)
+    local function BuildOverridesPage(parent, yOffset)
+        local cursorY = yOffset - BuildOverridesModeToggle(parent, yOffset)
         if (CUI._overridesTabMode or "spec") == "cond" then
-            if CUI.Conditions_BuildListPage then return CUI.Conditions_BuildListPage(hostFrame, cursorY) end
+            if CUI.Conditions_BuildListPage then return CUI.Conditions_BuildListPage(parent, cursorY) end
         elseif CUI.SpecOverrides_BuildListPage then
-            return CUI.SpecOverrides_BuildListPage(hostFrame, cursorY)
+            return CUI.SpecOverrides_BuildListPage(parent, cursorY)
         end
         return 200
     end
@@ -2648,7 +2648,7 @@ CUI.AtOptionsLogin(function()
             [PAGE_PROFILES] = "import export share copy switch new delete rename profile string",
             [PAGE_FULLEXPORT] = "import export share account backup string",
         },
-        buildPage = function(page, hostFrame, yOffset)
+        buildPage = function(page, parent, yOffset)
             -- _G._CUI_BuildProfilesPage bypasses `parent` and builds onto the live shared _scrollFrame, and first checks the active profile against the
             -- current spec -- it can call SwitchProfile/RefreshAllAddons and pop a "Reload Required" confirmation. None of that is safe from a
             -- hidden indexing pass, so skip PAGE_PROFILES; it indexes on the player's first visit.
@@ -2656,7 +2656,7 @@ CUI.AtOptionsLogin(function()
                 if page == PAGE_OVERRIDES then
                     -- Index the spec list only: the conditional builder is not part of the hidden pre-build pass, and the toggle is chrome.
                     if CUI.SpecOverrides_BuildListPage then
-                        return CUI.SpecOverrides_BuildListPage(hostFrame, yOffset)
+                        return CUI.SpecOverrides_BuildListPage(parent, yOffset)
                     end
                     return 200
                 end
@@ -2664,13 +2664,13 @@ CUI.AtOptionsLogin(function()
             end
             if page == PAGE_OVERRIDES then
                 HideProfilesRoot()
-                return BuildOverridesPage(hostFrame, yOffset)
+                return BuildOverridesPage(parent, yOffset)
             end
             if page == PAGE_FULLEXPORT then
                 HideProfilesRoot()
-                return BuildFullExportPage(hostFrame, yOffset)
+                return BuildFullExportPage(parent, yOffset)
             end
-            return _G._CUI_BuildProfilesPage(page, hostFrame, yOffset)
+            return _G._CUI_BuildProfilesPage(page, parent, yOffset)
         end,
         onPageCacheRestore = function(page)
             if page == PAGE_FULLEXPORT then
@@ -2711,8 +2711,8 @@ CUI.AtOptionsLogin(function()
             title = "Patch Notes",
             description = CUI.L("What's new in CludesUI."),
             pages = { PAGE_WHATSNEW },
-            buildPage = function(page, hostFrame, yOffset)
-                return CUI._BuildWhatsNewPage(page, hostFrame, yOffset)
+            buildPage = function(page, parent, yOffset)
+                return CUI._BuildWhatsNewPage(page, parent, yOffset)
             end,
         })
 

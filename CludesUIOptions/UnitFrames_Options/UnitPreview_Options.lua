@@ -19,7 +19,7 @@ local CreateFrame = CludesUI._Pool.CreateFrame
 -- another addon could replace.
 local PoolOwned = CludesUI._Pool.Owned
 
-function mod.UFO_BuildUnitPreview(hostFrame, unitName, side)
+function mod.UFO_BuildUnitPreview(parent, unitName, side)
     local environ = mod._UFO_OptEnv
     local ApplyClassIconTexture_Preview, ApplyPreviewPortraitShape, BlizzPreviewScale, CLASS_FULL_COORDS =
         environ.ApplyClassIconTexture_Preview,
@@ -153,13 +153,13 @@ function mod.UFO_BuildUnitPreview(hostFrame, unitName, side)
     local firstDebuffAnchor = prefs.debuffAnchor or "none"
     ReserveAuraRoom(firstDebuffAnchor, prefs.debuffSize, prefs.debuffOffsetY, firstDebuffAnchor ~= "none")
 
-    local popFrame = CreateFrame("Frame", nil, hostFrame)
+    local popFrame = CreateFrame("Frame", nil, parent)
     -- The unit this dress shows: a kept header root hands the same frame to the
     -- next unit, so an allPreviews entry whose frame now shows another unit is stale.
     popFrame._pvUnit = unitName
     -- Real frames render at UIParent's effective scale vs. the panel's smaller one;
     -- this ratio makes every pixel value match the real frames' physical size.
-    local previewScale = UIParent:GetEffectiveScale() / hostFrame:GetEffectiveScale()
+    local previewScale = UIParent:GetEffectiveScale() / parent:GetEffectiveScale()
     popFrame._previewBaseScale = previewScale
     -- Blizzard Style: Frame Scale rides the preview scale (the live frame is
     -- SetScale'd the same way), so anchors and the header math stay in step.
@@ -168,7 +168,7 @@ function mod.UFO_BuildUnitPreview(hostFrame, unitName, side)
     popFrame._buffExtra = initBuffExtra
     popFrame._buffTopPad = initBuffTopPad
     popFrame._previewScale = previewScale
-    Pix.Point(popFrame, "TOP", hostFrame, "TOP", 0, -(25 + initBuffTopPad) / previewScale)
+    Pix.Point(popFrame, "TOP", parent, "TOP", 0, -(25 + initBuffTopPad) / previewScale)
 
     -- barArea: child of pf sized to health+power only (excludes castbar).
     local barRegion = CreateFrame("Frame", nil, popFrame)

@@ -9,7 +9,7 @@ if not mod then return end -- module disabled: no options page
 local CreateFrame = CludesUI._Pool.CreateFrame
 
 -- Bar Display page
-function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
+function mod.ERB_BuildBarDisplayPage(page, parent, yOffset)
     local environ = mod._CURB_OptEnv
     local DB, Pix, Refresh, GentleRefresh = environ.DB, environ.PP, environ.Refresh, environ.SmoothRefresh
     local TexBgRowCfg = environ.TexBgRowCfg
@@ -21,7 +21,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
     local cursorY = yOffset
     local _, height
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     -- Shared row references for sync icon flashTargets, filled per section
     local _syncRows = {}
@@ -150,7 +150,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
     -- Per-spec editing lives in the shared Spec Overrides system (spec groups + editing-as); legacy Advanced data migrates via MigrateRBAdvancedProfile.
 
     local generalSection
-    generalSection, height = W:SectionHeader(hostFrame, "BAR DISPLAY", cursorY)
+    generalSection, height = W:SectionHeader(parent, "BAR DISPLAY", cursorY)
     cursorY = cursorY - height
 
     -- Row 1: Visibility | Visibility Options. One control drives all three bars: the scalar and the multi-select set write to health/primary/secondary in lockstep; reads come from secondary, the representative.
@@ -184,7 +184,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
     local visRow
     visRow, height = CludesUI.BuildVisibilityRow(
         W,
-        hostFrame,
+        parent,
         cursorY,
         {
             getStore = function()
@@ -288,7 +288,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
         end
     end
     local bgRow
-    bgRow, height = W:DualRow(hostFrame, cursorY, {
+    bgRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Dark Mode Class Resource",
         tooltip = "Draws the class resource in dark mode.",
@@ -431,7 +431,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
         local profile = DB()
         if profile and profile.splitBg == true then
             local splitRow
-            splitRow, height = W:DualRow(hostFrame, cursorY, {
+            splitRow, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Health Background",
                 min = 0,
@@ -531,7 +531,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
     local strataValues = CludesUI.FRAME_STRATA_LABELS
     local strataOrder = CludesUI.FRAME_STRATA_ORDER_BASE
     local textureRow
-    textureRow, height = W:DualRow(hostFrame, cursorY, {
+    textureRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Texture",
         tooltip = "The texture the bars are filled with.",
@@ -731,7 +731,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
         }
     end
     local blizzArtRow
-    blizzArtRow, height = W:DualRow(hostFrame, cursorY, {
+    blizzArtRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Blizzard Class Resource Art",
         tooltip = "Replaces the class resource bar with Blizzard's own class resource frame, such as Holy Power, Combo Points, Chi, Soul Shards, Arcane Charges, Essence or Runes.",
@@ -864,17 +864,17 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
         })
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 16)
+    _, height = W:Spacer(parent, cursorY, 16)
     cursorY = cursorY - height
 
     -- BAR SHIFTING: what the bars and the elements anchored to them do while
     -- the class resource or the power bar is missing.
-    _, height = W:SectionHeader(hostFrame, "BAR SHIFTING", cursorY)
+    _, height = W:SectionHeader(parent, "BAR SHIFTING", cursorY)
     cursorY = cursorY - height
 
     -- Row 1: Expand Power Bar if No Resource | Shift Elements if No Resource
     local shiftRow
-    shiftRow, height = W:DualRow(hostFrame, cursorY, {
+    shiftRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Expand Power Bar If No Resource",
         tooltip = "When the class resource bar is not shown, this automatically adds the class resource height to the power bar.",
@@ -1040,7 +1040,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
 
     -- Row 2: Shift Elements if No Power | Hide Power Bar if Resource
     local shiftRow2
-    shiftRow2, height = W:DualRow(hostFrame, cursorY, {
+    shiftRow2, height = W:DualRow(parent, cursorY, {
         type = "segmented",
         text = "Shift Elements If No Power",
         tooltip = "Shifts any elements anchored to the power bar up or down to offset the missing power bar. Applies both when the Power Bar is disabled and for specs that have no power (for example, Beast Mastery and Marksmanship Hunters, whose Focus shows as the class resource bar).",
@@ -1111,13 +1111,13 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
         })
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 16)
+    _, height = W:Spacer(parent, cursorY, 16)
     cursorY = cursorY - height
 
     -- CLASS RESOURCE BAR (header + Row 1 etc. now via the shared builder)
     local classPart, classEnableRow, classResourceTextRow, classJump
     cursorY, classPart, classEnableRow, classResourceTextRow, classJump =
-        mod.ERB_BuildClassResourceSection(hostFrame, cursorY, {
+        mod.ERB_BuildClassResourceSection(parent, cursorY, {
             cfg = function() return DB().secondary end,
             advanced = false,
             syncRows = _syncRows,
@@ -1128,7 +1128,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
     if DB().secondary.enabled then
         local _, cursorHeight = CludesUI.BuildCursorAnchorRow({
             W = W,
-            parent = hostFrame,
+            parent = parent,
             y = cursorY,
             getData = function()
                 local profile = DB()
@@ -1142,12 +1142,12 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
         cursorY = cursorY - cursorHeight
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 16)
+    _, height = W:Spacer(parent, cursorY, 16)
     cursorY = cursorY - height
 
     -- POWER BAR (section header + Row 1 now via the shared builder)
     local powerPart, powerEnableRow, powerJump
-    cursorY, powerPart, powerEnableRow, powerJump = mod.ERB_BuildPowerSection(hostFrame, cursorY, {
+    cursorY, powerPart, powerEnableRow, powerJump = mod.ERB_BuildPowerSection(parent, cursorY, {
         cfg = function() return DB().primary end,
         advanced = false,
         syncRows = _syncRows,
@@ -1158,7 +1158,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
     if DB().primary.enabled then
         local _, cursorHeight = CludesUI.BuildCursorAnchorRow({
             W = W,
-            parent = hostFrame,
+            parent = parent,
             y = cursorY,
             getData = function()
                 local profile = DB()
@@ -1199,7 +1199,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
                 local ptOrder = { "default", "alt" }
                 if payload[3] then ptOrder[3] = "always" end
                 local powerKindRow
-                powerKindRow, height = W:DualRow(hostFrame, cursorY, {
+                powerKindRow, height = W:DualRow(parent, cursorY, {
                     type = "dropdown",
                     text = "Power Type",
                     tooltip = classOptions.tip,
@@ -1338,7 +1338,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
                 })
             end
             if classFile == "DRUID" then
-                _, height = W:DualRow(hostFrame, cursorY, {
+                _, height = W:DualRow(parent, cursorY, {
                     type = "segmented",
                     text = "Power Type",
                     tooltip = "Mana keeps the bar on Mana in Bear and Cat Form.",
@@ -1402,7 +1402,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
                     if mod.FDM_Apply then mod.FDM_Apply() end
                 end
                 local fdmLine
-                fdmLine, height = W:DualRow(hostFrame, cursorY, {
+                fdmLine, height = W:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Mana Bar While Shapeshifted",
                     tooltip = "Shows a thin mana bar with the Power Bar while in Bear and Cat Form.",
@@ -1773,13 +1773,13 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
                 local shiftLine
                 if SCP then
                     local costLine
-                    costLine, height = W:DualRow(hostFrame, cursorY, costCfg, shiftCfg)
+                    costLine, height = W:DualRow(parent, cursorY, costCfg, shiftCfg)
                     cursorY = cursorY - height
                     CostSwatch(costLine._leftRegion)
                     shiftLine = costLine._rightRegion
                 else
                     local row
-                    row, height = W:DualRow(hostFrame, cursorY, shiftCfg, CludesUI.BlankRowCfg())
+                    row, height = W:DualRow(parent, cursorY, shiftCfg, CludesUI.BlankRowCfg())
                     cursorY = cursorY - height
                     shiftLine = row._leftRegion
                 end
@@ -1811,23 +1811,23 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
             elseif CludesUI.ManaRegenSpark then
                 if SCP then
                     local costLine
-                    costLine, height = W:DualRow(hostFrame, cursorY, costCfg, sparkCfg)
+                    costLine, height = W:DualRow(parent, cursorY, costCfg, sparkCfg)
                     cursorY = cursorY - height
                     CostSwatch(costLine._leftRegion)
                 else
-                    _, height = W:DualRow(hostFrame, cursorY, sparkCfg, CludesUI.BlankRowCfg())
+                    _, height = W:DualRow(parent, cursorY, sparkCfg, CludesUI.BlankRowCfg())
                     cursorY = cursorY - height
                 end
             end
         end
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 16)
+    _, height = W:Spacer(parent, cursorY, 16)
     cursorY = cursorY - height
 
     -- HEALTH BAR (section header + Row 1 now via the shared builder)
     local healthPart, healthEnableRow, healthJump
-    cursorY, healthPart, healthEnableRow, healthJump = mod.ERB_BuildHealthSection(hostFrame, cursorY, {
+    cursorY, healthPart, healthEnableRow, healthJump = mod.ERB_BuildHealthSection(parent, cursorY, {
         cfg = function() return DB().health end,
         advanced = false,
         syncRows = _syncRows,
@@ -1838,7 +1838,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
     if DB().health.enabled then
         local _, cursorHeight = CludesUI.BuildCursorAnchorRow({
             W = W,
-            parent = hostFrame,
+            parent = parent,
             y = cursorY,
             getData = function()
                 local profile = DB()
@@ -1852,7 +1852,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
         cursorY = cursorY - cursorHeight
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 16)
+    _, height = W:Spacer(parent, cursorY, 16)
     cursorY = cursorY - height
 
     -- ARCANE SOUL (SUNFURY)
@@ -1876,7 +1876,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
         end
         local AS_TIP = "Arcane Soul Helper"
 
-        asSection, height = W:SectionHeader(hostFrame, "ARCANE SOUL (SUNFURY)", cursorY)
+        asSection, height = W:SectionHeader(parent, "ARCANE SOUL (SUNFURY)", cursorY)
         cursorY = cursorY - height
         local asJump = CludesUI.BuildSectionUnlockJump(
             asSection,
@@ -1885,7 +1885,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
         AddPreviewEye(asSection, "ARCANE SOUL (SUNFURY)", "arcaneSoul", asJump)
 
         -- Row: Enable Arcane Soul Helper (+ position cog) | Show Threshold
-        asEnableRow, height = W:DualRow(hostFrame, cursorY, {
+        asEnableRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Enable Arcane Soul Helper",
             tooltip = "Shows a countdown to the Arcane Soul window over the last seconds of Arcane Surge, then the time left inside it. Sunfury Arcane Mages only.",
@@ -1998,7 +1998,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
             local m = profile and profile.arcaneSoul.countMode
             return m == "gcd" or m == "secondsGcd"
         end
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Countdown Format",
             tooltip = "Seconds counts the time down in tenths. GCD Count counts whole global cooldowns instead, so inside Arcane Soul it reads as the number of Arcane Barrages that still fit, ending on a colored LAST. Seconds + GCD in Soul mixes the two: tenths counting down to the window, Barrage count once it opens.",
@@ -2048,7 +2048,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
                 ["thick"] = { text = "Thick Outline" },
             }
             local asOutlineOrder = { "__global", "none", "outline", "thick" }
-            _, height = W:DualRow(hostFrame, cursorY, {
+            _, height = W:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Font",
                 disabled = asOff,
@@ -2087,7 +2087,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
         end
 
         -- Row: Colors (pre-Soul / in-Soul / final GCD)
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "multiSwatch",
             text = "Colors",
             disabled = asOff,
@@ -2154,7 +2154,7 @@ function mod.ERB_BuildBarDisplayPage(page, hostFrame, yOffset)
         }, { type = "label", text = "" })
         cursorY = cursorY - height
 
-        _, height = W:Spacer(hostFrame, cursorY, 16)
+        _, height = W:Spacer(parent, cursorY, 16)
         cursorY = cursorY - height
     end
 

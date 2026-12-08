@@ -50,9 +50,9 @@ CUI.AtOptionsLogin(function()
     end
     -- Border Size in pixels over <prefix>BorderThickness (still a label) and its <prefix>BorderThicknessPx companion.
     -- The short track leaves room for the color swatches beside it.
-    local function BorderSizeSlider(prefixText, textValue, disabledFn, apply, disabledTooltip)
+    local function BorderSizeSlider(prefixText, text, disabledFn, apply, disabledTooltip)
         return CUI.BorderPxSliderCfg({
-            text = textValue,
+            text = text,
             disabled = disabledFn,
             disabledTooltip = disabledTooltip,
             trackWidth = 120,
@@ -302,7 +302,7 @@ CUI.AtOptionsLogin(function()
         if CUI._repaintPopupPreview then CUI._repaintPopupPreview() end
     end
 
-    local function BuildTooltipsPage(pageTitle, hostFrame, yOffset)
+    local function BuildTooltipsPage(pageTitle, parent, yOffset)
         if not CludesUIDB then CludesUIDB = {} end
         local Widg = CUI.Widgets
         local cursorY = yOffset
@@ -314,7 +314,7 @@ CUI.AtOptionsLogin(function()
         local function BorderOffsetRow(prefixText, disabledFn, apply)
             local ocfgL, ocfgR = BorderOffsetCfgs(prefixText, disabledFn, apply)
             if ocfgL then
-                _, height = Widg:DualRow(hostFrame, cursorY, ocfgL, ocfgR)
+                _, height = Widg:DualRow(parent, cursorY, ocfgL, ocfgR)
                 cursorY = cursorY - height
             end
         end
@@ -325,16 +325,16 @@ CUI.AtOptionsLogin(function()
         elseif CUI.ClearContentHeader then
             CUI:ClearContentHeader()
         end
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
-        _, height = Widg:Spacer(hostFrame, cursorY, 20)
+        _, height = Widg:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
-        _, height = Widg:SectionHeader(hostFrame, "BLIZZARD POPUPS & GAME MENU", cursorY)
+        _, height = Widg:SectionHeader(parent, "BLIZZARD POPUPS & GAME MENU", cursorY)
         cursorY = cursorY - height
 
         local function popupOff() return CludesUIDB.reskinPopupsMenus == false end
-        _, height = Widg:DualRow(hostFrame, cursorY, {
+        _, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Reskin Popups and Menus",
             tooltip = "Reskins Blizzard's right-click context menus and pop-ups.",
@@ -373,7 +373,7 @@ CUI.AtOptionsLogin(function()
         do
             local texValues, texOrder = CUI.GetBorderTextureDropdown()
             local outer
-            outer, height = Widg:DualRow(hostFrame, cursorY, {
+            outer, height = Widg:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Border Style",
                 disabled = popupOff,
@@ -397,7 +397,7 @@ CUI.AtOptionsLogin(function()
             AttachBorderControls(outer, "popupMenu", popupOff, true, { apply = RepaintPopupPreview })
             BorderOffsetRow("popupMenu", popupOff, RepaintPopupPreview)
             local buttons
-            buttons, height = Widg:DualRow(hostFrame, cursorY, {
+            buttons, height = Widg:DualRow(parent, cursorY, {
                 type = "dropdown",
                 text = "Button Border Style",
                 tooltip = "The look of the buttons' border.",
@@ -427,7 +427,7 @@ CUI.AtOptionsLogin(function()
             BorderOffsetRow("popupMenuButton", popupOff, RepaintPopupPreview)
         end
 
-        _, height = Widg:DualRow(hostFrame, cursorY, {
+        _, height = Widg:DualRow(parent, cursorY, {
             type = "colorpicker",
             text = "Button Background",
             tooltip = "The buttons' background.",
@@ -538,7 +538,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = Widg:DualRow(hostFrame, cursorY, {
+        _, height = Widg:DualRow(parent, cursorY, {
             type = "slider",
             text = "Font Size Scale",
             tooltip = "Scales the font size of reskinned Blizzard tooltips, menus, and popups.",
@@ -573,11 +573,11 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = Widg:Spacer(hostFrame, cursorY, 20)
+        _, height = Widg:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
         local heading
-        heading, height = Widg:SectionHeader(hostFrame, "BLIZZARD TOOLTIP", cursorY)
+        heading, height = Widg:SectionHeader(parent, "BLIZZARD TOOLTIP", cursorY)
         cursorY = cursorY - height
 
         -- "Reskin Tooltip" (customTooltips) is the master for this section: its
@@ -608,7 +608,7 @@ CUI.AtOptionsLogin(function()
 
         -- Reskin Tooltip | Show Tooltips
         local ttShowRow
-        ttShowRow, height = Widg:DualRow(hostFrame, cursorY, {
+        ttShowRow, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Reskin Tooltip",
             tooltip = "Restyles tooltips.",
@@ -680,7 +680,7 @@ CUI.AtOptionsLogin(function()
         -- Anchor to Cursor | Growth Direction
         local ttAnchorRow
         ttAnchorRow, height = Widg:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "toggle",
@@ -787,7 +787,7 @@ CUI.AtOptionsLogin(function()
         -- the default Blizzard tooltip too; the reskin-driven entries lock instead.
         local ttExtrasRow
         ttExtrasRow, height = Widg:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "dropdown",
@@ -991,7 +991,7 @@ CUI.AtOptionsLogin(function()
         -- Show Max Stack for Items | Show Player Buffs
         local ttStackRow
         ttStackRow, height = Widg:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             -- Independent of the reskin, so it is NOT gated by "Reskin
             -- Tooltip" -- like Spell ID on Tooltip.
@@ -1118,7 +1118,7 @@ CUI.AtOptionsLogin(function()
         -- setting, like Global Settings > Colors' Dark Mode Background: the opacity
         -- slider with its color as an inline swatch.
         local ttStripRow
-        ttStripRow, height = Widg:DualRow(hostFrame, cursorY, {
+        ttStripRow, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Health Strip",
             tooltip = "Shows the health bar on the bottom of unit tooltips.",
@@ -1237,7 +1237,7 @@ CUI.AtOptionsLogin(function()
             local texValues, texOrder = CUI.GetBorderTextureDropdown()
             local tooltipBorder
             tooltipBorder, height = Widg:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 {
                     type = "dropdown",
@@ -1286,7 +1286,7 @@ CUI.AtOptionsLogin(function()
         --  a right and SILENTLY DROPS a third -- a row shipped with three once
         --  rendered only two toggles and nothing errored.
         -----------------------------------------------------------------------
-        _, height = Widg:SectionHeader(hostFrame, "BLIZZARD BARS, POPUPS & BUTTONS", cursorY)
+        _, height = Widg:SectionHeader(parent, "BLIZZARD BARS, POPUPS & BUTTONS", cursorY)
         cursorY = cursorY - height
 
         -- The slot configs, laid out per client below: WoW Forever has no
@@ -1359,17 +1359,17 @@ CUI.AtOptionsLogin(function()
         -- toggle took.
         local hudRow, queueRow, widgetRgn, queueRgn, timerRgn
         if extraCfg then
-            hudRow, height = Widg:DualRow(hostFrame, cursorY, widgetCfg, extraCfg)
+            hudRow, height = Widg:DualRow(parent, cursorY, widgetCfg, extraCfg)
             cursorY = cursorY - height
-            queueRow, height = Widg:DualRow(hostFrame, cursorY, queueCfg, timerCfg)
+            queueRow, height = Widg:DualRow(parent, cursorY, queueCfg, timerCfg)
             cursorY = cursorY - height
             widgetRgn = hudRow and hudRow._leftRegion
             queueRgn = queueRow and queueRow._leftRegion
             timerRgn = queueRow and queueRow._rightRegion
         else
-            hudRow, height = Widg:DualRow(hostFrame, cursorY, widgetCfg, queueCfg)
+            hudRow, height = Widg:DualRow(parent, cursorY, widgetCfg, queueCfg)
             cursorY = cursorY - height
-            queueRow, height = Widg:DualRow(hostFrame, cursorY, timerCfg, CUI.BlankRowCfg())
+            queueRow, height = Widg:DualRow(parent, cursorY, timerCfg, CUI.BlankRowCfg())
             cursorY = cursorY - height
             widgetRgn = hudRow and hudRow._leftRegion
             queueRgn = hudRow and hudRow._rightRegion
@@ -1538,14 +1538,14 @@ CUI.AtOptionsLogin(function()
     ---------------------------------------------------------------------------
     -- Section headers inside window-skin cards: title indented 5px to sit
     -- with the card chrome (the divider stays full width).
-    local function WSCardSection(hostFrame, textValue, cursorY)
+    local function WSCardSection(parent, text, cursorY)
         local Widg = CUI.Widgets
-        local hf, height = Widg:SectionHeader(hostFrame, textValue, cursorY)
+        local hf, height = Widg:SectionHeader(parent, text, cursorY)
         if hf and hf._label then CUI.PanelPP.Point(hf._label, "BOTTOMLEFT", hf, "BOTTOMLEFT", 5, 8) end
         return hf, height
     end
 
-    local function BuildCharacterSheetContent(hostFrame, cursorY)
+    local function BuildCharacterSheetContent(parent, cursorY)
         local Widg = CUI.Widgets
         local _, height
         local Pix = CUI.PanelPP
@@ -1607,7 +1607,7 @@ CUI.AtOptionsLogin(function()
         ---------------------------------------------------------------------------
         --  CORE OPTIONS
         ---------------------------------------------------------------------------
-        _, height = WSCardSection(hostFrame, "CORE OPTIONS", cursorY)
+        _, height = WSCardSection(parent, "CORE OPTIONS", cursorY)
         cursorY = cursorY - height
 
         -- Blizzard's own slot icons under Blizz Default (the inspect sheet
@@ -1661,7 +1661,7 @@ CUI.AtOptionsLogin(function()
                     { key = "showGems", label = "Gems", refresh = "_refreshGemsVisibility" }
             end
             local coreRow1
-            coreRow1, height = Widg:DualRow(hostFrame, cursorY, {
+            coreRow1, height = Widg:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Mythic+ Rating",
                 tooltip = "Display your Mythic+ rating above the item level on the character sheet.",
@@ -1713,7 +1713,7 @@ CUI.AtOptionsLogin(function()
             -- Blizzard's sheet in its tab art
             -- (CludesUIBlizzardSkin_SocketPanel.lua).
             local socketRow
-            socketRow, height = Widg:DualRow(hostFrame, cursorY, {
+            socketRow, height = Widg:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Socket Panel",
                 tooltip = "Show a panel of equipped-gear sockets on the character sheet; click a socket to gem it.",
@@ -1758,7 +1758,7 @@ CUI.AtOptionsLogin(function()
             -- (or its armor when it has none) and each weapon's damage per
             -- second there. Icon Zoom greys out under Blizz Default.
             local statsRow
-            statsRow, height = Widg:DualRow(hostFrame, cursorY, {
+            statsRow, height = Widg:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Show Item Stats",
                 tooltip = "Show each item's main and secondary stat (or its armor) and each weapon's damage per second beside its slot.",
@@ -1798,7 +1798,7 @@ CUI.AtOptionsLogin(function()
         end
 
         local enchGemRow
-        enchGemRow, height = Widg:DualRow(hostFrame, cursorY, {
+        enchGemRow, height = Widg:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Enchants",
             tooltip = "How enchants show beside each item.",
@@ -1871,7 +1871,7 @@ CUI.AtOptionsLogin(function()
             }
         end
         local durSeasonRow
-        durSeasonRow, height = Widg:DualRow(hostFrame, cursorY, {
+        durSeasonRow, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Item Durability",
             tooltip = "Show total equipped durability above the character model, colored from green to red.",
@@ -1962,7 +1962,7 @@ CUI.AtOptionsLogin(function()
             end
         end
 
-        _, height = Widg:Spacer(hostFrame, cursorY, 10)
+        _, height = Widg:Spacer(parent, cursorY, 10)
         cursorY = cursorY - height
 
         ---------------------------------------------------------------------------
@@ -1973,7 +1973,7 @@ CUI.AtOptionsLogin(function()
         -- sheet off; the slot arrows belong to the sheet and grey out with it.
         -- The sheet's own slot letters live under Item Details (Stat Letters,
         -- Tertiary Stats). All off unless turned on.
-        _, height = WSCardSection(hostFrame, "GEAR FLYOUT", cursorY)
+        _, height = WSCardSection(parent, "GEAR FLYOUT", cursorY)
         cursorY = cursorY - height
 
         local flyoutStatsCfg
@@ -1989,7 +1989,7 @@ CUI.AtOptionsLogin(function()
                 end,
             }
         end
-        _, height = Widg:DualRow(hostFrame, cursorY, {
+        _, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Item Levels",
             tooltip = "Shows the item level on each item in the character sheet gear flyout (the popup of same-slot bag items that appears when hovering an equipped slot), colored by quality.",
@@ -1999,7 +1999,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         if not CUI.IS_FOREVER then
-            _, height = Widg:DualRow(hostFrame, cursorY, {
+            _, height = Widg:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Tertiary Stat Letters",
                 tooltip = "Adds Leech, Avoidance and Speed (L, A, S) in smaller letters behind the secondary stats in the gear flyout.",
@@ -2026,13 +2026,13 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
         end
 
-        _, height = Widg:Spacer(hostFrame, cursorY, 10)
+        _, height = Widg:Spacer(parent, cursorY, 10)
         cursorY = cursorY - height
 
         ---------------------------------------------------------------------------
         --  STAT DISPLAY
         ---------------------------------------------------------------------------
-        _, height = WSCardSection(hostFrame, "STAT DISPLAY", cursorY)
+        _, height = WSCardSection(parent, "STAT DISPLAY", cursorY)
         cursorY = cursorY - height
 
         -- Every control here is a view over the keys the sheet already reads
@@ -2092,7 +2092,7 @@ CUI.AtOptionsLogin(function()
 
         -- Stat Sections (checkbox dropdown + cog) | Show Diminishing Returns
         local sectionsRow
-        sectionsRow, height = Widg:DualRow(hostFrame, cursorY, { type = "label", text = "Stat Sections" }, {
+        sectionsRow, height = Widg:DualRow(parent, cursorY, { type = "label", text = "Stat Sections" }, {
             type = "toggle",
             text = "Show Diminishing Returns",
             tooltip = "Adds diminishing returns info to Secondary and Tertiary stat tooltips.",
@@ -2166,7 +2166,7 @@ CUI.AtOptionsLogin(function()
             CUI.RegisterWidgetRefresh(cbDDRefresh)
 
             -- Cog: the per-section extras the old per-section rows held
-            local rowList = {
+            local rows = {
                 {
                     type = "toggle",
                     label = "Show Mana",
@@ -2204,7 +2204,7 @@ CUI.AtOptionsLogin(function()
             -- Blizz Default only (not WoW Forever, whose sheet has no
             -- CludesUI stats section): on unless turned off.
             if stock and not CUI.IS_FOREVER then
-                rowList[#rowList + 1] = {
+                rows[#rows + 1] = {
                     type = "toggle",
                     label = "Blizzard UI Color",
                     tooltip = "Shows the item level and stat titles in Blizzard's yellow.",
@@ -2220,7 +2220,7 @@ CUI.AtOptionsLogin(function()
             end
             CUI.BuildInlineCog(leftRegion, {
                 title = "Stat Section Settings",
-                rows = rowList,
+                rows = rows,
                 disabled = themeOff,
                 disabledTooltip = "Character Sheet",
             })
@@ -2230,7 +2230,7 @@ CUI.AtOptionsLogin(function()
         -- Secondary/Tertiary Text | Secondary/Tertiary Highlights (both write
         -- the Secondary and the Tertiary keys; the Secondary pair is shown)
         local stRow
-        stRow, height = Widg:DualRow(hostFrame, cursorY, {
+        stRow, height = Widg:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Secondary/Tertiary Text",
             tooltip = "How Secondary and Tertiary stat values are shown.",
@@ -2273,11 +2273,11 @@ CUI.AtOptionsLogin(function()
         ---------------------------------------------------------------------------
         --  INSPECT SHEET
         ---------------------------------------------------------------------------
-        _, height = WSCardSection(hostFrame, "INSPECT SHEET", cursorY)
+        _, height = WSCardSection(parent, "INSPECT SHEET", cursorY)
         cursorY = cursorY - height
 
         local themedInspectSheetRow
-        themedInspectSheetRow, height = Widg:DualRow(hostFrame, cursorY, {
+        themedInspectSheetRow, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Enable Inspect Sheet",
             tooltip = "Applies CludesUI theme styling to the inspect sheet window.",
@@ -2348,7 +2348,7 @@ CUI.AtOptionsLogin(function()
         end
 
         local inspectRow
-        inspectRow, height = Widg:DualRow(hostFrame, cursorY, {
+        inspectRow, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Item Level",
             tooltip = "Toggle visibility of item level text on the inspect sheet.",
@@ -2412,14 +2412,14 @@ CUI.AtOptionsLogin(function()
     ---------------------------------------------------------------------------
     --  LFG Menu card content
     ---------------------------------------------------------------------------
-    local function BuildLFGMenuContent(hostFrame, cursorY)
+    local function BuildLFGMenuContent(parent, cursorY)
         local Widg = CUI.Widgets
         local _, height
 
-        _, height = WSCardSection(hostFrame, "QUALITY OF LIFE", cursorY)
+        _, height = WSCardSection(parent, "QUALITY OF LIFE", cursorY)
         cursorY = cursorY - height
 
-        _, height = Widg:DualRow(hostFrame, cursorY, {
+        _, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Remember Sign-Up Roles",
             tooltip = "Remembers the Tank/Healer/DPS roles you last applied with and restores them the next time you sign up to a premade group (limited to roles your current spec can fill). Works with or without the reskin.",
@@ -2446,7 +2446,7 @@ CUI.AtOptionsLogin(function()
     --  Blizzard's cards nor the custom list draws; auto-accept runs whatever
     --  the skin.
     ---------------------------------------------------------------------------
-    local function BuildFriendsCardContent(hostFrame, cursorY)
+    local function BuildFriendsCardContent(parent, cursorY)
         local Widg = CUI.Widgets
         local _, row, height
         local Kit = CUI.FriendsKit
@@ -2461,14 +2461,14 @@ CUI.AtOptionsLogin(function()
             return rowConf
         end
 
-        _, height = WSCardSection(hostFrame, "DISPLAY", cursorY)
+        _, height = WSCardSection(parent, "DISPLAY", cursorY)
         cursorY = cursorY - height
 
         -- Custom Friends List Tiles | Tile Height: the custom friends list
         -- (CludesUI_FriendsList.lua) and its own height
         local tileMin, tileMax = CUI.FriendsList.TileRange()
         row, height = Widg:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "toggle",
@@ -2495,7 +2495,7 @@ CUI.AtOptionsLogin(function()
 
         -- Tile Features | Class Icon Theme
         row, height = Widg:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             tileGate({
                 type = "dropdown",
@@ -2551,7 +2551,7 @@ CUI.AtOptionsLogin(function()
         end
 
         -- Auto-Accept Friend Invites
-        row, height = Widg:DualRow(hostFrame, cursorY, {
+        row, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Auto-Accept Friend Invites",
             tooltip = "Auto-accepts all group invites from people on your friends list.",
@@ -2584,7 +2584,7 @@ CUI.AtOptionsLogin(function()
         return cursorY
     end
 
-    local function BuildMerchantContent(hostFrame, cursorY)
+    local function BuildMerchantContent(parent, cursorY)
         local Widg = CUI.Widgets
         local _, height
 
@@ -2615,13 +2615,13 @@ CUI.AtOptionsLogin(function()
             refreshFn()
         end
 
-        _, height = WSCardSection(hostFrame, "MERCHANT OPTIONS", cursorY)
+        _, height = WSCardSection(parent, "MERCHANT OPTIONS", cursorY)
         cursorY = cursorY - height
 
         local function merchantShowAsListOff() return CludesUIDB and CludesUIDB.merchantShowAsList == false end
 
         local row
-        row, height = Widg:DualRow(hostFrame, cursorY, {
+        row, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show As List",
             tooltip = "Shows the items as a list instead of pages.",
@@ -2661,7 +2661,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
         AddDisabledCover(row)
 
-        _, height = Widg:DualRow(hostFrame, cursorY, {
+        _, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Item Level",
             tooltip = "Shows the item level on weapons and armor a vendor sells.",
@@ -2727,7 +2727,7 @@ CUI.AtOptionsLogin(function()
             })
         end
 
-        row, height = Widg:DualRow(hostFrame, cursorY, {
+        row, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Expand Vendor UI",
             tooltip = "Shows more vendor items at once, in the columns and rows set in the cog.",
@@ -2754,7 +2754,7 @@ CUI.AtOptionsLogin(function()
     --  picked style. The Tooltips page's border rows (the shared helpers above,
     --  under the "lootWindow" and "lootIcon" prefixes), plus a Quality color mode.
     ---------------------------------------------------------------------------
-    local function BuildLootContent(hostFrame, cursorY)
+    local function BuildLootContent(parent, cursorY)
         if not CludesUIDB then CludesUIDB = {} end
         local Widg = CUI.Widgets
         local _, height
@@ -2767,7 +2767,7 @@ CUI.AtOptionsLogin(function()
             if CUI._Loot_RefreshBorder then CUI._Loot_RefreshBorder() end
         end
 
-        _, height = WSCardSection(hostFrame, "BORDER", cursorY)
+        _, height = WSCardSection(parent, "BORDER", cursorY)
         cursorY = cursorY - height
 
         local texValues, texOrder = CUI.GetBorderTextureDropdown()
@@ -2775,7 +2775,7 @@ CUI.AtOptionsLogin(function()
         table.insert(texOrder, 1, "default")
 
         local row
-        row, height = Widg:DualRow(hostFrame, cursorY, {
+        row, height = Widg:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Border Style",
             tooltip = "Replaces the loot window's border. Default keeps the standard window border.",
@@ -2826,16 +2826,16 @@ CUI.AtOptionsLogin(function()
         -- Width | Height Offset, only for a textured style (art with built-in padding needs fitting).
         local ocfgL, ocfgR = BorderOffsetCfgs(prefixText, lootOff, refreshFn, "Loot Window")
         if ocfgL then
-            _, height = Widg:DualRow(hostFrame, cursorY, ocfgL, ocfgR)
+            _, height = Widg:DualRow(parent, cursorY, ocfgL, ocfgR)
             cursorY = cursorY - height
         end
 
         -- ICON BORDER: the item icons' quality border in a picked style and size (color stays the item quality).
-        _, height = WSCardSection(hostFrame, "ICON BORDER", cursorY)
+        _, height = WSCardSection(parent, "ICON BORDER", cursorY)
         cursorY = cursorY - height
 
         local iconValues, iconOrder = CUI.GetBorderTextureDropdown()
-        _, height = Widg:DualRow(hostFrame, cursorY, {
+        _, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Icon Borders",
             tooltip = "Draws the item icons' quality border in the style and size below.",
@@ -2874,26 +2874,26 @@ CUI.AtOptionsLogin(function()
         -- Textured styles add the two offsets: Size | Width Offset, then Height Offset | blank.
         local icL, icR = BorderOffsetCfgs(iconPrefix, iconOff, refreshFn, "Icon Borders")
         if icL then
-            _, height = Widg:DualRow(hostFrame, cursorY, iconSize, icL)
+            _, height = Widg:DualRow(parent, cursorY, iconSize, icL)
             cursorY = cursorY - height
-            _, height = Widg:DualRow(hostFrame, cursorY, icR, CUI.BlankRowCfg())
+            _, height = Widg:DualRow(parent, cursorY, icR, CUI.BlankRowCfg())
             cursorY = cursorY - height
         else
-            _, height = Widg:DualRow(hostFrame, cursorY, iconSize, CUI.BlankRowCfg())
+            _, height = Widg:DualRow(parent, cursorY, iconSize, CUI.BlankRowCfg())
             cursorY = cursorY - height
         end
 
         return cursorY
     end
 
-    local function BuildLootToastContent(hostFrame, cursorY)
+    local function BuildLootToastContent(parent, cursorY)
         local Widg = CUI.Widgets
         local _, height
 
-        _, height = WSCardSection(hostFrame, "QUALITY OF LIFE", cursorY)
+        _, height = WSCardSection(parent, "QUALITY OF LIFE", cursorY)
         cursorY = cursorY - height
 
-        _, height = Widg:DualRow(hostFrame, cursorY, {
+        _, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Quality Strip",
             tooltip = "Adds a strip down the left edge of a loot toast in the item's quality color. The flat skin drops Blizzard's quality ring around the icon, so this puts that rarity cue back.",
@@ -2908,7 +2908,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        _, height = Widg:DualRow(hostFrame, cursorY, {
+        _, height = Widg:DualRow(parent, cursorY, {
             type = "slider",
             text = "Toast Scale",
             tooltip = "Scales the loot and gold toasts.",
@@ -2931,7 +2931,7 @@ CUI.AtOptionsLogin(function()
     --  style. Sort, cap and minimum level ride the toggle's cog; Shown
     --  Characters lists every recorded character under its realm.
     ---------------------------------------------------------------------------
-    local function BuildMailAltList(hostFrame, cursorY)
+    local function BuildMailAltList(parent, cursorY)
         local MA = mod.MailAlts
         if not MA then return cursorY end
         local Widg = CUI.Widgets
@@ -2966,10 +2966,10 @@ CUI.AtOptionsLogin(function()
             return itemList
         end
 
-        _, height = WSCardSection(hostFrame, "ALT LIST", cursorY)
+        _, height = WSCardSection(parent, "ALT LIST", cursorY)
         cursorY = cursorY - height
 
-        row, height = Widg:DualRow(hostFrame, cursorY, {
+        row, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Alt List",
             tooltip = "Lists your alts beside Send Mail.",
@@ -3645,7 +3645,7 @@ CUI.AtOptionsLogin(function()
     -- own list, read and write, reload popup included, greyed while window
     -- skins are off for the profile. nil for a card this client does not
     -- offer (the Bag Bar off WoW Forever).
-    function CUI.WindowSkinStyleCfg(winKey, textValue, tooltip)
+    function CUI.WindowSkinStyleCfg(winKey, text, tooltip)
         local window
         for idx = 1, #WINDOWS do
             if WINDOWS[idx].key == winKey then
@@ -3656,7 +3656,7 @@ CUI.AtOptionsLogin(function()
         if not window then return nil end
         return {
             type = "dropdown",
-            text = textValue,
+            text = text,
             tooltip = tooltip,
             values = window.styleValues or WS_STYLE_VALUES,
             order = window.styleOrder or WS_STYLE_ORDER,
@@ -3673,7 +3673,7 @@ CUI.AtOptionsLogin(function()
     -- One expandable card: custom header (mini-window glyph + title + style
     -- dropdown + chevron) over a shared card background, with the window's
     -- rows below when expanded. Returns the new y cursor.
-    local function BuildWindowCard(hostFrame, cursorY, window)
+    local function BuildWindowCard(parent, cursorY, window)
         local Pix = CUI.PanelPP
         local ACC = CUI.CLUDES_GREEN
         local Loc = CUI.L
@@ -3686,11 +3686,11 @@ CUI.AtOptionsLogin(function()
         -- search re-anchors and restores direct children through their FIRST
         -- point only, so a frame that gets its width from a second point
         -- collapses to zero width the first time a search is cleared.
-        local cardW = hostFrame:GetWidth() - (CUI.CONTENT_PAD - WS_CARD_INSET) * 2
-        local heading = CreateFrame("Button", nil, hostFrame)
+        local cardW = parent:GetWidth() - (CUI.CONTENT_PAD - WS_CARD_INSET) * 2
+        local heading = CreateFrame("Button", nil, parent)
         Pix.Size(heading, cardW, WS_HEADER_H)
-        Pix.Point(heading, "TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD - WS_CARD_INSET, cursorY)
-        heading:SetFrameLevel(hostFrame:GetFrameLevel() + 3)
+        Pix.Point(heading, "TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD - WS_CARD_INSET, cursorY)
+        heading:SetFrameLevel(parent:GetFrameLevel() + 3)
 
         -- Search metadata: the header acts as its own section, so searching a
         -- window's title or description returns the card (style dropdown and
@@ -3869,7 +3869,7 @@ CUI.AtOptionsLogin(function()
             Pix.DisablePixelSnap(div)
 
             cursorY = cursorY - 8
-            cursorY = window.buildContent(hostFrame, cursorY)
+            cursorY = window.buildContent(parent, cursorY)
             cursorY = cursorY - 8
         end
 
@@ -3879,7 +3879,7 @@ CUI.AtOptionsLogin(function()
         -- the header wherever the search re-flows it, and hides/shows with it for free.
         -- Explicitly sized because the header's own rect is the only anchor left.
         local backdrop = CreateFrame("Frame", nil, heading)
-        backdrop:SetFrameLevel(hostFrame:GetFrameLevel())
+        backdrop:SetFrameLevel(parent:GetFrameLevel())
         Pix.Size(backdrop, cardW, cardTop - cursorY)
         Pix.Point(backdrop, "TOPLEFT", heading, "TOPLEFT", 0, 0)
         brd = CUI.MakeRoundedCard(backdrop, expanded and 0.16 or 0.12)
@@ -3927,7 +3927,7 @@ CUI.AtOptionsLogin(function()
     -- Feature hero shown INSTEAD of the page content while window skins are
     -- disabled for this profile: the intro popup's art (three mini windows,
     -- eyebrow, bullets) rebuilt inline, with one big Enable button.
-    local function BuildWindowSkinsDisabledHero(hostFrame, yOffset)
+    local function BuildWindowSkinsDisabledHero(parent, yOffset)
         local Pix = CUI.PanelPP
         local ACC = CUI.CLUDES_GREEN
         local Loc = CUI.L
@@ -3935,9 +3935,9 @@ CUI.AtOptionsLogin(function()
         local FONT = CUI._font or "Interface\\AddOns\\CludesUI\\media\\fonts\\Expressway.TTF"
 
         local HERO_H = 470
-        local owner = CreateFrame("Frame", nil, hostFrame)
-        Pix.Size(owner, hostFrame:GetWidth() - CUI.CONTENT_PAD * 2, HERO_H)
-        Pix.Point(owner, "TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD, yOffset - 24)
+        local owner = CreateFrame("Frame", nil, parent)
+        Pix.Size(owner, parent:GetWidth() - CUI.CONTENT_PAD * 2, HERO_H)
+        Pix.Point(owner, "TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD, yOffset - 24)
 
         -- Three mini Blizzard "windows" with colored title bars (the intro
         -- popup's header visual): center one scaled up with a resize grip.
@@ -4024,7 +4024,7 @@ CUI.AtOptionsLogin(function()
             "Scale any window larger or smaller with Shifter",
         }
         local prev
-        for idx, textValue in ipairs(BULLETS) do
+        for idx, text in ipairs(BULLETS) do
             local bl = owner:CreateFontString(nil, "OVERLAY")
             bl:SetFont(FONT, 14, "")
             bl:SetTextColor(1, 1, 1, 0.72)
@@ -4035,7 +4035,7 @@ CUI.AtOptionsLogin(function()
             else
                 Pix.Point(bl, "TOPLEFT", prev, "BOTTOMLEFT", 0, -10)
             end
-            bl:SetText(Loc(textValue))
+            bl:SetText(Loc(text))
             local bdot = owner:CreateTexture(nil, "OVERLAY")
             bdot:SetColorTexture(ACC.r, ACC.g, ACC.b, 1)
             Pix.Size(bdot, 5, 5)
@@ -4075,15 +4075,15 @@ CUI.AtOptionsLogin(function()
     --  no addon has registered. Skins install at load: turning a toggle ON
     --  applies live when possible, turning OFF is reload-bound.
     ---------------------------------------------------------------------------
-    local function BuildThirdPartySection(hostFrame, cursorY)
+    local function BuildThirdPartySection(parent, cursorY)
         local Widg = CUI.Widgets
         local entries = mod.GetThirdPartySkinList and mod.GetThirdPartySkinList()
         if not entries or #entries == 0 then return cursorY end
 
         local _, height
-        _, height = Widg:Spacer(hostFrame, cursorY, 10)
+        _, height = Widg:Spacer(parent, cursorY, 10)
         cursorY = cursorY - height
-        _, height = Widg:SectionHeader(hostFrame, "THIRD-PARTY ADDONS", cursorY)
+        _, height = Widg:SectionHeader(parent, "THIRD-PARTY ADDONS", cursorY)
         cursorY = cursorY - height
 
         local function MasterOff() return (CludesUIDB and CludesUIDB.thirdPartySkinsOff) and true or false end
@@ -4148,7 +4148,7 @@ CUI.AtOptionsLogin(function()
         local h2
         for idx = 1, #itemList, 2 do
             _, h2 = Widg:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 itemList[idx],
                 itemList[idx + 1] or { type = "label", text = "" }
@@ -4158,34 +4158,34 @@ CUI.AtOptionsLogin(function()
         return cursorY
     end
 
-    local function BuildWindowSkinsPage(pageTitle, hostFrame, yOffset)
+    local function BuildWindowSkinsPage(pageTitle, parent, yOffset)
         local Widg = CUI.Widgets
         local Pix = CUI.PanelPP
         local Loc = CUI.L
         local cursorY = yOffset
         local _, height
 
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
         -- Per-profile kill switch takeover: while window skins are disabled
         -- for this profile, hide every setting and show the feature hero.
         -- Third-party skinning is decoupled from the kill switch, so its
         -- section stays reachable below the hero.
         if CUI.BlizzWindowSkinsKilled and CUI.BlizzWindowSkinsKilled() then
-            local heroH = BuildWindowSkinsDisabledHero(hostFrame, yOffset)
-            local y2 = BuildThirdPartySection(hostFrame, -heroH)
+            local heroH = BuildWindowSkinsDisabledHero(parent, yOffset)
+            local y2 = BuildThirdPartySection(parent, -heroH)
             return math.abs(y2)
         end
 
-        _, height = Widg:Spacer(hostFrame, cursorY, 14)
+        _, height = Widg:Spacer(parent, cursorY, 14)
         cursorY = cursorY - height
 
         -- Hosted on a sized frame (not a raw region on the wrapper) so the
         -- inline search hides it while filtering and restores it on clear;
         -- regions are invisible to the search and would float over results.
-        local introHost = CreateFrame("Frame", nil, hostFrame)
-        Pix.Size(introHost, hostFrame:GetWidth() - CUI.CONTENT_PAD * 2, 20)
-        Pix.Point(introHost, "TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
+        local introHost = CreateFrame("Frame", nil, parent)
+        Pix.Size(introHost, parent:GetWidth() - CUI.CONTENT_PAD * 2, 20)
+        Pix.Point(introHost, "TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
         local intro = CUI.MakeFont(introHost, 13, nil, 1, 1, 1, 0.5)
         Pix.Point(intro, "TOP", introHost, "TOP", 0, 0)
         intro:SetText(Loc("Pick a style for all reskinned Blizzard windows."))
@@ -4221,9 +4221,9 @@ CUI.AtOptionsLogin(function()
         -- swatch + cog edit the GLOBAL Modern background (windows without a
         -- per-window override follow it).
         local allDD = CUI.BuildDropdownControl(
-            hostFrame,
+            parent,
             170,
-            hostFrame:GetFrameLevel() + 3,
+            parent:GetFrameLevel() + 3,
             WS_STYLE_VALUES,
             WS_STYLE_ORDER,
             function() return _wsApplyAllStyle end,
@@ -4232,14 +4232,14 @@ CUI.AtOptionsLogin(function()
                 CUI:RefreshPage()
             end
         )
-        Pix.Point(allDD, "TOPLEFT", hostFrame, "TOP", -115, cursorY)
+        Pix.Point(allDD, "TOPLEFT", parent, "TOP", -115, cursorY)
         allDD._ttText = "Style to apply to every window below."
-        AttachModernSwatch(hostFrame, allDD, function() return _wsApplyAllStyle ~= "modern" end)
+        AttachModernSwatch(parent, allDD, function() return _wsApplyAllStyle ~= "modern" end)
 
-        local applyBtn = CreateFrame("Button", nil, hostFrame)
+        local applyBtn = CreateFrame("Button", nil, parent)
         Pix.Size(applyBtn, 110, 30)
         Pix.Point(applyBtn, "LEFT", allDD, "RIGHT", 10, 0)
-        applyBtn:SetFrameLevel(hostFrame:GetFrameLevel() + 3)
+        applyBtn:SetFrameLevel(parent:GetFrameLevel() + 3)
         CUI.MakeStyledButton(applyBtn, "Apply to All", 12, CUI.WB_COLOURS, function()
             local crossed = false
             for _, window in ipairs(WINDOWS) do
@@ -4254,11 +4254,11 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - 30 - 26
 
         -- GLOBAL OPTIONS: look settings shared by every reskinned window.
-        _, height = Widg:SectionHeader(hostFrame, "GLOBAL OPTIONS", cursorY)
+        _, height = Widg:SectionHeader(parent, "GLOBAL OPTIONS", cursorY)
         cursorY = cursorY - height
 
         local gRow1
-        gRow1, height = Widg:DualRow(hostFrame, cursorY, {
+        gRow1, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Accent Bar",
             tooltip = "Accent bar on the active tab of reskinned windows.",
@@ -4286,7 +4286,7 @@ CUI.AtOptionsLogin(function()
         end
         cursorY = cursorY - height
 
-        _, height = Widg:DualRow(hostFrame, cursorY, {
+        _, height = Widg:DualRow(parent, cursorY, {
             type = "multiSwatch",
             text = "Link Color",
             tooltip = "The color of links.",
@@ -4350,12 +4350,12 @@ CUI.AtOptionsLogin(function()
             if not window.buildContent then ordered[#ordered + 1] = window end
         end
         for _, window in ipairs(ordered) do
-            cursorY = BuildWindowCard(hostFrame, cursorY, window)
+            cursorY = BuildWindowCard(parent, cursorY, window)
         end
 
-        cursorY = BuildThirdPartySection(hostFrame, cursorY)
+        cursorY = BuildThirdPartySection(parent, cursorY)
 
-        _, height = Widg:Spacer(hostFrame, cursorY, 20)
+        _, height = Widg:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
         return math.abs(cursorY)
     end
@@ -4424,13 +4424,13 @@ CUI.AtOptionsLogin(function()
         },
     })
 
-    local function BuildChatBubblesPage(pageTitle, hostFrame, yOffset)
+    local function BuildChatBubblesPage(pageTitle, parent, yOffset)
         local Widg = CUI.Widgets
         local Pix = CUI.PP
         local cursorY = yOffset
         local _, height
 
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
         if not CUI._prebuilding then
             CUI:SetContentHeader(ChatBubblesHeaderBuilder)
         elseif CUI.ClearContentHeader then
@@ -4492,20 +4492,20 @@ CUI.AtOptionsLogin(function()
         -- no setting to index and parent:GetWidth() is not meaningful there. The height
         -- still comes off y in both passes, so everything below lands identically.
         if not CUI._prebuilding then
-            local warnFrame = CreateFrame("Frame", nil, hostFrame)
-            Pix.Size(warnFrame, hostFrame:GetWidth() - CUI.CONTENT_PAD * 2, 30)
-            Pix.Point(warnFrame, "TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
+            local warnFrame = CreateFrame("Frame", nil, parent)
+            Pix.Size(warnFrame, parent:GetWidth() - CUI.CONTENT_PAD * 2, 30)
+            Pix.Point(warnFrame, "TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
             local warnLabel = CUI.MakeFont(warnFrame, 14, "", 1, 0.25, 0.25, 1)
             warnLabel:SetPoint("LEFT", warnFrame, "LEFT", 0, 0)
             warnLabel:SetText(CUI.L("Only works outside of Instances"))
         end
         cursorY = cursorY - 30
 
-        _, height = Widg:SectionHeader(hostFrame, "DISPLAY", cursorY)
+        _, height = Widg:SectionHeader(parent, "DISPLAY", cursorY)
         cursorY = cursorY - height
 
         local channelsRow
-        channelsRow, height = Widg:DualRow(hostFrame, cursorY, {
+        channelsRow, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = GATE,
             getValue = function() return CBVal("enabled") == true end,
@@ -4576,7 +4576,7 @@ CUI.AtOptionsLogin(function()
         -- Structural, not appearance: it decides which of Blizzard's switches we hold and at
         -- what value, so it takes the full pass. Half-empty right slot is allowed here because
         -- this is the last row of its section.
-        _, height = Widg:DualRow(hostFrame, cursorY, {
+        _, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Hide Chat Bubbles in Instances",
             tooltip = "Hides chat bubbles in dungeons and raids.",
@@ -4587,10 +4587,10 @@ CUI.AtOptionsLogin(function()
         }, { type = "label", text = "" })
         cursorY = cursorY - height
 
-        _, height = Widg:SectionHeader(hostFrame, "APPEARANCE", cursorY)
+        _, height = Widg:SectionHeader(parent, "APPEARANCE", cursorY)
         cursorY = cursorY - height
 
-        _, height = Widg:DualRow(hostFrame, cursorY, {
+        _, height = Widg:DualRow(parent, cursorY, {
             type = "slider",
             text = "Padding",
             min = 2,
@@ -4617,7 +4617,7 @@ CUI.AtOptionsLogin(function()
 
         local fontValues, fontOrder = CUI.BuildFontDropdownData()
         local fontBorderRow
-        fontBorderRow, height = Widg:DualRow(hostFrame, cursorY, {
+        fontBorderRow, height = Widg:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Font",
             values = fontValues,
@@ -4715,7 +4715,7 @@ CUI.AtOptionsLogin(function()
         end
 
         local nameRow
-        nameRow, height = Widg:DualRow(hostFrame, cursorY, {
+        nameRow, height = Widg:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Show Speaker Name",
             tooltip = "Choose which channels show the speaker.",
@@ -4832,7 +4832,7 @@ CUI.AtOptionsLogin(function()
 
         -- Last row of the section, so the empty right slot is allowed.
         local bgRow
-        bgRow, height = Widg:DualRow(hostFrame, cursorY, {
+        bgRow, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Background",
             getValue = function() return CBVal("background") ~= false end,
@@ -4871,12 +4871,12 @@ CUI.AtOptionsLogin(function()
         return math.abs(cursorY)
     end
 
-    local function BuildDragonRidingPage(pageTitle, hostFrame, yOffset)
+    local function BuildDragonRidingPage(pageTitle, parent, yOffset)
         local Widg = CUI.Widgets
         local cursorY = yOffset
         local _, height
 
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
         -- Append SharedMedia textures (safe to call multiple times)
         CUI.AppendSharedMediaTextures(
@@ -4918,15 +4918,15 @@ CUI.AtOptionsLogin(function()
         -- The Move in Unlock Mode button on the bar's first section, built
         -- whatever Enable Skyriding Bar says: its disabled state explains itself.
         local heading
-        heading, height = Widg:SectionHeader(hostFrame, "GENERAL", cursorY)
+        heading, height = Widg:SectionHeader(parent, "GENERAL", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(heading, {
             key = "EDR_Cluster",
             disabled = function() return DragonRidingCfg("enabled") ~= true end,
             disabledTooltip = "Skyriding Bar",
         })
-        cursorY = BS.Note(hostFrame, cursorY, "dragonriding")
-        _, height = Widg:DualRow(hostFrame, cursorY, {
+        cursorY = BS.Note(parent, cursorY, "dragonriding")
+        _, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Enable Skyriding Bar",
             tooltip = "Shows the skyriding vigor bar.",
@@ -4966,7 +4966,7 @@ CUI.AtOptionsLogin(function()
 
             -- The parts the HUD shows. The speed bar's and Second Wind's own
             -- rows exist only while they are shown, so those two rebuild the page.
-            _, height = Widg:DualRow(hostFrame, cursorY, {
+            _, height = Widg:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Show Speed Bar",
                 getValue = EDR_ShowSpeed,
@@ -4985,7 +4985,7 @@ CUI.AtOptionsLogin(function()
             })
             cursorY = cursorY - height
             local wsRow
-            wsRow, height = Widg:DualRow(hostFrame, cursorY, {
+            wsRow, height = Widg:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Show Whirling Surge",
                 getValue = function() return not EDR_WSOff() end,
@@ -5045,7 +5045,7 @@ CUI.AtOptionsLogin(function()
             -- (the page rebuilds: the Charge row and the gem scale follow it).
             -- The cog holds the full-charge chime and, for the gems, their scale.
             local vigorRow
-            vigorRow, height = Widg:DualRow(hostFrame, cursorY, {
+            vigorRow, height = Widg:DualRow(parent, cursorY, {
                 type = "segmented",
                 text = "Vigor Style",
                 values = { bars = "Bars", gems = "Classic Gems" },
@@ -5093,7 +5093,7 @@ CUI.AtOptionsLogin(function()
                 end
                 CUI.BuildInlineCog(vigorRow._leftRegion, { title = "Vigor", rows = vigorRows })
             end
-            _, height = Widg:DualRow(hostFrame, cursorY, {
+            _, height = Widg:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Width",
                 min = 80,
@@ -5141,7 +5141,7 @@ CUI.AtOptionsLogin(function()
                 })
             end
             local borderRow
-            borderRow, height = Widg:DualRow(hostFrame, cursorY, borderCfg, {
+            borderRow, height = Widg:DualRow(parent, cursorY, borderCfg, {
                 type = "dropdown",
                 text = "Bar Texture",
                 values = edrTexValues,
@@ -5200,17 +5200,17 @@ CUI.AtOptionsLogin(function()
                 end)
                 UpdateSwatchState()
             end
-            _, height = Widg:Spacer(hostFrame, cursorY, 20)
+            _, height = Widg:Spacer(parent, cursorY, 20)
             cursorY = cursorY - height
 
             -- Charge and Second Wind rows, each only while its part is shown
             -- (Classic Gems replaces the charge row); no section without either.
             local showCharges, showSW = not EDR_IsGems(), EDR_ShowSW()
             if showCharges or showSW then
-                _, height = Widg:SectionHeader(hostFrame, "LAYOUT", cursorY)
+                _, height = Widg:SectionHeader(parent, "LAYOUT", cursorY)
                 cursorY = cursorY - height
                 if showCharges then
-                    _, height = Widg:DualRow(hostFrame, cursorY, {
+                    _, height = Widg:DualRow(parent, cursorY, {
                         type = "slider",
                         text = "Charge Height",
                         min = 2,
@@ -5255,7 +5255,7 @@ CUI.AtOptionsLogin(function()
                     cursorY = cursorY - height
                 end
                 if showSW then
-                    _, height = Widg:DualRow(hostFrame, cursorY, {
+                    _, height = Widg:DualRow(parent, cursorY, {
                         type = "slider",
                         text = "Second Wind Height",
                         min = 2,
@@ -5299,15 +5299,15 @@ CUI.AtOptionsLogin(function()
                     })
                     cursorY = cursorY - height
                 end
-                _, height = Widg:Spacer(hostFrame, cursorY, 20)
+                _, height = Widg:Spacer(parent, cursorY, 20)
                 cursorY = cursorY - height
             end
 
             -- The speed bar's own section only while the bar is shown.
             if EDR_ShowSpeed() then
-                _, height = Widg:SectionHeader(hostFrame, "SPEED BAR", cursorY)
+                _, height = Widg:SectionHeader(parent, "SPEED BAR", cursorY)
                 cursorY = cursorY - height
-                _, height = Widg:DualRow(hostFrame, cursorY, {
+                _, height = Widg:DualRow(parent, cursorY, {
                     type = "slider",
                     text = "Height",
                     min = 4,
@@ -5325,7 +5325,7 @@ CUI.AtOptionsLogin(function()
                     end,
                 })
                 cursorY = cursorY - height
-                _, height = Widg:DualRow(hostFrame, cursorY, {
+                _, height = Widg:DualRow(parent, cursorY, {
                     type = "multiSwatch",
                     text = "Speed Color",
                     swatches = {
@@ -5394,7 +5394,7 @@ CUI.AtOptionsLogin(function()
                 })
                 cursorY = cursorY - height
                 local speedTextRow
-                speedTextRow, height = Widg:DualRow(hostFrame, cursorY, {
+                speedTextRow, height = Widg:DualRow(parent, cursorY, {
                     type = "toggle",
                     text = "Show Speed Text",
                     getValue = function()
@@ -5459,7 +5459,7 @@ CUI.AtOptionsLogin(function()
                     })
                 end
                 cursorY = cursorY - height
-                _, height = Widg:Spacer(hostFrame, cursorY, 20)
+                _, height = Widg:Spacer(parent, cursorY, 20)
                 cursorY = cursorY - height
             end -- Show Speed Bar
         end -- close Dragon Riding hidden-while-disabled gate
@@ -5492,16 +5492,16 @@ CUI.AtOptionsLogin(function()
             or "Themed Blizzard frames: window skins, tooltips, menus, popups, chat bubbles, Dragon Riding HUD.",
         searchTerms = "blizzard skin character sheet tooltip menu popup dragon riding skyriding window skins lfg group finder premade queue pause game menu great vault inspect collections mounts pets toys spellbook talents adventure guide encounter journal professions guild communities calendar achievements mail catalyst gem socket item upgrade upgrades crest loot window loot toast you received popup micro menu modern delves companion brann loot roll need greed pass disenchant loot rolls pending rolls group invite invited to a group role chat bubbles bubble speech balloon",
         pages = pages,
-        buildPage = function(pageTitle, hostFrame, yOffset)
+        buildPage = function(pageTitle, parent, yOffset)
             if pageTitle == PAGE_WINDOWSKINS then
-                return BuildWindowSkinsPage(pageTitle, hostFrame, yOffset)
+                return BuildWindowSkinsPage(pageTitle, parent, yOffset)
             end
-            if pageTitle == PAGE_TOOLTIPS then return BuildTooltipsPage(pageTitle, hostFrame, yOffset) end
+            if pageTitle == PAGE_TOOLTIPS then return BuildTooltipsPage(pageTitle, parent, yOffset) end
             if pageTitle == PAGE_CHATBUBBLES then
-                return BuildChatBubblesPage(pageTitle, hostFrame, yOffset)
+                return BuildChatBubblesPage(pageTitle, parent, yOffset)
             end
             if pageTitle == PAGE_DRAGONRIDING then
-                return BuildDragonRidingPage(pageTitle, hostFrame, yOffset)
+                return BuildDragonRidingPage(pageTitle, parent, yOffset)
             end
         end,
         -- The Tooltips, Chat Bubbles and Skyriding previews live in the content header; a

@@ -56,7 +56,7 @@ do
     -- (the power text's powerTextFormat). A unit frame text can show an enemy's
     -- name (target, focus, boss, a Name > Target text).
     local ENEMIES = { enemies = true }
-    function mod.UF_NameFormatRows(prefixText, contentDefault, get, set, rowList, contentKey)
+    function mod.UF_NameFormatRows(prefixText, contentDefault, get, set, rows, contentKey)
         local formatKey = prefixText .. "NameFormat"
         contentKey = contentKey or (prefixText .. "Content")
         local line = CludesUI.NameFormatCogRow(
@@ -71,8 +71,8 @@ do
             )
         end
         line.disabledTooltip = "This option only applies when the text shows a name."
-        table.insert(rowList, 1, line)
-        return rowList
+        table.insert(rows, 1, line)
+        return rows
     end
 end
 
@@ -128,7 +128,7 @@ end
 -- On ns: the page builders sit at the local cap.
 function mod.UF_ClassicCastBorderRow(
     W,
-    hostFrame,
+    parent,
     cursorY,
     settingGet,
     settingKey,
@@ -140,7 +140,7 @@ function mod.UF_ClassicCastBorderRow(
     local BS = CludesUI.BlizzStyle
     if not (BS and BS.Active("unitframes") == "classic") then return 0 end
     local line, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         BS.ClassicBorderSizeCfg(function()
             local cfg = settingGet()
@@ -294,7 +294,7 @@ end
 -- frames page only) adds the two apply-to-all links: { units, labels,
 -- current(), db(unit) }. Returns the height built. On ns: the page builders
 -- sit at their upvalue caps.
-function mod.UF_CastBorderRows(W, hostFrame, cursorY, settingGet, changed, matchKey, syncFn)
+function mod.UF_CastBorderRows(W, parent, cursorY, settingGet, changed, matchKey, syncFn)
     local BS = CludesUI.BlizzStyle
     local y0 = cursorY
     local function NotifyChange()
@@ -303,7 +303,7 @@ function mod.UF_CastBorderRows(W, hostFrame, cursorY, settingGet, changed, match
     end
     local texValues, texOrder = CludesUI.GetBorderTextureDropdown()
     local line, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         BS.Gate("unitframes", {
             type = "dropdown",
@@ -365,7 +365,7 @@ function mod.UF_CastBorderRows(W, hostFrame, cursorY, settingGet, changed, match
                 apply = NotifyChange,
             })
             local _, oh =
-                W:DualRow(hostFrame, cursorY, BS.Gate("unitframes", ocfgL), BS.Gate("unitframes", ocfgR))
+                W:DualRow(parent, cursorY, BS.Gate("unitframes", ocfgL), BS.Gate("unitframes", ocfgR))
             cursorY = cursorY - oh
         end
     end
@@ -597,7 +597,7 @@ end
 -- stock styles drop the rows. B = the boss settings table (boss1-5 share it);
 -- onChange repaints. Returns the height built. On ns: the page builders sit at
 -- their upvalue caps.
-function mod.UF_BossFrameBorderRows(W, hostFrame, cursorY, B, changed)
+function mod.UF_BossFrameBorderRows(W, parent, cursorY, B, changed)
     local BS = CludesUI.BlizzStyle
     local y0 = cursorY
     local function UsesDefaultBorder() return B.borderCustom ~= true end
@@ -608,7 +608,7 @@ function mod.UF_BossFrameBorderRows(W, hostFrame, cursorY, B, changed)
     table.insert(texOrder, 1, "inherit")
     texValues.inherit = "Inherit (Main Frames)"
     local line, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         BS.Gate("unitframes", {
             type = "dropdown",
@@ -684,7 +684,7 @@ function mod.UF_BossFrameBorderRows(W, hostFrame, cursorY, B, changed)
                 apply = changed,
             })
             local _, oh =
-                W:DualRow(hostFrame, cursorY, BS.Gate("unitframes", ocfgL), BS.Gate("unitframes", ocfgR))
+                W:DualRow(parent, cursorY, BS.Gate("unitframes", ocfgL), BS.Gate("unitframes", ocfgR))
             cursorY = cursorY - oh
         end
     end
@@ -1016,7 +1016,7 @@ local DEBUFF_MODE_TIPS = {
     importantOwn = "Shows only the debuffs you apply that Blizzard also flags as important.",
     importantOrOwn = "Shows the debuffs you apply plus important debuffs from anyone.",
 }
-local function DebuffModeDropdownCfg(textValue, unitName, settingGet, onChanged, extra)
+local function DebuffModeDropdownCfg(text, unitName, settingGet, onChanged, extra)
     local values = {
         __editTracked = {
             text = "Edit Tracked Auras",
@@ -1038,7 +1038,7 @@ local function DebuffModeDropdownCfg(textValue, unitName, settingGet, onChanged,
     }
     local rowConf = {
         type = "dropdown",
-        text = textValue,
+        text = text,
         values = values,
         order = DEBUFF_MODE_ORDER,
         getValue = function() return mod.UF_DebuffFilterMode(settingGet()) end,
@@ -2559,12 +2559,12 @@ CludesUI.AtLogin(function()
         -- Shown in place of a unit's settings when it isn't on the CludesUI frame
         -- (Blizzard default / hidden); the inapplicable controls are never built.
         -- Returns the new y.
-        local function BuildInactiveNotice(hostFrame, cursorY, source)
+        local function BuildInactiveNotice(parent, cursorY, source)
             local CPAD = CludesUI.CONTENT_PAD or 10
-            local note = CludesUI.MakeFont(hostFrame, 13, nil, 1, 1, 1)
+            local note = CludesUI.MakeFont(parent, 13, nil, 1, 1, 1)
             note:SetTextColor(1, 1, 1, 0.55)
-            note:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", CPAD + 4, cursorY - 18)
-            note:SetPoint("TOPRIGHT", hostFrame, "TOPRIGHT", -(CPAD + 4), cursorY - 18)
+            note:SetPoint("TOPLEFT", parent, "TOPLEFT", CPAD + 4, cursorY - 18)
+            note:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -(CPAD + 4), cursorY - 18)
             note:SetJustifyH("LEFT")
             note:SetText(
                 source == "blizzard"
@@ -2616,7 +2616,7 @@ CludesUI.AtLogin(function()
             end
             local fsShow -- forward decl: set() below closes the popup through it
             local _
-            local rowList = {
+            local rows = {
                 {
                     type = "dropdown",
                     label = "Frame Source",
@@ -2655,7 +2655,7 @@ CludesUI.AtLogin(function()
             -- the Out of Combat fade, so it carries ONE cog instead of two).
             if options.extraRows then
                 for _, r in ipairs(options.extraRows) do
-                    rowList[#rowList + 1] = r
+                    rows[#rows + 1] = r
                 end
             end
             _, fsShow = CludesUI.BuildInlineCog(region, {
@@ -2663,7 +2663,7 @@ CludesUI.AtLogin(function()
                 bgAlpha = 1,
                 frameStrata = "FULLSCREEN_DIALOG",
                 frameLevel = 500,
-                rows = rowList,
+                rows = rows,
                 tip = CludesUI.L(options.cogTooltip or "Frame Source"),
             })
         end
@@ -2816,7 +2816,7 @@ CludesUI.AtLogin(function()
         --
         -- withLook (the mini frames) puts the frame's Copy Look From pair beside it,
         -- the two pairs centred as one line.
-        local function BuildApplyAllRow(hostFrame, cursorY, unitGroup, curUnit, withLook)
+        local function BuildApplyAllRow(parent, cursorY, unitGroup, curUnit, withLook)
             local ddValues = { [""] = "Choose Frame..." }
             local ddOrder = {}
             for _, settingKey in ipairs(unitGroup) do
@@ -2828,9 +2828,9 @@ CludesUI.AtLogin(function()
 
             local ROW_H = 50
             local contentPad = CludesUI.CONTENT_PAD or 45
-            local line = CreateFrame("Frame", nil, hostFrame)
-            Pix.Size(line, hostFrame:GetWidth() - contentPad * 2, ROW_H)
-            Pix.Point(line, "TOPLEFT", hostFrame, "TOPLEFT", contentPad, cursorY)
+            local line = CreateFrame("Frame", nil, parent)
+            Pix.Size(line, parent:GetWidth() - contentPad * 2, ROW_H)
+            Pix.Point(line, "TOPLEFT", parent, "TOPLEFT", contentPad, cursorY)
 
             local labelText = CludesUI.MakeFont(line, 14, nil, 1, 1, 1)
             labelText:SetText(CludesUI.L("Apply All Settings From"))
@@ -2893,7 +2893,7 @@ CludesUI.AtLogin(function()
             return line, ROW_H
         end
 
-        local function BuildSharedSettings(hostFrame, cursorY)
+        local function BuildSharedSettings(parent, cursorY)
             local W = CludesUI.Widgets
             local _, height
             local line
@@ -2968,9 +2968,9 @@ CludesUI.AtLogin(function()
                 end
             end
 
-            hostFrame._showRowDivider = true
+            parent._showRowDivider = true
 
-            line, height = BuildApplyAllRow(hostFrame, cursorY, GROUP_ORDER, optionState.selectedUnit)
+            line, height = BuildApplyAllRow(parent, cursorY, GROUP_ORDER, optionState.selectedUnit)
             cursorY = cursorY - height
 
             -- The sections live in UnitFrames_Options\Shared*_Options.lua and read
@@ -2990,40 +2990,40 @@ CludesUI.AtLogin(function()
                 SApplySupport = ApplySupported,
             }
             local inactive
-            cursorY, inactive = mod.UFO_BuildDisplaySection(hostFrame, cursorY, context)
+            cursorY, inactive = mod.UFO_BuildDisplaySection(parent, cursorY, context)
             if inactive then return cursorY end
             local sharedPortraitHeader, sharedPortraitModeRow
             cursorY, sharedPortraitHeader, sharedPortraitModeRow =
-                mod.UFO_BuildPortraitSection(hostFrame, cursorY, context)
+                mod.UFO_BuildPortraitSection(parent, cursorY, context)
             local sharedBarsHeader, sharedScaleRow, sharedSizeRow, sharedTextRow, sharedCenterTextRow
             cursorY, sharedBarsHeader, sharedScaleRow, sharedSizeRow, sharedTextRow, sharedCenterTextRow =
-                mod.UFO_BuildHealthBarSection(hostFrame, cursorY, context)
+                mod.UFO_BuildHealthBarSection(parent, cursorY, context)
             local sharedPowerHeader, sharedPowerRow1, sharedPowerRow2
             cursorY, sharedPowerHeader, sharedPowerRow1, sharedPowerRow2 =
-                mod.UFO_BuildPowerBarSection(hostFrame, cursorY, context)
+                mod.UFO_BuildPowerBarSection(parent, cursorY, context)
             local sharedCastHeader, sharedCastRow1, castRow2, castTextRow, castTargetRow
             cursorY, sharedCastHeader, sharedCastRow1, castRow2, castTextRow, castTargetRow =
-                mod.UFO_BuildCastBarSection(hostFrame, cursorY, context)
+                mod.UFO_BuildCastBarSection(parent, cursorY, context)
             local sharedBtbHeader, sharedBtbToggleRow, sharedBtbTextRow, sharedBtbCenterRow
             cursorY, sharedBtbHeader, sharedBtbToggleRow, sharedBtbTextRow, sharedBtbCenterRow =
-                mod.UFO_BuildTextBarSection(hostFrame, cursorY, context)
+                mod.UFO_BuildTextBarSection(parent, cursorY, context)
             local sharedClassResHeader, sharedClassResRow
             cursorY, sharedClassResHeader, sharedClassResRow =
-                mod.UFO_BuildClassResourceSection(hostFrame, cursorY, context)
+                mod.UFO_BuildClassResourceSection(parent, cursorY, context)
             local sharedBuffDebuffHeader, sharedAddRow2, sharedAddRow3
             cursorY, sharedBuffDebuffHeader, sharedAddRow2, sharedAddRow3 =
-                mod.UFO_BuildBuffsDebuffsSection(hostFrame, cursorY, context)
+                mod.UFO_BuildBuffsDebuffsSection(parent, cursorY, context)
             local sharedAbsorbsHeader, absorbRow, healAbsorbRow
             cursorY, sharedAbsorbsHeader, absorbRow, healAbsorbRow =
-                mod.UFO_BuildAbsorbsHealsSection(hostFrame, cursorY, context)
+                mod.UFO_BuildAbsorbsHealsSection(parent, cursorY, context)
             local sharedAddHeader, sharedAddRow1, sharedAddRow4, sharedAddRow5
             cursorY, sharedAddHeader, sharedAddRow1, sharedAddRow4, sharedAddRow5 =
-                mod.UFO_BuildExtrasSection(hostFrame, cursorY, context)
+                mod.UFO_BuildExtrasSection(parent, cursorY, context)
 
             -------------------------------------------------------------------
             --  Return click mapping targets + total height
             -------------------------------------------------------------------
-            hostFrame._sharedClickTargets = {
+            parent._sharedClickTargets = {
                 healthBar = { section = sharedBarsHeader, target = sharedScaleRow or sharedSizeRow },
                 absorbs = { section = sharedAbsorbsHeader, target = absorbRow, slotSide = "left" },
                 healAbsorb = { section = sharedAbsorbsHeader, target = healAbsorbRow, slotSide = "left" },
@@ -3034,15 +3034,15 @@ CludesUI.AtLogin(function()
                     target = sharedPortraitModeRow,
                     slotSide = "left",
                 },
-                nameText = mod.UFO_TextClickTarget(hostFrame, "leftText", sharedBarsHeader, sharedTextRow),
-                healthText = mod.UFO_TextClickTarget(hostFrame, "rightText", sharedBarsHeader, sharedTextRow),
+                nameText = mod.UFO_TextClickTarget(parent, "leftText", sharedBarsHeader, sharedTextRow),
+                healthText = mod.UFO_TextClickTarget(parent, "rightText", sharedBarsHeader, sharedTextRow),
                 centerText = mod.UFO_TextClickTarget(
-                    hostFrame,
+                    parent,
                     "centerText",
                     sharedBarsHeader,
                     sharedTextRow
                 ),
-                extraText = mod.UFO_TextClickTarget(hostFrame, "extraText", sharedBarsHeader, sharedTextRow),
+                extraText = mod.UFO_TextClickTarget(parent, "extraText", sharedBarsHeader, sharedTextRow),
                 classResource = {
                     section = sharedClassResHeader,
                     target = sharedClassResRow,
@@ -3076,19 +3076,19 @@ CludesUI.AtLogin(function()
                 castTime = { section = sharedCastHeader, target = castTextRow, slotSide = "right" },
                 castTarget = { section = sharedCastHeader, target = castTargetRow, slotSide = "left" },
                 -- Blizzard Style level number -> Show Level (+ its cog).
-                levelText = { section = sharedBarsHeader, target = hostFrame._ufLevelRow, slotSide = "left" },
+                levelText = { section = sharedBarsHeader, target = parent._ufLevelRow, slotSide = "left" },
             }
             -- Rows that exist only for some frames (Elite/Rare: target; Faction: player + target).
-            if optionState.selectedUnit == "target" and hostFrame._ufEliteRow then
-                hostFrame._sharedClickTargets.eliteIndicator =
-                    { section = sharedAddHeader, target = hostFrame._ufEliteRow, slotSide = "left" }
+            if optionState.selectedUnit == "target" and parent._ufEliteRow then
+                parent._sharedClickTargets.eliteIndicator =
+                    { section = sharedAddHeader, target = parent._ufEliteRow, slotSide = "left" }
             end
             if
                 (optionState.selectedUnit == "player" or optionState.selectedUnit == "target")
-                and hostFrame._ufFactionRow
+                and parent._ufFactionRow
             then
-                hostFrame._sharedClickTargets.factionIndicator =
-                    { section = sharedAddHeader, target = hostFrame._ufFactionRow, slotSide = "left" }
+                parent._sharedClickTargets.factionIndicator =
+                    { section = sharedAddHeader, target = parent._ufFactionRow, slotSide = "left" }
             end
 
             return cursorY
@@ -3100,7 +3100,7 @@ CludesUI.AtLogin(function()
         local _displayHeaderBuilder
         local displayHeaderFixedH = 0
 
-        local function BuildFrameDisplayPage(pageTitle, hostFrame, yOffset)
+        local function BuildFrameDisplayPage(pageTitle, parent, yOffset)
             -- Consume any pending unit selection from Element Options navigation
             if CludesUI._consumePendingUnitSelect then CludesUI._consumePendingUnitSelect() end
 
@@ -3197,7 +3197,7 @@ CludesUI.AtLogin(function()
             end
             CludesUI:SetContentHeader(_displayHeaderBuilder)
 
-            hostFrame._showRowDivider = true
+            parent._showRowDivider = true
 
             -------------------------------------------------------------------
             --  Route to shared settings or mini builders
@@ -3207,11 +3207,11 @@ CludesUI.AtLogin(function()
                 or optionState.selectedUnit == "target"
                 or optionState.selectedUnit == "focus"
             then
-                cursorY = BuildSharedSettings(hostFrame, cursorY)
+                cursorY = BuildSharedSettings(parent, cursorY)
             elseif optionState.selectedUnit == "targettarget" then
                 cursorY = -mod.UFO_BuildFoTToTOptions(
                     W,
-                    hostFrame,
+                    parent,
                     cursorY,
                     saved.profile.targettarget,
                     "targettarget"
@@ -3219,15 +3219,15 @@ CludesUI.AtLogin(function()
             elseif optionState.selectedUnit == "focustarget" then
                 cursorY = -mod.UFO_BuildFoTToTOptions(
                     W,
-                    hostFrame,
+                    parent,
                     cursorY,
                     saved.profile.focustarget,
                     "focustarget"
                 )
             elseif optionState.selectedUnit == "pet" then
-                cursorY = -mod.UFO_BuildPetOptions(W, hostFrame, cursorY)
+                cursorY = -mod.UFO_BuildPetOptions(W, parent, cursorY)
             elseif optionState.selectedUnit == "boss" then
-                cursorY = -mod.UFO_BuildBossOptions(W, hostFrame, cursorY)
+                cursorY = -mod.UFO_BuildBossOptions(W, parent, cursorY)
             end
 
             -------------------------------------------------------------------
@@ -3236,7 +3236,7 @@ CludesUI.AtLogin(function()
             local PlaySettingGlow = CludesUI.MakeSettingGlow({ color = CludesUI.CLUDES_GREEN })
             local function NavigateToSetting(settingKey)
                 mod._UFNavigateToSetting(
-                    hostFrame._sharedClickTargets or hostFrame._ufClickTargets,
+                    parent._sharedClickTargets or parent._ufClickTargets,
                     settingKey,
                     PlaySettingGlow,
                     true
@@ -3389,7 +3389,7 @@ CludesUI.AtLogin(function()
                 -- Indicator badges (eye toggles): overlays made up front, shown and hidden
                 -- with their badge by the preview update, so a badge switched on later is
                 -- clickable straight away.
-                local targets = hostFrame._sharedClickTargets or {}
+                local targets = parent._sharedClickTargets or {}
                 previewRef._badgeOv = {}
                 for _, b in ipairs({
                     { previewRef._pvRaid, "raidMarker" },
@@ -3435,7 +3435,7 @@ CludesUI.AtLogin(function()
         local _miniHeaderBuilder
         local miniHeaderFixedH = 0
 
-        local function BuildMiniPage(pageTitle, hostFrame, yOffset)
+        local function BuildMiniPage(pageTitle, parent, yOffset)
             -- Consume any pending mini selection from Element Options navigation
             if CludesUI._consumePendingMiniSelect then CludesUI._consumePendingMiniSelect() end
 
@@ -3493,7 +3493,7 @@ CludesUI.AtLogin(function()
             end
             CludesUI:SetContentHeader(_miniHeaderBuilder)
 
-            hostFrame._showRowDivider = true
+            parent._showRowDivider = true
 
             -------------------------------------------------------------------
             --  Route to mini builders
@@ -3501,7 +3501,7 @@ CludesUI.AtLogin(function()
             if pickedMiniUnit == "targettarget" then
                 cursorY = -mod.UFO_BuildFoTToTOptions(
                     W,
-                    hostFrame,
+                    parent,
                     cursorY,
                     saved.profile.targettarget,
                     "targettarget"
@@ -3509,13 +3509,13 @@ CludesUI.AtLogin(function()
             elseif pickedMiniUnit == "focustarget" then
                 cursorY = -mod.UFO_BuildFoTToTOptions(
                     W,
-                    hostFrame,
+                    parent,
                     cursorY,
                     saved.profile.focustarget,
                     "focustarget"
                 )
             elseif pickedMiniUnit == "pet" then
-                cursorY = -mod.UFO_BuildPetOptions(W, hostFrame, cursorY)
+                cursorY = -mod.UFO_BuildPetOptions(W, parent, cursorY)
             end
 
             -------------------------------------------------------------------
@@ -3523,7 +3523,7 @@ CludesUI.AtLogin(function()
             -------------------------------------------------------------------
             local PlaySettingGlow = CludesUI.MakeSettingGlow({ color = CludesUI.CLUDES_GREEN })
             local function NavigateToSetting(settingKey)
-                mod._UFNavigateToSetting(hostFrame._ufClickTargets, settingKey, PlaySettingGlow)
+                mod._UFNavigateToSetting(parent._ufClickTargets, settingKey, PlaySettingGlow)
             end
             local hitStyle = { container = true }
             local function CreateHitOverlay(element, mappingKey, isText, frameLevelOverride, options)
@@ -3604,7 +3604,7 @@ CludesUI.AtLogin(function()
         -- cap. Header builder mirrors the Mini page's minus the unit dropdown (boss is the
         -- only unit here); click-navigation block reuses the Mini page's machinery.
         mod._bossHeaderBuilder = nil
-        mod._BuildBossPage = function(pageTitle, hostFrame, yOffset)
+        mod._BuildBossPage = function(pageTitle, parent, yOffset)
             local W = CludesUI.Widgets
             local cursorY = yOffset
 
@@ -3624,19 +3624,19 @@ CludesUI.AtLogin(function()
             end
             CludesUI:SetContentHeader(mod._bossHeaderBuilder)
 
-            hostFrame._showRowDivider = true
+            parent._showRowDivider = true
 
             -------------------------------------------------------------------
             --  Boss section
             -------------------------------------------------------------------
-            cursorY = -mod.UFO_BuildBossOptions(W, hostFrame, cursorY)
+            cursorY = -mod.UFO_BuildBossOptions(W, parent, cursorY)
 
             -------------------------------------------------------------------
             --  CLICK NAVIGATION  (mirrors the Mini Frames page)
             -------------------------------------------------------------------
             local PlaySettingGlow = CludesUI.MakeSettingGlow({ color = CludesUI.CLUDES_GREEN })
             local function NavigateToSetting(settingKey)
-                mod._UFNavigateToSetting(hostFrame._ufClickTargets, settingKey, PlaySettingGlow)
+                mod._UFNavigateToSetting(parent._ufClickTargets, settingKey, PlaySettingGlow)
             end
             local hitStyle = { container = true }
             local function CreateHitOverlay(element, mappingKey, isText, frameLevelOverride, options)
@@ -3713,7 +3713,7 @@ CludesUI.AtLogin(function()
         ---------------------------------------------------------------------------
         --  Unlock Mode page  (stub SelectPage intercepts this before buildPage)
         ---------------------------------------------------------------------------
-        local function BuildUnlockPage(pageTitle, hostFrame, yOffset)
+        local function BuildUnlockPage(pageTitle, parent, yOffset)
             -- SelectPage() intercepts "Unlock Mode" and fires _openUnlockMode directly.
             -- This stub exists only as a safety net in case buildPage is ever called.
             if CludesUI._openUnlockMode then C_Timer.After(0, CludesUI._openUnlockMode) end
@@ -3915,7 +3915,7 @@ CludesUI.AtLogin(function()
                 [PAGE_DISPLAY] = "player frame target frame focus frame",
                 [PAGE_MINI] = "pet frame target of target frame focus target frame tot",
             },
-            buildPage = function(pageTitle, hostFrame, yOffset)
+            buildPage = function(pageTitle, parent, yOffset)
                 if CludesUI._prebuilding and pageTitle == PAGE_AURA_BARS then return end
                 -- Clean up Player Aura Bars root when switching away. Needed here AND in
                 -- onPageCacheRestore below: this covers a fresh build of the destination
@@ -3930,13 +3930,13 @@ CludesUI.AtLogin(function()
                 RandomizePreviewCreatures()
                 mod.UF_AskExisting2DMirror()
                 if pageTitle == PAGE_DISPLAY then
-                    return BuildFrameDisplayPage(pageTitle, hostFrame, yOffset)
+                    return BuildFrameDisplayPage(pageTitle, parent, yOffset)
                 elseif pageTitle == PAGE_BOSS then
-                    return mod._BuildBossPage(pageTitle, hostFrame, yOffset)
+                    return mod._BuildBossPage(pageTitle, parent, yOffset)
                 elseif pageTitle == PAGE_MINI then
-                    return BuildMiniPage(pageTitle, hostFrame, yOffset)
+                    return BuildMiniPage(pageTitle, parent, yOffset)
                 elseif pageTitle == PAGE_AURA_BARS then
-                    if mod.PABMP_BuildPage then return mod.PABMP_BuildPage(pageTitle, hostFrame, yOffset) end
+                    if mod.PABMP_BuildPage then return mod.PABMP_BuildPage(pageTitle, parent, yOffset) end
                 end
             end,
             getHeaderBuilder = function(pageTitle)

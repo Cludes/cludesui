@@ -733,8 +733,8 @@ local function BuildAssignedBuffsFields(widget, fontFile, startY, rowConf, apply
                 message = Loc("Enter the spell ID to track."),
                 confirmText = Loc("Add"),
                 cancelText = Loc("Cancel"),
-                onConfirm = function(textValue)
-                    local ident = tonumber(textValue or "")
+                onConfirm = function(text)
+                    local ident = tonumber(text or "")
                     if ident and ident > 0 and not HasDirect(ident) then
                         rowConf.spells = rowConf.spells or {}
                         rowConf.spells[#rowConf.spells + 1] = ident
@@ -2298,16 +2298,16 @@ end
 -- multiple manual measurements confirmed. Rather than keep guessing why the two
 -- structurally- different-but-equivalent approaches render differently, this mirrors
 -- DM's approach exactly since that one is confirmed correct.
-local function WrapCompensatedBody(hostFrame, topOffset)
+local function WrapCompensatedBody(parent, topOffset)
     local contentPad = CludesUI.CONTENT_PAD or 45
     local PAD = 20 -- matches PABMP_BuildPage's own detail-pane inset
     local padDiff = contentPad - PAD
-    local visibleW = hostFrame:GetWidth()
+    local visibleW = parent:GetWidth()
 
-    local scroller = CreateFrame("ScrollFrame", nil, hostFrame)
-    scroller:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", -padDiff, topOffset or 0)
-    scroller:SetPoint("BOTTOMRIGHT", hostFrame, "BOTTOMRIGHT", padDiff, 0)
-    scroller:SetFrameLevel(hostFrame:GetFrameLevel() + 1)
+    local scroller = CreateFrame("ScrollFrame", nil, parent)
+    scroller:SetPoint("TOPLEFT", parent, "TOPLEFT", -padDiff, topOffset or 0)
+    scroller:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", padDiff, 0)
+    scroller:SetFrameLevel(parent:GetFrameLevel() + 1)
     scroller:SetClipsChildren(true)
 
     local bodyFrame = CreateFrame("Frame", nil, scroller)
@@ -2330,8 +2330,8 @@ local function WrapCompensatedBody(hostFrame, topOffset)
     if mod.PAB_SetPreviewResizeHandler then
         mod.PAB_SetPreviewResizeHandler(function(newTopOffset)
             scroller:ClearAllPoints()
-            scroller:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", -padDiff, newTopOffset)
-            scroller:SetPoint("BOTTOMRIGHT", hostFrame, "BOTTOMRIGHT", padDiff, 0)
+            scroller:SetPoint("TOPLEFT", parent, "TOPLEFT", -padDiff, newTopOffset)
+            scroller:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", padDiff, 0)
             if bodyFrame._pabUpdateThumb then bodyFrame._pabUpdateThumb() end
         end)
     end
@@ -2425,21 +2425,21 @@ local function BuildDefaultBarDetail(widget, fontFile, buffBar)
 end
 -- Sidebar tile: the shared manager tile at this page's 58px height, with a
 -- 14px pencil and a narrower text inset when there is no pill.
-local function BuildTile(hostFrame, posY, options)
+local function BuildTile(parent, posY, options)
     options.height, options.textRight = TILE_H, options.showToggle and -52 or -16
     options.editSize, options.editSnap = 14, true
-    return CludesUI.BuildManagerTile(hostFrame, posY, options)
+    return CludesUI.BuildManagerTile(parent, posY, options)
 end
 
 -- Sidebar "Add New" button (Raid Frames Buff Manager parity: solid green
 -- accent button, 60% of the sidebar width, centered; background brightens
 -- from 0.8 to full alpha on hover).
-local function AddNewButton(hostFrame, posY, width, labelText, onClick)
+local function AddNewButton(parent, posY, width, labelText, onClick)
     local btnW = floor(width * 0.6)
-    local addBtn = CreateFrame("Button", nil, hostFrame)
+    local addBtn = CreateFrame("Button", nil, parent)
     addBtn:SetSize(btnW, 30)
-    addBtn:SetPoint("TOP", hostFrame, "TOPLEFT", floor(width / 2), posY - 10)
-    addBtn:SetFrameLevel(hostFrame:GetFrameLevel() + 1)
+    addBtn:SetPoint("TOP", parent, "TOPLEFT", floor(width / 2), posY - 10)
+    addBtn:SetFrameLevel(parent:GetFrameLevel() + 1)
     local accentColor = CludesUI.CLUDES_GREEN or { r = 0.30, g = 0.79, b = 0.94 }
     local addBg = addBtn:CreateTexture(nil, "BACKGROUND")
     addBg:SetAllPoints()
@@ -2919,8 +2919,8 @@ local function ShowAddBarPopup(anchorBtn, kindName, fontFile)
     dialog._anchorBtn = anchorBtn
     dialog._nameBox:SetText("")
     dialog._createBtn:SetScript("OnClick", function()
-        local textValue = dialog._nameBox:GetText()
-        local name = (textValue and textValue ~= "") and textValue or nil
+        local text = dialog._nameBox:GetText()
+        local name = (text and text ~= "") and text or nil
         local barConf
         -- New bars land in the EDITED editing-spec bucket ("allspecs" =
         -- the legacy arrays, today's behavior).
@@ -2967,7 +2967,7 @@ function mod.PABMP_ParkRoot()
     rootFrame:SetParent(pabRootPark)
 end
 
-function mod.PABMP_BuildPage(page, hostFrame, yOffset)
+function mod.PABMP_BuildPage(page, parent, yOffset)
     local scrollFrame = CludesUI._scrollFrame
     if not scrollFrame then return 0 end
     -- The refresh callbacks of the previous render of this root leave the live
@@ -3517,9 +3517,9 @@ function mod.PABMP_BuildPage(page, hostFrame, yOffset)
                             placeholder = Loc(barConf.name or "Buff Bar"),
                             confirmText = Loc("Rename"),
                             cancelText = Loc("Cancel"),
-                            onConfirm = function(textValue)
-                                if textValue and textValue ~= "" then
-                                    barConf.name = textValue
+                            onConfirm = function(text)
+                                if text and text ~= "" then
+                                    barConf.name = text
                                     -- Re-registers this bar's Unlock Mode label from
                                     -- the new bar.name (RegisterPABCustomUnlock reads
                                     -- it live, but only ever re-runs from here) --
@@ -3656,9 +3656,9 @@ function mod.PABMP_BuildPage(page, hostFrame, yOffset)
                             placeholder = Loc(barConf.name or "Debuff Bar"),
                             confirmText = Loc("Rename"),
                             cancelText = Loc("Cancel"),
-                            onConfirm = function(textValue)
-                                if textValue and textValue ~= "" then
-                                    barConf.name = textValue
+                            onConfirm = function(text)
+                                if text and text ~= "" then
+                                    barConf.name = text
                                     -- Re-registers this bar's Unlock Mode label from
                                     -- the new bar.name (RegisterPABCustomUnlock reads
                                     -- it live, but only ever re-runs from here) --

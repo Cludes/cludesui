@@ -269,7 +269,7 @@ CUI.AtOptionsLogin(function()
             end)
         end
     end
-    local function BuildPage(pageName, hostFrame, yOffset)
+    local function BuildPage(pageName, parent, yOffset)
         _installPreviewAutoOff()
 
         local W = CUI.Widgets
@@ -278,7 +278,7 @@ CUI.AtOptionsLogin(function()
         local _, row, height, heading
 
         if CUI.ClearContentHeader then CUI:ClearContentHeader() end
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
         local function ApplyTimerBorder()
             if mod.ApplyBorder then mod.ApplyBorder() end
@@ -351,7 +351,7 @@ CUI.AtOptionsLogin(function()
         )
 
         -- DISPLAY
-        heading, height = W:SectionHeader(hostFrame, "DISPLAY", cursorY)
+        heading, height = W:SectionHeader(parent, "DISPLAY", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(heading, {
             key = "EMT_MythicTimer",
@@ -362,7 +362,7 @@ CUI.AtOptionsLogin(function()
         local alignAllValues = { LEFT = "Left", RIGHT = "Right" }
         local alignAllOrder = { "LEFT", "RIGHT" }
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Enable Mythic+ Timer",
             tooltip = "The Mythic+ timer window in keys.",
@@ -432,7 +432,7 @@ CUI.AtOptionsLogin(function()
 
         -- Scale + Background Opacity: side-by-side dual row.
         local scaleRow
-        scaleRow, height = W:DualRow(hostFrame, cursorY, {
+        scaleRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Scale",
             disabled = ModOff,
@@ -495,7 +495,7 @@ CUI.AtOptionsLogin(function()
             return "This option requires Show Timer Bar or Show Enemy Forces to be enabled"
         end
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Bar Width",
             disabled = _barsOff,
@@ -553,7 +553,7 @@ CUI.AtOptionsLogin(function()
 
             local bsRow
             bsRow, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 {
                     type = "dropdown",
@@ -626,7 +626,7 @@ CUI.AtOptionsLogin(function()
                 for _, half in ipairs({ ocfgL, ocfgR }) do
                     half.disabled, half.disabledTooltip = _borderOff, _borderReq
                 end
-                row, height = W:DualRow(hostFrame, cursorY, ocfgL, ocfgR)
+                row, height = W:DualRow(parent, cursorY, ocfgL, ocfgR)
                 cursorY = cursorY - height
             end
             if not CUI._prebuilding then
@@ -860,10 +860,10 @@ CUI.AtOptionsLogin(function()
             end
         end
 
-        _, height = W:SectionHeader(hostFrame, "TITLE AND AFFIXES", cursorY)
+        _, height = W:SectionHeader(parent, "TITLE AND AFFIXES", cursorY)
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Title",
             tooltip = "Shows the dungeon name.",
@@ -938,7 +938,7 @@ CUI.AtOptionsLogin(function()
         end
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Affix",
             tooltip = "Shows this week's affixes.",
@@ -1044,12 +1044,12 @@ CUI.AtOptionsLogin(function()
         end
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "TIMER", cursorY)
+        _, height = W:SectionHeader(parent, "TIMER", cursorY)
         cursorY = cursorY - height
 
         local timerFontValues, timerFontOrder = CUI.BuildFontDropdownData()
         -- Timer Size only drives the standalone clock; the in-bar timer text has a fixed size.
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Timer Size",
             disabled = function()
@@ -1079,7 +1079,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Timer Font",
             tooltip = "The timer's font.",
@@ -1092,10 +1092,10 @@ CUI.AtOptionsLogin(function()
         }, CUI.BlankRowCfg())
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "TIMER BAR", cursorY)
+        _, height = W:SectionHeader(parent, "TIMER BAR", cursorY)
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Timer Bar",
             tooltip = "Shows a bar for the time left.",
@@ -1160,7 +1160,7 @@ CUI.AtOptionsLogin(function()
         end
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Timer Bar Height",
             tooltip = "Height of the timer bar. While the timer is inside the bar, In-Bar Height sets the minimum.",
@@ -1311,7 +1311,7 @@ CUI.AtOptionsLogin(function()
             return rowConf, attach
         end
 
-        _, height = W:SectionHeader(hostFrame, "THRESHOLDS", cursorY)
+        _, height = W:SectionHeader(parent, "THRESHOLDS", cursorY)
         cursorY = cursorY - height
 
         local p3cfg, p3attach = _ThresholdWidget(
@@ -1354,7 +1354,7 @@ CUI.AtOptionsLogin(function()
         )
 
         -- Row 1: Ticks / Gaps (style + inline cog + Tick Color swatch) | +3 Threshold
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Ticks / Gaps",
             tooltip = "How the +2 and +3 points are marked on the timer bar.",
@@ -1418,19 +1418,19 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         -- Row 2: +2 Threshold | +1 Threshold
-        row, height = W:DualRow(hostFrame, cursorY, p2cfg, p1cfg)
+        row, height = W:DualRow(parent, cursorY, p2cfg, p1cfg)
         if not CUI._prebuilding then
             p2attach(row._leftRegion)
             p1attach(row._rightRegion)
         end
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "FORCES", cursorY)
+        _, height = W:SectionHeader(parent, "FORCES", cursorY)
         cursorY = cursorY - height
 
         local function _forcesOff() return TimerCfg("enabled") == false or TimerCfg("showEnemyBar") == false end
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Enemy Forces",
             tooltip = "Shows the enemy forces bar.",
@@ -1456,7 +1456,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Enemy Text Format",
             tooltip = "How enemy forces are written: percent, count or both.",
@@ -1524,7 +1524,7 @@ CUI.AtOptionsLogin(function()
         end
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Enemy Forces Position",
             tooltip = "Where the enemy forces bar sits.",
@@ -1590,7 +1590,7 @@ CUI.AtOptionsLogin(function()
             if TimerCfg("showEnemyBar") == false then return "Show Enemy Forces" end
             return "Show Current Pull in Bar"
         end
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Current Pull in Bar",
             disabled = _forcesOff,
@@ -1633,10 +1633,10 @@ CUI.AtOptionsLogin(function()
         end
         cursorY = cursorY - height
 
-        _, height = W:SectionHeader(hostFrame, "BOSS OBJECTIVES", cursorY)
+        _, height = W:SectionHeader(parent, "BOSS OBJECTIVES", cursorY)
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Boss Objectives",
             tooltip = "Lists the bosses.",
@@ -1689,7 +1689,7 @@ CUI.AtOptionsLogin(function()
 
         -- Time Position also places the Split Compare text, so it stays usable
         -- while either the objective times or a compare mode is shown.
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show Objective Times",
             tooltip = "Shows when each boss was killed.",
@@ -1721,7 +1721,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "slider",
             pixel = true,
             text = "Objective Spacing",
@@ -1789,10 +1789,10 @@ CUI.AtOptionsLogin(function()
         end
         cursorY = cursorY - height
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
-        hostFrame:SetHeight(math.abs(cursorY - yOffset))
+        parent:SetHeight(math.abs(cursorY - yOffset))
     end
 
     ---------------------------------------------------------------------------
@@ -2080,13 +2080,13 @@ CUI.AtOptionsLogin(function()
         })
     end
 
-    local function BuildTSBPage(pageName, hostFrame, yOffset)
+    local function BuildTSBPage(pageName, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, row, height
 
         CUI:SetContentHeader(tsbBuilder)
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
         local A = Accessors(TSB, TSBRefresh)
         local On = A.IsOn("enabled")
@@ -2098,7 +2098,7 @@ CUI.AtOptionsLogin(function()
             return cfg
         end
         local function Row(left, right)
-            row, height = W:DualRow(hostFrame, cursorY, left, right)
+            row, height = W:DualRow(parent, cursorY, left, right)
             cursorY = cursorY - height
             return row
         end
@@ -2129,7 +2129,7 @@ CUI.AtOptionsLogin(function()
         end
 
         local heading
-        heading, height = W:SectionHeader(hostFrame, "CAST BARS", cursorY)
+        heading, height = W:SectionHeader(parent, "CAST BARS", cursorY)
         cursorY = cursorY - height
         CUI.BuildSectionUnlockJump(
             heading,
@@ -2307,7 +2307,7 @@ CUI.AtOptionsLogin(function()
         ---------------------------------------------------------------------
         --  Interrupt awareness and visibility
         ---------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "INTERRUPT AND VISIBILITY", cursorY)
+        _, height = W:SectionHeader(parent, "INTERRUPT AND VISIBILITY", cursorY)
         cursorY = cursorY - height
 
         local GO = CUI.GlowOptions
@@ -2378,26 +2378,26 @@ CUI.AtOptionsLogin(function()
             })
         end
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        hostFrame:SetHeight(math.abs(cursorY - yOffset))
+        parent:SetHeight(math.abs(cursorY - yOffset))
     end
 
     ---------------------------------------------------------------------------
     --  Target/Focus Bars page
     ---------------------------------------------------------------------------
-    local function BuildTFBPage(pageName, hostFrame, yOffset)
+    local function BuildTFBPage(pageName, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, row, height
 
         CUI:SetContentHeader(tfbBuilder)
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
         local texValues, texOrder = BarTextureChoices()
 
         local function Row(left, right)
-            row, height = W:DualRow(hostFrame, cursorY, left, right)
+            row, height = W:DualRow(parent, cursorY, left, right)
             cursorY = cursorY - height
             return row
         end
@@ -2457,7 +2457,7 @@ CUI.AtOptionsLogin(function()
             end
 
             local heading
-            heading, height = W:SectionHeader(hostFrame, header, cursorY)
+            heading, height = W:SectionHeader(parent, header, cursorY)
             cursorY = cursorY - height
             CUI.BuildSectionUnlockJump(heading, {
                 key = (which == "target") and "EMT_TargetCastBar" or "EMT_FocusCastBar",
@@ -2546,7 +2546,7 @@ CUI.AtOptionsLogin(function()
         BuildBarSection("focus", "FOCUS CAST BAR", "Enable Focus Cast Bar")
 
         -- CAST COLORS AND EFFECTS (shared by both bars)
-        _, height = W:SectionHeader(hostFrame, "CAST COLORS AND EFFECTS", cursorY)
+        _, height = W:SectionHeader(parent, "CAST COLORS AND EFFECTS", cursorY)
         cursorY = cursorY - height
 
         local function SharedOff()
@@ -2650,9 +2650,9 @@ CUI.AtOptionsLogin(function()
             })
         end
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        hostFrame:SetHeight(math.abs(cursorY - yOffset))
+        parent:SetHeight(math.abs(cursorY - yOffset))
     end
 
     -----------------------------------------------------------------------
@@ -2687,21 +2687,21 @@ CUI.AtOptionsLogin(function()
     end
     local function RSOff() return not RSOn() end
 
-    local function BuildRSPage(pageName, hostFrame, yOffset)
+    local function BuildRSPage(pageName, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
 
         if CUI.ClearContentHeader then CUI:ClearContentHeader() end
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
         local REQ = "Enable Run Summary"
         local function Row(left, right)
-            _, height = W:DualRow(hostFrame, cursorY, left, right)
+            _, height = W:DualRow(parent, cursorY, left, right)
             cursorY = cursorY - height
         end
         local function Section(title)
-            _, height = W:SectionHeader(hostFrame, title, cursorY)
+            _, height = W:SectionHeader(parent, title, cursorY)
             cursorY = cursorY - height
         end
         -- A switch that is on until turned off.
@@ -2736,9 +2736,9 @@ CUI.AtOptionsLogin(function()
             local PPn = CUI.PanelPP
             local BTN_W, BTN_H, GAP = 312, 38, 40
             local ROW_H = BTN_H + 20
-            local strip = CreateFrame("Frame", nil, hostFrame)
-            PPn.Size(strip, hostFrame:GetWidth() - CUI.CONTENT_PAD * 2, ROW_H)
-            PPn.Point(strip, "TOPLEFT", hostFrame, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
+            local strip = CreateFrame("Frame", nil, parent)
+            PPn.Size(strip, parent:GetWidth() - CUI.CONTENT_PAD * 2, ROW_H)
+            PPn.Point(strip, "TOPLEFT", parent, "TOPLEFT", CUI.CONTENT_PAD, cursorY)
             local function Action(label, point, dx, onClick)
                 local button = CreateFrame("Button", nil, strip)
                 PPn.Size(button, BTN_W, BTN_H)
@@ -2829,9 +2829,9 @@ CUI.AtOptionsLogin(function()
         )
         Row(Switch("Interrupts", "colInterrupts"), Switch("Deaths", "colDeaths"))
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
-        hostFrame:SetHeight(math.abs(cursorY - yOffset))
+        parent:SetHeight(math.abs(cursorY - yOffset))
     end
 
     -- RegisterModule
@@ -2840,18 +2840,18 @@ CUI.AtOptionsLogin(function()
         description = "Mythic+ timer, Kick Tracker, cast bars and target/focus bars.",
         pages = { PAGE_DISPLAY, PAGE_KT, PAGE_TSB, PAGE_TFB, PAGE_RS },
         tabLabels = { [PAGE_TSB] = "Cast Bars" },
-        buildPage = function(pageName, hostFrame, yOffset)
+        buildPage = function(pageName, parent, yOffset)
             if pageName == PAGE_TSB then
-                return BuildTSBPage(pageName, hostFrame, yOffset)
+                return BuildTSBPage(pageName, parent, yOffset)
             elseif pageName == PAGE_TFB then
-                return BuildTFBPage(pageName, hostFrame, yOffset)
+                return BuildTFBPage(pageName, parent, yOffset)
             elseif pageName == PAGE_RS then
-                return BuildRSPage(pageName, hostFrame, yOffset)
+                return BuildRSPage(pageName, parent, yOffset)
             elseif pageName == PAGE_KT then
                 -- CUI_MythicTimer_KickTracker_Options.lua (loads before this file)
-                return mod._KT_BuildPage(pageName, hostFrame, yOffset)
+                return mod._KT_BuildPage(pageName, parent, yOffset)
             end
-            return BuildPage(pageName, hostFrame, yOffset)
+            return BuildPage(pageName, parent, yOffset)
         end,
         -- The header previews of the Kick Tracker and cast bar pages (the
         -- same answer buildPage gave, so a kept page keeps its header).

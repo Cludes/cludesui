@@ -424,7 +424,7 @@ CUI.AtOptionsLogin(function()
     ---------------------------------------------------------------------------
     local LazyColorPreviewBar -- forward declaration; defined with the Colors page helpers below
 
-    local function BuildDisplayPage(pageName, hostFrame, yOffset)
+    local function BuildDisplayPage(pageName, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height
@@ -483,7 +483,7 @@ CUI.AtOptionsLogin(function()
         CUI:SetContentHeader(_displayHeaderBuilder)
 
         -- Enable per-row center divider for the dual-column layout
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
         -----------------------------------------------------------------------
         --  AURA POSITIONS
@@ -663,12 +663,12 @@ CUI.AtOptionsLogin(function()
         local styleHeader, coreHeader, coreRow1, coreRow2, coreRow3, coreTextHeader, textSlotCells
         local textFirstRow
         cursorY, styleHeader, coreHeader, coreRow1, coreRow2, coreRow3, coreTextHeader, textSlotCells, textFirstRow, context.ShowCogPopup, context.CogPopupOpen, context.RefreshAllTextures =
-            mod.NPO_BuildDisplayLayout(hostFrame, cursorY, context)
+            mod.NPO_BuildDisplayLayout(parent, cursorY, context)
         local healthBarHeader, healthBarHeightRow, castBarHeightRow, showCastIconRow, castTimerRow
         local tfxHeader, targetGlowRow, classResourceHeader, classResourceSection, generalTextHeader
         local auraDurPosRow, auraTimerStackRow, spellNameRow
         cursorY, healthBarHeader, healthBarHeightRow, castBarHeightRow, showCastIconRow, castTimerRow, tfxHeader, targetGlowRow, classResourceHeader, classResourceSection, generalTextHeader, auraDurPosRow, auraTimerStackRow, spellNameRow =
-            mod.NPO_BuildDisplayBars(hostFrame, cursorY, context)
+            mod.NPO_BuildDisplayBars(parent, cursorY, context)
 
         -- The search pre-build indexes rows only. The click navigation below
         -- rewires the live preview's hit overlays, which a hidden build of
@@ -746,14 +746,14 @@ CUI.AtOptionsLogin(function()
             -- Classic WoW UI: the level in the health border's plate. Its row
             -- exists only on that style, so this resolves to nothing elsewhere.
             classicLevel = function()
-                local row = hostFrame._classicPlateRow
+                local row = parent._classicPlateRow
                 if not row then return nil end
                 return { section = styleHeader, target = row, slotSide = "left" }
             end,
             -- WoW Forever: the level box, whose row exists only under that
             -- variant.
             foreverLevelBox = function()
-                local row = hostFrame._foreverBoxRow
+                local row = parent._foreverBoxRow
                 if not row then return nil end
                 return { section = styleHeader, target = row, slotSide = "left" }
             end,
@@ -1456,13 +1456,13 @@ CUI.AtOptionsLogin(function()
         title = "Nameplates",
         description = "Custom nameplate design and behavior.",
         pages = { PAGE_DISPLAY, PAGE_COLORS, PAGE_GENERAL },
-        buildPage = function(pageName, hostFrame, yOffset)
+        buildPage = function(pageName, parent, yOffset)
             if pageName == PAGE_GENERAL then
-                return mod.NPO_BuildGeneralPage(pageName, hostFrame, yOffset)
+                return mod.NPO_BuildGeneralPage(pageName, parent, yOffset)
             elseif pageName == PAGE_DISPLAY then
-                return BuildDisplayPage(pageName, hostFrame, yOffset)
+                return BuildDisplayPage(pageName, parent, yOffset)
             elseif pageName == PAGE_COLORS then
-                return mod.NPO_BuildColorsPage(pageName, hostFrame, yOffset)
+                return mod.NPO_BuildColorsPage(pageName, parent, yOffset)
             end
         end,
         getHeaderBuilder = function(pageName)

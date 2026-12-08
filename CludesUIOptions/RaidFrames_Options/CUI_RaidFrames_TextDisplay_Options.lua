@@ -104,7 +104,7 @@ end
 -- Builds the tiles at y under the Text Display header. opts.page: the page
 -- being built (cache check); opts.party: the Party tab (its textDisplay keys).
 -- Returns y and the first row.
-function mod.RFO_BuildTextDisplay(W, hostFrame, cursorY, options)
+function mod.RFO_BuildTextDisplay(W, parent, cursorY, options)
     -- The text files did not load: no text section, the page still builds.
     if not (mod.RF_TEXTS and mod.RF_TEXT_POSITIONS and mod.RF_TextShown and mod.RF_TEXT_SIG_KEYS) then
         return cursorY
@@ -206,7 +206,7 @@ function mod.RFO_BuildTextDisplay(W, hostFrame, cursorY, options)
     -- text. The level is drawn in the name's colour: no swatches of its own.
     local function Decorate(region, cell)
         local tbl = cell.text
-        local rowList = {
+        local rows = {
             {
                 type = "slider",
                 label = "Size",
@@ -243,7 +243,7 @@ function mod.RFO_BuildTextDisplay(W, hostFrame, cursorY, options)
             showsName = parsed and parsed.has and parsed.has.name and true or false
         end
         if showsName then
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 type = "slider",
                 label = "Max Characters (0=off)",
                 min = 0,
@@ -255,7 +255,7 @@ function mod.RFO_BuildTextDisplay(W, hostFrame, cursorY, options)
         end
         -- Show Above Icons: the name's own key; every other text follows it until set here.
         if tbl.kind == "name" then
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 type = "toggle",
                 label = "Show Above Icons",
                 tooltip = "Render the name above buff and debuff icons. Texts without a setting of their own follow it.",
@@ -263,7 +263,7 @@ function mod.RFO_BuildTextDisplay(W, hostFrame, cursorY, options)
                 set = function(val) environ.SSet(tbl.above, val) end,
             }
         else
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 type = "toggle",
                 label = "Show Above Icons",
                 tooltip = "Render this text above buff and debuff icons. Follows the name's setting until changed here.",
@@ -277,7 +277,7 @@ function mod.RFO_BuildTextDisplay(W, hostFrame, cursorY, options)
         end
         CUI.BuildInlineCog(region, {
             title = CUI.Lf("%1$s Settings", CUI.L(tbl.label)),
-            rows = rowList,
+            rows = rows,
         })
         if tbl.kind ~= "level" then
             local modeKey = tbl.cm
@@ -500,7 +500,7 @@ function mod.RFO_BuildTextDisplay(W, hostFrame, cursorY, options)
         end
     end
     for idx = 1, #cells, 2 do
-        local row, height = W:DualRow(hostFrame, cursorY, Config(cells[idx]), Config(cells[idx + 1]))
+        local row, height = W:DualRow(parent, cursorY, Config(cells[idx]), Config(cells[idx + 1]))
         cursorY = cursorY - height
         Finish(row, "_leftRegion", cells[idx])
         Finish(row, "_rightRegion", cells[idx + 1])

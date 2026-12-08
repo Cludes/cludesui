@@ -16,7 +16,7 @@ if not mod then return end -- module disabled: no options page
 -- parent this is CreateFrame.
 local CreateFrame = CUI._Pool.CreateFrame
 
-local function BuildBarAppearance(hostFrame, cursorY, context)
+local function BuildBarAppearance(parent, cursorY, context)
     local environ = mod._ABO_OptEnv
     local ABAR, EndCapsCtl, GROUP_BAR_ORDER, InCombatLockdown, Pix =
         environ.EAB, environ.EndCapsCtl, environ.GROUP_BAR_ORDER, environ.InCombatLockdown, environ.PP
@@ -115,15 +115,15 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
     -- of the bar being built.
     local function AddRowSearch(labelText, words, barId)
         if not CUI._RegisterSearchEntry then return end
-        local textValue = {}
+        local text = {}
         for idx = 1, #words do
             local s = words[idx]
-            textValue[#textValue + 1] = s
+            text[#text + 1] = s
             local loc = CUI.L(s)
-            if loc ~= s then textValue[#textValue + 1] = loc end
+            if loc ~= s then text[#text + 1] = loc end
         end
         local labelLoc = CUI.L(labelText)
-        local section = hostFrame._currentSection and hostFrame._currentSection._sectionName
+        local section = parent._currentSection and parent._currentSection._sectionName
         if type(section) ~= "string" then section = nil end
         local sel = CUI._buildingSelector
         local setter, selKey = sel and sel.setter, sel and sel.key
@@ -133,7 +133,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
         CUI._RegisterSearchEntry(
             labelText,
             labelLoc ~= labelText and labelLoc or nil,
-            table.concat(textValue, " "),
+            table.concat(text, " "),
             CUI._buildingModule,
             CUI._buildingPage,
             section,
@@ -145,10 +145,10 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
     -- carries the row text and its tooltip. Its getter runs `reads`, which
     -- reads every key the checklist writes, so the Spec Overrides gold walk
     -- marks the slot while one of them is overridden.
-    local function ChecklistCfg(textValue, tooltip, reads)
+    local function ChecklistCfg(text, tooltip, reads)
         return {
             type = "dropdown",
-            text = textValue,
+            text = text,
             tooltip = tooltip,
             values = { __placeholder = "..." },
             order = { "__placeholder" },
@@ -188,9 +188,9 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
     -------------------------------------------------------------------
     --  APPEARANCE
     -------------------------------------------------------------------
-    iconsSectionHeader, height = W:SectionHeader(hostFrame, SECTION_ICON_APPEARANCE, cursorY)
+    iconsSectionHeader, height = W:SectionHeader(parent, SECTION_ICON_APPEARANCE, cursorY)
     cursorY = cursorY - height
-    cursorY = CUI.BlizzStyle.Note(hostFrame, cursorY, "actionbars")
+    cursorY = CUI.BlizzStyle.Note(parent, cursorY, "actionbars")
 
     -- Stock mode (Blizzard Style or Classic WoW UI): the shared gate.
     local function BlizzLookOn() return CUI.BlizzStyle.Get("actionbars") end
@@ -314,7 +314,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
             })
         end
         abBsRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             CUI.BlizzStyle.Gate("actionbars", {
                 type = "dropdown",
@@ -399,7 +399,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
                     end,
                 })
                 _, height = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     CUI.BlizzStyle.Gate("actionbars", ocfgL),
                     CUI.BlizzStyle.Gate("actionbars", ocfgR)
@@ -711,7 +711,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
 
     local classColorBorderRow
     classColorBorderRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         CUI.BlizzStyle.Gate("actionbars", {
             type = "dropdown",
@@ -857,7 +857,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
     -- Icon Background | Blizzard Icon Background
     local slotBgRow
     slotBgRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         CUI.BlizzStyle.Gate("actionbars", {
             type = "slider",
@@ -1032,7 +1032,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
         -- the selected bar (its SectionToggleSetValue rebuilds the page on a flip).
         if SettingOr("bgEnabled", false) then
             local bgColorRow
-            bgColorRow, height = W:DualRow(hostFrame, cursorY, {
+            bgColorRow, height = W:DualRow(parent, cursorY, {
                 type = "colorpicker",
                 text = "Background Color",
                 hasAlpha = false,
@@ -1116,7 +1116,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
                 local texValues, texOrder = CUI.GetBorderTextureDropdown()
                 local bgBorderRow
                 bgBorderRow, height = W:DualRow(
-                    hostFrame,
+                    parent,
                     cursorY,
                     {
                         type = "dropdown",
@@ -1199,7 +1199,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
                         })
                         ocfgL.text = "Background Border Width Offset"
                         ocfgR.text = "Background Border Height Offset"
-                        _, height = W:DualRow(hostFrame, cursorY, ocfgL, ocfgR)
+                        _, height = W:DualRow(parent, cursorY, ocfgL, ocfgR)
                         cursorY = cursorY - height
                     end
                 end
@@ -1389,7 +1389,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
             end
 
             local bgMultiplierRow
-            bgMultiplierRow, height = W:DualRow(hostFrame, cursorY, {
+            bgMultiplierRow, height = W:DualRow(parent, cursorY, {
                 type = "slider",
                 text = "Multiplier X",
                 min = 1,
@@ -1472,7 +1472,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
 
             if not capsForever then
                 local spacingRow
-                spacingRow, height = W:DualRow(hostFrame, cursorY, BarBgSpacingCfg(), CUI.BlankRowCfg())
+                spacingRow, height = W:DualRow(parent, cursorY, BarBgSpacingCfg(), CUI.BlankRowCfg())
                 cursorY = cursorY - height
                 BarBgSpacingSync(spacingRow._leftRegion)
             end
@@ -1522,7 +1522,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
                 "Bar Frame",
                 { "Show the frame and dividers behind the bar's buttons.", "Show Bar Background" }
             )
-            capsRow, height = W:DualRow(hostFrame, cursorY, CAPS.Cfg(), {
+            capsRow, height = W:DualRow(parent, cursorY, CAPS.Cfg(), {
                 type = "toggle",
                 text = "Bar Frame",
                 tooltip = "Show the frame and dividers behind the bar's buttons.",
@@ -1558,12 +1558,12 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
             local bgOn = SettingOr("bgEnabled", false)
             local bgRow
             bgRow, height =
-                W:DualRow(hostFrame, cursorY, bgCfg, bgOn and BarBgSpacingCfg() or CUI.BlankRowCfg())
+                W:DualRow(parent, cursorY, bgCfg, bgOn and BarBgSpacingCfg() or CUI.BlankRowCfg())
             cursorY = cursorY - height
             bgRgn = bgRow._leftRegion
             if bgOn then BarBgSpacingSync(bgRow._rightRegion) end
         else
-            capsRow, height = W:DualRow(hostFrame, cursorY, CAPS.Cfg(), bgCfg)
+            capsRow, height = W:DualRow(parent, cursorY, CAPS.Cfg(), bgCfg)
             cursorY = cursorY - height
             CAPS.Build(capsRow._leftRegion)
             bgRgn = capsRow._rightRegion
@@ -1587,7 +1587,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
     -------------------------------------------------------------------
     --  EFFECTS
     -------------------------------------------------------------------
-    _, height = W:SectionHeader(hostFrame, "EFFECTS", cursorY)
+    _, height = W:SectionHeader(parent, "EFFECTS", cursorY)
     cursorY = cursorY - height
 
     -- Desaturate on Cooldown | Alpha on Cooldown
@@ -1595,7 +1595,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
         "Dims action button icons to this opacity while on cooldown (100 = off), using the same detection as Desaturate on Cooldown.",
         "Alpha when on CD",
     })
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Desaturate on Cooldown",
         -- setValue runs a one-shot catch-up sweep: cooldown repaints happen on edges only, so an icon grey at uncheck time would stay grey.
@@ -1630,7 +1630,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
         "CD Swipe Opacity",
     })
     local rangeSwipeRow
-    rangeSwipeRow, height = W:DualRow(hostFrame, cursorY, {
+    rangeSwipeRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Out of Range Coloring",
         tooltip = "Tints buttons red when the target is out of range.",
@@ -1772,7 +1772,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
         })
         local itemRow
         itemRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "toggle",
@@ -1836,7 +1836,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
 
     -- One Button Assist Icon | blank
     local obaRow
-    obaRow, height = W:DualRow(hostFrame, cursorY, {
+    obaRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "One Button Assist Icon",
         tooltip = "Shows the one-button rotation assist icon on its button.",
@@ -1878,16 +1878,16 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
         local _bkp = mod.EAB_VTABLE and mod.EAB_VTABLE.BAR_KEY_TO_PAGE
         local showPaging = selKey and _bkp and _bkp[selKey]
         if showPaging then
-            _, height = W:SectionHeader(hostFrame, "BEHAVIOR & PAGING", cursorY)
+            _, height = W:SectionHeader(parent, "BEHAVIOR & PAGING", cursorY)
             cursorY = cursorY - height
         else
-            _, height = W:SectionHeader(hostFrame, "BEHAVIOR", cursorY)
+            _, height = W:SectionHeader(parent, "BEHAVIOR", cursorY)
             cursorY = cursorY - height
         end
 
         -- Click Through | Disable Tooltips
         local behaviorRow
-        behaviorRow, height = W:DualRow(hostFrame, cursorY, {
+        behaviorRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Click Through",
             tooltip = "Clicks pass through the bar to whatever is behind it.",
@@ -1977,10 +1977,10 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
                 if mod.RebuildBarPaging then mod.RebuildBarPaging(keyName) end
             end
 
-            local function PagingRow(stateId, textValue)
+            local function PagingRow(stateId, text)
                 return {
                     type = "dropdown",
-                    text = textValue,
+                    text = text,
                     values = pagingValues,
                     order = pagingOrder,
                     getValue = function() return GetPagingVal(stateId) end,
@@ -2184,7 +2184,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
             for idx = 1, #slots, 2 do
                 local r
                 r, height =
-                    W:DualRow(hostFrame, cursorY, slots[idx], slots[idx + 1] or CUI.BlankRowCfg())
+                    W:DualRow(parent, cursorY, slots[idx], slots[idx + 1] or CUI.BlankRowCfg())
                 cursorY = cursorY - height
                 pagingRow = pagingRow or r
             end
@@ -2234,13 +2234,13 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
         end
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     -------------------------------------------------------------------
     --  TEXT
     -------------------------------------------------------------------
-    textSectionHeader, height = W:SectionHeader(hostFrame, SECTION_TEXT, cursorY)
+    textSectionHeader, height = W:SectionHeader(parent, SECTION_TEXT, cursorY)
     cursorY = cursorY - height
 
     -- Each row's left control turns its text on or off. While it is off, the
@@ -2326,7 +2326,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
     -- Blizzard's countdownForCooldowns CVar and is never stored in our DB;
     -- the CVar is written only on an actual user flip.
     local cdTextRow
-    cdTextRow, height = W:DualRow(hostFrame, cursorY, {
+    cdTextRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Cooldown Numbers",
         tooltip = "Toggles Blizzard's cooldown numbers setting.",
@@ -2448,7 +2448,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
     )
     AddRowSearch("Charge Text Size", { "Charges Text Size" })
     chargesRow, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         ChecklistCfg("Charge Numbers", "Which counts show on this bar's buttons.", function()
             local barCfg = SB()
@@ -2502,7 +2502,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
 
     -- Keybind Text | Keybind Text Size
     AddRowSearch("Keybind Text", { "Hide Keybind Text" })
-    row, height = W:DualRow(hostFrame, cursorY, {
+    row, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Keybind Text",
         tooltip = "Shows each button's keybind.",
@@ -2556,7 +2556,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
     -- Macro Text | Macro Text Size
     AddRowSearch("Macro Text", { "Hide Macro Text" })
     local macroRow
-    macroRow, height = W:DualRow(hostFrame, cursorY, {
+    macroRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Macro Text",
         tooltip = "Shows macro names on buttons.",
@@ -2606,7 +2606,7 @@ local function BuildBarAppearance(hostFrame, cursorY, context)
         TextCog(region, "macro", "Macro Text Offsets", TextOff.macro, "Macro Text")
     end
 
-    _, height = W:Spacer(hostFrame, cursorY, 20)
+    _, height = W:Spacer(parent, cursorY, 20)
     cursorY = cursorY - height
 
     return cursorY, iconsSectionHeader, textSectionHeader, keybindRow, chargesRow, classColorBorderRow

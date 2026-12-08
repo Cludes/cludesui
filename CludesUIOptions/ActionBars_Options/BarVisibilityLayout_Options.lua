@@ -15,7 +15,7 @@ if not mod then return end -- module disabled: no options page
 -- parent this is CreateFrame.
 local CreateFrame = CUI._Pool.CreateFrame
 
-local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
+local function BuildBarVisibilityLayout(parent, cursorY, context)
     local environ = mod._ABO_OptEnv
     local ApplyVisibilityKey, BAR_LOOKUP, CopyVisibilitySettings, ABAR =
         environ.ApplyVisibilityKey, environ.BAR_LOOKUP, environ.CopyVisibilitySettings, environ.EAB
@@ -42,11 +42,11 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
     -- cog holds as search text; it is never shown.
     local function IndexChecklistRow(labelText, tooltip, words)
         if not CUI._RegisterSearchEntry then return end
-        local textValue = {}
+        local text = {}
         local function Add(s)
-            textValue[#textValue + 1] = s
+            text[#text + 1] = s
             local loc = CUI.L(s)
-            if loc ~= s then textValue[#textValue + 1] = loc end
+            if loc ~= s then text[#text + 1] = loc end
         end
         Add(tooltip)
         for idx = 1, #words do
@@ -57,10 +57,10 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
         CUI._RegisterSearchEntry(
             labelText,
             labelLoc ~= labelText and labelLoc or nil,
-            table.concat(textValue, " "),
+            table.concat(text, " "),
             CUI._buildingModule,
             CUI._buildingPage,
-            hostFrame._currentSection and hostFrame._currentSection._sectionName,
+            parent._currentSection and parent._currentSection._sectionName,
             sel and sel.setter,
             sel and sel.key
         )
@@ -73,10 +73,10 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
     if SelectedKey() == "Bar10" then
         local Pix = CUI.PanelPP
         local PAD = CUI.CONTENT_PAD
-        local warnW = hostFrame:GetWidth() - PAD * 2
+        local warnW = parent:GetWidth() - PAD * 2
         cursorY = cursorY - 5 -- 5px spacing above the caution
-        local warnHost = CreateFrame("Frame", nil, hostFrame)
-        Pix.Point(warnHost, "TOPLEFT", hostFrame, "TOPLEFT", PAD, cursorY)
+        local warnHost = CreateFrame("Frame", nil, parent)
+        Pix.Point(warnHost, "TOPLEFT", parent, "TOPLEFT", PAD, cursorY)
         local warnFS = CUI.MakeFont(warnHost, 14, nil, 1, 0.82, 0)
         warnFS:SetWidth(warnW)
         warnFS:SetWordWrap(true)
@@ -95,7 +95,7 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
     -----------------------------------------------------------------------
     --  VISIBILITY & FADING
     -----------------------------------------------------------------------
-    heading, height = W:SectionHeader(hostFrame, SECTION_VISIBILITY, cursorY)
+    heading, height = W:SectionHeader(parent, SECTION_VISIBILITY, cursorY)
     cursorY = cursorY - height
     -- The Move in Unlock Mode button on the selected bar's first section: the
     -- key is read at the click, so it highlights the bar the selector shows.
@@ -135,7 +135,7 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
         local visRow1
         visRow1, height = CUI.BuildVisibilityRow(
             W,
-            hostFrame,
+            parent,
             cursorY,
             {
                 getStore = function()
@@ -441,7 +441,7 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
         )
     end
     row, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         {
             type = "slider",
@@ -646,12 +646,12 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
         tooltip = "Show button backgrounds even if a spell is not assigned to that slot.",
     }
     if visOnly then
-        _, height = W:DualRow(hostFrame, cursorY, alwaysShowCfg, CUI.BlankRowCfg())
+        _, height = W:DualRow(parent, cursorY, alwaysShowCfg, CUI.BlankRowCfg())
         cursorY = cursorY - height
     else
         local toggleRow
         toggleRow, height =
-            W:DualRow(hostFrame, cursorY, { type = "label", text = "Toggle Action Bar" }, alwaysShowCfg)
+            W:DualRow(parent, cursorY, { type = "label", text = "Toggle Action Bar" }, alwaysShowCfg)
         cursorY = cursorY - height
         -- "Toggle Action Bar" keybind: bound key flips the bar shown/hidden at runtime
         -- without writing saved visibility. Enabled only for Always/Never; out of combat
@@ -700,13 +700,13 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
     --  LAYOUT  (hidden when visibility-only)
     -----------------------------------------------------------------------
     if not visOnly then
-        _, height = W:SectionHeader(hostFrame, SECTION_LAYOUT, cursorY)
+        _, height = W:SectionHeader(parent, SECTION_LAYOUT, cursorY)
         cursorY = cursorY - height
 
         -- Icon Spacing's search entry also answers to "Button Spacing".
         IndexChecklistRow("Icon Spacing", "Button Spacing", {})
         local iconSizeRow
-        iconSizeRow, height = W:DualRow(hostFrame, cursorY, {
+        iconSizeRow, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Icon Size",
             min = 16,
@@ -856,7 +856,7 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
             })
         end
 
-        row, height = W:DualRow(hostFrame, cursorY, {
+        row, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Number of Icons",
             min = 1,
@@ -1010,7 +1010,7 @@ local function BuildBarVisibilityLayout(hostFrame, cursorY, context)
         -- sync for older readers); corner values place button 1 in that corner of the grid.
         do
             local orientRow
-            orientRow, height = W:DualRow(hostFrame, cursorY, {
+            orientRow, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Vertical Orientation",
                 tooltip = "Lays the icons out in a column instead of a row.",

@@ -25,7 +25,7 @@ end
 -- tooltip (req, raw), and enableRow(y, sizeCfg, RefreshTotem) -> row, h: the
 -- first row, whose left slot turns the bar on and whose right slot is sizeCfg
 -- (Icon Size). mapIcon / mapTimer: the preview's click mapping keys.
-local function BuildTotemSection(hostFrame, cursorY, S)
+local function BuildTotemSection(parent, cursorY, S)
     local environ = mod._CURB_OptEnv
     local DB = environ.DB
     local _clickMappings = environ._clickMappings
@@ -51,7 +51,7 @@ local function BuildTotemSection(hostFrame, cursorY, S)
     local req, raw = S.req, S.raw
 
     local section
-    section, height = W:SectionHeader(hostFrame, S.title, cursorY)
+    section, height = W:SectionHeader(parent, S.title, cursorY)
     cursorY = cursorY - height
     CUI.BuildSectionUnlockJump(
         section,
@@ -111,7 +111,7 @@ local function BuildTotemSection(hostFrame, cursorY, S)
 
     -- Row 2: Timer Size | Show Timer
     local timerRow
-    timerRow, height = W:DualRow(hostFrame, cursorY, {
+    timerRow, height = W:DualRow(parent, cursorY, {
         type = "slider",
         text = "Timer Size",
         min = 6,
@@ -155,7 +155,7 @@ local function BuildTotemSection(hostFrame, cursorY, S)
         local texValues, texOrder = CUI.GetBorderTextureDropdown()
         local bsRow
         bsRow, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             {
                 type = "dropdown",
@@ -267,7 +267,7 @@ local function BuildTotemSection(hostFrame, cursorY, S)
                         CUI:RefreshPage()
                     end,
                 })
-                _, height = W:DualRow(hostFrame, cursorY, ocfgL, ocfgR)
+                _, height = W:DualRow(parent, cursorY, ocfgL, ocfgR)
                 cursorY = cursorY - height
             end
         end
@@ -428,7 +428,7 @@ local function BuildTotemSection(hostFrame, cursorY, S)
     -- Row 4: Frame Strata | Orientation
     local tmStrataValues = CUI.FRAME_STRATA_LABELS
     local tmStrataOrder = CUI.FRAME_STRATA_ORDER_BASE
-    _, height = W:DualRow(hostFrame, cursorY, {
+    _, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
         text = "Frame Strata",
         tooltip = "Controls the order that overlapping elements display in. Set higher to show above other elements.",
@@ -478,7 +478,7 @@ local function BuildTotemSection(hostFrame, cursorY, S)
 end
 
 -- Totem Bar options page
-function mod.ERB_BuildTotemBarPage(page, hostFrame, yOffset)
+function mod.ERB_BuildTotemBarPage(page, parent, yOffset)
     local environ = mod._CURB_OptEnv
     local DB, Pix = environ.DB, environ.PP
     local W = CUI.Widgets
@@ -486,7 +486,7 @@ function mod.ERB_BuildTotemBarPage(page, hostFrame, yOffset)
     local _, height
     local forever = CUI.IS_FOREVER
 
-    hostFrame._showRowDivider = true
+    parent._showRowDivider = true
 
     CUI:SetContentHeader(environ._totemPreviewBuilder)
 
@@ -498,7 +498,7 @@ function mod.ERB_BuildTotemBarPage(page, hostFrame, yOffset)
 
     -- Blizzard's active totems (every class list). On WoW Forever it is the first
     -- of two totem bar sections.
-    cursorY = BuildTotemSection(hostFrame, cursorY, {
+    cursorY = BuildTotemSection(parent, cursorY, {
         title = forever and "ACTIVE TOTEM BAR" or "LAYOUT",
         key = "totemBar",
         unlockKey = "ERB_TotemBar",
@@ -527,7 +527,7 @@ function mod.ERB_BuildTotemBarPage(page, hostFrame, yOffset)
                 end
             end
 
-            local row1, rh = W:DualRow(hostFrame, ry, { type = "label", text = "Enabled Classes" }, sizeCfg)
+            local row1, rh = W:DualRow(parent, ry, { type = "label", text = "Enabled Classes" }, sizeCfg)
 
             -- Class dropdown on left region
             if not CUI._prebuilding then
@@ -590,9 +590,9 @@ function mod.ERB_BuildTotemBarPage(page, hostFrame, yOffset)
     -- element slots, Totemic Recall), reskinned and owned by Unlock Mode.
     -- Shamans only (the runtime file loads for no other class).
     if mod.ERB_HasCallTotemSection() then
-        _, height = W:Spacer(hostFrame, cursorY, 16)
+        _, height = W:Spacer(parent, cursorY, 16)
         cursorY = cursorY - height
-        cursorY = BuildTotemSection(hostFrame, cursorY, {
+        cursorY = BuildTotemSection(parent, cursorY, {
             title = "CALL TOTEM BAR",
             key = "callTotemBar",
             unlockKey = "ERB_CallTotemBar",
@@ -605,7 +605,7 @@ function mod.ERB_BuildTotemBarPage(page, hostFrame, yOffset)
             end,
             req = "Call Totem Bar",
             enableRow = function(ry, sizeCfg, ApplyTotemBar)
-                return W:DualRow(hostFrame, ry, {
+                return W:DualRow(parent, ry, {
                     type = "toggle",
                     text = "Enable Call Totem Bar",
                     tooltip = "Reskins Blizzard's call totem bar in this look and moves it with Edit Layout instead of Edit Mode.",

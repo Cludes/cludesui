@@ -125,9 +125,9 @@ local function ShowTransformsPopup()
         subMenu:SetPoint("TOP", title, "BOTTOM", 0, -8)
         subMenu:SetText(CUI.L("Checked transforms are removed automatically when applied to you."))
 
-        local rowList = {}
+        local rows = {}
         local function RefreshRows()
-            for _, line in ipairs(rowList) do
+            for _, line in ipairs(rows) do
                 if transformsStaged[line._key] then
                     line._check:Show()
                     line._boxBorder:SetColor(ACC.r, ACC.g, ACC.b, 0.8)
@@ -234,7 +234,7 @@ local function ShowTransformsPopup()
                     transformsStaged[entry.key] = not transformsStaged[entry.key]
                     RefreshRows()
                 end)
-                rowList[#rowList + 1] = line
+                rows[#rows + 1] = line
             end
         end
 
@@ -306,13 +306,13 @@ end
 --  SELF COMBAT TEXT section of the QoL page (runtime:
 --  CludesUIQoL_SelfCombatText.lua, settings through its SCT_Get/SCT_Set)
 -------------------------------------------------------------------------------
-local function BuildSelfCombatTextSection(hostFrame, cursorY)
+local function BuildSelfCombatTextSection(parent, cursorY)
     local W = CUI.Widgets
     local qns = CUI._ModuleNS["CludesUIQoL"]
     local SCTGet, SCTSet = qns.SCT_Get, qns.SCT_Set
     local _, height, heading
 
-    heading, height = W:SectionHeader(hostFrame, "SELF COMBAT TEXT", cursorY)
+    heading, height = W:SectionHeader(parent, "SELF COMBAT TEXT", cursorY)
     cursorY = cursorY - height
 
     local function sctOff() return not SCTGet("enabled") end
@@ -320,10 +320,10 @@ local function BuildSelfCombatTextSection(hostFrame, cursorY)
         heading,
         { key = "CUI_SelfCombatText", disabled = sctOff, disabledTooltip = "Self Combat Text" }
     )
-    local function sctToggle(textValue, settingKey)
+    local function sctToggle(text, settingKey)
         return {
             type = "toggle",
-            text = textValue,
+            text = text,
             disabled = sctOff,
             disabledTooltip = "Self Combat Text",
             getValue = function() return SCTGet(settingKey) end,
@@ -333,10 +333,10 @@ local function BuildSelfCombatTextSection(hostFrame, cursorY)
             end,
         }
     end
-    local function sctDropdown(textValue, settingKey, values, sequence)
+    local function sctDropdown(text, settingKey, values, sequence)
         return {
             type = "dropdown",
-            text = textValue,
+            text = text,
             values = values,
             order = sequence,
             disabled = sctOff,
@@ -362,7 +362,7 @@ local function BuildSelfCombatTextSection(hostFrame, cursorY)
     end
 
     local sctRow
-    sctRow, height = W:DualRow(hostFrame, cursorY, {
+    sctRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Self Combat Text",
         tooltip = "Shows your damage taken, healing, avoids and combat enter/leave above the player frame instead of Blizzard's combat text, whose other messages are hidden while this is on. Move it in Edit Layout.",
@@ -430,7 +430,7 @@ local function BuildSelfCombatTextSection(hostFrame, cursorY)
     if sctOff() then return cursorY end
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sctDropdown(
             "Animation",
@@ -446,7 +446,7 @@ local function BuildSelfCombatTextSection(hostFrame, cursorY)
     fontValues["__combat"] = { text = "Combat Text Font" }
     table.insert(fontOrder, 1, "__combat")
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sctDropdown("Font", "font", fontValues, fontOrder),
         sctDropdown(
@@ -459,7 +459,7 @@ local function BuildSelfCombatTextSection(hostFrame, cursorY)
     cursorY = cursorY - height
 
     _, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sctToggle("Text Shadow", "shadow"),
         sctToggle("Abbreviate Numbers", "abbreviate")
@@ -468,7 +468,7 @@ local function BuildSelfCombatTextSection(hostFrame, cursorY)
 
     local sctRow2
     sctRow2, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sctToggle("Show Damage Taken", "damage"),
         sctToggle("Show Healing Received", "heal")
@@ -479,7 +479,7 @@ local function BuildSelfCombatTextSection(hostFrame, cursorY)
 
     local sctRow3
     sctRow3, height = W:DualRow(
-        hostFrame,
+        parent,
         cursorY,
         sctToggle("Show Avoidance", "avoid"),
         sctToggle("Show Combat Enter/Leave", "combat")
@@ -532,15 +532,15 @@ CUI.AtOptionsLogin(function()
         end
     end
 
-    local function BuildQoLPage(page, hostFrame, yOffset)
+    local function BuildQoLPage(page, parent, yOffset)
         local W = CUI.Widgets
         local cursorY = yOffset
         local _, height, heading
         local Pix = CUI.PanelPP
 
-        hostFrame._showRowDivider = true
+        parent._showRowDivider = true
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
         -- The Macro Factory sits in an expandable card (the patch notes' card),
@@ -562,13 +562,13 @@ CUI.AtOptionsLogin(function()
                 buildContent = function(_, cy)
                     if prebuilding then return cy end
                     CUI._searchIndexSuppress = true
-                    local mfH = CUI.BuildMacroFactory(hostFrame, cy, Pix)
+                    local mfH = CUI.BuildMacroFactory(parent, cy, Pix)
                     CUI._searchIndexSuppress = nil
                     return cy - mfH
                 end,
             }
             macroFactorySection = mfTile.display .. " " .. mfTile.desc
-            cursorY = CUI.BuildModuleCard(hostFrame, cursorY, W, mfTile, {
+            cursorY = CUI.BuildModuleCard(parent, cursorY, W, mfTile, {
                 enabled = true,
                 expanded = macroFactoryOpen,
                 descW = 560,
@@ -580,7 +580,7 @@ CUI.AtOptionsLogin(function()
         ---------------------------------------------------------------------------
         --  GENERAL
         ---------------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "GENERAL", cursorY)
+        _, height = W:SectionHeader(parent, "GENERAL", cursorY)
         cursorY = cursorY - height
 
         -- Row 1: Hide Blizzard Elements (checklist + Loot Rolls Window cog) |
@@ -783,13 +783,13 @@ CUI.AtOptionsLogin(function()
                     table.concat(words, " "),
                     CUI._buildingModule,
                     CUI._buildingPage,
-                    hostFrame._currentSection and hostFrame._currentSection._sectionName
+                    parent._currentSection and parent._currentSection._sectionName
                 )
             end
 
             local row1
             row1, height = W:DualRow(
-                hostFrame,
+                parent,
                 cursorY,
                 { type = "label", text = HBE_LABEL, tooltip = "Choose which Blizzard elements to hide." },
                 {
@@ -881,7 +881,7 @@ CUI.AtOptionsLogin(function()
         end
 
         local row2
-        row2, height = W:DualRow(hostFrame, cursorY, {
+        row2, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Quick Loot",
             tooltip = "Enables auto loot and hides the loot window when looting. Hold Shift when looting to show.",
@@ -901,7 +901,7 @@ CUI.AtOptionsLogin(function()
 
         -- Auto Repair | Auto Sell Junk
         local repairRow
-        repairRow, height = W:DualRow(hostFrame, cursorY, {
+        repairRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Auto Repair",
             tooltip = "Automatically repair all gear when visiting a repair vendor.",
@@ -955,7 +955,7 @@ CUI.AtOptionsLogin(function()
 
         -- Hide Item Transforms (+ picker cog) | Auto Select Single Gossip (+ cog)
         local transformRow
-        transformRow, height = W:DualRow(hostFrame, cursorY, {
+        transformRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Hide Item Transforms (ex: Chef's Hat)",
             tooltip = "Automatically removes cosmetic transforms when they are applied to you, such as profession gear, holiday costumes, toys and consumables. Use the cog to pick exactly which transforms are removed. Transforms applied during combat are removed when combat ends.",
@@ -1065,7 +1065,7 @@ CUI.AtOptionsLogin(function()
         -- filter is not offered on WoW Forever (its runtime block does not
         -- exist there), so that slot is blank there.
         _, height = W:DualRow(
-            hostFrame,
+            parent,
             cursorY,
             -- Cooldown Manager registers /cd at load from this key, so a change reloads
             {
@@ -1097,13 +1097,13 @@ CUI.AtOptionsLogin(function()
         )
         cursorY = cursorY - height
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
         ---------------------------------------------------------------------------
         --  EXTRAS
         ---------------------------------------------------------------------------
-        heading, height = W:SectionHeader(hostFrame, "EXTRAS", cursorY)
+        heading, height = W:SectionHeader(parent, "EXTRAS", cursorY)
         cursorY = cursorY - height
         -- The FPS Counter is the section's first mover, so the header's button
         -- takes it; the button explains itself while the counter is off.
@@ -1115,7 +1115,7 @@ CUI.AtOptionsLogin(function()
 
         -- Row 1: Show FPS Counter (left, with cog+swatch) | FPS Toggle Keybind (right)
         local fpsRow
-        fpsRow, height = W:DualRow(hostFrame, cursorY, {
+        fpsRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show FPS Counter",
             tooltip = "Shows your frames per second.",
@@ -1348,7 +1348,7 @@ CUI.AtOptionsLogin(function()
 
         -- Row 2: Low Durability Warning (left, with cog+eye+swatch) | Disable Right Click Targeting (right)
         local durWarnRow
-        durWarnRow, height = W:DualRow(hostFrame, cursorY, {
+        durWarnRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Low Durability Warning",
             tooltip = "Flashes a warning on screen when any equipped item drops below the configured durability threshold. Only triggers out of combat.",
@@ -1592,7 +1592,7 @@ CUI.AtOptionsLogin(function()
 
         -- Row 3: Secondary Stat Display (left, with cog+swatches) | Guild Chat Privacy (right)
         local row4
-        row4, height = W:DualRow(hostFrame, cursorY, {
+        row4, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Secondary Stat Display",
             tooltip = CUI.IS_FOREVER and "Displays your character stats at the top left of the screen."
@@ -2012,7 +2012,7 @@ CUI.AtOptionsLogin(function()
         -- Row 4: Rested Indicator (left; mirrored in the Unit Frames player
         -- EXTRAS, CludesUI.RestedIndicatorCfg) |
         local restedRow
-        restedRow, height = W:DualRow(hostFrame, cursorY, CUI.RestedIndicatorCfg(), {
+        restedRow, height = W:DualRow(parent, cursorY, CUI.RestedIndicatorCfg(), {
             type = "toggle",
             text = "Target Distance (Range) Text",
             tooltip = "Shows the approximate distance to your current target as movable on-screen text (default 30-35). Use the cog for format, alignment, and text size; use Edit Layout to position or Anchor to your Player Frame.",
@@ -2102,7 +2102,7 @@ CUI.AtOptionsLogin(function()
 
         -- Row 5: Environment Ping keybind (left) | Show Coordinates on Map (+ cog)
         local pingRow
-        pingRow, height = W:DualRow(hostFrame, cursorY, { type = "label", text = "Environment Ping" }, {
+        pingRow, height = W:DualRow(parent, cursorY, { type = "label", text = "Environment Ping" }, {
             type = "toggle",
             text = "Show Coordinates on Map",
             tooltip = "Displays cursor and player coordinates at the bottom of the world map.",
@@ -2193,7 +2193,7 @@ CUI.AtOptionsLogin(function()
         -- on WoW Forever: Forever Essentials has its own map background option there.
         if not CUI.IS_FOREVER then
             local sidebarsRow
-            sidebarsRow, height = W:DualRow(hostFrame, cursorY, {
+            sidebarsRow, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Transparent World Map Sidebars",
                 tooltip = "Makes the black bars beside the maximized world map transparent, and lets you click, turn the camera and zoom through them. Use the cog to set their opacity.",
@@ -2232,18 +2232,18 @@ CUI.AtOptionsLogin(function()
             end
         else
             local resRow
-            resRow, height = W:DualRow(hostFrame, cursorY, resCfg, CUI.BlankRowCfg())
+            resRow, height = W:DualRow(parent, cursorY, resCfg, CUI.BlankRowCfg())
             cursorY = cursorY - height
             BuildResCog(resRow._leftRegion)
         end
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
         ---------------------------------------------------------------------------
         --  CROSSHAIR
         ---------------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "CROSSHAIR", cursorY)
+        _, height = W:SectionHeader(parent, "CROSSHAIR", cursorY)
         cursorY = cursorY - height
 
         -- Crosshair: per-profile live in the QoL DB (_CUCL_AceDB.profile),
@@ -2281,7 +2281,7 @@ CUI.AtOptionsLogin(function()
 
         -- Row 1: Character Crosshair (left: dropdown + cog + swatch) | Visibility
         local crosshairRow
-        crosshairRow, height = W:DualRow(hostFrame, cursorY, {
+        crosshairRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Character Crosshair",
             tooltip = "Displays a crosshair at the center of the screen.",
@@ -2640,7 +2640,7 @@ CUI.AtOptionsLogin(function()
 
         -- Color Out of Range (toggle + inline color picker)
         local meleeRow
-        meleeRow, height = W:DualRow(hostFrame, cursorY, {
+        meleeRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Color Out of Range",
             tooltip = function()
@@ -2708,17 +2708,17 @@ CUI.AtOptionsLogin(function()
             end
         end
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
-        cursorY = BuildSelfCombatTextSection(hostFrame, cursorY)
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        cursorY = BuildSelfCombatTextSection(parent, cursorY)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
         ---------------------------------------------------------------------------
         --  GROUP FINDER (INSTANCES on WoW Forever)
         ---------------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, CUI.IS_FOREVER and "INSTANCES" or "GROUP FINDER", cursorY)
+        _, height = W:SectionHeader(parent, CUI.IS_FOREVER and "INSTANCES" or "GROUP FINDER", cursorY)
         cursorY = cursorY - height
 
         -- Auto Insert Keystone | Announce Instance Reset, then Quick Signup |
@@ -2768,12 +2768,12 @@ CUI.AtOptionsLogin(function()
         }
         local noteRow
         if CUI.IS_FOREVER then
-            _, height = W:DualRow(hostFrame, cursorY, announceCfg, CUI.BlankRowCfg())
+            _, height = W:DualRow(parent, cursorY, announceCfg, CUI.BlankRowCfg())
             cursorY = cursorY - height
         else
-            _, height = W:DualRow(hostFrame, cursorY, autoKeyCfg, announceCfg)
+            _, height = W:DualRow(parent, cursorY, autoKeyCfg, announceCfg)
             cursorY = cursorY - height
-            noteRow, height = W:DualRow(hostFrame, cursorY, quickCfg, persistCfg)
+            noteRow, height = W:DualRow(parent, cursorY, quickCfg, persistCfg)
             cursorY = cursorY - height
         end
 
@@ -2804,16 +2804,16 @@ CUI.AtOptionsLogin(function()
             })
         end
 
-        _, height = W:Spacer(hostFrame, cursorY, 20)
+        _, height = W:Spacer(parent, cursorY, 20)
         cursorY = cursorY - height
 
         ---------------------------------------------------------------------------
         --  UI
         ---------------------------------------------------------------------------
-        _, height = W:SectionHeader(hostFrame, "UI", cursorY)
+        _, height = W:SectionHeader(parent, "UI", cursorY)
         cursorY = cursorY - height
 
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Hide Screenshot Status",
             tooltip = "Hides the 'Screenshot saved' notification that appears on screen after taking a screenshot.",
@@ -2838,7 +2838,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         -- Console Variables window | Put Back Pinned at Login
-        _, height = W:DualRow(hostFrame, cursorY, {
+        _, height = W:DualRow(parent, cursorY, {
             type = "labeledButton",
             text = "Console Variables",
             buttonText = "Open",
@@ -2861,7 +2861,7 @@ CUI.AtOptionsLogin(function()
 
         -- Auto Unwrap Collections | Auto Open Containers
         local autoOpenContainerRow
-        autoOpenContainerRow, height = W:DualRow(hostFrame, cursorY, {
+        autoOpenContainerRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Auto Unwrap Collections",
             tooltip = "Automatically dismisses the 'new mount/pet/toy' fanfare notification when you receive one, so you don't have to click through the collections journal.",
@@ -2930,7 +2930,7 @@ CUI.AtOptionsLogin(function()
         if not CUI.IS_FOREVER then
             local bonusRollRow
             local function bonusRollConflict() return C_AddOns.IsAddOnLoaded("BonusRollConfirm") end
-            bonusRollRow, height = W:DualRow(hostFrame, cursorY, {
+            bonusRollRow, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = CUI.L("Bonus Roll Confirmation"),
                 tooltip = CUI.L(
@@ -2980,9 +2980,9 @@ CUI.AtOptionsLogin(function()
         -- Keys, Logs & Brez sections live at the bottom of this page (the
         -- separate tab was retired to keep the tab bar at five pages).
         if _G._CUI_BuildAutoLoggingPage then
-            _, height = W:Spacer(hostFrame, cursorY, 16)
+            _, height = W:Spacer(parent, cursorY, 16)
             cursorY = cursorY - height
-            local alH = _G._CUI_BuildAutoLoggingPage(page, hostFrame, cursorY)
+            local alH = _G._CUI_BuildAutoLoggingPage(page, parent, cursorY)
             if alH then cursorY = cursorY - alH end
         end
 
@@ -3084,7 +3084,7 @@ CUI.AtOptionsLogin(function()
             [PAGE_UPGCALC] = "Upgrade Calculator",
         },
         searchTerms = searchTerms,
-        buildPage = function(page, hostFrame, yOffset)
+        buildPage = function(page, parent, yOffset)
             -- The Raid Tools settings preview ends when any OTHER QoL page
             -- builds (the CDM tracking-bars placeholder arrangement); window
             -- close and module switches are handled in the Raid Tools options
@@ -3092,21 +3092,21 @@ CUI.AtOptionsLogin(function()
             if page ~= PAGE_RAIDTOOLS and not CUI._prebuilding and _G._CUI_RaidTools_Preview then
                 _G._CUI_RaidTools_Preview(false)
             end
-            if page == PAGE_QOL then return BuildQoLPage(page, hostFrame, yOffset) end
+            if page == PAGE_QOL then return BuildQoLPage(page, parent, yOffset) end
             if page == PAGE_CURSOR and _G._CUBS_BuildCursorPage then
-                return _G._CUBS_BuildCursorPage(page, hostFrame, yOffset)
+                return _G._CUBS_BuildCursorPage(page, parent, yOffset)
             end
             if page == PAGE_UPGCALC and _G._CUI_BuildUpgradeCalcPage then
-                return _G._CUI_BuildUpgradeCalcPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildUpgradeCalcPage(page, parent, yOffset)
             end
             if page == PAGE_SHIFTER and _G._CUI_BuildShifterPage then
-                return _G._CUI_BuildShifterPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildShifterPage(page, parent, yOffset)
             end
             if page == PAGE_MOVEMENT and _G._CUI_BuildMovementAlertPage then
-                return _G._CUI_BuildMovementAlertPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildMovementAlertPage(page, parent, yOffset)
             end
             if page == PAGE_RAIDTOOLS and _G._CUI_BuildRaidToolsPage then
-                return _G._CUI_BuildRaidToolsPage(page, hostFrame, yOffset)
+                return _G._CUI_BuildRaidToolsPage(page, parent, yOffset)
             end
         end,
         -- Cached pages are restored WITHOUT a rebuild, so buildPage never runs
