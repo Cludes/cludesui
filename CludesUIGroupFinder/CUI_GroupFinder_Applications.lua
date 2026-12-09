@@ -43,7 +43,7 @@ local SEGMENTS = {
 local SCOPES = { "session", "character", "account" }
 local VALID_SCOPE = { session = true, character = true, account = true }
 
--- Tooltip labels and colour escapes, built on the first hover (the locale is
+-- Tooltip labels and color escapes, built on the first hover (the locale is
 -- ready by then).
 local tipText
 local function TipText()
@@ -86,7 +86,7 @@ end
 
 local function On() return CfgGet("enabled", false) == true end
 
--- The picked bar texture's file, or nil for a flat colour.
+-- The picked bar texture's file, or nil for a flat color.
 local function TexturePath()
     local key = CfgGet("texture", "none")
     if key == "none" then return nil end
@@ -207,7 +207,7 @@ local function Layout()
     if not cardFrame then return end
     local npath, nsize = CountFont()
     CM.ApplyModuleFont(cardFrame.title, nil, TITLE_SIZE, ADDON_NAME, "")
-    -- The Premade Groups title, same size and colour as ours.
+    -- The Premade Groups title, same size and color as ours.
     local labelFS = _G.LFGListFrame
         and _G.LFGListFrame.CategorySelection
         and _G.LFGListFrame.CategorySelection.Label
@@ -377,8 +377,8 @@ mod.ApplyApplications = Apply
 -- Counting
 -------------------------------------------------------------------------------
 local isMythicPlus = {} -- resultID -> is a Mythic+ group
-local function LookUpMythicPlus(ident)
-    local details = C_LFGList.GetSearchResultInfo(ident)
+local function LookUpMythicPlus(id)
+    local details = C_LFGList.GetSearchResultInfo(id)
     if type(details) ~= "table" or IsSecret(details) or (canaccesstable and not canaccesstable(details)) then
         return nil
     end
@@ -456,8 +456,8 @@ function mod.Apps_Enable()
         if evt == "LFG_LIST_APPLICATION_STATUS_UPDATED" then
             -- Live check: a profile swap can turn the bar off before the next Apply.
             if On() then
-                local ident, status, oldStatus = ...
-                Count(PlainString(status), PlainString(oldStatus), ident)
+                local resultID, status, oldStatus = ...
+                Count(PlainString(status), PlainString(oldStatus), resultID)
             end
         elseif evt == "ADDON_LOADED" then
             if (...) == "Blizzard_GroupFinder" then

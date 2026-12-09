@@ -53,9 +53,9 @@ function mod.ApplicantListOn() return mod.Enabled() end
 -- where the rows read their applicants from: the game, or the settings
 -- preview's samples while it paints (then put straight back)
 local LIVE = {
-    info = function(ident) return C_LFGList.GetApplicantInfo(ident) end,
-    member = function(ident, key) return C_LFGList.GetApplicantMemberInfo(ident, key) end,
-    best = function(ident, key) return C_LFGList.GetApplicantBestDungeonScore(ident, key) end,
+    info = function(applicantID) return C_LFGList.GetApplicantInfo(applicantID) end,
+    member = function(applicantID, key) return C_LFGList.GetApplicantMemberInfo(applicantID, key) end,
+    best = function(applicantID, key) return C_LFGList.GetApplicantBestDungeonScore(applicantID, key) end,
     counts = function() return GetGroupMemberCountsForDisplay() end,
 }
 local source = LIVE
@@ -85,14 +85,14 @@ local function AnySecret()
     local apps = C_LFGList.GetApplicants()
     if not apps then return false end
     if not IsReadableTable(apps) then return true end
-    for _, ident in ipairs(apps) do
-        if Secret(ident) then return true end
-        local details = C_LFGList.GetApplicantInfo(ident)
+    for _, applicantID in ipairs(apps) do
+        if Secret(applicantID) then return true end
+        local details = C_LFGList.GetApplicantInfo(applicantID)
         if details then
             if not IsReadableTable(details) then return true end
             for k = 1, details.numMembers or 0 do
                 local label, classFile, _, _, ilvl, _, tank, healer, damage, role, _, score, pvpIlvl, _, _, specID =
-                    C_LFGList.GetApplicantMemberInfo(ident, k)
+                    C_LFGList.GetApplicantMemberInfo(applicantID, k)
                 if
                     Secret(label)
                     or Secret(classFile)
@@ -130,18 +130,18 @@ local function Collect()
     local apps = C_LFGList.GetApplicants()
     if not IsReadableTable(apps) then return end
     local sortable = true
-    for _, ident in ipairs(apps) do
-        local details = C_LFGList.GetApplicantInfo(ident)
+    for _, applicantID in ipairs(apps) do
+        local details = C_LFGList.GetApplicantInfo(applicantID)
         if
             IsReadableTable(details)
             and not (DECLINED[details.applicationStatus] and not details.pendingApplicationStatus)
         then
-            entries[#entries + 1] = ident
+            entries[#entries + 1] = applicantID
             if Secret(details.isNew) or Secret(details.displayOrderID) then
                 sortable = false
             else
-                isNew[ident] = details.isNew and true or false
-                sequence[ident] = details.displayOrderID or 0
+                isNew[applicantID] = details.isNew and true or false
+                sequence[applicantID] = details.displayOrderID or 0
             end
         end
     end
@@ -152,15 +152,15 @@ end
 -------------------------------------------------------------------------------
 --  buttons
 -------------------------------------------------------------------------------
-local function DoInvite(ident)
+local function DoInvite(applicantID)
     PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-    C_LFGList.InviteApplicant(ident)
+    C_LFGList.InviteApplicant(applicantID)
 end
 
 local function Invite(self)
     local b = self:GetParent()
-    local ident = b.applicantID
-    if not ident or b.preview then return end
+    local applicantID = b.applicantID
+    if not applicantID or b.preview then return end
     -- going past 5 needs a raid: our own popup, blizzard's would carry our taint
     if
         not IsInRaid(HOME)
@@ -174,29 +174,29 @@ local function Invite(self)
             confirmText = INVITE or "Invite",
             onConfirm = function()
                 C_PartyInfo.ConfirmConvertToRaid()
-                DoInvite(ident)
+                DoInvite(applicantID)
             end,
         })
         return
     end
-    DoInvite(ident)
+    DoInvite(applicantID)
 end
 
 local function Decline(self)
     local b = self:GetParent()
-    local ident = b.applicantID
-    if not ident or b.preview then return end
+    local applicantID = b.applicantID
+    if not applicantID or b.preview then return end
     PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
     if b.appStatus == "applied" or b.appStatus == "invited" then
-        C_LFGList.DeclineApplicant(ident)
+        C_LFGList.DeclineApplicant(applicantID)
     else
-        C_LFGList.RemoveApplicant(ident)
+        C_LFGList.RemoveApplicant(applicantID)
     end
 end
 
 -- icon lives on a child frame, the skin's restrip fades direct textures
-local function SquareButton(hostFrame, atlas, onClick)
-    local button = CreateFrame("Button", nil, hostFrame)
+local function SquareButton(parent, atlas, onClick)
+    local button = CreateFrame("Button", nil, parent)
     button:SetMotionScriptsWhileDisabled(true)
     local skin = CUI._ModuleNS and CUI._ModuleNS.CludesUIBlizzardSkin
     local S = skin and skin.WSkin
@@ -220,13 +220,13 @@ local function SquareButton(hostFrame, atlas, onClick)
     button:SetScript("OnClick", onClick)
     -- the row stays lit while the mouse is on its buttons
     button:SetScript("OnEnter", function(self)
-        for _, l in ipairs(hostFrame.lines) do
+        for _, l in ipairs(parent.lines) do
             l:LockHighlight()
         end
         if self.tip then CUI.ShowWidgetTooltip(self, self.tip) end
     end)
     button:SetScript("OnLeave", function()
-        for _, l in ipairs(hostFrame.lines) do
+        for _, l in ipairs(parent.lines) do
             l:UnlockHighlight()
         end
         CUI.HideWidgetTooltip()
@@ -252,9 +252,9 @@ local function WhisperLink(label)
 end
 
 local function LineMenu(rowLine)
-    local ident = rowLine:GetParent().applicantID
-    if not ident or rowLine:GetParent().preview then return end
-    local label = C_LFGList.GetApplicantMemberInfo(ident, rowLine.memberIdx)
+    local applicantID = rowLine:GetParent().applicantID
+    if not applicantID or rowLine:GetParent().preview then return end
+    local label = C_LFGList.GetApplicantMemberInfo(applicantID, rowLine.memberIdx)
     if Secret(label) then label = nil end
     -- both of these print the name in chat
     local hidden = mod.OwnListGet("streamerNames")
@@ -267,11 +267,11 @@ local function LineMenu(rowLine)
             local wid = root:CreateButton(WHISPER or "Whisper", function() WhisperLink(label) end)
             root:CreateButton(
                 LFG_LIST_REPORT_PLAYER or "Report Player",
-                function() LFGList_ReportApplicant(ident, label or "") end
+                function() LFGList_ReportApplicant(applicantID, label or "") end
             )
             local ig = root:CreateButton(IGNORE_PLAYER or "Ignore Player", function()
                 C_FriendList.AddIgnore(label)
-                C_LFGList.DeclineApplicant(ident)
+                C_LFGList.DeclineApplicant(applicantID)
             end)
             if not label then
                 wid:SetEnabled(false)
@@ -290,7 +290,7 @@ local function LineMenu(rowLine)
         {
             text = LFG_LIST_REPORT_PLAYER or "Report Player",
             noLoc = true,
-            onClick = function() LFGList_ReportApplicant(ident, label or "") end,
+            onClick = function() LFGList_ReportApplicant(applicantID, label or "") end,
         },
         {
             text = IGNORE_PLAYER or "Ignore Player",
@@ -298,17 +298,17 @@ local function LineMenu(rowLine)
             isDisabled = function() return hidden or not label end,
             onClick = function()
                 C_FriendList.AddIgnore(label)
-                C_LFGList.DeclineApplicant(ident)
+                C_LFGList.DeclineApplicant(applicantID)
             end,
         },
     })
 end
 
 -- blizzard's would show what's hidden, this one only has what's still allowed
-local function PrivateTooltip(rowLine, ident)
+local function PrivateTooltip(rowLine, applicantID)
     local k = rowLine.memberIdx
     local label, classFile, localClass, _, ilvl, _, _, _, _, _, _, score, pvpIlvl, _, _, specID =
-        C_LFGList.GetApplicantMemberInfo(ident, k)
+        C_LFGList.GetApplicantMemberInfo(applicantID, k)
     local classColor = classFile and RAID_CLASS_COLORS[classFile]
     local red, green, blue = 1, 1, 1
     if classColor then
@@ -329,7 +329,7 @@ local function PrivateTooltip(rowLine, ident)
     if not mod.OwnListGet("streamerRating") and baseCols == COLS_KEYS and type(score) == "number" then
         GameTooltip:AddDoubleLine(RATING or "Rating", score, 1, 0.82, 0, 1, 1, 1)
     end
-    local details = C_LFGList.GetApplicantInfo(ident)
+    local details = C_LFGList.GetApplicantInfo(applicantID)
     local comment = IsReadableTable(details) and details.comment
     if
         not mod.OwnListGet("streamerNote")
@@ -364,9 +364,9 @@ end
 -- the hovered applicant's name and realm, nil when hidden or unreadable
 local function RioWho(rowLine)
     if mod.OwnListGet("streamerNames") or mod.OwnListGet("streamerRating") then return end
-    local ident = rowLine:GetParent().applicantID
-    if not ident or Secret(ident) then return end
-    local full, classFile = C_LFGList.GetApplicantMemberInfo(ident, rowLine.memberIdx)
+    local applicantID = rowLine:GetParent().applicantID
+    if not applicantID or Secret(applicantID) then return end
+    local full, classFile = C_LFGList.GetApplicantMemberInfo(applicantID, rowLine.memberIdx)
     if type(full) ~= "string" or Secret(full) or full == "" then return end
     local label, realm = strsplit("-", full, 2)
     return label, realm or GetNormalizedRealmName(), not Secret(classFile) and classFile or nil
@@ -433,16 +433,16 @@ local PvTip -- the settings preview's tooltip (below)
 -- blizzard's own applicant tooltip unless something's hidden
 local function LineEnter(rowLine)
     if rowLine:GetParent().preview then return PvTip(rowLine) end
-    local ident = rowLine:GetParent().applicantID
+    local applicantID = rowLine:GetParent().applicantID
     -- values can go secret between repaints, the next one hands over to blizzard's list
-    if not (ident and LFGListApplicantMember_OnEnter) or AnySecret() then return end
+    if not (applicantID and LFGListApplicantMember_OnEnter) or AnySecret() then return end
     if
         mod.OwnListGet("streamerNote")
         or mod.OwnListGet("streamerNames")
         or mod.OwnListGet("streamerRating")
         or mod.OwnListGet("streamerSpec")
     then
-        PrivateTooltip(rowLine, ident)
+        PrivateTooltip(rowLine, applicantID)
     else
         pcall(LFGListApplicantMember_OnEnter, rowLine)
     end
@@ -544,11 +544,11 @@ local function MakeLine(b, key)
         roleBtn.mask:SetAllPoints(roleBtn.bg)
         roleBtn:SetMotionScriptsWhileDisabled(true)
         roleBtn:SetScript("OnClick", function(self)
-            local hostFrame = self:GetParent()
-            local ident = hostFrame:GetParent().applicantID
-            if ident and self.role and not hostFrame:GetParent().preview then
+            local parent = self:GetParent()
+            local applicantID = parent:GetParent().applicantID
+            if applicantID and self.role and not parent:GetParent().preview then
                 PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-                C_LFGList.SetApplicantMemberRole(ident, hostFrame.memberIdx, self.role)
+                C_LFGList.SetApplicantMemberRole(applicantID, parent.memberIdx, self.role)
             end
         end)
         roleBtn:SetScript("OnEnter", function(self)
@@ -569,8 +569,8 @@ local function MakeLine(b, key)
     return l
 end
 
-local function MakeBlock(index, hostFrame, storage)
-    local widget = CreateFrame("Frame", nil, hostFrame or body)
+local function MakeBlock(index, parent, storage)
+    local widget = CreateFrame("Frame", nil, parent or body)
     widget.bg = widget:CreateTexture(nil, "BACKGROUND")
     widget.bg:SetAllPoints()
     widget.bg:SetColorTexture(1, 1, 1, 0.03)
@@ -643,17 +643,17 @@ local function PlaceCells(l)
         fontStr:Hide()
     end
     for c = #cols, 1, -1 do
-        local colour = cols[c]
-        posX = posX - colour.w
-        local fontStr = l.cells[colour.key]
+        local col = cols[c]
+        posX = posX - col.w
+        local fontStr = l.cells[col.key]
         if fontStr then
             fontStr:Show()
             fontStr:ClearAllPoints()
             fontStr:SetPoint("LEFT", l, "RIGHT", posX, 0)
-            fontStr:SetWidth(colour.w)
-        elseif colour == ROLE_COL then
+            fontStr:SetWidth(col.w)
+        elseif col == ROLE_COL then
             l.roleX = posX
-        elseif colour == SPEC_COL then
+        elseif col == SPEC_COL then
             l.specX = posX
         end
     end
@@ -785,9 +785,9 @@ local function After(l, texture, isShown, posX)
     l.markPrev = texture
 end
 
-local function FillLine(l, ident, key, grey, noTouch)
+local function FillLine(l, applicantID, key, grey, noTouch)
     local label, classFile, localClass, _, ilvl, _, tank, healer, damage, assigned, relation, score, pvpIlvl, _, _, specID, leaver =
-        source.member(ident, key)
+        source.member(applicantID, key)
     PlaceCells(l)
     PaintSpec(l, classFile, specID, grey)
     -- the applicant's name: a font family (ns.OwnListNameFont), never FontSize
@@ -894,17 +894,17 @@ local function FillLine(l, ident, key, grey, noTouch)
         else
             c.rating:SetText("-")
         end
-        c.best:SetText(KeyText(source.best(ident, key)))
+        c.best:SetText(KeyText(source.best(applicantID, key)))
     elseif baseCols == COLS_PVP then
         local act = ActiveActivity()
-        local pvp = act and C_LFGList.GetApplicantPvpRatingInfoForListing(ident, key, act)
+        local pvp = act and C_LFGList.GetApplicantPvpRatingInfoForListing(applicantID, key, act)
         local rating = IsReadableTable(pvp) and pvp.rating
         c.rating:SetText((rating and not Secret(rating)) and rating or "-")
     end
 end
 
-local function FillBlock(b, ident, numAllowed, current, numInvited)
-    local details = source.info(ident)
+local function FillBlock(b, applicantID, numAllowed, current, numInvited)
+    local details = source.info(applicantID)
     if not IsReadableTable(details) then
         b.applicantID = nil
         b:Hide()
@@ -912,7 +912,7 @@ local function FillBlock(b, ident, numAllowed, current, numInvited)
     end
     local n = details.numMembers or 1
     local status, pending = details.applicationStatus, details.pendingApplicationStatus
-    b.applicantID, b.numMembers, b.appStatus = ident, n, status
+    b.applicantID, b.numMembers, b.appStatus = applicantID, n, status
     local grey = not pending and GONE[status] or false
     for k = 1, n do
         local l = b.lines[k] or MakeLine(b, k)
@@ -922,7 +922,7 @@ local function FillBlock(b, ident, numAllowed, current, numInvited)
         -- the highlight runs on under the buttons
         l.hl:SetPoint("BOTTOMRIGHT", l, "BOTTOMRIGHT", buttonSpace, 0)
         l:SetHeight(rowHeight)
-        FillLine(l, ident, k, grey, not empowered or status == "invited")
+        FillLine(l, applicantID, k, grey, not empowered or status == "invited")
         l:Show()
     end
     for k = n + 1, #b.lines do
@@ -1119,13 +1119,13 @@ end
 -- the most roles any applicant in the list picked
 local function MostRoles(ids)
     local maxCount = 1
-    for _, ident in ipairs(ids) do
-        local details = source.info(ident)
+    for _, applicantID in ipairs(ids) do
+        local details = source.info(applicantID)
         if
             IsReadableTable(details) and (details.pendingApplicationStatus or not GONE[details.applicationStatus])
         then
             for k = 1, details.numMembers or 1 do
-                local _, _, _, _, _, _, tank, healer, damage = source.member(ident, k)
+                local _, _, _, _, _, _, tank, healer, damage = source.member(applicantID, k)
                 maxCount = math.max(maxCount, (tank and 1 or 0) + (healer and 1 or 0) + (damage and 1 or 0))
             end
         end
@@ -1139,8 +1139,8 @@ local function PaintHeader()
     end
     local posX, used = 0, 0
     for c = #cols, 1, -1 do
-        local colour = cols[c]
-        posX = posX - colour.w
+        local col = cols[c]
+        posX = posX - col.w
         used = used + 1
         local fontStr = headerRow.titles[used]
         if not fontStr then
@@ -1151,8 +1151,8 @@ local function PaintHeader()
         end
         fontStr:ClearAllPoints()
         fontStr:SetPoint("LEFT", headerRow, "RIGHT", posX, 0)
-        fontStr:SetWidth(colour.w)
-        fontStr:SetText(colour.title)
+        fontStr:SetWidth(col.w)
+        fontStr:SetText(col.title)
         fontStr:Show()
     end
 end
@@ -1164,9 +1164,9 @@ VisibleCols = function(base, result)
     if not (noSpec or noRating) then return base end
     result = result or visibleCols
     wipe(result)
-    for _, colour in ipairs(base) do
-        if not ((noSpec and colour == SPEC_COL) or (noRating and colour == RATING_COL)) then
-            result[#result + 1] = colour
+    for _, col in ipairs(base) do
+        if not ((noSpec and col == SPEC_COL) or (noRating and col == RATING_COL)) then
+            result[#result + 1] = col
         end
     end
     return result
@@ -1202,9 +1202,9 @@ local function Paint()
     if numAllowed == 0 then numAllowed = MAX_RAID_MEMBERS or 40 end
     local current = GetNumGroupMembers(HOME)
     local numInvited = C_LFGList.GetNumInvitedApplicantMembers()
-    for index, ident in ipairs(entries) do
+    for index, applicantID in ipairs(entries) do
         local b = blocks[index] or MakeBlock(index)
-        b.h = FillBlock(b, ident, numAllowed, current, numInvited)
+        b.h = FillBlock(b, applicantID, numAllowed, current, numInvited)
     end
     for index = #entries + 1, #blocks do
         blocks[index].applicantID = nil
@@ -1235,8 +1235,8 @@ local function Faded()
 end
 
 -- the raid role counts: a circle and a number per role
-local function MakeRaidRoles(hostFrame)
-    local rr = CreateFrame("Frame", nil, hostFrame)
+local function MakeRaidRoles(parent)
+    local rr = CreateFrame("Frame", nil, parent)
     rr:SetSize(1, 1)
     rr.parts = {}
     for k = 1, 3 do
@@ -1326,10 +1326,10 @@ end
 -- ours only with readable applicants
 local function Wanted() return mod.ApplicantListOn() and AV:IsVisible() and not AnySecret() end
 
-local function SetActive(nowTime)
-    if nowTime == isActive then return end
-    if nowTime and not widget then Build() end
-    isActive = nowTime
+local function SetActive(now)
+    if now == isActive then return end
+    if now and not widget then Build() end
+    isActive = now
     if not widget then return end
     local a = isActive and 0 or 1
     guard = true
@@ -1532,22 +1532,22 @@ local function PvNames(kind)
     wipe(ids)
     wipe(payload)
     for index, a in ipairs(PV_APPS[kind]) do
-        local ident = kind .. index
+        local applicantKey = kind .. index
         local m = {}
-        for key, skinData in ipairs(a.members) do
+        for key, member in ipairs(a.members) do
             m[key] = {
-                name = skinData[9] or Take(skinData[1]),
-                class = skinData[1],
-                spec = skinData[2],
-                roles = skinData[3],
-                assigned = skinData[4],
-                ilvl = math.max(1, base + skinData[5]),
-                score = skinData[6],
-                best = skinData[7] and { bestRunLevel = skinData[7], finishedSuccess = skinData[8] },
+                name = member[9] or Take(member[1]),
+                class = member[1],
+                spec = member[2],
+                roles = member[3],
+                assigned = member[4],
+                ilvl = math.max(1, base + member[5]),
+                score = member[6],
+                best = member[7] and { bestRunLevel = member[7], finishedSuccess = member[8] },
             }
         end
-        ids[#ids + 1] = ident
-        payload[ident] = {
+        ids[#ids + 1] = applicantKey
+        payload[applicantKey] = {
             info = {
                 applicationStatus = a.status or "applied",
                 numMembers = #m,
@@ -1561,9 +1561,9 @@ local function PvNames(kind)
 end
 
 local PREVIEW = {
-    info = function(ident) return applicantView.data[ident] and applicantView.data[ident].info end,
-    member = function(ident, key)
-        local m = applicantView.data[ident] and applicantView.data[ident].members[key]
+    info = function(applicantID) return applicantView.data[applicantID] and applicantView.data[applicantID].info end,
+    member = function(applicantID, key)
+        local m = applicantView.data[applicantID] and applicantView.data[applicantID].members[key]
         if not m then return nil end
         local localClass = LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[m.class] or m.class
         return m.name,
@@ -1584,8 +1584,8 @@ local PREVIEW = {
             m.spec,
             false
     end,
-    best = function(ident, key)
-        local m = applicantView.data[ident] and applicantView.data[ident].members[key]
+    best = function(applicantID, key)
+        local m = applicantView.data[applicantID] and applicantView.data[applicantID].members[key]
         return m and m.best
     end,
     counts = function() return PV_COUNTS end,
@@ -1593,9 +1593,9 @@ local PREVIEW = {
 
 -- what the settings allow: name or class, spec, item level, rating, the note
 PvTip = function(rowLine)
-    local ident = rowLine:GetParent().applicantID
+    local applicantID = rowLine:GetParent().applicantID
     local label, classFile, localClass, _, ilvl, _, _, _, _, _, _, score, _, _, _, specID =
-        PREVIEW.member(ident, rowLine.memberIdx)
+        PREVIEW.member(applicantID, rowLine.memberIdx)
     if not label then return end
     local classColor = CUI.GetClassColor(classFile)
     GameTooltip:SetOwner(rowLine, "ANCHOR_NONE")
@@ -1612,7 +1612,7 @@ PvTip = function(rowLine)
     if score and not mod.OwnListGet("streamerRating") then
         GameTooltip:AddDoubleLine(RATING or "Rating", score, 1, 0.82, 0, 1, 1, 1)
     end
-    local comment = PREVIEW.info(ident).comment
+    local comment = PREVIEW.info(applicantID).comment
     if comment ~= "" and rowLine.memberIdx == 1 and not mod.OwnListGet("streamerNote") then
         GameTooltip:AddLine(" ")
         local fc = LFG_LIST_COMMENT_FONT_COLOR
@@ -1736,17 +1736,17 @@ local function PvPaint(kind, wid, hgt)
     PaintHeader()
     -- the counts sit left of the column titles
     local colsW = 0
-    for _, colour in ipairs(cols) do
-        colsW = colsW + colour.w
+    for _, col in ipairs(cols) do
+        colsW = colsW + col.w
     end
     applicantView.raidRoles:ClearAllPoints()
     applicantView.raidRoles:SetPoint("RIGHT", applicantView.head, "RIGHT", -colsW - 8, 0)
     PaintRaidRoles()
     local max = activity.maxNumPlayers
-    for index, ident in ipairs(applicantView.ids) do
+    for index, applicantID in ipairs(applicantView.ids) do
         local b = applicantView.blocks[index] or MakeBlock(index, applicantView.body, applicantView.blocks)
         b.preview = true
-        b.h = FillBlock(b, ident, max, 1, 0)
+        b.h = FillBlock(b, applicantID, max, 1, 0)
     end
     for index = #applicantView.ids + 1, #applicantView.blocks do
         applicantView.blocks[index].applicantID = nil

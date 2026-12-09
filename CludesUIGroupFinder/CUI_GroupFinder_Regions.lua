@@ -245,9 +245,9 @@ local function Set()
     set = SETS[mod.RegionID()] or false
     if set then
         byKey, realmOf = {}, {}
-        for _, skinData in ipairs(set.list) do
-            skinData.flag = FLAG_DIR .. skinData.key .. ".png"
-            byKey[skinData.key] = skinData
+        for _, regionInfo in ipairs(set.list) do
+            regionInfo.flag = FLAG_DIR .. regionInfo.key .. ".png"
+            byKey[regionInfo.key] = regionInfo
         end
         for key, realms in pairs(set.realms) do
             for _, region in ipairs(realms) do

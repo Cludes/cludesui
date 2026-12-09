@@ -80,8 +80,8 @@ end
 CUI._ShellLooks = CUI._ShellLooks or {}
 CUI._ShellLooks.lfg = function()
     if not mod.Enabled() then return nil end
-    local skinData = DB()
-    return skinData.windowBgColor, skinData.windowBgOpacity
+    local db = DB()
+    return db.windowBgColor, db.windowBgOpacity
 end
 -- no list rebuild, the color picker fires every frame while dragging
 function mod.SetWindowLook(key, val)
@@ -89,7 +89,7 @@ function mod.SetWindowLook(key, val)
     if CUI._WSkinRefreshStyles then CUI._WSkinRefreshStyles() end
 end
 
-local SP, widget, body, rowList, isShown = nil, nil, nil, {}, {}
+local SP, widget, body, rows, isShown = nil, nil, nil, {}, {}
 local scrollPx = 0
 local isActive = false
 local guard = false
@@ -106,11 +106,11 @@ local ticker
 local CLICKS_NEEDED = { single = 1, double = 2, triple = 3 }
 
 -- delisted-then-relisted counts as fresh, so you can apply again
-local function AppStatus(ident)
-    local _, status, pending = C_LFGList.GetApplicationInfo(ident)
+local function AppStatus(resultID)
+    local _, status, pending = C_LFGList.GetApplicationInfo(resultID)
     if Secret(status) or Secret(pending) then return nil, nil end
     if status == "declined_delisted" then
-        local details = C_LFGList.GetSearchResultInfo(ident)
+        local details = C_LFGList.GetSearchResultInfo(resultID)
         local delisted = IsReadableTable(details) and details.isDelisted
         if delisted == false then status = "none" end
     end
@@ -121,17 +121,17 @@ end
 -- (applications time out after 5 min), so a reload still counts from the start
 local APP_TIMEOUT = 300
 local appliedAt = {}
-local function SignedUpAt(ident)
-    local _, status, pending, leftX = C_LFGList.GetApplicationInfo(ident)
-    if Secret(status) or Secret(pending) or Secret(leftX) or status ~= "applied" then
-        appliedAt[ident] = nil
+local function SignedUpAt(resultID)
+    local _, status, pending, remaining = C_LFGList.GetApplicationInfo(resultID)
+    if Secret(status) or Secret(pending) or Secret(remaining) or status ~= "applied" then
+        appliedAt[resultID] = nil
         return nil
     end
-    if not appliedAt[ident] then
-        local gone = type(leftX) == "number" and math.max(0, APP_TIMEOUT - leftX) or 0
-        appliedAt[ident] = GetTime() - gone
+    if not appliedAt[resultID] then
+        local gone = type(remaining) == "number" and math.max(0, APP_TIMEOUT - remaining) or 0
+        appliedAt[resultID] = GetTime() - gone
     end
-    return appliedAt[ident]
+    return appliedAt[resultID]
 end
 -- time left before the application times out, like blizzard's
 local function TimeLeft(at)
@@ -149,17 +149,17 @@ local function FriendColor(details)
 end
 
 -- blizzard's row check, plus the relisted case
-local function Selectable(ident)
-    local status, pending = AppStatus(ident)
+local function Selectable(resultID)
+    local status, pending = AppStatus(resultID)
     if status ~= "none" or pending then return false end
-    local details = C_LFGList.GetSearchResultInfo(ident)
+    local details = C_LFGList.GetSearchResultInfo(resultID)
     if not IsReadableTable(details) then return false end
     local delisted = details.isDelisted
     return not Secret(delisted) and not delisted
 end
 
 -- blizzard's sign up checks, read-only. returns ok, why not
-local function SignUpState(ident)
+local function SignUpState(resultID)
     local message = LFGListUtil_GetActiveQueueMessage and LFGListUtil_GetActiveQueueMessage(true)
     if message then return false, message end
     if LFGListUtil_IsAppEmpowered and not LFGListUtil_IsAppEmpowered() then
@@ -180,22 +180,22 @@ local function SignUpState(ident)
     if GetNumGroupMembers(LE_PARTY_CATEGORY_HOME) > (MAX_PARTY_MEMBERS or 4) + 1 then
         return false, LFG_LIST_MAX_MEMBERS
     end
-    local t, hgt, skinData = C_LFGList.GetAvailableRoles()
-    if not (t or hgt or skinData) then return false, LFG_LIST_MUST_CHOOSE_SPEC end
+    local t, hgt, dps = C_LFGList.GetAvailableRoles()
+    if not (t or hgt or dps) then return false, LFG_LIST_MUST_CHOOSE_SPEC end
     if GroupHasOfflineMember and GroupHasOfflineMember(LE_PARTY_CATEGORY_HOME) then
         return false, LFG_LIST_OFFLINE_MEMBER
     end
-    if not ident then return false, LFG_LIST_SELECT_A_SEARCH_RESULT end
-    if not Selectable(ident) then return false end
+    if not resultID then return false, LFG_LIST_SELECT_A_SEARCH_RESULT end
+    if not Selectable(resultID) then return false end
     return true
 end
 
 -- opens blizzard's sign up dialog directly
-local function SignUp(ident)
-    if not (ident and SignUpState(ident)) then return end
+local function SignUp(resultID)
+    if not (resultID and SignUpState(resultID)) then return end
     local dlg = LFGListApplicationDialog
     if not (LFGListApplicationDialog_Show and dlg) then return end
-    LFGListApplicationDialog_Show(dlg, ident)
+    LFGListApplicationDialog_Show(dlg, resultID)
     -- quick signup: auto confirm unless shift (if the core helper
     -- already did it, the dialog's gone)
     if
@@ -218,12 +218,12 @@ local function PaintSignUpBtn()
 end
 -- first-seen order, so applied groups can stay put
 local posOf, nextPos = {}, 0
-local function ResultPos(ident)
-    if not posOf[ident] then
+local function ResultPos(resultID)
+    if not posOf[resultID] then
         nextPos = nextPos + 1
-        posOf[ident] = nextPos
+        posOf[resultID] = nextPos
     end
-    return posOf[ident]
+    return posOf[resultID]
 end
 local function ByPos(a, b) return ResultPos(a) < ResultPos(b) end
 
@@ -272,40 +272,40 @@ local function Collect()
     local res = SP and SP.results
     if type(res) ~= "table" then return end
     local appsFirst = mod.OwnListGet("appsFirst") ~= false
-    for _, ident in ipairs(res) do
-        if not Secret(ident) then ResultPos(ident) end
+    for _, resultID in ipairs(res) do
+        if not Secret(resultID) then ResultPos(resultID) end
     end
     local apps = C_LFGList.GetApplications() or {}
-    for _, ident in ipairs(apps) do
-        if not Secret(ident) then isApp[ident] = true end
+    for _, resultID in ipairs(apps) do
+        if not Secret(resultID) then isApp[resultID] = true end
     end
     if appsFirst then
-        for _, ident in ipairs(apps) do
-            if not Secret(ident) and not seen[ident] then
-                seen[ident] = true
-                isShown[#isShown + 1] = ident
+        for _, resultID in ipairs(apps) do
+            if not Secret(resultID) and not seen[resultID] then
+                seen[resultID] = true
+                isShown[#isShown + 1] = resultID
             end
         end
     end
-    for _, ident in ipairs(res) do
-        if not Secret(ident) and not seen[ident] then
-            seen[ident] = true
-            local pass = (isApp[ident] or not GFNS.ExtraPasses or GFNS.ExtraPasses(ident)) and true or false
-            passOf[ident] = pass
+    for _, resultID in ipairs(res) do
+        if not Secret(resultID) and not seen[resultID] then
+            seen[resultID] = true
+            local pass = (isApp[resultID] or not GFNS.ExtraPasses or GFNS.ExtraPasses(resultID)) and true or false
+            passOf[resultID] = pass
             if pass then
-                isShown[#isShown + 1] = ident
+                isShown[#isShown + 1] = resultID
             elseif dim then
-                dimmed[ident] = true
-                isShown[#isShown + 1] = ident
+                dimmed[resultID] = true
+                isShown[#isShown + 1] = resultID
             end
         end
     end
     if not appsFirst then
         -- old applications, then back in original order
-        for _, ident in ipairs(apps) do
-            if not Secret(ident) and not seen[ident] then
-                seen[ident] = true
-                isShown[#isShown + 1] = ident
+        for _, resultID in ipairs(apps) do
+            if not Secret(resultID) and not seen[resultID] then
+                seen[resultID] = true
+                isShown[#isShown + 1] = resultID
             end
         end
         table.sort(isShown, ByPos)
@@ -318,17 +318,17 @@ local function Collect()
     if field then
         sortDown, sortAppsFirst = by == "high" or by == "big", appsFirst
         wipe(sortVal)
-        for _, ident in ipairs(isShown) do
-            local details = C_LFGList.GetSearchResultInfo(ident)
+        for _, resultID in ipairs(isShown) do
+            local details = C_LFGList.GetSearchResultInfo(resultID)
             local val = IsReadableTable(details) and details[field]
-            sortVal[ident] = (type(val) == "number" and not Secret(val)) and val or 0
+            sortVal[resultID] = (type(val) == "number" and not Secret(val)) and val or 0
         end
         table.sort(isShown, BySortVal)
     end
     wipe(noteOf)
     if mod.OwnListGet("groupNotes") then
-        for _, ident in ipairs(isShown) do
-            if NoteText(C_LFGList.GetSearchResultInfo(ident)) then noteOf[ident] = true end
+        for _, resultID in ipairs(isShown) do
+            if NoteText(C_LFGList.GetSearchResultInfo(resultID)) then noteOf[resultID] = true end
         end
     end
 end
@@ -349,7 +349,7 @@ end
 -- blizzard's menu under blizzard's tag, so other add-ons' entries (raider.io's
 -- copy link and so on) still show. the owner is our row, which has resultID
 -- like blizzard's does
-local function TaggedMenu(anchor, ident, details, leader)
+local function TaggedMenu(anchor, resultID, details, leader)
     MenuUtil.CreateContextMenu(anchor, function(_, root)
         root:SetTag("MENU_LFG_FRAME_SEARCH_ENTRY")
         -- a hidden flag is never tested: the title shows the name, as the row does
@@ -381,21 +381,21 @@ local function TaggedMenu(anchor, ident, details, leader)
         end
         root:CreateButton(
             LFG_LIST_REPORT_GROUP_FOR or "Report Group",
-            function() LFGList_ReportListing(ident, leader) end
+            function() LFGList_ReportListing(resultID, leader) end
         )
         root:CreateButton(
             REPORT_GROUP_FINDER_ADVERTISEMENT or "Report Advertisement",
-            function() LFGList_ReportAdvertisement(ident) end
+            function() LFGList_ReportAdvertisement(resultID) end
         )
     end)
 end
 
-function mod.OwnListMenu(anchor, ident)
-    local details = C_LFGList.GetSearchResultInfo(ident)
+function mod.OwnListMenu(anchor, resultID)
+    local details = C_LFGList.GetSearchResultInfo(resultID)
     if not IsReadableTable(details) then return end
     local leader = details.leaderName
     if Secret(leader) then leader = nil end
-    TaggedMenu(anchor, ident, details, leader)
+    TaggedMenu(anchor, resultID, details, leader)
 end
 
 -------------------------------------------------------------------------------
@@ -423,7 +423,7 @@ local PERSON_TEX = "Interface\\AddOns\\CludesUI\\media\\icons\\cui-person.png"
 local PLAYERS_COLOR = { 0.4, 0.4, 0.42 }
 -- a count circle's border, the same as the member icons get (ring when round,
 -- border style when square)
-local function CircleEdge(profile, round, px, cr, cg, callback, texture, key)
+local function CircleEdge(profile, round, px, cr, cg, cb, texture, key)
     profile.ring:Hide()
     profile.edge:Hide()
     if px <= 0 then return end
@@ -431,12 +431,12 @@ local function CircleEdge(profile, round, px, cr, cg, callback, texture, key)
         profile.ring:ClearAllPoints()
         profile.ring:SetPoint("TOPLEFT", profile.bg, "TOPLEFT", -px, px)
         profile.ring:SetPoint("BOTTOMRIGHT", profile.bg, "BOTTOMRIGHT", px, -px)
-        profile.ring:SetColorTexture(cr, cg, callback, 1)
+        profile.ring:SetColorTexture(cr, cg, cb, 1)
         profile.ring:Show()
     else
         if profile.edge._key ~= key then
             profile.edge._key = key
-            CUI.ApplyBorderStyle(profile.edge, px, cr, cg, callback, 1, texture)
+            CUI.ApplyBorderStyle(profile.edge, px, cr, cg, cb, 1, texture)
         end
         profile.edge:Show()
     end
@@ -461,8 +461,8 @@ local G, R, Y = { 0.1, 1, 0.1 }, { 1, 0.25, 0.25 }, { 1, 0.82, 0 }
 local function Plain(text) return text and (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 -- blizzard has no delisted or failed string (its list shows Declined / Cancelled), so the fallback
 -- goes through L
-local function St(textValue, fallback, cfg)
-    return { Plain(textValue) or CludesUI.L(fallback), cfg[1], cfg[2], cfg[3] }
+local function St(text, fallback, cfg)
+    return { Plain(text) or CludesUI.L(fallback), cfg[1], cfg[2], cfg[3] }
 end
 local STATUS = {
     applied = St(LFG_LIST_PENDING, "Pending", G),
@@ -509,8 +509,8 @@ local LINE_OF = {
 }
 
 -- parent: the settings preview's, else the list's (only the list's go in rows)
-local function MakeRow(i, hostFrame)
-    local region = CreateFrame("Button", nil, hostFrame or body)
+local function MakeRow(i, parent)
+    local region = CreateFrame("Button", nil, parent or body)
     region:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     local stock = not Skinned()
     region.stock = stock
@@ -542,7 +542,7 @@ local function MakeRow(i, hostFrame)
     else
         region.hl:SetColorTexture(1, 1, 1, 0.06)
     end
-    -- the row without its note: icons and counts centre on it
+    -- the row without its note: icons and counts center on it
     region.mid = region:CreateTexture(nil, "BACKGROUND")
     region.mid:SetPoint("TOPLEFT", region, "TOPLEFT", 0, 0)
     region.mid:SetPoint("TOPRIGHT", region, "TOPRIGHT", 0, 0)
@@ -622,8 +622,8 @@ local function MakeRow(i, hostFrame)
     end)
     region.cancel:SetScript("OnClick", function(self)
         if self:GetParent().preview then return end
-        local ident = self:GetParent().resultID
-        if ident and not Secret(ident) then C_LFGList.CancelApplication(ident) end
+        local resultID = self:GetParent().resultID
+        if resultID and not Secret(resultID) then C_LFGList.CancelApplication(resultID) end
     end)
     region.status = region:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     region.status:SetJustifyH("RIGHT")
@@ -722,30 +722,30 @@ local function MakeRow(i, hostFrame)
     region.art:Hide()
     region:SetScript("OnClick", function(self, btnFrame)
         if self.preview then return end
-        local ident = self.resultID
-        if not ident or not isActive then return end
-        if btnFrame == "RightButton" then return mod.OwnListMenu(self, ident) end
-        local nowTime = GetTime()
-        if lastClickID == ident and (nowTime - lastClickTime) < 0.4 then
+        local resultID = self.resultID
+        if not resultID or not isActive then return end
+        if btnFrame == "RightButton" then return mod.OwnListMenu(self, resultID) end
+        local now = GetTime()
+        if lastClickID == resultID and (now - lastClickTime) < 0.4 then
             clickCount = clickCount + 1
         else
             clickCount = 1
         end
-        lastClickID, lastClickTime = ident, nowTime
+        lastClickID, lastClickTime = resultID, now
         local need = CLICKS_NEEDED[mod.OwnListGet("signupClicks")] or 2
         local signup = CludesUIDB and CludesUIDB.quickSignup and clickCount >= need
         -- at the app limit, cancel the oldest
-        if mod.GFCancelOldest then mod.GFCancelOldest(ident) end
+        if mod.GFCancelOldest then mod.GFCancelOldest(resultID) end
         -- same check blizzard's row click does
-        if not Selectable(ident) then return end
-        if selected ~= ident then
+        if not Selectable(resultID) then return end
+        if selected ~= resultID then
             PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-            selected = ident
+            selected = resultID
             Paint()
         end
-        if signup and SignUpState(ident) then
+        if signup and SignUpState(resultID) then
             lastClickID, clickCount = nil, 0
-            SignUp(ident)
+            SignUp(resultID)
         end
     end)
     region:SetScript("OnEnter", function(self)
@@ -759,7 +759,7 @@ local function MakeRow(i, hostFrame)
         GameTooltip:Show()
     end)
     region:SetScript("OnLeave", GameTooltip_Hide)
-    if i then rowList[i] = region end
+    if i then rows[i] = region end
     return region
 end
 
@@ -775,7 +775,7 @@ local function PlaceCount(profile, num, isz, fsz, inside)
     SetSize(profile.count, inside and math.min(fsz, math.max(6, math.floor(isz * 0.7 + 0.5))) or fsz)
     profile.count:SetText(num)
     profile.count:ClearAllPoints()
-    -- a box even on both sides of the circle, the text centred in it
+    -- a box even on both sides of the circle, the text centered in it
     if inside then
         profile.icon:Hide()
         profile.count:SetPoint("LEFT", profile.bg, "LEFT", -isz, 0)
@@ -913,23 +913,23 @@ end
 -- where a row reads its group from: the game's results, or the settings
 -- preview's sample groups
 local LIVE = {
-    info = function(ident) return C_LFGList.GetSearchResultInfo(ident) end,
+    info = function(resultID) return C_LFGList.GetSearchResultInfo(resultID) end,
     activity = function(act) return C_LFGList.GetActivityInfoTable(act) end,
-    player = function(ident, key) return C_LFGList.GetSearchResultPlayerInfo(ident, key) end,
-    counts = function(ident) return C_LFGList.GetSearchResultMemberCounts(ident) end,
+    player = function(resultID, key) return C_LFGList.GetSearchResultPlayerInfo(resultID, key) end,
+    counts = function(resultID) return C_LFGList.GetSearchResultMemberCounts(resultID) end,
     appStatus = AppStatus,
     signedAt = SignedUpAt,
-    nameColor = function(ident, details, ai)
-        if mod.GFNameColor then return mod.GFNameColor(ident, details, ai) end
+    nameColor = function(resultID, details, ai)
+        if mod.GFNameColor then return mod.GFNameColor(resultID, details, ai) end
     end,
-    region = function(ident)
-        if mod.RegionTagOf then return mod.RegionTagOf(ident) end
+    region = function(resultID)
+        if mod.RegionTagOf then return mod.RegionTagOf(resultID) end
     end,
-    art = function(ident) return mod.RowArtFor and mod.RowArtFor(ident) end,
+    art = function(resultID) return mod.RowArtFor and mod.RowArtFor(resultID) end,
 }
 
 -- line three: playstyle | region | time since you signed up
-local function LineThree(region, ident, details, source)
+local function LineThree(region, resultID, details, source)
     local parts = region.line3
     for i = 1, #parts do
         parts[i]:Hide()
@@ -944,7 +944,7 @@ local function LineThree(region, ident, details, source)
         style = _G["GROUP_FINDER_GENERAL_PLAYSTYLE" .. ps] or ""
     end
     local tag, tr, tg, tb, flag
-    tag, tr, tg, tb, flag = source.region(ident)
+    tag, tr, tg, tb, flag = source.region(resultID)
     if style ~= "" then
         region.style:SetText(style)
         Put(region, region.style)
@@ -961,7 +961,7 @@ local function LineThree(region, ident, details, source)
             Put(region, region.flag, 4)
         end
     end
-    local at = source.signedAt(ident)
+    local at = source.signedAt(resultID)
     if at then
         if region.l3prev then Put(region, region.sep3, 4) end
         region.timer:SetText(TimeLeft(at))
@@ -970,10 +970,10 @@ local function LineThree(region, ident, details, source)
     end
 end
 
-local function Fill(region, ident, source)
+local function Fill(region, resultID, source)
     source = source or LIVE
-    region.resultID = ident
-    local details = source.info(ident)
+    region.resultID = resultID
+    local details = source.info(resultID)
     if not IsReadableTable(details) then
         region:Hide()
         return
@@ -986,7 +986,7 @@ local function Fill(region, ident, source)
     if not IsReadableTable(ai) then ai = nil end
     -- colored group names
     local nr, ng, nb
-    nr, ng, nb = source.nameColor(ident, details, ai) -- "and" would drop g and b
+    nr, ng, nb = source.nameColor(resultID, details, ai) -- "and" would drop g and b
     if not nr then
         nr, ng, nb = FriendColor(details)
     end
@@ -1012,7 +1012,7 @@ local function Fill(region, ident, source)
     end
     region.note:SetShown(note and true or false)
     -- signed up: the cancel square sits left of the text, which moves over for it
-    local appStatus = source.appStatus(ident)
+    local appStatus = source.appStatus(resultID)
     local canCancel = appStatus == "applied"
     local x0 = region.pad or 6
     region.cancel:ClearAllPoints()
@@ -1043,17 +1043,17 @@ local function Fill(region, ident, source)
         region.short:Hide()
         region.name:SetPoint("TOPLEFT", region, "TOPLEFT", x0, -(region.lineY and region.lineY[1] or 0))
     end
-    LineThree(region, ident, details, source)
+    LineThree(region, resultID, details, source)
     local Opt = mod.GFOpt or function() return true end
     local score = details.leaderOverallDungeonScore
     if Opt("leaderRating") and type(score) == "number" and not Secret(score) and score > 0 then
         -- raider.io or game colors
-        local cr, cg, callback = 1, 1, 1
+        local cr, cg, cb = 1, 1, 1
         if mod.GFRatingColor then
-            cr, cg, callback = mod.GFRatingColor(score)
+            cr, cg, cb = mod.GFRatingColor(score)
         end
         region.score:SetText(score)
-        region.score:SetTextColor(cr, cg, callback)
+        region.score:SetTextColor(cr, cg, cb)
     else
         region.score:SetText("")
     end
@@ -1088,7 +1088,7 @@ local function Fill(region, ident, source)
     region.under:SetShown(enabled and not rowFx)
     region.stat:SetShown(rowFx)
     -- row art
-    local art = source.art(ident)
+    local art = source.art(resultID)
     if art and mod.ROW_ART then
         local wid = region:GetWidth() or 0
         region.art:SetTexture(art)
@@ -1107,7 +1107,7 @@ local function Fill(region, ident, source)
     local n = details.numMembers
     if type(n) == "number" and not Secret(n) then
         for k = 1, n do
-            local p = source.player(ident, k)
+            local p = source.player(resultID, k)
             if IsReadableTable(p) and p.classFilename and not Secret(p.classFilename) then
                 local specInfo = p.specName
                 if Secret(specInfo) then specInfo = nil end
@@ -1132,13 +1132,13 @@ local function Fill(region, ident, source)
     local needs = region.needs
     wipe(needs)
     if mod.OwnListGet("missingIcons") ~= "none" and mode == "icons" and cap == 5 then
-        local counts = source.counts(ident)
+        local counts = source.counts(resultID)
         if IsReadableTable(counts) then
             for i = 1, #RR_ROLES do
                 local role = RR_ROLES[i]
-                local leftX = counts[REMAINING[role]]
-                if type(leftX) == "number" and not Secret(leftX) then
-                    for _ = 1, leftX do
+                local remaining = counts[REMAINING[role]]
+                if type(remaining) == "number" and not Secret(remaining) then
+                    for _ = 1, remaining do
                         needs[#needs + 1] = role
                     end
                 end
@@ -1230,7 +1230,7 @@ local function Fill(region, ident, source)
             nextNeed = nextNeed + 1
             local needTex = need and not blizzMissing and mod.RoleIconTex and mod.RoleIconTex(need)
             if need and blizzMissing then
-                -- blizzard style: small grey mark
+                -- blizzard style: small gray mark
                 t:Hide()
                 role:SetAtlas(NEED_ATLAS[need])
                 role:SetDesaturated(true)
@@ -1252,7 +1252,7 @@ local function Fill(region, ident, source)
         end
     end
     -- raid role counts, rating to their left
-    local counts = mode == "counts" and source.counts(ident)
+    local counts = mode == "counts" and source.counts(resultID)
     if not IsReadableTable(counts) then counts = nil end
     local ellIcons = mod.OwnListGet("missingIcons") == "cludes"
     local round = mod.OwnListGet("iconShape") ~= "square"
@@ -1260,7 +1260,7 @@ local function Fill(region, ident, source)
     local posX = -(region.pad or 6) - (round and bpx or 0)
     local isz = region.icons[1]:GetWidth() or 16
     local fsz = mod.OwnListSize("scoreSize")
-    -- a number above a centred circle needs its height on top: else it goes on the circle
+    -- a number above a centered circle needs its height on top: else it goes on the circle
     local inside = (region.layH or isz) < isz + 2 * (fsz + 1)
     for k = 3, 1, -1 do
         local p = region.rr[k]
@@ -1299,7 +1299,7 @@ local function Fill(region, ident, source)
             p.edge:Hide()
         end
     end
-    -- player count: a grey circle with a person, the number above, like the role counts
+    -- player count: a gray circle with a person, the number above, like the role counts
     local players = mode == "players" and n
     local pc = region.rr[4]
     if type(players) == "number" and not Secret(players) then
@@ -1339,12 +1339,12 @@ local function Fill(region, ident, source)
         region.score:SetPoint("RIGHT", region.mid, "RIGHT", region.scoreX or -6, 0)
     end
     if region.stock then
-        region.sel:SetShown(selected == ident)
+        region.sel:SetShown(selected == resultID)
     else
         local ar, ag, ab = Accent()
-        region.sel:SetColorTexture(ar, ag, ab, selected == ident and 0.18 or 0)
+        region.sel:SetColorTexture(ar, ag, ab, selected == resultID and 0.18 or 0)
     end
-    if dimmed[ident] then
+    if dimmed[resultID] then
         region:SetAlpha(0.35)
     else
         region:SetAlpha((st and st ~= STATUS.applied and st ~= STATUS.invited) and 0.5 or 1)
@@ -1460,9 +1460,9 @@ local PV = {
 }
 local PV_IDS = { "pv1", "pv2", "pv3", "pv4", "pv5", "pv6" }
 local PV_ACT = {} -- activity id -> group id
-for i, ident in ipairs(PV_IDS) do
-    PV[ident].act = i
-    PV_ACT[i] = ident
+for i, resultID in ipairs(PV_IDS) do
+    PV[resultID].act = i
+    PV_ACT[i] = resultID
 end
 local pv = { dungeons = {} }
 
@@ -1524,8 +1524,8 @@ local function PvCounts(g)
 end
 
 local PREVIEW = {
-    info = function(ident)
-        local g = PV[ident]
+    info = function(resultID)
+        local g = PV[resultID]
         return {
             name = g.name,
             comment = g.note or "",
@@ -1540,12 +1540,12 @@ local PREVIEW = {
         local g = PV[PV_ACT[act]]
         local DT = Enum.LFGListDisplayType
         if g.dungeon then
-            local skinData = PvDungeon(g.dungeon)
+            local dungeon = PvDungeon(g.dungeon)
             return {
-                fullName = skinData.full,
+                fullName = dungeon.full,
                 maxNumPlayers = 5,
                 displayType = DT and DT.RoleEnumerate,
-                mapID = skinData.mapID,
+                mapID = dungeon.mapID,
             }
         end
         return {
@@ -1554,29 +1554,29 @@ local PREVIEW = {
             displayType = DT and DT.RoleCount,
         }
     end,
-    player = function(ident, key)
-        local cfg = PV[ident].specs[key]
+    player = function(resultID, key)
+        local cfg = PV[resultID].specs[key]
         if not cfg then return nil end
         local _, specInfo, _, _, role, cls = GetSpecializationInfoByID(cfg[1])
         return { classFilename = cls, specName = specInfo, assignedRole = role, isLeader = cfg[2] or false }
     end,
-    counts = function(ident) return PvCounts(PV[ident]) end,
-    appStatus = function(ident) return PV[ident].applied and "applied" or "none" end,
-    signedAt = function(ident)
-        if PV[ident].applied then return GetTime() - 95 end
+    counts = function(resultID) return PvCounts(PV[resultID]) end,
+    appStatus = function(resultID) return PV[resultID].applied and "applied" or "none" end,
+    signedAt = function(resultID)
+        if PV[resultID].applied then return GetTime() - 95 end
     end,
     -- the first group reads as new
-    nameColor = function(ident)
-        if PV[ident].new and GFNS.Cfg and GFNS.Cfg().nameColors == true then return 0.3, 1, 0.3 end
+    nameColor = function(resultID)
+        if PV[resultID].new and GFNS.Cfg and GFNS.Cfg().nameColors == true then return 0.3, 1, 0.3 end
     end,
     -- your own realm's tag
     region = function()
         if mod.RegionTagOfName then return mod.RegionTagOfName(UnitName("player")) end
     end,
-    art = function(ident)
-        local g = PV[ident]
-        local skinData = g.dungeon and PvDungeon(g.dungeon)
-        return skinData and skinData.mapID and mod.RowArtForMap and mod.RowArtForMap(skinData.mapID)
+    art = function(resultID)
+        local g = PV[resultID]
+        local dungeon = g.dungeon and PvDungeon(g.dungeon)
+        return dungeon and dungeon.mapID and mod.RowArtForMap and mod.RowArtForMap(dungeon.mapID)
     end,
 }
 
@@ -1600,16 +1600,16 @@ local function PvFit()
     local nH = NoteHeight()
     -- the heights first: the scroll stops at the last group
     local sum = -GAP
-    for i, ident in ipairs(PV_IDS) do
+    for i, resultID in ipairs(PV_IDS) do
         local region = pv.rows[i]
-        region.noteRoom = NoteText(PREVIEW.info(ident)) and true or nil
+        region.noteRoom = NoteText(PREVIEW.info(resultID)) and true or nil
         region.pvH = hgt + (region.noteRoom and nH or 0)
         sum = sum + region.pvH + GAP
     end
     pv.maxScroll = math.max(0, sum - PV_VIEW_H)
     pv.scroll = math.max(0, math.min(pv.scroll or 0, pv.maxScroll))
     local posY = -pv.scroll
-    for i, ident in ipairs(PV_IDS) do
+    for i, resultID in ipairs(PV_IDS) do
         local region = pv.rows[i]
         local rh = region.pvH
         -- rows outside the window aren't drawn at all
@@ -1619,7 +1619,7 @@ local function PvFit()
             region:SetPoint("TOPLEFT", view, "TOPLEFT", 0, -posY)
             region.layH = nil -- every paint lays out again
             Layout(region, hgt)
-            Fill(region, ident, PREVIEW)
+            Fill(region, resultID, PREVIEW)
             region:Show()
         else
             region.resultID = nil
@@ -1664,9 +1664,9 @@ local PV_ROSTER = CludesUI.PREVIEW_ROSTER
 
 mod.PreviewRoster = PV_ROSTER -- the applicant preview's names too
 
-local function PvPlayers(ident)
+local function PvPlayers(resultID)
     local entries, used = {}, {}
-    local start = (PV[ident].act - 1) * 3 -- groups lead with different names
+    local start = (PV[resultID].act - 1) * 3 -- groups lead with different names
     local function Take(cls)
         for pass = 1, 2 do
             for i = 0, #PV_ROSTER - 1 do
@@ -1679,7 +1679,7 @@ local function PvPlayers(ident)
             end
         end
     end
-    for _, spec in ipairs(PV[ident].specs) do
+    for _, spec in ipairs(PV[resultID].specs) do
         local _, specInfo, _, _, role, cls, className = GetSpecializationInfoByID(spec[1])
         if cls then
             entries[#entries + 1] = {
@@ -1697,13 +1697,13 @@ end
 
 -- a group tooltip from the sample data, its member lines as the list adds them
 function mod.OwnListPreviewTip(region)
-    local ident = region.resultID
-    if not ident then return end
-    local details = PREVIEW.info(ident)
+    local resultID = region.resultID
+    if not resultID then return end
+    local details = PREVIEW.info(resultID)
     local ai = PREVIEW.activity(details.activityIDs[1])
     local DT = Enum.LFGListDisplayType
     local enumerate = DT and ai.displayType == DT.RoleEnumerate
-    local players = PvPlayers(ident)
+    local players = PvPlayers(resultID)
     local tipText = GameTooltip
     tipText:SetOwner(region, "ANCHOR_RIGHT", 25, 0)
     tipText:SetText(details.name, 1, 1, 1, 1, true)
@@ -1724,11 +1724,11 @@ function mod.OwnListPreviewTip(region)
     local leader = players[1] and players[1].name
     if leader then tipText:AddLine(string.format(LFG_LIST_TOOLTIP_LEADER or "Leader: %s", leader)) end
     local score = details.leaderOverallDungeonScore
-    local colour = C_ChallengeMode.GetDungeonScoreRarityColor
+    local rarityColor = C_ChallengeMode.GetDungeonScoreRarityColor
         and C_ChallengeMode.GetDungeonScoreRarityColor(score)
-    local scoreText = colour and colour:WrapTextInColorCode(score) or tostring(score)
+    local scoreText = rarityColor and rarityColor:WrapTextInColorCode(score) or tostring(score)
     tipText:AddLine(string.format(DUNGEON_SCORE_LEADER or "Leader's Mythic+ Rating: %s", scoreText))
-    tipText:AddLine(string.format(LFG_LIST_TOOLTIP_AGE or "Created %s ago", SecondsToTime(PV[ident].age)))
+    tipText:AddLine(string.format(LFG_LIST_TOOLTIP_AGE or "Created %s ago", SecondsToTime(PV[resultID].age)))
     tipText:AddLine(" ")
     if enumerate then
         local roleName = { TANK = TANK, HEALER = HEALER, DAMAGER = DAMAGER }
@@ -1746,7 +1746,7 @@ function mod.OwnListPreviewTip(region)
             )
         end
     else
-        local n = PREVIEW.counts(ident)
+        local n = PREVIEW.counts(resultID)
         tipText:AddLine(
             string.format(
                 LFG_LIST_TOOLTIP_MEMBERS or "Members: %d (%d/%d/%d)",
@@ -1869,8 +1869,8 @@ local function SyncTicker()
     if not ticker then return end
     local any = false
     if isActive then
-        for i = 1, #rowList do
-            local row = rowList[i]
+        for i = 1, #rows do
+            local row = rows[i]
             if row.signedAt and row:IsShown() then
                 any = true
                 break
@@ -1903,19 +1903,19 @@ function Paint() -- forward-declared up top
         local posY = tops[position] - scrollPx
         if posY >= height then break end
         used = used + 1
-        local row = rowList[used] or MakeRow(used)
-        local ident = isShown[position]
-        row.noteRoom = noteOf[ident]
+        local row = rows[used] or MakeRow(used)
+        local resultID = isShown[position]
+        row.noteRoom = noteOf[resultID]
         row:ClearAllPoints()
         row:SetPoint("TOPLEFT", body, "TOPLEFT", 0, -posY)
         row:SetPoint("TOPRIGHT", body, "TOPRIGHT", 0, -posY)
         row:SetHeight(hgt + (row.noteRoom and nH or 0))
         Layout(row, hgt)
-        Fill(row, ident)
+        Fill(row, resultID)
     end
-    for i = used + 1, #rowList do
-        rowList[i].resultID = nil
-        rowList[i]:Hide()
+    for i = used + 1, #rows do
+        rows[i].resultID = nil
+        rows[i]:Hide()
     end
     PaintSignUpBtn()
     SyncTicker()
@@ -1952,23 +1952,23 @@ local function HoldHidden(frame, a)
 end
 
 -- a hidden sign up status (keys, encounters): our rows couldn't tell if a group can be picked
-local function AppSecret(ident)
-    local _, status, pending = C_LFGList.GetApplicationInfo(ident)
+local function AppSecret(resultID)
+    local _, status, pending = C_LFGList.GetApplicationInfo(resultID)
     return Secret(status) or Secret(pending)
 end
 
 -- one result's secrecy, as AnySecret reads the whole list
-local function ResultSecret(ident)
-    if Secret(ident) or AppSecret(ident) then return true end
-    local details = C_LFGList.GetSearchResultInfo(ident)
+local function ResultSecret(resultID)
+    if Secret(resultID) or AppSecret(resultID) then return true end
+    local details = C_LFGList.GetSearchResultInfo(resultID)
     return details ~= nil
         and (not IsReadableTable(details) or Secret(details.activityIDs) or Secret(details.isDelisted))
 end
 
-local function RowFor(ident)
-    for i = 1, #rowList do
-        local row = rowList[i]
-        if row.resultID == ident and row:IsShown() then return row end
+local function RowFor(resultID)
+    for i = 1, #rows do
+        local row = rows[i]
+        if row.resultID == resultID and row:IsShown() then return row end
     end
 end
 
@@ -1992,15 +1992,15 @@ local function Flush()
     end
     if not full then
         local notesOn = mod.OwnListGet("groupNotes")
-        for ident in pairs(dirty) do
-            if ResultSecret(ident) then
+        for resultID in pairs(dirty) do
+            if ResultSecret(resultID) then
                 full = true
                 break
             end
-            local was = passOf[ident]
+            local was = passOf[resultID]
             -- a group outside the last collect is not on our list
-            if was ~= nil and not isApp[ident] then
-                local pass = (not GFNS.ExtraPasses or GFNS.ExtraPasses(ident)) and true or false
+            if was ~= nil and not isApp[resultID] then
+                local pass = (not GFNS.ExtraPasses or GFNS.ExtraPasses(resultID)) and true or false
                 if pass ~= was then
                     full = true
                     break
@@ -2009,8 +2009,8 @@ local function Flush()
             -- a listed group's note came or went: its row is a line taller or shorter
             if
                 notesOn
-                and (isApp[ident] or was == true or dimmed[ident])
-                and (NoteText(C_LFGList.GetSearchResultInfo(ident)) ~= nil) ~= (noteOf[ident] == true)
+                and (isApp[resultID] or was == true or dimmed[resultID])
+                and (NoteText(C_LFGList.GetSearchResultInfo(resultID)) ~= nil) ~= (noteOf[resultID] == true)
             then
                 full = true
                 break
@@ -2022,9 +2022,9 @@ local function Flush()
         mod.OwnListRefresh()
         return
     end
-    for ident in pairs(dirty) do
-        local region = RowFor(ident)
-        if region then Fill(region, ident) end
+    for resultID in pairs(dirty) do
+        local region = RowFor(resultID)
+        if region then Fill(region, resultID) end
     end
     wipe(dirty)
     PaintSignUpBtn()
@@ -2115,8 +2115,8 @@ local function Build()
         tick = tick + elapsed
         if tick < 1 then return end
         tick = 0
-        for i = 1, #rowList do
-            local row = rowList[i]
+        for i = 1, #rows do
+            local row = rows[i]
             if row.signedAt and row:IsShown() then row.timer:SetText(TimeLeft(row.signedAt)) end
         end
     end)
@@ -2124,11 +2124,11 @@ local function Build()
     flusher = CreateFrame("Frame")
     flusher:Hide()
     flusher:SetScript("OnUpdate", Flush)
-    widget:SetScript("OnEvent", function(_, evt, ident)
+    widget:SetScript("OnEvent", function(_, evt, resultID)
         if evt == "LFG_LIST_SEARCH_RESULT_UPDATED" then
             -- one group changed; a result can also go secret mid-list
-            if type(ident) == "number" and not Secret(ident) then
-                dirty[ident] = true
+            if type(resultID) == "number" and not Secret(resultID) then
+                dirty[resultID] = true
             else
                 fullDirty = true
             end
@@ -2147,9 +2147,9 @@ end
 function AnySecret()
     local res = SP and SP.results
     if type(res) ~= "table" then return false end
-    for _, ident in ipairs(res) do
-        if Secret(ident) or AppSecret(ident) then return true end
-        local details = C_LFGList.GetSearchResultInfo(ident)
+    for _, resultID in ipairs(res) do
+        if Secret(resultID) or AppSecret(resultID) then return true end
+        local details = C_LFGList.GetSearchResultInfo(resultID)
         if
             details and (not IsReadableTable(details) or Secret(details.activityIDs) or Secret(details.isDelisted))
         then
@@ -2170,7 +2170,7 @@ function mod.OwnListRefresh()
     if not widget then return end
     local category = SP.categoryID
     -- the results are walked for secrecy only where our list could show
-    local nowTime = (
+    local now = (
         wanted
         and SP:IsVisible()
         and OURS[category]
@@ -2178,8 +2178,8 @@ function mod.OwnListRefresh()
     )
             and true
         or false
-    if nowTime ~= isActive then
-        isActive = nowTime
+    if now ~= isActive then
+        isActive = now
         local a = isActive and 0 or 1
         guard = true
         SP.ScrollBox:SetAlpha(a)

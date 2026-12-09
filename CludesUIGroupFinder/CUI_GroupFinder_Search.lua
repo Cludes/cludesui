@@ -16,7 +16,7 @@ local MEDIA = "Interface\\AddOns\\CludesUI\\media\\icons\\"
 local COG_TEX = CludesUI.COGS_ICON -- the inline cogs' icon
 local X_TEX = MEDIA .. "cui-close.png"
 
-local ROW1_Y = -42 -- row 1 centre
+local ROW1_Y = -42 -- row 1 center
 local ROW1_H = 24
 local BTN = 28 -- row 2 square size (layout resizes it)
 local DIFF_W = 110
@@ -30,7 +30,7 @@ local CD_FAILED = 6
 local FFD = setmetatable({}, { __mode = "k" })
 -- shared helpers (lua 5.1 caps a chunk at 200 locals).
 local Finder = {}
--- grey for our white glyphs
+-- gray for our white glyphs
 Finder.GLYPH = 0.78
 -- dimmed tooltip lines, gold bountiful line
 Finder.DIM_HEX = CUI.HexColor(0.7, 0.7, 0.7)
@@ -39,23 +39,23 @@ Finder.GOLD_HEX = CUI.HexColor(GOLD_R, GOLD_G, GOLD_B)
 Finder.EMPTY = {}
 -- plain tooltip, extra lines dimmed
 function Finder.Tip(ownerFrame, title, ...)
-    local textValue = title
+    local text = title
     for index = 1, select("#", ...) do
         local line = select(index, ...)
         if line then
             if line:sub(1, 2) == "|c" then
-                textValue = textValue .. "\n" .. line
+                text = text .. "\n" .. line
             else
-                textValue = textValue .. "\n" .. Finder.DIM_HEX .. line .. "|r"
+                text = text .. "\n" .. Finder.DIM_HEX .. line .. "|r"
             end
         end
     end
     Finder.tipOwner = ownerFrame
-    CUI.ShowWidgetTooltip(ownerFrame, textValue)
+    CUI.ShowWidgetTooltip(ownerFrame, text)
 end
-function Finder.ClassLine(classFile, textValue)
+function Finder.ClassLine(classFile, text)
     local color = C_ClassColor and C_ClassColor.GetClassColor and C_ClassColor.GetClassColor(classFile)
-    return color and color:WrapTextInColorCode(textValue) or textValue
+    return color and color:WrapTextInColorCode(text) or text
 end
 function Finder.Untip()
     Finder.tipOwner = nil
@@ -124,7 +124,7 @@ function Finder.SkinOn()
 end
 mod.SkinOn = Finder.SkinOn
 local function ThemeBorder()
-    if not Finder.SkinOn() then return 0.38, 0.38, 0.38, 1 end -- blizzard's search box grey
+    if not Finder.SkinOn() then return 0.38, 0.38, 0.38, 1 end -- blizzard's search box gray
     local S = WindowSkin()
     local T = S and S.Theme
     if T and T.brdR then return T.brdR, T.brdG, T.brdB, T.brdA end
@@ -231,16 +231,16 @@ end
 local function DungeonsDefault(frame)
     local acts = frame.activities or {}
     if #acts == 0 or not dungeons then return true end
-    for _, skinData in ipairs(dungeons) do
-        if not Contains(acts, skinData.groupID) then return false end
+    for _, dungeon in ipairs(dungeons) do
+        if not Contains(acts, dungeon.groupID) then return false end
     end
     return true
 end
 
 local function DiffAllOrNone(frame)
     local count = 0
-    for _, skinData in ipairs(DIFFS) do
-        if frame[skinData.key] then count = count + 1 end
+    for _, diff in ipairs(DIFFS) do
+        if frame[diff.key] then count = count + 1 end
     end
     return count == 0 or count == #DIFFS, count
 end
@@ -283,8 +283,8 @@ local function Widen(frame)
     frame.minimumRating = 0
     frame.hasTank, frame.hasHealer = false, false
     frame.needsTank, frame.needsHealer, frame.needsDamage, frame.needsMyClass = false, false, false, false
-    for _, skinData in ipairs(DIFFS) do
-        frame[skinData.key] = true
+    for _, diff in ipairs(DIFFS) do
+        frame[diff.key] = true
     end
     for index = 1, 4 do
         frame["generalPlaystyle" .. index] = true
@@ -371,21 +371,21 @@ local function SetDifficulty(filterKey, isOn)
     local frame = Finder.GetFilter()
     local _, n = DiffAllOrNone(frame)
     if n == 0 then
-        for _, skinData in ipairs(DIFFS) do
-            frame[skinData.key] = true
+        for _, diff in ipairs(DIFFS) do
+            frame[diff.key] = true
         end
     end
     if filterKey then
         frame[filterKey] = isOn
     else
-        for _, skinData in ipairs(DIFFS) do
-            frame[skinData.key] = true
+        for _, diff in ipairs(DIFFS) do
+            frame[diff.key] = true
         end
     end
     local _, after = DiffAllOrNone(frame)
     if after == 0 then
-        for _, skinData in ipairs(DIFFS) do
-            frame[skinData.key] = true
+        for _, diff in ipairs(DIFFS) do
+            frame[diff.key] = true
         end
     end
     Apply(frame)
@@ -409,8 +409,8 @@ local function RegionFilterActive()
     local region = RegionsAvailable() and ChosenRegions()
     if not region then return false end
     local count = 0
-    for _, skinData in ipairs(Regions()) do
-        if region[skinData.key] then count = count + 1 end
+    for _, regionInfo in ipairs(Regions()) do
+        if region[regionInfo.key] then count = count + 1 end
     end
     return count > 0 and count < #Regions()
 end
@@ -549,18 +549,18 @@ function Finder.ScanZone(POI, mapID, season)
     return #pins > 0
 end
 local function ScanBountiful()
-    local nowTime = GetTime()
-    if Finder.bountifulScanAt and nowTime - Finder.bountifulScanAt < 60 then return end
+    local now = GetTime()
+    if Finder.bountifulScanAt and now - Finder.bountifulScanAt < 60 then return end
     local POI, MAP = C_AreaPoiInfo, C_Map
     if not (POI and POI.GetDelvesForMap and POI.GetAreaPOIInfo and MAP and MAP.GetMapChildrenInfo) then
         return
     end
     local season = {}
-    for _, skinData in ipairs(delves or {}) do
-        season[skinData.name] = true
+    for _, delve in ipairs(delves or {}) do
+        season[delve.name] = true
     end
     if not next(season) then return end
-    Finder.bountifulScanAt = nowTime
+    Finder.bountifulScanAt = now
     wipe(bountiful)
     if Finder.delveZones then
         for _, mapID in ipairs(Finder.delveZones) do
@@ -601,12 +601,12 @@ end
 local function DelveKeep(details)
     local acts = details and details.activityIDs
     local activity = type(acts) == "table" and not SecretVal(acts) and acts[1]
-    local skinData = activity and not SecretVal(activity) and delveByActivity and delveByActivity[activity]
-    if not skinData then return true end
+    local delve = activity and not SecretVal(activity) and delveByActivity and delveByActivity[activity]
+    if not delve then return true end
     local chosen = ChosenDelves()
-    if chosen and not chosen[skinData.groupID] then return false end
+    if chosen and not chosen[delve.groupID] then return false end
     local tiers = PickedTiers()
-    if tiers and skinData.tier and not tiers[skinData.tier] then return false end
+    if tiers and delve.tier and not tiers[delve.tier] then return false end
     return true
 end
 
@@ -825,8 +825,8 @@ local function PickedRaidDiffs()
     local tbl = FinderCfg().raidDiffs
     if type(tbl) ~= "table" then return nil, 0 end
     local count = 0
-    for _, skinData in ipairs(RAID_DIFFS_MENU) do
-        if tbl[skinData.key] then count = count + 1 end
+    for _, diff in ipairs(RAID_DIFFS_MENU) do
+        if tbl[diff.key] then count = count + 1 end
     end
     return (count > 0 and count < #RAID_DIFFS_MENU) and tbl or nil, count
 end
@@ -1003,8 +1003,8 @@ function Finder.ExtraFilterActive()
 end
 
 -- info: the result's readable info, or false when it has none.
-function Finder.IsDeclinedResult(ident, details)
-    local _, status = C_LFGList.GetApplicationInfo(ident)
+function Finder.IsDeclinedResult(resultID, details)
+    local _, status = C_LFGList.GetApplicationInfo(resultID)
     if SecretVal(status) then return false end
     if status == "declined" or status == "declined_full" or status == "declined_delisted" then return true end
     local unitGuid = details and details.partyGUID
@@ -1028,16 +1028,16 @@ function Finder.PartyNeeds(need)
     return need
 end
 
-function Finder.ExtraKeep(ident, details, need)
+function Finder.ExtraKeep(resultID, details, need)
     local cfg = FinderCfg()
-    if cfg.notDeclined and Finder.IsDeclinedResult(ident, details) then return false end
-    local counts = C_LFGList.GetSearchResultMemberCounts(ident)
+    if cfg.notDeclined and Finder.IsDeclinedResult(resultID, details) then return false end
+    local counts = C_LFGList.GetSearchResultMemberCounts(resultID)
     if type(counts) == "table" and not SecretVal(counts) then
         local num = Finder.Num
         if cfg.partyFit and need then
             for roleName, n in pairs(need) do
-                local leftX = num(counts, Finder.REMAINING[roleName])
-                if leftX and leftX < n then return false end
+                local remaining = num(counts, Finder.REMAINING[roleName])
+                if remaining and remaining < n then return false end
             end
         end
         -- match any role
@@ -1060,16 +1060,16 @@ function Finder.ExtraKeep(ident, details, need)
         if anySet and not anyHit then return false end
     end
     -- the expressions box
-    if mod.ExtraExprKeep and not mod.ExtraExprKeep(ident, details) then return false end
+    if mod.ExtraExprKeep and not mod.ExtraExprKeep(resultID, details) then return false end
     -- has / missing bloodlust, battle res and your class
     if mod.ExtraClassKeep then
-        if not mod.ExtraClassKeep(ident, details, cfg, SP and SP.categoryID == RAIDS) then return false end
+        if not mod.ExtraClassKeep(resultID, details, cfg, SP and SP.categoryID == RAIDS) then return false end
     elseif cfg.hasLust or cfg.hasBrez then
         local n = details and details.numMembers
         if type(n) == "number" and not SecretVal(n) then
             local lust, brez = false, false
             for index = 1, n do
-                local p = C_LFGList.GetSearchResultPlayerInfo(ident, index)
+                local p = C_LFGList.GetSearchResultPlayerInfo(resultID, index)
                 local cls = p and p.classFilename
                 if cls and not SecretVal(cls) then
                     if Finder.LUST_CLASSES[cls] then lust = true end
@@ -1099,10 +1099,10 @@ end
 Finder.pass = { needT = { TANK = 0, HEALER = 0, DAMAGER = 0 } }
 function Finder.Pass()
     local P = Finder.pass
-    local nowTime = GetTime()
+    local now = GetTime()
     local res = SP and SP.results
-    if P.at == nowTime and P.res == res then return P end
-    P.at, P.res = nowTime, res
+    if P.at == now and P.res == res then return P end
+    P.at, P.res = now, res
     P.secret = Finder.ResultsSecret()
     P.regions = RegionFilterActive()
     P.delveOn = DelveFilterActive()
@@ -1132,7 +1132,7 @@ function Finder.DimActive()
 end
 
 -- blizzard's search would have done this if it wasn't wide
-function Finder.DimKeep(ident, details)
+function Finder.DimKeep(resultID, details)
     local p = FinderCfg().dimPicks
     if not details then return true end
     local acts = details.activityIDs
@@ -1167,7 +1167,7 @@ function Finder.DimKeep(ident, details)
         return false
     end
     if DungeonRolesSet(p) then
-        local counts = C_LFGList.GetSearchResultMemberCounts(ident)
+        local counts = C_LFGList.GetSearchResultMemberCounts(resultID)
         if type(counts) == "table" and not SecretVal(counts) then
             local num = Finder.Num
             if p.hasTank and (num(counts, "TANK") or 1) < 1 then return false end
@@ -1180,7 +1180,7 @@ function Finder.DimKeep(ident, details)
             local _, mine = UnitClass("player")
             local n = details.numMembers
             for index = 1, (type(n) == "number" and not SecretVal(n)) and n or 0 do
-                local member = C_LFGList.GetSearchResultPlayerInfo(ident, index)
+                local member = C_LFGList.GetSearchResultPlayerInfo(resultID, index)
                 local cls = member and member.classFilename
                 if cls and not SecretVal(cls) and cls == mine then return false end
             end
@@ -1216,37 +1216,37 @@ end
 
 -- does a group pass the client-side filters? info: readable info, false if none,
 -- nil to fetch it
-function Finder.PassesFilters(ident, details)
+function Finder.PassesFilters(resultID, details)
     local P = Finder.Pass()
     if not SP or P.secret or not P.any then return true end
     local cfg = FinderCfg()
-    local _, appStatus = C_LFGList.GetApplicationInfo(ident)
+    local _, appStatus = C_LFGList.GetApplicationInfo(resultID)
     if SecretVal(appStatus) then return true end
-    if details == nil then details = ResultInfo(ident) or false end
+    if details == nil then details = ResultInfo(resultID) or false end
     if appStatus and appStatus ~= "none" then
         -- applied groups stay lit, unless declined with not declined on.
-        return not (P.extraOn and cfg.notDeclined and Finder.IsDeclinedResult(ident, details))
+        return not (P.extraOn and cfg.notDeclined and Finder.IsDeclinedResult(resultID, details))
     end
-    if P.dimOn and not Finder.DimKeep(ident, details) then return false end
+    if P.dimOn and not Finder.DimKeep(resultID, details) then return false end
     if P.regions then
         local regionFrame = LeaderRegion(details)
         if regionFrame ~= nil and not ChosenRegions()[regionFrame] then return false end
     end
     if P.delveOn and not DelveKeep(details) then return false end
-    if P.bossOn and not BossKeep(ident, details) then return false end
-    if P.raidOn and not RaidListKeep(ident, details) then return false end
-    if P.extraOn and not Finder.ExtraKeep(ident, details, P.need) then return false end
+    if P.bossOn and not BossKeep(resultID, details) then return false end
+    if P.raidOn and not RaidListKeep(resultID, details) then return false end
+    if P.extraOn and not Finder.ExtraKeep(resultID, details, P.need) then return false end
     return true
 end
 
 -- read-only filter checks for our results list
-mod.ExtraPasses = function(ident) return Finder.PassesFilters(ident) end
+mod.ExtraPasses = function(resultID) return Finder.PassesFilters(resultID) end
 mod.ExtraResultsSecret = function() return Finder.ResultsSecret() end
 
 -- filters changed: re-fade the visible rows, no search.
 function Finder.RefilterEntry(record)
-    local ident = record.resultID
-    if ident then record:SetAlpha(Finder.PassesFilters(ident) and 1 or Finder.DIM_ALPHA) end
+    local resultID = record.resultID
+    if resultID then record:SetAlpha(Finder.PassesFilters(resultID) and 1 or Finder.DIM_ALPHA) end
 end
 local function RunFilters()
     Finder.NewPass()
@@ -1281,8 +1281,8 @@ local function SpecIcon(classFile, specName)
             if file and classID then
                 specIcon[file] = {}
                 for sx = 1, 5 do
-                    local ident, label, _, iconTex = GetSpecializationInfoForClassID(classID, sx)
-                    if not ident then break end
+                    local specID, label, _, iconTex = GetSpecializationInfoForClassID(classID, sx)
+                    if not specID then break end
                     if label then
                         specIcon[file][label] = iconTex
                         specIconAny[label] = specIconAny[label] or iconTex
@@ -1366,26 +1366,26 @@ local MISSING_ATLAS = {
 
 -- our own drawing over one of blizzard's role icons.
 local function IconLayer(iconTex)
-    local skinData = FFD[iconTex]
-    if skinData then return skinData end
-    skinData = {}
-    FFD[iconTex] = skinData
+    local frameData = FFD[iconTex]
+    if frameData then return frameData end
+    frameData = {}
+    FFD[iconTex] = frameData
     local frame = CreateFrame("Frame", nil, iconTex)
     frame:SetAllPoints(iconTex)
     frame:SetFrameLevel(iconTex:GetFrameLevel() + 2)
     frame:EnableMouse(false)
-    skinData.frame = frame
-    skinData.circle = frame:CreateTexture(nil, "ARTWORK", nil, 1)
-    skinData.circle:SetSize(16, 16)
-    skinData.circle:SetPoint("CENTER")
-    skinData.ring = frame:CreateTexture(nil, "ARTWORK", nil, 1)
-    skinData.ring:SetSize(18, 18)
-    skinData.ring:SetPoint("CENTER")
-    skinData.spec = frame:CreateTexture(nil, "ARTWORK", nil, 2)
-    skinData.spec:SetSize(16, 16)
-    skinData.spec:SetPoint("CENTER")
-    skinData.spec:SetTexCoord(0.08, 0.92, 0.08, 0.92) -- past the icon art's own border
-    for _, texture in ipairs({ skinData.ring, skinData.spec }) do
+    frameData.frame = frame
+    frameData.circle = frame:CreateTexture(nil, "ARTWORK", nil, 1)
+    frameData.circle:SetSize(16, 16)
+    frameData.circle:SetPoint("CENTER")
+    frameData.ring = frame:CreateTexture(nil, "ARTWORK", nil, 1)
+    frameData.ring:SetSize(18, 18)
+    frameData.ring:SetPoint("CENTER")
+    frameData.spec = frame:CreateTexture(nil, "ARTWORK", nil, 2)
+    frameData.spec:SetSize(16, 16)
+    frameData.spec:SetPoint("CENTER")
+    frameData.spec:SetTexCoord(0.08, 0.92, 0.08, 0.92) -- past the icon art's own border
+    for _, texture in ipairs({ frameData.ring, frameData.spec }) do
         local mask = frame.CreateMaskTexture and frame:CreateMaskTexture()
         if mask then
             mask:SetTexture(
@@ -1397,31 +1397,31 @@ local function IconLayer(iconTex)
             texture:AddMaskTexture(mask)
         end
     end
-    skinData.role = frame:CreateTexture(nil, "ARTWORK", nil, 3)
-    skinData.role:SetSize(12, 12)
-    skinData.role:SetPoint("CENTER")
-    skinData.full = frame:CreateTexture(nil, "ARTWORK", nil, 1)
-    skinData.full:SetAllPoints(frame)
-    skinData.crown = frame:CreateTexture(nil, "OVERLAY")
-    skinData.crown:SetAtlas("groupfinder-icon-leader", false)
-    skinData.crown:SetSize(10, 6)
-    skinData.crown:SetPoint("BOTTOM", iconTex, "TOP", 0, 1)
+    frameData.role = frame:CreateTexture(nil, "ARTWORK", nil, 3)
+    frameData.role:SetSize(12, 12)
+    frameData.role:SetPoint("CENTER")
+    frameData.full = frame:CreateTexture(nil, "ARTWORK", nil, 1)
+    frameData.full:SetAllPoints(frame)
+    frameData.crown = frame:CreateTexture(nil, "OVERLAY")
+    frameData.crown:SetAtlas("groupfinder-icon-leader", false)
+    frameData.crown:SetSize(10, 6)
+    frameData.crown:SetPoint("BOTTOM", iconTex, "TOP", 0, 1)
     -- blizzard's leaver mark is under our layer, so it's drawn again up here
-    skinData.leaver = frame:CreateTexture(nil, "OVERLAY", nil, 1)
-    skinData.leaver:SetAtlas("groupfinder-icon-leaver", false)
-    skinData.leaver:SetSize(12, 12)
-    skinData.leaver:SetPoint("TOPRIGHT", iconTex, "TOPRIGHT", 4, 2)
-    return skinData
+    frameData.leaver = frame:CreateTexture(nil, "OVERLAY", nil, 1)
+    frameData.leaver:SetAtlas("groupfinder-icon-leaver", false)
+    frameData.leaver:SetSize(12, 12)
+    frameData.leaver:SetPoint("TOPRIGHT", iconTex, "TOPRIGHT", 4, 2)
+    return frameData
 end
 
-local function ClearLayer(skinData)
-    skinData.circle:Hide()
-    skinData.ring:Hide()
-    skinData.spec:Hide()
-    skinData.role:Hide()
-    skinData.full:Hide()
-    skinData.crown:Hide()
-    skinData.leaver:Hide()
+local function ClearLayer(layer)
+    layer.circle:Hide()
+    layer.ring:Hide()
+    layer.spec:Hide()
+    layer.role:Hide()
+    layer.full:Hide()
+    layer.crown:Hide()
+    layer.leaver:Hide()
 end
 
 -- clear our layers on rows we skip (recycled rows keep old art)
@@ -1430,8 +1430,8 @@ function Finder.ClearIcons(record)
     local icons = enum and enum.Icons
     if not icons then return end
     for index = 1, #icons do
-        local skinData = FFD[icons[index]]
-        if skinData then ClearLayer(skinData) end
+        local frameData = FFD[icons[index]]
+        if frameData then ClearLayer(frameData) end
     end
 end
 
@@ -1485,8 +1485,8 @@ local function DecorateIcons(record, resultID, details, activityInfo)
     -- right to left like blizzard; empty slots end up leftmost.
     for index = #icons, 1, -1 do
         local iconTex = icons[index]
-        local skinData = IconLayer(iconTex)
-        ClearLayer(skinData)
+        local layer = IconLayer(iconTex)
+        ClearLayer(layer)
         local live = isShown and iconTex:IsShown()
         local cc, ri, backdrop = iconTex.ClassCircle, iconTex.RoleIcon, iconTex.RoleIconWithBackground
         local ccAtlas = live and cc and cc:IsShown() and cc:GetAtlas()
@@ -1506,15 +1506,15 @@ local function DecorateIcons(record, resultID, details, activityInfo)
                 mi = mi + 1
                 local roleName = missing and missing[mi]
                 if roleName then
-                    skinData.role:SetAtlas(MISSING_ATLAS[roleName], false)
-                    skinData.role:SetDesaturated(true)
-                    skinData.role:SetAlpha(0.6)
-                    skinData.role:Show()
+                    layer.role:SetAtlas(MISSING_ATLAS[roleName], false)
+                    layer.role:SetDesaturated(true)
+                    layer.role:SetAlpha(0.6)
+                    layer.role:Show()
                 else
-                    skinData.full:SetAtlas(bgAtlas, false)
-                    skinData.full:SetDesaturated(disabled)
-                    skinData.full:SetAlpha(disabled and 0.5 or 1)
-                    skinData.full:Show()
+                    layer.full:SetAtlas(bgAtlas, false)
+                    layer.full:SetDesaturated(disabled)
+                    layer.full:SetAlpha(disabled and 0.5 or 1)
+                    layer.full:Show()
                 end
             else
                 local roleName, class
@@ -1560,53 +1560,53 @@ local function DecorateIcons(record, resultID, details, activityInfo)
                         and not SecretVal(m.specName)
                         and SpecIcon(m.classFilename, m.specName)
                     if ccAtlas then
-                        skinData.circle:SetAtlas(ccAtlas, false)
-                        skinData.circle:SetDesaturated(disabled)
-                        skinData.circle:SetAlpha(disabled and 0.5 or 1)
-                        skinData.circle:Show()
+                        layer.circle:SetAtlas(ccAtlas, false)
+                        layer.circle:SetDesaturated(disabled)
+                        layer.circle:SetAlpha(disabled and 0.5 or 1)
+                        layer.circle:Show()
                         if specInfo then
-                            skinData.circle:Hide()
+                            layer.circle:Hide()
                             local red, green, blue = ThemeBorder()
-                            skinData.ring:SetColorTexture(red, green, blue, disabled and 0.5 or 1)
-                            skinData.ring:Show()
-                            skinData.spec:SetTexture(specInfo)
-                            skinData.spec:SetDesaturated(disabled)
-                            skinData.spec:SetAlpha(disabled and 0.5 or 1)
-                            skinData.spec:Show()
+                            layer.ring:SetColorTexture(red, green, blue, disabled and 0.5 or 1)
+                            layer.ring:Show()
+                            layer.spec:SetTexture(specInfo)
+                            layer.spec:SetDesaturated(disabled)
+                            layer.spec:SetAlpha(disabled and 0.5 or 1)
+                            layer.spec:Show()
                         elseif riAtlas then
-                            skinData.role:SetAtlas(riAtlas, false)
-                            skinData.role:SetDesaturated(disabled)
-                            skinData.role:SetAlpha(disabled and 0.5 or 1)
-                            skinData.role:Show()
+                            layer.role:SetAtlas(riAtlas, false)
+                            layer.role:SetDesaturated(disabled)
+                            layer.role:SetAlpha(disabled and 0.5 or 1)
+                            layer.role:Show()
                         end
                     elseif bgAtlas then
                         if specInfo then
-                            skinData.circle:Hide()
+                            layer.circle:Hide()
                             local red, green, blue = ThemeBorder()
-                            skinData.ring:SetColorTexture(red, green, blue, disabled and 0.5 or 1)
-                            skinData.ring:Show()
-                            skinData.spec:SetTexture(specInfo)
-                            skinData.spec:SetDesaturated(disabled)
-                            skinData.spec:SetAlpha(disabled and 0.5 or 1)
-                            skinData.spec:Show()
+                            layer.ring:SetColorTexture(red, green, blue, disabled and 0.5 or 1)
+                            layer.ring:Show()
+                            layer.spec:SetTexture(specInfo)
+                            layer.spec:SetDesaturated(disabled)
+                            layer.spec:SetAlpha(disabled and 0.5 or 1)
+                            layer.spec:Show()
                         else
-                            skinData.full:SetAtlas(bgAtlas, false)
-                            skinData.full:SetDesaturated(disabled)
-                            skinData.full:SetAlpha(disabled and 0.5 or 1)
-                            skinData.full:Show()
+                            layer.full:SetAtlas(bgAtlas, false)
+                            layer.full:SetDesaturated(disabled)
+                            layer.full:SetAlpha(disabled and 0.5 or 1)
+                            layer.full:Show()
                         end
                     end
                     local lv = iconTex.LeaverIcon
                     local leaver = lv and lv:IsShown()
                     if not SecretVal(leaver) and leaver then
-                        skinData.leaver:SetDesaturated(disabled)
-                        skinData.leaver:SetAlpha(disabled and 0.5 or 1)
-                        skinData.leaver:Show()
+                        layer.leaver:SetDesaturated(disabled)
+                        layer.leaver:SetAlpha(disabled and 0.5 or 1)
+                        layer.leaver:Show()
                     end
                 end
                 if m and crownOn and not SecretVal(m.isLeader) and m.isLeader then
-                    skinData.crown:SetDesaturated(disabled)
-                    skinData.crown:Show()
+                    layer.crown:SetDesaturated(disabled)
+                    layer.crown:Show()
                 end
             end
         end
@@ -1618,11 +1618,11 @@ end
 -------------------------------------------------------------------------------
 -- the pending application closest to timing out.
 function Finder.OldestApplication()
-    local oldest, leftX = nil, math.huge
-    for _, ident in ipairs(C_LFGList.GetApplications() or {}) do
-        local _, status, pendingStatus, duration = C_LFGList.GetApplicationInfo(ident)
-        if status == "applied" and not pendingStatus and type(duration) == "number" and duration < leftX then
-            oldest, leftX = ident, duration
+    local oldest, soonest = nil, math.huge
+    for _, resultID in ipairs(C_LFGList.GetApplications() or {}) do
+        local _, status, pendingStatus, duration = C_LFGList.GetApplicationInfo(resultID)
+        if status == "applied" and not pendingStatus and type(duration) == "number" and duration < soonest then
+            oldest, soonest = resultID, duration
         end
     end
     return oldest
@@ -1688,7 +1688,7 @@ local function DecorateEntry(record)
     local activity = type(acts) == "table" and not SecretVal(acts) and acts[1]
     local activityInfo = activity and not SecretVal(activity) and Finder.ActInfo(activity)
 
-    -- name colour (blizzard already reds declined ones).
+    -- name color (blizzard already reds declined ones).
     local delisted, censored = details.isDelisted, details.censored
     if SecretVal(delisted) or SecretVal(censored) then
         Finder.ClearIcons(record)
@@ -1718,10 +1718,10 @@ local function DecorateEntry(record)
         and score > 0
     then
         local n = activityInfo and activityInfo.maxNumPlayers or 5
-        local leftX = enum.Icons and enum.Icons[math.min(n, #enum.Icons)]
-        if leftX then
+        local icon = enum.Icons and enum.Icons[math.min(n, #enum.Icons)]
+        if icon then
             frameData.rating:ClearAllPoints()
-            frameData.rating:SetPoint("RIGHT", leftX, "LEFT", -4, 0)
+            frameData.rating:SetPoint("RIGHT", icon, "LEFT", -4, 0)
             frameData.rating:SetFormattedText("%d", math.floor(score))
             frameData.rating:SetTextColor(RatingColor(score))
             frameData.rating:Show()
@@ -1756,7 +1756,7 @@ end
 mod.GFRatingColor = RatingColor
 mod.GFOpt = FilterOpt
 mod.GFSpecIcon = SpecIcon
--- the name colour a row gets (nil = blizzard's own): red when declined or
+-- the name color a row gets (nil = blizzard's own): red when declined or
 -- locked out, green when new since the last search
 function mod.GFNameColor(resultID, details, activityInfo)
     if FinderCfg().nameColors ~= true then return nil end
@@ -1848,9 +1848,9 @@ function Finder.AddMembers(tooltip, players, enumerate)
             for _, p in ipairs(byRole[roleName]) do
                 local label = p.name and not SecretVal(p.name) and p.name
                 if label then
-                    local colour = RAID_CLASS_COLORS[p.classFilename]
-                    nameList[#nameList + 1] = (colour and colour.colorStr)
-                            and ("|c" .. colour.colorStr .. label .. "|r")
+                    local classColor = RAID_CLASS_COLORS[p.classFilename]
+                    nameList[#nameList + 1] = (classColor and classColor.colorStr)
+                            and ("|c" .. classColor.colorStr .. label .. "|r")
                         or label
                 end
             end
@@ -1874,7 +1874,7 @@ function Finder.AddMembers(tooltip, players, enumerate)
                 tooltip:AddLine(" ")
                 added = true
             end
-            local colour = RAID_CLASS_COLORS[p.classFilename] or NORMAL_FONT_COLOR
+            local classColor = RAID_CLASS_COLORS[p.classFilename] or NORMAL_FONT_COLOR
             local className = (not SecretVal(p.className) and p.className)
                 or (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[p.classFilename])
                 or p.classFilename
@@ -1883,9 +1883,9 @@ function Finder.AddMembers(tooltip, players, enumerate)
             local crown = (p.isLeader and CreateAtlasMarkup)
                     and (" " .. CreateAtlasMarkup("groupfinder-icon-leader", 12, 8))
                 or ""
-            local leftX = iconTex .. " " .. (specInfo and (specInfo .. " ") or "") .. className .. crown
+            local leftText = iconTex .. " " .. (specInfo and (specInfo .. " ") or "") .. className .. crown
             local label = p.name and not SecretVal(p.name) and p.name or ""
-            tooltip:AddDoubleLine(leftX, label, colour.r, colour.g, colour.b, colour.r, colour.g, colour.b)
+            tooltip:AddDoubleLine(leftText, label, classColor.r, classColor.g, classColor.b, classColor.r, classColor.g, classColor.b)
         end
     end
     if added then tooltip:Show() end
@@ -1901,29 +1901,29 @@ local function ThemeFill()
     return 0.08, 0.08, 0.08
 end
 
-local function MenuItem(hostFrame, posY, textValue, onClick)
-    local entry = CreateFrame("Button", nil, hostFrame)
+local function MenuItem(parent, posY, text, onClick)
+    local entry = CreateFrame("Button", nil, parent)
     entry:SetHeight(ITEM_H)
-    entry:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", 1, -posY)
-    entry:SetPoint("TOPRIGHT", hostFrame, "TOPRIGHT", -1, -posY)
-    local callback = CreateFrame("Frame", nil, entry)
-    callback:SetSize(CHECK_SZ, CHECK_SZ)
-    callback:SetPoint("LEFT", entry, "LEFT", 8, 0)
-    local cbBg = callback:CreateTexture(nil, "BACKGROUND")
+    entry:SetPoint("TOPLEFT", parent, "TOPLEFT", 1, -posY)
+    entry:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -1, -posY)
+    local holder = CreateFrame("Frame", nil, entry)
+    holder:SetSize(CHECK_SZ, CHECK_SZ)
+    holder:SetPoint("LEFT", entry, "LEFT", 8, 0)
+    local cbBg = holder:CreateTexture(nil, "BACKGROUND")
     cbBg:SetAllPoints()
     cbBg:SetColorTexture(0.12, 0.12, 0.12, 1)
-    entry.ring = CUI.MakeBorder(callback, 0.25, 0.25, 0.25, 0.6, CUI.PanelPP)
-    entry.fill = callback:CreateTexture(nil, "ARTWORK")
-    entry.fill:SetPoint("TOPLEFT", callback, "TOPLEFT", 3, -3)
-    entry.fill:SetPoint("BOTTOMRIGHT", callback, "BOTTOMRIGHT", -3, 3)
+    entry.ring = CUI.MakeBorder(holder, 0.25, 0.25, 0.25, 0.6, CUI.PanelPP)
+    entry.fill = holder:CreateTexture(nil, "ARTWORK")
+    entry.fill:SetPoint("TOPLEFT", holder, "TOPLEFT", 3, -3)
+    entry.fill:SetPoint("BOTTOMRIGHT", holder, "BOTTOMRIGHT", -3, 3)
     local tR, tG, tB, tA = CUI.TEXT_DIM_R, CUI.TEXT_DIM_G, CUI.TEXT_DIM_B, CUI.TEXT_DIM_A
     entry.label = entry:CreateFontString(nil, "OVERLAY")
     Finder.Font(entry.label, ITEM_FONT)
-    entry.label:SetPoint("LEFT", callback, "RIGHT", 7, 0)
+    entry.label:SetPoint("LEFT", holder, "RIGHT", 7, 0)
     entry.label:SetPoint("RIGHT", entry, "RIGHT", -4, 0)
     entry.label:SetJustifyH("LEFT")
     entry.label:SetWordWrap(false)
-    entry.label:SetText(textValue)
+    entry.label:SetText(text)
     entry.label:SetTextColor(tR, tG, tB, tA)
     local highlight = entry:CreateTexture(nil, "ARTWORK", nil, -1)
     highlight:SetAllPoints()
@@ -2205,8 +2205,8 @@ function Finder.OpenOpList(button, roleName)
 end
 
 -- small black input box.
-function Finder.MenuBox(hostFrame, wid, letters)
-    local checkBox = CreateFrame("EditBox", nil, hostFrame)
+function Finder.MenuBox(parent, wid, letters)
+    local checkBox = CreateFrame("EditBox", nil, parent)
     checkBox:SetSize(wid, 16)
     checkBox:SetAutoFocus(false)
     checkBox:SetNumeric(true)
@@ -2224,7 +2224,7 @@ function Finder.MenuBox(hostFrame, wid, letters)
 end
 
 -- 'Tanks [Less Than] [n]' row; empty box means no check.
-function Finder.AddCountRow(menu, posY, roleName, textValue)
+function Finder.AddCountRow(menu, posY, roleName, text)
     local function Rule()
         local cfg = FinderCfg()
         if type(cfg.roleCounts) ~= "table" then cfg.roleCounts = {} end
@@ -2281,7 +2281,7 @@ function Finder.AddCountRow(menu, posY, roleName, textValue)
     Finder.Font(labelText, ITEM_FONT)
     labelText:SetTextColor(CUI.TEXT_DIM_R, CUI.TEXT_DIM_G, CUI.TEXT_DIM_B, CUI.TEXT_DIM_A)
     labelText:SetPoint("LEFT", checkBox, "RIGHT", 6, 0)
-    labelText:SetText(textValue)
+    labelText:SetText(text)
     menu.counts = menu.counts or {}
     menu.counts[roleName] = { box = checkBox, op = op, sw = swatchBtn, label = labelText }
     return posY + ITEM_H + 2
@@ -2318,8 +2318,8 @@ function Finder.PaintCountRows(menu)
 end
 
 -- toggles both menus share
-function Finder.AddFlagItem(menu, posY, filterKey, textValue, tipText)
-    local entry = MenuItem(menu, posY, textValue, function()
+function Finder.AddFlagItem(menu, posY, filterKey, text, tipText)
+    local entry = MenuItem(menu, posY, text, function()
         local cfg = FinderCfg()
         cfg[filterKey] = (not cfg[filterKey]) or nil
         RunFilters()
@@ -2329,9 +2329,9 @@ function Finder.AddFlagItem(menu, posY, filterKey, textValue, tipText)
     if tipText then
         entry:HookScript("OnEnter", function(self)
             if type(tipText) == "table" then
-                Finder.Tip(self, textValue, unpack(tipText))
+                Finder.Tip(self, text, unpack(tipText))
             else
-                Finder.Tip(self, textValue, tipText)
+                Finder.Tip(self, text, tipText)
             end
         end)
         entry:HookScript("OnLeave", Finder.Untip)
@@ -2380,19 +2380,19 @@ local function AddRatingRow(menu, posY)
     rowF:EnableMouse(true)
     rowF:SetScript("OnEnter", function(self) Finder.Tip(self, RATING, RATING_TIP) end)
     rowF:SetScript("OnLeave", Finder.Untip)
-    local callback = CreateFrame("Button", nil, rowF)
-    callback:SetSize(CHECK_SZ, CHECK_SZ)
-    callback:SetPoint("LEFT", rowF, "LEFT", 8, 0)
-    callback:SetScript("OnEnter", function(self) Finder.Tip(self, RATING, RATING_TIP) end)
-    callback:SetScript("OnLeave", Finder.Untip)
-    local cbg = callback:CreateTexture(nil, "BACKGROUND")
+    local btn = CreateFrame("Button", nil, rowF)
+    btn:SetSize(CHECK_SZ, CHECK_SZ)
+    btn:SetPoint("LEFT", rowF, "LEFT", 8, 0)
+    btn:SetScript("OnEnter", function(self) Finder.Tip(self, RATING, RATING_TIP) end)
+    btn:SetScript("OnLeave", Finder.Untip)
+    local cbg = btn:CreateTexture(nil, "BACKGROUND")
     cbg:SetAllPoints()
     cbg:SetColorTexture(0.12, 0.12, 0.12, 1)
-    callback.ring = CUI.MakeBorder(callback, 0.25, 0.25, 0.25, 0.6, CUI.PanelPP)
-    callback.fill = callback:CreateTexture(nil, "ARTWORK")
-    callback.fill:SetPoint("TOPLEFT", callback, "TOPLEFT", 3, -3)
-    callback.fill:SetPoint("BOTTOMRIGHT", callback, "BOTTOMRIGHT", -3, 3)
-    callback:SetScript("OnClick", function()
+    btn.ring = CUI.MakeBorder(btn, 0.25, 0.25, 0.25, 0.6, CUI.PanelPP)
+    btn.fill = btn:CreateTexture(nil, "ARTWORK")
+    btn.fill:SetPoint("TOPLEFT", btn, "TOPLEFT", 3, -3)
+    btn.fill:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -3, 3)
+    btn:SetScript("OnClick", function()
         local cfg = FinderCfg()
         cfg.ratingOn = (not cfg.ratingOn) or nil
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
@@ -2403,7 +2403,7 @@ local function AddRatingRow(menu, posY)
     local labelText = rowF:CreateFontString(nil, "OVERLAY")
     Finder.Font(labelText, ITEM_FONT)
     labelText:SetTextColor(CUI.TEXT_DIM_R, CUI.TEXT_DIM_G, CUI.TEXT_DIM_B, CUI.TEXT_DIM_A)
-    labelText:SetPoint("LEFT", callback, "RIGHT", 7, 0)
+    labelText:SetPoint("LEFT", btn, "RIGHT", 7, 0)
     labelText:SetText(RATING)
     local checkBox = Finder.MenuBox(rowF, 44, 4)
     checkBox:SetPoint("RIGHT", rowF, "RIGHT", -7, 0)
@@ -2412,7 +2412,7 @@ local function AddRatingRow(menu, posY)
         Send()
         Paint()
     end)
-    menu.rating = { box = checkBox, cb = callback, label = labelText }
+    menu.rating = { box = checkBox, cb = btn, label = labelText }
     return posY + ITEM_H
 end
 
@@ -2499,8 +2499,8 @@ end
 local function PaintDiffMenu()
     if raidDiffMenu and raidDiffMenu:IsShown() then
         local chosen = PickedRaidDiffs()
-        for _, skinData in ipairs(RAID_DIFFS_MENU) do
-            raidDiffMenu.items[skinData.key]:SetChecked(chosen ~= nil and chosen[skinData.key] == true)
+        for _, diff in ipairs(RAID_DIFFS_MENU) do
+            raidDiffMenu.items[diff.key]:SetChecked(chosen ~= nil and chosen[diff.key] == true)
         end
         PaintRoleItems(raidDiffMenu, true)
         Finder.PaintFlagItems(raidDiffMenu.side)
@@ -2510,8 +2510,8 @@ local function PaintDiffMenu()
     if not (dropMenu and dropMenu:IsShown()) then return end
     local frame = Finder.GetFilter()
     local all = DiffAllOrNone(frame)
-    for _, skinData in ipairs(DIFFS) do
-        dropMenu.items[skinData.key]:SetChecked(not all and frame[skinData.key] == true)
+    for _, diff in ipairs(DIFFS) do
+        dropMenu.items[diff.key]:SetChecked(not all and frame[diff.key] == true)
     end
     Finder.PaintRating(dropMenu.side)
     PaintRoleItems(dropMenu, false)
@@ -2621,9 +2621,9 @@ local function BuildMenu()
     dropMenu.items = {}
     local posY = 3
     posY = AddSection(dropMenu, posY, CludesUI.L("Difficulty"))
-    for _, skinData in ipairs(DIFFS) do
-        local filterKey = skinData.key
-        dropMenu.items[filterKey] = MenuItem(dropMenu, posY, skinData.label, function()
+    for _, diff in ipairs(DIFFS) do
+        local filterKey = diff.key
+        dropMenu.items[filterKey] = MenuItem(dropMenu, posY, diff.label, function()
             local frame = Finder.GetFilter()
             local all = DiffAllOrNone(frame)
             if all then
@@ -2664,9 +2664,9 @@ local function BuildRaidDiffMenu()
     menu.items = {}
     local posY = 3
     posY = AddSection(menu, posY, CludesUI.L("Difficulty"))
-    for _, skinData in ipairs(RAID_DIFFS_MENU) do
-        local filterKey = skinData.key
-        menu.items[filterKey] = MenuItem(menu, posY, skinData.label, function()
+    for _, diff in ipairs(RAID_DIFFS_MENU) do
+        local filterKey = diff.key
+        menu.items[filterKey] = MenuItem(menu, posY, diff.label, function()
             local tbl = Diffs()
             tbl[filterKey] = (not tbl[filterKey]) or nil
             local _, n = PickedRaidDiffs()
@@ -2721,9 +2721,9 @@ end
 -- buttons
 -------------------------------------------------------------------------------
 -- button in the skin's look (WSkin.button); skin off, blizzard's rounded menu button
-local function SkinnedButton(hostFrame, wid, hgt, keepKeys, decorate)
+local function SkinnedButton(parent, wid, hgt, keepKeys, decorate)
     local stock = not Finder.SkinOn()
-    local widget = CreateFrame("Button", nil, hostFrame, stock and "UIMenuButtonStretchTemplate" or nil)
+    local widget = CreateFrame("Button", nil, parent, stock and "UIMenuButtonStretchTemplate" or nil)
     widget:SetSize(wid, hgt)
     widget:SetNormalFontObject("GameFontHighlight")
     widget:SetHighlightFontObject("GameFontHighlight")
@@ -2733,7 +2733,7 @@ local function SkinnedButton(hostFrame, wid, hgt, keepKeys, decorate)
     local S = WindowSkin()
     if stock then
         -- no edge of ours: a picked square holds the template's highlight on (XF.PickBorder), and a
-        -- border colour write on a frame with no border does nothing
+        -- border color write on a frame with no border does nothing
         return widget
     elseif S and S.Button then
         S.Button(widget, keepKeys)
@@ -2749,8 +2749,8 @@ local function SkinnedButton(hostFrame, wid, hgt, keepKeys, decorate)
     return widget
 end
 
-local function DropButton(hostFrame, wid, hgt)
-    local widget = SkinnedButton(hostFrame, wid, hgt, { "Arrow" }, function(button)
+local function DropButton(parent, wid, hgt)
+    local widget = SkinnedButton(parent, wid, hgt, { "Arrow" }, function(button)
         button.Arrow = button:CreateTexture(nil, "OVERLAY")
         button.Arrow:SetAtlas("Azerite-PointingArrow")
         button.Arrow:SetDesaturated(true)
@@ -2769,8 +2769,8 @@ local function DropButton(hostFrame, wid, hgt)
 end
 
 -- square glyph button; atlas = true means tex is an atlas.
-local function GlyphButton(hostFrame, px, texture, atlas)
-    return SkinnedButton(hostFrame, px, px, { "Glyph" }, function(button)
+local function GlyphButton(parent, px, texture, atlas)
+    return SkinnedButton(parent, px, px, { "Glyph" }, function(button)
         button:SetText("")
         button.Glyph = button:CreateTexture(nil, "OVERLAY")
         if atlas then
@@ -2786,37 +2786,37 @@ end
 
 -- blizzard's cancel x restyled, its button still gets the click
 function Finder.CancelLook(record)
-    local callback = record and record.CancelButton
-    if type(callback) ~= "table" or not callback.GetRegions or not Finder.SkinOn() then return end
-    local skinData = FFD[callback]
-    if not skinData then
-        skinData = {}
-        FFD[callback] = skinData
-        for _, region in ipairs({ callback:GetRegions() }) do
+    local cancelBtn = record and record.CancelButton
+    if type(cancelBtn) ~= "table" or not cancelBtn.GetRegions or not Finder.SkinOn() then return end
+    local frameData = FFD[cancelBtn]
+    if not frameData then
+        frameData = {}
+        FFD[cancelBtn] = frameData
+        for _, region in ipairs({ cancelBtn:GetRegions() }) do
             region:SetAlpha(0)
         end
-        local highlight = callback.GetHighlightTexture and callback:GetHighlightTexture()
+        local highlight = cancelBtn.GetHighlightTexture and cancelBtn:GetHighlightTexture()
         if highlight then highlight:SetAlpha(0) end
-        local lookName = GlyphButton(callback, ROW1_H - 4, X_TEX)
+        local lookName = GlyphButton(cancelBtn, ROW1_H - 4, X_TEX)
         lookName:EnableMouse(false)
-        lookName:SetPoint("CENTER", callback, "CENTER", 0, 0)
-        lookName:SetFrameLevel(callback:GetFrameLevel() + 1)
+        lookName:SetPoint("CENTER", cancelBtn, "CENTER", 0, 0)
+        lookName:SetFrameLevel(cancelBtn:GetFrameLevel() + 1)
         lookName.Glyph:SetSize(11, 11)
         lookName.Glyph:SetVertexColor(Finder.GLYPH, Finder.GLYPH, Finder.GLYPH, 1)
-        skinData.look = lookName
-        callback:HookScript("OnEnter", function(self)
+        frameData.look = lookName
+        cancelBtn:HookScript("OnEnter", function(self)
             if not self:IsEnabled() then return end
-            SetBorderColor(skinData.look, 1, 0.15, 0.15, 1)
-            skinData.look.Glyph:SetVertexColor(1, 0.15, 0.15, 1)
-            skinData.look.Glyph:SetAlpha(1)
+            SetBorderColor(frameData.look, 1, 0.15, 0.15, 1)
+            frameData.look.Glyph:SetVertexColor(1, 0.15, 0.15, 1)
+            frameData.look.Glyph:SetAlpha(1)
         end)
-        callback:HookScript("OnLeave", function(self)
-            SetBorderColor(skinData.look, ThemeBorder())
-            skinData.look.Glyph:SetVertexColor(Finder.GLYPH, Finder.GLYPH, Finder.GLYPH, 1)
-            skinData.look.Glyph:SetAlpha(self:IsEnabled() and 0.8 or 0.35)
+        cancelBtn:HookScript("OnLeave", function(self)
+            SetBorderColor(frameData.look, ThemeBorder())
+            frameData.look.Glyph:SetVertexColor(Finder.GLYPH, Finder.GLYPH, Finder.GLYPH, 1)
+            frameData.look.Glyph:SetAlpha(self:IsEnabled() and 0.8 or 0.35)
         end)
     end
-    skinData.look.Glyph:SetAlpha(callback:IsEnabled() and 0.8 or 0.35)
+    frameData.look.Glyph:SetAlpha(cancelBtn:IsEnabled() and 0.8 or 0.35)
 end
 
 mod.GlyphButton = GlyphButton
@@ -2824,15 +2824,15 @@ mod.GLYPH = Finder.GLYPH
 mod.Redecorate = Finder.Redecorate -- for the settings page
 
 local function SquareEnter(self)
-    local skinData = self.dungeon
-    if not skinData then return end
-    Finder.Tip(self, skinData.name or "?", CludesUI.L("Click to toggle"))
+    local dungeon = self.dungeon
+    if not dungeon then return end
+    Finder.Tip(self, dungeon.name or "?", CludesUI.L("Click to toggle"))
 end
 
 -- dungeon square: a skinned button with the icon inset 1px.
-local function MakeSquare(hostFrame)
+local function MakeSquare(parent)
     local px = Finder.SkinOn() and CUI.PP.mult or 3 -- blizzard's button: its black inside
-    local widget = SkinnedButton(hostFrame, BTN, BTN, { "Icon" }, function(button)
+    local widget = SkinnedButton(parent, BTN, BTN, { "Icon" }, function(button)
         button:SetText("")
         button.Icon = button:CreateTexture(nil, "ARTWORK")
         button.Icon:SetPoint("TOPLEFT", button, "TOPLEFT", px, -px)
@@ -2859,19 +2859,19 @@ local function MakeSquare(hostFrame)
 end
 
 local function DelveEnter(self)
-    local skinData = self.delve
-    if not skinData then return end
+    local delve = self.delve
+    if not delve then return end
     Finder.Tip(
         self,
-        skinData.name or "?",
-        bountiful[skinData.name] and (Finder.GOLD_HEX .. CludesUI.L("Bountiful today") .. "|r") or nil,
+        delve.name or "?",
+        bountiful[delve.name] and (Finder.GOLD_HEX .. CludesUI.L("Bountiful today") .. "|r") or nil,
         CludesUI.L("Click to toggle")
     )
 end
 
 -- delve square: same button with the short name.
-local function MakeDelveSquare(hostFrame)
-    local widget = SkinnedButton(hostFrame, BTN, BTN, nil, function(button) button:SetText("") end)
+local function MakeDelveSquare(parent)
+    local widget = SkinnedButton(parent, BTN, BTN, nil, function(button) button:SetText("") end)
     local fontStr = widget:GetFontString()
     fontStr:ClearAllPoints()
     fontStr:SetPoint("CENTER")
@@ -2898,11 +2898,11 @@ local function MakeDelveSquare(hostFrame)
     widget:SetScript("OnEnter", DelveEnter)
     widget:SetScript("OnLeave", Finder.Untip)
     widget:SetScript("OnClick", function(self)
-        local skinData = self.delve
-        if not skinData then return end
+        local delve = self.delve
+        if not delve then return end
         local cfg = FinderCfg()
         if type(cfg.delves) ~= "table" then cfg.delves = {} end
-        cfg.delves[skinData.groupID] = (not cfg.delves[skinData.groupID]) or nil
+        cfg.delves[delve.groupID] = (not cfg.delves[delve.groupID]) or nil
         local count = 0
         for _, o in ipairs(delves or {}) do
             if cfg.delves[o.groupID] then count = count + 1 end
@@ -2935,10 +2935,10 @@ local function LayoutDelves(px, after, show, cols, slots)
     local font = gfFont or "GameFontHighlight"
     -- one scrolling line, like the raid bosses
     if mod.ExtraDelveStrip then
-        mod.GFDressDelve = function(square, skinData)
+        mod.GFDressDelve = function(square, delve)
             square:SetNormalFontObject(font)
             square:SetHighlightFontObject(font)
-            square:SetText(skinData.abbr)
+            square:SetText(delve.abbr)
         end
         return mod.ExtraDelveStrip(
             entries,
@@ -2955,17 +2955,17 @@ local function LayoutDelves(px, after, show, cols, slots)
         )
     end
     for index = 1, math.max(#entries, #delveSquares) do
-        local skinData = entries[index]
+        local entry = entries[index]
         local square = delveSquares[index]
-        if skinData and show then
+        if entry and show then
             if not square then
                 square = MakeDelveSquare(line)
                 delveSquares[index] = square
             end
-            square.delve = skinData
+            square.delve = entry
             square:SetNormalFontObject(font)
             square:SetHighlightFontObject(font)
-            square:SetText(skinData.abbr)
+            square:SetText(entry.abbr)
             PlaceGrid(delveSquares, index, px, after, cols, slots)
         elseif square then
             square.delve = nil
@@ -3040,12 +3040,12 @@ local function BossPickList()
         entry:SetScript("OnEnter", function(self) Finder.Tip(self, p.tip) end)
         entry:SetScript("OnLeave", Finder.Untip)
         entry:SetScript("OnClick", function()
-            local skinData = entries.owner and entries.owner.boss
+            local boss = entries.owner and entries.owner.boss
             entries:Hide()
-            if not skinData then return end
+            if not boss then return end
             local cfg = FinderCfg()
             if type(cfg.bosses) ~= "table" then cfg.bosses = {} end
-            cfg.bosses[skinData.key] = p.value
+            cfg.bosses[boss.key] = p.value
             RunFilters()
             Paint()
         end)
@@ -3090,8 +3090,8 @@ local function OpenBossPick(square)
 end
 
 -- boss square with the journal portrait cropped to the middle.
-local function MakeBossSquare(hostFrame)
-    local widget = MakeSquare(hostFrame)
+local function MakeBossSquare(parent)
+    local widget = MakeSquare(parent)
     widget.icon:SetTexCoord(0.25, 0.75, 0, 1)
     if not Finder.SkinOn() then
         -- alive / dead outline around the icon, above blizzard's rounded edge
@@ -3131,15 +3131,15 @@ local function LayoutBosses(px, after, show, cols, slots)
         )
     end
     for index = 1, math.max(#entries, #bossSquares) do
-        local skinData = entries[index]
+        local entry = entries[index]
         local square = bossSquares[index]
-        if skinData and show then
+        if entry and show then
             if not square then
                 square = MakeBossSquare(line)
                 bossSquares[index] = square
             end
-            square.boss = skinData
-            square.icon:SetTexture(skinData.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
+            square.boss = entry
+            square.icon:SetTexture(entry.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
             PlaceGrid(bossSquares, index, px, after, cols, slots)
         elseif square then
             square.boss = nil
@@ -3400,13 +3400,13 @@ Paint = function()
     if tierBtn then
         local chosen, n = PickedTiers()
         if chosen then
-            local textValue = CludesUI.Lf("Tier (%d)", n)
+            local text = CludesUI.Lf("Tier (%d)", n)
             if n == 1 then
                 for index = 1, MAX_TIER do
-                    if chosen[index] then textValue = Finder.TierLabel(index) end
+                    if chosen[index] then text = Finder.TierLabel(index) end
                 end
             end
-            tierBtn:SetText(textValue)
+            tierBtn:SetText(text)
         else
             tierBtn:SetText(CludesUI.L("Tier"))
         end
@@ -3437,7 +3437,7 @@ Paint = function()
             raidBtn.Glyph:SetVertexColor(1, 1, 1)
         end
     end
-    -- bosses: all coloured until one's picked, then the rest grey out.
+    -- bosses: all colored until one's picked, then the rest gray out.
     local chosenBosses = ChosenBosses()
     for _, square in ipairs(bossSquares) do
         if square:IsShown() and square.boss then
@@ -3477,10 +3477,10 @@ Paint = function()
     local filter = SP.FilterButton
     local frameData = filter and FFD[filter]
     if frameData then
-        local callback = filter.isDefaultCallback
+        local defaultCheck = filter.isDefaultCallback
         local isDefault = true
-        if callback then
-            local success, val = pcall(callback)
+        if defaultCheck then
+            local success, val = pcall(defaultCheck)
             isDefault = (not success) or (val and true or false)
         end
         if Finder.DimActive() then isDefault = false end
@@ -3519,10 +3519,10 @@ PaintRefresh = function()
 end
 
 local function StartCooldown(sec)
-    local nowTime = GetTime()
-    if nowTime + sec <= cdUntil then return end
-    cdUntil = nowTime + sec
-    if refreshButton and refreshButton.cd then refreshButton.cd:SetCooldown(nowTime, sec) end
+    local now = GetTime()
+    if now + sec <= cdUntil then return end
+    cdUntil = now + sec
+    if refreshButton and refreshButton.cd then refreshButton.cd:SetCooldown(now, sec) end
     PaintRefresh()
     C_Timer.After(sec, PaintRefresh)
 end
@@ -3533,35 +3533,35 @@ end
 -- the top-row settings button as seen
 function Finder.FilterFace()
     local frame = SP and SP.FilterButton
-    local skinData = frame and FFD[frame]
-    return skinData and skinData.face or frame
+    local frameData = frame and FFD[frame]
+    return frameData and frameData.face or frame
 end
 mod.GFFilterFace = Finder.FilterFace
 
 -- blizzard's filter dropdown becomes our settings cog.
 local function CogFilterButton(button)
     if not button or FFD[button] then return end
-    local skinData = { size = BTN }
-    FFD[button] = skinData
+    local opts = { size = BTN }
+    FFD[button] = opts
     if button.Text then button.Text:SetAlpha(0) end
     if button.Background then button.Background:SetAlpha(0) end
     -- our own fixed-size face. blizzard's button grows with its text and
     -- only shrinks out of combat, so the row anchors to this
     button:SetAlpha(0)
-    skinData.face = SkinnedButton(SP, BTN, BTN)
-    skinData.face:EnableMouse(false) -- the catcher takes clicks
-    skinData.face:SetFrameLevel(line:GetFrameLevel() + 3)
-    skinData.cogFrame = CreateFrame("Frame", nil, skinData.face)
-    skinData.cogFrame:SetAllPoints(skinData.face)
-    skinData.cogFrame:SetFrameLevel(skinData.face:GetFrameLevel() + 3)
-    skinData.cogFrame:EnableMouse(false)
-    skinData.cog = skinData.cogFrame:CreateTexture(nil, "OVERLAY")
-    skinData.cog:SetTexture(COG_TEX)
-    skinData.cog:SetSize(14, 14)
-    skinData.cog:SetDesaturated(true)
-    skinData.cog:SetVertexColor(Finder.GLYPH, Finder.GLYPH, Finder.GLYPH)
-    skinData.cog:SetPoint("CENTER")
-    skinData.cog:SetAlpha(0.8)
+    opts.face = SkinnedButton(SP, BTN, BTN)
+    opts.face:EnableMouse(false) -- the catcher takes clicks
+    opts.face:SetFrameLevel(line:GetFrameLevel() + 3)
+    opts.cogFrame = CreateFrame("Frame", nil, opts.face)
+    opts.cogFrame:SetAllPoints(opts.face)
+    opts.cogFrame:SetFrameLevel(opts.face:GetFrameLevel() + 3)
+    opts.cogFrame:EnableMouse(false)
+    opts.cog = opts.cogFrame:CreateTexture(nil, "OVERLAY")
+    opts.cog:SetTexture(COG_TEX)
+    opts.cog:SetSize(14, 14)
+    opts.cog:SetDesaturated(true)
+    opts.cog:SetVertexColor(Finder.GLYPH, Finder.GLYPH, Finder.GLYPH)
+    opts.cog:SetPoint("CENTER")
+    opts.cog:SetAlpha(0.8)
     if button.ResetButton then
         button.ResetButton:SetAlpha(0)
         button.ResetButton:EnableMouse(false)
@@ -3579,17 +3579,17 @@ local function CogFilterButton(button)
     -- opens the group finder settings: a click catcher sits over it
     button:EnableMouse(false)
     local catcher = CreateFrame("Button", nil, line)
-    catcher:SetAllPoints(skinData.face)
-    catcher:SetFrameLevel(skinData.face:GetFrameLevel() + 6)
+    catcher:SetAllPoints(opts.face)
+    catcher:SetFrameLevel(opts.face:GetFrameLevel() + 6)
     local wash = catcher:CreateTexture(nil, "HIGHLIGHT")
     wash:SetAllPoints()
     wash:SetColorTexture(1, 1, 1, 0.1)
     catcher:SetScript("OnEnter", function(self)
-        skinData.cog:SetAlpha(1)
+        opts.cog:SetAlpha(1)
         Finder.Tip(self, CludesUI.L("Group Filters Settings"))
     end)
     catcher:SetScript("OnLeave", function()
-        skinData.cog:SetAlpha(0.8)
+        opts.cog:SetAlpha(0.8)
         Finder.Untip()
     end)
     catcher:SetScript("OnClick", function()
@@ -3600,7 +3600,7 @@ local function CogFilterButton(button)
         end
         CUI:ShowModule(ADDON_NAME)
     end)
-    skinData.catcher = catcher
+    opts.catcher = catcher
 
     -- reset uses blizzard's own defaults.
     resetBtn = GlyphButton(line, BTN, X_TEX)
@@ -3614,8 +3614,8 @@ local function CogFilterButton(button)
         for index = 1, 4 do
             frame["generalPlaystyle" .. index] = true
         end
-        for _, skinData in ipairs(DIFFS) do
-            frame[skinData.key] = true
+        for _, diff in ipairs(DIFFS) do
+            frame[diff.key] = true
         end
         frame.activities = AllDungeonGroups()
         local cfg = FinderCfg()
@@ -3709,8 +3709,8 @@ function Finder.SquareOverlay(square)
 end
 
 -- short name on a square: at the top when keystone level shows too
-function Finder.SquareAbbr(square, skinData, px)
-    local isOn = FinderCfg().dungeonAbbr == true and skinData ~= nil
+function Finder.SquareAbbr(square, entry, px)
+    local isOn = FinderCfg().dungeonAbbr == true and entry ~= nil
     if isOn and not square.abbr then
         square.abbr = Finder.SquareOverlay(square):CreateFontString(nil, "OVERLAY")
         square.abbr:SetJustifyH("CENTER")
@@ -3731,7 +3731,7 @@ function Finder.SquareAbbr(square, skinData, px)
         end
         local fontStr = math.max(8, math.floor(px * 0.36))
         Finder.Font(square.abbr, fontStr, "OUTLINE")
-        square.abbr:SetText(Finder.ShortName(skinData.name))
+        square.abbr:SetText(Finder.ShortName(entry.name))
         while
             fontStr > 8
             and ((square.abbr.GetUnboundedStringWidth and square.abbr:GetUnboundedStringWidth()) or 0)
@@ -3746,10 +3746,10 @@ function Finder.SquareAbbr(square, skinData, px)
 end
 
 -- best keystone level on a square, colored by its score
-function Finder.SquareScore(square, skinData, px)
+function Finder.SquareScore(square, entry, px)
     local best
-    if FinderCfg().dungeonScore == true and skinData ~= nil then
-        local intime, overtime = C_MythicPlus.GetSeasonBestForMap(skinData.cmID)
+    if FinderCfg().dungeonScore == true and entry ~= nil then
+        local intime, overtime = C_MythicPlus.GetSeasonBestForMap(entry.cmID)
         best = intime
         if overtime and (not best or overtime.dungeonScore >= best.dungeonScore) then best = overtime end
         if best and best.level <= 0 then best = nil end
@@ -3761,7 +3761,7 @@ function Finder.SquareScore(square, skinData, px)
     local fontStr = square.score
     if not fontStr then return end
     if best then
-        local _, overall = C_MythicPlus.GetSeasonBestAffixScoreInfoForMap(skinData.cmID)
+        local _, overall = C_MythicPlus.GetSeasonBestAffixScoreInfoForMap(entry.cmID)
         local color = C_ChallengeMode.GetSpecificDungeonOverallScoreRarityColor(overall or best.dungeonScore)
         Finder.Font(fontStr, math.max(8, math.floor(px * 0.42)), "")
         fontStr:ClearAllPoints()
@@ -3784,20 +3784,20 @@ local function LayoutSquares(px, after, show)
     local entries = dungeons or {}
     local previous = after
     for index = 1, math.max(#entries, #squares) do
-        local skinData = entries[index]
+        local entry = entries[index]
         local square = squares[index]
-        if skinData and show then
+        if entry and show then
             if not square then
                 square = MakeSquare(line)
                 squares[index] = square
             end
-            square.dungeon = skinData
+            square.dungeon = entry
             square:SetSize(px, px)
             square:ClearAllPoints()
             square:SetPoint("LEFT", previous, "RIGHT", SQ_GAP, 0)
-            square.icon:SetTexture(skinData.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
-            Finder.SquareScore(square, skinData, px)
-            Finder.SquareAbbr(square, skinData, px)
+            square.icon:SetTexture(entry.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
+            Finder.SquareScore(square, entry, px)
+            Finder.SquareAbbr(square, entry, px)
             square:Show()
             previous = square
         elseif square then
@@ -4061,22 +4061,22 @@ local function LayoutPanel()
 
     -- result list fills the space between row 2 and the bottom buttons.
     local ROW_INSET = 3
-    local topY = ROW2_Y - lines * px - (lines - 1) * SQ_GAP - SQ_GAP
+    local top = ROW2_Y - lines * px - (lines - 1) * SQ_GAP - SQ_GAP
     local bottom = BOTTOM_Y + 22 + SQ_GAP
     local scroll, barFrame, inset = SP.ScrollBox, SP.ScrollBar, SP.ResultsInset
     if barFrame then
         barFrame:ClearAllPoints()
-        barFrame:SetPoint("TOP", SP, "TOPRIGHT", -padding / 2, topY)
+        barFrame:SetPoint("TOP", SP, "TOPRIGHT", -padding / 2, top)
         barFrame:SetPoint("BOTTOM", SP, "BOTTOMRIGHT", -padding / 2, bottom)
     end
     if scroll then
         scroll:ClearAllPoints()
-        scroll:SetPoint("TOPLEFT", SP, "TOPLEFT", padding - ROW_INSET, topY)
+        scroll:SetPoint("TOPLEFT", SP, "TOPLEFT", padding - ROW_INSET, top)
         scroll:SetPoint("BOTTOMRIGHT", SP, "BOTTOMRIGHT", -padding + ROW_INSET, bottom)
     end
     if inset then
         inset:ClearAllPoints()
-        inset:SetPoint("TOPLEFT", SP, "TOPLEFT", padding, topY)
+        inset:SetPoint("TOPLEFT", SP, "TOPLEFT", padding, top)
         inset:SetPoint("BOTTOMRIGHT", SP, "BOTTOMRIGHT", -padding, bottom)
     end
     Finder.PinBottomButtons(SP, Finder.SEARCH_LEFT, "SignUpButton")
@@ -4283,9 +4283,9 @@ local function LayoutEntryFields()
 end
 
 -- the switch's width, or blizzard's check box with the skin off
-function Finder.CheckW(callback)
+function Finder.CheckW(check)
     if Finder.SkinOn() then return 30 end
-    local wid = callback:GetWidth()
+    local wid = check:GetWidth()
     return (type(wid) == "number" and wid > 0) and wid or 22
 end
 
@@ -4324,14 +4324,14 @@ function Finder.AlignEntryRows()
     local sl = style:GetLeft()
     for _, key in ipairs(Finder.ENTRY_CHECK_ROWS) do
         local line = EntryCreate[key]
-        local callback = type(line) == "table" and line.CheckButton
+        local check = type(line) == "table" and line.CheckButton
         local rl = type(line) == "table" and line.GetLeft and line:GetLeft()
-        if type(callback) == "table" and sl and rl then
-            callback:ClearAllPoints()
-            callback:SetPoint("LEFT", line, "LEFT", sl - rl, 0)
+        if type(check) == "table" and sl and rl then
+            check:ClearAllPoints()
+            check:SetPoint("LEFT", line, "LEFT", sl - rl, 0)
             if line.Label then
                 line.Label:ClearAllPoints()
-                line.Label:SetPoint("LEFT", callback, "LEFT", Finder.CheckW(callback) + 6, 0)
+                line.Label:SetPoint("LEFT", check, "LEFT", Finder.CheckW(check) + 6, 0)
             end
         end
     end
@@ -4357,18 +4357,18 @@ local SW_W, SW_H, SW_PAD = 30, 16, 2
 
 -- checked state; it can be secret (e.g. editing a listing mid-encounter), then
 -- returns nil, true.
-local function CheckedState(callback)
-    local val = callback:GetChecked()
+local function CheckedState(check)
+    local val = check:GetChecked()
     if SecretVal(val) then return nil, true end
     return val and true or false, false
 end
 
-local function PaintSwitch(callback)
-    local skinData = FFD[callback]
-    if not skinData then return end
-    local raw = callback:GetChecked()
-    local enabled = callback:IsEnabled()
-    local swatchBtn = skinData.switch
+local function PaintSwitch(check)
+    local frameData = FFD[check]
+    if not frameData then return end
+    local raw = check:GetChecked()
+    local enabled = check:IsEnabled()
+    local swatchBtn = frameData.switch
     local red, green, blue = AccentRGB()
     swatchBtn.trackOn:SetColorTexture(red, green, blue, 0.75)
     if SecretVal(raw) then
@@ -4386,7 +4386,7 @@ local function PaintSwitch(callback)
     swatchBtn.trackOff:SetAlpha(isOn and 0 or 1)
     swatchBtn.knobOff:SetAlpha(isOn and 0 or 1)
     swatchBtn:SetAlpha(enabled and 1 or 0.4)
-    local line = skinData.row
+    local line = frameData.row
     local dim = (isOn and enabled) and 1 or 0.45
     if line and line.Label then line.Label:SetAlpha(dim) end
     local checkBox = line and line.EditBox
@@ -4400,18 +4400,18 @@ end
 
 local function SwitchCheckbox(line)
     if type(line) ~= "table" then return end
-    local callback = line.CheckButton
-    if type(callback) ~= "table" then return end
-    if not FFD[callback] then
-        local skinData = { row = line }
-        FFD[callback] = skinData
-        for _, childFrame in ipairs({ callback:GetChildren() }) do
+    local check = line.CheckButton
+    if type(check) ~= "table" then return end
+    if not FFD[check] then
+        local opts = { row = line }
+        FFD[check] = opts
+        for _, childFrame in ipairs({ check:GetChildren() }) do
             childFrame:SetAlpha(0)
         end
-        local swatchBtn = CreateFrame("Frame", nil, callback)
+        local swatchBtn = CreateFrame("Frame", nil, check)
         swatchBtn:SetSize(SW_W, SW_H)
-        swatchBtn:SetPoint("LEFT", callback, "LEFT", 0, 0)
-        swatchBtn:SetFrameLevel(callback:GetFrameLevel() + 3)
+        swatchBtn:SetPoint("LEFT", check, "LEFT", 0, 0)
+        swatchBtn:SetFrameLevel(check:GetFrameLevel() + 3)
         swatchBtn:EnableMouse(false)
         swatchBtn.trackOff = swatchBtn:CreateTexture(nil, "BACKGROUND")
         swatchBtn.trackOff:SetAllPoints()
@@ -4426,24 +4426,24 @@ local function SwitchCheckbox(line)
         swatchBtn.knobOn:SetSize(SW_H - SW_PAD * 2, SW_H - SW_PAD * 2)
         swatchBtn.knobOn:SetPoint("RIGHT", swatchBtn, "RIGHT", -SW_PAD, 0)
         swatchBtn.knobOn:SetColorTexture(1, 1, 1, 1)
-        skinData.switch = swatchBtn
+        opts.switch = swatchBtn
         if line.Label then
             line.Label:ClearAllPoints()
             line.Label:SetPoint("LEFT", line, "LEFT", SW_W + 6, 0)
         end
-        skinData.curOn = CheckedState(callback)
-        hooksecurefunc(callback, "SetChecked", function(self, val)
+        opts.curOn = CheckedState(check)
+        hooksecurefunc(check, "SetChecked", function(self, val)
             local frameData = FFD[self]
             if frameData then
                 -- don't remember secret values.
-                local nowTime = nil
-                if not SecretVal(val) then nowTime = val and true or false end
-                frameData.prevOn, frameData.curOn, frameData.setAt = frameData.curOn, nowTime, GetTime()
+                local now = nil
+                if not SecretVal(val) then now = val and true or false end
+                frameData.prevOn, frameData.curOn, frameData.setAt = frameData.curOn, now, GetTime()
             end
             PaintSwitch(self)
         end)
-        if callback.SetEnabled then hooksecurefunc(callback, "SetEnabled", PaintSwitch) end
-        callback:HookScript("OnClick", function(self)
+        if check.SetEnabled then hooksecurefunc(check, "SetEnabled", PaintSwitch) end
+        check:HookScript("OnClick", function(self)
             local frameData = FFD[self]
             local isOn = CheckedState(self)
             if frameData then frameData.curOn = isOn end
@@ -4455,36 +4455,36 @@ local function SwitchCheckbox(line)
         if line.EditBox and line.EditBox.HookScript then
             -- blizzard re-enables these, so refuse focus while off
             line.EditBox:HookScript("OnEditFocusGained", function(checkBox)
-                if CheckedState(callback) == false then checkBox:ClearFocus() end
+                if CheckedState(check) == false then checkBox:ClearFocus() end
             end)
             if line.EditBox.SetEnabled then
                 hooksecurefunc(line.EditBox, "SetEnabled", function(checkBox, val)
                     if
                         not SecretVal(val)
                         and val
-                        and CheckedState(callback) == false
-                        and not FFD[callback].reEnable
+                        and CheckedState(check) == false
+                        and not FFD[check].reEnable
                     then
-                        FFD[callback].reEnable = true
+                        FFD[check].reEnable = true
                         checkBox:SetEnabled(false)
-                        FFD[callback].reEnable = nil
+                        FFD[check].reEnable = nil
                     end
                 end)
             end
             line.EditBox:HookScript("OnEditFocusLost", function()
-                local frameData = FFD[callback]
+                local frameData = FFD[check]
                 if
                     frameData
                     and frameData.prevOn
                     and frameData.curOn == false
                     and frameData.setAt == GetTime()
                 then
-                    callback:SetChecked(true)
+                    check:SetChecked(true)
                 end
             end)
         end
     end
-    PaintSwitch(callback)
+    PaintSwitch(check)
 end
 
 -- option check buttons as switches
@@ -4677,8 +4677,8 @@ local function Init()
         local res = SP.results
         if SP.searching or type(res) ~= "table" or not SP:IsVisible() then return end
         for index = 1, #res do
-            local ident = res[index]
-            if not SecretVal(ident) then seenResults[ident] = true end
+            local resultID = res[index]
+            if not SecretVal(resultID) then seenResults[resultID] = true end
         end
     end)
     if LFGListUtil_SetSearchEntryTooltip then

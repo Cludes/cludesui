@@ -179,8 +179,8 @@ local function Compile(source)
                 frame = function(environ) return a(environ) * b(environ) end
             else
                 frame = function(environ)
-                    local skinData = b(environ)
-                    return skinData == 0 and 0 or a(environ) / skinData
+                    local value = b(environ)
+                    return value == 0 and 0 or a(environ) / value
                 end
             end
         end
@@ -256,12 +256,12 @@ local compiled, compiledFor, compileErr
 
 local function Current()
     local cfg = GFNS.Cfg and GFNS.Cfg()
-    local textValue = cfg and cfg.extraExpr
-    if textValue ~= compiledFor then
-        compiledFor = textValue
+    local text = cfg and cfg.extraExpr
+    if text ~= compiledFor then
+        compiledFor = text
         compiled, compileErr = nil, nil
-        if type(textValue) == "string" and textValue:find("%S") then
-            compiled, compileErr = Compile(textValue)
+        if type(text) == "string" and text:find("%S") then
+            compiled, compileErr = Compile(text)
         end
     end
     return compiled, compileErr
@@ -271,12 +271,12 @@ GFNS.ExtraExprActive = function() return Current() ~= nil end
 
 -- one group's words, nil when the game hides one
 local environ = {}
-local function Fill(ident, details)
+local function Fill(resultID, details)
     wipe(environ)
     local function num(val)
         if type(val) == "number" and not Secret(val) then return val end
     end
-    local counts = C_LFGList.GetSearchResultMemberCounts(ident)
+    local counts = C_LFGList.GetSearchResultMemberCounts(resultID)
     if Readable(counts) then
         environ.tanks, environ.healers, environ.dps =
             num(counts.TANK), num(counts.HEALER), num(counts.DAMAGER)
@@ -292,7 +292,7 @@ local function Fill(ident, details)
             environ[cls] = 0
         end
         for index = 1, n do
-            local p = C_LFGList.GetSearchResultPlayerInfo(ident, index)
+            local p = C_LFGList.GetSearchResultPlayerInfo(resultID, index)
             local cls = Readable(p) and p.classFilename
             if cls and not Secret(cls) then
                 environ[cls] = (environ[cls] or 0) + 1
@@ -322,10 +322,10 @@ local function Fill(ident, details)
     if not Secret(vc) then environ.voice = (type(vc) == "string" and vc ~= "") and 1 or 0 end
 end
 
-GFNS.ExtraExprKeep = function(ident, details)
+GFNS.ExtraExprKeep = function(resultID, details)
     local frame = Current()
     if not frame or not Readable(details) then return true end
-    Fill(ident, details)
+    Fill(resultID, details)
     local success, val = pcall(frame, environ)
     if not success then return true end -- a word this group hides: keep it
     return Truth(val)
@@ -470,13 +470,13 @@ end
 local function Hex(cfg) return string.format("|cff%02x%02x%02x", cfg[1] * 255, cfg[2] * 255, cfg[3] * 255) end
 local BAD_HEX = CUI.COLOR_CODES.BAD
 
-local function Colorize(textValue)
-    local result, index, n = {}, 1, #textValue
+local function Colorize(text)
+    local result, index, n = {}, 1, #text
     while index <= n do
-        local c = textValue:sub(index, index)
-        local word = textValue:match("^[%a_][%w_]*", index)
-        local num = not word and (textValue:match("^%d+%.?%d*", index) or textValue:match("^%.%d+", index))
-        local two = textValue:sub(index, index + 1)
+        local c = text:sub(index, index)
+        local word = text:match("^[%a_][%w_]*", index)
+        local num = not word and (text:match("^%d+%.?%d*", index) or text:match("^%.%d+", index))
+        local two = text:sub(index, index + 1)
         local piece, hue
         if word then
             piece = word
@@ -509,8 +509,8 @@ local TAG_H, TAG_PAD, TAG_GAP, BOX_PAD, BOX_GAP = 16, 6, 4, 6, 6
 local VPAD, ROW_GAP = 6, 8 -- group padding, gap between untitled rows
 
 -- a tag: small tinted box
-local function Tag(hostFrame, K, specInfo, color, onClick)
-    local t = CreateFrame("Button", nil, hostFrame)
+local function Tag(parent, K, specInfo, color, onClick)
+    local t = CreateFrame("Button", nil, parent)
     t:SetHeight(TAG_H)
     local red, green, blue = color[1], color[2], color[3]
     t.fill = t:CreateTexture(nil, "BACKGROUND")
@@ -609,20 +609,20 @@ local function BuildHelp(panelFrame, K, onClick)
 
     -- tags wrap left to right, returns the height
     local function FlowBox(bx, wid)
-        local topY = bx.title and (VPAD + 10 + 4) or VPAD
+        local top = bx.title and (VPAD + 10 + 4) or VPAD
         if bx.plain then
             bx.plain:ClearAllPoints()
-            bx.plain:SetPoint("TOPLEFT", bx, "TOPLEFT", BOX_PAD + 2, -topY - 2)
+            bx.plain:SetPoint("TOPLEFT", bx, "TOPLEFT", BOX_PAD + 2, -top - 2)
             bx.plain:SetWidth(wid - BOX_PAD * 2 - 2)
-            return topY + 2 + math.max(12, math.ceil(bx.plain:GetStringHeight())) + VPAD
+            return top + 2 + math.max(12, math.ceil(bx.plain:GetStringHeight())) + VPAD
         end
         if bx.cols then
             local cw = math.floor((wid - BOX_PAD * 2 - (bx.cols - 1) * TAG_GAP) / bx.cols)
-            local colour, row = 0, 0
+            local col, row = 0, 0
             for _, tag in ipairs(bx.tags) do
                 local span = tag.span and bx.cols or 1
-                if colour > 0 and colour + span > bx.cols then
-                    colour, row = 0, row + 1
+                if col > 0 and col + span > bx.cols then
+                    col, row = 0, row + 1
                 end
                 tag:SetWidth(cw * span + TAG_GAP * (span - 1))
                 tag:ClearAllPoints()
@@ -630,18 +630,18 @@ local function BuildHelp(panelFrame, K, onClick)
                     "TOPLEFT",
                     bx,
                     "TOPLEFT",
-                    BOX_PAD + colour * (cw + TAG_GAP),
-                    -(topY + row * (TAG_H + TAG_GAP))
+                    BOX_PAD + col * (cw + TAG_GAP),
+                    -(top + row * (TAG_H + TAG_GAP))
                 )
-                colour = colour + span
-                if colour >= bx.cols then
-                    colour, row = 0, row + 1
+                col = col + span
+                if col >= bx.cols then
+                    col, row = 0, row + 1
                 end
             end
-            if colour == 0 then row = row - 1 end
-            return topY + (row + 1) * (TAG_H + TAG_GAP) - TAG_GAP + VPAD
+            if col == 0 then row = row - 1 end
+            return top + (row + 1) * (TAG_H + TAG_GAP) - TAG_GAP + VPAD
         end
-        local posX, posY = BOX_PAD, topY
+        local posX, posY = BOX_PAD, top
         for _, tag in ipairs(bx.tags) do
             local tw = tag:GetWidth()
             if posX > BOX_PAD and posX + tw > wid - BOX_PAD then
@@ -697,9 +697,9 @@ local function PaintBtn(K)
     button.activeEdge:SetShown(frame ~= nil)
     if isShown and box then isShown:SetText(Colorize(box:GetText())) end
     if not status then return end
-    local textValue = box and box:GetText() or ""
-    if hint then hint:SetShown(textValue == "") end
-    if not textValue:find("%S") then
+    local text = box and box:GetText() or ""
+    if hint then hint:SetShown(text == "") end
+    if not text:find("%S") then
         status:SetText("")
     elseif frame then
         status:SetText("|cff66dd66" .. CUI.L("Filtering with this expression.") .. "|r")
@@ -840,8 +840,8 @@ local function Build(SP, K)
     box:SetScript("OnTextChanged", function(self, user)
         if not user then return end
         local c = GFNS.Cfg()
-        local textValue = self:GetText()
-        c.extraExpr = textValue:find("%S") and textValue or nil
+        local text = self:GetText()
+        c.extraExpr = text:find("%S") and text or nil
         PaintBtn(K)
         K.Refilter()
     end)
@@ -861,9 +861,9 @@ local function Build(SP, K)
 
     -- click a tag: typed in at the cursor
     local function Insert(word)
-        local textValue, place = box:GetText(), box:GetCursorPosition()
-        if not box:HasFocus() then place = #textValue end
-        local before, after = textValue:sub(1, place), textValue:sub(place + 1)
+        local text, place = box:GetText(), box:GetCursorPosition()
+        if not box:HasFocus() then place = #text end
+        local before, after = text:sub(1, place), text:sub(place + 1)
         if before ~= "" and not before:find("%s$") then word = " " .. word end
         if after ~= "" and not after:find("^%s") then word = word .. " " end
         box:SetText(before .. word .. after)
@@ -907,8 +907,8 @@ local function Build(SP, K)
             return
         end
         panelFrame:ClearAllPoints()
-        local leftX = SP.SearchBox or button
-        panelFrame:SetPoint("TOPLEFT", leftX, "BOTTOMLEFT", 0, -K.GAP)
+        local anchor = SP.SearchBox or button
+        panelFrame:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -K.GAP)
         panelFrame:SetPoint("TOPRIGHT", button.refresh, "BOTTOMRIGHT", 0, -K.GAP)
         panelFrame:Show()
     end)

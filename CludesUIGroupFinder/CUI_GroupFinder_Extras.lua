@@ -36,10 +36,10 @@ end
 local CM = mod.CUI
 local Secret = CUI.IsSecret
 local HINT_GREY = 0.35 -- the (and) / (or) bit, never takes the accent
--- dim label grey
+-- dim label gray
 local DIM_HEX = CUI.COLOR_CODES.DIM
 
--- label + grey hint
+-- label + gray hint
 local function TwoPart(ownerFrame, SortKit)
     local main = ownerFrame:CreateFontString(nil, "OVERLAY")
     SortKit.Font(main, SortKit.ITEM_FONT)
@@ -75,12 +75,12 @@ local function PaintIcon(ic, iconTex)
 end
 
 -- rounded icon after the text
-local function RoundIcon(hostFrame, iconTex, after)
-    local ic = hostFrame:CreateTexture(nil, "OVERLAY")
+local function RoundIcon(parent, iconTex, after)
+    local ic = parent:CreateTexture(nil, "OVERLAY")
     ic:SetSize(12, 12)
     ic:SetPoint("LEFT", after, "RIGHT", 4, 0)
     if iconTex then PaintIcon(ic, iconTex) end
-    local mask = hostFrame:CreateMaskTexture()
+    local mask = parent:CreateMaskTexture()
     mask:SetTexture(MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetAllPoints(ic)
     ic:AddMaskTexture(mask)
@@ -88,7 +88,7 @@ local function RoundIcon(hostFrame, iconTex, after)
     return ic
 end
 
--- skinned dropdown button: label, grey hint, arrow
+-- skinned dropdown button: label, gray hint, arrow
 local function ArrowButton(ownerFrame, SortKit)
     local button = CreateFrame("Button", nil, ownerFrame)
     button:SetNormalFontObject("GameFontHighlight")
@@ -326,9 +326,9 @@ GFNS.ExtraRoleCounts = function(m, posY, SortKit)
             SortKit.Paint()
         end)
         t.any = modeName.any
-        local _, callback = t.label:GetPoint(1)
+        local _, relTo = t.label:GetPoint(1)
         t.label:ClearAllPoints()
-        t.label:SetPoint("LEFT", callback, "RIGHT", 7, 0)
+        t.label:SetPoint("LEFT", relTo, "RIGHT", 7, 0)
         local hintText = t:CreateFontString(nil, "OVERLAY")
         SortKit.Font(hintText, SortKit.ITEM_FONT)
         hintText:SetPoint("LEFT", t.label, "RIGHT", 3, 0)
@@ -406,8 +406,8 @@ local function PlaceStrip(s)
     s.offset = math.max(0, math.min(s.offset, maxOff))
     local shift = -s.offset * per
     for index, sq in ipairs(s.squares) do
-        local skinData = s.list[index]
-        if skinData then
+        local entry = s.list[index]
+        if entry then
             local posX = (index - 1) * per + shift
             sq:ClearAllPoints()
             sq:SetPoint("LEFT", s.clip, "LEFT", posX, 0)
@@ -500,15 +500,15 @@ local function NewStrip(key, fillTex)
             clipW = room + 4 - 2 * (ARROW_W + spacing)
         end
         cfg.clip:Show()
-        for index, skinData in ipairs(entries) do
+        for index, entry in ipairs(entries) do
             local sq = squares[index]
             if not sq then
                 sq = Make()
                 squares[index] = sq
             end
             if sq:GetParent() ~= cfg.clip then sq:SetParent(cfg.clip) end
-            sq[key] = skinData
-            fillTex(sq, skinData)
+            sq[key] = entry
+            fillTex(sq, entry)
             sq:SetSize(px, px)
         end
         for index = #entries + 1, #squares do
@@ -523,27 +523,27 @@ end
 
 GFNS.ExtraBossStrip = NewStrip(
     "boss",
-    function(sq, skinData) sq.icon:SetTexture(skinData.icon or "Interface\\Icons\\INV_Misc_QuestionMark") end
+    function(sq, entry) sq.icon:SetTexture(entry.icon or "Interface\\Icons\\INV_Misc_QuestionMark") end
 )
 -- delves: the module dresses its squares
-GFNS.ExtraDelveStrip = NewStrip("delve", function(sq, skinData)
-    if GFNS.GFDressDelve then GFNS.GFDressDelve(sq, skinData) end
+GFNS.ExtraDelveStrip = NewStrip("delve", function(sq, entry)
+    if GFNS.GFDressDelve then GFNS.GFDressDelve(sq, entry) end
 end)
 
 -- filters menu spans search box to refresh
 GFNS.ExtraWidenMenu = function(m, anchor, spacing, right)
     local searchPane = LFGListFrame and LFGListFrame.SearchPanel
-    local leftX = searchPane and (searchPane.SearchBox or searchPane.BackButton)
-    if not (leftX and leftX:IsVisible() and leftX:GetLeft() and anchor:GetLeft()) then return end
+    local searchAnchor = searchPane and (searchPane.SearchBox or searchPane.BackButton)
+    if not (searchAnchor and searchAnchor:IsVisible() and searchAnchor:GetLeft() and anchor:GetLeft()) then return end
     -- split evenly
     if m.side and right and right:GetRight() then
         local sum = (
-            right:GetRight() * right:GetEffectiveScale() - leftX:GetLeft() * leftX:GetEffectiveScale()
+            right:GetRight() * right:GetEffectiveScale() - searchAnchor:GetLeft() * searchAnchor:GetEffectiveScale()
         ) / m:GetEffectiveScale()
         if sum > 100 then m.side:SetWidth(math.floor(sum / 2 + 0.5)) end
     end
     local sideW = m.side and m.side:GetWidth() or 0
-    local dx = (leftX:GetLeft() * leftX:GetEffectiveScale() - anchor:GetLeft() * anchor:GetEffectiveScale())
+    local dx = (searchAnchor:GetLeft() * searchAnchor:GetEffectiveScale() - anchor:GetLeft() * anchor:GetEffectiveScale())
             / m:GetEffectiveScale()
         + sideW
     m:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", dx, -spacing)
@@ -659,7 +659,7 @@ GFNS.ExtraClassRows = function(m, posY, SortKit)
             local label, file = MyClass()
             local cls = (label and file) and SortKit.ClassLine(file, label) or label or CUI.L("Class")
             has, missing = CUI.L("Has") .. " " .. cls, CUI.L("No") .. " " .. cls
-            -- full alpha so the class color shows, has / no greyed by hand
+            -- full alpha so the class color shows, has / no grayed by hand
             hasBtn, missingBtn =
                 DIM_HEX .. CUI.L("Has") .. "|r " .. cls, DIM_HEX .. CUI.L("No") .. "|r " .. cls
             iconTex = file and ("classicon-" .. file:lower())
@@ -697,7 +697,7 @@ GFNS.ExtraClassRows = function(m, posY, SortKit)
 end
 
 -- false = drop the group. secret members don't count
-GFNS.ExtraClassKeep = function(ident, details, cfg, raids)
+GFNS.ExtraClassKeep = function(resultID, details, cfg, raids)
     local mineKey = raids and "raidMyClass" or "extraMyClass"
     if not (cfg.hasLust or cfg.hasBrez or cfg[mineKey]) then return true end
     local num = details and details.numMembers
@@ -705,7 +705,7 @@ GFNS.ExtraClassKeep = function(ident, details, cfg, raids)
     local _, mine = MyClass()
     local have = { hasLust = false, hasBrez = false, extraMyClass = false }
     for index = 1, num do
-        local p = C_LFGList.GetSearchResultPlayerInfo(ident, index)
+        local p = C_LFGList.GetSearchResultPlayerInfo(resultID, index)
         if p and (Secret(p) or (canaccesstable and not canaccesstable(p))) then p = nil end
         local cls = p and p.classFilename
         if cls and not Secret(cls) then
@@ -743,8 +743,8 @@ local tagOf = setmetatable({}, { __mode = "k" })
 -- for our results list: tag, color, flag
 function mod.RegionTagOf(resultID)
     if not TagsOn() then return nil end
-    local skinData = mod.RegionInfo(RegionOf(resultID))
-    if skinData then return skinData.tag, skinData.r, skinData.g, skinData.b, skinData.flag end
+    local regionInfo = mod.RegionInfo(RegionOf(resultID))
+    if regionInfo then return regionInfo.tag, regionInfo.r, regionInfo.g, regionInfo.b, regionInfo.flag end
 end
 
 -- same tag for an applicant's "name-realm"
@@ -752,8 +752,8 @@ function mod.RegionTagOfName(label)
     if not TagsOn() or not label or Secret(label) then return nil end
     local realm = label:match("%-(.+)$") or (GetNormalizedRealmName and GetNormalizedRealmName())
     if not realm or Secret(realm) then return nil end
-    local skinData = mod.RegionInfo(mod.RegionOfRealm(realm))
-    if skinData then return skinData.tag, skinData.r, skinData.g, skinData.b, skinData.flag end
+    local regionInfo = mod.RegionInfo(mod.RegionOfRealm(realm))
+    if regionInfo then return regionInfo.tag, regionInfo.r, regionInfo.g, regionInfo.b, regionInfo.flag end
 end
 
 -- "Relaxed | OCE [flag]" after the playstyle on blizzard's row
@@ -870,8 +870,8 @@ local function TagEntry(record)
     p.tag:Hide()
     p.flag:Hide()
     if not (TagsOn() and record.resultID) then return end
-    local skinData = mod.RegionInfo(RegionOf(record.resultID))
-    if not skinData then return end
+    local regionInfo = mod.RegionInfo(RegionOf(record.resultID))
+    if not regionInfo then return end
     local play = record.Playstyle
     local success, _, px = pcall(play.GetFont, play)
     if success and type(px) == "number" and not Secret(px) and px > 0 then
@@ -882,8 +882,8 @@ local function TagEntry(record)
     else
         px = 10
     end
-    local okText, textValue = pcall(play.GetText, play)
-    local hasPlay = okText and type(textValue) == "string" and not Secret(textValue) and textValue ~= ""
+    local okText, text = pcall(play.GetText, play)
+    local hasPlay = okText and type(text) == "string" and not Secret(text) and text ~= ""
     p.tag:ClearAllPoints()
     if hasPlay then
         p.sep:ClearAllPoints()
@@ -893,10 +893,10 @@ local function TagEntry(record)
     else
         p.tag:SetPoint("LEFT", play, "LEFT", 0, 0)
     end
-    p.tag:SetText(skinData.tag)
-    p.tag:SetTextColor(skinData.r, skinData.g, skinData.b, 1)
+    p.tag:SetText(regionInfo.tag)
+    p.tag:SetTextColor(regionInfo.r, regionInfo.g, regionInfo.b, 1)
     p.tag:Show()
-    local art = skinData.flag
+    local art = regionInfo.flag
     if art then
         p.flag:SetTexture(art)
         p.flag:SetSize(math.floor(px * 4 / 3 + 0.5), px)
@@ -932,11 +932,11 @@ mod.SORT_MODES = {
 }
 
 -- a menu row: label + dropdown
-local function ChoiceItem(colour, posY, specInfo, G, up)
-    local entry = CreateFrame("Frame", nil, colour)
+local function ChoiceItem(col, posY, specInfo, G, up)
+    local entry = CreateFrame("Frame", nil, col)
     entry:SetHeight(G.ITEM_H)
-    entry:SetPoint("TOPLEFT", colour, "TOPLEFT", 1, -posY)
-    entry:SetPoint("TOPRIGHT", colour, "TOPRIGHT", -1, -posY)
+    entry:SetPoint("TOPLEFT", col, "TOPLEFT", 1, -posY)
+    entry:SetPoint("TOPRIGHT", col, "TOPRIGHT", -1, -posY)
     entry.label = entry:CreateFontString(nil, "OVERLAY")
     G.Font(entry.label, G.ITEM_FONT)
     entry.label:SetPoint("LEFT", entry, "LEFT", 9, 0)
@@ -982,8 +982,8 @@ local ICONS = {
     role_needsDamage = { ROLE_DIR .. "dps.png", 12, 12 },
 }
 -- the region filter's flags, whichever region you're in
-for _, skinData in ipairs(mod.RegionList() or {}) do
-    ICONS["region_" .. skinData.key] = { skinData.flag, 13, 10 }
+for _, regionInfo in ipairs(mod.RegionList() or {}) do
+    ICONS["region_" .. regionInfo.key] = { regionInfo.flag, 13, 10 }
 end
 
 -- misc in two columns, lined up with the side panel
@@ -1033,12 +1033,12 @@ GFNS.ExtraDecorateMenu = function(dropMenu, side)
             for key, art in pairs(ICONS) do
                 local entry = itemList[key]
                 if entry and entry.label and not entry.extraIcon then
-                    local _, callback = entry.label:GetPoint(1)
-                    if callback then
+                    local _, relTo = entry.label:GetPoint(1)
+                    if relTo then
                         local texture = entry:CreateTexture(nil, "OVERLAY")
                         texture:SetTexture(art[1])
                         texture:SetSize(art[2], art[3])
-                        texture:SetPoint("LEFT", callback, "RIGHT", 6, 0)
+                        texture:SetPoint("LEFT", relTo, "RIGHT", 6, 0)
                         entry.label:ClearAllPoints()
                         entry.label:SetPoint("LEFT", texture, "RIGHT", 5, 0)
                         entry.label:SetPoint("RIGHT", entry, "RIGHT", -4, 0)
