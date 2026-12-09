@@ -247,6 +247,10 @@ Obj.__index = methods
 -- ScrollFrame:UpdateScrollChildRect (no stand-in covers "Update*").
 function methods.UpdateScrollChildRect() end
 function methods.GetNumMaskTextures() return 0 end
+-- Only Edit Mode systems carry these saved C methods; a plain frame has none,
+-- so CUI.SetFramePoint and friends fall back to its own SetPoint (the "Set"
+-- stand-in below would otherwise swallow the anchor).
+methods.SetPointBase, methods.ClearAllPointsBase, methods.SetScaleBase = false, false, false
 setmetatable(methods, { __index = function(_, k)
     if type(k) ~= "string" then return nil end
     -- Fields the code set itself are raw; anything else that looks like a

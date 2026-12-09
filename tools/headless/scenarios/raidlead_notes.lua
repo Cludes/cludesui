@@ -35,13 +35,8 @@ local lines = {}
 local realPrint = CUI.Print
 CUI.Print = function(...) lines[#lines + 1] = table.concat({ ... }, " ") end
 math.randomseed(1)
--- Harness gap: the fake clock can be held up by a zero-delay anchor batch
--- that keeps rescheduling, so the send queue's paced timers run by hand here.
-local realAfter, paced = C_Timer.After, {}
-C_Timer.After = function(_, fn) paced[#paced + 1] = fn end
 Log("share", pcall(mod.ShareNote, "Boss", ("{time:0:15}Move out\n"):rep(30)))
-while #paced > 0 do table.remove(paced, 1)() end
-C_Timer.After = realAfter
+HARNESS_ADVANCE(5)
 OUT:write("sent " .. #sent .. "\n")
 for i, item in ipairs(sent) do
     HARNESS_FIRE_EVENT("CHAT_MSG_ADDON", item[1], item[2], "RAID", "Lead-TestRealm")
