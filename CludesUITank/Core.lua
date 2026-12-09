@@ -547,7 +547,7 @@ local function handleSlashCommand(msg)
                 mod.DB().pinnedTank = name
                 mod.Print("Pinned co-tank: |cff5ab4ff" .. name .. "|r")
             else
-                mod.Print("|cffff4040No co-tank found. Use /ctank pin PlayerName|r")
+                mod.Print("|cffff4040No co-tank found. Use /ctank pin PlayerName.|r")
             end
         end
         return
@@ -555,11 +555,11 @@ local function handleSlashCommand(msg)
 
     if cmd == "unpin" then
         mod.DB().pinnedTank = nil
-        mod.Print("Pin cleared - auto-detecting co-tank.")
+        mod.Print("Pin cleared. Your co-tank is detected automatically again.")
         return
     end
 
-    mod.Print("Unknown command - use " .. CMD .. " help")
+    mod.Print("Unknown command. Type " .. CMD .. " help for the list.")
 end
 
 SLASH_COTANKAURAS1 = "/ctank"

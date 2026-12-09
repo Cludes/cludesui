@@ -941,26 +941,26 @@ SlashCmdList.TITLELINE = function(msg)
     msg = (msg or ""):lower():match("^%s*(.-)%s*$")
     if msg == "chat" then
         CludesUITitleLineDB.chat = not CludesUITitleLineDB.chat
-        mod.Print("line distances after each key " .. (CludesUITitleLineDB.chat and "on" or "off"))
+        mod.Print("Line distances after each key are now " .. (CludesUITitleLineDB.chat and "on." or "off."))
     elseif msg:match("^scale") then
         local num = tonumber(msg:match("^scale%s+([%d%.]+)$"))
         if num and num >= 0.7 and num <= 2 then
             CludesUITitleLineDB.scale = num
             mod.Graph:ApplyScale()
-            mod.Print(("window scale %.2f"):format(num))
+            mod.Print(("Window scale set to %.2f."):format(num))
         else
-            mod.Print("/titleline scale <0.7 to 2>, e.g. /titleline scale 1.2 (default 1.15)")
+            mod.Print("Usage: /titleline scale <0.7 to 2>, for example /titleline scale 1.2 (the default is 1.15).")
         end
     elseif msg == "alerts" then
         CludesUITitleLineDB.alerts = not CludesUITitleLineDB.alerts
-        mod.Print("line alerts " .. (CludesUITitleLineDB.alerts and "on" or "off"))
+        mod.Print("Line alerts are now " .. (CludesUITitleLineDB.alerts and "on." or "off."))
     elseif msg == "debug" then
         PrintDebug()
     elseif msg == "" then
         mod.Graph:Toggle()
     else
         mod.Print(
-            "/titleline - graph, chat - the after-key line, alerts - line alerts, scale <n> - window size, debug"
+            "Slash commands: /titleline opens the graph; add chat (the after-key line), alerts (line alerts), scale <n> (window size) or debug."
         )
     end
 end
