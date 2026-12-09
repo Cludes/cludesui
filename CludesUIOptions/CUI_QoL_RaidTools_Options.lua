@@ -198,6 +198,7 @@ CUI.AtLogin(function()
             text = "Show as",
             tooltip = "Compact Band puts markers, ready check and pull timer in one resizable row. The other choices keep the original window layouts.",
             disabled = ModeNever,
+            disabledTooltip = "Show Raid Tools",
             values = {
                 compact = "Compact Band",
                 one = "One Window",
@@ -223,6 +224,7 @@ CUI.AtLogin(function()
             max = 2.0,
             step = 0.05,
             disabled = ModeNever,
+            disabledTooltip = "Show Raid Tools",
             getValue = function() return RaidToolsCfg("scale") or 1 end,
             setValue = function(value)
                 Set("scale", value)
@@ -259,6 +261,7 @@ CUI.AtLogin(function()
             text = "Quick Fire",
             tooltip = "Adds three optional world-marker keybinds that remain usable in combat. Place drops the first free marker at the cursor in Star to Skull order; Undo removes the last marker placed through Quick Fire; Clear removes all world markers. Every binding starts empty. Marker changes made elsewhere during combat are picked up afterward.",
             disabled = ModeNever,
+            disabledTooltip = "Show Raid Tools",
             getValue = function() return RaidToolsCfg("quickFire") == true end,
             setValue = function(value)
                 Set("quickFire", value)

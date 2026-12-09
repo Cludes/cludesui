@@ -1384,6 +1384,7 @@ CUI.AtOptionsLogin(function()
                     values = { move = "Deposit Them", ask = "Ask First", none = "Nothing" },
                     order = { "move", "ask", "none" },
                     disabled = function() return saved.profile.bankMarker == false end,
+                    disabledTooltip = "Bank Marker",
                     getValue = function() return saved.profile.bankMarkerMode or "move" end,
                     setValue = function(val) saved.profile.bankMarkerMode = val end,
                 })

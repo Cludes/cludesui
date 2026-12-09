@@ -377,6 +377,7 @@ CUI.AtOptionsLogin(function()
                 type = "dropdown",
                 text = "Border Style",
                 disabled = popupOff,
+                disabledTooltip = "Reskin Popups and Menus",
                 values = texValues,
                 order = texOrder,
                 getValue = function() return CludesUIDB.popupMenuBorderTexture or "solid" end,
@@ -402,6 +403,7 @@ CUI.AtOptionsLogin(function()
                 text = "Button Border Style",
                 tooltip = "The look of the buttons' border.",
                 disabled = popupOff,
+                disabledTooltip = "Reskin Popups and Menus",
                 values = texValues,
                 order = texOrder,
                 getValue = function() return CludesUIDB.popupMenuButtonBorderTexture or "solid" end,
@@ -433,6 +435,7 @@ CUI.AtOptionsLogin(function()
             tooltip = "The buttons' background.",
             hasAlpha = true,
             disabled = popupOff,
+            disabledTooltip = "Reskin Popups and Menus",
             getValue = function()
                 local color = CludesUIDB.popupMenuButtonBackgroundColor
                     or { r = 0.1, g = 0.1, b = 0.1, a = 0.8 }
@@ -446,6 +449,7 @@ CUI.AtOptionsLogin(function()
             type = "multiSwatch",
             text = "Element & Text Color",
             disabled = popupOff,
+            disabledTooltip = "Reskin Popups and Menus",
             swatches = {
                 -- Effective mode comes from the skin file's resolver: unset =
                 -- native unless the legacy Accent Colored Elements opt-in is present.
@@ -1243,6 +1247,7 @@ CUI.AtOptionsLogin(function()
                     type = "dropdown",
                     text = "Border Style",
                     disabled = tipReskinOff,
+                    disabledTooltip = "Reskin Tooltip",
                     values = texValues,
                     order = texOrder,
                     getValue = function() return CludesUIDB.tooltipBorderTexture or "solid" end,

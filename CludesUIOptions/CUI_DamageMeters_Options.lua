@@ -1239,6 +1239,7 @@ CUI.AtOptionsLogin(function()
                         label = "Include Icon in Bar Border",
                         tooltip = "Extends the follow-bar border to include the class icon.",
                         disabled = function() return not MeterGet("borderFollowFill") end,
+                        disabledTooltip = "Border Follows Bar",
                         get = CfgOr("borderFollowFillIcon", false),
                         set = function(val)
                             MeterSet("borderFollowFillIcon", val)
