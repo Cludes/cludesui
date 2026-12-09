@@ -175,7 +175,7 @@ local function BuildLivePreview(parent, yOff)
 
     -- Stock styles: the stock button art on a preview button, laid out as
     -- the live buttons lay it (they keep Blizzard's own textures, scaled
-    -- with the button). Blizzard Style: the rounded icon-frame mask centred
+    -- with the button). Blizzard Style: the rounded icon-frame mask centered
     -- on the icon and the icon-frame ring at its stock 46x45-on-45 ratio.
     -- Classic WoW UI: the vanilla slot ring at 66/36 of the button
     -- (CENTER 0,-1/36), the empty-slot art on an empty slot, no mask. No
@@ -380,7 +380,7 @@ local function BuildLivePreview(parent, yOff)
         local gridH = gridRows * scaledBtnH + (gridRows - 1) * scaledPad
         -- Paging Arrows (Action Bar 1), sized as the live ones
         -- (ns.AB_PagingArrowMetrics): beside a horizontal bar (grid and arrows
-        -- centred as one), above or below a vertical one.
+        -- centered as one), above or below a vertical one.
         local pgArrow, pgText, pgGap, pgOff, pgRight
         if details.key == "MainBar" and prefs.showPagingArrows then
             pgArrow, pgText, pgGap, pgOff = mod.AB_PagingArrowMetrics(btnH)
@@ -1019,8 +1019,8 @@ local function BuildLivePreview(parent, yOff)
             local gh = self._gridH or 0
             local gy = self._gridStartY or -Snap(10)
             previewBG:ClearAllPoints()
-            local leftX, right = gx - extraX, gx + gw + extraX
-            local topY, bottom = gy + extraY, gy - gh - extraY
+            local left, right = gx - extraX, gx + gw + extraX
+            local top, bottom = gy + extraY, gy - gh - extraY
             local multiplierX = math.max(1, math.min(4, math.floor((prefs.bgMultiplierX or 1) + 0.5)))
             local multiplierY = math.max(1, math.min(4, math.floor((prefs.bgMultiplierY or 1) + 0.5)))
             local directionX = prefs.bgExpandDirectionX or "right"
@@ -1029,16 +1029,16 @@ local function BuildLivePreview(parent, yOff)
             local growX = (multiplierX - 1) * (gw + iconPadding)
             local growY = (multiplierY - 1) * (gh + iconPadding)
             if directionX == "left" then
-                leftX = leftX - growX
+                left = left - growX
             else
                 right = right + growX
             end
             if directionY == "down" then
                 bottom = bottom - growY
             else
-                topY = topY + growY
+                top = top + growY
             end
-            previewBG:SetPoint("TOPLEFT", self, "TOPLEFT", leftX, topY)
+            previewBG:SetPoint("TOPLEFT", self, "TOPLEFT", left, top)
             previewBG:SetPoint("BOTTOMRIGHT", self, "TOPLEFT", right, bottom)
             previewBG:Show()
             previewBGBorder:SetFrameLevel(

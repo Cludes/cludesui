@@ -855,8 +855,8 @@ CUI.AtOptionsLogin(function()
             local prefixText = BAR_BUTTON_PREFIXES[barIndex]
             local realButton = prefixText and _G[prefixText .. btnIdx]
             if realButton and realButton.action then
-                local aType, ident = GetActionInfo(realButton.action)
-                buttonSid = aType == "spell" and ident or nil
+                local aType, id = GetActionInfo(realButton.action)
+                buttonSid = aType == "spell" and id or nil
             end
         end
         iconSid = iconSid or buttonSid

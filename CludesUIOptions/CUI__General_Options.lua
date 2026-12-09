@@ -72,9 +72,9 @@ function CUI.RunCDMSpellExportFlow(activeName, exportFn)
         end
         -- WoW Forever: one row, the store key the player's class uses.
         if CUI.IS_FOREVER then
-            local ident = CUI.ForeverClassSpec(nil, CUI.SpecHasStringEntry, sp or {}, true)
-            if ident then
-                local key = tostring(ident)
+            local specID = CUI.ForeverClassSpec(nil, CUI.SpecHasStringEntry, sp or {}, true)
+            if specID then
+                local key = tostring(specID)
                 local d = sp and sp[key]
                 specs[1] = {
                     key = key,
@@ -2717,7 +2717,7 @@ CUI.AtOptionsLogin(function()
         })
 
         -- Window Scale: the header's panel scale slider, left of the collapse box and
-        -- centred on the close X. 5% steps from 75% to 200%: a drag shows its value
+        -- centered on the close X. 5% steps from 75% to 200%: a drag shows its value
         -- live and applies on release, the mouse wheel steps one notch per tick, and
         -- every change glides with the track pinned (SetPanelScale), so the slider
         -- never slides out from under the cursor. Built on the first open.

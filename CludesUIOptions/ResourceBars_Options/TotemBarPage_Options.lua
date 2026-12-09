@@ -21,7 +21,7 @@ function mod.ERB_HasCallTotemSection()
 end
 
 -- One totem bar section. S: title, key (the profile table), unlockKey, off()
--- (the section's controls grey while it returns true) with its disabled
+-- (the section's controls gray while it returns true) with its disabled
 -- tooltip (req, raw), and enableRow(y, sizeCfg, RefreshTotem) -> row, h: the
 -- first row, whose left slot turns the bar on and whose right slot is sizeCfg
 -- (Icon Size). mapIcon / mapTimer: the preview's click mapping keys.
@@ -517,13 +517,13 @@ function mod.ERB_BuildTotemBarPage(page, parent, yOffset)
             classItems[#classItems + 1] = { key = "NONE", label = CUI.L("None (Disabled)") }
             -- WoW Forever lists only the classes that client has.
             local foreverOnly = forever and CUI.FOREVER_CLASS_SPEC
-            for _, castFrame in ipairs(ALL_CLASSES) do
-                if not foreverOnly or foreverOnly[castFrame] then
-                    local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[castFrame]
-                    local name = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[castFrame])
-                        or (castFrame:sub(1, 1):upper() .. castFrame:sub(2):lower())
+            for _, classFile in ipairs(ALL_CLASSES) do
+                if not foreverOnly or foreverOnly[classFile] then
+                    local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[classFile]
+                    local name = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[classFile])
+                        or (classFile:sub(1, 1):upper() .. classFile:sub(2):lower())
                     local hex = color and color.colorStr or "ffffffff"
-                    classItems[#classItems + 1] = { key = castFrame, label = "|c" .. hex .. name .. "|r" }
+                    classItems[#classItems + 1] = { key = classFile, label = "|c" .. hex .. name .. "|r" }
                 end
             end
 

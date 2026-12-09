@@ -46,7 +46,7 @@ function _G._CUI_BuildForeverCombatPage(_, parent, yOffset)
                 getValue = function() return not afOff() end,
                 setValue = CUI.SectionToggleSetValue(function(val) AFSet("enabled", val) end),
             },
-            -- The table exists once it was turned on, and the row is greyed out
+            -- The table exists once it was turned on, and the row is grayed out
             -- while it is off, so viewing the page saves nothing.
             getStore = function() return afOff() and AF.Read() or AF.Cfg() end,
             caps = { partyIncludesRaid = false, luaDragonriding = true, noMouseover = true },

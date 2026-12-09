@@ -341,7 +341,7 @@ CUI.AtOptionsLogin(function()
             StyleIcon(_previewIcons[i].frame, display, sz, iconH, glowSpec)
         end
 
-        -- The row is centred in the header, as tall as the icons plus any
+        -- The row is centered in the header, as tall as the icons plus any
         -- text hanging below them; the header itself stays 80 (plus the hint).
         local overhang = display.showText and (math.abs(display.textYOffset or -2) + (display.textSize or 11))
             or 0
@@ -688,7 +688,7 @@ CUI.AtOptionsLogin(function()
     local FWhere = SubTable(FDB, "whereToShow")
     local RShowWhen = SubTable(RDB, "showWhen")
 
-    -- Shared reminder-sound catalogue (built + LSM-populated by the QoL
+    -- Shared reminder-sound catalog (built + LSM-populated by the QoL
     -- module and exposed on CludesUI). Falls back to just "None".
     local function SoundNamesOrder()
         local nameList = CUI._groupDeathSoundNames or { none = "None" }
@@ -898,7 +898,7 @@ CUI.AtOptionsLogin(function()
         return texture
     end
 
-    -- One cell: the label (in its class colour) on the left, the checkbox
+    -- One cell: the label (in its class color) on the left, the checkbox
     -- on the right, the whole cell clickable, and an optional cog just left
     -- of the box (no item sets cogRows yet; the hook is for per-item
     -- condition sets). Returns the cell.
@@ -1207,7 +1207,7 @@ CUI.AtOptionsLogin(function()
         RequestRefresh()
     end
 
-    -- The class checklist's items: Remove at the top, then each class in its colour.
+    -- The class checklist's items: Remove at the top, then each class in its color.
     local function CustomClassItems(id)
         local items = {
             {
@@ -1665,7 +1665,7 @@ CUI.AtOptionsLogin(function()
         return y - h
     end
 
-    -- A new border style starts from that style's own colour, layering and
+    -- A new border style starts from that style's own color, layering and
     -- size, with no leftover offsets, shifts or exact pixels.
     local function PickBorderStyle(value)
         local display = DDB()
@@ -1756,7 +1756,7 @@ CUI.AtOptionsLogin(function()
     end
 
     -- Border Style (+ options cog, textured styles only) | Border Size (+
-    -- colour swatch), then for a textured style its Width | Height Offset
+    -- color swatch), then for a textured style its Width | Height Offset
     -- row (each slider shows what is drawn, the override else the registry
     -- default for the step, and stores nothing while it follows the default).
     local function BuildBorderRows(parent, y)
@@ -1888,7 +1888,7 @@ CUI.AtOptionsLogin(function()
         RIGHT = "Right of Icon",
     }
 
-    -- Show Name's cog (font, size, anchor, offsets) and colour swatch, both
+    -- Show Name's cog (font, size, anchor, offsets) and color swatch, both
     -- dimmed while names are off.
     local function NameInlines(region)
         CUI.BuildInlineCog(region, {
@@ -2448,7 +2448,7 @@ CUI.AtOptionsLogin(function()
     end
 
     -- WARLOCK: Where to Show | Allowed Demons, then Wrong Demon | Soulstone,
-    -- their labels in the Warlock colour. Returns y, the header and the
+    -- their labels in the Warlock color. Returns y, the header and the
     -- Wrong Demon row (Soulstone's preview click leads there).
     local function BuildWarlockSection(parent, y)
         local W = CUI.Widgets
@@ -2746,7 +2746,7 @@ CUI.AtOptionsLogin(function()
 
     -- Ready Check Mana Warning's inlines, right to left: its cog (font,
     -- size, offsets; font and offset edits switch the live preview on), the
-    -- colour swatch (unset: the brightened mana colour the warning uses)
+    -- color swatch (unset: the brightened mana color the warning uses)
     -- and the eye that toggles the live preview. All three dim while the
     -- warning is off, which also ends the preview.
     local function ManaWarningInlines(region)
@@ -3618,7 +3618,7 @@ CUI.AtOptionsLogin(function()
     -- Both dropdowns of a reminder row; wide enough for the longest zone name.
     local TR_ROW_DD_W = 220
 
-    -- A DualRow-styled list row at yOff: alternating background and a centre divider.
+    -- A DualRow-styled list row at yOff: alternating background and a center divider.
     local function TRListRow(container, yOff, index)
         local line = CreateFrame("Frame", nil, container)
         PP.Size(line, container:GetWidth() - TR_PAD * 2, TR_ROW_H)
@@ -3692,7 +3692,7 @@ CUI.AtOptionsLogin(function()
             return table.concat(nameList, ", ")
         end
 
-        -- The zone picker: a wide centred dropdown with a checkbox list.
+        -- The zone picker: a wide centered dropdown with a checkbox list.
         local DD_W = 350
         local ZONE_H = 38
         y = y - 30
@@ -3767,7 +3767,7 @@ CUI.AtOptionsLogin(function()
         TRDropdownHover(zoneBtn)
         y = y - (ZONE_H + 30)
 
-        -- The talent picker: a labelled dropdown, centred, with a searchable list.
+        -- The talent picker: a labelled dropdown, centered, with a searchable list.
         local talents = GetAllTalents()
         local LABEL_H, GAP_Y, TALENT_H = 16, 6, 30
         local TALENT_ROW_H = LABEL_H + GAP_Y + TALENT_H + 12

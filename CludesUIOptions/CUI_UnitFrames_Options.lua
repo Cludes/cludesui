@@ -285,7 +285,7 @@ end
 -- Custom Border Style rows of a cast bar section, built only while the Cast
 -- Bar cog's "Custom Border Style" opt-in is on: Border Style (+ a DIRECTIONS
 -- cog for textured styles: Shift X, Shift Y, Show Behind) | Border Size (+ a
--- colour swatch), then Width Offset | Height Offset while the style is
+-- color swatch), then Width Offset | Height Offset while the style is
 -- textured. Every slot is BlizzStyle.Gate'd, so a stock style drops the rows
 -- and the Classic-only Border Size row stays the section's odd last slot.
 -- getS() returns the unit's settings table; onChange repaints; matchKey names
@@ -339,7 +339,7 @@ function mod.UF_CastBorderRows(W, parent, cursorY, settingGet, changed, matchKey
                 getTex = function() return settingGet().castBorderStyle or "solid" end,
                 getPx = function() return settingGet().castBorderSizePx end,
                 setPx = function(value) settingGet().castBorderSizePx = value end,
-                -- The refresh dims the colour swatch at 0.
+                -- The refresh dims the color swatch at 0.
                 apply = function()
                     NotifyChange()
                     CludesUI:RefreshPage()
@@ -437,7 +437,7 @@ function mod.UF_CastBorderRows(W, parent, cursorY, settingGet, changed, matchKey
         SyncCastBorderCog()
     end
 
-    -- Colour swatch (with alpha) on Border Size; greyed and blocked at 0.
+    -- Color swatch (with alpha) on Border Size; grayed and blocked at 0.
     do
         local region = line._rightRegion
         local sw, updateSw = CludesUI.BuildColorSwatch(region, line:GetFrameLevel() + 3, function()
@@ -482,8 +482,8 @@ function mod.UF_CastBorderRows(W, parent, cursorY, settingGet, changed, matchKey
     end
 
     -- Apply-to-all links (main frames page): the style link carries the style,
-    -- its offsets, shifts, layering and colour; the size link the size, its
-    -- exact px, colour and style. Both carry the opt-in itself.
+    -- its offsets, shifts, layering and color; the size link the size, its
+    -- exact px, color and style. Both carry the opt-in itself.
     if syncFn then
         local function CopyTo(units, withSize)
             local source = settingGet()
@@ -591,8 +591,8 @@ end
 -- Boss Frames DISPLAY "Border Style | Border Size": the boss frames' own frame
 -- border. "Inherit (Main Frames)" (the first entry; boss borderCustom false)
 -- keeps the mini frame donor's border, as before; any other pick stores the
--- boss table's own border, and the size, colour and Border Options cog then
--- edit it (while inheriting they show what is drawn, greyed). A textured style
+-- boss table's own border, and the size, color and Border Options cog then
+-- edit it (while inheriting they show what is drawn, grayed). A textured style
 -- adds Width Offset | Height Offset. Every slot is BlizzStyle.Gate'd, so the
 -- stock styles drop the rows. B = the boss settings table (boss1-5 share it);
 -- onChange repaints. Returns the height built. On ns: the page builders sit at
@@ -658,7 +658,7 @@ function mod.UF_BossFrameBorderRows(W, parent, cursorY, B, changed)
                 getTex = function() return Src().borderTexture or "solid" end,
                 getPx = function() return Src().borderSizePx end,
                 setPx = function(value) B.borderSizePx = value end,
-                -- The refresh dims the colour swatch at 0.
+                -- The refresh dims the color swatch at 0.
                 apply = function()
                     changed()
                     CludesUI:RefreshPage()
@@ -772,7 +772,7 @@ function mod.UF_BossFrameBorderRows(W, parent, cursorY, B, changed)
         SyncCastBorderCog()
     end
 
-    -- Colour swatch (with alpha) on Border Size: shows what is drawn; greyed
+    -- Color swatch (with alpha) on Border Size: shows what is drawn; grayed
     -- and blocked while inheriting or at 0.
     do
         local region = line._rightRegion
@@ -939,8 +939,8 @@ function mod.UFOpt_ShowTrackedAuras(unitName)
                 else
                     local srcMap = srcBoss and source.debuffIncludeAnyCaster or source.debuffIncludeMine
                     local inv = {}
-                    for ident in pairs(source.debuffInclude or {}) do
-                        if not (srcMap and srcMap[ident]) then inv[ident] = true end
+                    for spellID in pairs(source.debuffInclude or {}) do
+                        if not (srcMap and srcMap[spellID]) then inv[spellID] = true end
                     end
                     if dstBoss then
                         dst.debuffIncludeAnyCaster = inv
@@ -2413,7 +2413,7 @@ CludesUI.AtLogin(function()
         end
 
         -- Dark Mode flattens the health bar to a fixed dark color, so fill/background
-        -- color settings do nothing: grey out and block the whole DualRow region (every
+        -- color settings do nothing: gray out and block the whole DualRow region (every
         -- swatch/slider/cog/sync in it). A widget-refresh callback tracks the toggle live
         -- (RefreshPage's fast path re-runs these without a full rebuild).
         local function AddDarkModeBlock(region, unitFn)
@@ -2815,7 +2815,7 @@ CludesUI.AtLogin(function()
         -- frame's row -- it educates the user, not a profile.
         --
         -- withLook (the mini frames) puts the frame's Copy Look From pair beside it,
-        -- the two pairs centred as one line.
+        -- the two pairs centered as one line.
         local function BuildApplyAllRow(parent, cursorY, unitGroup, curUnit, withLook)
             local ddValues = { [""] = "Choose Frame..." }
             local ddOrder = {}

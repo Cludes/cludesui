@@ -211,7 +211,7 @@ local function InitBuffBarsPage(
         if icon and icon:IsShown() and icon._tex then
             icon._tex:SetTexture(ConfIcon(rowConf) or 134400) -- the question mark with no buff yet
         end
-        -- Unassigned: all the bar's content dims under a black layer with a centred
+        -- Unassigned: all the bar's content dims under a black layer with a centered
         -- hint, above the text overlay (+6) and border (+5), below the click overlays (+30).
         if not wrapper._pvDarkFrame then
             local dark = CreateFrame("Frame", nil, wrapper)
@@ -473,7 +473,7 @@ local function InitBuffBarsPage(
             elseif grouped and growDir == "LEFT" then
                 wrapper:SetPoint("TOPRIGHT", popout, "TOPRIGHT", -Px(PAD_IN), firstY)
             else
-                -- Centred bars sit on a whole-pixel left edge too.
+                -- Centered bars sit on a whole-pixel left edge too.
                 wrapper:SetPoint("TOPLEFT", popout, "TOPLEFT", Px((ocW - wrapper:GetWidth()) / 2), firstY)
             end
             prev = wrapper
@@ -499,9 +499,9 @@ local function InitBuffBarsPage(
         end
         local dy = popout:GetHeight() / 2
         popout:SetPoint("TOPRIGHT", scrollFrame, "LEFT", 0, dy)
-        local right, topY = popout:GetRight(), popout:GetTop()
-        if right and topY then
-            popout:SetPoint("TOPRIGHT", scrollFrame, "LEFT", Px(right) - right, dy + Px(topY) - topY)
+        local right, top = popout:GetRight(), popout:GetTop()
+        if right and top then
+            popout:SetPoint("TOPRIGHT", scrollFrame, "LEFT", Px(right) - right, dy + Px(top) - top)
         end
     end
 
@@ -655,7 +655,7 @@ local function InitBuffBarsPage(
         label:SetText(text)
         return label
     end
-    -- A labelled number box (digits only, a grey example while empty) under anchor.
+    -- A labelled number box (digits only, a gray example while empty) under anchor.
     local function NumberField(dialog, label, example, maxLetters, anchor, relPoint, x, y)
         local caption = PopupText(dialog, 11, 0.7, 0.7, 0.7, 1, CUI.L(label))
         caption:SetPoint("TOPLEFT", anchor, relPoint, x, y)
@@ -945,7 +945,7 @@ local function InitBuffBarsPage(
         Divider()
 
         -- A choice row: name and icon (right). Selected rows are lit; one already
-        -- on another bar is greyed with a tip and cannot be picked; an untalented
+        -- on another bar is grayed with a tip and cannot be picked; an untalented
         -- one stays pickable, desaturated, with a hint.
         local function ChoiceRow(text, icon, selected, usedOnBar, notLearned, onPick)
             local entry = Row(ITEM_H)
@@ -1067,7 +1067,7 @@ local function InitBuffBarsPage(
             )
         end
 
-        -- "Missing Spells?" (centred, accent): closes the options and opens
+        -- "Missing Spells?" (centered, accent): closes the options and opens
         -- Blizzard's CDM, at the end of Buffs as the way to add more.
         do
             local entry = Row(38)
@@ -1094,7 +1094,7 @@ local function InitBuffBarsPage(
 
         -- Cooldowns: a spell COOLDOWN to track instead of a buff (trackType
         -- "cooldown"), from the Essential + Utility pools and the settings catalog;
-        -- only when there are any. Greyed only for another COOLDOWN bar: a buff
+        -- only when there are any. Grayed only for another COOLDOWN bar: a buff
         -- bar for the same spell never blocks it.
         local cdSpells = mod.GetCDMSpellsForBar and mod.GetCDMSpellsForBar("cooldowns") or {}
         if #cdSpells > 0 then
@@ -1382,7 +1382,7 @@ local function InitBuffBarsPage(
         BuildAddButton()
     end
 
-    -- Threshold row k, made on first use: "At" <count> <colour> and delete. A
+    -- Threshold row k, made on first use: "At" <count> <color> and delete. A
     -- count commits on focus loss (Enter clears focus; Escape throws the typing
     -- away), clamped as the single-threshold slider is (0-100), and re-sorts.
     local function EnsureStackThreshRow(keyName)
@@ -1783,7 +1783,7 @@ local function InitBuffBarsPage(
             -- tracking-bar twin of the CDM icon menu's two audio rows. Opens beside the
             -- clicked row; each row flies out the shared sound list (search, scroll,
             -- preview speaker) from BuildSoundDropdownValues. Same keys and sound
-            -- catalogue as the icon menu; playback lives in CUI_CDM_BuffBarAssign.lua.
+            -- catalog as the icon menu; playback lives in CUI_CDM_BuffBarAssign.lua.
             local function OpenBarSoundMenu(index, anchorRow)
                 local tbl = mod.GetTrackedBuffBars()
                 local rowConf = tbl.bars and tbl.bars[index]
@@ -1810,7 +1810,7 @@ local function InitBuffBarsPage(
 
                 -- The sound list flying out of a row (search, scroll, preview
                 -- speaker), as the CDM icon menu's flyouts: the CDM options font at
-                -- 11, the speaker atlas in its own colour, above both menus.
+                -- 11, the speaker atlas in its own color, above both menus.
                 local function Flyout(line, get, set, val)
                     local values, sequence = CUI.BuildSoundDropdownValues(
                         mod.FOCUSKICK_SOUND_PATHS,
@@ -2833,7 +2833,7 @@ local function InitBuffBarsPage(
             prDDBg:SetAllPoints()
             prDDBg:SetColorTexture(CUI.DD_BG_R, CUI.DD_BG_G, CUI.DD_BG_B, CUI.DD_BG_A)
             local prDDBrd = CUI.MakeRoundedBorder(presetDropdown, 1, 1, 1, CUI.DD_BRD_A, prDDBg)
-            -- The resting alpha rides the text colour, the channel the hover paint
+            -- The resting alpha rides the text color, the channel the hover paint
             -- writes, so a hover and leave land back on it.
             local prDDLbl = CUI.MakeFont(presetDropdown, 13, nil, 1, 1, 1, CUI.DD_TXT_A)
             prDDLbl:SetJustifyH("LEFT")
@@ -3035,7 +3035,7 @@ local function InitBuffBarsPage(
                 presetMenu:SetHeight(menuH + 4)
             end
 
-            -- The dropdown's paint from the shared colour set: resting, or hovered
+            -- The dropdown's paint from the shared color set: resting, or hovered
             -- (also while its menu is open).
             local function PrPaint(hovered)
                 local o = hovered and 4 or 0
@@ -3544,7 +3544,7 @@ local function InitBuffBarsPage(
 
         -- A text's position (prefix name / timer / stacks): the stored one, else
         -- what a bar saved before positions draws (name on the left unless hidden,
-        -- the timer on the right when shown, stacks in the centre).
+        -- the timer on the right when shown, stacks in the center).
         local function TextPosition(barData, prefix)
             local stored = barData[prefix .. "Position"]
             if stored then return stored end
@@ -3579,7 +3579,7 @@ local function InitBuffBarsPage(
         end
 
         local TEXT_LABELS = { name = "Name Text", timer = "Duration Text", stacks = "Stacks Text" }
-        -- A text's colour swatch on its row, dimmed (with why) while the text is
+        -- A text's color swatch on its row, dimmed (with why) while the text is
         -- off, or for name text on a vertical bar.
         local function AddTBBTextSwatch(line, regionFrame, prefix)
             local function GetColor()
@@ -4194,7 +4194,7 @@ local function InitBuffBarsPage(
         cursorY = cursorY - height
         do
             local region = fillRow._leftRegion
-            -- Right, by the dropdown: the fill colour (no bar: the class colour).
+            -- Right, by the dropdown: the fill color (no bar: the class color).
             local fillSwatch, updateFill = CUI.BuildColorSwatch(
                 region,
                 fillRow:GetFrameLevel() + 3,
@@ -4222,7 +4222,7 @@ local function InitBuffBarsPage(
                 20
             )
             Pix.Point(fillSwatch, "RIGHT", region._control, "LEFT", -8, 0)
-            -- Left of it: the gradient end colour, dimmed while there is no gradient
+            -- Left of it: the gradient end color, dimmed while there is no gradient
             -- (or under Blizzard Style, which keeps the flat atlas fill).
             local gradSwatch, updateGrad = CUI.BuildColorSwatch(
                 region,
@@ -4293,7 +4293,7 @@ local function InitBuffBarsPage(
         end
         local function Repaint() QueueBuffBarRefresh() end
 
-        -- A new border style starts from that style's own colour, layering and
+        -- A new border style starts from that style's own color, layering and
         -- size, with no leftover offsets, shifts or exact pixels.
         local function PickBorderStyle(value)
             local barData = SelectedTBB()
@@ -4301,8 +4301,8 @@ local function InitBuffBarsPage(
             barData.borderTexture = value
             barData.borderTextureOffset, barData.borderTextureOffsetY = nil, nil
             barData.borderTextureShiftX, barData.borderTextureShiftY = nil, nil
-            local colour, behind = CUI.GetBorderStyleSelectDefaults(value)
-            barData.borderR, barData.borderG, barData.borderB = colour.r, colour.g, colour.b
+            local color, behind = CUI.GetBorderStyleSelectDefaults(value)
+            barData.borderR, barData.borderG, barData.borderB = color.r, color.g, color.b
             barData.borderBehind = behind
             barData.borderSize = CUI.GetBorderDefaultSize("resourcebars", value) or barData.borderSize
             if barData.borderSizePx then barData.borderSizePx = false end
@@ -4346,7 +4346,7 @@ local function InitBuffBarsPage(
         end
 
         -- Border Texture (+ options cog, textured styles only) | Border Size (+
-        -- colour swatch). Under Classic WoW UI the size slot scales the vanilla
+        -- color swatch). Under Classic WoW UI the size slot scales the vanilla
         -- frame instead and has no swatch. A textured style adds its Width |
         -- Height Offset row (built on the prebuild pass too: the y advance matches).
         do
@@ -4695,7 +4695,7 @@ local function InitBuffBarsPage(
                 self:SetText(Saved())
             end)
 
-            -- The tick mark colour, left of the input.
+            -- The tick mark color, left of the input.
             local swatch, updateSwatch = CUI.BuildColorSwatch(
                 region,
                 boxFrame:GetFrameLevel() + 1,
@@ -4736,7 +4736,7 @@ local function InitBuffBarsPage(
 
         -- Enable Stack Threshold (+ editor cog and swatch) | Stack Threshold.
         -- Several thresholds (multi) replace the single one: they mask its
-        -- slider and colour; the cog stays usable, as the only way back out.
+        -- slider and color; the cog stays usable, as the only way back out.
         local function MultiThresholds()
             local barData = SelectedTBB()
             return barData and barData.stackThresholdEnabled and barData.stackThresholdMulti and true or false

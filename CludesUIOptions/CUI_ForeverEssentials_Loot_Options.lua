@@ -58,7 +58,7 @@ _G._CUI_BuildLootFeedPage = function(page, parent, yOffset)
         CUI:RefreshPage()
     end
     -- Binds cfg to setting key; apply runs after a change (none: the next row
-    -- shown picks it up). Greyed out while the feed is off unless disabled is
+    -- shown picks it up). Grayed out while the feed is off unless disabled is
     -- given.
     local function Bind(rowConf, key, apply, disabled, disabledTooltip)
         rowConf.disabled, rowConf.disabledTooltip = disabled or off, disabledTooltip or "Loot Feed"
@@ -86,7 +86,7 @@ _G._CUI_BuildLootFeedPage = function(page, parent, yOffset)
             apply or LF.ApplyStyle
         )
     end
-    -- An inline swatch for the prefix .. "R" / "G" / "B" colour.
+    -- An inline swatch for the prefix .. "R" / "G" / "B" color.
     local function Swatch(regionFrame, prefixText, tooltip, disabled, disabledTooltip)
         CUI.BuildInlineSwatches(regionFrame, {
             {
@@ -269,7 +269,7 @@ _G._CUI_BuildLootFeedPage = function(page, parent, yOffset)
         cursorY,
         Toggle("showPrice", "Show Item Price", "Shows what the looted stack is worth.", function()
             LF.RefreshPreview()
-            CUI:RefreshPage() -- Use Auctionator Prices greys with it
+            CUI:RefreshPage() -- Use Auctionator Prices grays with it
         end, itemsOff, "Items"),
         Toggle(
             "auctionPrices",

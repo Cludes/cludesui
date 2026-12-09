@@ -56,7 +56,7 @@ local function AllowsPower(tbl) return tbl.kind == "pp" or tbl.kind == "custom" 
 -------------------------------------------------------------------------------
 local CustomText = {}
 do
-    -- The text's colour mode as the preview shows it, for the player's class and power.
+    -- The text's color mode as the preview shows it, for the player's class and power.
     function CustomText.Color(tbl)
         local SettingOr = mod._RFO_OptEnv.SVal
         local _, classTok = UnitClass("player")
@@ -202,8 +202,8 @@ function mod.RFO_BuildTextDisplay(W, parent, cursorY, options)
     end
 
     -- The cog (nearest the dropdown), the swatches left of it (Custom first,
-    -- then Class, Accent, Power) and the colour mode accessor of one shown
-    -- text. The level is drawn in the name's colour: no swatches of its own.
+    -- then Class, Accent, Power) and the color mode accessor of one shown
+    -- text. The level is drawn in the name's color: no swatches of its own.
     local function Decorate(region, cell)
         local tbl = cell.text
         local rows = {
@@ -397,7 +397,7 @@ function mod.RFO_BuildTextDisplay(W, parent, cursorY, options)
     end
 
     -- "+ Add Text": every hidden text; the Custom texts as one entry (the next free
-    -- one) on top, an action in the accent colour with the edit pencil, as in the
+    -- one) on top, an action in the accent color with the edit pencil, as in the
     -- tile dropdowns.
     local addOrder, addValues, addText = {}, {}, {}
     local customId
@@ -468,8 +468,8 @@ function mod.RFO_BuildTextDisplay(W, parent, cursorY, options)
                     width = 220,
                     order = addOrder,
                     values = addValues,
-                    setValue = function(ident)
-                        if addText[ident] then Show(addText[ident]) end
+                    setValue = function(id)
+                        if addText[id] then Show(addText[id]) end
                     end,
                 })
             end

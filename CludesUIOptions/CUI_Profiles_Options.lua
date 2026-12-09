@@ -384,7 +384,7 @@ function _G._CUI_BuildProfilesPage(pageName, parent, yOffset)
     parent = mainPage
     y = -10
 
-    -- Plain buttons: the wide button's colours with the dropdowns' white
+    -- Plain buttons: the wide button's colors with the dropdowns' white
     -- border (rest and hover alpha).
     local PROF_BTN_COLOURS = { unpack(CUI.WB_COLOURS, 1, 24) }
     for i, value in ipairs({ 1, 1, 1, CUI.DD_BRD_A, 1, 1, 1, CUI.DD_BRD_HA }) do
@@ -407,7 +407,7 @@ function _G._CUI_BuildProfilesPage(pageName, parent, yOffset)
     y = y - h
 
     -- A dropdown button (the profile and spec pickers): label clipped to one
-    -- line left of the arrow; hover paints it with the dropdown colours.
+    -- line left of the arrow; hover paints it with the dropdown colors.
     local function MakeDropdown(parentFrame, w, ddH, getLabel)
         local button = CreateFrame("Button", nil, parentFrame)
         PanelPx.Size(button, w, ddH)
@@ -416,8 +416,8 @@ function _G._CUI_BuildProfilesPage(pageName, parent, yOffset)
         bg:SetAllPoints()
         bg:SetColorTexture(CUI.DD_BG_R, CUI.DD_BG_G, CUI.DD_BG_B, CUI.DD_BG_A)
         local brd = CUI.MakeRoundedBorder(button, 1, 1, 1, CUI.DD_BRD_A, bg)
-        -- The resting alpha is the text colour's, the channel the hover
-        -- colours write, so a hover and leave land back on it.
+        -- The resting alpha is the text color's, the channel the hover
+        -- colors write, so a hover and leave land back on it.
         local caption = CUI.MakeFont(button, 13, nil, 1, 1, 1, CUI.DD_TXT_A)
         caption:SetJustifyH("LEFT")
         caption:SetWordWrap(false)
@@ -612,7 +612,7 @@ function _G._CUI_BuildProfilesPage(pageName, parent, yOffset)
     end
 
     -- A subpage's header: the Back button at its top left (back to the
-    -- profiles list) and its centred title. Returns the button's height.
+    -- profiles list) and its centered title. Returns the button's height.
     local function SubpageHeader(page, pad, top, title)
         local BACK_W, BACK_H = 80, 32
         local backBtn = CreateFrame("Button", nil, page)
@@ -1065,7 +1065,7 @@ function _G._CUI_BuildProfilesPage(pageName, parent, yOffset)
         local stringHasBlizzSkin = (bundle and bundle.data and type(bundle.data.blizzSkinGlobals) == "table")
             or false
         local includeWindowSkinsImport = false
-        -- "Global Settings": the exporter's global appearance (fonts, custom colours, dark mode, accent, number format) and UI scale. Presence = deliberate
+        -- "Global Settings": the exporter's global appearance (fonts, custom colors, dark mode, accent, number format) and UI scale. Presence = deliberate
         -- include; this toggle is the recipient's opt-out. ON when carried, inert when the string has none.
         local stringHasGlobals = false
         do

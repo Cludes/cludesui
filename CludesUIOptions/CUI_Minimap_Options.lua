@@ -303,7 +303,7 @@ CUI.AtOptionsLogin(function()
         height, visRow = BuildVisibilityRow(W, parent, cursorY, MinimapDB, ApplyMinimap, shapeCfg)
         cursorY = cursorY - height
         -- Inline cog on Visibility: Opacity of the shown map (showing and hiding stay
-        -- with Visibility). Greyed while the map never shows; the checklist refreshes
+        -- with Visibility). Grayed while the map never shows; the checklist refreshes
         -- the page on close, which re-runs the cog's disabled state.
         if not CUI._prebuilding then
             CUI.BuildInlineCog(visRow._leftRegion, {
@@ -635,7 +635,7 @@ CUI.AtOptionsLogin(function()
             CUI.RegisterWidgetRefresh(UpdateCogVis)
             UpdateCogVis()
         end
-        -- Inline accent + class + custom colour swatches on the Border Size
+        -- Inline accent + class + custom color swatches on the Border Size
         -- slider. Modes are mutually exclusive: class > accent > custom.
         if not CUI._prebuilding then
             local region = borderRow._rightRegion
@@ -664,7 +664,7 @@ CUI.AtOptionsLogin(function()
             PPl.Point(accentSwatch, "RIGHT", region._lastInline or region._control, "LEFT", -8, 0)
             region._lastInline = accentSwatch
 
-            -- Class-colour swatch (to the left of accent): live player class colour.
+            -- Class-color swatch (to the left of accent): live player class color.
             local classSwatch, updateClass = CUI.BuildColorSwatch(
                 region,
                 borderRow:GetFrameLevel() + 3,
@@ -688,7 +688,7 @@ CUI.AtOptionsLogin(function()
             PPl.Point(classSwatch, "RIGHT", region._lastInline, "LEFT", -8, 0)
             region._lastInline = classSwatch
 
-            -- Custom-colour swatch (outermost): stored custom colour.
+            -- Custom-color swatch (outermost): stored custom color.
             local customSwatch, updateCustom = CUI.BuildColorSwatch(
                 region,
                 borderRow:GetFrameLevel() + 3,
@@ -696,7 +696,7 @@ CUI.AtOptionsLogin(function()
                     local mapDB = MinimapDB()
                     local color = mapDB and mapDB.borderColor
                     if color then return color.r, color.g, color.b, mapDB.borderA or 1 end
-                    -- Legacy: pre-style users' border colour keys
+                    -- Legacy: pre-style users' border color keys
                     if mapDB then
                         return mapDB.borderR or 0, mapDB.borderG or 0, mapDB.borderB or 0, mapDB.borderA or 1
                     end
@@ -749,7 +749,7 @@ CUI.AtOptionsLogin(function()
                 if updateAccent then updateAccent() end
                 if updateClass then updateClass() end
                 if updateCustom then updateCustom() end
-                -- Blizzard Style draws the stock ring: every border colour is inert.
+                -- Blizzard Style draws the stock ring: every border color is inert.
                 if CUI.BlizzStyle.Get("minimap") then
                     accentSwatch:SetAlpha(0.3)
                     classSwatch:SetAlpha(0.3)
@@ -949,7 +949,7 @@ CUI.AtOptionsLogin(function()
             leftRegion._lastInline = nil
             CUI.RegisterWidgetRefresh(cbDDRefresh)
 
-            -- The checkbox dropdown has no disabled state of its own: grey it and
+            -- The checkbox dropdown has no disabled state of its own: gray it and
             -- block clicks; the row's disabled overlay shows the requirement.
             local function ApplyUngroupDisabled()
                 local off = TooFewButtons()
@@ -1926,8 +1926,8 @@ CUI.AtOptionsLogin(function()
                             local mapDB = MinimapDB()
                             if not mapDB then return end
                             mapDB.coordsScale = value
-                            local castFrame = _G._CUBS_CoordFrame
-                            if castFrame then castFrame:SetScale(value) end
+                            local coordFrame = _G._CUBS_CoordFrame
+                            if coordFrame then coordFrame:SetScale(value) end
                         end,
                     },
                     MapSlider("X Offset", "coordsBelowOffsetX", 0, -500, 500, 1),
@@ -1964,7 +1964,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
         -- Inline cog on Show FPS/MS (text size + which MS readouts show).
-        -- The description-colour swatches live on the Accented Text row at
+        -- The description-color swatches live on the Accented Text row at
         -- the bottom of this section.
         if not CUI._prebuilding then
             local leftRegion = fpsRow._leftRegion
@@ -2120,11 +2120,11 @@ CUI.AtOptionsLogin(function()
             })
         end
 
-        -- Accented Text | (empty) -- which Text elements colour their
+        -- Accented Text | (empty) -- which Text elements color their
         -- description parts (clock AM/PM, FPS/MS suffixes, difficulty letter) with the
-        -- accent/custom colour from the inline swatches. Dynamic values always render
+        -- accent/custom color from the inline swatches. Dynamic values always render
         -- white. Difficulty and Difficulty (Reactive) are mutually exclusive: flat
-        -- accent/custom colour vs colour-by-tier. Each locks while the other is
+        -- accent/custom color vs color-by-tier. Each locks while the other is
         -- checked, and the setters clear the sibling as a consistency net (the locked
         -- state repaints on the next menu open).
         local accentItems = {
@@ -2222,7 +2222,7 @@ CUI.AtOptionsLogin(function()
             Pix.Point(accentSwatch, "RIGHT", checkDrop, "LEFT", -12, 0)
             region._lastInline = accentSwatch
 
-            -- Custom swatch (to the left of accent): stored custom colour.
+            -- Custom swatch (to the left of accent): stored custom color.
             local customSwatch, updateCustom = CUI.BuildColorSwatch(
                 region,
                 region:GetFrameLevel() + 5,

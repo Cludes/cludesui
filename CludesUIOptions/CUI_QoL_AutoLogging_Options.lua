@@ -317,7 +317,7 @@ end
 
 -- The triggers checklist on the right of the Enable row. DualRow has no
 -- checkbox-dropdown type, so the row is built with a stand-in dropdown and
--- the checklist takes its place; it greys out while logging is off.
+-- the checklist takes its place; it grays out while logging is off.
 local function TriggersChecklist(region, Pix)
     if region._control then region._control:Hide() end
     local function Get(key)

@@ -114,8 +114,8 @@ local MOVEMENT_PRESETS = {
 -- is a user-added custom spell and gets its own deletable grid cell.
 local MOVEMENT_PRESET_IDS = {}
 for _, entry in ipairs(MOVEMENT_PRESETS) do
-    for _, ident in ipairs(entry.ids) do
-        MOVEMENT_PRESET_IDS[ident] = true
+    for _, spellID in ipairs(entry.ids) do
+        MOVEMENT_PRESET_IDS[spellID] = true
     end
 end
 
@@ -234,14 +234,14 @@ local function ShowAddSpellPopup(onAdded)
         addLbl:SetText(CUI.L("Add"))
 
         local function TryAdd()
-            local ident = tonumber(sidBox:GetText())
-            if not ident or ident <= 0 then
+            local spellID = tonumber(sidBox:GetText())
+            if not spellID or spellID <= 0 then
                 dialog._status:SetText(CUI.L("Enter a valid spell ID"))
                 return
             end
             sidBox:SetText("")
             shade:Hide()
-            if dialog._onAdded then dialog._onAdded(ident) end
+            if dialog._onAdded then dialog._onAdded(spellID) end
         end
         addBtn:SetScript("OnClick", TryAdd)
         sidBox:SetScript("OnEnterPressed", TryAdd)
@@ -485,14 +485,14 @@ local function BuildMovementAlertPage(page, parent, yOffset)
     if not CUI._prebuilding then
         local leftRegion = enableRow._leftRegion
         local classItems = {}
-        for _, castFrame in ipairs(CLASS_ORDER) do
+        for _, classFile in ipairs(CLASS_ORDER) do
             -- WoW Forever lists only the classes it has.
-            if not CUI.IS_FOREVER or CUI.FOREVER_CLASS_SPEC[castFrame] then
-                local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[castFrame]
-                local name = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[castFrame])
-                    or (castFrame:sub(1, 1):upper() .. castFrame:sub(2):lower())
+            if not CUI.IS_FOREVER or CUI.FOREVER_CLASS_SPEC[classFile] then
+                local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[classFile]
+                local name = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[classFile])
+                    or (classFile:sub(1, 1):upper() .. classFile:sub(2):lower())
                 local hex = color and color.colorStr or "ffffffff"
-                classItems[#classItems + 1] = { key = castFrame, label = "|c" .. hex .. name .. "|r" }
+                classItems[#classItems + 1] = { key = classFile, label = "|c" .. hex .. name .. "|r" }
             end
         end
         local checkDrop, cbDDRefresh
@@ -907,9 +907,9 @@ local function BuildMovementAlertPage(page, parent, yOffset)
                         end,
                         setVal = function(val)
                             for i = 1, #cellIds do
-                                local ident = cellIds[i]
-                                ma.spellOverrides[ident] = ma.spellOverrides[ident] or {}
-                                ma.spellOverrides[ident].enabled = val
+                                local spellID = cellIds[i]
+                                ma.spellOverrides[spellID] = ma.spellOverrides[spellID] or {}
+                                ma.spellOverrides[spellID].enabled = val
                             end
                         end,
                     }
@@ -1105,9 +1105,9 @@ local function BuildMovementAlertPage(page, parent, yOffset)
                             local shade = ma.spellOverrides[entry.spellId]
                             ShowCustomTextPopup(entry.label, shade and shade.customText or "", function(txt)
                                 for i = 1, #entry.ids do
-                                    local ident = entry.ids[i]
-                                    ma.spellOverrides[ident] = ma.spellOverrides[ident] or {}
-                                    ma.spellOverrides[ident].customText = (txt ~= "") and txt or nil
+                                    local spellID = entry.ids[i]
+                                    ma.spellOverrides[spellID] = ma.spellOverrides[spellID] or {}
+                                    ma.spellOverrides[spellID].customText = (txt ~= "") and txt or nil
                                 end
                                 if CUI._CacheMovementSpells then CUI._CacheMovementSpells() end
                                 ApplyMovementAlert()

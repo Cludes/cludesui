@@ -8,7 +8,7 @@ local CUI = CludesUI
 local CreateFrame = CUI._Pool.CreateFrame
 local PoolKeep, PoolGen = CUI._Pool.Keep, CUI._Pool.Gen
 
--- An accent-coloured piece repaints itself (paint(r, g, b)) when the accent
+-- An accent-colored piece repaints itself (paint(r, g, b)) when the accent
 -- changes. Keyed by the piece: the page pool forgets the entry when it resets
 -- it, and the kept Legends page registers each piece once.
 local function OnAccent(object, paint) CUI.RegAccent({ type = "callback", obj = object, fn = paint }) end
@@ -350,7 +350,7 @@ function CUI._BuildWhatsNewPage(pageName, parent, yOffset)
     end
 
     -- A tier's title (already localized) inside a patch card: the section label
-    -- colour and a faint rule under it, inset with the card's content.
+    -- color and a faint rule under it, inset with the card's content.
     local function TierHeader(host, posX, cy, wid, text)
         local ts = CUI.TEXT_SECTION
         local labelText = MakeFont(host, 12, nil, ts.r, ts.g, ts.b, ts.a)

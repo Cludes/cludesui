@@ -448,7 +448,7 @@ _G._CUI_BuildForeverGeneralPage = function(page, parent, yOffset)
         cursorY = cursorY - height
         if not CUI._prebuilding then
             local Pix = CUI.PanelPP
-            -- A module that is switched off stays greyed out and out of "All".
+            -- A module that is switched off stays grayed out and out of "All".
             local itemList = {}
             for idx = 1, #sources do
                 local source = sources[idx]

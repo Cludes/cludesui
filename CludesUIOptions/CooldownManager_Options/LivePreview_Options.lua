@@ -338,9 +338,9 @@ local function BuildCDMLivePreview(parent, yOff)
                     firstIdx = firstIdx or i
                     lastIdx = i
                     local height = s:GetHeight()
-                    local topY = s._baseY
-                    if localY <= topY + pad and localY > topY - height - pad then
-                        local midY = topY - height / 2
+                    local top = s._baseY
+                    if localY <= top + pad and localY > top - height - pad then
+                        local midY = top - height / 2
                         local isBlank = not s._icon or not s._icon:GetTexture()
                         if
                             i ~= sourceIdx
@@ -1657,43 +1657,43 @@ local function BuildCDMLivePreview(parent, yOff)
             local groupsUn = sdUn and sdUn.customSpellGroups
             local racialsUn = mod._myRacialsSet
             local dh
-            for _, ident in ipairs(isTracked) do
+            for _, spellID in ipairs(isTracked) do
                 if
-                    type(ident) == "number"
-                    and ident > 0
-                    and not (customUn and customUn[ident])
-                    and not (racialsUn and racialsUn[ident])
-                    and not (cdursUn and cdursUn[ident])
-                    and not (sdursUn and sdursUn[ident])
-                    and not (groupsUn and groupsUn[ident])
-                    and not (mod.CDM_AuraIconKeeps and mod.CDM_AuraIconKeeps(ident))
+                    type(spellID) == "number"
+                    and spellID > 0
+                    and not (customUn and customUn[spellID])
+                    and not (racialsUn and racialsUn[spellID])
+                    and not (cdursUn and cdursUn[spellID])
+                    and not (sdursUn and sdursUn[spellID])
+                    and not (groupsUn and groupsUn[spellID])
+                    and not (mod.CDM_AuraIconKeeps and mod.CDM_AuraIconKeeps(spellID))
                 then
                     if
                         not (
-                            IsPlayerSpell(ident)
-                            or IsPlayerSpell(NormalizeToBase(ident))
-                            or IsPlayerSpell(ResolveToLive(ident))
+                            IsPlayerSpell(spellID)
+                            or IsPlayerSpell(NormalizeToBase(spellID))
+                            or IsPlayerSpell(ResolveToLive(spellID))
                         )
                     then
                         unlearnedSet = unlearnedSet or {}
-                        unlearnedSet[ident] = true
+                        unlearnedSet[spellID] = true
                     else
                         if dh == nil then dh = mod.CDMDefaultHiddenSet() or false end
-                        if dh and mod.CDMIsDefaultHidden(dh, ident) then
+                        if dh and mod.CDMIsDefaultHidden(dh, spellID) then
                             blizzHiddenSet = blizzHiddenSet or {}
-                            blizzHiddenSet[ident] = true
+                            blizzHiddenSet[spellID] = true
                         end
                     end
                 end
             end
         end
         -- WoW Forever: a stored spell this client cannot see (not known
-        -- and not listed anywhere in its Cooldown Manager catalogue: a
+        -- and not listed anywhere in its Cooldown Manager catalog: a
         -- retail-only spell a retail layout carried in) keeps its place in
         -- the store but gets no preview slot. The display groups map every
         -- remaining slot back onto its assignedSpells index (drag, remove
         -- and the per-icon menu read them). Same exemptions as the
-        -- unlearned test above; the catalogue set is built only once a
+        -- unlearned test above; the catalog set is built only once a
         -- candidate shows up.
         if
             CUI.IS_FOREVER
@@ -1711,22 +1711,22 @@ local function BuildCDMLivePreview(parent, yOff)
             local known = C_SpellBook.IsSpellKnown
             local listedFv, keptFv, dispFv
             for i = 1, #isTracked do
-                local ident = isTracked[i]
+                local spellID = isTracked[i]
                 local unseen = false
                 if
-                    type(ident) == "number"
-                    and ident > 0
-                    and not (customFv and customFv[ident])
-                    and not (racialsFv and racialsFv[ident])
-                    and not (cdursFv and cdursFv[ident])
-                    and not (sdursFv and sdursFv[ident])
-                    and not (groupsFv and groupsFv[ident])
-                    and not (mod.CDM_AuraIconKeeps and mod.CDM_AuraIconKeeps(ident))
+                    type(spellID) == "number"
+                    and spellID > 0
+                    and not (customFv and customFv[spellID])
+                    and not (racialsFv and racialsFv[spellID])
+                    and not (cdursFv and cdursFv[spellID])
+                    and not (sdursFv and sdursFv[spellID])
+                    and not (groupsFv and groupsFv[spellID])
+                    and not (mod.CDM_AuraIconKeeps and mod.CDM_AuraIconKeeps(spellID))
                 then
-                    local base, live = NormalizeToBase(ident), ResolveToLive(ident)
-                    if not (known(ident) or known(base) or known(live)) then
+                    local base, live = NormalizeToBase(spellID), ResolveToLive(spellID)
+                    if not (known(spellID) or known(base) or known(live)) then
                         if listedFv == nil then listedFv = mod.CDMForeverListedSet() or false end
-                        unseen = listedFv and not (listedFv[ident] or listedFv[base] or listedFv[live])
+                        unseen = listedFv and not (listedFv[spellID] or listedFv[base] or listedFv[live])
                             or false
                     end
                 end
@@ -1740,7 +1740,7 @@ local function BuildCDMLivePreview(parent, yOff)
                         end
                     end
                 elseif keptFv then
-                    keptFv[#keptFv + 1] = ident
+                    keptFv[#keptFv + 1] = spellID
                     dispFv[#keptFv] = { i }
                 end
             end
@@ -1886,7 +1886,7 @@ local function BuildCDMLivePreview(parent, yOff)
 
             if i <= total then
                 -- Spell slot
-                local ident = isTracked[i]
+                local spellID = isTracked[i]
                 slotFrame._previewSpellID = nil -- reset each update
                 slotFrame._previewCdID = trackedCd and trackedCd[i] or nil
                 slotFrame._previewItemID = nil
@@ -1896,12 +1896,12 @@ local function BuildCDMLivePreview(parent, yOff)
                 slotFrame._previewArtID = nil
                 slotFrame._previewTipItemID = nil
                 slotFrame._previewBlizzHidden = nil
-                if ident then
+                if spellID then
                     local texture
-                    local cdClaim = mod.CdClaimMarkerToCdID and mod.CdClaimMarkerToCdID(ident)
+                    local cdClaim = mod.CdClaimMarkerToCdID and mod.CdClaimMarkerToCdID(spellID)
                     local hostedSid = not cdClaim
                         and mod.HostedBuffMarkerToSpell
-                        and mod.HostedBuffMarkerToSpell(ident)
+                        and mod.HostedBuffMarkerToSpell(spellID)
                     if cdClaim then
                         -- Cd-claimed slot (a collided pair, e.g. Diabolist
                         -- Demonic Art vs Diabolic Ritual, or a tracked trinket
@@ -1970,39 +1970,39 @@ local function BuildCDMLivePreview(parent, yOff)
                         slotFrame._previewSpellID = hostedSid
                         slotFrame._previewArtID = displayID
                         slotFrame._previewHostedBuff = true
-                    elseif mod.IsEmptySlotMarker(ident) then
+                    elseif mod.IsEmptySlotMarker(spellID) then
                         -- Empty Slot: blank placeholder, no icon/tooltip identity.
                         slotFrame._previewIsEmptySlot = true
-                    elseif ident <= -100 then
+                    elseif spellID <= -100 then
                         -- On-use bag item: negated itemID. The art and the item the
                         -- live icon shows (a resolved potion variant, or Blizzard's
                         -- own row's art), so the preview matches the bar in game.
                         local dispID
-                        texture, dispID = mod.ItemEntryPreview(edge.key, ident)
-                        slotFrame._previewItemID = -ident
-                        slotFrame._previewTipItemID = dispID or -ident
-                    elseif ident < 0 then
+                        texture, dispID = mod.ItemEntryPreview(edge.key, spellID)
+                        slotFrame._previewItemID = -spellID
+                        slotFrame._previewTipItemID = dispID or -spellID
+                    elseif spellID < 0 then
                         -- Trinket slot: get icon from equipped item
-                        local itemId = GetInventoryItemID("player", -ident)
+                        local itemId = GetInventoryItemID("player", -spellID)
                         texture = itemId and C_Item.GetItemIconByID(itemId) or nil
                         slotFrame._previewTipItemID = itemId
                     else
                         -- Resolve to live override for texture lookup.
-                        local displayID = ResolveIconArt(ident, slotFrame._previewCdID)
+                        local displayID = ResolveIconArt(spellID, slotFrame._previewCdID)
                         texture = C_Spell.GetSpellTexture(displayID)
-                        if not texture and displayID ~= ident then
-                            texture = C_Spell.GetSpellTexture(ident)
+                        if not texture and displayID ~= spellID then
+                            texture = C_Spell.GetSpellTexture(spellID)
                         end
-                        slotFrame._previewSpellID = ident
+                        slotFrame._previewSpellID = spellID
                         slotFrame._previewArtID = displayID
-                        slotFrame._previewBlizzHidden = blizzHiddenSet and blizzHiddenSet[ident] or nil
+                        slotFrame._previewBlizzHidden = blizzHiddenSet and blizzHiddenSet[spellID] or nil
                     end
                     if texture then
                         slotFrame._icon:SetTexture(texture)
                         slotFrame._icon:SetTexCoord(zoom, 1 - zoom, zoom, 1 - zoom)
-                        local pvUnlearned = (unlearnedSet and unlearnedSet[ident])
-                            or (tcSet and tcSet[ident] == "off")
-                            or (blizzHiddenSet and blizzHiddenSet[ident])
+                        local pvUnlearned = (unlearnedSet and unlearnedSet[spellID])
+                            or (tcSet and tcSet[spellID] == "off")
+                            or (blizzHiddenSet and blizzHiddenSet[spellID])
                             or false
                         slotFrame._icon:SetDesaturated(pvUnlearned)
                         slotFrame._icon:SetAlpha(pvUnlearned and 0.55 or 1)

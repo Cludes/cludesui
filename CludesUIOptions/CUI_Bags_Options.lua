@@ -85,7 +85,7 @@ CUI.AtOptionsLogin(function()
                             saved.profile.bankCompactView = (val == "compact")
                             -- Bags page rows depend on this; rebuild it on next visit
                             CUI:InvalidateModulePageCache("CludesUIBags")
-                            -- Hide Empty Slots When Grouped greys in List View
+                            -- Hide Empty Slots When Grouped grays in List View
                             CUI:RefreshPage()
                             CUI:ShowConfirmPopup({
                                 title = "Reload Required",
@@ -311,7 +311,7 @@ CUI.AtOptionsLogin(function()
                 local anyGrid = not bagList or saved.profile.bankListView ~= true
                 local anyList = bagList or saved.profile.bankListView == true
                 -- Slot Size, Slot Spacing and Slot Background only draw in Grid and
-                -- Compact: they grey out while the bags and the bank both use List
+                -- Compact: they gray out while the bags and the bank both use List
                 local function NoSlotGrid()
                     return BagDisplayValue() == "list" and BagsNS.BankDisplayMode(saved.profile) == "list"
                 end
@@ -1430,7 +1430,7 @@ CUI.AtOptionsLogin(function()
                                     bags.InvalidateSetCategories()
                                     bags:SyncHeaderIcons()
                                     bags:RefreshInventory()
-                                    -- An open bank greys (or stops greying) its junk too
+                                    -- An open bank grays (or stops graying) its junk too
                                     local bank = _G.CUI_BankFrame
                                     if bank then bank:RefreshBank() end
                                     -- WoW Forever's Junk Items window lists marked items only while the marker is on

@@ -37,10 +37,10 @@ local _txExpanded = {}
 local NS = CUI.ModuleNS
 
 -------------------------------------------------------------------------------
---  Statusbar catalogue helpers
+--  Statusbar catalog helpers
 -------------------------------------------------------------------------------
 
--- Own memoized catalogue for sites whose registered tables are unreachable.
+-- Own memoized catalog for sites whose registered tables are unreachable.
 -- Built + SM-registered ONCE per session per key; the LibSharedMedia callback
 -- keeps the tables current afterwards.
 local _ownCat = {}
@@ -55,7 +55,7 @@ local function OwnBarCatalogue(key, includeExtras)
     return c
 end
 
--- Fresh per-build display copy of a catalogue (values/order), mirroring the
+-- Fresh per-build display copy of a catalog (values/order), mirroring the
 -- module options pages: values maps key -> display name, order is copied with
 -- the site's own separator policy, and _menuOpts paints the texture preview.
 local function CopyBarDD(nameList, sequence, lookup, dropSep, bgFn)
@@ -110,7 +110,7 @@ local function DisabledTile(parent, cursorY, W, tile)
 end
 
 -- A texture row's Textured Background cog: the module page's own toggle row
--- (rowFn builds it; nil while the module's options are not loaded), greyed while
+-- (rowFn builds it; nil while the module's options are not loaded), grayed while
 -- the Blizzard Style of styleKey draws its stock art there instead.
 local function AddTexBgCog(region, rowFn, styleKey)
     if CUI._prebuilding then return end
@@ -284,9 +284,9 @@ local function TileNameplates(parent, cursorY, W, tile)
         end,
     }
 
-    -- Target/Focus overlay list: stripes first, then the full bar catalogue
+    -- Target/Focus overlay list: stripes first, then the full bar catalog
     -- (including its "none"); Hover variant leads with "none" and skips the
-    -- catalogue's duplicate.
+    -- catalog's duplicate.
     local STRIPE_ORDER = {
         "striped-v2",
         "striped-wide-v2",
@@ -1174,7 +1174,7 @@ local function TileMythicTimer(parent, cursorY, W, tile)
         if _G._CUMT_ApplyTimer then _G._CUMT_ApplyTimer() end
     end
     -- MT's registered tables live in module/options locals; own memoized
-    -- core-set catalogue (registered once), separator dropped like MT's own.
+    -- core-set catalog (registered once), separator dropped like MT's own.
     local category = OwnBarCatalogue("mt", nil)
     local values, sequence = CopyBarDD(category.names, category.order, category.lookup, true)
     local function texCfg(labelText, key)

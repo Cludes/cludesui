@@ -14,7 +14,7 @@ CludesUI.AtLogin(function()
     local AddAppsSections, AddListSections
 
     -----------------------------------------------------------------------
-    -- applications settings (greyed while the module's off)
+    -- applications settings (grayed while the module's off)
     -----------------------------------------------------------------------
     local function APCfg() return mod.AppsCfg() end
     local function APGet(key, default)
@@ -86,7 +86,7 @@ CludesUI.AtLogin(function()
             setValue = function(value)
                 local was = BgOpacity() == 0
                 mod.SetWindowLook("windowBgOpacity", value)
-                -- the swatch greys out at 0
+                -- the swatch grays out at 0
                 if was ~= (value == 0) then CUI:RefreshPage() end
             end,
         })
@@ -284,7 +284,7 @@ CludesUI.AtLogin(function()
         local LINE_ITEMS = {
             { key = "lineDelisted", label = "Delisted", tooltip = "The group was delisted." },
             { key = "lineAccepted", label = "Accepted", tooltip = "Applied and waiting, or invited." },
-            { key = "lineCancelled", label = "Canceled", tooltip = "You cancelled the application." },
+            { key = "lineCancelled", label = "Canceled", tooltip = "You canceled the application." },
             {
                 key = "lineDeclined",
                 label = "Declined",
@@ -732,7 +732,7 @@ CludesUI.AtLogin(function()
                 label = "Delisted",
                 tooltip = "The group was delisted before answering.",
             },
-            { key = "showCancelled", label = "Cancelled", tooltip = "You cancelled the application." },
+            { key = "showCancelled", label = "Cancelled", tooltip = "You canceled the application." },
         }
         -- search only sees labels + tooltips, so this hidden entry carries the
         -- checklist's names

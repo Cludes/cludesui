@@ -431,7 +431,7 @@ function _G._CUI_BuildForeverTradePage(_, parent, yOffset)
             setValue = CUI.SectionToggleSetValue(function(val) JunkSet("enabled", val) end),
         },
         -- The window's table exists once it was turned on, and the row is
-        -- greyed out while it is off, so viewing the page saves nothing.
+        -- grayed out while it is off, so viewing the page saves nothing.
         getStore = function() return junkOff() and JI.Read() or JI.Cfg() end,
         legacyKey = "visibility",
         caps = { partyIncludesRaid = false, luaDragonriding = true, noMouseover = true },

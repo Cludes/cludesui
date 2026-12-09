@@ -136,7 +136,7 @@ function mod.ERB_BuildHealthSection(parent, cursorY, context)
         end,
     }
 
-    -- Max health reduction overlay, off by default: its texture and colour are listed while it is on.
+    -- Max health reduction overlay, off by default: its texture and color are listed while it is on.
     if not CUI._prebuilding then
         local keyName = mod.HEALTH_INDICATORS[3]
         local function lossOff()
@@ -211,7 +211,7 @@ function mod.ERB_BuildHealthSection(parent, cursorY, context)
     -- Everything below Row 1 is hidden entirely while the bar is off.
     if not healthBarOff() then
         -- Absorb Style | Absorb Opacity, then Heal Absorb Style | Heal Absorb Opacity: None turns
-        -- the overlay off, the inline swatch sets its colour and the slider its opacity.
+        -- the overlay off, the inline swatch sets its color and the slider its opacity.
         for _, def in ipairs({
             {
                 k = mod.HEALTH_INDICATORS[1],
@@ -421,7 +421,7 @@ function mod.ERB_BuildHealthSection(parent, cursorY, context)
                 colorSwatch:SetPoint("RIGHT", region._lastInline or region._control, "LEFT", -8, 0)
                 region._lastInline = colorSwatch
                 CUI.RegisterWidgetRefresh(function() updateSwatch() end)
-                -- Blocked while the style is None, and for the outlined stripes, which carry their own colours.
+                -- Blocked while the style is None, and for the outlined stripes, which carry their own colors.
                 local swBlock = CUI.NewSwatchBlocker(colorSwatch)
                 swBlock:SetScript("OnEnter", function()
                     local tipText = styleIsNone() and CUI.DisabledTooltip(styleText)
@@ -445,7 +445,7 @@ function mod.ERB_BuildHealthSection(parent, cursorY, context)
         end
 
         -- Row 2: Height | Width. A MatchGuard (dimension matched to ANOTHER element via
-        -- Unlock Mode) is a global relationship and greys the slider in BOTH modes: a
+        -- Unlock Mode) is a global relationship and grays the slider in BOTH modes: a
         -- matched dimension cannot be per-spec overridden (only the "apply to all bars"
         -- sync icons below are Simple-only). Orientation-aware: a vertical bar swaps the
         -- drawn axes, so the Height slider controls what the match calls Width.
@@ -548,7 +548,7 @@ function mod.ERB_BuildHealthSection(parent, cursorY, context)
             end
         end
 
-        -- Health Border Style dropdown + inline offset cog. Style/size/colour/cog operate on cfg(); the cross-bar "apply to all" sync icons (+ _syncRows registration) are Simple-only.
+        -- Health Border Style dropdown + inline offset cog. Style/size/color/cog operate on cfg(); the cross-bar "apply to all" sync icons (+ _syncRows registration) are Simple-only.
         do
             local texValues, texOrder = CUI.GetBorderTextureDropdown()
             local hpBsRow

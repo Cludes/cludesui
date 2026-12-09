@@ -214,12 +214,12 @@ function CUI.ShowTrackedAurasPopup(options)
         end)
         UpdAll()
     elseif options.copyFrom then
-        local castFrame = options.copyFrom
+        local source = options.copyFrom
         local labelFS = panelFrame:CreateFontString(nil, "OVERLAY")
         labelFS:SetFont(fontFile, 12, "")
         labelFS:SetPoint("LEFT", panelFrame, "TOPLEFT", 24, -80 - hdrY)
         labelFS:SetTextColor(0.85, 0.85, 0.85)
-        labelFS:SetText(CUI.L(castFrame.label or "Copy From:"))
+        labelFS:SetText(CUI.L(source.label or "Copy From:"))
 
         -- Apply (rightmost), source dropdown to its left.
         local applyBtn = CreateFrame("Button", nil, panelFrame)
@@ -264,14 +264,14 @@ function CUI.ShowTrackedAurasPopup(options)
         local dropMenu = CreateFrame("Frame", nil, panelFrame)
         dropMenu:SetFrameLevel(panelFrame:GetFrameLevel() + 20)
         dropMenu:SetPoint("TOPLEFT", dropdownBtn, "BOTTOMLEFT", 0, -2)
-        dropMenu:SetSize(110, #castFrame.choices * 22 + 8)
+        dropMenu:SetSize(110, #source.choices * 22 + 8)
         local mBg = dropMenu:CreateTexture(nil, "BACKGROUND")
         mBg:SetAllPoints()
         mBg:SetColorTexture(0.062, 0.070, 0.082, 0.98)
         CUI.MakeRoundedBorder(dropMenu, 1, 1, 1, 0.15, mBg, nil, true)
         dropMenu:Hide()
-        for idx = 1, #castFrame.choices do
-            local choice = castFrame.choices[idx]
+        for idx = 1, #source.choices do
+            local choice = source.choices[idx]
             local mrow = CreateFrame("Button", nil, dropMenu)
             mrow:SetHeight(22)
             mrow:SetPoint("TOPLEFT", dropMenu, "TOPLEFT", 1, -4 - (idx - 1) * 22)
@@ -299,7 +299,7 @@ function CUI.ShowTrackedAurasPopup(options)
 
         applyBtn:SetScript("OnClick", function()
             if not chosen then return end
-            castFrame.apply(chosen)
+            source.apply(chosen)
             if RefreshBoth then RefreshBoth() end
         end)
     end
@@ -337,19 +337,19 @@ function CUI.ShowTrackedAurasPopup(options)
             if withMine.mineGet then return withMine.mineGet() end
             return withMine.anyGet and withMine.anyGet()
         end
-        local function MineOn(ident)
+        local function MineOn(spellID)
             local map = ScopeStores()
-            if withMine and withMine.mineGet then return map ~= nil and map[ident] == true end
-            return not (map and map[ident])
+            if withMine and withMine.mineGet then return map ~= nil and map[spellID] == true end
+            return not (map and map[spellID])
         end
         -- Both polarities toggle by flipping the entry's presence in the map.
-        local function ToggleMine(ident)
+        local function ToggleMine(spellID)
             local map = ScopeStores()
             if not map then return end
-            if map[ident] then
-                map[ident] = nil
+            if map[spellID] then
+                map[spellID] = nil
             else
-                map[ident] = true
+                map[spellID] = true
             end
         end
         -- Section label (options-page section style: small gray caps).
@@ -408,9 +408,9 @@ function CUI.ShowTrackedAurasPopup(options)
             end
             local entries = listFn() or {}
             local sorted = {}
-            for ident, val in pairs(entries) do
-                local nm = C_Spell.GetSpellName and C_Spell.GetSpellName(ident)
-                sorted[#sorted + 1] = { id = ident, on = val == true, name = nm or tostring(ident) }
+            for spellID, val in pairs(entries) do
+                local nm = C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)
+                sorted[#sorted + 1] = { id = spellID, on = val == true, name = nm or tostring(spellID) }
             end
             table.sort(sorted, function(lhs, rhs) return lhs.name < rhs.name end)
             for idx = 1, #sorted do
@@ -548,14 +548,14 @@ function CUI.ShowTrackedAurasPopup(options)
                 confirmText = CUI.L("Add"),
                 cancelText = CUI.L("Cancel"),
                 onConfirm = function(text)
-                    local ident = tonumber(text or "")
-                    local entries = ident and listFn()
+                    local spellID = tonumber(text or "")
+                    local entries = spellID and listFn()
                     if entries then
                         -- One list per spell: adding here removes it from the opposite list.
                         local other = otherFn()
-                        if other then other[ident] = nil end
-                        if options.onAdd then options.onAdd(ident) end
-                        entries[ident] = true
+                        if other then other[spellID] = nil end
+                        if options.onAdd then options.onAdd(spellID) end
+                        entries[spellID] = true
                         if options.onChanged then options.onChanged() end
                         if RefreshBoth then RefreshBoth() end
                     end
@@ -768,13 +768,13 @@ function CUI.ShowSpellBlacklistPopup(options)
         end
         local map = (options.get and options.get()) or {}
         local ids = {}
-        for ident in pairs(map) do
-            ids[#ids + 1] = ident
+        for spellID in pairs(map) do
+            ids[#ids + 1] = spellID
         end
         table.sort(ids)
         local cursorY = 0
         for idx = 1, #ids do
-            local ident = ids[idx]
+            local spellID = ids[idx]
             local row = rows[idx]
             if not row then
                 row = CreateFrame("Frame", nil, childFrame)
@@ -808,12 +808,12 @@ function CUI.ShowSpellBlacklistPopup(options)
             end
             row:ClearAllPoints()
             row:SetPoint("TOPLEFT", childFrame, "TOPLEFT", 0, cursorY)
-            local details = C_Spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(ident)
+            local details = C_Spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(spellID)
             row.icon:SetTexture((details and details.iconID) or 134400)
-            row.name:SetText((details and details.name) or ("Spell " .. tostring(ident)))
-            row.idText:SetText(tostring(ident))
+            row.name:SetText((details and details.name) or ("Spell " .. tostring(spellID)))
+            row.idText:SetText(tostring(spellID))
             row.rm:SetScript("OnClick", function()
-                if options.remove then options.remove(ident) end
+                if options.remove then options.remove(spellID) end
                 if options.onChanged then options.onChanged() end
                 RebuildList()
             end)
@@ -825,13 +825,13 @@ function CUI.ShowSpellBlacklistPopup(options)
     end
 
     local function AddFromBox()
-        local ident = tonumber(addBox:GetText() or "")
+        local spellID = tonumber(addBox:GetText() or "")
         addBox:SetText("")
         addBox:ClearFocus()
-        if not (ident and ident > 0) then return end
+        if not (spellID and spellID > 0) then return end
         local map = options.get and options.get()
-        if map and map[ident] then return end
-        if options.add then options.add(ident) end
+        if map and map[spellID] then return end
+        if options.add then options.add(spellID) end
         if options.onChanged then options.onChanged() end
         RebuildList()
     end

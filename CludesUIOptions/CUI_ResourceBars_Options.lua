@@ -5,7 +5,7 @@ local CUI = CludesUI
 --
 --  Registers the module (pages: Class, Power and Health Bars; Cast Bar; GCD
 --  Bar; Swing Timer on WoW Forever; Totem Bar) and holds what those pages
---  share: the live preview headers, the threshold band editor, the colour
+--  share: the live preview headers, the threshold band editor, the color
 --  list editor, the hash-mark cog and the Classic-style border rows. The
 --  pages themselves are built in ResourceBars_Options\*.lua, which reach the
 --  shared pieces through mod._CURB_OptEnv (set up at the end of the init).
@@ -37,7 +37,7 @@ local function StockStyle() return CUI.BlizzStyle.Active("resourcebars") end
 
 -- Classic WoW UI: a bar's Border Size slot sizes the vanilla frame round it
 -- (stockBorderScale, a percent of the frame's full size; nil = the shared
--- default) instead of CludesUI's border; the colour swatch, offset cog and
+-- default) instead of CludesUI's border; the color swatch, offset cog and
 -- style sync of that row stand down. The cast bar row does the same on its
 -- own style key.
 function mod.ERB_ClassicBorderRow() return StockStyle() == "classic" end
@@ -290,8 +290,8 @@ CUI.AtOptionsLogin(function()
     local CONTENT_PAD = 45
     local SIDE_PAD = 20
 
-    -- The health preview's fill when no custom colour is set: the player's
-    -- class colour (fixed values, as the live bar uses).
+    -- The health preview's fill when no custom color is set: the player's
+    -- class color (fixed values, as the live bar uses).
     local CLASS_COLORS = {
         WARRIOR = { 0.78, 0.61, 0.43 },
         PALADIN = { 0.96, 0.55, 0.73 },
@@ -308,7 +308,7 @@ CUI.AtOptionsLogin(function()
         EVOKER = { 0.20, 0.58, 0.50 },
     }
 
-    -- Dark Mode colours come from the per-profile palette (GetDarkModeFill /
+    -- Dark Mode colors come from the per-profile palette (GetDarkModeFill /
     -- GetDarkModeBg). As on the live bars, the opacity sliders do not apply
     -- there (the background stays opaque).
 
@@ -382,7 +382,7 @@ CUI.AtOptionsLogin(function()
         return barRef
     end
 
-    -- A preview whose bar is off: dimmed like greyed controls, with its click
+    -- A preview whose bar is off: dimmed like grayed controls, with its click
     -- overlays (hits, optional) hidden so nothing leads to those rows.
     function PreviewBar.Lock(widget, on, hits)
         widget:SetAlpha(on and 1 or 0.3)
@@ -485,8 +485,8 @@ CUI.AtOptionsLogin(function()
         holder:Show()
     end
 
-    -- The base fill colour: custom, else class colour (health) or the power
-    -- type's colour (power). Also returns that type colour (text uses it).
+    -- The base fill color: custom, else class color (health) or the power
+    -- type's color (power). Also returns that type color (text uses it).
     local function BaseFill(cfg, isHealth, ptype)
         local typeColour
         if isHealth then
@@ -505,7 +505,7 @@ CUI.AtOptionsLogin(function()
         return 1, 1, 1, typeColour
     end
 
-    -- The threshold or band colour in force at pct (nil = the base colour),
+    -- The threshold or band color in force at pct (nil = the base color),
     -- from the per-spec entry the live update resolves, against maxValue.
     -- Also returns the threshold entry (its Text Instead flag matters).
     local function AlertColour(cfg, isHealth, pct, maxValue)
@@ -520,7 +520,7 @@ CUI.AtOptionsLogin(function()
             local band = _G._CURB_FindCountBand(bands, at, reversed)
             if band then return spec, th, band.r or 1, band.g or 1, band.b or 1, band.a or 1 end
         elseif th then
-            -- Health colours at or below the threshold; power above it, or
+            -- Health colors at or below the threshold; power above it, or
             -- below it with Partial Only.
             local below = isHealth
             if not isHealth then
@@ -671,7 +671,7 @@ CUI.AtOptionsLogin(function()
         if not maxValue or (issecretvalue and issecretvalue(maxValue)) or maxValue <= 0 then
             maxValue = isHealth and 500000 or 100
         end
-        -- The made-up fill; a threshold or band colours it when reached, as live.
+        -- The made-up fill; a threshold or band colors it when reached, as live.
         local pct = isHealth and (100 - math.floor(_previewBarFillPct / 3)) or _previewBarFillPct
         local spec, th, aR, aG, aB, aA = AlertColour(cfg, isHealth, pct, maxValue)
         local fmt = cfg.textFormat or "none"
@@ -758,8 +758,8 @@ CUI.AtOptionsLogin(function()
 
     local UpdatePreviewHeader -- defined at the end of this section (the Arcane Soul retry calls it)
 
-    -- The class resource's fill colour: dark mode, the per-spec resource
-    -- colour (else the class colour), the class colour, or custom.
+    -- The class resource's fill color: dark mode, the per-spec resource
+    -- color (else the class color), the class color, or custom.
     local function ResourceColour(secondaryCfg, classColour)
         local function Class()
             return classColour and classColour[1] or 0.95,
@@ -782,7 +782,7 @@ CUI.AtOptionsLogin(function()
         return secondaryCfg.fillR, secondaryCfg.fillG, secondaryCfg.fillB -- classColored false: custom
     end
 
-    -- A resource background colour: dark mode, a darker class tint (dim =
+    -- A resource background color: dark mode, a darker class tint (dim =
     -- 0.3 for the bar type, 0.5 for pips), or the custom background.
     local function ResourceBg(secondaryCfg, red, green, blue, dim)
         if secondaryCfg.darkTheme then
@@ -982,7 +982,7 @@ CUI.AtOptionsLogin(function()
                 r, g, b = band.r or 1, band.g or 1, band.b or 1
             end
         end
-        -- Recolor Text Instead: the count text takes the colour, pips stay base.
+        -- Recolor Text Instead: the count text takes the color, pips stay base.
         local textColour
         if entry and entry.thresholdTextInstead and secondaryCfg.showText then
             if active then textColour = { r, g, b } end
@@ -1003,7 +1003,7 @@ CUI.AtOptionsLogin(function()
 
     local RUNE_SECONDS = { 2, 4, 6, 7, 9, 10 } -- made-up rune cooldowns, longer to the right
 
-    -- One pip: place, background, fill, border, colour and (DK) its rune timer.
+    -- One pip: place, background, fill, border, color and (DK) its rune timer.
     local function StylePip(i, pipTex, barFrame, p, secondaryCfg, geo, alert, red, green, blue, pipBg, isDK)
         pipTex:SetSize(geo.ws[i], geo.height)
         pipTex:ClearAllPoints()
@@ -1064,7 +1064,7 @@ CUI.AtOptionsLogin(function()
 
         local lit = i <= alert.filled
         if lit then
-            -- Partial Only keeps the pips below the threshold at the base colour.
+            -- Partial Only keeps the pips below the threshold at the base color.
             if alert.active and not (not alert.bands and alert.partial and i < alert.at) then
                 fill:SetVertexColor(alert.r, alert.g, alert.b, 1)
             else
@@ -1112,7 +1112,7 @@ CUI.AtOptionsLogin(function()
         pipTex:Show()
     end
 
-    -- The optional colour in the gaps between pips (as live).
+    -- The optional color in the gaps between pips (as live).
     local function GapFills(barFrame, secondaryCfg, count, xs, ws)
         barFrame._gapFills = barFrame._gapFills or {}
         local fills = barFrame._gapFills
@@ -1380,16 +1380,16 @@ CUI.AtOptionsLogin(function()
         else
             textObj:SetText(tostring(barFrame._pvShownCount or _previewPipCount))
         end
-        local colour = (not isBar) and barFrame._pvTextCol
-        if colour then
-            textObj:SetTextColor(colour[1], colour[2], colour[3], 1)
+        local textColor = (not isBar) and barFrame._pvTextCol
+        if textColor then
+            textObj:SetTextColor(textColor[1], textColor[2], textColor[3], 1)
         else
             textObj:SetTextColor(
                 secondaryCfg.textR or 1,
                 secondaryCfg.textG or 1,
                 secondaryCfg.textB or 1,
                 0.9
-            ) -- the live base colour
+            ) -- the live base color
         end
         textObj:Show()
     end
@@ -1446,7 +1446,7 @@ CUI.AtOptionsLogin(function()
 
     -- Stacks the shown bars top to bottom (Class Resource, Power, Health, the
     -- live default order; then Arcane Soul below a divider), each under its
-    -- title, centred in the container; then sizes the header.
+    -- title, centered in the container; then sizes the header.
     local function LayoutStack(holder, rows, titles, showAS)
         local snap = _previewSnap or function(value) return value end
         local scale = (_previewScale and _previewScale > 0) and _previewScale or 1
@@ -1469,7 +1469,7 @@ CUI.AtOptionsLogin(function()
             end
         end
         if divider then divider:SetShown(dividerAt and true or false) end
-        -- Offsets from the container centre, bar edges on the preview grid.
+        -- Offsets from the container center, bar edges on the preview grid.
         local y = snap(total / 2)
         for i, line in ipairs(rows) do
             if i == dividerAt then
@@ -2028,8 +2028,8 @@ CUI.AtOptionsLogin(function()
     end
 
     ---------------------------------------------------------------------------
-    --  Colour bands (opt-in): a popup per threshold entry, opened from its
-    --  "Bands" button, editing entry.bands, an ordered list of colour stops
+    --  Color bands (opt-in): a popup per threshold entry, opened from its
+    --  "Bands" button, editing entry.bands, an ordered list of color stops
     --  { to = boundary, r, g, b, a }. `to` is a count for pip resources and a
     --  percent or value for bars. ShowBandEditor binds it to the calling bar
     --  on every open.
@@ -2043,7 +2043,7 @@ CUI.AtOptionsLogin(function()
         .. "Any remaning values outside the bands will use fill color.\n"
         .. "|cff888888Bars can use % or actual value; pip resources use counts.|r"
     local BAND_REPLACES_TIP = "Single threshold is off while Multi-band is on.\n"
-    -- On the greyed percent / value control for Brewmaster stagger.
+    -- On the grayed percent / value control for Brewmaster stagger.
     local STAGGER_PCT_TIP = "Stagger value can only be percent based"
 
     -- The popup and what the open is bound to.
@@ -2226,7 +2226,7 @@ CUI.AtOptionsLogin(function()
             function(entry, barKey) entry.bandReverse = barKey == "from" end
         )
 
-        -- + Add Band: one past the last boundary, in the default colour.
+        -- + Add Band: one past the last boundary, in the default color.
         local add = CreateFrame("Button", nil, dialog)
         Pix.Size(add, BAND_POPUP_W - BAND_PAD * 2, 26)
         add:SetFrameLevel(dialog:GetFrameLevel() + 3)
@@ -2274,7 +2274,7 @@ CUI.AtOptionsLogin(function()
         local label = CUI.MakeFont(frame, 12, nil, 1, 1, 1)
         label:SetAlpha(0.6)
         label:SetPoint("LEFT", frame, "LEFT", 2, 0)
-        label:SetText(CUI.L("Up to")) -- the band colours values up to `to`
+        label:SetText(CUI.L("Up to")) -- the band colors values up to `to`
         line.lbl = label
 
         local inputBox = CreateFrame("EditBox", nil, frame)
@@ -2392,7 +2392,7 @@ CUI.AtOptionsLogin(function()
         else
             Band.modeHint:Hide()
             if Band.modeRefresh then Band.modeRefresh() end
-            -- Stagger: the unit is locked, so the control greys and explains why.
+            -- Stagger: the unit is locked, so the control grays and explains why.
             if Band.modeRow._staggerDis then
                 Band.modeRow._staggerDis:SetShown(Band.lockPercent and true or false)
             end
@@ -2429,7 +2429,7 @@ CUI.AtOptionsLogin(function()
     end
 
     -- params: getBarData, refreshFn, entryIdx, anchor, countBased,
-    -- lockPercent (stagger), percentMax, defR/G/B/A (a new band's colour).
+    -- lockPercent (stagger), percentMax, defR/G/B/A (a new band's color).
     local function ShowBandEditor(params)
         if not Band.popup then BuildBandPopup() end
         Band.getBar = params.getBarData
@@ -2464,7 +2464,7 @@ CUI.AtOptionsLogin(function()
     end
 
     ---------------------------------------------------------------------------
-    --  Colour lists: per threshold entry, a list of { spellID, r, g, b, a } in
+    --  Color lists: per threshold entry, a list of { spellID, r, g, b, a } in
     --  entry[o.field] (per spec through the entry's specIDs). The list order
     --  is the priority (the first matching spell wins), so rows drag to
     --  reorder, like BuildCogPopup's 'reorder' row. Buff Colors and Spender
@@ -3186,7 +3186,7 @@ CUI.AtOptionsLogin(function()
                 hashColorB = 1,
                 hashColorA = 0.7,
             }
-            -- The power bar's "colour below the value": on for a spender power
+            -- The power bar's "color below the value": on for a spender power
             -- (mana, focus, energy: warn when low), off for a builder (warn
             -- when high). Only for an entry covering the spec being played,
             -- whose power type can be read.
@@ -3198,7 +3198,7 @@ CUI.AtOptionsLogin(function()
         end
 
         -- One entry row's background and accent bar for the selection, in
-        -- the current theme accent (a colour kept from creation goes stale).
+        -- the current theme accent (a color kept from creation goes stale).
         local function PaintRow(f)
             local selected = f._entryIdx ~= nil and _selectedIdx == f._entryIdx
             local accent = CUI.CLUDES_GREEN
@@ -3221,15 +3221,15 @@ CUI.AtOptionsLogin(function()
             local parent = rowConf.pageParent
             local INNERPAD = 10
             local ROW_H = 50
-            local topY, botY = rowConf.pageTopY, rowConf.pageBotY() - (rowConf.pageBotExtra or 0)
+            local top, botY = rowConf.pageTopY, rowConf.pageBotY() - (rowConf.pageBotExtra or 0)
 
             -- The page over its host's content, below the header. A Layout
             -- Mode cycle can leave this lazily built frame with no rect, so
             -- its resolved anchors are kept: ToggleFrame sets them again
             -- (_reanchor) before every Show, which makes the rect resolve.
             thresholdPage = CreateFrame("Frame", nil, parent)
-            Pix.Point(thresholdPage, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, topY)
-            Pix.Point(thresholdPage, "TOPRIGHT", parent, "TOPRIGHT", -CONTENT_PAD, topY)
+            Pix.Point(thresholdPage, "TOPLEFT", parent, "TOPLEFT", CONTENT_PAD, top)
+            Pix.Point(thresholdPage, "TOPRIGHT", parent, "TOPRIGHT", -CONTENT_PAD, top)
             Pix.Point(thresholdPage, "BOTTOMLEFT", parent, "TOPLEFT", CONTENT_PAD, botY)
             local anchors = {}
             for i = 1, thresholdPage:GetNumPoints() do
@@ -3274,13 +3274,13 @@ CUI.AtOptionsLogin(function()
             local MEDIA = "Interface\\AddOns\\CludesUI\\media\\"
             local brandGreen = CUI.CLUDES_GREEN
 
-            -- Colours for CludesUI.MakeStyledButton: background, background
+            -- Colors for CludesUI.MakeStyledButton: background, background
             -- hovered, border, border hovered, text, text hovered (r, g, b, a each).
             local function ButtonColours(...)
                 local out = {}
-                for _, colour in ipairs({ ... }) do
+                for _, color in ipairs({ ... }) do
                     for i = 1, 4 do
-                        out[#out + 1] = colour[i]
+                        out[#out + 1] = color[i]
                     end
                 end
                 return out
@@ -3574,7 +3574,7 @@ CUI.AtOptionsLogin(function()
                 return boxFrame
             end
 
-            -- A cover that greys a row's controls and says why (its _tip),
+            -- A cover that grays a row's controls and says why (its _tip),
             -- shown by RefreshDetail.
             local function MakeBlocker(line, fromRgn, toRgn, inset, lvl)
                 local cover = CreateFrame("Frame", nil, line)
@@ -3666,7 +3666,7 @@ CUI.AtOptionsLogin(function()
                 if talentDD._ddMenu then talentDD._ddMenu:SetFrameStrata("TOOLTIP") end
             end)
             talentDD:HookScript("OnHide", function() talentDD._invalidateMenu() end)
-            -- Greyed for a spec of another class (its talents are not in the loadout).
+            -- Grayed for a spec of another class (its talents are not in the loadout).
             local talentDis = CreateFrame("Frame", nil, talentLine)
             talentDis:SetPoint("TOPLEFT", talentDD, "TOPLEFT", 0, 0)
             talentDis:SetPoint("BOTTOMRIGHT", talentDD, "BOTTOMRIGHT", 0, 0)
@@ -3688,7 +3688,7 @@ CUI.AtOptionsLogin(function()
             talentDis:Hide()
             talentLine._dis = talentDis
 
-            -- Hash lines: "Hash at X", a hint, the positions, colour and a style cog.
+            -- Hash lines: "Hash at X", a hint, the positions, color and a style cog.
             local hashRow = DRow(nil, ROWH)
             local hashLbl = CUI.MakeFont(hashRow, 13, nil, 1, 1, 1)
             hashLbl:SetAlpha(0.6)
@@ -3784,7 +3784,7 @@ CUI.AtOptionsLogin(function()
                 UpdateNotice()
             end, function(entry) return entry and entry.hashValues or "" end)
 
-            -- Threshold: on / off, the value, its colour (and an optional cog).
+            -- Threshold: on / off, the value, its color (and an optional cog).
             local threshRow = DRow(rowConf.thresholdLabel or "Threshold", ROWH)
             local threshCogBtn
             local cog = rowConf.thresholdCog
@@ -3820,7 +3820,7 @@ CUI.AtOptionsLogin(function()
                 end,
                 { sizeRatio = 0.95 }
             )
-            -- The entry's own colour, else the bar's (which the bar falls back to).
+            -- The entry's own color, else the bar's (which the bar falls back to).
             local threshSwatch, threshSwatchSnap = CUI.BuildColorSwatch(
                 threshRow,
                 threshRow:GetFrameLevel() + 4,
@@ -3871,7 +3871,7 @@ CUI.AtOptionsLogin(function()
             threshInput:SetScript("OnLeave", function(self)
                 if self._tip then CUI.HideWidgetTooltip() end
             end)
-            -- Greys the value and colour (the label stays) while the threshold
+            -- Grays the value and color (the label stays) while the threshold
             -- is off or multi-band replaces it.
             local threshDis = CreateFrame("Frame", nil, threshRow)
             threshDis:SetPoint("TOPLEFT", threshInput, "TOPLEFT", -2, 3)
@@ -3934,7 +3934,7 @@ CUI.AtOptionsLogin(function()
                 }
             end
 
-            -- Multi-band colouring.
+            -- Multi-band coloring.
             local multiRow, multiToggle, multiSnap, bandsBtn = CardToggleRow(
                 "Multi-band Coloring",
                 "Bands",
@@ -3954,7 +3954,7 @@ CUI.AtOptionsLogin(function()
             -- Covers the toggle and Bands when multi-band cannot apply (rules.multiBlock).
             local multiDis = MakeBlocker(multiRow, multiToggle, bandsBtn, 3, 8)
 
-            -- Buff colours: the first active buff wins, over the threshold colour.
+            -- Buff colors: the first active buff wins, over the threshold color.
             local buffRow, buffSnap
             if rowConf.showBuffs then
                 buffRow, _, buffSnap = CardToggleRow(
@@ -3967,7 +3967,7 @@ CUI.AtOptionsLogin(function()
                 )
             end
 
-            -- Spender colours: the first castable spell wins.
+            -- Spender colors: the first castable spell wins.
             local spenderRow, spenderSnap
             if rowConf.showSpenders then
                 local tip = rowConf.spenderTip or SPENDER_HELP_TIP
@@ -3986,7 +3986,7 @@ CUI.AtOptionsLogin(function()
             local textInsteadToggle, _, textInsteadSnap = EntryToggle(textInsteadRow, "thresholdTextInstead")
             textInsteadToggle:SetPoint("RIGHT", textInsteadRow, "RIGHT", 0, 0)
             if rowConf.textInsteadTip then HoverTip(textInsteadToggle, rowConf.textInsteadTip) end
-            -- Covers the row when recolouring the text can have no effect (rules.textBlock).
+            -- Covers the row when recoloring the text can have no effect (rules.textBlock).
             local textInsteadDis = MakeBlocker(textInsteadRow, textInsteadRow, textInsteadToggle, 2, 6)
 
             -- A bar-wide number (conf.barInput), shown only for the entries
@@ -4017,7 +4017,7 @@ CUI.AtOptionsLogin(function()
             --   pips                      counts stacks: hash lines by stack, band boundaries as counts
             --   hideHash                  no hash row for this entry
             --   bandPctCap                the band editor is percent only, up to this value
-            --   multiBlock / textBlock    why multi-band / text recolouring cannot apply (nil = it can)
+            --   multiBlock / textBlock    why multi-band / text recoloring cannot apply (nil = it can)
             --   barInput                  show the conf.barInput row
             local function FillRules(entry)
                 local r = rules
@@ -4029,7 +4029,7 @@ CUI.AtOptionsLogin(function()
             end
 
             -- The talent picker's options: the active loadout plus the entry's
-            -- saved gate (even off-spec or off-loadout). Greyed for another
+            -- saved gate (even off-spec or off-loadout). Grayed for another
             -- class's spec (the talents come from the player's own loadout).
             local function FillTalents(entry, specID)
                 local values, order = talentLine._talentValues, talentLine._talentOrder
@@ -4070,7 +4070,7 @@ CUI.AtOptionsLogin(function()
             end
 
             -- Single threshold and multi-band are separate toggles; multi-band
-            -- wins when both are on. A blocked multi-band greys its row.
+            -- wins when both are on. A blocked multi-band grays its row.
             local function CoverRows(entry, r)
                 local thresholdOn = entry.thresholdEnabled
                 if thresholdOn == nil then thresholdOn = true end
@@ -4175,7 +4175,7 @@ CUI.AtOptionsLogin(function()
 
         -- BuildFrame runs on the first open (ToggleFrame), not here.
 
-        -- The class of an entry's first spec (All Specs: the player's), for its colour.
+        -- The class of an entry's first spec (All Specs: the player's), for its color.
         local function EntryClass(entry)
             local first = entry.specIDs and entry.specIDs[1]
             if first == 0 then
@@ -4355,11 +4355,11 @@ CUI.AtOptionsLogin(function()
                 line:SetPoint("TOPLEFT", list, "TOPLEFT", 0, y)
                 line._yOffset = -y
 
-                -- The label in its first spec's class colour (no specs: "Unknown", white).
+                -- The label in its first spec's class color (no specs: "Unknown", white).
                 line._specLbl:SetText(mod.EntryLabel(entry))
-                local colour = CLASS_COLORS[EntryClass(entry) or ""]
-                if colour then
-                    line._specLbl:SetTextColor(colour[1], colour[2], colour[3], 1)
+                local classColor = CLASS_COLORS[EntryClass(entry) or ""]
+                if classColor then
+                    line._specLbl:SetTextColor(classColor[1], classColor[2], classColor[3], 1)
                 else
                     line._specLbl:SetTextColor(1, 1, 1, 1)
                 end
@@ -4444,7 +4444,7 @@ CUI.AtOptionsLogin(function()
     end
 
     -- Rows the Blizzard kit replaces but the classic cast bar leaves to the
-    -- player (background colour and opacity): gated only under Blizzard
+    -- player (background color and opacity): gated only under Blizzard
     -- Style, live under Classic WoW UI. Returns conf for inline use.
     function mod.ERB_CastBlizzOnlyGate(rowConf)
         if CUI.BlizzStyle.Active("castbar") == "blizzard" then
@@ -4537,10 +4537,10 @@ CUI.AtOptionsLogin(function()
     -- The cast bar preview, step by step (UpdateCastBarPreview puts them together).
 
     -- The background: the stock kit's art, Blizzard's casting-bar art, or
-    -- the colour (with the bar texture behind it for Textured Background,
+    -- the color (with the bar texture behind it for Textured Background,
     -- flat while Fill Color is below 100, as live).
-    local function CastBackground(castFrame, checkBtn, blizzKit, classic, texKey)
-        local bgTex = castFrame.bg
+    local function CastBackground(preview, checkBtn, blizzKit, classic, texKey)
+        local bgTex = preview.bg
         if bgTex._erbBgTex then
             mod.ERB_BgTexture(bgTex, nil) -- back to plain before a branch paints it
         end
@@ -4554,8 +4554,8 @@ CUI.AtOptionsLogin(function()
                 bgTex:SetTexture(nil)
                 bgTex:SetColorTexture(0, 0, 0, 0.7)
             end
-            bgTex:SetPoint("TOPLEFT", castFrame.barFrame, "TOPLEFT", -1, 1)
-            bgTex:SetPoint("BOTTOMRIGHT", castFrame.barFrame, "BOTTOMRIGHT", 1, -1)
+            bgTex:SetPoint("TOPLEFT", preview.barFrame, "TOPLEFT", -1, 1)
+            bgTex:SetPoint("BOTTOMRIGHT", preview.barFrame, "BOTTOMRIGHT", 1, -1)
         elseif texKey == "blizzard" then
             -- Classic WoW UI takes the retail background on WoW Forever, as live.
             if classic then
@@ -4563,7 +4563,7 @@ CUI.AtOptionsLogin(function()
             else
                 bgTex:SetAtlas("UI-CastingBar-Background", true)
             end
-            bgTex:SetAllPoints(castFrame.barFrame)
+            bgTex:SetAllPoints(preview.barFrame)
         else
             bgTex:SetTexture(nil)
             bgTex:SetColorTexture(checkBtn.bgR, checkBtn.bgG, checkBtn.bgB, checkBtn.bgA)
@@ -4571,24 +4571,24 @@ CUI.AtOptionsLogin(function()
                 local path = CUI.ResolveTexturePath(_G._CURB_CastBarTextures, texKey, nil)
                 mod.ERB_BgTexture(bgTex, path, checkBtn.bgR, checkBtn.bgG, checkBtn.bgB, checkBtn.bgA)
             end
-            bgTex:SetAllPoints(castFrame.barFrame)
+            bgTex:SetAllPoints(preview.barFrame)
         end
     end
 
     -- The border round bar and icon (none under a stock style), with Extend
     -- Top / Bottom; then the bottom separator (none under a stock style or a
     -- Solid border), as the live bar.
-    local function CastBorder(castFrame, checkBtn, blizz)
-        local holder = castFrame.container._border
+    local function CastBorder(preview, checkBtn, blizz)
+        local holder = preview.container._border
         if holder then
-            local level = castFrame.container:GetFrameLevel()
+            local level = preview.container:GetFrameLevel()
             holder:SetFrameLevel(checkBtn.borderBehind and math.max(0, level - 1) or (level + 5))
             local size = blizz and 0 or (checkBtn.borderSize or 0)
             local style = checkBtn.borderTexture or "solid"
             local exact = (not blizz) and CUI.BorderPx(checkBtn.borderSizePx, size, style) or nil
             mod.ERB_AnchorBorderHost(
                 holder,
-                castFrame.container,
+                preview.container,
                 mod.ERB_BorderExtents((not blizz) and checkBtn or nil)
             )
             CUI.ApplyBorderStyle(
@@ -4611,20 +4611,20 @@ CUI.AtOptionsLogin(function()
         end
         local separator = checkBtn.edgeSep and not blizz and mod.ERB_Textured(checkBtn)
         mod.ERB_Separators(
-            castFrame.container,
+            preview.container,
             checkBtn,
             separator and true or false,
-            castFrame.container:GetFrameLevel() + 7
+            preview.container:GetFrameLevel() + 7
         )
     end
 
     -- The fill: texture (the stock kit's or Blizzard's fill art, else the
-    -- chosen texture), colour or gradient at Fill Color's opacity. Below
+    -- chosen texture), color or gradient at Fill Color's opacity. Below
     -- 100 the background covers only the empty part, as live.
-    local function CastFill(castFrame, checkBtn, blizzKit, texKey)
-        local barRef = castFrame.bar
+    local function CastFill(preview, checkBtn, blizzKit, texKey)
+        local barRef = preview.bar
         barRef:ClearAllPoints()
-        barRef:SetAllPoints(castFrame.barFrame)
+        barRef:SetAllPoints(preview.barFrame)
         barRef:SetValue(_castBarPreviewFill)
         local path = (_G._CURB_CastBarTextures or {})[texKey]
         if blizzKit then
@@ -4648,7 +4648,7 @@ CUI.AtOptionsLogin(function()
         end
         local opacity = (checkBtn.fillOpacity or 100) / 100
         if blizzKit then
-            fill:SetVertexColor(1, 1, 1, 1) -- the stock art is coloured already (live skips it too)
+            fill:SetVertexColor(1, 1, 1, 1) -- the stock art is colored already (live skips it too)
         elseif checkBtn.gradientEnabled then
             fill:SetGradient(
                 checkBtn.gradientDir or "HORIZONTAL",
@@ -4664,13 +4664,13 @@ CUI.AtOptionsLogin(function()
             fill:SetVertexColor(red, green, blue, opacity)
         end
         if texKey ~= "blizzard" and not blizzKit then
-            local bgTex = castFrame.bg
+            local bgTex = preview.bg
             bgTex:ClearAllPoints()
             if (checkBtn.fillOpacity or 100) < 100 then
                 bgTex:SetPoint("TOPLEFT", fill, "TOPRIGHT", 0, 0)
-                bgTex:SetPoint("BOTTOMRIGHT", castFrame.barFrame, "BOTTOMRIGHT", 0, 0)
+                bgTex:SetPoint("BOTTOMRIGHT", preview.barFrame, "BOTTOMRIGHT", 0, 0)
             else
-                bgTex:SetAllPoints(castFrame.barFrame)
+                bgTex:SetAllPoints(preview.barFrame)
             end
         end
         return fill
@@ -4679,22 +4679,22 @@ CUI.AtOptionsLogin(function()
     -- The spark at the fill's edge: the stock pip under the kit (set once,
     -- drawn plain), the vanilla spark under Classic WoW UI (set once; taller
     -- than the bar and over the frame art, so on its own host above it).
-    local function CastSpark(castFrame, checkBtn, blizzKit, classic, fill, height)
-        local sparkTex = castFrame.spark
-        if blizzKit and not castFrame.blizzSpark then
+    local function CastSpark(preview, checkBtn, blizzKit, classic, fill, height)
+        local sparkTex = preview.spark
+        if blizzKit and not preview.blizzSpark then
             local pipTex = mod.ERB_BlizzAtlas("spark")
             if pipTex then
-                castFrame.blizzSpark = true
+                preview.blizzSpark = true
                 sparkTex:SetAtlas(pipTex)
                 sparkTex:SetBlendMode("BLEND")
             end
         end
-        if classic and not castFrame.classicSpark then
-            castFrame.classicSpark = true
+        if classic and not preview.classicSpark then
+            preview.classicSpark = true
             sparkTex:SetTexture(mod.ERB_CLASSIC.spark)
-            local host = CreateFrame("Frame", nil, castFrame.barFrame)
-            host:SetAllPoints(castFrame.bar)
-            host:SetFrameLevel(castFrame.container:GetFrameLevel() + 8)
+            local host = CreateFrame("Frame", nil, preview.barFrame)
+            host:SetAllPoints(preview.bar)
+            host:SetFrameLevel(preview.container:GetFrameLevel() + 8)
             sparkTex:SetParent(host)
         end
         if not checkBtn.showSpark then
@@ -4702,7 +4702,7 @@ CUI.AtOptionsLogin(function()
             return
         end
         -- The vanilla spark is a square scaled with the bar, a little above
-        -- its centre line (the live bar's numbers).
+        -- its center line (the live bar's numbers).
         local y = 0
         if classic then
             local C = mod.ERB_CLASSIC
@@ -4720,24 +4720,24 @@ CUI.AtOptionsLogin(function()
     -- The spell icon on the left or right (under a stock style it spans the
     -- text box too and shows the whole art; Classic WoW UI keeps it under
     -- the frame art, inside the frame's window, as live).
-    local function CastIcon(castFrame, checkBtn, look, size)
-        local frame = castFrame.iconFrame
+    local function CastIcon(preview, checkBtn, look, size)
+        local frame = preview.iconFrame
         frame:SetSize(size, size)
-        if castFrame.icon then
+        if preview.icon then
             if look.blizz then
-                castFrame.icon:SetTexCoord(0, 1, 0, 1)
+                preview.icon:SetTexCoord(0, 1, 0, 1)
             else
-                castFrame.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+                preview.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             end
         end
-        if look.classic then frame:SetFrameLevel(castFrame.container:GetFrameLevel() + 1) end
+        if look.classic then frame:SetFrameLevel(preview.container:GetFrameLevel() + 1) end
         frame:ClearAllPoints()
         if look.iconOnRight then
-            frame:SetPoint("TOPRIGHT", castFrame.container, "TOPRIGHT", 0, 0)
+            frame:SetPoint("TOPRIGHT", preview.container, "TOPRIGHT", 0, 0)
         else
-            frame:SetPoint("TOPLEFT", castFrame.container, "TOPLEFT", 0, 0)
+            frame:SetPoint("TOPLEFT", preview.container, "TOPLEFT", 0, 0)
         end
-        mod.ERB_LayoutFreeCastIcon(frame, castFrame.container, checkBtn, look.iconFree)
+        mod.ERB_LayoutFreeCastIcon(frame, preview.container, checkBtn, look.iconFree)
         frame:SetShown(look.hasIcon and true or false)
     end
 
@@ -4745,12 +4745,12 @@ CUI.AtOptionsLogin(function()
     -- wide as the border in the live bar's pixels (PP.perfect over the
     -- effective scale; the border renders through the same PP system). An
     -- exact Solid size drives it; a textured border keeps the step.
-    local function CastDivider(castFrame, checkBtn, look)
-        local divider = castFrame.iconDivider
+    local function CastDivider(preview, checkBtn, look)
+        local divider = preview.iconDivider
         if not divider then return end
         local show = look.hasIcon and not look.iconFree and checkBtn.showIconDivider
         if
-            mod.ERB_CastDividerArt(divider, show, castFrame.iconFrame, look.iconOnRight, checkBtn, look.blizz)
+            mod.ERB_CastDividerArt(divider, show, preview.iconFrame, look.iconOnRight, checkBtn, look.blizz)
         then
             divider:Show()
             return
@@ -4760,7 +4760,7 @@ CUI.AtOptionsLogin(function()
             return
         end
         local PP = CUI.PP
-        local scale = castFrame.container:GetEffectiveScale()
+        local scale = preview.container:GetEffectiveScale()
         local pixel = (PP and scale > 0) and (PP.perfect / scale) or 1
         local size = checkBtn.borderSize or 1
         local style = checkBtn.borderTexture
@@ -4770,11 +4770,11 @@ CUI.AtOptionsLogin(function()
         divider:ClearAllPoints()
         divider:SetWidth(math.max(pixel, math.floor(size + 0.5) * pixel))
         if look.iconOnRight then
-            divider:SetPoint("TOPRIGHT", castFrame.iconFrame, "TOPLEFT", 0, 0)
-            divider:SetPoint("BOTTOMRIGHT", castFrame.iconFrame, "BOTTOMLEFT", 0, 0)
+            divider:SetPoint("TOPRIGHT", preview.iconFrame, "TOPLEFT", 0, 0)
+            divider:SetPoint("BOTTOMRIGHT", preview.iconFrame, "BOTTOMLEFT", 0, 0)
         else
-            divider:SetPoint("TOPLEFT", castFrame.iconFrame, "TOPRIGHT", 0, 0)
-            divider:SetPoint("BOTTOMLEFT", castFrame.iconFrame, "BOTTOMRIGHT", 0, 0)
+            divider:SetPoint("TOPLEFT", preview.iconFrame, "TOPRIGHT", 0, 0)
+            divider:SetPoint("BOTTOMLEFT", preview.iconFrame, "BOTTOMRIGHT", 0, 0)
         end
         divider:SetColorTexture(
             checkBtn.borderR or 0,
@@ -4786,18 +4786,18 @@ CUI.AtOptionsLogin(function()
     end
 
     -- The timer and spell name, placed by side as the live bar (a 3.0s cast).
-    local function CastTexts(castFrame, checkBtn, blizzKit)
+    local function CastTexts(preview, checkBtn, blizzKit)
         local timerW = (checkBtn.timerSize or 11) * 2.2
         local timerSide = checkBtn.timerSide or "right"
         local spellSide = checkBtn.spellTextSide or "left"
-        local barW = castFrame.bar:GetWidth() or 0
-        local timer, spell = castFrame.timerText, castFrame.spellText
+        local barW = preview.bar:GetWidth() or 0
+        local timer, spell = preview.timerText, preview.spellText
         if checkBtn.showTimer then
             SetPVFont(timer, FONT_PATH, checkBtn.timerSize or 11)
             local point, x, justify = mod.GetCastTextAnchor(timerSide, false, timerW)
             timer:ClearAllPoints()
             timer:SetJustifyH(justify)
-            timer:SetPoint(point, castFrame.bar, point, x + (checkBtn.timerX or 0), checkBtn.timerY or 0)
+            timer:SetPoint(point, preview.bar, point, x + (checkBtn.timerX or 0), checkBtn.timerY or 0)
             if checkBtn.showTotalDuration then
                 timer:SetText(string.format("%.1f / %.1f", 3.0 * _castBarPreviewFill, 3.0))
             else
@@ -4818,7 +4818,7 @@ CUI.AtOptionsLogin(function()
                 spell:SetJustifyH(justify)
                 spell:SetPoint(
                     point,
-                    castFrame.bar,
+                    preview.bar,
                     point,
                     x + (checkBtn.spellTextX or 0),
                     checkBtn.spellTextY or 0
@@ -4846,8 +4846,8 @@ CUI.AtOptionsLogin(function()
 
     local function UpdateCastBarPreview()
         local profile = DB()
-        local castFrame = _castBarPreviewFrames
-        if not profile or not castFrame.bar then return end
+        local preview = _castBarPreviewFrames
+        if not profile or not preview.bar then return end
         local checkBtn = profile.castBar
         -- Under a stock style (fixed per session, as the live bar): Blizzard
         -- Style's kit (stock background, fill, pip and text box) or Classic
@@ -4858,7 +4858,7 @@ CUI.AtOptionsLogin(function()
         local blizzKit = blizz and not classic
 
         -- Sizes on the preview container's pixel grid.
-        local scale = castFrame.container:GetEffectiveScale()
+        local scale = preview.container:GetEffectiveScale()
         if scale <= 0 then scale = 1 end
         local pixel = CUI.PP.perfect / scale
         local function Snap(value) return math.floor(value / pixel + 0.5) * pixel end
@@ -4869,30 +4869,30 @@ CUI.AtOptionsLogin(function()
         local iconFree = mod.ERB_CastIconFree(checkBtn)
         local iconW = (hasIcon and not iconFree) and Snap(blizz and mod.ERB_CastIconW(checkBtn) or height)
             or 0
-        castFrame.container:SetSize(wid + iconW, height)
+        preview.container:SetSize(wid + iconW, height)
         -- Shrunk to fit when the bar is wider than the panel.
-        local heading = castFrame.container:GetParent()
+        local heading = preview.container:GetParent()
         local room = (heading:GetWidth() - CUI.CONTENT_PAD * 2) / _castBarPreviewScale
         local fit = 1
         if wid + iconW > room and wid + iconW > 0 and room > 0 then fit = room / (wid + iconW) end
-        castFrame.container:SetScale(_castBarPreviewScale * fit)
-        castFrame.container:ClearAllPoints()
-        castFrame.container:SetPoint("CENTER", heading, "CENTER", 0, 0)
+        preview.container:SetScale(_castBarPreviewScale * fit)
+        preview.container:ClearAllPoints()
+        preview.container:SetPoint("CENTER", heading, "CENTER", 0, 0)
         -- Dimmed while the bar is off (no click leads to its rows then).
         local on = checkBtn.enabled and true or false
-        PreviewBar.Lock(castFrame.container, on, castFrame.hits)
+        PreviewBar.Lock(preview.container, on, preview.hits)
         PreviewBar.HintFor(on, heading)
 
         local iconOnRight = hasIcon and checkBtn.iconOnRight
-        castFrame.barFrame:SetSize(wid, height)
-        castFrame.barFrame:ClearAllPoints()
-        castFrame.barFrame:SetPoint("LEFT", castFrame.container, "LEFT", iconOnRight and 0 or iconW, 0)
+        preview.barFrame:SetSize(wid, height)
+        preview.barFrame:ClearAllPoints()
+        preview.barFrame:SetPoint("LEFT", preview.container, "LEFT", iconOnRight and 0 or iconW, 0)
 
         local texKey = checkBtn.texture
-        CastBackground(castFrame, checkBtn, blizzKit, classic, texKey)
-        CastBorder(castFrame, checkBtn, blizz)
-        local fill = CastFill(castFrame, checkBtn, blizzKit, texKey)
-        CastSpark(castFrame, checkBtn, blizzKit, classic, fill, height)
+        CastBackground(preview, checkBtn, blizzKit, classic, texKey)
+        CastBorder(preview, checkBtn, blizz)
+        local fill = CastFill(preview, checkBtn, blizzKit, texKey)
+        CastSpark(preview, checkBtn, blizzKit, classic, fill, height)
         local look = {
             blizz = blizz,
             classic = classic,
@@ -4900,14 +4900,14 @@ CUI.AtOptionsLogin(function()
             iconFree = iconFree,
             iconOnRight = iconOnRight,
         }
-        CastIcon(castFrame, checkBtn, look, Snap(blizz and mod.ERB_CastIconW(checkBtn) or height))
-        CastDivider(castFrame, checkBtn, look)
-        local barW = CastTexts(castFrame, checkBtn, blizzKit)
+        CastIcon(preview, checkBtn, look, Snap(blizz and mod.ERB_CastIconW(checkBtn) or height))
+        CastDivider(preview, checkBtn, look)
+        local barW = CastTexts(preview, checkBtn, blizzKit)
         -- Blizzard Style chrome: the frame art, and the text box with the name in it.
-        mod.ERB_CastPreviewBlizzChrome(castFrame, checkBtn, barW, blizz)
+        mod.ERB_CastPreviewBlizzChrome(preview, checkBtn, barW, blizz)
         -- Re-flow so a justify change shows on text already drawn.
-        mod.ReflowFontString(castFrame.timerText)
-        mod.ReflowFontString(castFrame.spellText)
+        mod.ReflowFontString(preview.timerText)
+        mod.ReflowFontString(preview.spellText)
         PreviewBar.SizeHeader(heading, 80) -- the 80px preview, plus the hint
     end
 
@@ -4980,12 +4980,12 @@ CUI.AtOptionsLogin(function()
         -- Fresh mocks: the style chrome memos (frame art, text box, the
         -- spark swaps) belong to the last build's frames; drop them so the
         -- next update makes the chrome again on these.
-        local function FreshChrome(castFrame, boxFrame, barFrame)
-            if castFrame.blizzArt then castFrame.blizzArt:Hide() end
-            if castFrame.blizzTextBox then castFrame.blizzTextBox:Hide() end
-            castFrame.blizzArt, castFrame.blizzFrame, castFrame.blizzTextBox, castFrame.blizzSpark, castFrame.classicSpark =
+        local function FreshChrome(preview, boxFrame, barFrame)
+            if preview.blizzArt then preview.blizzArt:Hide() end
+            if preview.blizzTextBox then preview.blizzTextBox:Hide() end
+            preview.blizzArt, preview.blizzFrame, preview.blizzTextBox, preview.blizzSpark, preview.classicSpark =
                 nil, nil, nil, nil, nil
-            castFrame.barFrame, castFrame.container = barFrame, boxFrame
+            preview.barFrame, preview.container = barFrame, boxFrame
         end
 
         -- The border on its own child frame over bar and icon (pixel or
@@ -5022,8 +5022,8 @@ CUI.AtOptionsLogin(function()
 
         -- The bar over the whole frame: background (Textured Background as
         -- live, never under the Blizzard Style kit), the status bar at the
-        -- made-up fill in its colour or gradient, and the spark.
-        local function BarParts(castFrame, barFrame, checkBtn, height)
+        -- made-up fill in its color or gradient, and the spark.
+        local function BarParts(preview, barFrame, checkBtn, height)
             local texKey = checkBtn.texture
             local stock = texKey == "blizzard"
             local back = barFrame:CreateTexture(nil, "BACKGROUND")
@@ -5040,7 +5040,7 @@ CUI.AtOptionsLogin(function()
             else
                 back:SetAtlas("UI-CastingBar-Background", true)
             end
-            castFrame.bg = back
+            preview.bg = back
 
             local barRef = CreateFrame("StatusBar", nil, barFrame)
             barRef:SetAllPoints()
@@ -5064,7 +5064,7 @@ CUI.AtOptionsLogin(function()
             else
                 fill:SetVertexColor(checkBtn.fillR, checkBtn.fillG, checkBtn.fillB, 1)
             end
-            castFrame.bar = barRef
+            preview.bar = barRef
 
             local sparkTex = barRef:CreateTexture(nil, "OVERLAY", nil, 1)
             sparkTex:SetTexture("Interface\\AddOns\\CludesUI\\media\\cast_spark.tga")
@@ -5072,13 +5072,13 @@ CUI.AtOptionsLogin(function()
             sparkTex:SetSize(8, height)
             sparkTex:SetPoint("CENTER", fill, "RIGHT", 0, 0)
             sparkTex:SetShown(checkBtn.showSpark and true or false)
-            castFrame.spark = sparkTex
+            preview.spark = sparkTex
             return barRef
         end
 
         -- The spell icon at the holder's left, full height, the next in the
         -- shuffled pool.
-        local function IconParts(castFrame, boxFrame, size, shown)
+        local function IconParts(preview, boxFrame, size, shown)
             local frame = CreateFrame("Frame", nil, boxFrame)
             local icon = frame:CreateTexture(nil, "ARTWORK")
             icon:SetAllPoints()
@@ -5087,7 +5087,7 @@ CUI.AtOptionsLogin(function()
             frame:SetSize(size, size)
             frame:SetPoint("TOPLEFT", boxFrame, "TOPLEFT", 0, 0)
             frame:SetShown(shown)
-            castFrame.iconFrame, castFrame.icon = frame, icon
+            preview.iconFrame, preview.icon = frame, icon
             return frame
         end
 
@@ -5120,20 +5120,20 @@ CUI.AtOptionsLogin(function()
             local profile = DB()
             if not profile then return 0 end
             local checkBtn = profile.castBar
-            local castFrame = _castBarPreviewFrames
+            local preview = _castBarPreviewFrames
             local Snap = Snapper()
             local boxFrame, barFrame, hasIcon, height = Shell(heading, hdrW, checkBtn, Snap)
-            FreshChrome(castFrame, boxFrame, barFrame)
+            FreshChrome(preview, boxFrame, barFrame)
             local border = BorderHost(boxFrame, checkBtn)
-            local barRef = BarParts(castFrame, barFrame, checkBtn, height)
-            local iconFrame = IconParts(castFrame, boxFrame, Snap(height), hasIcon)
+            local barRef = BarParts(preview, barFrame, checkBtn, height)
+            local iconFrame = IconParts(preview, boxFrame, Snap(height), hasIcon)
 
             -- The icon/bar seam divider (the live "Show Icon Divider") on the
             -- border frame: on the holder itself it would sit under the icon
             -- and bar frames whatever its layer.
             local divider = border:CreateTexture(nil, "OVERLAY", nil, 7)
             divider:Hide()
-            castFrame.iconDivider = divider
+            preview.iconDivider = divider
 
             -- Texts ride an overlay above everything the mock draws (border
             -- +5, style art +6, icon +7, spark host +8), as the live bar
@@ -5158,7 +5158,7 @@ CUI.AtOptionsLogin(function()
                 checkBtn.timerB,
                 checkBtn.timerA
             )
-            castFrame.timerText = timerText
+            preview.timerText = timerText
             local spellText = BarText(
                 layer,
                 barRef,
@@ -5173,12 +5173,12 @@ CUI.AtOptionsLogin(function()
                 checkBtn.spellTextB,
                 checkBtn.spellTextA
             )
-            castFrame.spellText = spellText
+            preview.spellText = spellText
 
             -- Click-to-scroll targets (kept for the bar-off state: dimmed, no clicks).
             wipe(_hitOverlays)
             local hits = {}
-            castFrame.hits = hits
+            preview.hits = hits
             local level = boxFrame:GetFrameLevel() + 20
             hits[#hits + 1] = CreateHitOverlay(barFrame, "castBar", level)
             hits[#hits + 1] = CreateHitOverlay(iconFrame, "castIcon", level + 5)
@@ -5407,8 +5407,8 @@ CUI.AtOptionsLogin(function()
             local fillTex = barRef:GetStatusBarTexture()
             local fR, fG, fB, fA = gcdCfg.fillR, gcdCfg.fillG, gcdCfg.fillB, gcdCfg.fillA or 1
             if gcdCfg.classColored then
-                local _, castFrame = UnitClass("player")
-                local classColor = castFrame and CLASS_COLORS[castFrame]
+                local _, classFile = UnitClass("player")
+                local classColor = classFile and CLASS_COLORS[classFile]
                 if classColor then
                     fR, fG, fB = classColor[1], classColor[2], classColor[3]
                 end
@@ -5591,7 +5591,7 @@ CUI.AtOptionsLogin(function()
             local pixel = CUI.PP.perfect / cScale
             local function Snap(val) return math.floor(val / pixel + 0.5) * pixel end
 
-            local snapW, topY = 0, 0
+            local snapW, top = 0, 0
             for gi, group in ipairs(thresholdPane.groups) do
                 local tbl = group.t
                 group.frame:SetShown(tbl ~= nil)
@@ -5616,8 +5616,8 @@ CUI.AtOptionsLogin(function()
                     end
                     group.frame:SetSize(gw, gh)
                     group.frame:ClearAllPoints()
-                    group.frame:SetPoint("TOP", boxHolder, "TOP", 0, -topY)
-                    topY = topY + gh + GAP
+                    group.frame:SetPoint("TOP", boxHolder, "TOP", 0, -top)
+                    top = top + gh + GAP
                     snapW = math.max(snapW, gw)
                     local bs = tbl.borderSize or 0
                     local texKey = tbl.borderTexture or "solid"
@@ -5626,8 +5626,8 @@ CUI.AtOptionsLogin(function()
                     local on = true
                     if gi == 1 then
                         local ec = tbl.enabledClasses
-                        local _, castFrame = UnitClass("player")
-                        on = (ec and castFrame and ec[castFrame]) and true or false
+                        local _, classFile = UnitClass("player")
+                        on = (ec and classFile and ec[classFile]) and true or false
                     end
                     group.on = on
                     for i, iconTex in ipairs(group.icons) do
@@ -5678,7 +5678,7 @@ CUI.AtOptionsLogin(function()
                     end
                 end
             end
-            boxHolder:SetSize(math.max(1, snapW), math.max(1, topY - GAP))
+            boxHolder:SetSize(math.max(1, snapW), math.max(1, top - GAP))
             boxHolder:ClearAllPoints()
             boxHolder:SetPoint("CENTER", heading, "CENTER", 0, 0)
 
@@ -5726,7 +5726,7 @@ CUI.AtOptionsLogin(function()
                     iconTex._border = CreateFrame("Frame", nil, iconTex)
                     iconTex._border:SetAllPoints(iconTex)
                     if d.timer then
-                        -- The live timer is the cooldown's countdown number: white, centred.
+                        -- The live timer is the cooldown's countdown number: white, centered.
                         local tf = CreateFrame("Frame", nil, iconTex)
                         tf:SetAllPoints(iconTex)
                         tf:SetFrameLevel(iconTex:GetFrameLevel() + 5)

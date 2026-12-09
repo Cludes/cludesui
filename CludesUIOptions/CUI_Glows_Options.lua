@@ -392,10 +392,10 @@ end
 -- A DualRow kept out of the search index: view controls and live counts are
 -- no search results (a count would also go stale there). The flag is restored
 -- even when the row errors.
-local function UnindexedDualRow(W, parent, cursorY, leftX, right)
+local function UnindexedDualRow(W, parent, cursorY, left, right)
     local prev = CUI._searchIndexSuppress
     CUI._searchIndexSuppress = true
-    local success, row, height = pcall(W.DualRow, W, parent, cursorY, leftX, right)
+    local success, row, height = pcall(W.DualRow, W, parent, cursorY, left, right)
     CUI._searchIndexSuppress = prev
     if not success then error(row, 0) end
     return row, height
@@ -424,7 +424,7 @@ local function StatusDot(region, color)
     return texture
 end
 
--- Why a site's Apply Template is greyed out, or nil when it would change it
+-- Why a site's Apply Template is grayed out, or nil when it would change it
 -- (an off glow or an extra takes the template too). Manual edits apply live;
 -- the button only exists for the template. matches: an already computed
 -- MatchesTemplate result (nil = compute it here).
@@ -568,16 +568,16 @@ end
 -- tooltip rides the empty label from the start.
 local function SiteRow(parent, cursorY, W, site)
     local desc = site.desc
-    local leftX
+    local leftSpec
     if desc.paramsOnly then
-        leftX = { type = "label", text = site.label }
+        leftSpec = { type = "label", text = site.label }
     else
-        leftX = GO.DropdownSpec(desc, site.label)
+        leftSpec = GO.DropdownSpec(desc, site.label)
     end
     local color, short, long = SiteStatus(site, GlowTemplate())
     local statusCfg = CUI.BlankRowCfg()
     statusCfg.tooltip = long
-    local row, height = W:DualRow(parent, cursorY, leftX, statusCfg)
+    local row, height = W:DualRow(parent, cursorY, leftSpec, statusCfg)
     if not CUI._prebuilding then
         local rrgn = row._rightRegion
         if rrgn._label then rrgn._label:SetText(short) end
@@ -673,7 +673,7 @@ local function ModuleBlocked(tile)
     return true
 end
 
--- Card body: a Hide Inactive toggle (off by default; greyed out when the card
+-- Card body: a Hide Inactive toggle (off by default; grayed out when the card
 -- has nothing inactive) and the module's Apply, then the rows grouped under
 -- their sub headings. A card of hint rows only has neither.
 local function BuildCardContent(parent, cursorY, W, tile)
@@ -683,7 +683,7 @@ local function BuildCardContent(parent, cursorY, W, tile)
     local row, height
     if hasSites then
         local inactive = #tile.sites - tile.active
-        local leftX = {
+        local leftColumn = {
             type = "toggle",
             text = CUI.Lf("Hide Inactive Glows (%d)", inactive),
             getValue = function() return _glHideInactive[key] == true end,
@@ -695,7 +695,7 @@ local function BuildCardContent(parent, cursorY, W, tile)
             disabledTooltip = CUI.L("Every glow in this module is active."),
             rawTooltip = true,
         }
-        row, height = UnindexedDualRow(W, parent, cursorY, leftX, CUI.BlankRowCfg())
+        row, height = UnindexedDualRow(W, parent, cursorY, leftColumn, CUI.BlankRowCfg())
         cursorY = cursorY - height
         if not CUI._prebuilding then
             CUI.BuildInlineButton(

@@ -77,7 +77,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         Apply()
     end
 
-    -- A colour swatch's own tooltip (sc.tooltip, read on each hover), added to
+    -- A color swatch's own tooltip (sc.tooltip, read on each hover), added to
     -- whatever hover it already has.
     local function HookSwatchTooltip(swatch, sc)
         swatch:HookScript("OnEnter", function() ShowWidgetTooltip(swatch, sc.tooltip) end)
@@ -900,7 +900,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                         end
                         return false
                     end
-                    -- Overlay greys out and blocks the swatch while disabled
+                    -- Overlay grays out and blocks the swatch while disabled
                     if rowConf.disabled or sc.disabled then
                         local swatchBlock = CUI.NewSwatchBlocker(colorSwatch)
                         swatchBlock:SetScript("OnEnter", function()
@@ -1221,8 +1221,8 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                         local off = rowConf.disabled()
                         labelText:SetAlpha(1)
                         -- Gray the button label when the current value is disabled,
-                        -- through the text colour's alpha (the label's resting alpha);
-                        -- _valueDimA keeps the hover colours on that alpha too.
+                        -- through the text color's alpha (the label's resting alpha);
+                        -- _valueDimA keeps the hover colors on that alpha too.
                         if rowConf.disabledValues then
                             local curVal = rowConf.getValue()
                             local dimA = rowConf.disabledValues(curVal) and 0.15 or nil
@@ -1771,7 +1771,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         local backdrop = SolidTex(dropdownBtn, "BACKGROUND", DD_BG_R, DD_BG_G, DD_BG_B, DD_BG_A)
         backdrop:SetAllPoints()
         local brd = MakeRoundedBorder(dropdownBtn, 1, 1, 1, DD_BRD_A, backdrop)
-        -- Resting alpha on the text colour, the channel the hover colours write.
+        -- Resting alpha on the text color, the channel the hover colors write.
         local dropCaption = MakeFont(dropdownBtn, 13, nil, 1, 1, 1, DD_TXT_A)
         dropCaption:SetPoint("LEFT", dropdownBtn, "LEFT", 14, 0)
         local arrow = MakeDropdownArrow(dropdownBtn, 14, Pix)
@@ -1801,8 +1801,8 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         RegisterWidgetRefresh(function()
             dropCaption:SetText(DDResolveLabel(values, sequence, getValue()))
             if disabledValuesFn then
-                -- A disabled current value rests greyed; _valueDimA keeps the
-                -- hover colours on that alpha too.
+                -- A disabled current value rests grayed; _valueDimA keeps the
+                -- hover colors on that alpha too.
                 local dimA = disabledValuesFn(getValue()) and 0.15 or nil
                 dropdownBtn._valueDimA = dimA
                 dropCaption:SetTextColor(1, 1, 1, dimA or DD_TXT_A)

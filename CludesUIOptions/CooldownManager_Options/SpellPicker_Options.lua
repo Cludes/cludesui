@@ -127,8 +127,8 @@ local function SetFlyoutItemLocked(subItem, locked, tipText)
     end
 end
 
--- True when keys hold a colour (some xR, xG and xB together): an apply then
--- carries that colour, which the item's own value does not describe.
+-- True when keys hold a color (some xR, xG and xB together): an apply then
+-- carries that color, which the item's own value does not describe.
 local function HasColourTriple(keys)
     if not keys then return false end
     local held = {}
@@ -158,7 +158,7 @@ local function ArmChargeGate(mod, key)
 end
 
 -- A plain menu row at y on inner (made at menu level + 2): its label in the dim
--- text colour and a clear highlight. Hovering lights both, closes the menu's open
+-- text color and a clear highlight. Hovering lights both, closes the menu's open
 -- flyout (unless opts.keepSub) and shows opts.tip; leaving puts them back.
 -- opts.fit keeps the label to one line inside the row. Kept outside
 -- ShowSpellPicker, which sits near Lua's cap on live locals. Returns the row.
@@ -204,7 +204,7 @@ end
 
 -- A preset entry of the picker (a trinket slot, the racial, Seals): its label,
 -- its icon on the right when it has one, and a clear highlight. While it is on
--- this bar it is greyed (icon too) and says "Already on <onBar>"; otherwise
+-- this bar it is grayed (icon too) and says "Already on <onBar>"; otherwise
 -- hovering lights it and a click runs onPick. Returns the row.
 local function PresetMenuRow(menu, inner, y, height, text, texture, onBar, font, dim, hlA, onPick)
     local menuRow = CreateFrame("Button", nil, inner)
@@ -256,7 +256,7 @@ local function PresetMenuRow(menu, inner, y, height, text, texture, onBar, font,
 end
 
 -- A list entry with its icon on the right and the label clipped to one line
--- before it, at y on parent (made at owner level + 2). Greyed (label and icon)
+-- before it, at y on parent (made at owner level + 2). Grayed (label and icon)
 -- while already added: then tipBar, when given, names where ("Already on X").
 -- Otherwise hovering lights it and a click runs onPick. Returns the row and label.
 local function IconMenuRow(
@@ -404,7 +404,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
     local tDimB = CUI.TEXT_DIM_B or 0.7
     local tDimA = CUI.TEXT_DIM_A or 0.85
 
-    -- A flyout's fill (the menu colour) and rounded border.
+    -- A flyout's fill (the menu color) and rounded border.
     local function PaintFlyoutBackdrop(flyout)
         local fill = flyout:CreateTexture(nil, "BACKGROUND")
         fill:SetAllPoints()
@@ -776,7 +776,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                     highlight:SetAlpha(0)
                     return arrow, highlight
                 end
-                -- A colour swatch at the right of a flyout item (the item then never
+                -- A color swatch at the right of a flyout item (the item then never
                 -- takes part in Spec Overrides capture): getColor returns r, g, b, a,
                 -- setColor takes a pick, withAlpha offers an opacity slider, and
                 -- onFirstClick, when given, runs on each click before the picker opens.
@@ -807,11 +807,11 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                     labelFS:SetText(CUI.L(caption))
                     return menuRow, labelFS
                 end
-                -- A colour row's Custom item ("<key>" set to "custom", the colour in
+                -- A color row's Custom item ("<key>" set to "custom", the color in
                 -- <key>R/G/B, default 1, g, b): CustomColorSwatch is its flyout hook,
                 -- a swatch on the Custom item whose first click also picks Custom and
                 -- keeps the flyout open, re-lit; CustomColorApply is the row's Apply to
-                -- Bar, carrying the colour with the mode when the mode is Custom.
+                -- Bar, carrying the color with the mode when the mode is Custom.
                 ApplyBar.CustomColorSwatch = function(key, g, b)
                     local rKey, gKey, bKey = key .. "R", key .. "G", key .. "B"
                     return function(subItem, entry, subMenu)
@@ -1292,7 +1292,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                     if not applyWrite then return end
                     local keyList = applyKeys or {}
                     -- Resolve the value ONCE, before anything below clears a thing. A payload
-                    -- writer (custom colour, Threshold Seconds) reads the source spell's own keys
+                    -- writer (custom color, Threshold Seconds) reads the source spell's own keys
                     -- back out of its entry, and the sweeps clear exactly those keys -- re-running
                     -- it per tier and per stamp would make the result depend on sweep order.
                     local temp = {}
@@ -1647,7 +1647,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                     local sInner = CreateFrame("Frame", nil, s)
                     sInner:SetWidth(SUBW)
                     sInner:SetPoint("TOPLEFT")
-                    -- One scope row: _active drives BOTH the accent label colour and the
+                    -- One scope row: _active drives BOTH the accent label color and the
                     -- persistent white overlay (the "selected" look, same as a subnav item); _rest repaints from it.
                     local function MakeScopeItem(text)
                         local widget = CreateFrame("Button", nil, sInner)
@@ -1691,7 +1691,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                     excludeBtn._shown = false
                     -- Exclude/Include This Spell reads apart from the scope rows: soft red
                     -- when it will Exclude, soft green when it will Include, and NO persistent
-                    -- white overlay when active (hover overlay only) -- b3._excluded (set in _updateActive) picks the colour.
+                    -- white overlay when active (hover overlay only) -- b3._excluded (set in _updateActive) picks the color.
                     excludeBtn._rest = function()
                         if excludeBtn._excluded then
                             excludeBtn._label:SetTextColor(0.55, 0.82, 0.55, 1) -- Include: soft green
@@ -1702,7 +1702,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                     end
                     excludeBtn:SetScript("OnEnter", function()
                         -- Hover overlay same as the other rows (the texture's own
-                        -- colour is already hlA, so SetAlpha(1) shows it); only the
+                        -- color is already hlA, so SetAlpha(1) shows it); only the
                         -- ACTIVE/persistent overlay is suppressed, in _rest.
                         excludeBtn._rest()
                         excludeBtn._hl:SetAlpha(1)
@@ -1784,7 +1784,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                         b1._rest()
                         b2._rest()
                         -- Exclude/Include This Spell: shown whenever a bar apply drives the
-                        -- setting (so this spell+spec can opt out/back in). Label + soft red/green colour flip on the excluded state (b3._excluded drives the colour -- see b3._rest above).
+                        -- setting (so this spell+spec can opt out/back in). Label + soft red/green color flip on the excluded state (b3._excluded drives the color -- see b3._rest above).
                         if ApplyBar.KeysBarApplied(keyList) then
                             excludeBtn._excluded = excluded
                             excludeBtn._setText(
@@ -1844,7 +1844,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                         -- Apply to Bar/All Specs means "rejoin the bar" (same as Include This
                         -- Spell) -- not re-applying the bar's value, which would just toggle it
                         -- off. Items with a payload the flyout val doesn't capture (scalar
-                        -- Threshold Seconds; custom colour, where "custom" is fixed and the RGB
+                        -- Threshold Seconds; custom color, where "custom" is fixed and the RGB
                         -- lives in ss; + Border Color's flag + RGBA): rejoin ONLY when the payload matches this scope; otherwise fall through and push it -- rejoining would silently discard it.
                         if
                             ApplyBar.KeysBarApplied(keyList)
@@ -1864,12 +1864,12 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                         -- Toggle OFF: clicking a scope that already holds this exact value
                         -- un-applies it. Binary toggles carry no value, so any active scope is
                         -- an un-apply gesture -- EXCEPT + Border Color, whose RGBA payload makes
-                        -- equality meaningful: un-apply only on a colour match, else push the new
-                        -- one (un-applying would discard it). Custom-colour value items aren't toggles; isToggle already gates them -- only the rejoin branch above needed the payloadValue guard.
+                        -- equality meaningful: un-apply only on a color match, else push the new
+                        -- one (un-applying would discard it). Custom-color value items aren't toggles; isToggle already gates them -- only the rejoin branch above needed the payloadValue guard.
                         if
                             scopeActive and (valuesMatch or (context.isToggle and not context.payloadValue))
                         then
-                            -- Payload items (custom colour RGB, scalar seconds): the apply swept
+                            -- Payload items (custom color RGB, scalar seconds): the apply swept
                             -- the per-icon originals, so this scope holds the ONLY copy of the
                             -- value -- a plain un-apply would discard it and snap the setting to
                             -- default. Seed the removed value back into the spell in hand first, so toggle-off is an undo (recreates its pre-apply own value) instead of a silent reset.
@@ -2079,7 +2079,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                     if preset and g == "pixelGlowReadyUsable" then return "pixelGlowReady" end
                     return g
                 end
-                -- itemState for a Cooldown State Effect flyout: greys a glow that can
+                -- itemState for a Cooldown State Effect flyout: grays a glow that can
                 -- never show beside the chosen hide and a hide that would leave the
                 -- chosen glow nothing to light (ns.CdStateGlowConflicts), each with a
                 -- tooltip naming the blocking choice by its menu label
@@ -2438,7 +2438,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                     local menuRow, labelFS = ApplyBar.NewMenuRow(labelText)
                     local acR, acG, acB = CUI.GetAccentColor()
 
-                    -- Optional disabled state (opts.disabled = function -> bool): greys the row, blocks the flyout, and shows a tooltip.
+                    -- Optional disabled state (opts.disabled = function -> bool): grays the row, blocks the flyout, and shows a tooltip.
                     local function RowDisabled()
                         return options and options.disabled and options.disabled() or false
                     end
@@ -2710,7 +2710,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                                         -- Exclude This Spell turns its group off (false).
                                         excludeOff = isChoice,
                                         -- The item's val alone does not say what it holds when
-                                        -- its keys carry a colour (an R/G/B triple), the row
+                                        -- its keys carry a color (an R/G/B triple), the row
                                         -- flags another payload (apply.payload: the Blackout
                                         -- opacity) or it is a scalar (Threshold Seconds, Also
                                         -- Show Below): equality is then judged on the values,
@@ -2955,7 +2955,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                         end
 
                         -- A later open re-derives everything a fresh build would show:
-                        -- each item's selection, caption, arrow, lock and swatch colour,
+                        -- each item's selection, caption, arrow, lock and swatch color,
                         -- the width from the base, an empty search and the top of the list.
                         reshowSub = function()
                             for _, entry in ipairs(flyoutEntries) do
@@ -3078,7 +3078,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                                     tbl.thresholdColorG = access.get("thresholdColorG") or 0.2
                                     tbl.thresholdColorB = access.get("thresholdColorB") or 0.2
                                 else
-                                    -- Colour keys belong to the enabled state only; clear them so a stale colour can't linger in the tier and make valuesMatch always fail.
+                                    -- Color keys belong to the enabled state only; clear them so a stale color can't linger in the tier and make valuesMatch always fail.
                                     tbl.thresholdColorR = nil
                                     tbl.thresholdColorG = nil
                                     tbl.thresholdColorB = nil
@@ -3367,7 +3367,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                     )
 
                     -- Cooldown Swipe (buffs only): tints the aura-duration swipe. Default =
-                    -- the bar's swipe colour; Class/Custom mirror Glow Effect Color; None fully hides the swipe (alpha 0). Applied on the buff frame by the SetSwipeColor hook (which reads these keys).
+                    -- the bar's swipe color; Class/Custom mirror Glow Effect Color; None fully hides the swipe (alpha 0). Applied on the buff frame by the SetSwipeColor hook (which reads these keys).
                     local CD_SWIPE_COLOR_ITEMS = {
                         { val = nil, label = "Default" },
                         { val = "class", label = "Class Color" },
@@ -4215,7 +4215,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                             { val = true, label = "Color Out of Range" },
                         }
 
-                        -- Right-aligned colour swatch on a subnav item.
+                        -- Right-aligned color swatch on a subnav item.
                         -- Per-spell settings are outside Spec Overrides, so the swatch opts out of capture.
                         local function MakeColorSwatch(subItem, getR, getG, getB, onChanged)
                             ApplyBar.ItemSwatch(
@@ -4594,7 +4594,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                         end -- hadGlowC
 
                         -- Cooldown Saturation (preset/custom): mirror of the regular-spell row.
-                        -- These icons are greyed by the Fake-Active engine rather than by Blizzard, so the runtime reads this key in PresetKeepsColor instead of the SetDesaturated hook -- same setting, same key name.
+                        -- These icons are grayed by the Fake-Active engine rather than by Blizzard, so the runtime reads this key in PresetKeepsColor instead of the SetDesaturated hook -- same setting, same key name.
                         -- Spells added by Spell ID also get "+ Ignore Resource Cost" (racials and
                         -- items carry no resource tint); the runtime reads it in PresetIgnoresResourceTint.
                         local satItems = KEEP_COLORED_ITEMS
@@ -4742,7 +4742,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                         -- Blizzard viewer frame, so nothing tinted them out of range. Default off;
                         -- stored in customActiveStates so it travels with the spell. Racials and
                         -- items are not offered it (item range checks are protected in combat).
-                        -- Greyed for a spell with no range in its base or live form, unless
+                        -- Grayed for a spell with no range in its base or live form, unless
                         -- already on (so it can still be cleared).
                         if
                             spellData.customSpellIDs
@@ -4799,7 +4799,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                                 dropMenu:Hide()
                             end)
                         else
-                            -- Active State (swipe colour / class / hide)
+                            -- Active State (swipe color / class / hide)
                             MakeSubnavRow(
                                 "Active State",
                                 CA_SWIPE_ITEMS,
@@ -4873,8 +4873,8 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                                             "activeSwipeA",
                                         },
                                         write = function(tbl, value)
-                                            -- Read the source colour BEFORE the clear below: a bar
-                                            -- apply stamps every preset member's cas entry, this icon's included, so clearing first would wipe the colour this write then reads back.
+                                            -- Read the source color BEFORE the clear below: a bar
+                                            -- apply stamps every preset member's cas entry, this icon's included, so clearing first would wipe the color this write then reads back.
                                             local pr, pg, pb, pa
                                             if customState then
                                                 pr, pg, pb, pa =
@@ -4883,8 +4883,8 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                                                     customState.activeSwipeB,
                                                     customState.activeSwipeA
                                             end
-                                            -- Colour keys belong to Custom only; clear them for
-                                            -- class/none so a stale colour from an earlier Custom
+                                            -- Color keys belong to Custom only; clear them for
+                                            -- class/none so a stale color from an earlier Custom
                                             -- apply can't linger in the tier. Leftover R/G/B/A
                                             -- make valuesMatch always fail, so the apply never
                                             -- toggles off and re-prompts the overwrite popup
@@ -4934,7 +4934,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                             )
                         end
 
-                        -- Glow Effect Color (colours the active glow AND the CD-ready glow).
+                        -- Glow Effect Color (colors the active glow AND the CD-ready glow).
                         MakeSubnavRow(
                             "Glow Effect Color",
                             GLOW_COLOR_ITEMS,
@@ -5006,7 +5006,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                                         e.duration = nil
                                         -- Prune only when nothing but active-overlay keys is left:
                                         -- the other rows (cd state, saturation, swipe, range, glow
-                                        -- colour, sound, threshold) store here too. pairs walks own
+                                        -- color, sound, threshold) store here too. pairs walks own
                                         -- keys only, so a chained slot stamp never holds it alive.
                                         local keep
                                         for keyName in pairs(e) do
@@ -5159,7 +5159,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                                         -- Persist before mutating: for a spell with no saved settings yet
                                         -- (e.g. a freshly added Hero-talent spell like Wither/Celestial
                                         -- Conduit), `ss` is a throwaway {} -- without EnsureSS the picked
-                                        -- colour is written to a temporary table and lost, so the swipe never changes and reverts to default on reopen.
+                                        -- color is written to a temporary table and lost, so the swipe never changes and reverts to default on reopen.
                                         EnsureStored()
                                         -- Ensure custom mode is selected. SetOwn: a plain nil write would inherit a bar-tier "none"/class value instead of meaning custom.
                                         SetOwnSetting("activeSwipeMode", nil)
@@ -5224,15 +5224,15 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                                     "activeSwipeA",
                                 },
                                 write = function(tbl, value)
-                                    -- Read the source colour BEFORE the clear below: "Apply to This
-                                    -- Spell" passes ss itself, so clearing first would wipe the picked colour this write then reads back, resetting it to the default.
+                                    -- Read the source color BEFORE the clear below: "Apply to This
+                                    -- Spell" passes ss itself, so clearing first would wipe the picked color this write then reads back, resetting it to the default.
                                     local pr, pg, pb, pa =
                                         spellSettings.activeSwipeR,
                                         spellSettings.activeSwipeG,
                                         spellSettings.activeSwipeB,
                                         spellSettings.activeSwipeA
-                                    -- Colour keys belong to Custom only; clear them for class/none so a
-                                    -- stale colour from an earlier Custom apply can't linger in the tier and make valuesMatch always fail (perpetual overwrite popup, no change).
+                                    -- Color keys belong to Custom only; clear them for class/none so a
+                                    -- stale color from an earlier Custom apply can't linger in the tier and make valuesMatch always fail (perpetual overwrite popup, no change).
                                     tbl.activeSwipeR = nil
                                     tbl.activeSwipeG = nil
                                     tbl.activeSwipeB = nil
@@ -5328,7 +5328,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                         )
                         ApplyBar.DimForCustom(nonActiveRow)
 
-                        -- 3c. Cooldown Saturation (default = nil/none): suppresses the grey-out
+                        -- 3c. Cooldown Saturation (default = nil/none): suppresses the gray-out
                         -- Blizzard applies while the spell is on cooldown -- grouped with Non Active State above because both own the icon's saturation.
                         -- "+ Ignore Resource Cost" is an independent toggle (NOT part of the
                         -- single-select): drops Blizzard's blue short-on-resource tint, keeps red out of range.
@@ -5381,7 +5381,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                         -- 4. Cooldown State Effect (default = nil / none): the hide single-select
                         -- (cdStateEffect) plus the "+ Glow" choices beside it (cdStateGlow, see
                         -- CD_STATE_ITEMS); each pick keeps the other half. Pairs that can never
-                        -- show both grey out, and the glows lock while a Proc Glow is set.
+                        -- show both gray out, and the glows lock while a Proc Glow is set.
                         -- Picking or clearing a glow (or a bar apply doing so) rebuilds the menu,
                         -- which adds or drops the Glow Style row below.
                         local hadGlow = mod.CdStateGlowOf(spellSettings) ~= nil
@@ -5790,10 +5790,10 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                         function()
                             -- Close the per-spell dropdown so only the popup shows.
                             dropMenu:Hide()
-                            mod.ShowCDMCustomIconPopup(rawget(spellSettings, "customIcon"), function(ident)
+                            mod.ShowCDMCustomIconPopup(rawget(spellSettings, "customIcon"), function(iconID)
                                 EnsureStored()
-                                spellSettings.customIcon = ident
-                                if ident then
+                                spellSettings.customIcon = iconID
+                                if iconID then
                                     -- Live-arm the session gate (monotonic; the login rescan covers already-saved settings).
                                     mod._cdmAnyCustomIcon = true
                                 end
@@ -6037,7 +6037,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
             end
         end
 
-        -- The presets: greyed only while on THIS bar; one on another bar stays
+        -- The presets: grayed only while on THIS bar; one on another bar stays
         -- claimable (AddTrackedSpell moves it, as it does a regular spell).
         local thisBar = edge and (edge.name or edge.key) or barId
         local function Preset(text, texture, id)
@@ -6174,7 +6174,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                         else
                             isAdded = alreadyOnBar[pID] and not (nativeOnly and nativeOnly[pID]) or false
                         end
-                        -- Greyed only while on THIS bar (another bar's stays claimable).
+                        -- Grayed only while on THIS bar (another bar's stays claimable).
                         local _, caption = IconMenuRow(
                             flyoutBody,
                             _potionsSub,
@@ -6268,7 +6268,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                 (not preset.class or preset.class == _pClass)
                 and (not preset.tbbOnly or preset.customAuraToo)
             then
-                -- Greyed with no tip while already on the bar.
+                -- Grayed with no tip while already on the bar.
                 allItems[#allItems + 1] = IconMenuRow(
                     inner,
                     dropMenu,
@@ -6297,11 +6297,11 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
     end
 
     -- A spell of the list: its icon on the right and the label clipped before it.
-    -- Greyed when disabled; greyed with a tip when already on THIS bar (another
+    -- Grayed when disabled; grayed with a tip when already on THIS bar (another
     -- bar's spell is claimable: AddTrackedSpell moves it). An untalented spell
     -- stays pickable, desaturated with a hint, so a layout can be arranged without
     -- swapping talents. A pick keeps the picker open (several can go in a row) and
-    -- greys its row in place; a spell of the wrong group for this bar type (a
+    -- grays its row in place; a spell of the wrong group for this bar type (a
     -- cooldown on a buff bar, or the reverse) says so instead.
     local function MakeItem(sp, isDisabled)
         local wrongGroup = not isDisabled
@@ -6416,7 +6416,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
         end
     end
 
-    -- "Missing Spells?": a centred accent prompt that opens Blizzard's CDM and
+    -- "Missing Spells?": a centered accent prompt that opens Blizzard's CDM and
     -- closes the options (as the link under the buff bar preview does), for the
     -- bars that list Blizzard CDM spells.
     if not isCustomBuff then

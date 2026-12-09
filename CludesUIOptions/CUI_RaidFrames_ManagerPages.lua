@@ -2088,23 +2088,23 @@ end
 -- Sample debuff spells for preview icons + tile faces (ancient, stable ids).
 local SAMPLE_DEBUFF_SPELLS = { 589, 118, 2818, 702 }
 local function SampleDebuffTexture(idx)
-    local ident = SAMPLE_DEBUFF_SPELLS[((idx - 1) % #SAMPLE_DEBUFF_SPELLS) + 1]
-    local texture = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(ident)
+    local spellID = SAMPLE_DEBUFF_SPELLS[((idx - 1) % #SAMPLE_DEBUFF_SPELLS) + 1]
+    local texture = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(spellID)
     return texture or 136243
 end
 local CAT_SAMPLE_SPELL = { cc = 118, dispel = 2818 }
 local function TileFaceTexture(tbl)
-    local ident
+    local spellID
     if tbl.claim then
         for _, category in ipairs(CAT_ORDER) do
             if tbl.claim[category] then
-                ident = CAT_SAMPLE_SPELL[category] or 589
+                spellID = CAT_SAMPLE_SPELL[category] or 589
                 break
             end
         end
     end
-    ident = ident or 589
-    local texture = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(ident)
+    spellID = spellID or 589
+    local texture = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(spellID)
     return texture or 136243
 end
 
@@ -2126,12 +2126,12 @@ end
 
 local function DmPvClick(self)
     if not self._dmSel then return end
-    local ident = self._dmSel
+    local id = self._dmSel
     -- An id outside the edited bucket belongs to an INHERITED group tile
     -- (concrete spec views union them into the preview): select its
     -- read-only sidebar row instead of the (absent) own tile. The base
     -- grid is an All Specs row, inherited in every concrete spec view.
-    if ident == "base" then
+    if id == "base" then
         if
             dmSpecSel ~= "allspecs"
             and mod.BM_InheritedGroupsFor
@@ -2145,7 +2145,7 @@ local function DmPvClick(self)
         local own = (mod.DM_BucketTiles and mod.DM_BucketTiles(dmSpecSel)) or {}
         local inOwn = false
         for idx = 1, #own do
-            if own[idx].id == ident then
+            if own[idx].id == id then
                 inOwn = true
                 break
             end
@@ -2156,8 +2156,8 @@ local function DmPvClick(self)
                 for gi = 1, #inhG do
                     local gl = mod.DM_BucketTiles and mod.DM_BucketTiles(inhG[gi])
                     for idx = 1, #(gl or {}) do
-                        if gl[idx].id == ident then
-                            inheritSel = { group = inhG[gi], id = ident }
+                        if gl[idx].id == id then
+                            inheritSel = { group = inhG[gi], id = id }
                             CUI:RefreshPage(true)
                             return
                         end
@@ -2166,7 +2166,7 @@ local function DmPvClick(self)
             end
         end
     end
-    dmSel = ident
+    dmSel = id
     inheritSel = nil
     CUI:RefreshPage(true)
 end
@@ -3607,9 +3607,9 @@ function mod.BMP_ShowFilterEditor(show, hide)
     -- dressed again in place, gets its OnEnter back from the pool.
     if show or hide then
         for idx = 1, #filters do
-            local ident = filters[idx].id
-            if (show and show[ident]) or (hide and hide[ident]) then
-                fdSel = ident
+            local filterID = filters[idx].id
+            if (show and show[filterID]) or (hide and hide[filterID]) then
+                fdSel = filterID
                 break
             end
         end
@@ -3752,11 +3752,11 @@ function mod.BMP_ShowFilterEditor(show, hide)
     end
     if not sel then return end
 
-    local function SpellName(ident)
-        return (mod.SPELL_NAME_BY_ID and mod.SPELL_NAME_BY_ID[ident])
-            or (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(ident))
+    local function SpellName(spellID)
+        return (mod.SPELL_NAME_BY_ID and mod.SPELL_NAME_BY_ID[spellID])
+            or (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID))
     end
-    local leftX, scroll, childFrame = CUI.BuildFilterDetail(dialog, SIDE_W, POPUP_W, sel, {
+    local leftPane, scroll, childFrame = CUI.BuildFilterDetail(dialog, SIDE_W, POPUP_W, sel, {
         -- The preset universe (the Extra Spells dropdown's list) minus every
         -- spell already on this filter, checked or not, curated or custom.
         searchIds = function()
@@ -3784,24 +3784,24 @@ function mod.BMP_ShowFilterEditor(show, hide)
             end
             local ids = {}
             for idx = 1, #universe do
-                local ident = universe[idx]
+                local spellID = universe[idx]
                 -- An id kept only for the other client is not on the filter here.
                 local onFilter = (
                     f.spells
-                    and f.spells[ident] ~= nil
-                    and not mod.BM2_OtherClientSpell(f, ident)
+                    and f.spells[spellID] ~= nil
+                    and not mod.BM2_OtherClientSpell(f, spellID)
                 )
-                    or (f.custom and f.custom[ident])
-                    or (held and held[ident])
-                if not onFilter then ids[#ids + 1] = ident end
+                    or (f.custom and f.custom[spellID])
+                    or (held and held[spellID])
+                if not onFilter then ids[#ids + 1] = spellID end
             end
             return ids
         end,
         label = SpellName,
-        addPicked = function(ident) return mod.BM2_AddCustomSpell and mod.BM2_AddCustomSpell(sel.id, ident) end,
+        addPicked = function(spellID) return mod.BM2_AddCustomSpell and mod.BM2_AddCustomSpell(sel.id, spellID) end,
         -- Typed: the ID tracks that aura alone (a Search Spells pick keeps
         -- the buff's other versions).
-        addTyped = function(ident) return mod.BM2_AddCustomSpell(sel.id, ident, true) end,
+        addTyped = function(spellID) return mod.BM2_AddCustomSpell(sel.id, spellID, true) end,
         rename = mod.BM2_RenameFilter,
         renamePlaceholder = sel.name,
         apply = Apply,
@@ -3820,18 +3820,18 @@ function mod.BMP_ShowFilterEditor(show, hide)
             and mod.BM2_DEFAULT_FILTER_SPELLS[sel.preset]
         or nil
     local byClass, customList = {}, {}
-    for ident in pairs(sel.spells) do
-        local details = curated and curated[ident]
+    for spellID in pairs(sel.spells) do
+        local details = curated and curated[spellID]
         if details and details.class then
             byClass[details.class] = byClass[details.class] or {}
-            table.insert(byClass[details.class], ident)
-        elseif not mod.BM2_OtherClientSpell(sel, ident) then
+            table.insert(byClass[details.class], spellID)
+        elseif not mod.BM2_OtherClientSpell(sel, spellID) then
             -- Ids kept only for the other client get no row.
-            table.insert(customList, ident)
+            table.insert(customList, spellID)
         end
     end
     -- Alphabetical by spell name (id tiebreak for identical names).
-    local function NameOf(ident) return SpellName(ident) or tostring(ident) end
+    local function NameOf(spellID) return SpellName(spellID) or tostring(spellID) end
     local function ByName(lhs, rhs)
         local na, nb = NameOf(lhs), NameOf(rhs)
         if na == nb then return lhs < rhs end
@@ -3856,9 +3856,9 @@ function mod.BMP_ShowFilterEditor(show, hide)
             -- A user-added id the preset has since curated keeps its custom mark
             -- (it stays if the curation is ever dropped) but is a curated row
             -- now: no remove control.
-            removable = function(ident) return sel.custom[ident] and not (curated and curated[ident]) end,
-            set = function(ident, value)
-                mod.BM2_SetSpellState(sel.id, ident, value)
+            removable = function(spellID) return sel.custom[spellID] and not (curated and curated[spellID]) end,
+            set = function(spellID, value)
+                mod.BM2_SetSpellState(sel.id, spellID, value)
                 Apply()
             end,
             rebuild = Rebuild,
@@ -3982,11 +3982,11 @@ function mod.BMP_BuildAssignedFilters(parent, sy, indicator, fontFile)
     do
         local region = row._rightRegion
         if region._control then region._control:Hide() end
-        local function HasDirect(ident)
+        local function HasDirect(spellID)
             local sp = indicator.spells
             if not sp then return false end
             for idx = 1, #sp do
-                if sp[idx] == ident then return true end
+                if sp[idx] == spellID then return true end
             end
             return false
         end
@@ -3994,17 +3994,17 @@ function mod.BMP_BuildAssignedFilters(parent, sy, indicator, fontFile)
         -- family; typing one already picked from Presets narrows it the same
         -- way. (WoW Forever writes no mark: a typed rank stands for every
         -- rank, and one that came with a profile stays as it is.)
-        local idAction = mod.BM2_SpellIdAction(function(ident)
+        local idAction = mod.BM2_SpellIdAction(function(spellID)
             local ex = indicator.exactSpells
-            local was = ex and ex[ident]
-            local added = not HasDirect(ident)
+            local was = ex and ex[spellID]
+            local added = not HasDirect(spellID)
             if added then
                 indicator.spells = indicator.spells or {}
-                indicator.spells[#indicator.spells + 1] = ident
+                indicator.spells[#indicator.spells + 1] = spellID
             end
-            mod.BM2_SetSpellExact(indicator, ident, true)
+            mod.BM2_SetSpellExact(indicator, spellID, true)
             ex = indicator.exactSpells
-            if added or (ex and ex[ident]) ~= was then
+            if added or (ex and ex[spellID]) ~= was then
                 if mod.ReloadFrames then mod.ReloadFrames() end
                 CUI:RefreshPage(true)
             end
@@ -4018,16 +4018,16 @@ function mod.BMP_BuildAssignedFilters(parent, sy, indicator, fontFile)
         -- provided by the ASSIGNED FILTERS' enabled spells are excluded from Presets
         -- (adding them as extras would be redundant); direct picks always show under
         -- Selected so they can be unchecked.
-        local function SpellEntry(ident)
-            local name = (mod.SPELL_NAME_BY_ID and mod.SPELL_NAME_BY_ID[ident])
-                or (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(ident))
-            local labelText = name or ("Spell " .. tostring(ident))
+        local function SpellEntry(spellID)
+            local name = (mod.SPELL_NAME_BY_ID and mod.SPELL_NAME_BY_ID[spellID])
+                or (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID))
+            local labelText = name or ("Spell " .. tostring(spellID))
             -- Truncated rows (long/duplicate names) still need to be told apart on hover.
             return {
-                key = ident,
+                key = spellID,
                 label = labelText,
                 tooltip = labelText,
-                icon = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(ident),
+                icon = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(spellID),
             }
         end
         local function ByLabel(lhs, rhs) return lhs.label < rhs.label end
@@ -4041,10 +4041,10 @@ function mod.BMP_BuildAssignedFilters(parent, sy, indicator, fontFile)
                 for fid in pairs(indicator.filters) do
                     local f = mod.BM2_GetFilter(fid)
                     if f then
-                        for ident, on in pairs(f.spells) do
-                            if on and not mod.BM2_OtherClientSpell(f, ident) then
-                                covered[ident] = true
-                                if ap and ap[ident] then covered[ap[ident]] = true end
+                        for spellID, on in pairs(f.spells) do
+                            if on and not mod.BM2_OtherClientSpell(f, spellID) then
+                                covered[spellID] = true
+                                if ap and ap[spellID] then covered[ap[spellID]] = true end
                             end
                         end
                     end
@@ -4060,8 +4060,8 @@ function mod.BMP_BuildAssignedFilters(parent, sy, indicator, fontFile)
                 selected[#selected + 1] = SpellEntry(sp[idx])
             end
             for idx = 1, #universe do
-                local ident = universe[idx]
-                if not seen[ident] and not covered[ident] then rest[#rest + 1] = SpellEntry(ident) end
+                local spellID = universe[idx]
+                if not seen[spellID] and not covered[spellID] then rest[#rest + 1] = SpellEntry(spellID) end
             end
             table.sort(selected, ByLabel)
             table.sort(rest, ByLabel)
@@ -4174,14 +4174,14 @@ function mod.BMP_BuildAssignedFilters(parent, sy, indicator, fontFile)
             local sc = mod.BM2_SpellClass or {}
             local mine, shared, other = {}, {}, {}
             for idx = 1, #entries do
-                local ident = entries[idx]
-                local c = sc[ident]
+                local spellID = entries[idx]
+                local c = sc[spellID]
                 if c == cls then
-                    mine[#mine + 1] = ident
+                    mine[#mine + 1] = spellID
                 elseif c == nil or c == "ALL" then
-                    shared[#shared + 1] = ident
+                    shared[#shared + 1] = spellID
                 else
-                    other[#other + 1] = ident
+                    other[#other + 1] = spellID
                 end
             end
             for idx = 1, #shared do
@@ -4226,10 +4226,10 @@ function mod.BMP_BuildAssignedFilters(parent, sy, indicator, fontFile)
                 for idx = 1, #resolved do
                     present[resolved[idx]] = true
                 end
-                local function Add(ident)
-                    local nm = (mod.SPELL_NAME_BY_ID and mod.SPELL_NAME_BY_ID[ident])
-                        or (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(ident))
-                    result[#result + 1] = { key = ident, label = nm or ("Spell " .. tostring(ident)) }
+                local function Add(spellID)
+                    local nm = (mod.SPELL_NAME_BY_ID and mod.SPELL_NAME_BY_ID[spellID])
+                        or (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID))
+                    result[#result + 1] = { key = spellID, label = nm or ("Spell " .. tostring(spellID)) }
                 end
                 local so = indicator.spellOrder
                 if so then
@@ -4237,11 +4237,11 @@ function mod.BMP_BuildAssignedFilters(parent, sy, indicator, fontFile)
                     -- stands for its family's primary. nil elsewhere.
                     local ap = mod.BM2_ForeverAltPrimary
                     for idx = 1, #so do
-                        local ident = so[idx]
-                        if ap then ident = ap[ident] or ident end
-                        if present[ident] and not seen[ident] then
-                            seen[ident] = true
-                            Add(ident)
+                        local spellID = so[idx]
+                        if ap then spellID = ap[spellID] or spellID end
+                        if present[spellID] and not seen[spellID] then
+                            seen[spellID] = true
+                            Add(spellID)
                         end
                     end
                 end

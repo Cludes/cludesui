@@ -198,7 +198,7 @@ function mod.UFO_BuildHealthBarSection(parent, cursorY, context)
                 tooltip = "Custom Colored Fill",
                 hasAlpha = false,
                 -- Dynamic Color resolves the fill from health percent, so the flat
-                -- custom/class choice below has no effect while it is on. Greyed and
+                -- custom/class choice below has no effect while it is on. Grayed and
                 -- click-blocked rather than reset: the stored customFillColor and
                 -- healthClassColored are left exactly as the user had them and come
                 -- back untouched the moment Dynamic Color goes to Off.
@@ -237,7 +237,7 @@ function mod.UFO_BuildHealthBarSection(parent, cursorY, context)
                 tooltip = "Class Colored Fill",
                 hasAlpha = false,
                 -- Same as the custom swatch: inert while Dynamic Color is on, so it
-                -- greys out instead of silently doing nothing. Class Reactive still
+                -- grays out instead of silently doing nothing. Class Reactive still
                 -- uses the class color, but as the 100% stop of the curve, not as
                 -- this flat choice.
                 disabled = function() return ReadSetting("healthColorMode", "none") ~= "none" end,
@@ -588,7 +588,7 @@ function mod.UFO_BuildHealthBarSection(parent, cursorY, context)
     end
 
     -- Blizzard Style: the stock level number in the frame's level circle,
-    -- with its size, offsets and difficulty colouring on a cog. The row is
+    -- with its size, offsets and difficulty coloring on a cog. The row is
     -- the preview level text's click target (stashed on the page: the
     -- targets table at the end reads it).
     if CUI.BlizzStyle.Get("unitframes") then
@@ -643,7 +643,7 @@ function mod.UFO_BuildHealthBarSection(parent, cursorY, context)
                         get = SValRow("blizzLevelY", 0),
                         set = SSetRowThen("blizzLevelY"),
                     },
-                    -- The player's own level never takes a difficulty colour.
+                    -- The player's own level never takes a difficulty color.
                     {
                         type = "toggle",
                         label = "Difficulty Color",
@@ -2704,7 +2704,7 @@ function mod.UFO_BuildPowerBarSection(parent, cursorY, context)
     end
     -- Sync icon: Text Color (right of row 4)
     if not CUI._prebuilding then
-        -- Power colour on/off travels with the custom colour (or its absence);
+        -- Power color on/off travels with the custom color (or its absence);
         -- only the on/off decides whether the frames agree.
         mod.UFO_UnitSync(sharedPowerRow4._rightRegion, "Text Color", {
             self = true,
@@ -2748,7 +2748,7 @@ function mod.UFO_BuildPowerBarSection(parent, cursorY, context)
                 WriteSetting("powerBorderShiftX", nil)
                 WriteSetting("powerBorderShiftY", nil)
                 if val ~= "solid" then
-                    -- The style's select colour (Pixels grey), else white.
+                    -- The style's select color (Pixels gray), else white.
                     WriteSetting("powerBorderColor", CUI.GetBorderSelectColor(val) or { r = 1, g = 1, b = 1 })
                     WriteSetting("powerBorderAlpha", 1)
                 else
@@ -3065,7 +3065,7 @@ function mod.UFO_BuildPowerBarSection(parent, cursorY, context)
                     },
                 })
             end
-            -- Form Power Text (its colour swatches inline) + Form Text Position:
+            -- Form Power Text (its color swatches inline) + Form Text Position:
             -- the form bar's text, apart from the power bar's (Mana) text. Built
             -- only with Mana + Form Power (Power Type rebuilds the page).
             if not NoFormBar() then
@@ -3120,7 +3120,7 @@ function mod.UFO_BuildPowerBarSection(parent, cursorY, context)
                             },
                         },
                     })
-                    -- Text colour: custom, or the form power's colour. Neither set
+                    -- Text color: custom, or the form power's color. Neither set
                     -- follows the power bar's Text Color.
                     local function FormPowerColored()
                         local pc = ReadSetting("foreverFormTextPowerColor", nil)
@@ -3389,7 +3389,7 @@ function mod.UFO_BuildClassResourceSection(parent, cursorY, context)
                     return "This option requires the WoW Forever style."
                 end
                 -- One owner for Blizzard's class resource frame: while Resource
-                -- Bars' Blizzard Class Resource Art is on, Blizzard is greyed here.
+                -- Bars' Blizzard Class Resource Art is on, Blizzard is grayed here.
                 -- Only while not already chosen, so it can still be changed away.
                 if keyName == "blizzard" and SupportedOr("classPowerStyle", "none") ~= "blizzard" then
                     if _G._CURB_BlizzArtWanted and _G._CURB_BlizzArtWanted() then
@@ -3713,7 +3713,7 @@ function mod.UFO_BuildClassResourceSection(parent, cursorY, context)
                 })
             end
             if not CUI._prebuilding then
-                -- Unset draws black at half alpha, so it equals that colour set.
+                -- Unset draws black at half alpha, so it equals that color set.
                 local function Bg(color)
                     return color and color.r or 0,
                         color and color.g or 0,
@@ -3919,7 +3919,7 @@ function mod.UFO_BuildAbsorbsHealsSection(parent, cursorY, context)
             return a == b
         end
         -- The sync of an absorb setting group: each key of defs, unset reading
-        -- as its default, colours copied as tables of their own.
+        -- as its default, colors copied as tables of their own.
         local function AbsorbSync(defs)
             local function Val(tbl, e)
                 local value = tbl[e.k]

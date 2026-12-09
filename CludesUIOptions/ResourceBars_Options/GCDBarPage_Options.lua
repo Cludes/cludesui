@@ -678,8 +678,8 @@ function mod.ERB_BuildGCDBarPage(page, parent, yOffset)
                 getValue = function()
                     local profile = DB()
                     if not profile then
-                        local _, castFrame = UnitClass("player")
-                        local classColor = CLASS_COLORS[castFrame]
+                        local _, classFile = UnitClass("player")
+                        local classColor = CLASS_COLORS[classFile]
                         return classColor and classColor[1] or 1,
                             classColor and classColor[2] or 0.70,
                             classColor and classColor[3] or 0,
@@ -868,7 +868,7 @@ function mod.ERB_BuildGCDBarPage(page, parent, yOffset)
         setValue = Setter("showSpark"),
     })
     cursorY = cursorY - height
-    -- Inline cog on Bar Texture: Textured Background (greyed with the dropdown).
+    -- Inline cog on Bar Texture: Textured Background (grayed with the dropdown).
     if not CUI._prebuilding then
         CUI.BuildInlineCog(gcdTexRow._leftRegion, {
             disabled = gcdOff,

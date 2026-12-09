@@ -389,7 +389,7 @@ local function BuildMainPage(page, parent, yOffset)
     local _, hgt, heading
     local row
 
-    -- Both Group Growth menus grey out the grid flow while groups are merged,
+    -- Both Group Growth menus gray out the grid flow while groups are merged,
     -- where it would render as Right (ReadGroupGrowth).
     local function GridFlowOff(value)
         if value == "DOWNRIGHT" and SettingOr("mergeGroups", false) then
@@ -936,7 +936,7 @@ local function BuildMainPage(page, parent, yOffset)
     end
 
     -- Compact Mode (Frame Spacing cog) and Grid Mode (Group Spacing cog) use one
-    -- pixel, so the slider each replaces greys out while it is in effect; the saved
+    -- pixel, so the slider each replaces grays out while it is in effect; the saved
     -- value comes back when it is off.
     local spacingRow
     spacingRow, hgt = W:DualRow(parent, cursorY, {
@@ -1337,7 +1337,7 @@ local function BuildMainPage(page, parent, yOffset)
         targetSwatch:SetPoint("RIGHT", rightRegion._lastInline, "LEFT", -8, 0)
         rightRegion._lastInline = targetSwatch
         CUI.HoverTip(targetSwatch, "Target")
-        -- Stock styles: the stock selection ring carries its own colour.
+        -- Stock styles: the stock selection ring carries its own color.
         local targetBlocked = CUI.BlizzStyle
                 and CUI.BlizzStyle.BlockInline("raidframes", targetSwatch)
             or false

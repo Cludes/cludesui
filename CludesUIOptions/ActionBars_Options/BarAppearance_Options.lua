@@ -75,7 +75,7 @@ local function BuildBarAppearance(parent, cursorY, context)
     end
 
     -- The sync icon of a button text (prefix keybind, count or macro): its
-    -- colour, size, X and Y offsets and anchor. A colour is copied only when
+    -- color, size, X and Y offsets and anchor. A color is copied only when
     -- the selected bar has one; an unset anchor is stored as false.
     local function TextSync(region, tooltip, prefix)
         local COLOR, SIZE = prefix .. "FontColor", prefix .. "FontSize"
@@ -1598,7 +1598,7 @@ local function BuildBarAppearance(parent, cursorY, context)
     _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
         text = "Desaturate on Cooldown",
-        -- setValue runs a one-shot catch-up sweep: cooldown repaints happen on edges only, so an icon grey at uncheck time would stay grey.
+        -- setValue runs a one-shot catch-up sweep: cooldown repaints happen on edges only, so an icon gray at uncheck time would stay gray.
         tooltip = "Desaturates (grays out) action button icons while the ability is on cooldown. GCD-only cooldowns are excluded.",
         getValue = function() return ABAR.db.profile.desaturateOnCooldown or false end,
         setValue = function(value)
@@ -1713,7 +1713,7 @@ local function BuildBarAppearance(parent, cursorY, context)
         CUI.RegisterWidgetRefresh(function() rangeBlock:SetShown(RangeColorOff()) end)
         rangeBlock:SetShown(RangeColorOff())
     end
-    -- Inline swatch for Cooldown Swipe Opacity (right): colour-only (hasAlpha=false), since alpha lives on the slider.
+    -- Inline swatch for Cooldown Swipe Opacity (right): color-only (hasAlpha=false), since alpha lives on the slider.
     do
         local region = rangeSwipeRow._rightRegion
         local control = region._control
@@ -1733,7 +1733,7 @@ local function BuildBarAppearance(parent, cursorY, context)
         )
         Pix.Point(colorSwatch, "RIGHT", control, "LEFT", -8, 0)
         region._lastInline = colorSwatch
-        -- Canonical inline-swatch pattern: auto-disable at 0 opacity (invisible swipe has no visible colour).
+        -- Canonical inline-swatch pattern: auto-disable at 0 opacity (invisible swipe has no visible color).
         local function SwipeDisabled() return (ABAR.db.profile.cdSwipeAlpha or 80) == 0 end
         local block = CUI.NewSwatchBlocker(colorSwatch)
         block:SetScript(
@@ -2213,7 +2213,7 @@ local function BuildBarAppearance(parent, cursorY, context)
                             disabled = function() return ArrowsMode() == "never" end,
                             disabledTooltip = "Paging Arrows",
                         },
-                        -- Never greyed: it also steers the next and previous
+                        -- Never grayed: it also steers the next and previous
                         -- page keybinds.
                         {
                             type = "toggle",
@@ -2244,7 +2244,7 @@ local function BuildBarAppearance(parent, cursorY, context)
     cursorY = cursorY - height
 
     -- Each row's left control turns its text on or off. While it is off, the
-    -- right half greys out: the size slider, its offsets cog and its colour.
+    -- right half grays out: the size slider, its offsets cog and its color.
     local TextOff = {
         cooldown = function() return not GetCVarBool("countdownForCooldowns") end,
         -- Charge Numbers with nothing ticked.
@@ -2275,7 +2275,7 @@ local function BuildBarAppearance(parent, cursorY, context)
             end,
         }
     end
-    -- A text's colour swatch beside its size slider (white until set).
+    -- A text's color swatch beside its size slider (white until set).
     local function TextColorSwatch(region, key, apply, off, offTip)
         CUI.BuildInlineSwatches(region, {
             {
@@ -2291,10 +2291,10 @@ local function BuildBarAppearance(parent, cursorY, context)
             },
         }, { disabled = off, disabledTooltip = offTip })
     end
-    -- The offsets cog and colour of a button text (prefix count, keybind or
+    -- The offsets cog and color of a button text (prefix count, keybind or
     -- macro): Position (the anchor; Default stored false, not nil, as profile
     -- sync copies only keys that exist; a new anchor seeds its offsets), then
-    -- X and Y offsets, greyed with the text.
+    -- X and Y offsets, grayed with the text.
     local function TextCog(region, prefix, title, off, offTip)
         local ANCHOR, OX, OY = prefix .. "Anchor", prefix .. "OffsetX", prefix .. "OffsetY"
         CUI.BuildInlineCog(region, {

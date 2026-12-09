@@ -856,11 +856,11 @@ CUI.AtOptionsLogin(function()
         end
 
         for idx = 1, #TYPE_LAYOUT, 2 do
-            local leftX, right = TYPE_INFO[TYPE_LAYOUT[idx]], TYPE_INFO[TYPE_LAYOUT[idx + 1]]
+            local left, right = TYPE_INFO[TYPE_LAYOUT[idx]], TYPE_INFO[TYPE_LAYOUT[idx + 1]]
             local row
-            row, height = W:DualRow(parent, cursorY, TypeHalf(leftX), TypeHalf(right))
+            row, height = W:DualRow(parent, cursorY, TypeHalf(left), TypeHalf(right))
             cursorY = cursorY - height
-            TypeControls(row._leftRegion, leftX)
+            TypeControls(row._leftRegion, left)
             if right then TypeControls(row._rightRegion, right) end
         end
 

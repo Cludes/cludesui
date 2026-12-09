@@ -345,7 +345,7 @@ local function BuildSelfCombatTextSection(parent, cursorY)
             setValue = function(val) SCTSet(settingKey, val) end,
         }
     end
-    -- A category toggle's colour, locked while the feature or that category is off
+    -- A category toggle's color, locked while the feature or that category is off
     local function sctColorSwatch(region, settingKey, colorKey, labelText)
         if CUI._prebuilding then return end
         CUI.BuildInlineSwatches(region, {
@@ -1133,12 +1133,12 @@ CUI.AtOptionsLogin(function()
             local leftRegion = fpsRow._leftRegion
             local function fpsOff() return not CUI.QoLExtrasGet("showFPS") end
 
-            -- Inline class + custom colour swatches, the same convention as the
+            -- Inline class + custom color swatches, the same convention as the
             -- Secondary Stats row: the active mode renders at full alpha, the
             -- other dimmed, each with a naming tooltip.
             local function fpsMode()
                 -- No mode saved: custom -- the look before the mode existed,
-                -- which is white until a colour is actually picked.
+                -- which is white until a color is actually picked.
                 return CUI.QoLExtrasGet("fpsColorMode") or "custom"
             end
             local fpsUpdateState -- forward: swatches reference it from OnClick
@@ -1265,7 +1265,7 @@ CUI.AtOptionsLogin(function()
             Pix.Point(fpsSwatch, "RIGHT", leftRegion._lastInline or leftRegion._control, "LEFT", -8, 0)
             leftRegion._lastInline = fpsSwatch
 
-            -- Class-colour swatch: live player class colour.
+            -- Class-color swatch: live player class color.
             local fpsClassSw, fpsUpdClass = CUI.BuildColorSwatch(
                 leftRegion,
                 leftRegion:GetFrameLevel() + 5,
@@ -1885,7 +1885,7 @@ CUI.AtOptionsLogin(function()
                 disabledTooltip = "Secondary Stat Display",
             })
 
-            -- Inline default + class + custom colour swatches, following the
+            -- Inline default + class + custom color swatches, following the
             -- minimap border's swatch-row convention: the active mode renders
             -- at full alpha, the others dimmed, each with a naming tooltip.
             local function ssMode()
@@ -1902,7 +1902,7 @@ CUI.AtOptionsLogin(function()
                 if ssUpdateState then ssUpdateState() end
             end
 
-            -- Custom swatch (nearest the cog): stored custom colour. A
+            -- Custom swatch (nearest the cog): stored custom color. A
             -- click switches to custom mode first; a second click opens the
             -- picker (same two-step as the minimap border swatches).
             local ssCustom, ssUpdCustom = CUI.BuildColorSwatch(
@@ -1935,7 +1935,7 @@ CUI.AtOptionsLogin(function()
             Pix.Point(ssCustom, "RIGHT", leftRegion._lastInline or leftRegion._control, "LEFT", -8, 0)
             leftRegion._lastInline = ssCustom
 
-            -- Class-colour swatch: live player class colour.
+            -- Class-color swatch: live player class color.
             local ssClass, ssUpdClass = CUI.BuildColorSwatch(
                 leftRegion,
                 leftRegion:GetFrameLevel() + 5,
@@ -2287,7 +2287,7 @@ CUI.AtOptionsLogin(function()
             tooltip = "Displays a crosshair at the center of the screen.",
             -- "Custom" is only selectable when a custom thickness is
             -- stored (re-evaluated each time the menu opens); otherwise it's
-            -- greyed, since picking it would just produce a preset look.
+            -- grayed, since picking it would just produce a preset look.
             itemDisabled = function(val) return val == "custom" and not crosshairIsCustom() end,
             itemDisabledTooltip = function(val)
                 if val == "custom" then return "This option requires a custom thickness to be set." end
@@ -2325,7 +2325,7 @@ CUI.AtOptionsLogin(function()
                 -- only the thickness baseline so Thin/Normal/Thick stay distinct
                 -- and the cog reflects them. Length is not touched: it defaults
                 -- to the preset length (40) only while unset, and once a user
-                -- customises it, it persists across preset changes.
+                -- customizes it, it persists across preset changes.
                 local preset = CUI.CROSSHAIR_PRESETS and CUI.CROSSHAIR_PRESETS[val]
                 if preset then
                     p.crosshairHWidth = preset.width
@@ -2416,7 +2416,7 @@ CUI.AtOptionsLogin(function()
             visRgn._control = visCB
             visRgn._lastInline = nil
 
-            -- Disabled overlay: grey + block when the crosshair is off, matching
+            -- Disabled overlay: gray + block when the crosshair is off, matching
             -- the placeholder's disabled state.
             local visBlock = CreateFrame("Frame", nil, visCB)
             visBlock:SetAllPoints()

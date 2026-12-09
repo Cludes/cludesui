@@ -679,7 +679,7 @@ function mod.ERB_BuildBarDisplayPage(page, parent, yOffset)
 
     -- Row 4: Blizzard Class Resource Art | Border Around All (stock styles
     -- only; a blank slot otherwise). Border Around All draws one frame round
-    -- the resource bars as a group; greyed only while off, so a setting whose
+    -- the resource bars as a group; grayed only while off, so a setting whose
     -- bars stop lining up can still be turned off.
     local borderAllOn = mod.ERB_BorderAllRow()
     local borderAllCfg = CludesUI.BlankRowCfg()
@@ -735,9 +735,9 @@ function mod.ERB_BuildBarDisplayPage(page, parent, yOffset)
         type = "toggle",
         text = "Blizzard Class Resource Art",
         tooltip = "Replaces the class resource bar with Blizzard's own class resource frame, such as Holy Power, Combo Points, Chi, Soul Shards, Arcane Charges, Essence or Runes.",
-        -- Greyed on specs whose class resource Blizzard draws as a bar or not
+        -- Grayed on specs whose class resource Blizzard draws as a bar or not
         -- at all, and while the Unit Frames "Blizzard" class resource style
-        -- holds that frame (Unit Frames wins it). Greyed only while off, so
+        -- holds that frame (Unit Frames wins it). Grayed only while off, so
         -- it can still be turned off there.
         disabled = function()
             local profile = DB()
@@ -770,7 +770,7 @@ function mod.ERB_BuildBarDisplayPage(page, parent, yOffset)
         end,
     }, borderAllCfg)
     cursorY = cursorY - height
-    -- Inline scale cog on "Blizzard Class Resource Art". Greyed while the
+    -- Inline scale cog on "Blizzard Class Resource Art". Grayed while the
     -- toggle is off (its setter refreshes the page).
     if not CludesUI._prebuilding then
         local region = blizzArtRow._leftRegion
@@ -806,7 +806,7 @@ function mod.ERB_BuildBarDisplayPage(page, parent, yOffset)
         })
     end
     -- Inline cog on "Border Around All" (stock styles only): the separator
-    -- line between the grouped bars. Greyed while the toggle is off (its
+    -- line between the grouped bars. Grayed while the toggle is off (its
     -- setter refreshes the page).
     if borderAllOn and not CludesUI._prebuilding then
         local region = blizzArtRow._rightRegion
@@ -878,7 +878,7 @@ function mod.ERB_BuildBarDisplayPage(page, parent, yOffset)
         type = "toggle",
         text = "Expand Power Bar If No Resource",
         tooltip = "When the class resource bar is not shown, this automatically adds the class resource height to the power bar.",
-        -- Mutually exclusive with "Shift Elements If No Resource": grey this while shift is set, but only when this is itself OFF so a legacy profile with both on can still turn this off (no deadlock).
+        -- Mutually exclusive with "Shift Elements If No Resource": gray this while shift is set, but only when this is itself OFF so a legacy profile with both on can still turn this off (no deadlock).
         disabled = function()
             local profile = DB()
             if not profile then return false end
@@ -923,7 +923,7 @@ function mod.ERB_BuildBarDisplayPage(page, parent, yOffset)
         type = "segmented",
         text = "Shift Elements If No Resource",
         tooltip = "Shifts any elements anchored to the class resource bar up or down to offset the missing class resource.",
-        -- Mutually exclusive with "Expand Power Bar If No Resource": grey this while expand is on,
+        -- Mutually exclusive with "Expand Power Bar If No Resource": gray this while expand is on,
         -- but only when this is itself OFF (== "None") so a legacy profile with both on can still
         -- turn this off (no deadlock). Independent of "Show Class Resource" -- the shift setting is
         -- exactly what's wanted while the resource bar is hidden, so that toggle must NOT change this control's disabled state.
@@ -957,7 +957,7 @@ function mod.ERB_BuildBarDisplayPage(page, parent, yOffset)
     })
     cursorY = cursorY - height
     -- Inline reposition cog on "Expand Power Bar If No Resource": Extra Y Offset.
-    -- Greyed whenever the expand cannot apply (the toggle off, the Power Bar
+    -- Grayed whenever the expand cannot apply (the toggle off, the Power Bar
     -- off, or the bar Height Matched), with the toggle's own reasons.
     if not CludesUI._prebuilding then
         local region = shiftRow._leftRegion
@@ -1644,8 +1644,8 @@ function mod.ERB_BuildBarDisplayPage(page, parent, yOffset)
                             },
                         },
                     })
-                    -- Text colour, left of the text cog: custom colour or the
-                    -- mana colour, like the Power Text swatches.
+                    -- Text color, left of the text cog: custom color or the
+                    -- mana color, like the Power Text swatches.
                     CludesUI.BuildInlineSwatches(fdmLine._rightRegion, {
                         {
                             tooltip = "Custom Colored",

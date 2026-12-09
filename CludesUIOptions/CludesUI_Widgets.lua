@@ -101,7 +101,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
 
     -- The toggle's and slider's shapes on a pixel layer (packed into a table to
     -- reduce the upvalue count). CludesUI draws them square: each piece is a
-    -- plain white fill coloured through its vertex colour, so the track, knob,
+    -- plain white fill colored through its vertex color, so the track, knob,
     -- fill and thumb are sharp rectangles placed in whole pixels. Each fit sizes
     -- its pieces for the layer's scale and sets one again only when its size moved.
     local function SquareArt(texture) texture:SetColorTexture(1, 1, 1, 1) end
@@ -111,7 +111,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         Circle = SquareArt,
     }
     -- Toggle: the track's width and height, the knob's pad and size (two pads
-    -- off the height keep its parity, so the knob sits centred on a whole
+    -- off the height keep its parity, so the knob sits centered on a whole
     -- pixel); L.apply re-places the knob.
     function PX.ToggleFit(Lay, scale)
         local wid, height = Lay.parent:GetSize()
@@ -202,7 +202,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         toggle:SetFrameLevel(frameLevel)
 
         -- The track (a pill) and the knob (a circle) are white art on a pixel
-        -- layer, coloured through their vertex colour: round edges crisp at every
+        -- layer, colored through their vertex color: round edges crisp at every
         -- Window Scale, the knob placed in whole pixels (PX.ToggleFit sizes them).
         local Lay = PX.Layer(toggle, PX.ToggleFit)
         local layer = Lay._frame
@@ -500,12 +500,12 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
 
     local function IsDividerKey(itemKey) return type(itemKey) == "string" and itemKey:match("^%-%-%-") ~= nil end
 
-    -- Build a dropdown popup menu + item buttons; returns { menu, menuItems, refresh }. ddBtn = button the menu hangs off; menuW = menu pixel width; order = key array; values = { key = displayName } (displayName: string or { text=..., note=... }); ddLbl = label FontString updated on selection; style = "wide"/"regular" (WD_ vs RD_ colours).
+    -- Build a dropdown popup menu + item buttons; returns { menu, menuItems, refresh }. ddBtn = button the menu hangs off; menuW = menu pixel width; order = key array; values = { key = displayName } (displayName: string or { text=..., note=... }); ddLbl = label FontString updated on selection; style = "wide"/"regular" (WD_ vs RD_ colors).
     local DD_MAX_HEIGHT = 200
 
     -- A menu row's background (_menuOpts.background): the texture at 0.45, over
     -- an optional solid base layer, tiled on request, tinted by the look's
-    -- tint (its alpha riding the colour write: one alpha channel per texture)
+    -- tint (its alpha riding the color write: one alpha channel per texture)
     -- or else by the menu's backgroundVertexColor. look = { base = {r,g,b},
     -- tint = {r,g,b}, tile = true }, so a row can mirror a compound fill.
     local function MenuRowBackground(entry, path, look, vertexColor)
@@ -579,7 +579,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             if _noLoc or type(s) ~= "string" then return s end
             return CUI.L(s)
         end
-        -- Menu bg/border: same colours for both styles (DD_BTN with menu-specific alpha)
+        -- Menu bg/border: same colors for both styles (DD_BTN with menu-specific alpha)
         local _menuOpts = values._menuOpts
         local _moIcon = _menuOpts and _menuOpts.icon
         local _moIconAtlas = _menuOpts and _menuOpts.iconAtlas
@@ -592,7 +592,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         local _moMaxTextPct = _menuOpts and _menuOpts.maxTextWidthPct
         local _moOnItemHover = _menuOpts and _menuOpts.onItemHover
         local _moOnItemLeave = _menuOpts and _menuOpts.onItemLeave
-        -- Caption font override ({ path, size, flags }) and native atlas icon colours, so a
+        -- Caption font override ({ path, size, flags }) and native atlas icon colors, so a
         -- menu can match the UI it opens from (e.g. the CDM options' own flyouts).
         local _moLabelFont = _menuOpts and _menuOpts.labelFont
         local _moIconNative = _menuOpts and _menuOpts.iconNativeColor
@@ -929,7 +929,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                             itemText:SetTextColor(ACC.r, ACC.g, ACC.b, 0.8)
                             entry._isAction = true -- Refresh keeps the accent across menu opens
                         elseif _menuOpts and _menuOpts.labelColor then
-                            -- Optional .labelColor(key) -> r, g, b[, a]: the label's idle colour;
+                            -- Optional .labelColor(key) -> r, g, b[, a]: the label's idle color;
                             -- hover shows the same hue at full alpha, Refresh restores it.
                             local lr, lg, lb, la = _menuOpts.labelColor(itemKey)
                             if lr then
@@ -973,10 +973,10 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                                     local pressedAtlas = _moIconPressedAtlas and _moIconPressedAtlas(itemKey)
                                     if pressedAtlas then iconButton:SetPushedAtlas(pressedAtlas) end
                                     iconButton:SetHighlightAtlas(_haveAtlas)
-                                    -- Atlas icons carry an intrinsic colour that SetVertexColor
+                                    -- Atlas icons carry an intrinsic color that SetVertexColor
                                     -- only scales, so each state is desaturated and tinted
-                                    -- #929292 first (unless the menu keeps native colours),
-                                    -- then takes the row's icon colour at alpha a.
+                                    -- #929292 first (unless the menu keeps native colors),
+                                    -- then takes the row's icon color at alpha a.
                                     local function GreyAtlas(texture, a)
                                         if not texture then return end
                                         if not _moIconNative then
@@ -1014,8 +1014,8 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                                     end
                                     iconButton._ico = iconTex
                                 end
-                                -- A texture icon lights on hover: its own colour at full
-                                -- alpha, or white over the resting light grey.
+                                -- A texture icon lights on hover: its own color at full
+                                -- alpha, or white over the resting light gray.
                                 local function PaintIcon(hot)
                                     local iconTex = iconButton._ico
                                     if not iconTex then return end
@@ -1071,14 +1071,14 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                                 itemText:SetPoint("RIGHT", iconTex, "LEFT", -4, 0)
                             end
                         end
-                        local iNote -- annotation: smaller font, 75% alpha, same colour
+                        local iNote -- annotation: smaller font, 75% alpha, same color
                         if noteText then
                             iNote = MakeFont(entry, 11, nil, TEXT_DIM_R, TEXT_DIM_G, TEXT_DIM_B, TEXT_DIM_A)
                             iNote:SetAlpha(0.75)
                             iNote:SetPoint("LEFT", itemText, "RIGHT", 4, 0)
                             iNote:SetText(TrText(noteText))
                         end
-                        -- Hover and selection wash in the accent colour (house look).
+                        -- Hover and selection wash in the accent color (house look).
                         local iHl = SolidTex(
                             entry,
                             "ARTWORK",
@@ -1097,7 +1097,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                         -- Lit: the label (its own hue, if any) and note in full white
                         -- and the icon's tint at full alpha, over the hover wash. At
                         -- rest: the accent for an action row, else the label's own
-                        -- colour or the dim text, the selection wash on the current pick.
+                        -- color or the dim text, the selection wash on the current pick.
                         local function Paint(hot)
                             local lc, ic = entry._lblColor, entry._icoColor
                             if hot then
@@ -1187,8 +1187,8 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             -- (no mask takes a font string) stops at the border instead of
             -- running over it.
             local function PlaceScroll(inset)
-                local topY = searchPad + inset
-                scroller:SetPoint("TOPLEFT", dropMenu, "TOPLEFT", 0, -(topY > 0 and topY or 1))
+                local top = searchPad + inset
+                scroller:SetPoint("TOPLEFT", dropMenu, "TOPLEFT", 0, -(top > 0 and top or 1))
                 scroller:SetPoint("BOTTOMRIGHT", dropMenu, "BOTTOMRIGHT", 0, inset > 0 and inset or 1)
             end
             PlaceScroll(0)
@@ -1355,10 +1355,10 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                 -- Controller cursor: scroll the row it is about to land on into view;
                 -- true when that row is inside the visible list afterwards.
                 padReveal = function(entry)
-                    local topY, itTop = innerHolder:GetTop(), entry:GetTop()
-                    if not (topY and itTop) then return false end
+                    local top, itTop = innerHolder:GetTop(), entry:GetTop()
+                    if not (top and itTop) then return false end
                     StopSmooth()
-                    JumpTo(Clamp((topY - itTop) - (scroller:GetHeight() - entry:GetHeight()) / 2))
+                    JumpTo(Clamp((top - itTop) - (scroller:GetHeight() - entry:GetHeight()) / 2))
                     local sTop, sBot, iTop, iBot =
                         scroller:GetTop(), scroller:GetBottom(), entry:GetTop(), entry:GetBottom()
                     return (sTop and sBot and iTop and iBot and iBot < sTop and iTop > sBot) and true or false
@@ -1544,7 +1544,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     end
 
     -- CludesUI.SeatDropdownMenu(menu): a list hangs off its button, so a button
-    -- on a half pixel (a centred header dropdown) put every row and caption on one
+    -- on a half pixel (a centered header dropdown) put every row and caption on one
     -- too. Call after the list's scale is set: nudges its anchor so its top left
     -- corner lands on a whole screen pixel. The caller's own offsets stay the base,
     -- so repeated opens never drift.
@@ -1573,7 +1573,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     end
 
     -- Wire OnEnter/OnLeave/OnClick/OnShow/OnHide for a dropdown button + menu. s = { bg_r..a, bg_hr..ha, brd_r..a, brd_hr..ha, txt_r..a, txt_hr..ha } (24 values)
-    -- ddBtn._valueDimA, when set, holds the value text at that alpha in both states (a greyed-out current value stays greyed under the cursor).
+    -- ddBtn._valueDimA, when set, holds the value text at that alpha in both states (a grayed-out current value stays grayed under the cursor).
     local function WireDropdownScripts(
         dropdownBtn,
         dropCaption,
@@ -1725,7 +1725,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         CUI.TrackOverlay(dropMenu)
     end
 
-    -- Pre-built colour arrays for the two dropdown styles
+    -- Pre-built color arrays for the two dropdown styles
     local WD_DD_COLOURS = {
         DD_BG_R,
         DD_BG_G,
@@ -1899,7 +1899,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         local thumbBlocker = thumbBlockerFrame:CreateTexture(nil, "BACKGROUND")
         thumbBlocker:SetAllPoints()
         thumbBlocker:SetVertexColor(DARK_BG.r, DARK_BG.g, DARK_BG.b, 1)
-        -- The thumb and its blocker are circles (white art, vertex colour).
+        -- The thumb and its blocker are circles (white art, vertex color).
         local thumbTex = knob:CreateTexture(nil, "ARTWORK")
         thumbTex:SetAllPoints()
         thumbTex:SetVertexColor(CLUDES_GREEN.r, CLUDES_GREEN.g, CLUDES_GREEN.b, 1)
@@ -2062,9 +2062,9 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             end
             local es = dragScale or self:GetEffectiveScale()
             local posX = select(1, GetCursorPosition()) / es
-            local leftX = dragTrackLeft or trackDark:GetLeft()
-            if not leftX then return end
-            local cursorX = posX - leftX
+            local trackLeft = dragTrackLeft or trackDark:GetLeft()
+            if not trackLeft then return end
+            local cursorX = posX - trackLeft
             rawDragVal = ValueAt(cursorX)
             local snappedValue = SnapStep(rawDragVal)
             local halfPx = HalfStepPx()
@@ -2088,9 +2088,9 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             dragScale = trackBar:GetEffectiveScale()
             dragTrackLeft = trackDark:GetLeft()
             local posX = select(1, GetCursorPosition()) / dragScale
-            local leftX = dragTrackLeft
-            if leftX then
-                local cursorX = posX - leftX
+            local trackLeft = dragTrackLeft
+            if trackLeft then
+                local cursorX = posX - trackLeft
                 rawDragVal = ValueAt(cursorX)
                 local snappedValue = SnapStep(rawDragVal)
                 UpdateSliderVisual(stepped and snappedValue or rawDragVal)
@@ -2241,7 +2241,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             if btnFrame == "LeftButton" and isDragging then EndDrag() end
         end)
 
-        -- Re-read the getter, update the visual, and re-apply the accent colour (theme may have changed on another tab).
+        -- Re-read the getter, update the visual, and re-apply the accent color (theme may have changed on another tab).
         local function RefreshSlider()
             local value = getValue()
             if value then
@@ -2810,7 +2810,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -- A dropdown button whose menu is built on its first click (BuildDropdownControl,
     -- W:WideDropdown): light hover scripts until then, and a click that builds the
     -- menu (build() -> menu, refresh) and wires it; WireDropdownScripts then replaces
-    -- the hover scripts and keeps this OnClick and OnHide. s = the button's colour
+    -- the hover scripts and keeps this OnClick and OnHide. s = the button's color
     -- array (RD_DD_COLOURS / WD_DD_COLOURS). Returns drop(): forgets the built menu
     -- (hidden), so the next click builds it again; true when there was one.
     local function WireLazyDropdown(dropdownBtn, dropCaption, backdrop, brd, cfg, build)
@@ -2877,8 +2877,8 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         local ddBg = SolidTex(dropdownBtn, "BACKGROUND", DD_BG_R, DD_BG_G, DD_BG_B, DD_BG_A)
         ddBg:SetAllPoints()
         local ddBrd = MakeRoundedBorder(dropdownBtn, 1, 1, 1, DD_BRD_A, ddBg)
-        -- The value's resting alpha is the text colour's, the channel the hover
-        -- colours (RD_DD_COLOURS) write, so a hover and leave land back on it.
+        -- The value's resting alpha is the text color's, the channel the hover
+        -- colors (RD_DD_COLOURS) write, so a hover and leave land back on it.
         local dropCaption = MakeFont(dropdownBtn, 13, nil, 1, 1, 1, DD_TXT_A)
         dropCaption:SetJustifyH("LEFT")
         dropCaption:SetWordWrap(false)
@@ -3337,18 +3337,18 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                 end
                 return tex
             end
-            local topY, bot, lft, rgt = MkEdge(), MkEdge(), MkEdge(), MkEdge()
-            topY:SetHeight(px)
-            topY:SetPoint("TOPLEFT")
-            topY:SetPoint("TOPRIGHT")
+            local top, bot, lft, rgt = MkEdge(), MkEdge(), MkEdge(), MkEdge()
+            top:SetHeight(px)
+            top:SetPoint("TOPLEFT")
+            top:SetPoint("TOPRIGHT")
             bot:SetHeight(px)
             bot:SetPoint("BOTTOMLEFT")
             bot:SetPoint("BOTTOMRIGHT")
             lft:SetWidth(px)
-            lft:SetPoint("TOPLEFT", topY, "BOTTOMLEFT")
+            lft:SetPoint("TOPLEFT", top, "BOTTOMLEFT")
             lft:SetPoint("BOTTOMLEFT", bot, "TOPLEFT")
             rgt:SetWidth(px)
-            rgt:SetPoint("TOPRIGHT", topY, "BOTTOMRIGHT")
+            rgt:SetPoint("TOPRIGHT", top, "BOTTOMRIGHT")
             rgt:SetPoint("BOTTOMRIGHT", bot, "TOPRIGHT")
             glowTex._settingGlowKey = itemKey
             return glowTex

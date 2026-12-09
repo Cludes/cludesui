@@ -439,7 +439,7 @@ end
 
 -- A region as the engine made it on a probe object: its draw layer, anchors
 -- (relative to the object), shown state and look (a texture's blend mode; a
--- font string's font, colours and justification).
+-- font string's font, colors and justification).
 local function CaptureRegion(registry, p)
     local c = { points = {} }
     c.layer, c.sub = registry:GetDrawLayer()
@@ -1855,15 +1855,15 @@ local function CanonicalType(frameType)
     return FRAME_TYPES[frameType] or FRAME_TYPES[frameType:lower()]
 end
 
-function Pool.CreateFrame(frameType, label, parent, template, ident)
-    if label == nil and ident == nil and parent ~= nil and not CUI._prebuilding then
+function Pool.CreateFrame(frameType, label, parent, template, id)
+    if label == nil and id == nil and parent ~= nil and not CUI._prebuilding then
         local prec = FrameRecs[parent]
         if prec and prec.isFrame and (template == nil or TEMPLATES[template]) then
             local ft = CanonicalType(frameType)
             if ft then return AcquireFrame(parent, prec, ft, template) end
         end
     end
-    return _G.CreateFrame(frameType, label, parent, template, ident)
+    return _G.CreateFrame(frameType, label, parent, template, id)
 end
 
 -- A new frame for Pool.Kept, hidden when asked (it has no OnShow script yet,
@@ -2732,7 +2732,7 @@ function CUI.AddPreviewEye(region, store, field, what, onToggle)
     return eye
 end
 
--- A mouse-catching cover over a colour swatch (or any control), ten levels
+-- A mouse-catching cover over a color swatch (or any control), ten levels
 -- above it: shown, it blocks clicks on a control that cannot be edited right
 -- now. It starts shown; the caller hides or shows it with its state.
 function CUI.NewSwatchBlocker(control)

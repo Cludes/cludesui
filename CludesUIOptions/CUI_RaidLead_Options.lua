@@ -295,9 +295,9 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
         local extra = {}
-        for _, ident in ipairs(im.extra) do
-            local num = C_Spell.GetSpellName(ident)
-            extra[#extra + 1] = (type(num) == "string" and num or "Spell") .. " (" .. ident .. ")"
+        for _, spellID in ipairs(im.extra) do
+            local num = C_Spell.GetSpellName(spellID)
+            extra[#extra + 1] = (type(num) == "string" and num or "Spell") .. " (" .. spellID .. ")"
         end
         _, height = W:DualRow(parent, cursorY, {
             type = "input",
@@ -308,9 +308,9 @@ CUI.AtOptionsLogin(function()
             tooltip = "The spell ID of another immunity buff to show.",
             getValue = function() return "" end,
             setValue = function(text)
-                local ident = tonumber(text)
-                if ident and ident > 0 then
-                    table.insert(im.extra, math.floor(ident))
+                local spellID = tonumber(text)
+                if spellID and spellID > 0 then
+                    table.insert(im.extra, math.floor(spellID))
                     mod.RefreshImmunities()
                     Refresh()
                 end
@@ -332,9 +332,9 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
         local ag = mod.AuraGlowSettings()
         local glowNames = {}
-        for _, ident in ipairs(ag.spells) do
-            local num = C_Spell.GetSpellName(ident)
-            glowNames[#glowNames + 1] = (type(num) == "string" and num or "Spell") .. " (" .. ident .. ")"
+        for _, spellID in ipairs(ag.spells) do
+            local num = C_Spell.GetSpellName(spellID)
+            glowNames[#glowNames + 1] = (type(num) == "string" and num or "Spell") .. " (" .. spellID .. ")"
         end
         _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
@@ -367,8 +367,8 @@ CUI.AtOptionsLogin(function()
             tooltip = "The spell ID of a buff or debuff to glow for. Several, separated by commas or spaces, work too.",
             getValue = function() return "" end,
             setValue = function(text)
-                for _, ident in ipairs(mod.ParseSpellIDs(text)) do
-                    table.insert(ag.spells, ident)
+                for _, spellID in ipairs(mod.ParseSpellIDs(text)) do
+                    table.insert(ag.spells, spellID)
                 end
                 mod.RebuildAuraGlows()
                 Refresh()
@@ -618,8 +618,8 @@ CUI.AtOptionsLogin(function()
     end
 
     local function Summary(note)
-        local entries, skipped = mod.NoteParser.Parse(note or "", function(ident)
-            local num = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(ident)
+        local entries, skipped = mod.NoteParser.Parse(note or "", function(spellID)
+            local num = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)
             return type(num) == "string" and num or nil
         end)
         local text = #entries .. " reminder" .. (#entries == 1 and "" or "s")
@@ -830,10 +830,10 @@ CUI.AtOptionsLogin(function()
         whenOrder[#whenOrder + 1] = wid.id
     end
 
-    local function SpellName(ident)
-        local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(ident)
+    local function SpellName(spellID)
+        local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)
         if type(name) == "string" and name ~= "" then return name end
-        return "Spell " .. ident
+        return "Spell " .. spellID
     end
 
     local function BuildSoundsPage(_, parent, yOffset)
@@ -856,10 +856,10 @@ CUI.AtOptionsLogin(function()
             tooltip = "The spell ID of a buff or debuff that lands on you. It plays a siren when applied; change that below. The game plays these itself, so they work in boss fights.",
             getValue = function() return "" end,
             setValue = function(text)
-                local ident = tonumber(text)
-                if not ident or ident <= 0 then return end
+                local spellID = tonumber(text)
+                if not spellID or spellID <= 0 then return end
                 entries[#entries + 1] =
-                    { id = math.floor(ident), when = "added", sound = "WarningSiren.ogg", on = true }
+                    { id = math.floor(spellID), when = "added", sound = "WarningSiren.ogg", on = true }
                 Rebuild()
             end,
         }, { type = "label", text = "" })

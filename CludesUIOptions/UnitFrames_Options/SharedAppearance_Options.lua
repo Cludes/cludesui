@@ -20,7 +20,7 @@ local CreateFrame = CUI._Pool.CreateFrame
 local BORDER_TEX_KEYS =
     { "borderTextureOffset", "borderTextureOffsetY", "borderTextureShiftX", "borderTextureShiftY" }
 
--- A colour copied as a table of its own (r, g, b); nothing when there is none.
+-- A color copied as a table of its own (r, g, b); nothing when there is none.
 local function CopyColor(tbl, settingKey, color)
     if color then tbl[settingKey] = { r = color.r, g = color.g, b = color.b } end
 end
@@ -95,14 +95,14 @@ function mod.UFO_UnitSync(region, label, opts)
     })
 end
 
--- The automatic / custom swatch pair left of a colour row's control. The
--- automatic swatch shows the class or power colour and picks it; the custom
--- swatch picks its own colour, opening its picker once it is the one in use.
+-- The automatic / custom swatch pair left of a color row's control. The
+-- automatic swatch shows the class or power color and picks it; the custom
+-- swatch picks its own color, opening its picker once it is the one in use.
 -- The one not in use dims. opts: store() the settings table; flag (true = the
--- automatic colour, unset reads as flagDefault); autoGet() and autoTip;
+-- automatic color, unset reads as flagDefault); autoGet() and autoTip;
 -- colorKey, colorDefault ({ r, g, b }) and customTip; seed stores
 -- colorDefault on the first switch to custom (unset, the bar would keep the
--- automatic colour); apply() runs after any write (a flag write also repaints
+-- automatic color); apply() runs after any write (a flag write also repaints
 -- the page). Shared by every Unit Frames options file.
 function mod.UFO_SwatchPair(region, opts)
     local env = mod._UFO_OptEnv
@@ -421,7 +421,7 @@ function mod.UFO_BuildDisplaySection(parent, cursorY, context)
     end
 
     -- Non-CUI source: no CUI frame spawned, so nothing below applies. Keep the
-    -- Visibility row (hosts the Frame Source cog + "Never Show" way back), grey
+    -- Visibility row (hosts the Frame Source cog + "Never Show" way back), gray
     -- it for Blizzard source, and show a one-line notice in place of settings.
     if not CUI._prebuilding then
         local srcNow = mod.GetUnitFrameSource(optionState.selectedUnit)
@@ -708,9 +708,9 @@ function mod.UFO_BuildDisplaySection(parent, cursorY, context)
         UpdateCogVis()
     end
     -- Sync icons. Border Style carries what belongs to the style: the texture's
-    -- offsets and shifts, layering, colour, alpha and the power seam. Border
+    -- offsets and shifts, layering, color, alpha and the power seam. Border
     -- carries the size (step, exact pixels and corners) with the texture, its
-    -- offsets, colour and the hover highlight. Each compares only what decides
+    -- offsets, color and the hover highlight. Each compares only what decides
     -- the look it names.
     if not CUI._prebuilding then
         mod.UFO_UnitSync(sharedScaleBorderRow._leftRegion, "Border Style", {
@@ -1038,7 +1038,7 @@ function mod.UFO_BuildDisplaySection(parent, cursorY, context)
     end
 
     -- Inline cog: extra decimal options. "Show 2 for Boss" (default on) gives boss
-    -- frames a second decimal. Greyed out while the master decimal toggle is off.
+    -- frames a second decimal. Grayed out while the master decimal toggle is off.
     if not CUI._prebuilding then
         CUI.BuildInlineCog(decimalRow._leftRegion, {
             disabled = function() return not saved.profile.showDecimalOnText end,
@@ -1276,8 +1276,8 @@ function mod.UFO_BuildDisplaySection(parent, cursorY, context)
         end
     end
 
-    -- Blizzard Style, target frame: the coloured strip behind the name,
-    -- or an uncoloured header matching the player frame.
+    -- Blizzard Style, target frame: the colored strip behind the name,
+    -- or an uncolored header matching the player frame.
     if optionState.selectedUnit == "target" and CUI.BlizzStyle.Active("unitframes") == "blizzard" then
         _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
@@ -2039,7 +2039,7 @@ function mod.UFO_BuildPortraitSection(parent, cursorY, context)
                 detachedPortraitOuterRingScale = 118,
                 detachedPortraitInnerShadow = false,
             }
-            -- Unset reads as its default on both sides: class colour on, size 7.
+            -- Unset reads as its default on both sides: class color on, size 7.
             local function Or(value, def)
                 if value == nil then return def end
                 return value
@@ -3341,7 +3341,7 @@ function mod.UFO_BuildExtrasSection(parent, cursorY, context)
                     elseif settingKey == "standard" then
                         return COMBAT_MEDIA_P .. "combat-indicator-custom.png", 0, 1, 0, 1
                     else
-                        -- New full-colour combat icons (combat0..combat5), shown as-is.
+                        -- New full-color combat icons (combat0..combat5), shown as-is.
                         return COMBAT_MEDIA_P .. settingKey .. ".tga", 0, 1, 0, 1
                     end
                 end,
@@ -4082,7 +4082,7 @@ function mod.UFO_BuildExtrasSection(parent, cursorY, context)
     end
 
     -- Row 6: Targeting Sound Effects | blank (target only; one setting for the
-    -- profile). Blizzard's own target frame plays them itself, so the row greys
+    -- profile). Blizzard's own target frame plays them itself, so the row grays
     -- out while the Target frame is on Blizzard Default.
     if optionState.selectedUnit == "target" then
         local soundRow

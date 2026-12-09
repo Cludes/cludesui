@@ -422,7 +422,7 @@ function module.DiscoveryData()
                     29.0,
                     28.9,
                     "Blackrock Mountain",
-                    "In the centre vault on the large platform, outside the dungeoD.",
+                    "In the center vault on the large platform, outside the dungeon.",
                 },
             },
         },

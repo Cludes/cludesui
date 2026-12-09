@@ -78,7 +78,7 @@ CUI.AtOptionsLogin(function()
         }
     end
 
-    -- A colour picker bound to one of the module's text colours.
+    -- A color picker bound to one of the module's text colors.
     local function Colour(text, key, apply)
         return {
             type = "colorpicker",

@@ -172,7 +172,7 @@ CUI.AtOptionsLogin(function()
                 tallest = math.max(tallest, h)
             end
         end
-        -- The title line and the tallest sample, centred as one block.
+        -- The title line and the tallest sample, centered as one block.
         local blockH = tallest + PV_TITLE_H
         for idx, col in ipairs(cols) do
             if col.w then PvPlaceColumn(st, col, idx, num, colW, blockH) end
@@ -303,7 +303,7 @@ CUI.AtOptionsLogin(function()
             cover:SetScript("OnLeave", function() CUI.HideWidgetTooltip() end)
             return cover
         end
-        -- A colour stored as { r, g, b } under key, def* for what is unset.
+        -- A color stored as { r, g, b } under key, def* for what is unset.
         local function StoredRgb(key, defR, defG, defB)
             return function()
                 local color = TimerCfg(key)
@@ -521,7 +521,7 @@ CUI.AtOptionsLogin(function()
         })
         cursorY = cursorY - height
 
-        -- Border Style (with its cog) | Border Size (with a colour swatch):
+        -- Border Style (with its cog) | Border Size (with a color swatch):
         -- built only while Custom Border Style is on, so by default the row,
         -- its offsets, cog and swatch take no space at all.
         if TimerCfg("customBorderStyle") then
@@ -564,7 +564,7 @@ CUI.AtOptionsLogin(function()
                     order = borderTexOrder,
                     getValue = Or("borderTexture", "solid"),
                     -- A new style starts clean: no offsets or shifts, its own
-                    -- select colour (else white, or black for solid), its own
+                    -- select color (else white, or black for solid), its own
                     -- default size, and the size back in steps.
                     setValue = function(value)
                         Set("borderTexture", value)
@@ -663,7 +663,7 @@ CUI.AtOptionsLogin(function()
                 local left = bsRow._leftRegion
                 CUI.BuildInlineCog(left, {
                     title = "Border Options",
-                    -- Greys with the bars only: Apply to Forces Bar lives here.
+                    -- Grays with the bars only: Apply to Forces Bar lives here.
                     disabled = _barsOff,
                     disabledTooltip = _barsReq,
                     rows = {
@@ -683,7 +683,7 @@ CUI.AtOptionsLogin(function()
                     anchorTo = left._control,
                 })
 
-                -- The border colour, left of the Border Size control.
+                -- The border color, left of the Border Size control.
                 local right = bsRow._rightRegion
                 local anchor = right._control
                 local sw, repaint = CUI.BuildColorSwatch(
@@ -718,7 +718,7 @@ CUI.AtOptionsLogin(function()
             end
         end
 
-        -- One custom colour swatch (key, defaults def*); afterSet(r, g, b)
+        -- One custom color swatch (key, defaults def*); afterSet(r, g, b)
         -- runs after the store. Dimmed and covered while isDisabled() holds.
         local function _AttachInlineSwatch(
             region,
@@ -755,9 +755,9 @@ CUI.AtOptionsLogin(function()
             return sw
         end
 
-        -- A pair of inline swatches choosing where a colour comes from: the
+        -- A pair of inline swatches choosing where a color comes from: the
         -- first follows the theme accent (or followColor(), labelled
-        -- followTip), the second is a stored custom colour. Clicking the
+        -- followTip), the second is a stored custom color. Clicking the
         -- first turns useAccentKey on; clicking the second while it is on
         -- turns it off, and only otherwise opens the picker. The unused one
         -- dims; both dim further and are covered while isDisabled() holds.
@@ -818,7 +818,7 @@ CUI.AtOptionsLogin(function()
             end)
             Chain(region, custom)
 
-            -- Hover names the colour; the cover takes over while unavailable.
+            -- Hover names the color; the cover takes over while unavailable.
             for _, pair in ipairs({ { accent, followTip or "Accent Color" }, { custom, "Custom Color" } }) do
                 local sw, name = pair[1], pair[2]
                 sw:HookScript("OnEnter", function() CUI.ShowWidgetTooltip(sw, name) end)
@@ -851,7 +851,7 @@ CUI.AtOptionsLogin(function()
         local timerBarStyleOrder = { "TICKS", "SEGMENTS" }
         local texValues, texOrder = BarTextureChoices()
 
-        -- Cog disabled tooltips: a cog greys out with the module OR its section
+        -- Cog disabled tooltips: a cog grays out with the module OR its section
         -- toggle, so name whichever is actually off.
         local function ModuleOr(noun)
             return function()
@@ -924,7 +924,7 @@ CUI.AtOptionsLogin(function()
                 disabled = OffWith("showTitle"),
                 disabledTooltip = ModuleOr("Show Title"),
             })
-            -- Inline accent + custom colour swatches on the Title Size slider.
+            -- Inline accent + custom color swatches on the Title Size slider.
             _AttachInlineAccentSwatches(
                 row._rightRegion,
                 "titleUseAccent",
@@ -1211,7 +1211,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
 
         -- Builds a threshold toggle config plus an attach() that hangs the inline
-        -- RESIZE cog (white text / size / x / y) and the colour swatch onto a given
+        -- RESIZE cog (white text / size / x / y) and the color swatch onto a given
         -- DualRow region, so two thresholds can share one dual row.
         local function _ThresholdWidget(
             labelText,
@@ -1304,7 +1304,7 @@ CUI.AtOptionsLogin(function()
                     disabled = function() return TimerCfg("enabled") == false or not IsTimerTextShown() end,
                     disabledTooltip = ModuleOr(rowConf.text),
                 })
-                -- Inline colour swatch (the +N threshold / segment colour), left of the cog
+                -- Inline color swatch (the +N threshold / segment color), left of the cog
                 _AttachInlineSwatch(region, barColorKey, defR, defG, defB, afterBarSet, ModOff, "the module")
             end
 
@@ -1546,7 +1546,7 @@ CUI.AtOptionsLogin(function()
             setValue = Keep("enemyBarTexture"),
         })
         if not CUI._prebuilding then
-            -- The background texture cog, then the fill colour (accent or custom) as inline swatches.
+            -- The background texture cog, then the fill color (accent or custom) as inline swatches.
             CUI.BuildInlineCog(row._rightRegion, {
                 title = "Bar Texture",
                 gap = 6,
@@ -1876,7 +1876,7 @@ CUI.AtOptionsLogin(function()
         local function Truth(value) return value and true or false end
         function A.Put(key, repaint) return Writer(key, Same, repaint) end
         function A.Flag(key, repaint) return Writer(key, Truth, repaint) end
-        -- A colour kept as { r, g, b }: its reader (defaults per channel) and writer.
+        -- A color kept as { r, g, b }: its reader (defaults per channel) and writer.
         function A.Rgb(key, r0, g0, b0)
             return function()
                 local c = tbl()
@@ -1921,8 +1921,8 @@ CUI.AtOptionsLogin(function()
         return rows
     end
 
-    -- The four cast colour swatches the Cast Bars and Target/Focus Bars pages
-    -- share (firstKey: where the interruptible colour lives).
+    -- The four cast color swatches the Cast Bars and Target/Focus Bars pages
+    -- share (firstKey: where the interruptible color lives).
     local function CastColorSwatches(A, firstKey)
         local function Swatch(tooltip, key, red, green, blue)
             local get, set = A.Rgb(key, red, green, blue)
@@ -2092,7 +2092,7 @@ CUI.AtOptionsLogin(function()
         local On = A.IsOn("enabled")
         local function Off() return not On() end
         local REQ = "Enable Cast Bars"
-        -- Every row below greys out with the group's own switch.
+        -- Every row below grays out with the group's own switch.
         local function Gated(cfg)
             cfg.disabled, cfg.disabledTooltip = Off, REQ
             return cfg
@@ -2401,7 +2401,7 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
             return row
         end
-        -- Settings both bars share (colours, kick hint, flash).
+        -- Settings both bars share (colors, kick hint, flash).
         local S = Accessors(TFB, TFBRefresh)
 
         -- One section per bar; the rows are the same, keyed by `which`.
@@ -2515,7 +2515,7 @@ CUI.AtOptionsLogin(function()
                 )
             )
             if not CUI._prebuilding then
-                -- The colours belong to both bars; only the text size is per bar.
+                -- The colors belong to both bars; only the text size is per bar.
                 local getColor, setColor = S.Rgb("targetColor", 1, 1, 1)
                 Cog(row._rightRegion, "Spell Target Settings", "Spell Target", {
                     {
@@ -2567,7 +2567,7 @@ CUI.AtOptionsLogin(function()
             text = "Kick Ready Mid-Cast Hint",
             disabled = SharedOff,
             disabledTooltip = SHARED_REQ,
-            tooltip = 'Shows where your interrupt will be ready during a cast. "Tick" marks the exact spot on the cast bar; "Tick + Bar" also colours the window during which your interrupt will be available.',
+            tooltip = 'Shows where your interrupt will be ready during a cast. "Tick" marks the exact spot on the cast bar; "Tick + Bar" also colors the window during which your interrupt will be available.',
             values = { none = "None", tick = "Tick", tickbar = "Tick + Bar" },
             order = { "none", "tick", "tickbar" },
             -- Two stored switches read as one three-way choice.
@@ -2731,7 +2731,7 @@ CUI.AtOptionsLogin(function()
             }
         end
 
-        -- Two 312x38 buttons across the top, centred with a 40px gap between.
+        -- Two 312x38 buttons across the top, centered with a 40px gap between.
         do
             local PPn = CUI.PanelPP
             local BTN_W, BTN_H, GAP = 312, 38, 40

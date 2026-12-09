@@ -972,9 +972,9 @@ local function TileChat(parent, cursorY, W, tile)
         getValue = function()
             local profile = saved()
             if profile and profile.chatFontSize then return profile.chatFontSize end
-            local castFrame = _G.ChatFrame1
-            if castFrame and castFrame.GetFont then
-                local _, fh = castFrame:GetFont()
+            local chatFrame = _G.ChatFrame1
+            if chatFrame and chatFrame.GetFont then
+                local _, fh = chatFrame:GetFont()
                 if fh and fh > 0 then return math.floor(fh + 0.5) end
             end
             return 14
@@ -1920,7 +1920,7 @@ function _G._CUI_BuildFontsPage(page, parent, yOffset)
     local localeRestricted = CUI.LOCALE_FONT_FALLBACK ~= nil
     -- ruRU is only PARTLY restricted: the faces listed in FONT_CYRILLIC carry the full
     -- Cyrillic block (verified cmap), so they are offered as normal entries and
-    -- ResolveFontName honours them. CJK keeps the old System-Default-only picker.
+    -- ResolveFontName honors them. CJK keeps the old System-Default-only picker.
     local localeCyrillic = localeRestricted and CUI.LOCALE_SCRIPT == "cyrillic"
 
     local fontDropValues = {}
@@ -2166,7 +2166,7 @@ function _G._CUI_BuildFontsPage(page, parent, yOffset)
         _, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
             text = "Name Font",
-            -- Coloured inline rather than via tooltipOpts.color, which would tint the explanation red along with the warning.
+            -- Colored inline rather than via tooltipOpts.color, which would tint the explanation red along with the warning.
             tooltip = "Sets the font for the names that float above players, NPCs and enemies in the world.\n\nSeparate from Global Font: changing this does not affect the rest of the UI, and Global Font does not affect it.\n\nBlizzard Default leaves the name text completely untouched.\n\n|cffff4d4dRequires a re-log or restart of WoW to take effect.|r",
             values = nameFontValues,
             order = nameFontOrder,

@@ -269,7 +269,7 @@ local function PaintButton(button)
         Pix.SetBorderColor(button, 0.35, 0.35, 0.35, 0.9)
         Pix.SetBorderSize(button, BORDER_PX)
     end
-    -- Current build at a glance: taken talents in full colour, the rest dimmed.
+    -- Current build at a glance: taken talents in full color, the rest dimmed.
     local t = button.node.taken
     local takenNow = t ~= false and (button.entryID == nil or t == button.entryID)
     button.icon:SetDesaturated(not takenNow)
@@ -388,7 +388,7 @@ UpdateStatus = function()
 end
 
 -------------------------------------------------------------------------------
---  Layout: one tree into one panel, scaled to fit, centred. span (WoW Forever):
+--  Layout: one tree into one panel, scaled to fit, centered. span (WoW Forever):
 --  the grid every tree shares, from column and row 0, in place of this tree's
 --  own extent.
 -------------------------------------------------------------------------------
@@ -420,9 +420,9 @@ local function LayoutPanel(panelFrame, nodes, span)
         local offY = (AREA_H - (spanY * scale + NODE)) / 2
 
         for _, num in ipairs(nodes) do
-            local leftX = offX + (num.x - minX) * scale
-            local topY = offY + (num.y - minY) * scale
-            num._cx, num._cy = leftX + NODE / 2, topY + NODE / 2
+            local left = offX + (num.x - minX) * scale
+            local top = offY + (num.y - minY) * scale
+            num._cx, num._cy = left + NODE / 2, top + NODE / 2
             local parts = num.choice and 2 or 1
             local wid = NODE / parts
             num.btns = {}
@@ -431,7 +431,7 @@ local function LayoutPanel(panelFrame, nodes, span)
                 local button = AcquireButton(panelFrame)
                 button:SetSize(wid, NODE)
                 button:ClearAllPoints()
-                button:SetPoint("TOPLEFT", area, "TOPLEFT", leftX + (keyName - 1) * wid, -topY)
+                button:SetPoint("TOPLEFT", area, "TOPLEFT", left + (keyName - 1) * wid, -top)
                 button.icon:SetTexture(e.icon)
                 if num.choice then
                     button.icon:SetTexCoord(0.27, 0.73, 0.08, 0.92)
@@ -732,7 +732,7 @@ local function Build()
     end)
     KeepButtonLabel(clearBtn)
 
-    -- Status line: left of the buttons, on their centre line.
+    -- Status line: left of the buttons, on their center line.
     local statusY = BTN_BOTTOM + BTN_H / 2
     statusFS = dialog:CreateFontString(nil, "OVERLAY")
     SetPopupFont(statusFS, 11)

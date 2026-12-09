@@ -35,7 +35,7 @@ CUI.AtOptionsLogin(function()
     local Pool = CUI._Pool
     local CreateFrame = Pool.CreateFrame
 
-    -- A colour swatch that only means something while another setting is on
+    -- A color swatch that only means something while another setting is on
     -- gets a cover over it, `level` above, that takes the mouse and names
     -- that setting in its tooltip.
     local function SwatchCover(swatch, gateName, level)
@@ -693,7 +693,7 @@ CUI.AtOptionsLogin(function()
             dropMenu:Show()
         end
 
-        -- The value's alpha lives in its text colour alone (built at TXT_A),
+        -- The value's alpha lives in its text color alone (built at TXT_A),
         -- so a hover and a leave land back on the resting look.
         dropdownBtn:SetScript("OnEnter", function()
             dropCaption:SetTextColor(1, 1, 1, 1)
@@ -877,7 +877,7 @@ CUI.AtOptionsLogin(function()
                 end
             end)
 
-            -- Two centred one-line labels: the block's type above, its
+            -- Two centered one-line labels: the block's type above, its
             -- share of the bar (set by LayoutStrip) below.
             local function Label(size, alpha, y)
                 local fs = CUI.MakeFont(button, size, nil, 1, 1, 1, alpha)
@@ -2429,7 +2429,7 @@ CUI.AtOptionsLogin(function()
                     },
                 },
             }
-            -- A 4th Text Color swatch for a block-specific colour mode stored
+            -- A 4th Text Color swatch for a block-specific color mode stored
             -- as b[flag]: picking it clears Class/Accent, picking Class or
             -- Accent clears it, and Custom takes the selection back from it.
             -- opts.off() says when Custom is NOT selected because of the mode
@@ -2486,7 +2486,7 @@ CUI.AtOptionsLogin(function()
                 ModeSwatch("useCoinColor", "Coin Colored", function() return 0.886, 0.675, 0.478 end)
             end
             -- Crests: "Crest Colors" -- each amount tinted with its own tier
-            -- colour. Unlike Gold's coin mode this is the nothing-stored
+            -- color. Unlike Gold's coin mode this is the nothing-stored
             -- DEFAULT, resolved by ns.CrestColorMode rather than a forced
             -- write, so Custom has to SEED b.color to take the selection
             -- (same shape as the Icon Color row's Custom/Default pair below).
@@ -2507,7 +2507,7 @@ CUI.AtOptionsLogin(function()
             end
             -- State-driven: Durability gets the red->green gradient its
             -- icon's Dynamic mode uses; the location blocks the zone's PvP
-            -- ruleset colour; Item Level the crest colour of the upgrade
+            -- ruleset color; Item Level the crest color of the upgrade
             -- track the gear sits in (Adventurer green through Myth gold).
             -- Never the default: nothing stored stays custom/white.
             local DYNAMIC_TEXT_BLOCKS = {
@@ -3230,10 +3230,10 @@ CUI.AtOptionsLogin(function()
                     for gi, group in ipairs(groups) do
                         local entries, curInGroup = {}, false
                         if group.ids and group.usable then
-                            for _, ident in ipairs(group.ids) do
-                                if ident == current then curInGroup = true end
-                                if group.usable(ident) and ident ~= current then
-                                    entries[#entries + 1] = ident
+                            for _, currencyID in ipairs(group.ids) do
+                                if currencyID == current then curInGroup = true end
+                                if group.usable(currencyID) and currencyID ~= current then
+                                    entries[#entries + 1] = currencyID
                                 end
                             end
                         end
@@ -3245,14 +3245,14 @@ CUI.AtOptionsLogin(function()
                         end
                         if #entries > 0 then
                             local nameList = {}
-                            for _, ident in ipairs(entries) do
-                                nameList[ident] = mod.TravelEntryName(ident) or ("Item " .. ident)
+                            for _, currencyID in ipairs(entries) do
+                                nameList[currencyID] = mod.TravelEntryName(currencyID) or ("Item " .. currencyID)
                             end
                             table.sort(entries, function(a, z) return nameList[a] < nameList[z] end)
                             sequence[#sequence + 1] = group.key
-                            for _, ident in ipairs(entries) do
-                                values[ident] = nameList[ident]
-                                sequence[#sequence + 1] = ident
+                            for _, currencyID in ipairs(entries) do
+                                values[currencyID] = nameList[currencyID]
+                                sequence[#sequence + 1] = currencyID
                             end
                         end
                     end
@@ -3424,9 +3424,9 @@ CUI.AtOptionsLogin(function()
                         values = cValues,
                         order = cOrder,
                         getValue = function()
-                            local ident = cfg.currencyId
-                            if ident == nil then ident = 0 end
-                            return ident
+                            local currencyID = cfg.currencyId
+                            if currencyID == nil then currencyID = 0 end
+                            return currencyID
                         end,
                         setValue = function(val)
                             if val == 0 then
@@ -4145,13 +4145,13 @@ CUI.AtOptionsLogin(function()
             watcher:SetSize(1, 1)
             local acc = 0
             local curHL
-            local function SetHighlight(ident)
-                if ident == curHL then return end
-                curHL = ident
-                if _edbSegHighlightFn then _edbSegHighlightFn(ident) end
+            local function SetHighlight(id)
+                if id == curHL then return end
+                curHL = id
+                if _edbSegHighlightFn then _edbSegHighlightFn(id) end
                 if mod.SetBlockEditHighlight then
-                    if ident then
-                        mod.SetBlockEditHighlight(barId, ident)
+                    if id then
+                        mod.SetBlockEditHighlight(barId, id)
                     elseif not _edbSegHoverId then
                         -- A segment hover owns the live highlight right now;
                         -- clearing here would kill it 0.1s after OnEnter.

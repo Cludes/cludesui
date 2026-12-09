@@ -34,7 +34,7 @@ local PAGE_TRADE = "Trade"
 local PAGE_TRINKETS = "Trinkets"
 
 -- Item quality dropdown values and order from Poor up to last, each in its
--- colour (the General and Loot pages).
+-- color (the General and Loot pages).
 _G._CUI_ItemQualityValues = function(last)
     local values, sequence = {}, {}
     for q = Enum.ItemQuality.Poor, last do

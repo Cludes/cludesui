@@ -133,8 +133,8 @@ end
 
 -- Sound dropdown data for a DualRow slot or a cog row: a fresh values table
 -- (a click-to-preview speaker icon on every playable row) and the order list.
--- paths / names / order are a catalogue from BuildAlertSoundTables(); left out,
--- they are the Quality of Life alert-sound catalogue (just "None" while it is
+-- paths / names / order are a catalog from BuildAlertSoundTables(); left out,
+-- they are the Quality of Life alert-sound catalog (just "None" while it is
 -- absent). A path is a sound file or a SoundKit id.
 -- Sound preview icon for every sound picker and play button. WoW Forever has no
 -- common-icon-sound atlases; its dropdown speaker stands in for both states.
@@ -222,13 +222,13 @@ end
 -- the whole card is the click). cards[i] = { icon, title, desc, onClick,
 -- accent, hero, iconSize, sizeAlso, pulse } -- accent { r, g, b } tints the icon
 -- (and a box's top edge), the theme accent when nil; iconSize (px) draws art
--- that fills more of its canvas smaller, centred in the same slot (the text
+-- that fills more of its canvas smaller, centered in the same slot (the text
 -- never moves). By default the cards are equal boxes side by side across
--- opts.width (a fraction of the content width, centred). opts.inline lays
+-- opts.width (a fraction of the content width, centered). opts.inline lays
 -- them out in ONE line instead: plain text buttons with a thin divider
 -- between items, each as wide as its text (sizeAlso { title, desc } also fits
 -- the other text a card can switch to), the texts shrinking together when the
--- line would not fit opts.width, centred; a hero card there is a button in
+-- line would not fit opts.width, centered; a hero card there is a button in
 -- the equal cards' boxed look. opts.footer (px, inline) leaves that much free
 -- under the line for the caller (a link). Returns the new y and the card
 -- buttons (in cards order); card:SetCardContent(icon, title, desc) swaps all
@@ -364,7 +364,7 @@ local function BuildInlineRow(parent, cursorY, cards, availW, fullW, footer)
         if not specInfo.accent then
             CUI.RegisterWidgetRefresh(function() PaintSpecIcon(cardFrame:IsMouseOver()) end)
         end
-        -- The labels' resting alpha is their text colour's (MakeFont), so the
+        -- The labels' resting alpha is their text color's (MakeFont), so the
         -- hover moves that alpha, never the region's: a leave puts back exactly
         -- the look a new card has.
         cardFrame:SetScript("OnEnter", function()
@@ -406,12 +406,12 @@ function CUI.BuildActionCardRow(parent, cursorY, cards, options)
         descA = 0.35,
         pad = 14,
     }
-    local leftX = CUI.CONTENT_PAD + math.floor((fullW - totalW) / 2)
+    local left = CUI.CONTENT_PAD + math.floor((fullW - totalW) / 2)
     local cardW = math.floor((totalW - CARD_GAP * (num - 1)) / num)
 
     local rowFrame = CreateFrame("Frame", nil, parent)
     Pix.Size(rowFrame, totalW, CARD_H)
-    Pix.Point(rowFrame, "TOPLEFT", parent, "TOPLEFT", leftX, cursorY)
+    Pix.Point(rowFrame, "TOPLEFT", parent, "TOPLEFT", left, cursorY)
 
     local built = {}
     for idx = 1, num do
@@ -492,7 +492,7 @@ function CUI.BuildActionCardRow(parent, cursorY, cards, options)
             pulse:SetShown(on and true or false)
         end
 
-        -- The title's resting alpha is its text colour's (as BuildInlineRow's).
+        -- The title's resting alpha is its text color's (as BuildInlineRow's).
         cardFrame:SetScript("OnEnter", function()
             backdrop:SetColorTexture(0.100, 0.110, 0.124, 0.50)
             brd:SetColor(1, 1, 1, BRD_A + 0.10)
@@ -633,7 +633,7 @@ function CUI.BuildModuleCard(parent, cursorY, W, tile, options)
     local dropdown = enabled and options.headerDD and options.headerDD(heading)
 
     local strip
-    -- The title's resting alpha is its text colour's (MakeFont), so the hover
+    -- The title's resting alpha is its text color's (MakeFont), so the hover
     -- moves that alpha: a leave puts back exactly the look a new card has.
     local function ApplyHeaderHover()
         hbg:SetColorTexture(1, 1, 1, 0.05)
@@ -1083,7 +1083,7 @@ function CUI.RestedIndicatorCfg()
     }
 end
 
--- Animated, Size, X / Y Offset; greyed while the indicator is off. Builds
+-- Animated, Size, X / Y Offset; grayed while the indicator is off. Builds
 -- nothing during the search pre-build.
 function CUI.BuildRestedIndicatorCog(regionFrame)
     if CUI._prebuilding then return end

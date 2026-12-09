@@ -101,7 +101,7 @@ local function BuildBarVisibilityLayout(parent, cursorY, context)
     -- key is read at the click, so it highlights the bar the selector shows.
     CUI.BuildSectionUnlockJump(heading, { key = SelectedKey })
 
-    -- A data bar under Blizzard's own data bars: the rows CUI cannot apply to it grey out.
+    -- A data bar under Blizzard's own data bars: the rows CUI cannot apply to it gray out.
     local _visBlizzDis
     local _VIS_BLIZZ_TIP = "This option does not work with Blizzard Bars. Please use Blizzard Edit Mode."
     if IsDataBar() then _visBlizzDis = function() return ABAR.db.profile.useBlizzardDataBars end end

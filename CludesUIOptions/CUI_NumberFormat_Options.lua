@@ -223,7 +223,7 @@ local function BuildTypeTabs(heading)
     })
 end
 
--- One column per preview value, centred on the header: the number small,
+-- One column per preview value, centered on the header: the number small,
 -- and the result in the accent under it. Returns the result strings.
 local function BuildPreview(heading, cursorY)
     local PP = CUI.PanelPP
@@ -313,7 +313,7 @@ local function BuildHeader(heading)
     cursorY = cursorY - 58
 
     -- Precision: its (i) names the modules the type covers and how it cuts.
-    -- The label is centred on the dropdown, and the (i) sits 3px lower to
+    -- The label is centered on the dropdown, and the (i) sits 3px lower to
     -- meet the label's optical middle.
     local precisionLabel, precisionDropdown = BuildHeaderSetting(heading, {
         label = TYPE_INFO[shownType].precision,

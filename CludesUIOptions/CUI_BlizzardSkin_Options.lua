@@ -100,7 +100,7 @@ CUI.AtOptionsLogin(function()
         if CUI._prebuilding then return end
         local Pix = CUI.PanelPP
         local apply = options and options.apply
-        local leftX, right = row._leftRegion, row._rightRegion
+        local left, right = row._leftRegion, row._rightRegion
         -- The offsets live in their own row below the style row (BorderOffsetCfgs); the cog
         -- keeps only Show Behind, so a surface without that option gets no cog at all.
         if allowBehind then
@@ -115,10 +115,10 @@ CUI.AtOptionsLogin(function()
                     end,
                 },
             }
-            CUI.BuildInlineCog(leftX, {
+            CUI.BuildInlineCog(left, {
                 title = "Border Options",
                 rows = popupRows,
-                anchorTo = leftX._control,
+                anchorTo = left._control,
                 disabled = disabledFn,
                 disabledTooltip = prefixText == "tooltip" and "Reskin Tooltip" or "Reskin Popups and Menus",
             })
@@ -199,7 +199,7 @@ CUI.AtOptionsLogin(function()
     -- compensated, each shrunk only when wider than its column. cols = { { show, title } };
     -- show(header, place) builds or re-hangs a sample, place(root) runs before its paint and
     -- place(root, w, h) after it. Titled columns sit side by side, tops on one line under a
-    -- small title (the Mythic+ Tools header previews' look); one untitled column centres.
+    -- small title (the Mythic+ Tools header previews' look); one untitled column centers.
     local PV_TITLE_H = 15
     local function SampleHeaderBuilder(cols)
         return function(headerText, hdrW)
@@ -590,7 +590,7 @@ CUI.AtOptionsLogin(function()
 
         -- The Move in Unlock Mode button on the tooltip's first section: its
         -- mover exists only while the fixed anchor is live (reskin on, Anchor
-        -- to Cursor off), so the button greys out as the Growth Direction row does.
+        -- to Cursor off), so the button grays out as the Growth Direction row does.
         CUI.BuildSectionUnlockJump(heading, {
             key = "CUI_TooltipAnchor",
             disabled = function()
@@ -1152,7 +1152,7 @@ CUI.AtOptionsLogin(function()
 
         if not CUI._prebuilding then
             local leftRegion = ttStripRow._leftRegion
-            -- Health strip texture dropdown: the shared bar catalogue behind a
+            -- Health strip texture dropdown: the shared bar catalog behind a
             -- "Blizzard" entry (the unset default). The triple lives on ns so the
             -- SharedMedia appender, which registers by table identity, gets the same
             -- tables on every build.
@@ -1410,7 +1410,7 @@ CUI.AtOptionsLogin(function()
                         set = function(val)
                             Account().widgetBarMinSize = val
                             -- Live: the seam re-reads and books one refresh; nil
-                            -- only while the reskin is off (cog greyed then).
+                            -- only while the reskin is off (cog grayed then).
                             if CUI._HUDWidgetSetMinSize then CUI._HUDWidgetSetMinSize() end
                         end,
                     },
@@ -1555,9 +1555,9 @@ CUI.AtOptionsLogin(function()
         -- choice is latched at load; a change reloads).
         local stock = mod.CharSheetStock()
         -- Blizz Default only: "Blizzard UI Color" (on unless turned off)
-        -- paints every stat category in Blizzard's yellow, so the colour
+        -- paints every stat category in Blizzard's yellow, so the color
         -- swatches stand down while it is on. On WoW Forever Blizz Default
-        -- keeps Blizzard's own stats list, colours included, so they always
+        -- keeps Blizzard's own stats list, colors included, so they always
         -- stand down.
         local function blizzColorsOn()
             return stock
@@ -1592,7 +1592,7 @@ CUI.AtOptionsLogin(function()
         -- Blizz Default keeps Blizzard's own character sheet with our stats
         -- section, slot text and socket strip: the gem icons and Icon Zoom
         -- are the CludesUI sheet's own, so Gems leaves the Item Details
-        -- list and Icon Zoom greys out there.
+        -- list and Icon Zoom grays out there.
         local function csGate(rowConf)
             if stock then
                 rowConf.disabled = function() return true end
@@ -1708,7 +1708,7 @@ CUI.AtOptionsLogin(function()
             end
             AddDisabledCover(coreRow1)
 
-            -- Socket Panel | Icon Zoom (greyed under Blizz Default). Both
+            -- Socket Panel | Icon Zoom (grayed under Blizz Default). Both
             -- looks show the socket strip: under Blizz Default it hangs below
             -- Blizzard's sheet in its tab art
             -- (CludesUIBlizzardSkin_SocketPanel.lua).
@@ -1756,7 +1756,7 @@ CUI.AtOptionsLogin(function()
             -- WoW Forever has no Mythic+, item level text, upgrade tracks or
             -- sockets: the track key shows each item's main and secondary stat
             -- (or its armor when it has none) and each weapon's damage per
-            -- second there. Icon Zoom greys out under Blizz Default.
+            -- second there. Icon Zoom grays out under Blizz Default.
             local statsRow
             statsRow, height = Widg:DualRow(parent, cursorY, {
                 type = "toggle",
@@ -1852,7 +1852,7 @@ CUI.AtOptionsLogin(function()
             SyncEnchantCog()
         end
 
-        -- Durability | Season Panel. The panel greys out with the sheet off;
+        -- Durability | Season Panel. The panel grays out with the sheet off;
         -- durability stays live either way. The panel is retail only.
         local seasonCfg
         if not CUI.IS_FOREVER then
@@ -1970,7 +1970,7 @@ CUI.AtOptionsLogin(function()
         ---------------------------------------------------------------------------
         -- The popup of same-slot items from an equipped slot. Item levels and
         -- stat letters enhance Blizzard's own flyout, so they stay live with the
-        -- sheet off; the slot arrows belong to the sheet and grey out with it.
+        -- sheet off; the slot arrows belong to the sheet and gray out with it.
         -- The sheet's own slot letters live under Item Details (Stat Letters,
         -- Tertiary Stats). All off unless turned on.
         _, height = WSCardSection(parent, "GEAR FLYOUT", cursorY)
@@ -2102,7 +2102,7 @@ CUI.AtOptionsLogin(function()
         cursorY = cursorY - height
         if not CUI._prebuilding then
             local leftRegion = sectionsRow._leftRegion
-            -- Each section's colour swatch sits on its row of the dropdown; dimmed while
+            -- Each section's color swatch sits on its row of the dropdown; dimmed while
             -- Blizzard UI Color applies or the section is unchecked.
             local itemList = {}
             for idx, sec in ipairs(STAT_SECTIONS) do
@@ -2442,7 +2442,7 @@ CUI.AtOptionsLogin(function()
     --  settings (CludesUIDB.friendsListCard through ns.FriendsCardGet / Set,
     --  in CludesUIBlizzardSkin_FriendsForever.lua). The switch follows the
     --  card's look until picked (on while the card is skinned, off under
-    --  Blizz Default); the tile settings grey out while neither the tiles on
+    --  Blizz Default); the tile settings gray out while neither the tiles on
     --  Blizzard's cards nor the custom list draws; auto-accept runs whatever
     --  the skin.
     ---------------------------------------------------------------------------
@@ -3100,7 +3100,7 @@ CUI.AtOptionsLogin(function()
         if CUI._WSkinRefreshStyles then CUI._WSkinRefreshStyles() end
     end
 
-    -- Single Modern color swatch left of the set-all dropdown, greyed and
+    -- Single Modern color swatch left of the set-all dropdown, grayed and
     -- blocked while isOff() (that dropdown is not on Modern). The picker
     -- carries the opacity slider; edits write the Modern preset directly, so
     -- windows already on Modern recolor immediately (no Apply to All).
@@ -3642,7 +3642,7 @@ CUI.AtOptionsLogin(function()
 
     -- A card's style as a dropdown row on another page (Action Bars' Menu,
     -- Bags & Rep Bars mirrors the Micro Menu and Bag Bar cards): the card's
-    -- own list, read and write, reload popup included, greyed while window
+    -- own list, read and write, reload popup included, grayed while window
     -- skins are off for the profile. nil for a card this client does not
     -- offer (the Bag Bar off WoW Forever).
     function CUI.WindowSkinStyleCfg(winKey, text, tooltip)
@@ -4683,7 +4683,7 @@ CUI.AtOptionsLogin(function()
 
             -- BuildInlineSwatches, not a hand-rolled BuildColorSwatch: it is the house form for
             -- a swatch riding on a control half. It anchors through PP.Point, registers the
-            -- swatch's refresh so a profile switch repaints it, and builds the greyed-out block
+            -- swatch's refresh so a profile switch repaints it, and builds the grayed-out block
             -- plus tooltip from opts.disabled.
             CUI.BuildInlineSwatches(fontBorderRow._leftRegion, {
                 {
@@ -4845,7 +4845,7 @@ CUI.AtOptionsLogin(function()
         }, { type = "label", text = "" })
         cursorY = cursorY - height
 
-        -- Colour and opacity are one swatch but two stored keys, so the write goes straight
+        -- Color and opacity are one swatch but two stored keys, so the write goes straight
         -- to the DB rather than through CBSetStyle.
         if not CUI._prebuilding then
             CUI.BuildInlineSwatches(bgRow._leftRegion, {
@@ -5112,7 +5112,7 @@ CUI.AtOptionsLogin(function()
                 setValue = EDR_SetRowThen("gap"),
             })
             cursorY = cursorY - height
-            -- Border Size: the CludesUI border and its colour on the
+            -- Border Size: the CludesUI border and its color on the
             -- CludesUI look; under Classic WoW UI the slot sizes the vanilla
             -- frame, as the Resource Bars' Border Size does; Blizzard Style's
             -- panel has no size to set.
@@ -5173,7 +5173,7 @@ CUI.AtOptionsLogin(function()
                 )
                 CUI.PanelPP.Point(colorSwatch, "RIGHT", control, "LEFT", -8, 0)
                 region._lastInline = colorSwatch
-                -- No border to colour at size 0: dimmed and blocked.
+                -- No border to color at size 0: dimmed and blocked.
                 local cover = CUI.NewSwatchBlocker(colorSwatch)
                 cover:SetScript(
                     "OnEnter",

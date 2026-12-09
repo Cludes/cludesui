@@ -474,7 +474,7 @@ CUI.AtOptionsLogin(function()
     -- keeps showing the old key -- which would make the "one source of truth"
     -- design only half-true in practice.
     --
-    -- Signature-guarded, and that guard is not an optimisation: UPDATE_BINDINGS
+    -- Signature-guarded, and that guard is not an optimization: UPDATE_BINDINGS
     -- fires on every override-binding registration anywhere in the suite (the
     -- palette's own UpdateBindings included), and dropping the whole options
     -- page cache on each of those would rebuild the visible page over and
@@ -604,7 +604,7 @@ CUI.AtOptionsLogin(function()
         elseif layout ~= "ARC" then
             -- A fan's extent is the length of the strip rather than a radius,
             -- so that is what has to be fitted. The preview windows exactly
-            -- like play now -- the centre plus the window each way (Visible
+            -- like play now -- the center plus the window each way (Visible
             -- Icons), the wheel scrolling the rest into view -- so the fit is
             -- measured over the drawn window, not the whole palette. The "+"
             -- sits off the strip's own line and costs the length nothing.
@@ -828,7 +828,7 @@ CUI.AtOptionsLogin(function()
         -- walks it (Blizzard_SpellBookCategory.lua:180-218).
         for line = 1, (C_SpellBook.GetNumSpellBookSkillLines() or 0) do
             local li = C_SpellBook.GetSpellBookSkillLineInfo(line)
-            -- offSpecID is set on the other specialisation's tabs; those spells
+            -- offSpecID is set on the other specialization's tabs; those spells
             -- are listed in the book but cannot be cast.
             if li and not li.shouldHide and not li.offSpecID then
                 for i = li.itemIndexOffset + 1, li.itemIndexOffset + li.numSpellBookItems do
@@ -1220,8 +1220,8 @@ CUI.AtOptionsLogin(function()
     -- so Markers holds two lists rather than one, and neither is long enough to
     -- scroll. See the subs field on its category below.
     local function MarkerAdder(result)
-        return function(kind, ident, nm)
-            local ent = { kind = kind, id = ident }
+        return function(kind, id, nm)
+            local ent = { kind = kind, id = id }
             local glyph, drawn = mod.SlotDisplay(ent)
             result[#result + 1] = { icon = glyph, name = nm or drawn, slot = ent }
         end
@@ -1748,18 +1748,18 @@ CUI.AtOptionsLogin(function()
         -- and reserving no space for it would put the first row under it.
         -- Views with no search box (category lists, noSearch categories)
         -- collapse the nav strip to the Back row alone.
-        local topY = PICK_HEAD_H
+        local top = PICK_HEAD_H
         if dropMenu.back:IsShown() then
-            topY = topY + (dropMenu.search:IsShown() and PICK_NAV_H or (PICK_ROW_H + 4))
+            top = top + (dropMenu.search:IsShown() and PICK_NAV_H or (PICK_ROW_H + 4))
         end
         dropMenu.scroll:ClearAllPoints()
-        dropMenu.scroll:SetPoint("TOPLEFT", dropMenu, "TOPLEFT", 1, -topY)
+        dropMenu.scroll:SetPoint("TOPLEFT", dropMenu, "TOPLEFT", 1, -top)
         dropMenu.scroll:SetPoint("RIGHT", dropMenu, "RIGHT", -1, 0)
         local listH = math.max(PICK_ROW_H, total * PICK_ROW_H)
         dropMenu.list:SetHeight(listH)
         local visH = math.min(listH, PICK_MAX_LIST)
         dropMenu.scroll:SetHeight(visH)
-        dropMenu:SetHeight(topY + visH + 4)
+        dropMenu:SetHeight(top + visH + 4)
         dropMenu.scroll:SetVerticalScroll(0)
         dropMenu:UpdateThumb()
     end
@@ -2814,8 +2814,8 @@ CUI.AtOptionsLogin(function()
         backdrop:SetAllPoints()
         backdrop:SetColorTexture(CUI.DD_BG_R, CUI.DD_BG_G, CUI.DD_BG_B, CUI.DD_BG_A)
         local brd = CUI.MakeRoundedBorder(button, 1, 1, 1, CUI.DD_BRD_A, backdrop)
-        -- The resting alpha is the text colour's, the channel the hover
-        -- colours below write, so a hover and leave land back on it.
+        -- The resting alpha is the text color's, the channel the hover
+        -- colors below write, so a hover and leave land back on it.
         local labelFS = CUI.MakeFont(button, 13, nil, 1, 1, 1, CUI.DD_TXT_A)
         labelFS:SetJustifyH("LEFT")
         labelFS:SetWordWrap(false)
@@ -3149,7 +3149,7 @@ CUI.AtOptionsLogin(function()
             InstallPreviewScripts()
 
             -- The editor strip windows and scrolls exactly like play: the
-            -- wheel walks the centre one entry per tick. A plain jump through
+            -- wheel walks the center one entry per tick. A plain jump through
             -- SetFanCenter -- the preview is insecure, and the fold in
             -- ApplyFanGeometry does the rest. Direction matches the live
             -- wheel snippet, Invert Scroll included.
@@ -3236,10 +3236,10 @@ CUI.AtOptionsLogin(function()
         previewHost._dim:SetShown(ProfileGet("enabled") ~= true)
         previewHost:Show()
         previewWheel:Layout(editingMenu)
-        -- A freshly laid out strip sits at its default centre, which is a
+        -- A freshly laid out strip sits at its default center, which is a
         -- position between entries rather than on one. Park it on the first
         -- slot so the preview opens looking like the strip in play does. Only a
-        -- SCROLLED strip has a centre at all: the grid and the pointer-steered
+        -- SCROLLED strip has a center at all: the grid and the pointer-steered
         -- fan draw every entry at a fixed position and select by proximity.
         if previewWheel:IsFan() and not previewWheel:IsGrid() and not previewWheel:IsHoverFan() then
             previewWheel:SetFanCenter(1)
@@ -3400,7 +3400,7 @@ CUI.AtOptionsLogin(function()
 
     -- The row below the preview: Assign to Spec, and with another menu to copy
     -- from (withCopy) the Apply All Settings From pair beside it, both pairs
-    -- centred as one line (the mini frames' Apply All Settings From + Copy Look
+    -- centered as one line (the mini frames' Apply All Settings From + Copy Look
     -- From row). Apply All Settings From lists the other menus and copies FROM
     -- the chosen one onto the edited menu after a confirm popup; its getValue
     -- always returns the placeholder so the dropdown stores nothing, and the
@@ -3461,7 +3461,7 @@ CUI.AtOptionsLogin(function()
             pairList[2] = { caption, fromDD }
         end
 
-        -- The pairs centred on the row as one line.
+        -- The pairs centered on the row as one line.
         local width = 0
         for n, pr in ipairs(pairList) do
             width = width + (n > 1 and BETWEEN or 0) + pr[1]:GetStringWidth() + LABEL_GAP + DROP_W
@@ -3886,7 +3886,7 @@ CUI.AtOptionsLogin(function()
                     order = orientOrder,
                 }, "fanOrientation", Or("HORIZONTAL")),
                 -- How much of the strip is drawn at all, shown as the whole
-                -- odd count (the centre and as many again each side) but
+                -- odd count (the center and as many again each side) but
                 -- stored as the each-side window, (total - 1) / 2, which is
                 -- what every window, hover and snippet test works from.
                 {
@@ -3974,7 +3974,7 @@ CUI.AtOptionsLogin(function()
                     },
                 })
             elseif layoutMode == "GRID" then
-                -- Lane hugs the block as a halo centred on the point nearest
+                -- Lane hugs the block as a halo centered on the point nearest
                 -- the entry that opens it, wrapping corners on a long run;
                 -- Halo uses the eight places around the entry itself with
                 -- the block faded behind. A value saved from the retired
@@ -4019,7 +4019,7 @@ CUI.AtOptionsLogin(function()
 
         -- Selection Color is three swatches, accent, custom and class, one
         -- more than the usual look pair: accent by default and read live,
-        -- custom holding a colour of its own, class read live from the
+        -- custom holding a color of its own, class read live from the
         -- player. One is lit at a time and class beats custom, the same
         -- order the module's SelectColor resolves them in. The left half is
         -- a label because the custom swatch is the picker; the search index
@@ -4090,8 +4090,8 @@ CUI.AtOptionsLogin(function()
             PPQ.Point(accentSwatch, "RIGHT", customSwatch, "LEFT", -8, 0)
             accentSwatch:SetScript("OnClick", guarded(pickAccent))
 
-            -- The player's class colour, read live like the accent. A click
-            -- only picks the mode: the class decides the colour, so there
+            -- The player's class color, read live like the accent. A click
+            -- only picks the mode: the class decides the color, so there
             -- is no picker behind it.
             local classSwatch, updateClass = Swatch(function()
                 local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[select(2, UnitClass("player"))]

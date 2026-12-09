@@ -629,7 +629,7 @@ function B.NewParam(key)
     return { key = key, value = d or "", no = false }
 end
 
--- Stance values in stance bar order, then each neighbouring pair.
+-- Stance values in stance bar order, then each neighboring pair.
 function B.Stances()
     local itemList = {
         { value = "", label = "any" },

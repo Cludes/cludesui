@@ -462,7 +462,7 @@ end
 
 -- Every glow control as BuildCogPopup rows, for sites whose whole glow setting
 -- lives inside a cog: style dropdown, Default/Custom/Class swatches, pixel rows.
--- hidePixel: the Pixel Glow rows are left out, not greyed, while another style
+-- hidePixel: the Pixel Glow rows are left out, not grayed, while another style
 -- is picked (row.hidden: the popup swaps its rows as the style changes).
 function GlowOpts.PopupRows(desc, styleLabel, hidePixel)
     local values, sequence = GlowOpts.StyleValues(desc)
@@ -901,7 +901,7 @@ end
 --  BuildIconEffects: the ICON EFFECTS sections of the aura managers (Raid
 --  Frames' Debuff Manager, Player Aura Bars): one section per entry of
 --  opts.entries, each a Filters dropdown, an Icon Glow, a Border (with its
---  colour) and a Size, with a delete X on its title, then an "Add Icon
+--  color) and a Size, with a delete X on its title, then an "Add Icon
 --  Effects Per-Filter" link. opts: entries, apply() (after a change),
 --  addEntry() (appends an empty entry), filters(region, entry) (builds the
 --  Filters dropdown), borderCfg(entry) (optional: a Border row to use instead
@@ -1284,7 +1284,7 @@ end
 -------------------------------------------------------------------------------
 --  BuildFilterSpellList: the spell checklist of the aura managers' filter
 --  editors. lead is a list of { title, ids } groups drawn first, then one
---  class-coloured group per token of classOrder that byClass holds ids for;
+--  class-colored group per token of classOrder that byClass holds ids for;
 --  empty groups are skipped. opts: spells (id -> on), label(id) (the spell's
 --  name, or nil), removable(id), set(id, value) (writes and applies a toggle,
 --  or a removal with nil), rebuild() (after a removal), emptyText, accent.

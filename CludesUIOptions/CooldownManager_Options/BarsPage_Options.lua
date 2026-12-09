@@ -2035,16 +2035,16 @@ local function BuildCDMBarsPage(page, parent, yOffset)
             local KD = CUI.KickData
             local resolve = mod.ResolveCastableInterrupt
             if KD and KD.INTERRUPTS and resolve then
-                for ident, keyName in pairs(KD.INTERRUPTS) do
+                for spellID, keyName in pairs(KD.INTERRUPTS) do
                     -- True kicks only: `tracked = false` marks spells that merely
                     -- also interrupt (Avenger's Shield), same rule as the Kick Tracker.
-                    local castable = keyName.tracked ~= false and resolve(ident)
+                    local castable = keyName.tracked ~= false and resolve(spellID)
                     if castable then
-                        local details = C_Spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(ident)
-                        local name = (details and details.name) or ("Spell " .. ident)
+                        local details = C_Spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(spellID)
+                        local name = (details and details.name) or ("Spell " .. spellID)
                         if not seenName[name] then
                             seenName[name] = true
-                            kicks[#kicks + 1] = { key = tostring(ident), name = name }
+                            kicks[#kicks + 1] = { key = tostring(spellID), name = name }
                         end
                     end
                 end
@@ -2379,7 +2379,7 @@ local function BuildCDMBarsPage(page, parent, yOffset)
     local scaleAnimRow
     if buffGlowBar then
         -- Row 1: Always Show Buffs (native buff bars only) | Icon Scale.
-        -- Per-bar now: shows a greyed placeholder icon for each inactive
+        -- Per-bar now: shows a grayed placeholder icon for each inactive
         -- tracked buff. No edit-mode change, no reload. custom_buff bars
         -- draw their own always-on icons, so the toggle is hidden there.
         local row1Left

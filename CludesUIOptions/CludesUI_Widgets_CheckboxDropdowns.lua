@@ -36,8 +36,8 @@ end
 -- re-evaluates live. A long warnText wraps at WARN_WRAP px. opts.onDismiss:
 -- advice the reader may wave off for good (the Kick Tracker's marker
 -- warning): a button in the bubble's own dress sits beside it, the
--- pair centred over the control, and a click runs it and re-reads; the
--- caller's hasContentFn honours the flag it keeps.
+-- pair centered over the control, and a click runs it and re-reads; the
+-- caller's hasContentFn honors the flag it keeps.
 local WARN_WRAP = 300 -- px of text a warning bubble holds on one line
 local WARN_GAP = 4 -- px between the bubble and its dismiss button
 local DISMISS_MAX = 22 -- px the dismiss button grows to beside a wrapped bubble
@@ -162,7 +162,7 @@ end
 --  checked rows (a long list of names, such as characters); "All" and the
 --  empty label stay.
 --  opts.disabled (fn) + disabledTooltip/rawTooltip/requireState (as
---  ResolveDisabledTip): greyed and click-blocked while it answers true, the
+--  ResolveDisabledTip): grayed and click-blocked while it answers true, the
 --  reason on hover, re-checked with the page's widgets.
 --  Returns: ddBtn, refreshFn. refreshFn(true) also reads a dynamic items list
 --  again while the menu is closed, for a change made outside the menu.
@@ -828,10 +828,10 @@ function CUI.BuildVisOptsCBDropdown(
                 -- untouched. item.showLockedFn dims the show lane; while it is locked, row clicks
                 -- fall through to the hide lane (broad "All" modes already show everything).
                 local negBox, negBrd, negChk = row._negBox, row._negBrd, row._negChk
-                -- Opt-in colour swatch (item.swatch = { get = fn -> r, g, b, a, set = fn(r, g, b, a),
+                -- Opt-in color swatch (item.swatch = { get = fn -> r, g, b, a, set = fn(r, g, b, a),
                 -- hasAlpha, disabled = fn, disabledTooltip (+ rawTooltip / requireState, as
                 -- ResolveDisabledTip) }): its own button at the row's right edge, so a click
-                -- opens the colour picker and never toggles the row. While disabled it dims
+                -- opens the color picker and never toggles the row. While disabled it dims
                 -- and a blocker takes its clicks and explains the requirement.
                 local sw, swUpdate, swBlock = row._sw, row._swUpdate, row._swBlock
                 if sw then row._swSpec = entry.swatch end
@@ -942,7 +942,7 @@ function CUI.BuildVisOptsCBDropdown(
                     -- with no popup marker) holds focus, so an override session never sees
                     -- the write when it happens. ddBtn's parent carries the row's
                     -- _captureCfg, so the slot is attributed exactly. Opt-in: every other
-                    -- checklist keeps the behaviour it has always had.
+                    -- checklist keeps the behavior it has always had.
                     if options.notifyWrites then CUI._NotifySettingWrite(dropdownBtn, snap) end
                     SyncCaption()
                     -- Refresh checkbox visuals + dynamic action labels, so items whose checked state depends on others (e.g. "Always" in crosshair) update live. Locked visuals refresh too, so rows whose lockedFn depends on the current selection never show a stale gray/active state.
@@ -1061,14 +1061,14 @@ function CUI.BuildVisOptsCBDropdown(
                         Pix.CreateBorder(seal, 0.9, 0.2, 0.2, 0.9, 1, "OVERLAY", 7)
                     end
                     -- Caption on the block's top edge rather than across its middle: the wash
-                    -- is deliberately faint, so a centred label would land on readable rows.
+                    -- is deliberately faint, so a centered label would land on readable rows.
                     local sealLbl = seal:CreateFontString(nil, "OVERLAY", nil, 7)
                     sealLbl:SetFont(fontFile, 11, "")
                     sealLbl:SetTextColor(1, 0.35, 0.35, 1)
                     sealLbl:SetPoint("TOPRIGHT", seal, "TOPRIGHT", -6, -5)
                     sealLbl:SetText(CUI.L("Not overridable"))
                     -- The section header's divider line runs straight THROUGH the caption at
-                    -- this height. A plate in the menu's own background colour cuts the line
+                    -- this height. A plate in the menu's own background color cuts the line
                     -- for the width of the text: the seal sits at a higher frame level than
                     -- the header, so anything it draws covers that line.
                     local backing = seal:CreateTexture(nil, "ARTWORK", nil, 6)
@@ -1297,7 +1297,7 @@ function CUI.BuildVisOptsCBDropdown(
         -- Track the open menu globally so popup outside-click watchers don't treat clicks on rows that extend below the popup as a dismissing outside click.
         CUI._openDropdownMenu = dropMenu
         dropMenu:SetScript("OnUpdate", function(self)
-            -- Close when left-clicking outside the menu and button. The shared colour
+            -- Close when left-clicking outside the menu and button. The shared color
             -- picker is a separate popup a row swatch opens: working in it keeps the menu.
             local cp = CUI._colorPickerPopup
             if
@@ -2324,8 +2324,8 @@ function CUI.BuildSliderDropdown(parentFrame, ddW, fLevel, itemList, options)
             end
             -- The button scrolled out of the page's visible area.
             if inScroll then
-                local topY, bot, b = sf:GetTop(), sf:GetBottom(), dropdownBtn:GetBottom()
-                if topY and bot and b and (b < bot or b > topY) then self:Hide() end
+                local top, bot, b = sf:GetTop(), sf:GetBottom(), dropdownBtn:GetBottom()
+                if top and bot and b and (b < bot or b > top) then self:Hide() end
             end
         end)
         if CUI.PadCursorShown() then CUI.PadFocus(dropMenu) end

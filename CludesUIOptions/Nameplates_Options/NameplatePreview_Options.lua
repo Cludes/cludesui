@@ -44,9 +44,9 @@ end
 -- them out one after another in its order (<pos>SlotOrder),
 -- <pos>SlotElementSpacing apart (unset: the first aura row's gap in that order,
 -- else the global aura spacing). The first shown element keeps the spot the
--- refresh gave it (at Top and Bottom the first aura row, which stays centred:
+-- refresh gave it (at Top and Bottom the first aura row, which stays centered:
 -- the elements before it in the order hang off its left edge); each later one
--- hangs off the one before it, keeping its own height (an icon centred on the
+-- hangs off the one before it, keeping its own height (an icon centered on the
 -- bar, a row on the bar's bottom). A chained aura row is laid out icon by icon
 -- from its pinned end. Fills cx.sideEnd[side] with a side chain's outermost
 -- element that meets the target arrows' span ({ frame, y, h }: the frame, its
@@ -76,12 +76,12 @@ local function ChainPreview(midX)
     for _, place in ipairs(CHAIN_POS) do
         -- The slot's members in its order.
         local members, seen = {}, {}
-        local function take(ident)
-            if seen[ident] then return end
-            seen[ident] = true
-            local r, ic = midX.rows[ident], midX.icons[ident]
+        local function take(id)
+            if seen[id] then return end
+            seen[id] = true
+            local r, ic = midX.rows[id], midX.icons[id]
             local at = (r and r.slot) or (ic and ic.slot) or "none"
-            if at == place then members[#members + 1] = ident end
+            if at == place then members[#members + 1] = id end
         end
         local source = DbValue(place .. "SlotOrder")
         if type(source) == "string" then
@@ -102,8 +102,8 @@ local function ChainPreview(midX)
             -- with the bottom edge its own placement gives it over the slot's reference.
             local isShown = {}
             for i = 1, #members do
-                local ident = members[i]
-                local r = midX.rows[ident]
+                local id = members[i]
+                local r = midX.rows[id]
                 if r then
                     local base = 0
                     if side then
@@ -111,12 +111,12 @@ local function ChainPreview(midX)
                     elseif corner then
                         base = midX.debuffY + yOff
                     end
-                    isShown[#isShown + 1] = { id = ident, row = r, base = base }
+                    isShown[#isShown + 1] = { id = id, row = r, base = base }
                 else
-                    local ic = midX.icons[ident]
+                    local ic = midX.icons[id]
                     local frame = ic.frame
                     -- Rare/Quest + Faction with no mark: the badge stands in for the pair.
-                    if ident == "class" and not frame:IsShown() and midX.classFaction then
+                    if id == "class" and not frame:IsShown() and midX.classFaction then
                         frame = midX.factionFrame
                     end
                     if frame:IsShown() then
@@ -124,9 +124,9 @@ local function ChainPreview(midX)
                         if side then
                             base = yOff + barH / 2 - ic.sz / 2
                         elseif corner then
-                            base = ((ident == "raidmarker") and 0 or 2) + yOff
+                            base = ((id == "raidmarker") and 0 or 2) + yOff
                         end
-                        isShown[#isShown + 1] = { id = ident, frame = frame, sz = ic.sz, base = base }
+                        isShown[#isShown + 1] = { id = id, frame = frame, sz = ic.sz, base = base }
                     end
                 end
             end
@@ -242,10 +242,10 @@ local function ChainPreview(midX)
     end
 end
 
--- Core Text slot colours by the slot's Text Coloring mode. The preview is a
+-- Core Text slot colors by the slot's Text Coloring mode. The preview is a
 -- hostile NPC at the player's level: Hostility / Class shows the Hostile name
--- colour, Level Difficulty that level's difficulty colour (friendly levels
--- included, as the player stands in for the mob), Custom the slot colour.
+-- color, Level Difficulty that level's difficulty color (friendly levels
+-- included, as the player stands in for the mob), Custom the slot color.
 -- File level, so the custom text popup (DisplayLayout_Options.lua) shares it
 -- without holding a preview build. PV_LVL_COLOR is reused by every level read.
 local PV_LVL_COLOR = { r = 1, g = 1, b = 1 }
@@ -521,12 +521,12 @@ local function BuildNameplatePreview(parent, parentW)
         UnsnapAfter(br)
         -- Edges: sample the center column/row with half-texel width
         local H = 0.042
-        local topY = Mk()
-        Pix.Height(topY, BORDER_CORNER)
-        Pix.Point(topY, "TOPLEFT", tl, "TOPRIGHT", 0, 0)
-        Pix.Point(topY, "TOPRIGHT", tr, "TOPLEFT", 0, 0)
-        topY:SetTexCoord(0.5 - H, 0.5 + H, T, 0.5)
-        UnsnapAfter(topY)
+        local topEdge = Mk()
+        Pix.Height(topEdge, BORDER_CORNER)
+        Pix.Point(topEdge, "TOPLEFT", tl, "TOPRIGHT", 0, 0)
+        Pix.Point(topEdge, "TOPRIGHT", tr, "TOPLEFT", 0, 0)
+        topEdge:SetTexCoord(0.5 - H, 0.5 + H, T, 0.5)
+        UnsnapAfter(topEdge)
         local bot = Mk()
         Pix.Height(bot, BORDER_CORNER)
         Pix.Point(bot, "BOTTOMLEFT", bl, "BOTTOMRIGHT", 0, 0)
@@ -546,7 +546,7 @@ local function BuildNameplatePreview(parent, parentW)
         rgt:SetTexCoord(0.5, 1 - T, 0.5 - H, 0.5 + H)
         UnsnapAfter(rgt)
         f._corners = { tl, tr, bl, br }
-        f._hEdges = { topY, bot }
+        f._hEdges = { topEdge, bot }
         f._vEdges = { lft, rgt }
         function f:ApplySize(sz)
             for _, c in ipairs(self._corners) do
@@ -632,10 +632,10 @@ local function BuildNameplatePreview(parent, parentW)
         local br = Mk({ 1 - GM, 1, 1 - GM, 1 })
         Pix.Size(br, GC, GC)
         br:SetPoint("BOTTOMRIGHT")
-        local topY = Mk({ GM, 1 - GM, 0, GM })
-        Pix.Height(topY, GC)
-        topY:SetPoint("TOPLEFT", tl, "TOPRIGHT")
-        topY:SetPoint("TOPRIGHT", tr, "TOPLEFT")
+        local topEdge = Mk({ GM, 1 - GM, 0, GM })
+        Pix.Height(topEdge, GC)
+        topEdge:SetPoint("TOPLEFT", tl, "TOPRIGHT")
+        topEdge:SetPoint("TOPRIGHT", tr, "TOPLEFT")
         local bot = Mk({ GM, 1 - GM, 1 - GM, 1 })
         Pix.Height(bot, GC)
         bot:SetPoint("BOTTOMLEFT", bl, "BOTTOMRIGHT")
@@ -717,7 +717,7 @@ local function BuildNameplatePreview(parent, parentW)
     healthNumber:SetText(hpNumStr)
     healthNumber:Hide()
 
-    -- Standalone level FontString mirrors the live plate's levelText; the player's level stands in for the mob level. Plain text: its colour comes from the slot's Text Coloring mode (previewGlow.slotColor).
+    -- Standalone level FontString mirrors the live plate's levelText; the player's level stands in for the mob level. Plain text: its color comes from the slot's Text Coloring mode (previewGlow.slotColor).
     local lvlText = healthTextFrame:CreateFontString(nil, "OVERLAY")
     SetPVFont(lvlText, FONT_PATH, 10, GetNPOptOutline())
     lvlText:SetPoint("CENTER", healthBar, "CENTER", 0, 0)
@@ -750,8 +750,8 @@ local function BuildNameplatePreview(parent, parentW)
     popFrame._totSample = function(slotKey)
         return mod.NP_FormatName(CludesUI.WithSurname(UnitName("player")) or "", slotKey)
     end
-    -- Its colour: in Class mode the player's class colour (the sample target),
-    -- else the slot colour passed in.
+    -- Its color: in Class mode the player's class color (the sample target),
+    -- else the slot color passed in.
     popFrame._totSampleColor = function(slotKey, red, green, blue)
         if slotKey and mod.NP_SlotColorMode(slotKey, DB()) == "class" then
             local _, classTok = UnitClass("player")
@@ -1210,7 +1210,7 @@ local function BuildNameplatePreview(parent, parentW)
             dirInboard
     end
 
-    -- Shows the real offset centred on centerX (pf coordinates) beside the
+    -- Shows the real offset centered on centerX (pf coordinates) beside the
     -- clamped pips, with the arrow just left of the number pointing the way the
     -- offset continues.
     function PipKit.ShowBadge(edgeInboard, dirInboard, centerX, realOff)
@@ -1313,30 +1313,30 @@ local function BuildNameplatePreview(parent, parentW)
         { icon = 118699, text = "3", frac = 0.70 }, -- Fear
     }
     for i = 1, PREVIEW.CC_COUNT do
-        local castFrame = CreateFrame("Frame", nil, popFrame)
-        castFrame:SetSize(24, 24)
-        castFrame:SetFrameLevel(healthBar:GetFrameLevel() + 9)
-        AddBorder(castFrame)
-        castFrame.icon = castFrame:CreateTexture(nil, "ARTWORK")
-        UnsnapTex(castFrame.icon)
-        castFrame.icon:SetPoint("TOPLEFT", castFrame, "TOPLEFT", px, -px)
-        castFrame.icon:SetPoint("BOTTOMRIGHT", castFrame, "BOTTOMRIGHT", -px, px)
-        castFrame.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-        castFrame.icon:SetTexture(ccData[i].icon)
-        _insetIcons[#_insetIcons + 1] = { tex = castFrame.icon, parent = castFrame, kind = "ccs" }
-        local cfTextFrame = CreateFrame("Frame", nil, castFrame)
+        local castPreview = CreateFrame("Frame", nil, popFrame)
+        castPreview:SetSize(24, 24)
+        castPreview:SetFrameLevel(healthBar:GetFrameLevel() + 9)
+        AddBorder(castPreview)
+        castPreview.icon = castPreview:CreateTexture(nil, "ARTWORK")
+        UnsnapTex(castPreview.icon)
+        castPreview.icon:SetPoint("TOPLEFT", castPreview, "TOPLEFT", px, -px)
+        castPreview.icon:SetPoint("BOTTOMRIGHT", castPreview, "BOTTOMRIGHT", -px, px)
+        castPreview.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        castPreview.icon:SetTexture(ccData[i].icon)
+        _insetIcons[#_insetIcons + 1] = { tex = castPreview.icon, parent = castPreview, kind = "ccs" }
+        local cfTextFrame = CreateFrame("Frame", nil, castPreview)
         cfTextFrame:SetAllPoints()
-        cfTextFrame:SetFrameLevel(castFrame:GetFrameLevel() + 2)
-        castFrame.durationText = cfTextFrame:CreateFontString(nil, "OVERLAY")
-        castFrame.durationText:SetFont(FONT_PATH, 12, CludesUI.SlugFlag("OUTLINE, SLUG"))
-        castFrame.durationText:SetPoint("CENTER", castFrame, "CENTER", 0, 0)
-        castFrame.durationText:SetText(ccData[i].text)
-        ccs[i] = castFrame
+        cfTextFrame:SetFrameLevel(castPreview:GetFrameLevel() + 2)
+        castPreview.durationText = cfTextFrame:CreateFontString(nil, "OVERLAY")
+        castPreview.durationText:SetFont(FONT_PATH, 12, CludesUI.SlugFlag("OUTLINE, SLUG"))
+        castPreview.durationText:SetPoint("CENTER", castPreview, "CENTER", 0, 0)
+        castPreview.durationText:SetText(ccData[i].text)
+        ccs[i] = castPreview
     end
 
     -- Icon Borders cog (Custom Border on Aura Icons / on Spell Icon), as the live plates
     -- draw them: an owned border child over the icon in place of its 1px edges, the aura
-    -- icon inset at 0, the plate's custom border style, size (exact px included), colour
+    -- icon inset at 0, the plate's custom border style, size (exact px included), color
     -- and offsets. Update calls it after the 1px edge and inset refreshes and the cast
     -- icon layout, and it overrides them only where a custom icon border draws. Stashed on
     -- previewGlow (already an Update upvalue) so Update gains no upvalue.
@@ -1345,7 +1345,7 @@ local function BuildNameplatePreview(parent, parentW)
         local sTex, sPath, sSz, sPx, sR, sG, sB, sA, sOX, sOY, sSX, sSY, sMult
         -- One icon, built once. ApplyBorderStyle runs only when an input it draws from
         -- changed since this icon's last paint: texture key and its resolved file, size
-        -- step, exact px, colour and alpha, offsets, shifts, the pixel grid, the icon's
+        -- step, exact px, color and alpha, offsets, shifts, the pixel grid, the icon's
         -- effective scale (the anchor snap), its frame level, or its shown state. The
         -- 1px edges and the inset are reset by every Update pass, so they are overridden
         -- on every pass.
@@ -1454,7 +1454,7 @@ local function BuildNameplatePreview(parent, parentW)
             end
         end
     end
-    -- Core Text slot colours (file level, shared with the custom text popup).
+    -- Core Text slot colors (file level, shared with the custom text popup).
     glowPreview.slotColor = mod.NPO_PreviewSlotColor
 
     -- Cached position values for the health bar anchor (see health block).
@@ -1897,7 +1897,7 @@ local function BuildNameplatePreview(parent, parentW)
         if glowPreview.forever then castIconRightPush = castIconRightPush + mod.NP_ForeverSide() end
         -- The full-size icon pushes an element beside it only where their spans
         -- meet, as live during a cast (ns.NP_FullIconPush; the preview always
-        -- shows its cast bar): the element centres on the bar plus y, sz tall.
+        -- shows its cast bar): the element centers on the bar plus y, sz tall.
         local function FullPush(side, cursorY, sz)
             if glowPreview.classic or not (showIcon and fullSize) or (side == "right") ~= onRight then
                 return 0
@@ -2339,7 +2339,7 @@ local function BuildNameplatePreview(parent, parentW)
                 fontStr:SetTextColor(cr, cg, checkBtn, 1)
                 fontStr:Show()
             end
-            -- Per-slot Width % + Wrap mirrors runtime. At 100% (default) the FontString stays UNCONSTRAINED (SetWidth 0): a width box on a single-point-anchored FontString ignores SetJustifyH and drifts to centre, so only impose one below 100%.
+            -- Per-slot Width % + Wrap mirrors runtime. At 100% (default) the FontString stays UNCONSTRAINED (SetWidth 0): a width box on a single-point-anchored FontString ignores SetJustifyH and drifts to center, so only impose one below 100%.
             local hfs = (part == "custom") and popFrame._customFS[slotKey]
                 or (part == "healthNumber") and healthNumber
                 or (part == "level") and lvlText
@@ -2435,7 +2435,7 @@ local function BuildNameplatePreview(parent, parentW)
             local hwpct = (slotKey and DbValue(slotKey .. "WidthPct")) or 100
             local hw = 0
             if namesUnit then
-                -- Centred between the Top Left / Top Right texts, as live.
+                -- Centered between the Top Left / Top Right texts, as live.
                 hw = math.max(
                     (
                         barW
@@ -2561,7 +2561,7 @@ local function BuildNameplatePreview(parent, parentW)
                 4 + nameYOff + cpPush + topYOff
             )
             nameText:SetJustifyH("CENTER")
-            -- Centred between the Top Left / Top Right texts, as live.
+            -- Centered between the Top Left / Top Right texts, as live.
             local nameW = barW
                 - pvNameMarkerReserve
                 - 2
@@ -2769,7 +2769,7 @@ local function BuildNameplatePreview(parent, parentW)
                 end
             end
         end
-        -- Preview sample for whichever name-family variant is slotted (player level stands in for mob level), run after slot branches so text re-flows under the new justify (SetJustifyH alone won't re-flow it). The name slot's key carries its Level | Name part colours.
+        -- Preview sample for whichever name-family variant is slotted (player level stands in for mob level), run after slot branches so text re-flows under the new justify (SetJustifyH alone won't re-flow it). The name slot's key carries its Level | Name part colors.
         mod.SetNameElementText(
             nameText,
             (mod.IsNameElement(slotTop) and slotTop)
@@ -3262,7 +3262,7 @@ local function BuildNameplatePreview(parent, parentW)
         end
 
         -- Position target arrows OUTSIDE the side elements they meet (mirror live
-        -- PositionArrowsOutsideAuras): they centre on the bar, arrowH tall, and an
+        -- PositionArrowsOutsideAuras): they center on the bar, arrowH tall, and an
         -- element its slot's Y offset moved above or below them is passed over.
         if showArrows then
             arrowList.left:ClearAllPoints()
@@ -3271,7 +3271,7 @@ local function BuildNameplatePreview(parent, parentW)
             -- The cast icon (and Classic WoW UI's border) on the arrows' own span.
             local leftExtent = castIconLeftPush + FullPush("left", 0, arrowH)
             local rightExtent = castIconRightPush + FullPush("right", 0, arrowH)
-            -- One element on `side`, centred on the bar plus y, sz tall, reaching
+            -- One element on `side`, centered on the bar plus y, sz tall, reaching
             -- `reach` past the bar's edge.
             local function add(side, cursorY, sz, reach)
                 if math.abs(cursorY) >= (sz + arrowH) / 2 then return end
@@ -3344,7 +3344,7 @@ local function BuildNameplatePreview(parent, parentW)
                 )
             end
             -- A side chain's outermost element is hugged at its outer bottom corner,
-            -- the arrow centred on the bar, as live.
+            -- the arrow centered on the bar, as live.
             local chainEnd = optionState._pvChain.sideEnd
             if chainEnd.left then
                 arrowList.left:SetPoint(

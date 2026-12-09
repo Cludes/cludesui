@@ -41,7 +41,7 @@ local KNOWN = {
 -- Target).
 local ADD_ORDER = { "enemyName", "healthPercent", "level", "healthNumber", "targetOfTarget" }
 -- Keys a moved text takes along: as saved (MOVE_RAW), and as the difference
--- from each position's default (MOVE_OFFSETS). Its Size and colour mode go
+-- from each position's default (MOVE_OFFSETS). Its Size and color mode go
 -- along through MoveText too.
 local MOVE_RAW = {
     "Strata",
@@ -124,8 +124,8 @@ end
 function mod.NPO_EditCustomText(slotKey, onSave)
     local environ = mod._NPO_OptEnv
     local key = slotKey .. "CustomFormat"
-    -- The slot's colour as the nameplate preview paints it (Text Coloring mode),
-    -- copied: the level colour is a reused table.
+    -- The slot's color as the nameplate preview paints it (Text Coloring mode),
+    -- copied: the level color is a reused table.
     local color = mod.NPO_PreviewSlotColor(slotKey)
     CludesUI.TextTags.EditPopup({
         cat = mod.NP_TextTags,
@@ -151,7 +151,7 @@ end
 function mod.NPO_TextSlotShown(slotKey) return KNOWN[mod._NPO_OptEnv.DBVal(slotKey)] == true end
 
 -- The texts' structure: each position's element and, for a shown text, its
--- colour mode (which decides its Core Text Coloring controls). Taken at each
+-- color mode (which decides its Core Text Coloring controls). Taken at each
 -- page build; a cached Display page whose structure changed behind it is
 -- rebuilt on restore (CUI_Nameplates_Options.lua, onPageCacheRestore).
 function mod.NPO_TextStructureFP()
@@ -342,7 +342,7 @@ local function BuildDisplayLayout(parent, cursorY, context)
             ),
         })
     end
-    -- Inline cog on the Border region: opt-in "Wrap Around Castbar" (beside the control; the colour swatch sits left of it); dimmed only for "None" mode (wrap applies to both Basic and Custom).
+    -- Inline cog on the Border region: opt-in "Wrap Around Castbar" (beside the control; the color swatch sits left of it); dimmed only for "None" mode (wrap applies to both Basic and Custom).
     if not CludesUI._prebuilding then
         local leftRegion = borderStyleRow._leftRegion
         local function wrapCogOff()
@@ -579,7 +579,7 @@ local function BuildDisplayLayout(parent, cursorY, context)
             CludesUI.BlizzStyle.Gate(
                 "nameplates",
                 CludesUI.BorderPxSliderCfg({
-                    -- Narrower track: the slot also carries the colour swatch and the Icon Borders cog.
+                    -- Narrower track: the slot also carries the color swatch and the Icon Borders cog.
                     text = "Custom Border Size",
                     trackWidth = 120,
                     getStep = function() return DbValue("customBorderSize") or defaultSet.customBorderSize end,
@@ -696,7 +696,7 @@ local function BuildDisplayLayout(parent, cursorY, context)
             })
         end
 
-        -- "Icon Borders" cog on the Custom Border Size region, beside the control (the colour
+        -- "Icon Borders" cog on the Custom Border Size region, beside the control (the color
         -- swatch below chains left of it): the custom border on the aura icons and on the
         -- cast spell icon. A cog, not a row: both are niche, and the whole block exists
         -- only while Border = Custom. The if-body scopes its locals (builder budget).
@@ -1061,7 +1061,7 @@ local function BuildDisplayLayout(parent, cursorY, context)
         })
     )
     cursorY = cursorY - height
-    -- Textured Background cogs on the two texture dropdowns, greyed while
+    -- Textured Background cogs on the two texture dropdowns, grayed while
     -- Blizzard Style draws its stock backgrounds (as Global Settings > Textures).
     if not CludesUI._prebuilding then
         local function TexBgApply()
@@ -2218,9 +2218,9 @@ local function BuildDisplayLayout(parent, cursorY, context)
             excludePrompt = CludesUI.L("Enter the spell ID to exclude from nameplates."),
             includeMine = { anyGet = AnyMap },
             -- Fresh adds default to Only My Casts; a spell migrating to the exclude list drops any stale flag.
-            onAdd = function(ident)
+            onAdd = function(spellID)
                 local am = AnyMap()
-                if am then am[ident] = nil end
+                if am then am[spellID] = nil end
             end,
             onChanged = Reload,
             showAll = (kind == "debuffs") and {
@@ -3096,7 +3096,7 @@ local function BuildDisplayLayout(parent, cursorY, context)
             if not FontStringUsed(mod.NP_ElementFSKey(el)) then return el end
         end
     end
-    -- Why Add Text Slot is greyed (nil while a text can be added).
+    -- Why Add Text Slot is grayed (nil while a text can be added).
     local function AddBlocked()
         local full = true
         for idx = 1, #POS_ORDER do
@@ -3122,7 +3122,7 @@ local function BuildDisplayLayout(parent, cursorY, context)
 
     -- Moves the text at S to the free position T with its look: its element,
     -- its effective Size, its offsets (the tweak from S's default, added to
-    -- T's default), the MOVE_RAW keys as saved and its colour mode (saved only
+    -- T's default), the MOVE_RAW keys as saved and its color mode (saved only
     -- when T would derive another, as the coloring dropdown does). T's old
     -- keys are replaced; S keeps its other keys, unused. A cell gone stale
     -- since its menu opened only resyncs the page.
@@ -3175,8 +3175,8 @@ local function BuildDisplayLayout(parent, cursorY, context)
         end
     end
     -- A text's position menu: its own position selected (picking it does
-    -- nothing), a taken one greyed, Left / Right greyed by the rule above;
-    -- every item greyed on a cell gone stale.
+    -- nothing), a taken one grayed, Left / Right grayed by the rule above;
+    -- every item grayed on a cell gone stale.
     local function MoveDisabled(S)
         return function(val)
             if not IsAssigned(S) then return true end

@@ -205,8 +205,8 @@ local function BuildUpgradeCalcPage(page, parent, yOffset)
             rightRegion:GetFrameLevel() + 2,
             CREST_TRACK_ITEMS,
             function(keyName)
-                local castFrame = CalcAddonDB().crestFilter
-                return castFrame == nil or castFrame[keyName] ~= false
+                local crestFilter = CalcAddonDB().crestFilter
+                return crestFilter == nil or crestFilter[keyName] ~= false
             end,
             function(keyName, val)
                 local saved = CalcAddonDB()

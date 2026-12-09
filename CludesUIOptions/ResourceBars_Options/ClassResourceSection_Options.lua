@@ -12,8 +12,8 @@ if not mod then return end -- module disabled: no options page
 local CreateFrame = CludesUI._Pool.CreateFrame
 
 -- Blizzard Class Resource Art stands in for the class resource bar: the CLASS
--- RESOURCE BAR controls that only style our own bar (texture, colours, pips,
--- text, borders) grey out and are blocked with a disabled tooltip while it
+-- RESOURCE BAR controls that only style our own bar (texture, colors, pips,
+-- text, borders) gray out and are blocked with a disabled tooltip while it
 -- does; the ones that still drive the art or its slot stay live (see the
 -- keep-list in ns.ERB_BuildClassResourceSection). One block per half-row region
 -- (the Unit Frames Dark Mode block pattern), so blocks ride their rows through
@@ -143,8 +143,8 @@ function mod.ERB_BuildClassResourceSection(parent, cursorY, context)
     -- Retail only: WoW Forever has none of these specs.
     if not CludesUI.IS_FOREVER then
         local function _IsGuardianDruid()
-            local _, castFrame = UnitClass("player")
-            if castFrame ~= "DRUID" then return false end
+            local _, classFile = UnitClass("player")
+            if classFile ~= "DRUID" then return false end
             local s = C_SpecializationInfo.GetSpecialization()
             local spellRef = s and C_SpecializationInfo.GetSpecializationInfo(s)
             return spellRef == 104
@@ -189,8 +189,8 @@ function mod.ERB_BuildClassResourceSection(parent, cursorY, context)
             cursorY = cursorY - hh
         end
         local function _IsProtWarrior()
-            local _, castFrame = UnitClass("player")
-            if castFrame ~= "WARRIOR" then return false end
+            local _, classFile = UnitClass("player")
+            if classFile ~= "WARRIOR" then return false end
             local s = C_SpecializationInfo.GetSpecialization()
             local spellRef = s and C_SpecializationInfo.GetSpecializationInfo(s)
             return spellRef == 73
@@ -256,8 +256,8 @@ function mod.ERB_BuildClassResourceSection(parent, cursorY, context)
             IPControlTip(ipRow._rightRegion, ipHashTip)
         end
         local function _IsArmsWarrior()
-            local _, castFrame = UnitClass("player")
-            if castFrame ~= "WARRIOR" then return false end
+            local _, classFile = UnitClass("player")
+            if classFile ~= "WARRIOR" then return false end
             local s = C_SpecializationInfo.GetSpecialization()
             local spellRef = s and C_SpecializationInfo.GetSpecializationInfo(s)
             return spellRef == 71
@@ -815,7 +815,7 @@ function mod.ERB_BuildClassResourceSection(parent, cursorY, context)
                         },
                         -- Separators: None = off (edgeSep false); an art entry turns them on
                         -- with that art. The rows below pick its lines; Bar Spacing and the
-                        -- gap colour stay the user's own (never written here).
+                        -- gap color stay the user's own (never written here).
                         {
                             type = "dropdown",
                             label = "Separators",
@@ -1352,9 +1352,9 @@ function mod.ERB_BuildClassResourceSection(parent, cursorY, context)
                         if not inCustom then
                             -- false, never nil: a removed key harvests into
                             -- spec overrides as a key-removal marker the apply
-                            -- guard can never re-apply (the soul-bar colour
+                            -- guard can never re-apply (the soul-bar color
                             -- revert); the runtime only tests truthiness, so
-                            -- false is behaviourally identical.
+                            -- false is behaviorally identical.
                             rowCfg.resourceColored = false
                             rowCfg.classColored = false
                             RebuildClass()
@@ -1765,11 +1765,11 @@ function mod.ERB_BuildClassResourceSection(parent, cursorY, context)
             -- Vengeance soul fragments and the Prot Ignore Pain bar are SECRET values, so recoloring text cannot work there
             local TI_BLOCK_TIP =
                 "Not available for this spec: Vengeance soul fragments and the Protection Ignore Pain bar use secret values that can't be read into a text color, so recoloring the text would have no effect."
-            local function HasSpec(ent, ident)
+            local function HasSpec(ent, specID)
                 local ids = ent and ent.specIDs
                 if ids then
                     for idx = 1, #ids do
-                        if ids[idx] == ident then return true end
+                        if ids[idx] == specID then return true end
                     end
                 end
                 return false
@@ -1863,7 +1863,7 @@ function mod.ERB_BuildClassResourceSection(parent, cursorY, context)
                     return newEntry
                 end,
 
-                -- Threshold options cog: per-entry gating mirrors the detail pane so Threshold as / Direction / Only color at-above grey correctly
+                -- Threshold options cog: per-entry gating mirrors the detail pane so Threshold as / Direction / Only color at-above gray correctly
                 thresholdCog = {
                     title = "Threshold Options",
                     minWidth = 320,
@@ -1909,8 +1909,8 @@ function mod.ERB_BuildClassResourceSection(parent, cursorY, context)
                             local ids = entry and entry.specIDs
                             if not ids then return false end
                             for idx = 1, #ids do
-                                local ident = ids[idx]
-                                if ident == 0 or ident == 71 or ident == 72 then return true end
+                                local specID = ids[idx]
+                                if specID == 0 or specID == 71 or specID == 72 then return true end
                             end
                             return false
                         end

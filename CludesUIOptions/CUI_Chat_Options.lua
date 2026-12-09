@@ -104,7 +104,7 @@ CUI.AtOptionsLogin(function()
             cursorY = cursorY - height
 
             -- Row 2: Background Opacity (+ inline color swatch) | Background
-            -- Texture (Unit Frames bar texture catalogue incl. SharedMedia, with
+            -- Texture (Unit Frames bar texture catalog incl. SharedMedia, with
             -- per-item texture preview backgrounds). Stock styles: Blizzard's own
             -- background (its tab menu's Background swatch sets it); WoW Forever
             -- fills its framed boxes with these.
@@ -204,9 +204,9 @@ CUI.AtOptionsLogin(function()
                     step = 1,
                     getValue = function()
                         if ChatCfg("chatFontSize") then return ChatCfg("chatFontSize") end
-                        local castFrame = _G.ChatFrame1
-                        if castFrame and castFrame.GetFont then
-                            local _, fh = castFrame:GetFont()
+                        local chatFrame = _G.ChatFrame1
+                        if chatFrame and chatFrame.GetFont then
+                            local _, fh = chatFrame:GetFont()
                             if fh and fh > 0 then return math.floor(fh + 0.5) end
                         end
                         return 14
@@ -273,8 +273,8 @@ CUI.AtOptionsLogin(function()
                             ChatSet("panelBorderOffsetY", nil)
                             ChatSet("panelBorderShiftX", nil)
                             ChatSet("panelBorderShiftY", nil)
-                            -- A style with a select colour (Pixels grey) seeds the custom
-                            -- colour; the colour mode is kept, every other style keeps its colour.
+                            -- A style with a select color (Pixels gray) seeds the custom
+                            -- color; the color mode is kept, every other style keeps its color.
                             local selC = CUI.GetBorderSelectColor(val)
                             if selC then ChatSet("panelBorderColor", selC) end
                             -- A style pick lands on the style's default step, so an exact
@@ -1035,7 +1035,7 @@ CUI.AtOptionsLogin(function()
                 cursorY = cursorY - height
             end
 
-            -- A tab colour's three swatches: Custom (the colour in key; when the
+            -- A tab color's three swatches: Custom (the color in key; when the
             -- picker offers no alpha, the stored alpha is kept), Accent and
             -- Class. modeKey records which is in use (unset = Custom); the
             -- unused ones rest dimmed, and clicking one switches to it.
@@ -1362,8 +1362,8 @@ CUI.AtOptionsLogin(function()
                             ChatSet("tabBorderOffsetY", nil)
                             ChatSet("tabBorderShiftX", nil)
                             ChatSet("tabBorderShiftY", nil)
-                            -- A style with a select colour (Pixels grey) seeds the custom
-                            -- colour; the colour mode is kept, every other style keeps its colour.
+                            -- A style with a select color (Pixels gray) seeds the custom
+                            -- color; the color mode is kept, every other style keeps its color.
                             local selC = CUI.GetBorderSelectColor(val)
                             if selC then ChatSet("tabBorderColor", selC) end
                             -- A style pick lands on the style's default step, so an exact

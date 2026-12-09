@@ -82,7 +82,7 @@ _G._CUI_BuildThreatMeterPage = function(page, parent, yOffset)
     CUI:SetContentHeader(HeaderBuilder)
 
     local function off() return not Get("enabled") end
-    -- A row that needs the meter on and one more condition: greyed by either,
+    -- A row that needs the meter on and one more condition: grayed by either,
     -- with the requirement that is actually blocking it. raw marks a whole
     -- sentence (shown as is instead of wrapped).
     local function Needs(cond, requirement, raw)
@@ -104,7 +104,7 @@ _G._CUI_BuildThreatMeterPage = function(page, parent, yOffset)
         Set(key, val)
         CUI:RefreshPage()
     end
-    -- A size whose swatch greys out at zero refreshes the page only when it
+    -- A size whose swatch grays out at zero refreshes the page only when it
     -- crosses zero, so a slider drag just restyles.
     local function IsZero(set, key) return (GetStyle(set, key) or 0) == 0 end
     local function SetStyleSize(set, key, val)
@@ -179,7 +179,7 @@ _G._CUI_BuildThreatMeterPage = function(page, parent, yOffset)
         }
     end
 
-    -- Inline swatches. A saved colour table is shared or converted, so every
+    -- Inline swatches. A saved color table is shared or converted, so every
     -- write stores a new one.
     local function ColorSwatch(key, tooltip, disabled, disabledTooltip)
         return {
@@ -213,8 +213,8 @@ _G._CUI_BuildThreatMeterPage = function(page, parent, yOffset)
         end
         return sc
     end
-    -- The custom alternative to a class or accent colour: dimmed while that one
-    -- is in use, and its first click switches to the custom colour.
+    -- The custom alternative to a class or accent color: dimmed while that one
+    -- is in use, and its first click switches to the custom color.
     local function Alternative(sc, isActive, activate)
         sc.refreshAlpha = function() return isActive() and 1 or 0.3 end
         sc.onClick = function(self)
@@ -408,7 +408,7 @@ _G._CUI_BuildThreatMeterPage = function(page, parent, yOffset)
         cursorY = cursorY - height
 
         -- Toggle | Position, the Threat % cog on the dropdown. blocked (optional)
-        -- greys the row with blockedTip; a toggle left on stays clickable so it
+        -- grays the row with blockedTip; a toggle left on stays clickable so it
         -- can still be turned off. positions / positionOrder (optional) replace
         -- the three inside spots. withGap (the nameplates) moves Color by Threat
         -- out of the cog into a Text Shows | Color by Threat row below.
@@ -490,7 +490,7 @@ _G._CUI_BuildThreatMeterPage = function(page, parent, yOffset)
                     rows = rows,
                 })
             end
-            -- What the text shows and how it is coloured. The Threat Gap colours
+            -- What the text shows and how it is colored. The Threat Gap colors
             -- sit on Color by Threat while the gap is picked.
             if withGap and PGet("threatPctEnabled") then
                 local function Gap() return PGet("threatPctMode") == "gap" end
@@ -1089,7 +1089,7 @@ _G._CUI_BuildThreatMeterPage = function(page, parent, yOffset)
         valueSwatch.disabled, valueSwatch.disabledTooltip, valueSwatch.rawTooltip =
             valueOff, valueTip, valueRaw
         Swatch(nameRow._rightRegion, valueSwatch)
-        -- Threat gradient: a swatch showing its colour scale, toggled by a click.
+        -- Threat gradient: a swatch showing its color scale, toggled by a click.
         Swatch(nameRow._rightRegion, {
             tooltip = "Colors each value from green to red as that player nears pulling aggro.",
             gradient = { { 0, 1, 0 }, { 1, 1, 0 }, { 1, 0, 0 } },

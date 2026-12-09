@@ -194,7 +194,7 @@ local function BuildMiniTextAndSize(
         }, rightSlot)
         posY = posY - height
         -- Textured Background cog: while Bar Texture is Inherit the toggle
-        -- follows the main frame and shows its value, greyed.
+        -- follows the main frame and shows its value, grayed.
         if not CUI._prebuilding then
             CUI.BuildInlineCog(barTexRow._leftRegion, {
                 title = "Texture Settings",
@@ -775,7 +775,7 @@ local function BuildMiniTextAndSize(
 
     -- Active text slots share the Main Frames list workflow. One slot: its
     -- content dropdown, and (once it shows something) a settings cog and the
-    -- Custom / Class colour swatch pair. o: key, name, shown (the dropdown's
+    -- Custom / Class color swatch pair. o: key, name, shown (the dropdown's
     -- caption, default name), default, order, clears (slots a unique content
     -- leaves), align (the boss Extra Text's Alignment row), reach (the offset
     -- sliders' range, default 100 x 60).
@@ -819,7 +819,7 @@ local function BuildMiniTextAndSize(
         rows[#rows + 1] = Slider("X Offset", "X", -xReach, xReach, 1, 0)
         rows[#rows + 1] = Slider("Y Offset", "Y", -yReach, yReach, 1, 0)
         rows[#rows + 1] = Slider("Width %", "WidthPct", 20, 200, 5, 100)
-        -- The colour of the Name > Target / Target indicator: custom or class.
+        -- The color of the Name > Target / Target indicator: custom or class.
         local sepKey, sepClassKey = settingKey .. "TargetSepColor", settingKey .. "TargetSepClassColor"
         rows[#rows + 1] = {
             type = "multiswatch",
@@ -2159,8 +2159,8 @@ function mod.UFO_BuildBossOptions(W, parent, posY)
             return value or default
         end
     end
-    -- A text colour swatch left of a cog (Duration / Stack Text Color): one
-    -- boss colour key, white when unset; dimmed and dead while off() holds.
+    -- A text color swatch left of a cog (Duration / Stack Text Color): one
+    -- boss color key, white when unset; dimmed and dead while off() holds.
     local function BossTextSwatch(region, settingKey, tip, off)
         local swatch, upd = CUI.BuildColorSwatch(region, region:GetFrameLevel() + 5, function()
             local color = saved.profile.boss[settingKey]
@@ -2518,7 +2518,7 @@ function mod.UFO_BuildBossOptions(W, parent, posY)
         do
             local rightRegion = simpleBuffRow._rightRegion
             -- Inline Duration + Stack swatches mirroring the regular Buff Text Size
-            -- swatches (same keys); greyed + disabled on this row cog's condition.
+            -- swatches (same keys); grayed + disabled on this row cog's condition.
             local buffOff = function()
                 return BossBuffLocationActive() or mod.GetBossSimpleBuffMode(saved.profile.boss) == "none"
             end
@@ -2760,7 +2760,7 @@ function mod.UFO_BuildBossOptions(W, parent, posY)
         if not CUI._prebuilding then
             local rightRegion = simpleRow._rightRegion
             -- Inline Duration + Stack swatches mirroring the regular Debuff Text
-            -- Size swatches (same keys); greyed + disabled on this row cog's
+            -- Size swatches (same keys); grayed + disabled on this row cog's
             -- condition.
             local debuffOff = function()
                 return BossDebuffLocationActive() or mod.GetBossSimpleDebuffMode(saved.profile.boss) == "none"
@@ -3031,7 +3031,7 @@ function mod.UFO_BuildBossOptions(W, parent, posY)
             end
             -- Buff Text Size cog + swatches (right slot): Show Duration +
             -- Duration X/Y + Stack, with inline Duration/Stack text-color
-            -- swatches; greyed on the same condition as the cog.
+            -- swatches; grayed on the same condition as the cog.
             if not CUI._prebuilding then
                 local Pix = CUI.PanelPP
                 local rightRegion = bossAuraSizeRow._rightRegion
@@ -3268,7 +3268,7 @@ function mod.UFO_BuildBossOptions(W, parent, posY)
                 if not CUI._prebuilding then
                     local rightRegion = textSizeRow._rightRegion
                     -- Inline Duration + Stack text-color swatches on the Debuff Text
-                    -- Size slider; greyed + mouse-disabled on the same condition as
+                    -- Size slider; grayed + mouse-disabled on the same condition as
                     -- the row's cog.
                     local debuffOff = function() return not BossDebuffLocationActive() end
                     CUI.BuildInlineCog(rightRegion, {
@@ -3952,7 +3952,7 @@ function mod.UFO_BuildBossOptions(W, parent, posY)
         local hh
 
         -- The Show Cast Bar toggle gates the rest of the section. AddCastBlock
-        -- greys a region (slider/dropdown/toggle + any inline swatch) to 0.3 and
+        -- grays a region (slider/dropdown/toggle + any inline swatch) to 0.3 and
         -- blocks its mouse while the cast bar is off, tracked live via the
         -- widget-refresh fast path (mirrors AddDarkModeBlock). The toggle's own color swatches gate separately so the toggle stays interactive.
         local castColorSwatches = {}
@@ -4166,7 +4166,7 @@ function mod.UFO_BuildBossOptions(W, parent, posY)
         -- Rows 2-4 are HIDDEN entirely while Show Cast Bar is off (the
         -- toggle's DependentSetValue forces the rebuild on flips). The
         -- master row's own inlines (color swatches) keep the
-        -- AddCastBlock grey+block treatment; its cog disables itself.
+        -- AddCastBlock gray+block treatment; its cog disables itself.
         if B.showCastbar ~= false then
             -- Row 2: Show Cast Icon (+ icon cog) | Cast Bar Width (right under Cast
             -- Bar Height so the two dimensions sit stacked in the same column)
@@ -4464,7 +4464,7 @@ function mod.UFO_BuildBossOptions(W, parent, posY)
                 )
         end -- close boss Cast Bar hidden-while-disabled gate
 
-        -- The Show Cast Bar toggle's own color swatches stay gated grey +
+        -- The Show Cast Bar toggle's own color swatches stay gated gray +
         -- blocked while the cast bar is off (the Height slider uses a
         -- native disabled state; the hidden rows need nothing).
         for _, entry in ipairs(castColorSwatches) do

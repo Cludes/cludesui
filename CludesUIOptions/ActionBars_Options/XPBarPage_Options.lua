@@ -159,7 +159,7 @@ local function XPPreviewRetry()
 end
 
 -- Scales the preview to UIParent's scale (shrunk so the bar and its texts
--- fit the header's width and PV_MAX_H), centres bar and texts together,
+-- fit the header's width and PV_MAX_H), centers bar and texts together,
 -- paints it and returns the header height. The scale is taken from the
 -- frame's parent: a cache restore moves the header's frames to another root.
 -- A rect not resolved yet (a header just built) is measured again on the
@@ -232,7 +232,7 @@ local function XPPreviewPaint(noRetry)
 end
 
 -- Repaints a shown preview and fits the header to it. valueOnly: only the
--- fill changed (a colour), so the layout and texts are left as they are.
+-- fill changed (a color), so the layout and texts are left as they are.
 -- force: the header height is written even when unchanged (a restored
 -- header comes back at its cached height). noRetry: the queued measurement.
 XPPreviewRepaint = function(valueOnly, force, noRetry)
@@ -319,7 +319,7 @@ local function BuildXPBarPage(page, parent, yOffset)
     -------------------------------------------------------------------
     heading, height = W:SectionHeader(parent, "CORE", cursorY)
     cursorY = cursorY - height
-    -- The Move in Unlock Mode button on the bar's first section: greyed while
+    -- The Move in Unlock Mode button on the bar's first section: grayed while
     -- Blizzard's bars are in use, since our bar (and its mover) is not built then.
     CUI.BuildSectionUnlockJump(
         heading,
@@ -385,7 +385,7 @@ local function BuildXPBarPage(page, parent, yOffset)
 
     cursorY = K.SizeRow(cursorY, XP)
 
-    -- Show Dividers (its 5% and 10% colours inline; its settings row below
+    -- Show Dividers (its 5% and 10% colors inline; its settings row below
     -- exists only while it is on) | Orientation (its cog: Vertical Text).
     local divRowTop
     divRowTop, height = W:DualRow(parent, cursorY, {
@@ -404,7 +404,7 @@ local function BuildXPBarPage(page, parent, yOffset)
     cursorY = cursorY - height
     K.OrientCog(divRowTop._rightRegion, { XP }, true)
     if chrome then
-        -- The 5% Ticks swatch also greys while 5% Line Style is None (its
+        -- The 5% Ticks swatch also grays while 5% Line Style is None (its
         -- tooltip then names every lock, the row's included).
         CUI.BuildInlineSwatches(divRowTop._leftRegion, {
             {
@@ -458,7 +458,7 @@ local function BuildXPBarPage(page, parent, yOffset)
 
     -- 5% Line Style (its cog: Show Ticks Over Fill Bar, the inverse of the
     -- saved smartTicks, which hides the marks the fill has passed) | Divider
-    -- Text (its cog: the text's colour, size and offsets), while Show
+    -- Text (its cog: the text's color, size and offsets), while Show
     -- Dividers is on.
     if BarCfg().showDividers then
         local divRow
@@ -972,7 +972,7 @@ local function BuildXPBarPage(page, parent, yOffset)
         end)
         checkDrop:HookScript("OnLeave", function() CUI.HideWidgetTooltip() end)
         checkDrop:HookScript("OnClick", function() CUI.HideWidgetTooltip() end)
-        -- The list has no disabled state of its own: grey it and block clicks;
+        -- The list has no disabled state of its own: gray it and block clicks;
         -- the row's disabled overlay explains the lock.
         local function SyncLockedLook()
             local off = EntryOff(e)
@@ -1039,7 +1039,7 @@ local function BuildXPBarPage(page, parent, yOffset)
     -- The text's name with a white chevron (the accent while hovered or open;
     -- a darker white when the accent itself is white): the standard dropdown
     -- list of the positions it can move to, built on first open (the one it
-    -- is in selected, a full one greyed, all but Center on a vertical bar).
+    -- is in selected, a full one grayed, all but Center on a vertical bar).
     local CHEVRON = "Interface\\AddOns\\CludesUI\\media\\icons\\cui-arrow-down3.png"
     local POS_VALUES, POS_ORDER = {}, {}
     for _, p in ipairs(POSITIONS) do
@@ -1063,7 +1063,7 @@ local function BuildXPBarPage(page, parent, yOffset)
         button:SetPoint("TOPLEFT", labelText, "TOPLEFT", -4, 5)
         button:SetPoint("BOTTOMRIGHT", arrow, "BOTTOMRIGHT", 2, -2)
         local dropMenu
-        -- The name takes the chevron's colour while lit (its own white back).
+        -- The name takes the chevron's color while lit (its own white back).
         local function PaintChevron(on)
             if on then
                 local red, green, blue = ChevronHoverColor()
@@ -1117,7 +1117,7 @@ local function BuildXPBarPage(page, parent, yOffset)
                     if not FreeIndex(val) then return true end
                 end
             )
-            -- The standard open/close behaviour (scale, click-away, scroll-away);
+            -- The standard open/close behavior (scale, click-away, scroll-away);
             -- the button keeps its own look and clicks.
             CUI.WireDropdownScripts(
                 button,
@@ -1154,7 +1154,7 @@ local function BuildXPBarPage(page, parent, yOffset)
     end
 
     -- Add Text Slot opens the list of positions (the standard dropdown menu,
-    -- as wide as the button, built on first open; a full position greyed,
+    -- as wide as the button, built on first open; a full position grayed,
     -- and on a vertical bar every position but the bar text's own): the
     -- player picks where the new text goes.
     local ADD_W = 220
@@ -1285,7 +1285,7 @@ local function BuildXPBarPage(page, parent, yOffset)
     cursorY = cursorY - height
 
     -- Text Size (the bar text's, and every other text's until its own is
-    -- set) | Text Background (its colour and opacity inline): a box behind
+    -- set) | Text Background (its color and opacity inline): a box behind
     -- every text shown.
     local textBgRow
     textBgRow, height = W:DualRow(parent, cursorY, K.TextSizeCfg(XP), {
@@ -1333,9 +1333,9 @@ local function BuildXPBarPage(page, parent, yOffset)
     -- shows as Solid 1px until the first edit turns the border on.
     cursorY = K.BorderRows(cursorY, XP, true)
 
-    -- Fill Style: Custom Color (the fill colour swatches inline: Custom,
+    -- Fill Style: Custom Color (the fill color swatches inline: Custom,
     -- Accent, Reactive), Horizontal / Vertical Gradient (s.fillGradient; its
-    -- Gradient Start and End colours inline, s.fillGradStart / fillGradEnd,
+    -- Gradient Start and End colors inline, s.fillGradStart / fillGradEnd,
     -- defaults in ns.XPBarGradient) or a profession skill-bar animation (its
     -- cog inline: Animate on XP Gain, on by default -- nil plays, false stops
     -- it -- and Loop Animation, off by default, one turning the other off;
@@ -1506,7 +1506,7 @@ local function BuildXPBarPage(page, parent, yOffset)
     end
 
     -- Background: its opacity (the slider, "Background Opacity" on hover) and
-    -- its colour inline, locked at 0%; both fall back to the style's own
+    -- its color inline, locked at 0%; both fall back to the style's own
     -- background until set, ns.XPBarBackground) | Bar Texture.
     local bgRow
     bgRow, height = W:DualRow(parent, cursorY, {
@@ -1527,7 +1527,7 @@ local function BuildXPBarPage(page, parent, yOffset)
             local _, _, _, was = mod.XPBarBackground(BarCfg())
             BarCfg().barBgOpacity = val
             mod.ApplyDataBarLayout(XP)
-            -- The colour swatch locks at 0%: refresh only on that edge.
+            -- The color swatch locks at 0%: refresh only on that edge.
             if (was <= 0) ~= (val <= 0) then CUI:RefreshPage() end
         end,
     }, K.TexCfg(XP))
@@ -1560,7 +1560,7 @@ local function BuildXPBarPage(page, parent, yOffset)
         })
     end
 
-    -- Quest XP Overlay: the completed / incomplete colours as inline swatches
+    -- Quest XP Overlay: the completed / incomplete colors as inline swatches
     -- (green / gold at 60% until set, ns.XPQuestColor), the filters in its cog.
     local questRow
     questRow, height = W:DualRow(parent, cursorY, {

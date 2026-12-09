@@ -562,7 +562,7 @@ local function BuildDisplayBars(parent, cursorY, context)
         text = "Kick Ready Mid-Cast Hint",
         values = kickHintValues,
         order = kickHintOrder,
-        tooltip = 'Shows where your interrupt will be ready during an enemy cast. "Tick" marks the exact spot on the cast bar; "Tick + Bar" also colours the window during which your interrupt will be available.',
+        tooltip = 'Shows where your interrupt will be ready during an enemy cast. "Tick" marks the exact spot on the cast bar; "Tick + Bar" also colors the window during which your interrupt will be available.',
         getValue = function()
             -- View over two underlying toggles (kickTickEnabled + interruptMidCastEnabled) so nothing migrates: tick off -> None, tick on -> Tick, tick+bar on -> Tick + Bar. Tick defaults true, so a fresh user reads "Tick".
             local saved = DB()
@@ -587,13 +587,13 @@ local function BuildDisplayBars(parent, cursorY, context)
                 saved.interruptMidCastEnabled = false
             end
             mod.RefreshAllSettings()
-            -- Rebuild so the inline mid-cast colour swatch greys/ungreys.
+            -- Rebuild so the inline mid-cast color swatch grays/ungreys.
             C_Timer.After(0, function() CUI:RefreshPage() end)
         end,
     })
     cursorY = cursorY - height
 
-    -- Inline mid-cast colour swatch on the Hint dropdown; greys out unless "Tick + Bar" is selected, since the colour only applies to the bar.
+    -- Inline mid-cast color swatch on the Hint dropdown; grays out unless "Tick + Bar" is selected, since the color only applies to the bar.
     if not CUI._prebuilding then
         local rightRegion = castColorRow._rightRegion
         local control = rightRegion and rightRegion._control
@@ -790,7 +790,7 @@ local function BuildDisplayBars(parent, cursorY, context)
         local flashCfg = {
             type = "toggle",
             text = "Show Interrupted Flash Effect",
-            tooltip = 'Flash the enemy\'s cast bar and show "Interrupted" for a moment when their cast is interrupted. Use the swatch to change the flash colour.',
+            tooltip = 'Flash the enemy\'s cast bar and show "Interrupted" for a moment when their cast is interrupted. Use the swatch to change the flash color.',
             getValue = function()
                 local saved = DB()
                 if saved and saved.interruptedFlashEnabled ~= nil then
@@ -801,7 +801,7 @@ local function BuildDisplayBars(parent, cursorY, context)
             setValue = function(val)
                 DB().interruptedFlashEnabled = val
                 RedrawPlates()
-                -- Rebuild so the inline flash colour swatch greys/ungreys.
+                -- Rebuild so the inline flash color swatch grays/ungreys.
                 C_Timer.After(0, function() CUI:RefreshPage() end)
             end,
         }
@@ -844,7 +844,7 @@ local function BuildDisplayBars(parent, cursorY, context)
             swatchRegion = row3._leftRegion
         end
 
-        -- Inline flash colour swatch on the Show Interrupted Flash Effect toggle; greys out when disabled.
+        -- Inline flash color swatch on the Show Interrupted Flash Effect toggle; grays out when disabled.
         if not CUI._prebuilding then
             local region = swatchRegion
             local control = region and region._control
@@ -870,8 +870,8 @@ local function BuildDisplayBars(parent, cursorY, context)
                     function(s) CUI.ShowWidgetTooltip(s, "Interrupted Flash Color") end
                 )
                 colorSwatch:SetScript("OnLeave", function() CUI.HideWidgetTooltip() end)
-                -- Blizzard Style uses the stock interrupted fill art, so the flash colour is
-                -- inert there: the build and every refresh grey the swatch out alike.
+                -- Blizzard Style uses the stock interrupted fill art, so the flash color is
+                -- inert there: the build and every refresh gray the swatch out alike.
                 local function ApplyFlashSwatchState()
                     local isOff = flashOff() or mod.NP_BlizzOnly()
                     colorSwatch:SetAlpha(isOff and 0.15 or 1)

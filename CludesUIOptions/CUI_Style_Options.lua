@@ -253,7 +253,7 @@ Register(
     "NP_Style",
     -- Either stock style seeds the game's own nameplate bar fill on the
     -- health and cast bars once per profile; Classic also seeds the vanilla
-    -- cast background and a light uninterruptible grey (the module's own
+    -- cast background and a light uninterruptible gray (the module's own
     -- seeds; they also run at enable for a profile that arrives already
     -- switched). WoW Forever's own seed rides its Forever-only slots below.
     function(p, styleKey)
@@ -328,7 +328,7 @@ Register(
     -- default there, or Slim Square, or Blizzard Style's Square on the Forever
     -- client, its default there), at the map's bottom with no offset, its title bar
     -- holding the zone name up top. The Border Style rows move the clock the
-    -- same way when a pick changes. Classic WoW UI also centres the zone text
+    -- same way when a pick changes. Classic WoW UI also centers the zone text
     -- in the banner's text slot (its X/Y offsets back to 0).
     function(profile, styleKey, isForever)
         if not CUI.IS_FOREVER then profile.omniumFolioCorner = "BOTTOMRIGHT" end
@@ -1160,7 +1160,7 @@ end
 -- A row whose every control is gated for the active style is not shown at
 -- all: the widget factory builds it (callers still hang cogs and sync icons
 -- on its regions) but hides it and gives it no height. Blank slots do not
--- count; one live control keeps the row, its gated neighbour disabled.
+-- count; one live control keeps the row, its gated neighbor disabled.
 function BlizzStyle.RowHidden(a, b, cfg)
     if (a and a._blizzKeepRow) or (b and b._blizzKeepRow) or (cfg and cfg._blizzKeepRow) then return false end
     local ga, gb, gc = SlotGated(a), SlotGated(b), SlotGated(cfg)

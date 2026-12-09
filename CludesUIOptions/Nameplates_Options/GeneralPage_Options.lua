@@ -151,7 +151,7 @@ local function BuildGeneralPage(page, parent, yOffset)
     cursorY = cursorY - height
 
     ---------------------------------------------------------------
-    --  Friendly Player cog popup (size, health text, class colours, target border)
+    --  Friendly Player cog popup (size, health text, class colors, target border)
     ---------------------------------------------------------------
     if not CludesUI._prebuilding then
         CludesUI.BuildInlineCog(friendlyRow._leftRegion, {
@@ -231,7 +231,7 @@ local function BuildGeneralPage(page, parent, yOffset)
                     get = function() return DbValue("classColorFriendly") ~= false end,
                     set = function(val)
                         DB().classColorFriendly = val and true or false
-                        -- Blizzard's instance plates colour their names by this CVar.
+                        -- Blizzard's instance plates color their names by this CVar.
                         if not InCombatLockdown() then
                             pcall(
                                 CludesUI.SetCVar,
@@ -381,9 +381,9 @@ local function BuildGeneralPage(page, parent, yOffset)
     end
 
     ---------------------------------------------------------------
-    --  Subtitle Text: title renders inline with the name, guild sits on its own line below. The colour pair styles ONLY the guild line -- the inline title is part of the name string, using its colour.
+    --  Subtitle Text: title renders inline with the name, guild sits on its own line below. The color pair styles ONLY the guild line -- the inline title is part of the name string, using its color.
     ---------------------------------------------------------------
-    -- Custom/Class pair follows the multiSwatch convention: clicking the INACTIVE custom swatch only selects custom mode (click again to open the picker); the inactive swatch dims, both grey out together.
+    -- Custom/Class pair follows the multiSwatch convention: clicking the INACTIVE custom swatch only selects custom mode (click again to open the picker); the inactive swatch dims, both gray out together.
     local function MakeGuildColorSwatches()
         return {
             {

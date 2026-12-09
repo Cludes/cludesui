@@ -921,9 +921,9 @@ function mod.ERB_BuildSwingTimerPage(page, parent, yOffset)
     cursorY = cursorY - height
     if not CUI._prebuilding then
         -- Not tied to Show Spark: a combined off hand's spark shows either way.
-        -- Colours: store keys <key>SparkR/G/B/A, unset by default; each swatch
-        -- shows the colour the bar paints (ST_SparkColor). A pick of the unset
-        -- colour (white, or a combined off hand's fill) stores nothing, so the
+        -- Colors: store keys <key>SparkR/G/B/A, unset by default; each swatch
+        -- shows the color the bar paints (ST_SparkColor). A pick of the unset
+        -- color (white, or a combined off hand's fill) stores nothing, so the
         -- picker's Cancel leaves an unset spark following its default.
         local function IsNear(posX, cursorY) return math.abs(posX - cursorY) < 0.002 end
         local function SparkColorRow(name, key)
@@ -1014,7 +1014,7 @@ function mod.ERB_BuildSwingTimerPage(page, parent, yOffset)
                 local profile = DB()
                 if not profile then return end
                 profile.swingTimer[keyName] = val
-                -- The cog's Combine Hands greys out while a hand is off.
+                -- The cog's Combine Hands grays out while a hand is off.
                 ApplySwingTimer()
                 CUI:RefreshPage()
             end
@@ -1064,7 +1064,7 @@ function mod.ERB_BuildSwingTimerPage(page, parent, yOffset)
                 {
                     type = "toggle",
                     label = "Show Shield As Off Hand",
-                    tooltip = "Show the Off Hand row, labelled Shield, while a shield is equipped. Always Show Rows also labels it.",
+                    tooltip = "Show the Off Hand row, labeled Shield, while a shield is equipped. Always Show Rows also labels it.",
                     get = function()
                         local profile = DB()
                         return profile and profile.swingTimer.shieldRow == true
@@ -1120,9 +1120,9 @@ function mod.ERB_BuildSwingTimerPage(page, parent, yOffset)
     })
     cursorY = cursorY - height
 
-    -- A cog's colour row: store keys prefix .. R/G/B/A, `def` the fallback
-    -- {r, g, b, a}; `off` (optional) greys it out with `offTip`.
-    -- `shared` (optional): a prefix whose colour shows while this one is unset.
+    -- A cog's color row: store keys prefix .. R/G/B/A, `def` the fallback
+    -- {r, g, b, a}; `off` (optional) grays it out with `offTip`.
+    -- `shared` (optional): a prefix whose color shows while this one is unset.
     local function ColorRow(labelText, prefixText, def, tipText, off, offTip, shared)
         return {
             type = "colorpicker",

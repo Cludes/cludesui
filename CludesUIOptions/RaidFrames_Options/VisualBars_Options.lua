@@ -1530,7 +1530,7 @@ local function BuildVisualBars(parent, cursorY, W, onSection, EYE)
             })
         )
         cursorY = cursorY - height
-        -- Cog: uniform icon anchoring. Greyed + blocked while no role shows a power bar (nothing to ignore then).
+        -- Cog: uniform icon anchoring. Grayed + blocked while no role shows a power bar (nothing to ignore then).
         do
             local region = row._rightRegion
             CUI.BuildInlineCog(region, {

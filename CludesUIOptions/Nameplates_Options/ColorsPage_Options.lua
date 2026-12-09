@@ -29,7 +29,7 @@ if CUI.IS_FOREVER then
                 set = function(val) set(colorKey, val) end,
             }
         end
-        -- The gap colours show while the gap is picked and coloured.
+        -- The gap colors show while the gap is picked and colored.
         local function GapColorOff() return get("threatPctMode") ~= "gap" or not get("threatPctColorByThreat") end
         local function GapColor(colorKey, labelText, tipText)
             return {
@@ -116,15 +116,15 @@ function mod.NP_BuildDebuffColorsOptions(parent, cursorY)
         ApplyColors()
     end
     local function RebuildPage() CUI:RefreshPage(true) end
-    local function SpellName(ident, fallback)
-        return (ident and C_Spell and C_Spell.GetSpellName(ident)) or fallback
+    local function SpellName(spellID, fallback)
+        return (spellID and C_Spell and C_Spell.GetSpellName(spellID)) or fallback
     end
-    local function SpellIcon(ident)
-        if not ident then return end
-        local texture = C_Spell and C_Spell.GetSpellTexture(ident)
+    local function SpellIcon(spellID)
+        if not spellID then return end
+        local texture = C_Spell and C_Spell.GetSpellTexture(spellID)
         if texture then return texture end
-        local details = C_Spell and C_Spell.GetSpellInfo(ident)
-        local preset = mod.DebuffColorPresetByID[ident]
+        local details = C_Spell and C_Spell.GetSpellInfo(spellID)
+        local preset = mod.DebuffColorPresetByID[spellID]
         return (details and details.iconID)
             or (preset and preset[4])
             or "Interface\\Icons\\INV_Misc_QuestionMark"
@@ -196,9 +196,9 @@ function mod.NP_BuildDebuffColorsOptions(parent, cursorY)
     local function Customs(classFile)
         local own, result, seen = Presets(classFile).byKey, {}, {}
         local singles, combos = Read(classFile)
-        local function Add(ident)
-            local colorKey = tostring(ident)
-            if ident > 0 and not own[colorKey] and not seen[colorKey] then
+        local function Add(spellID)
+            local colorKey = tostring(spellID)
+            if spellID > 0 and not own[colorKey] and not seen[colorKey] then
                 seen[colorKey] = true
                 result[#result + 1] = colorKey
             end
@@ -207,8 +207,8 @@ function mod.NP_BuildDebuffColorsOptions(parent, cursorY)
             Add(entry.spell)
         end
         for _, keyName in ipairs(combos) do
-            for _, ident in ipairs(keyName.spells) do
-                Add(ident)
+            for _, spellID in ipairs(keyName.spells) do
+                Add(spellID)
             end
         end
         return result
@@ -236,13 +236,13 @@ function mod.NP_BuildDebuffColorsOptions(parent, cursorY)
         return e and e.spell or 0
     end
     -- A spell another debuff of the class already holds in the same state:
-    -- picking it again would only duplicate that row, so its menu item is greyed
+    -- picking it again would only duplicate that row, so its menu item is grayed
     -- with the reason and Custom Spell... refuses it (the arrows move a debuff).
     local IN_USE = "Already in use. Use the arrows to reorder."
-    local function HeldElsewhere(swatchCell, ident, missing, singles)
+    local function HeldElsewhere(swatchCell, spellID, missing, singles)
         if missing == nil then missing = MissingOf(swatchCell) end
         for num, entry in ipairs(singles or Read(swatchCell.class)) do
-            if num ~= swatchCell.n and entry.spell == ident and (entry.missing == true) == missing then
+            if num ~= swatchCell.n and entry.spell == spellID and (entry.missing == true) == missing then
                 return true
             end
         end
@@ -270,11 +270,11 @@ function mod.NP_BuildDebuffColorsOptions(parent, cursorY)
 
     -- List edits. Structure changes (add, remove, reorder) rebuild the page;
     -- the edited or new row reports the write to Spec Overrides.
-    local function SetSpell(swatchCell, ident, region)
+    local function SetSpell(swatchCell, spellID, region)
         local singles, combos = Read(swatchCell.class)
         local entry = singles[swatchCell.n]
-        if not entry or entry.spell == ident then return end
-        entry.spell = ident
+        if not entry or entry.spell == spellID then return end
+        entry.spell = spellID
         Write(swatchCell.class, singles, combos, region)
         CUI:RefreshPage()
     end
@@ -611,8 +611,8 @@ function mod.NP_BuildDebuffColorsOptions(parent, cursorY)
             maxHeight = 280,
             iconNativeColor = true,
             icon = function(colorKey)
-                local ident = tonumber(colorKey)
-                return SpellIcon(ident and ident > 0 and ident), 0.08, 0.92, 0.08, 0.92
+                local spellID = tonumber(colorKey)
+                return SpellIcon(spellID and spellID > 0 and spellID), 0.08, 0.92, 0.08, 0.92
             end,
             onItemHover = function(colorKey, entry)
                 local spellRec = own.byKey[colorKey]
@@ -633,30 +633,30 @@ function mod.NP_BuildDebuffColorsOptions(parent, cursorY)
             values = values,
             order = sequence,
             getValue = function()
-                local ident = SpellOf(swatchCell)
-                if ident == 0 then return "none" end
-                return tostring(ident)
+                local spellID = SpellOf(swatchCell)
+                if spellID == 0 then return "none" end
+                return tostring(spellID)
             end,
             setValue = function(val)
-                local ident = DC.SpellID(val)
-                if ident then SetSpell(swatchCell, ident) end
+                local spellID = DC.SpellID(val)
+                if spellID then SetSpell(swatchCell, spellID) end
             end,
             -- Never the row's own spell (a list saved with a duplicate keeps
             -- its label lit). A Missing row past MAX_MISSING shows why it colors
             -- nothing; an unchosen one may not take a spell once the rest are full.
             disabledValues = function(colorKey)
-                local ident, singles = tonumber(colorKey), Read(swatchCell.class)
+                local spellID, singles = tonumber(colorKey), Read(swatchCell.class)
                 local entry = singles[swatchCell.n]
-                if not ident or (entry and entry.spell == ident) then return false end
+                if not spellID or (entry and entry.spell == spellID) then return false end
                 local missing = entry ~= nil and entry.missing == true
-                if HeldElsewhere(swatchCell, ident, missing, singles) then return IN_USE end
+                if HeldElsewhere(swatchCell, spellID, missing, singles) then return IN_USE end
                 return missing and MissingFull(swatchCell, singles, entry.spell > 0) and MISSING_FULL or false
             end,
             tooltip = SINGLE_TIP,
         }
     end
     -- Applied / Missing, beside the spell menu; a state a same-spell row holds is
-    -- greyed, and Missing once MAX_MISSING rows use it.
+    -- grayed, and Missing once MAX_MISSING rows use it.
     local function StateDropdown(region, swatchCell)
         local dropdown = CUI.BuildDropdownControl(
             region,
@@ -727,8 +727,8 @@ function mod.NP_BuildDebuffColorsOptions(parent, cursorY)
         __index = function(_, colorKey)
             if type(colorKey) ~= "string" or colorKey:sub(1, 1) == "_" then return nil end
             local nameList = {}
-            for ident in colorKey:gmatch("%d+") do
-                nameList[#nameList + 1] = SpellName(tonumber(ident), "Spell " .. ident)
+            for spellID in colorKey:gmatch("%d+") do
+                nameList[#nameList + 1] = SpellName(tonumber(spellID), "Spell " .. spellID)
             end
             return #nameList > 0 and table.concat(nameList, " + ") or nil
         end,
@@ -742,9 +742,9 @@ function mod.NP_BuildDebuffColorsOptions(parent, cursorY)
             getValue = function() return table.concat(ComboSpells(swatchCell), "+") end,
             setValue = function(val)
                 local spells = {}
-                for ident in tostring(val):gmatch("%d+") do
-                    ident = DC.SpellID(ident)
-                    if ident and #spells < DC.MAX_COMBO_SPELLS then spells[#spells + 1] = ident end
+                for spellID in tostring(val):gmatch("%d+") do
+                    spellID = DC.SpellID(spellID)
+                    if spellID and #spells < DC.MAX_COMBO_SPELLS then spells[#spells + 1] = spellID end
                 end
                 SetComboSpells(swatchCell, spells)
             end,
@@ -753,9 +753,9 @@ function mod.NP_BuildDebuffColorsOptions(parent, cursorY)
     end
     local function ComboChrome(region, swatchCell)
         ReorderArrows(region, swatchCell)
-        local function Has(ident)
+        local function Has(spellID)
             for _, s in ipairs(ComboSpells(swatchCell)) do
-                if s == ident then return true end
+                if s == spellID then return true end
             end
             return false
         end
@@ -780,24 +780,24 @@ function mod.NP_BuildDebuffColorsOptions(parent, cursorY)
                 },
             }
             local listed = {}
-            local function Add(ident)
-                if listed[ident] then return end
-                listed[ident] = true
+            local function Add(spellID)
+                if listed[spellID] then return end
+                listed[spellID] = true
                 itemList[#itemList + 1] = {
-                    key = tostring(ident),
-                    label = SpellName(ident, "Spell " .. ident),
-                    icon = SpellIcon(ident),
+                    key = tostring(spellID),
+                    label = SpellName(spellID, "Spell " .. spellID),
+                    icon = SpellIcon(spellID),
                     lockedFn = function()
-                        return not Has(ident) and #ComboSpells(swatchCell) >= DC.MAX_COMBO_SPELLS
+                        return not Has(spellID) and #ComboSpells(swatchCell) >= DC.MAX_COMBO_SPELLS
                     end,
                     lockedTooltip = "A combo holds up to four debuffs.",
                 }
             end
-            for _, ident in ipairs(Chosen((Read(swatchCell.class)))) do
-                Add(ident)
+            for _, spellID in ipairs(Chosen((Read(swatchCell.class)))) do
+                Add(spellID)
             end
-            for _, ident in ipairs(ComboSpells(swatchCell)) do
-                Add(ident)
+            for _, spellID in ipairs(ComboSpells(swatchCell)) do
+                Add(spellID)
             end
             return itemList
         end
@@ -812,12 +812,12 @@ function mod.NP_BuildDebuffColorsOptions(parent, cursorY)
             Items,
             function(colorKey) return Has(tonumber(colorKey)) end,
             function(colorKey, on)
-                local ident = tonumber(colorKey)
+                local spellID = tonumber(colorKey)
                 local spells = {}
                 for _, s in ipairs(ComboSpells(swatchCell)) do
-                    if s ~= ident then spells[#spells + 1] = s end
+                    if s ~= spellID then spells[#spells + 1] = s end
                 end
-                if on and #spells < DC.MAX_COMBO_SPELLS then spells[#spells + 1] = ident end
+                if on and #spells < DC.MAX_COMBO_SPELLS then spells[#spells + 1] = spellID end
                 SetComboSpells(swatchCell, spells)
             end,
             nil,
@@ -991,17 +991,17 @@ function mod.NP_BuildDebuffColorsOptions(parent, cursorY)
             region._label:SetFont(font, 12, flags)
             region._label:SetTextColor(tint.r, tint.g, tint.b, tint.a)
         end
-        local leftX, right = {}, {}
+        local leftColumn, right = {}, {}
         for num = 1, #singles do
-            leftX[num] = { kind = "single", class = classFile, n = num, count = #singles }
+            leftColumn[num] = { kind = "single", class = classFile, n = num, count = #singles }
         end
-        leftX[#leftX + 1] = AddSingleCfg(classFile)
+        leftColumn[#leftColumn + 1] = AddSingleCfg(classFile)
         for num = 1, #combos do
             right[num] = { kind = "combo", class = classFile, n = num, count = #combos }
         end
         right[#right + 1] = AddComboCfg(classFile)
-        for keyName = 1, math.max(#leftX, #right) do
-            local l, r = leftX[keyName], right[keyName]
+        for keyName = 1, math.max(#leftColumn, #right) do
+            local l, r = leftColumn[keyName], right[keyName]
             local row
             row, ch = W:DualRow(parent, cy, CellCfg(l), CellCfg(r))
             cy = cy - ch
@@ -1222,8 +1222,8 @@ local function MakeColorPreviewBar(parentRow, colorType, colorKey, anchorFrame)
                 local swatchColor = (DB() and DB()[slotIndex.key .. "Color"])
                     or defaultSet[slotIndex.key .. "Color"]
                 -- This bar stands for a hostile NPC at the player's level: Hostility /
-                -- Class shows the Hostile name colour, Level Difficulty that level's
-                -- colour, as the plate would.
+                -- Class shows the Hostile name color, Level Difficulty that level's
+                -- color, as the plate would.
                 local mode = mod.NP_SlotColorMode(slotIndex.key, DB())
                 if mode == "class" then
                     swatchColor = (DB() and DB().enemyNameHostileColor) or defaultSet.hostile
@@ -2510,7 +2510,7 @@ local function BuildColorsPage(page, parent, yOffset)
         )
         checkDrop:HookScript("OnLeave", function() CUI.HideWidgetTooltip() end)
         CUI.RegisterWidgetRefresh(cbDDRefresh)
-        -- The checkbox dropdown has no disabled state of its own: grey it and block
+        -- The checkbox dropdown has no disabled state of its own: gray it and block
         -- clicks while Show Threat Colors is Never; the placeholder's disabled overlay
         -- over the same slot shows the requirement.
         local function ApplyChanDisabled()

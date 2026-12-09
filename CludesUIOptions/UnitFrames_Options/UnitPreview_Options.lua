@@ -36,7 +36,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
     -- can't balloon the preview/content header; real frames apply it in full.
     local PREVIEW_Y_CAP = 50
     -- Paints one preview fill the way the live bars do: a flat tint, or with
-    -- the gradient on, the bar colour fading into the gradient colour.
+    -- the gradient on, the bar color fading into the gradient color.
     local GRADIENT_FALLBACK = { r = 0.20, g = 0.20, b = 0.80 }
     local function PV_FillColor(texture, texPath, red, green, blue, useGradient, toColor, direction, alpha)
         if not texture then return end
@@ -57,7 +57,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
         end
         texture:SetVertexColor(1, 1, 1, 1)
         -- A gradient replaces the region alpha, so Bar Opacity rides both
-        -- of its endpoint colours instead.
+        -- of its endpoint colors instead.
         local endA = alpha or 1
         texture:SetGradient(
             direction or "HORIZONTAL",
@@ -302,7 +302,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
         if not showPortrait then portraitHolder:Hide() end
     end
 
-    -- Health colours outside the dark theme, for a settings table (the
+    -- Health colors outside the dark theme, for a settings table (the
     -- build's and every Update's): the fill from the unit's own picks with
     -- Dynamic Health Color over every flat source as on the live bar (fed
     -- the preview's known fake percent, so the clean-number twin of the
@@ -314,7 +314,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
             if classColor then return classColor.r, classColor.g, classColor.b end
             return 37 / 255, 193 / 255, 29 / 255
         end
-        -- The boss preview stays hostile red: the live boss frame never class-colours.
+        -- The boss preview stays hostile red: the live boss frame never class-colors.
         local red, green, blue
         local ownFill = cfg.customFillColor
         if cfg.healthClassColored and unitName ~= "boss" then
@@ -332,7 +332,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
         if dynR then
             red, green, blue = dynR, dynG, dynB
         end
-        -- Backing: the player's class colour (the designer shows your class)
+        -- Backing: the player's class color (the designer shows your class)
         -- while Class Colored Background is on, else the custom pick.
         local classBack
         if cfg.bgClassColored then
@@ -354,9 +354,9 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
         bgA = (prefs.customBgAlpha or 100) / 100
     end
 
-    -- Health bar. The backing colour covers only the missing-health part, so
+    -- Health bar. The backing color covers only the missing-health part, so
     -- a fill below full opacity shows the dark base through it rather than
-    -- the backing colour; Update re-anchors it for reverse fill, as live.
+    -- the backing color; Update re-anchors it for reverse fill, as live.
     local fillW = math.floor(frameW * (optionState._previewHealthPct or 0.70) + 0.5)
     local healthBar = CreateFrame("Frame", nil, popFrame)
     Pix.Size(healthBar, frameW, healthH)
@@ -403,7 +403,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
     textOverlay:SetFrameLevel(math.max(popFrame:GetFrameLevel() + 20, healthBar:GetFrameLevel() + 12))
 
     -- The four health bar text slots, white and unwrapped until Update
-    -- places and colours them. Extra Text is never width-limited (the
+    -- places and colors them. Extra Text is never width-limited (the
     -- live frames never cut it short either).
     local function TextSlot(sizeKey)
         local label = textOverlay:CreateFontString(nil, "OVERLAY")
@@ -454,10 +454,10 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
             return string.format("%s%s|r", CludesUI.HexColor(red, green, blue), text)
         end
         -- " > Target", mirroring the live [cui-tgtsep(...)] tag: the slot's
-        -- separator padded with spaces, in the class colour (the preview's
-        -- target is of the player's class) or its own colour (white by
+        -- separator padded with spaces, in the class color (the preview's
+        -- target is of the player's class) or its own color (white by
         -- default). literal replaces the padded separator ("" = none), as the
-        -- Target content's prefix does; plain leaves the name uncoloured.
+        -- Target content's prefix does; plain leaves the name uncolored.
         local function TargetText(literal, plain)
             local _, token = UnitClass("player")
             local classColor = token and CludesUI.GetClassColor(token)
@@ -509,7 +509,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
             name = NameText,
             nametotarget = function() return NameText() .. TargetText() end,
             -- The live Target content (ns.ContentToZone): prefix nil = "T:",
-            -- "" = none, the name class coloured only while the slot is.
+            -- "" = none, the name class colored only while the slot is.
             targetname = function()
                 local pre = prefixText and cfg[prefixText .. "TargetPrefix"]
                 if type(pre) ~= "string" then pre = "T:" end
@@ -581,7 +581,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
         return make and make() or ""
     end
 
-    -- A slot's colour: the class colour while the slot asks for it (the
+    -- A slot's color: the class color while the slot asks for it (the
     -- player's class on the player preview, a hostile red on any other),
     -- else its own pick, white by default.
     local function PreviewClassColor(fontStr, useCC, customR, customG, customB)
@@ -603,7 +603,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
     end
 
     -- Power Color on a slot showing power content: the player's power
-    -- colour, over any class colour.
+    -- color, over any class color.
     local function PreviewPowerColor(fontStr, contentKey, usePowerColor, customFmt)
         if not (fontStr and usePowerColor and mod.UF_IsPowerContent(contentKey, customFmt)) then return end
         local red, green, blue = CludesUI.ResolveUnitPowerColor("player")
@@ -704,7 +704,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
     end
     ApplyPreviewTextPositions(prefs)
 
-    -- The power fill colour: the power type's colour (the class colour with
+    -- The power fill color: the power type's color (the class color with
     -- Class Colored) while Power Color is on, else the custom fill, else blue.
     local function PowerFillRGB(cfg)
         cfg = cfg or prefs
@@ -755,7 +755,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
         popFrame._powerFill = powerFill
 
         local fillR, fillG, fillB = PowerFillRGB()
-        -- Backing: the power colour darkened (Power Colored Background), else
+        -- Backing: the power color darkened (Power Colored Background), else
         -- the custom pick, else near black.
         local backR, backG, backB = 17 / 255, 17 / 255, 17 / 255
         local ownBack = prefs.customPowerBgColor
@@ -902,7 +902,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
         Pix.CreateBorder(castBar, 0, 0, 0, 1, 1, "OVERLAY", 0)
 
         -- The fill spans the (maybe narrowed) bar; Update gives it its real
-        -- colour and texture, this teal is only the first paint.
+        -- color and texture, this teal is only the first paint.
         castFill = castBar:CreateTexture(nil, "ARTWORK")
         Pix.Point(castFill, "TOPLEFT", castBar, "TOPLEFT", 1, 0)
         Pix.Point(castFill, "BOTTOMLEFT", castBar, "BOTTOMLEFT", 1, 1)
@@ -1002,7 +1002,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
         btbFrame = CreateFrame("Frame", nil, popFrame)
         Pix.Size(btbFrame, ownW > 0 and ownW or totalW, btbH)
         local underFrame = (initPpIsAtt and powerBar) and powerBar or healthBar
-        -- An attached bar centres under the bars and portrait together.
+        -- An attached bar centers under the bars and portrait together.
         local slide = 0
         if attached and showPortrait and isAttachedInit then
             if side == "right" then
@@ -1149,8 +1149,8 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
             local specID = specIndex and C_SpecializationInfo.GetSpecializationInfo(specIndex)
             cpMax = specID and counts[specID] or 0
         end
-        -- Lit colour: the suite's resource colour for the class (its class
-        -- colour where that lookup is missing), gold by default.
+        -- Lit color: the suite's resource color for the class (its class
+        -- color where that lookup is missing), gold by default.
         local litRGB = { 1.00, 0.84, 0.30 }
         local colorOf = CludesUI.GetResourceColor or CludesUI.GetClassColor
         local found = colorOf and colorOf(playerClass)
@@ -1176,7 +1176,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
             -- Update shows the row unless the style is "none".
             comboPipHolder:Hide()
 
-            -- A 1px line in the frame border colour along the bottom, for the
+            -- A 1px line in the frame border color along the bottom, for the
             -- "above" position only; sublevel 7 keeps it over the pips (3).
             local cpBottomBdr = comboPipHolder:CreateTexture(nil, "OVERLAY", nil, 7)
             cpBottomBdr:SetHeight(1)
@@ -1272,7 +1272,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
     local STRIPED_TEX = "Interface\\AddOns\\CludesUI\\media\\textures\\shields\\striped3.tga"
     -- Paints an absorb StatusBar: texture from the style (SharedMedia names
     -- go through the bar texture lookup), tiled where the style tiles, at the
-    -- given draw sublevel and colour, placed for its edge mode. Shared with
+    -- given draw sublevel and color, placed for its edge mode. Shared with
     -- pf:Update (reached through pf: Update is at the upvalue cap).
     local function PaintAbsorb(barFrame, cfg, style, fallbackTex, sublevel, red, green, blue, a, edgeMode)
         barFrame:SetStatusBarTexture(mod.ResolveAbsorbStyleTex(style, fallbackTex))
@@ -1302,7 +1302,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
         return style
     end
     -- The heal absorb's look: red by default; the outlined stripe styles
-    -- carry their own colour, so those draw untinted.
+    -- carry their own color, so those draw untinted.
     local function PaintHealAbsorb(barFrame, cfg, style)
         local color = cfg.healAbsorbColor or { r = 0.8, g = 0.15, b = 0.15 }
         if style == "largeOutlinedStripes" or style == "largeOutlinedStripesR" then
@@ -1496,7 +1496,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
     SetPVFont(disabledText, PREVIEW_FONT, 11)
     disabledText:SetTextColor(1, 1, 1)
     disabledText:SetText(CludesUI.L("Disabled"))
-    -- Lays the overlay over pf at pf's scale, its label centred (run on
+    -- Lays the overlay over pf at pf's scale, its label centered (run on
     -- every Update and whenever the preview shows).
     local function SyncDisabledCover()
         disabledOverlay:ClearAllPoints()
@@ -1520,7 +1520,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
     end)
 
     -- Indicator samples on one holder above everything else: the combat
-    -- icon (centred on the portrait, else the health bar), the faction
+    -- icon (centered on the portrait, else the health bar), the faction
     -- icon (player and target), and the raid marker, leader and elite
     -- icons, each behind its row's eye. Kept on pf (this builder is long).
     local COMBAT_MEDIA_P = "Interface\\AddOns\\CludesUI\\media\\combat\\"
@@ -1589,7 +1589,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
         barRegion:SetPoint("TOPLEFT", popFrame, "TOPLEFT", 0, padTop)
         barRegion:SetSize(G.w, G.h)
 
-        -- Art: one texture on its own child frame, centred on the art box
+        -- Art: one texture on its own child frame, centered on the art box
         -- (the module painter reads the mirror stamp and the texture host
         -- off the box frame it is handed).
         local artFrame = popFrame._blizzArtFrame
@@ -1707,7 +1707,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
             end
             lf:ClearAllPoints()
             lf:SetJustifyH(Lv.justify or "CENTER")
-            -- With a badge the badge takes the offsets and the number centres on it.
+            -- With a badge the badge takes the offsets and the number centers on it.
             local onto, dx, dy = barRegion, cfg.blizzLevelX or 0, cfg.blizzLevelY or 0
             if B then
                 lb:SetSize(B.size, B.size)
@@ -1725,7 +1725,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
         if popFrame._levelOv then popFrame._levelOv:SetShown(lvOn and true or false) end
 
         -- Health bar at the stock spot, filling sideways (the stock track has
-        -- no upright variant), in the colours, texture, gradient and opacity set.
+        -- no upright variant), in the colors, texture, gradient and opacity set.
         healthBar:ClearAllPoints()
         mod.UF_BlizzPoint(healthBar, "TOPLEFT", barRegion, "TOPLEFT", HB.x, -HB.y, mirror)
         healthBar:SetSize(HB.w, HB.h)
@@ -1982,7 +1982,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
             local function StockAtlas(key) return (not CK) and UFC and mod.UF_BlizzAtlas(UFC[key]) end
             -- The stock text box (while the spell name shows) hangs 13px under
             -- the bar and the icon spans bar and box, as live; an icon that
-            -- is part of the bar moves the bar half that width to centre the pair.
+            -- is part of the bar moves the bar half that width to center the pair.
             local tbAtlas = StockAtlas("textbox")
             local nameSide = cfg.castSpellNameSide or "left"
             local tbOn = tbAtlas and castNameText and nameSide ~= "none"
@@ -2443,7 +2443,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
             Pix.Width(healthFill, filledLen)
         end
 
-        -- Health colours again, live (the dark theme's pair or the unit's picks).
+        -- Health colors again, live (the dark theme's pair or the unit's picks).
         do
             local isDark = mod.UF_DarkThemeOn(cfg)
             local uHR, uHG, uHB, uBgR, uBgG, uBgB
@@ -2770,8 +2770,8 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
                     shown = pctPart
                 end
                 ppPreviewFS:SetText(shown)
-                -- Power Color: the player's current power colour, as the swatch
-                -- and the live frame use; else the text colour, white by default.
+                -- Power Color: the player's current power color, as the swatch
+                -- and the live frame use; else the text color, white by default.
                 local tint = cfg.powerTextColor
                 if cfg.powerPercentTextPowerColor then
                     local _, kind = UnitPowerType("player")
@@ -2820,7 +2820,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
         end
 
         -- Text Bar, placed before the cast bar (which may hang off it). An
-        -- attached bar centres under the bars and an attached portrait.
+        -- attached bar centers under the bars and an attached portrait.
         local cbOff = 0
         if sp and isAttached then
             if side == "right" then
@@ -2882,7 +2882,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
             local barW = iconInBar and math.max(1, fullW - ch) or fullW
             castBar:SetSize(barW, ch)
             castBar:Show()
-            -- Backing colour and opacity, with the Textured Background as live
+            -- Backing color and opacity, with the Textured Background as live
             -- (never over the stock cast art).
             local backTex = castBar._previewBgTex
             if backTex then
@@ -2904,8 +2904,8 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
                 castFill:SetWidth(
                     math.floor(math.max(0, barW - 2) * (optionState._previewCastFill or 0.6) + 0.5)
                 )
-                -- Fill colour: the class colour on the player with Class Colored,
-                -- else the unit's pick, else the profile's cast colour, else teal.
+                -- Fill color: the class color on the player with Class Colored,
+                -- else the unit's pick, else the profile's cast color, else teal.
                 local classFill
                 if isPlayer and cfg.castbarClassColored then
                     local _, token = UnitClass("player")
@@ -3136,7 +3136,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
                     x = x + eachW + gapPx
                 end
             end
-            -- The 1px border-coloured line under the row, for "above" only.
+            -- The 1px border-colored line under the row, for "above" only.
             local underline = comboPipHolder._bottomBdr
             if underline and cpPos == "above" then
                 underline:SetColorTexture(bc.r, bc.g, bc.b, 1)
@@ -3144,7 +3144,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
             elseif underline then
                 underline:Hide()
             end
-            -- Three pips lit: the resource colour (or class colour, else gold)
+            -- Three pips lit: the resource color (or class color, else gold)
             -- with Class Color on, else the custom pick; the rest empty.
             local _, cpClass = UnitClass("player")
             local lit
@@ -4201,7 +4201,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
         end
         -- Color Custom Borders: while the Magic border copy shows, both
         -- separators are tinted Magic at full opacity in place, as the live
-        -- copies draw them (the two passes above reset the border colour
+        -- copies draw them (the two passes above reset the border color
         -- first), so the preview does not depend on copy-frame draw order
         -- inside the options panel.
         if popFrame._pvDispelBorder and popFrame._pvDispelBorder:IsShown() then
@@ -4266,7 +4266,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
         -- And room for what floats above the frame: a detached top portrait
         -- (Blizzard Style seats it in the art), a detached top Text Bar (none
         -- under Blizzard Style), floating top class pips and the WoW Forever
-        -- pet happiness icon centred over the frame.
+        -- pet happiness icon centered over the frame.
         local detTopExtra = 0
         local portraitUp = sp and not isAttached and effectiveSide == "top" and not stockGroup
         if portraitUp and portraitHolder and portraitHolder:IsShown() then
@@ -4382,7 +4382,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
                 if combatIcon.SetDesaturated then combatIcon:SetDesaturated(false) end
                 combatIcon:SetVertexColor(1, 1, 1, 1)
             else
-                -- Standard and Class Theme take the colour mode's tint.
+                -- Standard and Class Theme take the color mode's tint.
                 local coords
                 if ciStyle == "class" then
                     combatIcon:SetTexture(COMBAT_MEDIA_P .. "combat-indicator-class-custom.png")
@@ -4436,7 +4436,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
         end
         -- Raid marker / leader / elite previews, shown by their rows' eye toggles
         -- (and only while the indicator itself is on). Placement mirrors the
-        -- live frames: raid marker centred on a frame corner, the other two on
+        -- live frames: raid marker centered on a frame corner, the other two on
         -- a health-bar corner or the portrait.
         do
             local eyes = mod._ufPvEyes or {}
@@ -4541,7 +4541,7 @@ function mod.UFO_BuildUnitPreview(parent, unitName, side)
             end
         end
         -- WoW Forever pet happiness icon: outside the frame's left or right
-        -- edge, or centred above it, moved by the offsets (as live).
+        -- edge, or centered above it, moved by the offsets (as live).
         if popFrame._happyInd then
             local hInd = popFrame._happyInd
             if cfg.happinessEnabled ~= false then

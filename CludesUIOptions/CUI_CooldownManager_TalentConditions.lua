@@ -57,14 +57,14 @@ function mod.TalentCondPreviewSet(barId, tracked)
     local storage = mod.GetSpellSettingsStore(barId)
     if not storage or type(tracked) ~= "table" then return nil end
     local set
-    for _, ident in ipairs(tracked) do
-        local record = type(ident) == "number"
-            and (ident > 0 or mod.IsEmptySlotMarker(ident))
-            and storage[ident]
+    for _, spellID in ipairs(tracked) do
+        local record = type(spellID) == "number"
+            and (spellID > 0 or mod.IsEmptySlotMarker(spellID))
+            and storage[spellID]
         local conds = type(record) == "table" and rawget(record, "talentConditions")
         if type(conds) == "table" and #conds > 0 then
             set = set or {}
-            set[ident] = mod.TalentConditionsHold(conds) and "on" or "off"
+            set[spellID] = mod.TalentConditionsHold(conds) and "on" or "off"
         end
     end
     return set

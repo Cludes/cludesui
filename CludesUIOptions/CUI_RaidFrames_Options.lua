@@ -449,7 +449,7 @@ function mod.RF_BuildPartyPortrait(parent, cursorY, W, PSSet)
 
     if ProfileVal("partyPortraitStyle", "none") ~= "detached" then return cursorY end
 
-    -- Row 3 (Detached): Shape | Shape Border (custom colour or class coloured).
+    -- Row 3 (Detached): Shape | Shape Border (custom color or class colored).
     local shapeRow
     shapeRow, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
@@ -568,7 +568,7 @@ function mod.RF_BuildPartyTargets(parent, cursorY, W)
     local function ShowActivePreview()
         if mod.partyPvActive() then mod.ShowPartyPreview() end
     end
-    -- Colour and background: the fingerprint-gated restyle and repaint.
+    -- Color and background: the fingerprint-gated restyle and repaint.
     local function SetProfileKey(keyName, value)
         db.profile[keyName] = value
         mod.PT_Refresh()
@@ -1177,7 +1177,7 @@ CUI.AtLogin(function()
             end
             -- Preview swatch behind each row via ns.ResolveAbsorbStyleTex. Default Blizz
             -- Frames draws its in-game compound: tinted tiled stripes over the solid base
-            -- (ns.ApplyModernAbsorbBar / the _modernBase colour).
+            -- (ns.ApplyModernAbsorbBar / the _modernBase color).
             local modernSwatch = { base = { 0.776, 0.784, 1.0 }, tint = { 0.569, 0.588, 1.0 }, tile = true }
             absorbStyleValues._menuOpts = {
                 itemHeight = 28,
@@ -1520,7 +1520,7 @@ CUI.AtLogin(function()
             -- Every checkbox refresher, re-run together for mutual exclusion.
             local allRefreshFns = {}
             -- Shared edit-target glow, made on first use and again whenever the
-            -- accent changed (a glow takes its colour when it first plays).
+            -- accent changed (a glow takes its color when it first plays).
             local editGlow, glowR, glowG, glowB
 
             local function CheckboxRow(labelText, getVal, setVal, editTarget)

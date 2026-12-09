@@ -2512,7 +2512,7 @@ local function BuildVisualIndicators(
     cursorY = cursorY - height
     -- The Healer Mana Display's Move in Unlock Mode button, on the raid tab
     -- only: both tabs build this section and the display's settings are
-    -- shared. Greyed while the mode is None, when the display has no mover.
+    -- shared. Grayed while the mode is None, when the display has no mover.
     if not optionState._partyCtx then
         CUI.BuildSectionUnlockJump(heading, {
             key = "RF_HealerMana",

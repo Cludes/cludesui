@@ -222,11 +222,11 @@ CUI.AtOptionsLogin(function()
         local height = (target:GetHeight() or 50) * s / uiS
         editOverlayFrame:SetSize(wid, height)
 
-        local leftX, topY = target:GetLeft(), target:GetTop()
-        if leftX and topY then
+        local left, top = target:GetLeft(), target:GetTop()
+        if left and top then
             local uiH = UIParent:GetHeight()
-            local cx = leftX * s / uiS + wid * 0.5
-            local cy = topY * s / uiS - height * 0.5
+            local cx = left * s / uiS + wid * 0.5
+            local cy = top * s / uiS - height * 0.5
             editOverlayFrame:ClearAllPoints()
             editOverlayFrame:SetPoint("CENTER", UIParent, "TOPLEFT", cx, cy - uiH)
         end
@@ -404,7 +404,7 @@ CUI.AtOptionsLogin(function()
     --   o.key()          the bar
     --   o.store()        its settings table
     --   o.label          the row text
-    --   o.vertical()     true greys the row
+    --   o.vertical()     true grays the row
     --   o.write(k, v)    stores cog value v under k (k nil: the checklist has
     --                    already stored both sides) and repaints
     --   o.copyApply(key) repaints another bar after an Apply to All copy
@@ -501,7 +501,7 @@ CUI.AtOptionsLogin(function()
             region._control = checkDrop
             region._lastInline = nil
             CUI.RegisterWidgetRefresh(cbDDRefresh)
-            -- The checklist has no disabled state of its own: grey it and
+            -- The checklist has no disabled state of its own: gray it and
             -- block clicks on a vertical bar (the row label explains).
             local function ApplyCapsDisabled()
                 local off = C.Vertical()
@@ -823,7 +823,7 @@ CUI.AtOptionsLogin(function()
                 end
             )
             -- The Quick Keybind Mode key button sits KB_GAP left of the
-            -- dropdown, and the two are centred as one block.
+            -- dropdown, and the two are centered as one block.
             local KB_GAP = 5
             Pix.Point(dropdownBtn, "TOP", heading, "TOP", (DD_H + KB_GAP) / 2, fy)
             dropdownBtn:SetHeight(DD_H)

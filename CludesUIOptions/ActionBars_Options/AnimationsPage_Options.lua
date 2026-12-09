@@ -387,7 +387,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
             local cr, cg, checkBtn = mod._AssistCustomGlowColor()
             frame:SetAlpha(1)
             -- Every widget refresh lands here: the engine glow restarts only
-            -- when the style or colour moved, or after a hide stopped it.
+            -- when the style or color moved, or after a hide stopped it.
             if
                 frame:IsVisible()
                 and not (
@@ -849,8 +849,8 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
                 _assistGlowPreview._icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             end
 
-            -- The custom glow's colour, chained left of the preview icon; the
-            -- class colour owns it while Use Class Color is on.
+            -- The custom glow's color, chained left of the preview icon; the
+            -- class color owns it while Use Class Color is on.
             leftRegion._lastInline = _assistGlowPreview
             CUI.BuildInlineSwatches(leftRegion, {
                 {
@@ -947,7 +947,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
         end
         cursorY = cursorY - height
 
-        -- Row 4: the custom glow's colour source (its swatch sits beside the
+        -- Row 4: the custom glow's color source (its swatch sits beside the
         -- preview icon above).
         _, height = W:DualRow(parent, cursorY, {
             type = "toggle",

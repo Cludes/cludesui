@@ -218,7 +218,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         titleBar:RegisterForDrag("LeftButton")
         titleBar:SetScript("OnDragStart", function() dialog:StartMoving() end)
         titleBar:SetScript("OnDragStop", function() dialog:StopMovingOrSizing() end)
-        -- House look: an accent cap, a header band (to just above the colour
+        -- House look: an accent cap, a header band (to just above the color
         -- field) with a hairline under it, and the title on its left.
         local band = dialog:CreateTexture(nil, "BACKGROUND", nil, 2)
         band:SetColorTexture(1, 1, 1, 0.035)
@@ -321,7 +321,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         local EDGE_R, EDGE_G, EDGE_B = 0.077 * 0.94 + 0.06, 0.068 * 0.94 + 0.06, 0.058 * 0.94 + 0.06
         -- The three layers stay square: a mask on each let the hue show through
         -- the partly drawn gradients at the edge (a red rim). The cover in the
-        -- popup's colour rounds them, and they fill the outline's whole-pixel
+        -- popup's color rounds them, and they fill the outline's whole-pixel
         -- seat, so no part of an edge pixel lies outside it.
         local svEdge = CUI.MakeRoundedBorder(svPad, EDGE_R, EDGE_G, EDGE_B, 1)
         svEdge:SetCover(0.062, 0.070, 0.082)
@@ -365,8 +365,8 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             local curX, curY = GetCursorPosition()
             local scale = svPad:GetEffectiveScale()
             curX, curY = curX / scale, curY / scale
-            local leftX, bottom = svPad:GetLeft(), svPad:GetBottom()
-            local s = math.max(0, math.min(1, (curX - leftX) / SV_SIZE))
+            local left, bottom = svPad:GetLeft(), svPad:GetBottom()
+            local s = math.max(0, math.min(1, (curX - left) / SV_SIZE))
             local val = math.max(0, math.min(1, (curY - bottom) / SV_SIZE))
             return s, val
         end
@@ -414,11 +414,11 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             seg:SetSize(BAR_W, segH)
             seg:SetPoint("TOPLEFT", hueBar, "TOPLEFT", 0, -(idx - 1) * segH)
             seg:SetColorTexture(1, 1, 1, 1)
-            local topY, bot = HUE_COLORS[idx], HUE_COLORS[idx + 1]
+            local topColor, bot = HUE_COLORS[idx], HUE_COLORS[idx + 1]
             seg:SetGradient(
                 "VERTICAL",
                 CreateColor(bot[1], bot[2], bot[3], 1),
-                CreateColor(topY[1], topY[2], topY[3], 1)
+                CreateColor(topColor[1], topColor[2], topColor[3], 1)
             )
             -- One rounded mask over the whole bar for all six segments.
             if hueMask then
@@ -543,7 +543,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         end)
 
         -- Controller cursor: the three pads read the pointer position, which its presses
-        -- do not move, so they are skipped (Hex#, Opacity and the swatches set colours);
+        -- do not move, so they are skipped (Hex#, Opacity and the swatches set colors);
         -- the drag bar is no stop, and Cancel clicks the close button.
         if CUI.PadCP() then
             CUI.PadHint(svPad, "nodeignore")
@@ -605,7 +605,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         hexBox:SetPoint("TOPLEFT", hexLbl, "BOTTOMLEFT", 0, -4)
         hexBox:SetFont(EXPRESSWAY, 10, "")
         hexBox:SetTextColor(TEXT_DIM_R, TEXT_DIM_G, TEXT_DIM_B, TEXT_DIM_A)
-        hexBox:SetMaxLetters(7) -- six digits and an optional leading #, as colours are usually written
+        hexBox:SetMaxLetters(7) -- six digits and an optional leading #, as colors are usually written
         hexBox:SetAutoFocus(false)
         hexBox:EnableMouse(true)
         hexBox:SetJustifyH("CENTER")
@@ -672,7 +672,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         hexBox:SetScript("OnEditFocusGained", function() hexBox:HighlightText() end)
         hexBox:SetScript("OnTextChanged", function(self, userInput)
             if not self:HasFocus() then return end
-            -- A whole colour typed or pasted shows at once.
+            -- A whole color typed or pasted shows at once.
             local digits = ParseHex(self:GetText())
             if digits and digits ~= lastValidHex then ApplyHex(digits) end
         end)

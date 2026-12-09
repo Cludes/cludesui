@@ -921,7 +921,7 @@ function mod.ERB_BuildCastBarPage(page, parent, yOffset)
         })
     end
     -- Fill Color inline swatches: gradient end / custom / class. Blizzard Style
-    -- keeps the stock fill art, so the colour swatches are inert there; the
+    -- keeps the stock fill art, so the color swatches are inert there; the
     -- Classic WoW UI fill is the user's, so they stay live under it.
     CUI.BuildInlineSwatches(castColorRow._leftRegion, {
         {
@@ -960,8 +960,8 @@ function mod.ERB_BuildCastBarPage(page, parent, yOffset)
             getValue = function()
                 local profile = DB()
                 if not profile then
-                    local _, castFrame = UnitClass("player")
-                    local classColor = CLASS_COLORS[castFrame]
+                    local _, classFile = UnitClass("player")
+                    local classColor = CLASS_COLORS[classFile]
                     return classColor and classColor[1] or 1,
                         classColor and classColor[2] or 0.70,
                         classColor and classColor[3] or 0,
@@ -1049,7 +1049,7 @@ function mod.ERB_BuildCastBarPage(page, parent, yOffset)
         local function UpdateBgSwatch()
             local profile = DB()
             -- Gated with the Background slider beside it: Blizzard Style
-            -- paints the stock background art; the classic bar keeps this colour.
+            -- paints the stock background art; the classic bar keeps this color.
             if CUI.BlizzStyle.Active("castbar") == "blizzard" then
                 bgSwatch:SetAlpha(0.15)
                 bgSwatch:Disable()
@@ -1113,7 +1113,7 @@ function mod.ERB_BuildCastBarPage(page, parent, yOffset)
         end,
     })
     cursorY = cursorY - height
-    -- Inline cog on Bar Texture: Textured Background (greyed while the cast bar
+    -- Inline cog on Bar Texture: Textured Background (grayed while the cast bar
     -- is off, and under Blizzard Style, whose own background art stays).
     if not CUI._prebuilding then
         CUI.BuildInlineCog(textRow._leftRegion, {
@@ -1177,7 +1177,7 @@ function mod.ERB_BuildCastBarPage(page, parent, yOffset)
             },
         })
     end
-    -- Spell Text colour (RGBA; white = the untinted text), left of the
+    -- Spell Text color (RGBA; white = the untinted text), left of the
     -- Spell Text Settings cog above. Dimmed and blocked while the cast bar
     -- is off or Spell Text is None.
     if not CUI._prebuilding then
@@ -1288,7 +1288,7 @@ function mod.ERB_BuildCastBarPage(page, parent, yOffset)
             },
         })
     end
-    -- Duration Text colour (RGBA; white = the untinted text), left of the
+    -- Duration Text color (RGBA; white = the untinted text), left of the
     -- Timer Settings cog above. Dimmed and blocked while the cast bar is off
     -- or Duration Text is None.
     if not CUI._prebuilding then

@@ -76,7 +76,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -- costs one check.
     local CogDot = {
         -- Geometry in shares of the cog's height (30, a dropdown's): dots 4 across
-        -- and 6.5 apart, the notification dot 7 across with its centre 8 left of
+        -- and 6.5 apart, the notification dot 7 across with its center 8 left of
         -- and 3.5 above the top dot's.
         DOT = 4 / 30,
         STEP = 6.5 / 30,
@@ -149,16 +149,16 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
 
     -- A cog opened for the first time: its id joins the saved string, and every
     -- built cog with that id (the same row on another unit or bar) loses its dot.
-    function CogDot.Mark(ident)
+    function CogDot.Mark(cogID)
         local set = CogDot.Seen()
-        if set[ident] then return end
-        set[ident] = true
+        if set[cogID] then return end
+        set[cogID] = true
         if CludesUIDB then
             local str = CludesUIDB.cogSeen
-            CludesUIDB.cogSeen = (type(str) == "string" and str or "") .. ident
+            CludesUIDB.cogSeen = (type(str) == "string" and str or "") .. cogID
         end
         for b in pairs(CogDot.live) do
-            if b._cuiCogId == ident then
+            if b._cuiCogId == cogID then
                 b._cuiCogPulse:Stop()
                 b._cuiCogNote:Hide()
             end
@@ -172,7 +172,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -- error a cog's effective scale carries.
     function CogDot.Px(val) return math.floor(val + 0.5) end
 
-    -- The dots in whole pixels on the cog's pixel layer: the middle one centred,
+    -- The dots in whole pixels on the cog's pixel layer: the middle one centered,
     -- the others a step above and below, the notification dot (and the pulse ring
     -- under it) up and left of the top one.
     function CogDot.Fit(L, scale)
@@ -210,7 +210,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         ring:SetPoint("CENTER", note, "CENTER")
     end
 
-    -- The pulse: a ring of the dot's colour grows from it and fades, three times.
+    -- The pulse: a ring of the dot's color grows from it and fades, three times.
     function CogDot.PulseLoop(ag)
         local num = (ag._cuiLoops or 0) + 1
         ag._cuiLoops = num
@@ -226,12 +226,12 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -- An edit to the setting of a cog never opened: its dot shows here and on the
     -- cog's twins until the panel closes, and every dot this edit brings up on
     -- screen pulses.
-    function CogDot.Edited(ident)
-        if CogDot.Seen()[ident] then return end
-        CogDot.edited[ident] = true
+    function CogDot.Edited(cogID)
+        if CogDot.Seen()[cogID] then return end
+        CogDot.edited[cogID] = true
         local up
         for b in pairs(CogDot.live) do
-            if b._cuiCogId == ident and b._cuiCogState then
+            if b._cuiCogId == cogID and b._cuiCogState then
                 b._cuiCogState()
                 if b._cuiCogNote:IsShown() and b:IsVisible() then
                     up = true
@@ -239,7 +239,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                 end
             end
         end
-        CogDot.up[ident] = up
+        CogDot.up[cogID] = up
     end
 
     -- The panel closed (not hidden with the UI, which leaves it shown): this
@@ -285,13 +285,13 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     end
 
     -- For a cog in the scrolled content, the tip shows only while the cog's
-    -- centre is inside the scroll area: scrolled out it hides, back in it shows.
+    -- center is inside the scroll area: scrolled out it hides, back in it shows.
     local function CogTipScroll()
         if not (cogTipCog and cogTipInScroll) then return end
         local scrollFrame = CUI._scrollFrame
         local _, cy = cogTipCog:GetCenter()
-        local topY, bottom = scrollFrame:GetTop(), scrollFrame:GetBottom()
-        if cy and topY and bottom and cy <= topY and cy >= bottom then
+        local top, bottom = scrollFrame:GetTop(), scrollFrame:GetBottom()
+        if cy and top and bottom and cy <= top and cy >= bottom then
             if not cogTip:IsShown() then CUI.ShowTipCallout(cogTip) end
         elseif cogTip:IsShown() then
             cogTip:Hide()
@@ -345,14 +345,14 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             if not widget then return end
         end
         if not cog then return end
-        local ident, off = cog._cuiCogId, cog._cuiCogOff
+        local cogID, off = cog._cuiCogId, cog._cuiCogOff
         if off and off() then
             -- The edit turned its own cog off: the one that turns it back on
             -- brings the dot up again, with its pulse.
-            CogDot.up[ident] = nil
+            CogDot.up[cogID] = nil
             return
         end
-        if not CogDot.up[ident] then CogDot.Edited(ident) end
+        if not CogDot.up[cogID] then CogDot.Edited(cogID) end
         if not CogTipSeen() and cog:IsVisible() then ShowCogTip(cog) end
     end
 
@@ -387,7 +387,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         )
         if options.chain ~= false then region._lastInline = button end
         button:SetFrameLevel(region:GetFrameLevel() + 5)
-        local texture, L, note, ident, hostCfg
+        local texture, L, note, id, hostCfg
         if paint then
             texture = button:CreateTexture(nil, "OVERLAY")
             texture:SetTexture(options.icon)
@@ -426,9 +426,9 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             pulse:SetLooping("REPEAT")
             pulse:SetScript("OnLoop", CogDot.PulseLoop)
             L:Fit()
-            ident = CogDot.Id(CogDot.Key(region, options))
+            id = CogDot.Id(CogDot.Key(region, options))
             hostCfg = region._cfg
-            button._cuiCogId, button._cuiCogNote, button._cuiCogPulse = ident, note, pulse
+            button._cuiCogId, button._cuiCogNote, button._cuiCogPulse = id, note, pulse
             CogDot.live[button] = true
             -- The cog notice: the region's writes light this cog.
             button._cuiCogOff = options.disabled
@@ -477,10 +477,10 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                 L[1]:SetAlpha(a)
                 L[2]:SetAlpha(a)
                 L[3]:SetAlpha(a)
-                local dot = CogDot.edited[ident] == true
+                local dot = CogDot.edited[id] == true
                     and not (
                         off
-                        or CogDot.Seen()[ident]
+                        or CogDot.Seen()[id]
                         or (hostCfg and hostCfg.disabled and hostCfg.disabled())
                     )
                 note:SetShown(dot)
@@ -512,7 +512,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
             -- Opened once, its dot is gone for good.
             if not paint then
                 if cogTipCog then CogTipDone() end
-                CogDot.Mark(ident)
+                CogDot.Mark(id)
             end
             show(self)
         end)
@@ -528,7 +528,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     -- opts: width (110), height (24), gap (8), chain (default true: becomes
     -- region._lastInline), tip (a string, or a function returning one: the hover
     -- tooltip while enabled), disabled + disabledTooltip/rawTooltip/requireState
-    -- (as ResolveDisabledTip): greyed, click-blocked, without hover colours and
+    -- (as ResolveDisabledTip): grayed, click-blocked, without hover colors and
     -- explaining itself on hover while disabled, re-checked with the page's
     -- widgets. Returns the button; nil during the search prebuild.
     function CUI.BuildInlineButton(region, text, onClick, options)
@@ -547,8 +547,8 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         MakeStyledButton(button, text, 11, WB_COLOURS, onClick)
         local tipText, disabled = options.tip, options.disabled
         if not (tipText or disabled) then return button end
-        -- The styled button's hover scripts paint its hover colours; these wrap
-        -- them so a disabled button keeps its resting colours.
+        -- The styled button's hover scripts paint its hover colors; these wrap
+        -- them so a disabled button keeps its resting colors.
         local hoverOn, hoverOff = button:GetScript("OnEnter"), button:GetScript("OnLeave")
         -- A state with no text hides the other state's tooltip (a flip replays this).
         local function OnEnter(self)
@@ -707,7 +707,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     --  The standard dropdown list opened from something that is not a dropdown
     --  control: a DualRow half's own label (BuildRowLabelMenu) or a button
     --  (AttachButtonMenu). The list is built on first open, takes the standard
-    --  open/close behaviour and closes when its button hides. A pick writes its
+    --  open/close behavior and closes when its button hides. A pick writes its
     --  caption into a hidden stand-in, never over the label or the button's text.
     -------------------------------------------------------------------------------
     local ROW_MENU_ARROW = "Interface\\AddOns\\CludesUI\\media\\icons\\cui-arrow-down3.png"
@@ -1012,7 +1012,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
         if CUI._InvalidateSearchSensitive() and not CUI._selectingPage then CUI:RefreshPage(true) end
     end
 
-    -- A colour scale across a swatch: stops = { { r, g, b }, ... }, drawn left to
+    -- A color scale across a swatch: stops = { { r, g, b }, ... }, drawn left to
     -- right in equal steps over its fill (for a swatch that picks a scale, such as
     -- the meters' value gradient).
     local function PaintSwatchGradient(colorSwatch, stops)
@@ -1040,7 +1040,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     --  region._lastInline: a slot's cog is built first and the swatches land left of it. opts.disabled/opts.disabledTooltip
     --  mirror the row-level disabled state of the multiSwatch form.
     --  opts.size: the swatch size (nil = 20, the inline swatch size; BuildColorSwatch's own 24 is a swatch half's).
-    --  sc.gradient: colour stops shown across the swatch in place of its colour (PaintSwatchGradient).
+    --  sc.gradient: color stops shown across the swatch in place of its color (PaintSwatchGradient).
     -------------------------------------------------------------------------------
     local function BuildInlineSwatches(regionFrame, swatches, options)
         -- Hidden search pre-build: swatches index nothing and the pre-built page is never shown, so none are built (its regions are stand-ins with no frame to build on).

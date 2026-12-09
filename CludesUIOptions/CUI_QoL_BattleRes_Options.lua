@@ -150,7 +150,7 @@ local ICON_ROWS_TIP = "This option requires Display Style to be set to Icon"
 local TEXT_ROWS_TIP = "This option requires Display Style to be set to Text"
 
 -- Settings cog holding one toggle, placed left of the row region's inline
--- controls (same shape as the Skip Cinematics cog). offFn greys and blocks
+-- controls (same shape as the Skip Cinematics cog). offFn grays and blocks
 -- it; offReq is the DisabledTooltip requirement shown while blocked.
 local function AttachToggleCog(region, title, labelText, get, set, offFn, offReq)
     CUI.BuildInlineCog(region, {
@@ -952,12 +952,12 @@ _G._CUI_BuildBloodlustSection = function(parent, yOffset, W, Pix)
         cursorY = cursorY - height
 
         do
-            -- disabledFn/disabledText: optional, block the popup + grey the cog while
+            -- disabledFn/disabledText: optional, block the popup + gray the cog while
             -- the row it belongs to is disabled (Duration/Count Position pass neither
             -- and stay always-on, unchanged). anchorTo: optional, anchor the cog to
             -- something other than the row's own control while keeping rgn as parent
             -- (parenting it to the anchor instead would multiply the cog's disabled
-            -- alpha by that anchor's, greying it into invisibility).
+            -- alpha by that anchor's, graying it into invisibility).
             local function _attachOffsetCog(
                 region,
                 popupTitle,
@@ -1010,7 +1010,7 @@ _G._CUI_BuildBloodlustSection = function(parent, yOffset, W, Pix)
             -- both or neither can be on.
             -- Toggle controls don't self-trigger a refresh pass (unlike sliders/
             -- dropdowns), so without the explicit RefreshPage() the Ready row below
-            -- stays stale (not greyed/ungreyed) until something else repaints the page.
+            -- stays stale (not grayed/ungreyed) until something else repaints the page.
             row, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Show Icon When Sated",
@@ -1049,7 +1049,7 @@ _G._CUI_BuildBloodlustSection = function(parent, yOffset, W, Pix)
                 )
             end
 
-            -- Ready appearance: colour swatch, offset cog and size slider on one row,
+            -- Ready appearance: color swatch, offset cog and size slider on one row,
             -- disabled (not hidden) while Show Ready is off so the layout never
             -- reshuffles on the toggle.
             local function readyOff() return LustCfg("showReady") ~= true end
@@ -1106,7 +1106,7 @@ _G._CUI_BuildBloodlustSection = function(parent, yOffset, W, Pix)
                 end)
                 -- The slider's own "disabled" already blocks clicks on itself; the
                 -- swatch is a manual inline extra, so it needs the same click-block
-                -- overlay the ActionBars range-colour swatch uses.
+                -- overlay the ActionBars range-color swatch uses.
                 local readyColorBlock = CUI.NewSwatchBlocker(colorSwatch)
                 readyColorBlock:SetScript(
                     "OnEnter",

@@ -138,7 +138,7 @@ local function EnsureAssignedSpells(barKeyE)
         end
         -- Walk live icons in on-screen order (CollectAndReanchor already placed
         -- spillover cooldowns at their Blizzard-layout positions). A new spell inserts
-        -- after its left neighbour so it takes its true Blizzard-CDM position;
+        -- after its left neighbor so it takes its true Blizzard-CDM position;
         -- appending at the end piled talent-swap spells after trinket/racial slots and
         -- never survived /reload. Presence check AND position cursor must be
         -- variant-aware (mirrors the reseed pass in CUI_CDM_Reconcile.lua): an
@@ -418,7 +418,7 @@ end
 
 -- The number-entry popups below share one look, built by these. A popup is a
 -- dimmer over the whole screen (a click on it closes the popup) holding the
--- dialog panel, centred a little above the middle.
+-- dialog panel, centered a little above the middle.
 local function NewEntryDialog(popupName, width, height)
     local dimmer = CreateFrame("Frame", popupName .. "Dimmer", UIParent)
     dimmer:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -454,7 +454,7 @@ local function NewDialogTitle(dialog, text)
     return heading
 end
 
--- A centred digits-only entry box of up to maxLetters digits, focused on
+-- A centered digits-only entry box of up to maxLetters digits, focused on
 -- show. The caller places it.
 local function NewEntryBox(dialog, maxLetters)
     local env = mod._CDMO_OptEnv
@@ -473,8 +473,8 @@ local function NewEntryBox(dialog, maxLetters)
     return boxFrame
 end
 
--- One of the dialog's two bottom buttons: the primary one (accent coloured,
--- left of centre) or the plain one (grey, right of centre). Its caption
+-- One of the dialog's two bottom buttons: the primary one (accent colored,
+-- left of center) or the plain one (gray, right of center). Its caption
 -- whitens under the cursor. The caller gives it its click.
 local function NewDialogButton(dialog, caption, primary)
     local env = mod._CDMO_OptEnv
@@ -583,7 +583,7 @@ end
 --  handles AddTrackedSpell.
 ---------------------------------------------------------------------------
 -- The add-by-number popups (Custom Item, Equipment Slot): a title, the
--- entry box with a grey placeholder, an optional live echo line under it
+-- entry box with a gray placeholder, an optional live echo line under it
 -- (spec.echo(line, n) paints it from the typed number), a red status line
 -- that clears itself 2.5s after each message, Add and Cancel. spec.toMarker
 -- (n, SetStatus) turns the typed number into the bar entry to add, or says
@@ -1124,7 +1124,7 @@ end
 
 -- Buff picker targeting a CD/UTILITY bar. A buff placed here is HOSTED
 -- (ns.AddBuffToCDUtilBar): Blizzard's own buff frame is diverted onto the bar, or a
--- greyed placeholder holds its slot while the aura is down. A Custom Spell ID
+-- grayed placeholder holds its slot while the aura is down. A Custom Spell ID
 -- Blizzard does not track has no such frame, so an aura icon of ours draws it
 -- (CUI_CDM_AuraIcons.lua). Lists the class's CDM-trackable buffs plus a Custom
 -- Spell ID entry; no durations, item or preset rows.
@@ -1324,7 +1324,7 @@ local function ShowBuffToCDPicker(anchor, targetBarKey, onChanged, onPicked)
     OpenPickerMenu(optionState, dropMenu, inner, menuH, menuW, MAX_H, anchor)
 end
 
--- The one-number popups (a title, a grey hint, the entry box, Save and
+-- The one-number popups (a title, a gray hint, the entry box, Save and
 -- Cancel). spec gives the popup's global name, its height (default 150),
 -- the digits allowed, its default title and hint (a caller may pass its own,
 -- already localized; both are set on every show), decorate(dialog, box) for

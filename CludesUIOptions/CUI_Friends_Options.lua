@@ -3,15 +3,15 @@ local CUI = CludesUI
 -------------------------------------------------------------------------------
 --  CUI_Friends_Options.lua - the Friends List module's settings page.
 --
---  One page (DISPLAY): class icon theme, class-coloured names, the window's
---  border (size and colour), accent colours, faction banners, region icons,
+--  One page (DISPLAY): class icon theme, class-colored names, the window's
+--  border (size and color), accent colors, faction banners, region icons,
 --  and auto-accepting group invites from friends (a cog adds guildmates).
 --  Every setting lives in the Friends List module's saved profile
 --  (_G._CUFR_DB.profile.friends) and is applied through the module's own
 --  hooks. Also /cfr, which opens the page.
 --
 --  Under a stock style (Blizzard Style / Classic WoW UI) Blizzard's own window
---  stays: the class icon, class colour and region mark still apply to its
+--  stays: the class icon, class color and region mark still apply to its
 --  rows, and the border, accent and banner rows are gated off.
 -------------------------------------------------------------------------------
 local MODULE = "CludesUIFriends"
@@ -105,7 +105,7 @@ local function BuildPage(_, host, yOffset)
     }, Toggle("Class Color Names", "classColorNames", RepaintRows))
     y = y - h
 
-    -- Border Size | Border Color (custom, or the accent colour)
+    -- Border Size | Border Color (custom, or the accent color)
     local sizeGet, sizeSet = Bind("borderSize", function()
         Reapply()
         CUI:RefreshPage()
@@ -159,7 +159,7 @@ local function BuildPage(_, host, yOffset)
                         end
                     end,
                     -- While the accent is in use, a click switches back to the
-                    -- custom colour instead of opening the picker.
+                    -- custom color instead of opening the picker.
                     onClick = function(self)
                         local cfg = Settings()
                         if not cfg then return end

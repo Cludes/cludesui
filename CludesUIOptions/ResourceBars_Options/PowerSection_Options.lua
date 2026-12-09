@@ -489,7 +489,7 @@ function mod.ERB_BuildPowerSection(parent, cursorY, context)
                         },
                         -- Draw Above GCD Bar: this border over a GCD bar that overlaps the power
                         -- bar (ns.ERB_PowerLift). Kept out of the Border Style syncs. Show
-                        -- Behind keeps the border under its own fill, so it greys this out.
+                        -- Behind keeps the border under its own fill, so it grays this out.
                         {
                             type = "toggle",
                             label = "Draw Above GCD Bar",

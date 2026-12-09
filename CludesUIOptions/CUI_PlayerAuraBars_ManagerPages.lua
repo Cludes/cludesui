@@ -72,8 +72,8 @@ local inheritPick = nil
 -- selection against the current view's bucket only, so a bar from another bucket
 -- would be dropped back to the default tile. Same move as the inherited pane's
 -- "Edit in <group>" link.
-CludesUI._setPABSelection = function(kindName, ident, bucket)
-    barPick = { kind = kindName, id = ident or "default" }
+CludesUI._setPABSelection = function(kindName, id, bucket)
+    barPick = { kind = kindName, id = id or "default" }
     inheritPick = nil
     if bucket then
         pabSpecSel = bucket
@@ -284,12 +284,12 @@ local function DedupedPresetSpellUniverse()
     local universe = (mod.PAB_AllPresetSpells and mod.PAB_AllPresetSpells()) or {}
     local seenSet, result = {}, {}
     for idx = 1, #universe do
-        local ident = universe[idx]
-        local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(ident)
-        local dedupKey = name or ("id:" .. ident)
+        local spellID = universe[idx]
+        local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)
+        local dedupKey = name or ("id:" .. spellID)
         if not seenSet[dedupKey] then
             seenSet[dedupKey] = true
-            result[#result + 1] = ident
+            result[#result + 1] = spellID
         end
     end
     return result
@@ -303,7 +303,7 @@ end
 -- duplicate presets from an earlier import-migration bug) -- first (lowest id, i.e.
 -- oldest) entry per name wins. Ordering is Buff Manager PARITY (newer request,
 -- supersedes the old always-alphabetical rule): preset filters first in the curated
--- catalogue order (Defensives leads), then user filters in creation (list) order --
+-- catalog order (Defensives leads), then user filters in creation (list) order --
 -- applied to both the Filters assignment dropdown (via DedupedFilterItems below) and
 -- the Filter Editor's own sidebar (ns.PABMP_ShowFilterEditor). Always returns a FRESH
 -- copy -- ns.PAB_Filters() hands back the live persisted list
@@ -594,13 +594,13 @@ local function BuildAssignedBuffsFields(widget, fontFile, startY, rowConf, apply
                         CludesUI.ShowSpellBlacklistPopup({
                             title = "Buff Blacklist",
                             get = ConfFieldGet("blacklist"),
-                            add = function(ident)
+                            add = function(spellID)
                                 rowConf.blacklist = rowConf.blacklist or {}
-                                rowConf.blacklist[ident] = true
+                                rowConf.blacklist[spellID] = true
                             end,
-                            remove = function(ident)
+                            remove = function(spellID)
                                 if rowConf.blacklist then
-                                    rowConf.blacklist[ident] = nil
+                                    rowConf.blacklist[spellID] = nil
                                     if not next(rowConf.blacklist) then rowConf.blacklist = nil end
                                 end
                             end,
@@ -719,11 +719,11 @@ local function BuildAssignedBuffsFields(widget, fontFile, startY, rowConf, apply
     do
         local region = ffRow._rightRegion
         if region._control then region._control:Hide() end
-        local function HasDirect(ident)
+        local function HasDirect(spellID)
             local sp = rowConf.spells
             if not sp then return false end
             for idx = 1, #sp do
-                if sp[idx] == ident then return true end
+                if sp[idx] == spellID then return true end
             end
             return false
         end
@@ -734,22 +734,22 @@ local function BuildAssignedBuffsFields(widget, fontFile, startY, rowConf, apply
                 confirmText = Loc("Add"),
                 cancelText = Loc("Cancel"),
                 onConfirm = function(text)
-                    local ident = tonumber(text or "")
-                    if ident and ident > 0 and not HasDirect(ident) then
+                    local spellID = tonumber(text or "")
+                    if spellID and spellID > 0 and not HasDirect(spellID) then
                         rowConf.spells = rowConf.spells or {}
-                        rowConf.spells[#rowConf.spells + 1] = ident
+                        rowConf.spells[#rowConf.spells + 1] = spellID
                         applyFn()
                         CludesUI:RefreshPage(true)
                     end
                 end,
             })
         end
-        local function SpellEntry(ident)
-            local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(ident)
+        local function SpellEntry(spellID)
+            local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)
             return {
-                key = ident,
-                label = (name or ("Spell " .. tostring(ident))),
-                icon = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(ident),
+                key = spellID,
+                label = (name or ("Spell " .. tostring(spellID))),
+                icon = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(spellID),
             }
         end
         local function ByLabel(a, b) return a.label < b.label end
@@ -762,8 +762,8 @@ local function BuildAssignedBuffsFields(widget, fontFile, startY, rowConf, apply
                 for fid in pairs(rowConf.filters) do
                     local f = mod.PAB_GetFilter and mod.PAB_GetFilter(fid)
                     if f then
-                        for ident, on in pairs(f.spells) do
-                            if on and not mod.PAB_OtherClientSpell(f, ident) then covered[ident] = true end
+                        for spellID, on in pairs(f.spells) do
+                            if on and not mod.PAB_OtherClientSpell(f, spellID) then covered[spellID] = true end
                         end
                     end
                 end
@@ -777,8 +777,8 @@ local function BuildAssignedBuffsFields(widget, fontFile, startY, rowConf, apply
                 selected[#selected + 1] = SpellEntry(sp[idx])
             end
             for idx = 1, #universe do
-                local ident = universe[idx]
-                if not seen[ident] and not covered[ident] then rest[#rest + 1] = SpellEntry(ident) end
+                local spellID = universe[idx]
+                if not seen[spellID] and not covered[spellID] then rest[#rest + 1] = SpellEntry(spellID) end
             end
             table.sort(selected, ByLabel)
             table.sort(rest, ByLabel)
@@ -814,8 +814,8 @@ local function BuildAssignedBuffsFields(widget, fontFile, startY, rowConf, apply
                     -- tracked behind an unchecked box. Same family = same table.
                     local fam = mod.PAB_SPELL_FAMILY and mod.PAB_SPELL_FAMILY[keyName]
                     for idx = #rowConf.spells, 1, -1 do
-                        local ident = rowConf.spells[idx]
-                        if ident == keyName or (fam and mod.PAB_SPELL_FAMILY[ident] == fam) then
+                        local spellID = rowConf.spells[idx]
+                        if spellID == keyName or (fam and mod.PAB_SPELL_FAMILY[spellID] == fam) then
                             table.remove(rowConf.spells, idx)
                         end
                     end
@@ -2154,7 +2154,7 @@ local function BuildDispelColorFields(widget, fontFile, startY, rowConf, applyFn
     end
 
     -- Blizzard Style paints the stock per-type border art, so the palette has
-    -- nothing to colour: the whole section stays out (fully gated rows hide).
+    -- nothing to color: the whole section stays out (fully gated rows hide).
     if CludesUI.BlizzStyle.Get("playerauras") then return startY end
 
     _, hh = W:SectionHeader(widget, "DISPEL COLORS", startY)
@@ -2180,16 +2180,16 @@ local function BuildDispelColorFields(widget, fontFile, startY, rowConf, applyFn
         CludesUI.RegisterWidgetRefresh(updateSwatch)
     end
     for idx = 1, #DISPEL_COLOR_ROWS, 2 do
-        local leftX, right = DISPEL_COLOR_ROWS[idx], DISPEL_COLOR_ROWS[idx + 1]
+        local left, right = DISPEL_COLOR_ROWS[idx], DISPEL_COLOR_ROWS[idx + 1]
         local row
         row, hh = W:DualRow(
             widget,
             startY,
-            { type = "label", text = leftX.label },
+            { type = "label", text = left.label },
             right and { type = "label", text = right.label } or { type = "label", text = "" }
         )
         startY = startY - hh
-        AddDispelSwatch(row._leftRegion, leftX)
+        AddDispelSwatch(row._leftRegion, left)
         if right then AddDispelSwatch(row._rightRegion, right) end
     end
 
@@ -2709,26 +2709,26 @@ function mod.PABMP_ShowFilterEditor()
     end
     if not sel then return end
 
-    local function SpellName(ident) return C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(ident) end
-    local leftX, scroller, childFrame = CludesUI.BuildFilterDetail(dialog, SIDE_W, POPUP_W, sel, {
+    local function SpellName(spellID) return C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID) end
+    local leftPane, scroller, childFrame = CludesUI.BuildFilterDetail(dialog, SIDE_W, POPUP_W, sel, {
         -- Same curated (deduped) universe as the Extra Spells dropdown.
         searchIds = function()
             local universe = DedupedPresetSpellUniverse()
             local ids = {}
             for idx = 1, #universe do
-                local ident = universe[idx]
+                local spellID = universe[idx]
                 -- An id kept only for the other client is not on the filter here.
-                if sel.spells[ident] == nil or mod.PAB_OtherClientSpell(sel, ident) then
-                    ids[#ids + 1] = ident
+                if sel.spells[spellID] == nil or mod.PAB_OtherClientSpell(sel, spellID) then
+                    ids[#ids + 1] = spellID
                 end
             end
             return ids
         end,
         label = SpellName,
-        addPicked = function(ident)
-            return mod.PAB_AddSpellToFilter and mod.PAB_AddSpellToFilter(sel.id, ident)
+        addPicked = function(spellID)
+            return mod.PAB_AddSpellToFilter and mod.PAB_AddSpellToFilter(sel.id, spellID)
         end,
-        addTyped = function(ident) return mod.PAB_AddSpellToFilter(sel.id, ident) end,
+        addTyped = function(spellID) return mod.PAB_AddSpellToFilter(sel.id, spellID) end,
         rename = mod.PAB_RenameFilter,
         renamePlaceholder = Loc(sel.name),
         apply = ApplyAll,
@@ -2741,8 +2741,8 @@ function mod.PABMP_ShowFilterEditor()
         function(val) pabFilterScrollPos = val end
     )
 
-    local function NameOf(ident)
-        return (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(ident)) or tostring(ident)
+    local function NameOf(spellID)
+        return (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)) or tostring(spellID)
     end
 
     -- Display-only dedup by name, same reasoning/pattern as DedupedPresetSpellUniverse:
@@ -2758,24 +2758,24 @@ function mod.PABMP_ShowFilterEditor()
     -- the user toggles them from.
     local hints = mod.PAB_SPELL_CLASS_HINTS or {}
     local allIds = {}
-    for ident in pairs(sel.spells) do
+    for spellID in pairs(sel.spells) do
         -- Ids kept only for the other client (ns.PAB_OtherClientSpell) get no row.
-        if not mod.PAB_OtherClientSpell(sel, ident) then allIds[#allIds + 1] = ident end
+        if not mod.PAB_OtherClientSpell(sel, spellID) then allIds[#allIds + 1] = spellID end
     end
     table.sort(allIds)
     local byClass, customList = {}, {}
     local seenSet = {}
     for idx = 1, #allIds do
-        local ident = allIds[idx]
-        local dedupKey = NameOf(ident)
+        local spellID = allIds[idx]
+        local dedupKey = NameOf(spellID)
         if not seenSet[dedupKey] then
             seenSet[dedupKey] = true
-            local cls = hints[ident]
+            local cls = hints[spellID]
             if cls then
                 byClass[cls] = byClass[cls] or {}
-                table.insert(byClass[cls], ident)
+                table.insert(byClass[cls], spellID)
             else
-                table.insert(customList, ident)
+                table.insert(customList, spellID)
             end
         end
     end
@@ -2800,8 +2800,8 @@ function mod.PABMP_ShowFilterEditor()
             spells = sel.spells,
             label = SpellName,
             removable = function() return true end,
-            set = function(ident, value)
-                mod.PAB_SetSpellState(sel.id, ident, value)
+            set = function(spellID, value)
+                mod.PAB_SetSpellState(sel.id, spellID, value)
                 ApplyAll()
             end,
             rebuild = Rebuild,

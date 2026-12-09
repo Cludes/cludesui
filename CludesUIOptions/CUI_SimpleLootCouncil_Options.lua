@@ -587,8 +587,8 @@ CUI.AtLogin(function()
         for _, section in ipairs(Schema.Sections()) do
             byId[section.id] = section
         end
-        for _, ident in ipairs(PAGE_SECTIONS[pageName] or {}) do
-            if byId[ident] then list[#list + 1] = byId[ident] end
+        for _, sectionKey in ipairs(PAGE_SECTIONS[pageName] or {}) do
+            if byId[sectionKey] then list[#list + 1] = byId[sectionKey] end
         end
         return list
     end
@@ -654,11 +654,11 @@ CUI.AtLogin(function()
 
         local covers = {}
         if not prebuild then lockCovers[pageName] = covers end
-        local function LockCover(topY, bottom, text, locked, onLock)
+        local function LockCover(top, bottom, text, locked, onLock)
             local cover = CreateFrame("Frame", nil, parent)
             cover._searchIgnore = true
-            Pix.Size(cover, parent:GetWidth() - PAD * 2, topY - bottom)
-            Pix.Point(cover, "TOPLEFT", parent, "TOPLEFT", PAD, topY)
+            Pix.Size(cover, parent:GetWidth() - PAD * 2, top - bottom)
+            Pix.Point(cover, "TOPLEFT", parent, "TOPLEFT", PAD, top)
             cover:SetFrameLevel(parent:GetFrameLevel() + 30)
             cover:EnableMouse(true)
             cover:EnableMouseWheel(true)
@@ -726,9 +726,9 @@ CUI.AtLogin(function()
         local faint = S.ColorStart(S.Flatten(S.color.textFaint))
 
         local pending, lastRightId
-        local function Place(rowConf, decorate, ident, dependsOn)
+        local function Place(rowConf, decorate, key, dependsOn)
             if not pending then
-                pending = { cfg = rowConf, decorate = decorate, id = ident, dependsOn = dependsOn }
+                pending = { cfg = rowConf, decorate = decorate, id = key, dependsOn = dependsOn }
                 return
             end
             local widget
@@ -738,7 +738,7 @@ CUI.AtLogin(function()
                 if pending.decorate then pending.decorate(widget._leftRegion) end
                 if decorate then decorate(widget._rightRegion) end
             end
-            pending, lastRightId = nil, ident
+            pending, lastRightId = nil, key
         end
 
         local function FlushPending()
@@ -1031,14 +1031,14 @@ CUI.AtLogin(function()
                     if entry then
                         local line = math.floor((idx - 1) / councilCols)
                         local inLine = math.min(councilCols, isShown - line * councilCols)
-                        local leftX = math.floor((full - inLine * COUNCIL_CELL_W) / 2)
+                        local left = math.floor((full - inLine * COUNCIL_CELL_W) / 2)
                         row:ClearAllPoints()
                         Pix.Point(
                             row,
                             "TOPLEFT",
                             block,
                             "TOPLEFT",
-                            leftX + ((idx - 1) % councilCols) * COUNCIL_CELL_W + 5,
+                            left + ((idx - 1) % councilCols) * COUNCIL_CELL_W + 5,
                             -(LIST_Y + line * COUNCIL_CELL_H)
                         )
                         row.label:SetText(
@@ -1503,11 +1503,11 @@ CUI.AtLogin(function()
             local GAP = 20
             local full = parent:GetWidth() - PAD * 2
             local half = math.floor((full - GAP) / 2)
-            local topY = cursorY
+            local top = cursorY
             colX, colW = 0, half
             custom.council(councilSpec)
             local leftEnd = cursorY
-            cursorY = topY
+            cursorY = top
             colX = half + GAP
             custom.councilRanks(rankSpec)
             local rightEnd = cursorY
@@ -1517,7 +1517,7 @@ CUI.AtLogin(function()
                 local rule = parent:CreateTexture(nil, "ARTWORK")
                 rule:SetColorTexture(1, 1, 1, 0.08)
                 rule:SetWidth(1)
-                rule:SetPoint("TOPLEFT", parent, "TOPLEFT", PAD + half + GAP / 2, topY - 4)
+                rule:SetPoint("TOPLEFT", parent, "TOPLEFT", PAD + half + GAP / 2, top - 4)
                 rule:SetPoint("BOTTOMLEFT", parent, "TOPLEFT", PAD + half + GAP / 2, cursorY + 4)
             end
         end
@@ -1527,11 +1527,11 @@ CUI.AtLogin(function()
             local alts = specInfo.alts(main)
             local function Qualified(fullName)
                 if not fullName then return S.Colorize(S.color.textMuted, specInfo.unknownText) end
-                local character, realm, colour = specInfo.nameParts(fullName, function(class)
+                local character, realm, classColor = specInfo.nameParts(fullName, function(class)
                     local red, green, blue = S.ClassColor(class)
                     return red and { r = red, g = green, b = blue } or nil
                 end)
-                return S.Colorize(colour and { colour.r, colour.g, colour.b } or S.color.text, character)
+                return S.Colorize(classColor and { classColor.r, classColor.g, classColor.b } or S.color.text, character)
                     .. S.Colorize(S.color.text, realm)
             end
             if not prebuild then

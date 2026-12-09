@@ -193,7 +193,7 @@ local function WSkin()
 end
 
 -- Its checkboxes are the game's 32 px template on 24 px rows: the frame
--- shrinks to 26 px about the same centre so the flat box fits the row.
+-- shrinks to 26 px about the same center so the flat box fits the row.
 local CHECK = 26
 local function FitCheck(check)
     local w = check:GetWidth() or 0

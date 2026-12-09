@@ -510,7 +510,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                 dis:SetScript("OnLeave", function() CUI.HideWidgetTooltip() end)
                 return dis
             end
-            -- A row's dimmed caption, centred in a row rowH tall at the current
+            -- A row's dimmed caption, centered in a row rowH tall at the current
             -- height, with a hover tooltip over it when the row has one.
             local function RowLabel(row, rowH)
                 local caption = MakeFont(popFrame, 11, nil, 1, 1, 1)
@@ -1587,7 +1587,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
                             rw.box:SetText(rw.get())
                             if rw.leftJustify then rw.box:SetCursorPosition(0) end
                         end
-                        -- Re-apply save button colour for the current theme
+                        -- Re-apply save button color for the current theme
                         if rw.saveBg then
                             rw.saveBg:SetColorTexture(CLUDES_GREEN.r, CLUDES_GREEN.g, CLUDES_GREEN.b, 0.85)
                         end

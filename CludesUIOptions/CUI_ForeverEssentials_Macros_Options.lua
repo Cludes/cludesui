@@ -149,10 +149,10 @@ local function TextBox(parent, wid, height)
     e:SetScript("OnEscapePressed", e.ClearFocus)
     e:SetScript("OnCursorChanged", function(_, _, cursorY, _, ch)
         cursorY = -cursorY
-        local topY, vh = scrollFrame:GetVerticalScroll(), scrollFrame:GetHeight()
-        if cursorY < topY then
+        local scrollTop, vh = scrollFrame:GetVerticalScroll(), scrollFrame:GetHeight()
+        if cursorY < scrollTop then
             scrollFrame:SetVerticalScroll(cursorY)
-        elseif cursorY + ch > topY + vh then
+        elseif cursorY + ch > scrollTop + vh then
             scrollFrame:SetVerticalScroll(cursorY + ch - vh)
         end
         update()

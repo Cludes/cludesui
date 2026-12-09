@@ -9,9 +9,9 @@ local CUI = CludesUI
 local mod = CUI._ModuleNS["CludesUIDamageMeters"] -- module namespace (published by the module at its load)
 if not mod then return end -- module disabled: no options page
 local EDM = mod.EDM
--- Blizzard Style paints its own window colours and bar tracks, so those
+-- Blizzard Style paints its own window colors and bar tracks, so those
 -- controls go inert under it; the Classic WoW UI box is tinted by the
--- configured colours and its rows keep the plain track, so they stay live.
+-- configured colors and its rows keep the plain track, so they stay live.
 local function MetersBlizzArt() return CUI.BlizzStyle.Active("damagemeters") == "blizzard" end
 local function DMBlizzGate(rowConf, keepRow)
     if MetersBlizzArt() then return CUI.BlizzStyle.Gate("damagemeters", rowConf, keepRow) end
@@ -719,7 +719,7 @@ CUI.AtOptionsLogin(function()
             region._lastInline = accentColorSwatch
 
             -- Classic WoW UI paints every header icon with vanilla art that
-            -- carries its own colours, and WoW Forever tints the glyphs its
+            -- carries its own colors, and WoW Forever tints the glyphs its
             -- own tan on their plates: both swatches inert. (Blizzard Style
             -- keeps the CUI glyphs, so the tint stays live there.)
             local stockIcons = CUI.BlizzStyle.Active("damagemeters") == "classic"
@@ -1078,7 +1078,7 @@ CUI.AtOptionsLogin(function()
                     MeterSet("borderTextureShiftY", nil)
                     local selC = CUI.GetBorderSelectColor(val)
                     if selC then
-                        -- The style's select colour (Pixels grey).
+                        -- The style's select color (Pixels gray).
                         MeterSet("borderR", selC.r)
                         MeterSet("borderG", selC.g)
                         MeterSet("borderB", selC.b)
@@ -1302,7 +1302,7 @@ CUI.AtOptionsLogin(function()
                         MeterSet("iconBorderTextureShiftY", nil)
                         local selC = CUI.GetBorderSelectColor(val)
                         if selC then
-                            -- The style's select colour (Pixels grey).
+                            -- The style's select color (Pixels gray).
                             MeterSet("iconBorderR", selC.r)
                             MeterSet("iconBorderG", selC.g)
                             MeterSet("iconBorderB", selC.b)
@@ -1906,7 +1906,7 @@ CUI.AtOptionsLogin(function()
             CUI.RegisterWidgetRefresh(refreshRight)
             refreshRight()
 
-            -- Value gradient: a swatch showing its colour scale, toggled by a click.
+            -- Value gradient: a swatch showing its color scale, toggled by a click.
             region._lastInline = classColorSwatch
             CUI.BuildInlineSwatches(region, {
                 {
@@ -2646,7 +2646,7 @@ CUI.AtOptionsLogin(function()
             end,
         })
         cursorY = cursorY - height
-        -- Background colour swatch on the opacity slider; none in the search
+        -- Background color swatch on the opacity slider; none in the search
         -- pre-build (it indexes nothing, and the row is a stand-in there)
         if not CUI._prebuilding then
             local region = bgRow._leftRegion
@@ -2669,8 +2669,8 @@ CUI.AtOptionsLogin(function()
                 20
             )
             Pix.Point(colorSwatch, "RIGHT", control, "LEFT", -8, 0)
-            -- Blizzard Style paints the stock window art (colour unused); the
-            -- classic box is tinted by this colour.
+            -- Blizzard Style paints the stock window art (color unused); the
+            -- classic box is tinted by this color.
             if MetersBlizzArt() then CUI.BlizzStyle.BlockInline("damagemeters", colorSwatch) end
             local block = CUI.NewSwatchBlocker(colorSwatch)
             block:SetScript(

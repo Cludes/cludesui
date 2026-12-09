@@ -119,7 +119,7 @@ CludesUI.AtOptionsLogin(function()
         end
 
         -- Stock styles (Blizzard Style / Classic WoW UI) keep Blizzard's own
-        -- tracker art, text and quest icons: the background, font and colour
+        -- tracker art, text and quest icons: the background, font and color
         -- rows only apply to the CludesUI look.
         local BS = CludesUI.BlizzStyle
         local STOCK = BS and BS.Get("questtracker") and not CUSTOM
@@ -166,7 +166,7 @@ CludesUI.AtOptionsLogin(function()
             })
             cursorY = cursorY - height
 
-            -- Zone header colour, on the Group Quests by Zone slot: Custom
+            -- Zone header color, on the Group Quests by Zone slot: Custom
             -- Colored | Accent Colored. With no pick the headers follow the
             -- Header Color, so the lit swatch is the one they show now.
             if not CludesUI._prebuilding then
@@ -651,7 +651,7 @@ CludesUI.AtOptionsLogin(function()
                 -- Title Difficulty Colors | Completed Color. The toggle is the
                 -- game's own showQuestDifficultyColor option (EQT.TitleDifficultyOn),
                 -- which Blizzard's tracker and quest log follow and the custom
-                -- tracker reads; its inline swatch, the Title Color, greys out
+                -- tracker reads; its inline swatch, the Title Color, grays out
                 -- while it is on. Retail has no quest title difficulty colors.
                 local r
                 r, height = W:DualRow(parent, cursorY, {

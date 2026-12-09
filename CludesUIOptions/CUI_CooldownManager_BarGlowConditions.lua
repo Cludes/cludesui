@@ -11,7 +11,7 @@ local CUI = CludesUI
 --    Glow Color     ...                          | (icon) [Duplicate] [Remove]
 --
 --  Left of row 1 is the glow's own Glow When (entry.mode). The And toggle is
---  entry.andMode = "and" | nil (its buff and state grey out while off); the
+--  entry.andMode = "and" | nil (its buff and state gray out while off); the
 --  second buff and its state are entry.conditions[1]. Each glow starts with a
 --  collapse bar (collapsed: buff icon + name only, entry.collapsed); Duplicate
 --  inserts a full copy right below.
@@ -344,7 +344,7 @@ local USABLE_ORDER = { "USABLE" }
 --   right: And [(icon) Brain Freeze v] is [Missing v]                [toggle]
 -- The left column is a standard dropdown row (the glow's own Glow When); the
 -- right is a standard toggle row labelled "And"; while it is off the buff
--- picker and its state grey out. Returns the new y.
+-- picker and its state gray out. Returns the new y.
 -- ownSid: the button's ability when the entry saves none (CDM icons).
 function mod.BuildBarGlowWhenRow(W, parent, cursorY, record, onChange, ownSid)
     local c = Cond(record)
@@ -383,8 +383,8 @@ function mod.BuildBarGlowWhenRow(W, parent, cursorY, record, onChange, ownSid)
     cursorY = cursorY - height
     if CUI._prebuilding then return cursorY end
 
-    local leftX, right = row._leftRegion, row._rightRegion
-    local lRef = leftX and leftX._label
+    local left, right = row._leftRegion, row._rightRegion
+    local lRef = left and left._label
     local rRef = right and right._label
     local font, size = STANDARD_TEXT_FONT, 13
     if lRef and lRef.GetFont then
@@ -465,7 +465,7 @@ function mod.BuildBarGlowWhenRow(W, parent, cursorY, record, onChange, ownSid)
             part:SetAlpha(enabled and 1 or 0.3)
             if part.EnableMouse then part:EnableMouse(enabled) end
         end
-        -- The "And" label greys with them (the switch itself stays live).
+        -- The "And" label grays with them (the switch itself stays live).
         if rRef then rRef:SetAlpha(enabled and 1 or 0.3) end
     end
 
@@ -528,7 +528,7 @@ function mod.BuildBarGlowCombatRow(W, parent, cursorY, record, onChange)
 end
 
 -- "Duplicate" left of a glow's Remove button: inserts a full copy of the glow
--- (buff, style, colour, stacks, And condition, hero talent) right below it, so
+-- (buff, style, color, stacks, And condition, hero talent) right below it, so
 -- variants of the same buff (e.g. one per hero tree) start from the original.
 -- Returns the button so the buff icon can sit to its left.
 function mod.BarGlowDuplicateButton(regionFrame, removeBtn, buffList, index, onDone)

@@ -16,9 +16,9 @@ if not mod then return end -- module disabled: no options page
 -- plain CreateFrame.
 local CreateFrame = CUI._Pool.CreateFrame
 
--- A cast text's sync icon: its size (default when unset), its colour when the
+-- A cast text's sync icon: its size (default when unset), its color when the
 -- selected frame has one of its own, and fitKey's toggle when given. Frames
--- agree when sizes and toggles match and both colours match or both are unset.
+-- agree when sizes and toggles match and both colors match or both are unset.
 local function CastTextSync(region, label, sizeKey, sizeDefault, colorKey, fitKey)
     mod.UFO_UnitSync(region, label, {
         self = true,
@@ -373,7 +373,7 @@ function mod.UFO_BuildCastBarSection(parent, cursorY, context)
                     WriteSupported("castbarInterruptMidCastEnabled", value)
                     RebuildAndReload()
                     RepaintPreview()
-                    -- Refresh so the inline Mid-Cast swatch greys/ungreys at once;
+                    -- Refresh so the inline Mid-Cast swatch grays/ungreys at once;
                     -- the cog popup stays open.
                     CUI:RefreshPage()
                 end,
@@ -425,7 +425,7 @@ function mod.UFO_BuildCastBarSection(parent, cursorY, context)
             sw:SetScript("OnEnter", function(self) CUI.ShowWidgetTooltip(self, tooltip) end)
             sw:SetScript("OnLeave", function() CUI.HideWidgetTooltip() end)
             leftRegion._lastInline = sw
-            -- Optional disabled gate: grey (0.3) + non-interactive when disabledFn
+            -- Optional disabled gate: gray (0.3) + non-interactive when disabledFn
             -- is true; used by the default-off Interrupt Ready Mid-Cast swatch so
             -- it tracks its enable toggle in the cog.
             if disabledFn then
@@ -442,7 +442,7 @@ function mod.UFO_BuildCastBarSection(parent, cursorY, context)
         if optionState.selectedUnit == "target" or optionState.selectedUnit == "focus" then
             -- Inline swatches anchor right-to-left: Mid-Cast added first (rightmost),
             -- then CD, then Interruptible, matching Nameplates' left-to-right order.
-            -- Mid-Cast greys unless its enable toggle in the cog is on.
+            -- Mid-Cast grays unless its enable toggle in the cog is on.
             AddCastColorSwatch(
                 "Interrupt Ready Mid-Cast",
                 "castbarInterruptMidCastColor",
@@ -545,7 +545,7 @@ function mod.UFO_BuildCastBarSection(parent, cursorY, context)
         -- Inline cog on Show Icon: "Icon Border", "Make Icon Part of the Bar",
         -- "Border Wraps Icon", "Vertical Separator", "Show Icon on Right",
         -- "Show Icon on Portrait", additive Offset X/Y nudges. Operates on the
-        -- selected unit. An icon on the portrait greys the bar-side placement rows.
+        -- selected unit. An icon on the portrait grays the bar-side placement rows.
         if not CUI._prebuilding then
             local region = castRow2._leftRegion
             local function CastIconOnPortrait()
@@ -937,7 +937,7 @@ function mod.UFO_BuildCastBarSection(parent, cursorY, context)
                         WriteSupported("castCombineNameTarget", value)
                         RebuildAndReload()
                         RepaintPreview()
-                        -- Grey/ungrey the Spell Name dropdown immediately.
+                        -- Gray/ungrey the Spell Name dropdown immediately.
                         CUI:RefreshPage()
                     end,
                 }
@@ -1051,7 +1051,7 @@ function mod.UFO_BuildCastBarSection(parent, cursorY, context)
             values = castTextPosValues,
             order = castTextPosOrder,
             -- Combine Spell Name and Target appends the target to the spell
-            -- name string; the separate target display greys out and no-ops
+            -- name string; the separate target display grays out and no-ops
             -- while it is on.
             disabled = function()
                 if optionState.selectedUnit ~= "target" and optionState.selectedUnit ~= "focus" then
@@ -2380,13 +2380,13 @@ function mod.UFO_BuildBuffsDebuffsSection(parent, cursorY, context)
                                     CUI.ShowSpellBlacklistPopup({
                                         title = "Buff Blacklist",
                                         get = function() return ps.buffBlacklist end,
-                                        add = function(ident)
+                                        add = function(spellID)
                                             ps.buffBlacklist = ps.buffBlacklist or {}
-                                            ps.buffBlacklist[ident] = true
+                                            ps.buffBlacklist[spellID] = true
                                         end,
-                                        remove = function(ident)
+                                        remove = function(spellID)
                                             if ps.buffBlacklist then
-                                                ps.buffBlacklist[ident] = nil
+                                                ps.buffBlacklist[spellID] = nil
                                                 if not next(ps.buffBlacklist) then ps.buffBlacklist = nil end
                                             end
                                         end,
@@ -2411,7 +2411,7 @@ function mod.UFO_BuildBuffsDebuffsSection(parent, cursorY, context)
                         end
                         local entries = mod.PAB_Filters and mod.PAB_Filters() or {}
                         -- Buff Manager parity ordering (matches the PAB pages'
-                        -- SortFiltersCanonical): presets in curated catalogue
+                        -- SortFiltersCanonical): presets in curated catalog
                         -- order (Defensives leads), then user filters in
                         -- creation order.
                         local rank = {}
@@ -2593,7 +2593,7 @@ function mod.UFO_BuildBuffsDebuffsSection(parent, cursorY, context)
                     CUI.BuildInlineCog(region, {
                         title = "Purgeable Buffs",
                         tip = "Glow the buffs you can purge or spellsteal",
-                        -- Greys out with the Buff Display (None = no buffs to glow).
+                        -- Grays out with the Buff Display (None = no buffs to glow).
                         disabled = BuffsOff,
                         disabledTooltip = "Buffs",
                         rows = pgRows,
@@ -2931,7 +2931,7 @@ function mod.UFO_BuildBuffsDebuffsSection(parent, cursorY, context)
         }, {
             type = "multiSwatch",
             text = "Dispel Colors",
-            -- The palette also colours the Color Custom Borders copies and,
+            -- The palette also colors the Color Custom Borders copies and,
             -- with Use Dispel Colors, the player debuff rings.
             disabled = function()
                 local profile = saved.profile
