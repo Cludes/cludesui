@@ -36,6 +36,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             type = "toggle",
             text = "Skip Gray Quests",
             disabled = qaOff,
+            disabledTooltip = "Quest Automation",
             tooltip = "Leave quests far below your level alone.",
             getValue = function() return QA.Get("skipGrey") end,
             setValue = function(val) QASet("skipGrey", val) end,
@@ -46,6 +47,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             text = "Auto Accept",
             tooltip = "Accepts quests as a character offers them.",
             disabled = qaOff,
+            disabledTooltip = "Quest Automation",
             getValue = function() return QA.Get("accept") end,
             setValue = function(val) QASet("accept", val) end,
         }, {
@@ -53,6 +55,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             text = "Auto Turn In",
             tooltip = "Hands in finished quests as you talk to the character. A quest that costs gold to hand in is left for you.",
             disabled = qaOff,
+            disabledTooltip = "Quest Automation",
             getValue = function() return QA.Get("turnIn") end,
             setValue = function(val) QASet("turnIn", val) end,
         })
@@ -61,6 +64,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             type = "toggle",
             text = "Progress to Party",
             disabled = qaOff,
+            disabledTooltip = "Quest Automation",
             tooltip = "Says your quest objective progress (Kobold Vermin slain: 4/10) in party chat. Never in a raid.",
             getValue = function() return QA.Get("progress") end,
             setValue = function(val) QASet("progress", val) end,
@@ -100,6 +104,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             buttonText = "Share Now",
             width = 90,
             disabled = qsOff,
+            disabledTooltip = "Quest Sharing",
             tooltip = "Shares your quests with group members who do not have them. Slash command: /cshare.",
             onClick = function() QS.Share() end,
         })
@@ -108,6 +113,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             type = "toggle",
             text = "Share on Accept",
             disabled = qsOff,
+            disabledTooltip = "Quest Sharing",
             tooltip = "In a party, a quest you accept that can be shared is shared with your group a moment later (after combat if you are fighting), and chat says so. A quest everyone already has is not shared back.",
             getValue = function() return QS.Get("autoShare") end,
             setValue = function(val)
@@ -157,6 +163,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             max = 5,
             step = 1,
             disabled = qlsOff,
+            disabledTooltip = "Quest Log Space Warning",
             getValue = function() return QLS.Get("warnAt") end,
             setValue = function(val) QLS.Cfg().warnAt = math.floor(val + 0.5) end,
         })
@@ -241,6 +248,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
                 text = text,
                 tooltip = tipText,
                 disabled = dOff,
+                disabledTooltip = "Discovery",
                 getValue = function() return DC.Get(key) end,
                 setValue = function(val) Set(key, val and true or false) end,
             }
@@ -265,6 +273,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             buttonText = "Open",
             width = 90,
             disabled = dOff,
+            disabledTooltip = "Discovery",
             tooltip = "Opens the Discovery window. Slash command: /cdiscovery.",
             onClick = function() DC.Open() end,
         })
@@ -323,6 +332,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
                 step = 5,
                 isPercent = false,
                 disabled = dOff,
+                disabledTooltip = "Discovery",
                 getValue = function() return DC.Get("nearbyRange") end,
                 setValue = function(val) Set("nearbyRange", math.floor(val + 0.5)) end,
             }
@@ -343,6 +353,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             step = 1,
             isPercent = false,
             disabled = dOff,
+            disabledTooltip = "Discovery",
             getValue = function() return DC.Get("pinSize") end,
             setValue = function(val) Set("pinSize", math.floor(val + 0.5)) end,
         }, { type = "label", text = "" })
@@ -365,6 +376,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
                 text = text,
                 tooltip = tipText,
                 disabled = qOff,
+                disabledTooltip = "Discovery",
                 getValue = function() return QL.Get(key) end,
                 setValue = function(val) Set(key, val and true or false) end,
             }
@@ -412,6 +424,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
                 step = 1,
                 isPercent = false,
                 disabled = qOff,
+                disabledTooltip = "Discovery",
                 getValue = function() return QL.Get("pinSize") end,
                 setValue = function(val) Set("pinSize", math.floor(val + 0.5)) end,
             }
@@ -448,6 +461,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             step = 1,
             isPercent = false,
             disabled = qOff,
+            disabledTooltip = "Discovery",
             getValue = function() return QL.Get("rareAlertTime") end,
             setValue = function(val) Set("rareAlertTime", math.floor(val + 0.5)) end,
         }, {
@@ -456,6 +470,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             buttonText = "Test",
             width = 90,
             disabled = qOff,
+            disabledTooltip = "Discovery",
             tooltip = "Shows the card for your target, or a sample rare.",
             onClick = function() QL.TestAlert() end,
         })
@@ -491,6 +506,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             text = "Skipping Steps",
             tooltip = "How you skip a guide step or go to it: Shift-click, a plain click, or not at all.",
             disabled = gwOff,
+            disabledTooltip = "RestedXP Guide Window",
             values = { shift = "Shift-click", click = "Click", off = "Off" },
             order = { "shift", "click", "off" },
             getValue = function() return GUIDE.Get("skip") end,
@@ -505,6 +521,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             step = 10,
             isPercent = false,
             disabled = gwOff,
+            disabledTooltip = "RestedXP Guide Window",
             getValue = function() return GUIDE.Get("width") end,
             setValue = function(val) GWSet("width", math.floor(val + 0.5)) end,
         }, {
@@ -516,6 +533,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             step = 1,
             isPercent = false,
             disabled = gwOff,
+            disabledTooltip = "RestedXP Guide Window",
             getValue = function() return GUIDE.Get("steps") end,
             setValue = function(val) GWSet("steps", math.floor(val + 0.5)) end,
         })
@@ -525,6 +543,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             text = "Lock Window",
             tooltip = "Stops the window from being dragged.",
             disabled = gwOff,
+            disabledTooltip = "RestedXP Guide Window",
             getValue = function() return GUIDE.Get("lock") == true end,
             setValue = function(val) GWSet("lock", val and true or false) end,
         }, { type = "label", text = "" })
@@ -713,6 +732,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             buttonText = "Show",
             width = 90,
             disabled = arOff,
+            disabledTooltip = "Alt Rested XP",
             tooltip = "Lists your other characters' rested XP in chat. Slash command: /calts.",
             onClick = function() AR.Show() end,
         })

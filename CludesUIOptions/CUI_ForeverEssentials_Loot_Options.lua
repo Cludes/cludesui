@@ -564,6 +564,7 @@ _G._CUI_BuildLootFeedPage = function(page, parent, yOffset)
             text = "Open When Someone Rolls",
             tooltip = "In a group, the roll window opens by itself on the first roll.",
             disabled = rtOff,
+            disabledTooltip = "Roll Tracker",
             getValue = function() return RT.Get("autoOpen") end,
             setValue = function(val) RT.Cfg().autoOpen = val and true or false end,
         })
