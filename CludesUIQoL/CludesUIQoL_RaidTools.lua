@@ -115,7 +115,7 @@ local ROW_H = 22
 local ROW_GAP = 4
 -- Marker buttons span the full panel width regardless of this size: the row
 -- step is derived from it ((PANEL_W - PAD*2 - MARKER_SZ) / 8), so a smaller
--- icon just breathes more between neighbours.
+-- icon just breathes more between neighbors.
 local MARKER_SZ = 23
 local MARKER_LBL_H = 10
 local ICON_SZ = 30
@@ -573,13 +573,13 @@ end
 -- Action button in the Window Skins style: flat fill, 1px line, white hover,
 -- white label (WSkin.Button + WhiteButtonLabel, replicated). `needsLeader`
 -- narrows the gate from assist to leader.
-local function MakeGroupButton(hostFrame, textValue, width, onClick, needsLeader)
-    local widget = CreateFrame("Button", nil, hostFrame)
+local function MakeGroupButton(parent, text, width, onClick, needsLeader)
+    local widget = CreateFrame("Button", nil, parent)
     widget:SetSize(width, ROW_H)
     SkinButtonChrome(widget)
-    local labelFS = TrackFont(hostFrame, CUI.MakeFont(widget, 11, nil, 1, 1, 1), 11)
+    local labelFS = TrackFont(parent, CUI.MakeFont(widget, 11, nil, 1, 1, 1), 11)
     labelFS:SetPoint("CENTER")
-    if textValue ~= "" then labelFS:SetText(CUI.L(textValue)) end
+    if text ~= "" then labelFS:SetText(CUI.L(text)) end
     widget:SetScript("OnClick", onClick)
     widget._lbl = labelFS
     widget.needsLeader = needsLeader
@@ -597,8 +597,8 @@ end
 --     including this one.
 --   * the worldmarker type takes `marker` as a STRING, and splits placing from
 --     clearing across action1 and action2.
-local function MakeMarkerButton(hostFrame, index, kindName)
-    local widget = CreateFrame("Button", nil, hostFrame, "SecureActionButtonTemplate")
+local function MakeMarkerButton(parent, index, kindName)
+    local widget = CreateFrame("Button", nil, parent, "SecureActionButtonTemplate")
     local isCompact = kindName == "compact" or kindName == "compact-clear"
     local size = isCompact and COMPACT_ICON or MARKER_SZ
     widget:SetSize(size, size)
@@ -739,9 +739,9 @@ mod.RT = {
     SkinButtonChrome = SkinButtonChrome,
     HasAssist = CanMark,
     AddFontOwner = function(markerOwner) fontOwners[#fontOwners + 1] = markerOwner end,
-    Text = function(markerOwner, hostFrame, size, red, green, blue)
+    Text = function(markerOwner, parent, size, red, green, blue)
         local fontStr =
-            TrackFont(markerOwner, CUI.MakeFont(hostFrame, size, nil, red, green, blue), size)
+            TrackFont(markerOwner, CUI.MakeFont(parent, size, nil, red, green, blue), size)
         local filePath = CUI.GetFontPath(FONT_KEY)
         if filePath then
             local _, _, flags = fontStr:GetFont()
@@ -751,8 +751,8 @@ mod.RT = {
     end,
     -- Text for a player's name: the same font as a font family, which draws the
     -- scripts the font lacks (no outline, no shadow, as Text has)
-    NameText = function(markerOwner, hostFrame, size, red, green, blue)
-        local fontStr = TrackFont(markerOwner, hostFrame:CreateFontString(nil, "OVERLAY"), size, true)
+    NameText = function(markerOwner, parent, size, red, green, blue)
+        local fontStr = TrackFont(markerOwner, parent:CreateFontString(nil, "OVERLAY"), size, true)
         CUI.SetFontFamily(
             fontStr,
             CUI.GetFontPath(FONT_KEY) or CUI.EXPRESSWAY,
@@ -1006,19 +1006,19 @@ local function MakeShell(toolKey)
     -- Collapse button: small secure corner control riding the title band,
     -- only meaningful (and only shown -- ApplyLayout owns that) while Default
     -- to Collapsed Icon is on. Wears the skins' button chrome.
-    local colour = CreateFrame("Button", nil, frame, "SecureHandlerClickTemplate")
-    colour:SetSize(14, 14)
-    colour:SetPoint("RIGHT", frame, "TOPRIGHT", -6, -TOPBAR_H / 2)
-    colour:RegisterForClicks("AnyDown")
-    SkinButtonChrome(colour)
-    local colFs = TrackFont(frame, CUI.MakeFont(colour, 14, nil, 1, 1, 1), 14)
-    colFs:SetPoint("CENTER", colour, "CENTER", 0, 1)
+    local collapseBtn = CreateFrame("Button", nil, frame, "SecureHandlerClickTemplate")
+    collapseBtn:SetSize(14, 14)
+    collapseBtn:SetPoint("RIGHT", frame, "TOPRIGHT", -6, -TOPBAR_H / 2)
+    collapseBtn:RegisterForClicks("AnyDown")
+    SkinButtonChrome(collapseBtn)
+    local colFs = TrackFont(frame, CUI.MakeFont(collapseBtn, 14, nil, 1, 1, 1), 14)
+    colFs:SetPoint("CENTER", collapseBtn, "CENTER", 0, 1)
     colFs:SetText("-")
     colFs:SetAlpha(0.7)
-    colour:SetScript("OnEnter", function() colFs:SetAlpha(1) end)
-    colour:SetScript("OnLeave", function() colFs:SetAlpha(0.7) end)
-    colour:SetAttribute("_onclick", COLLAPSE_SNIPPET)
-    frame._collapseBtn = colour
+    collapseBtn:SetScript("OnEnter", function() colFs:SetAlpha(1) end)
+    collapseBtn:SetScript("OnLeave", function() colFs:SetAlpha(0.7) end)
+    collapseBtn:SetAttribute("_onclick", COLLAPSE_SNIPPET)
+    frame._collapseBtn = collapseBtn
 
     sectionList[toolKey] = frame
     fontOwners[#fontOwners + 1] = frame
@@ -1034,11 +1034,11 @@ local function PlaceGroupContent()
 
     -- Row plan: two action buttons per row in fixed order; hidden buttons close
     -- the gap, a lone button takes the full width.
-    local rowList, pair = {}, {}
+    local rows, pair = {}, {}
     local function Add(b)
         pair[#pair + 1] = b
         if #pair == 2 then
-            rowList[#rowList + 1] = pair
+            rows[#rows + 1] = pair
             pair = {}
         end
     end
@@ -1047,7 +1047,7 @@ local function PlaceGroupContent()
     if BuffCheckOn() then Add(buffButton) end
     if ButtonShown("showConvert") then Add(convertButton) end
     if ButtonShown("showDisband") then Add(disbandButton) end
-    if #pair > 0 then rowList[#rowList + 1] = pair end
+    if #pair > 0 then rows[#rows + 1] = pair end
 
     -- Pull row: surviving durations move onto the leading buttons (the click
     -- closure reads b.secs), Stop last; no durations = no row at all.
@@ -1061,7 +1061,7 @@ local function PlaceGroupContent()
             pull[index] = b
         end
         pull[#pull + 1] = stopButton
-        rowList[#rowList + 1] = pull
+        rows[#rows + 1] = pull
     end
 
     -- Hide all, then show only what the plan placed.
@@ -1070,7 +1070,7 @@ local function PlaceGroupContent()
     end
 
     local posY = 0
-    for _, line in ipairs(rowList) do
+    for _, line in ipairs(rows) do
         local num = #line
         local wid = (PANEL_W - PAD * 2 - ROW_GAP * (num - 1)) / num
         for index, b in ipairs(line) do
@@ -1168,7 +1168,7 @@ end
 -- child addon is optional: bracketed title, input left and result right.
 do
     local tipText, markerOwner
-    local rowList = {}
+    local rows = {}
     local TIP_PAD, TIP_ROW_GAP, TIP_COL_GAP, TIP_FONT_SIZE = 10, 3, 18, 12
 
     local function SetTipFont(fontStr)
@@ -1198,13 +1198,13 @@ do
     end
 
     local function EnsureRow(index)
-        local line = rowList[index]
+        local line = rows[index]
         if not line then
             line = {
                 left = tipText:CreateFontString(nil, "OVERLAY"),
                 right = tipText:CreateFontString(nil, "OVERLAY"),
             }
-            rowList[index] = line
+            rows[index] = line
         end
         SetTipFont(line.left)
         SetTipFont(line.right)
@@ -1252,16 +1252,16 @@ do
             if line.right:IsShown() then maxRight = math.max(maxRight, line.right:GetStringWidth() or 0) end
             totalH = totalH + line._h + (index > 1 and TIP_ROW_GAP or 0)
         end
-        for index = total + 1, #rowList do
-            rowList[index].left:Hide()
-            rowList[index].right:Hide()
+        for index = total + 1, #rows do
+            rows[index].left:Hide()
+            rows[index].right:Hide()
         end
 
         local innerW = maxLeft + (maxRight > 0 and TIP_COL_GAP + maxRight or 0)
         tipText:SetSize(math.max(60, innerW + TIP_PAD * 2), math.max(24, totalH + TIP_PAD * 2))
         local posY = -TIP_PAD
         for index = 1, total do
-            local line = rowList[index]
+            local line = rows[index]
             line.left:SetPoint("TOPLEFT", tipText, "TOPLEFT", TIP_PAD, posY)
             if line.right:IsShown() then
                 line.right:SetPoint("TOPRIGHT", tipText, "TOPRIGHT", -TIP_PAD, posY)
@@ -1292,12 +1292,12 @@ do
     end
 end
 
-local function MakeCompactActionButton(hostFrame, labelText, tipBuilder, onClick)
-    local widget = CreateFrame("Button", nil, hostFrame)
+local function MakeCompactActionButton(parent, labelText, tipBuilder, onClick)
+    local widget = CreateFrame("Button", nil, parent)
     widget:SetSize(COMPACT_ICON, COMPACT_ICON)
     widget:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     widget:SetScript("OnClick", onClick)
-    local fontStr = TrackFont(hostFrame, CUI.MakeFont(widget, 11, nil, 1, 1, 1), 11)
+    local fontStr = TrackFont(parent, CUI.MakeFont(widget, 11, nil, 1, 1, 1), 11)
     fontStr:SetPoint("CENTER")
     fontStr:SetText(labelText)
     fontStr:SetAlpha(0.8)
@@ -1365,7 +1365,7 @@ local function SyncCompactPullButton()
     LayoutCompactMarkers()
 end
 
--- The compact band's marker state: a symbol greys out, and the accent line
+-- The compact band's marker state: a symbol grays out, and the accent line
 -- under it lights, while that world marker is on the ground.
 --
 -- IsRaidMarkerActive answers a SECRET boolean during chat messaging lockdown:
@@ -1380,10 +1380,10 @@ local function SyncCompactMarkers()
     -- ApplyLayout, which ends by calling this.
     if ShowAsMode() ~= "compact" then return end
     for _, b in ipairs(compactMarkers) do
-        -- The clear button carries no world marker and never greys out.
-        local ident = b._worldID
-        if ident and IsRaidMarkerActive then
-            local isActive = IsRaidMarkerActive(ident)
+        -- The clear button carries no world marker and never grays out.
+        local markerID = b._worldID
+        if markerID and IsRaidMarkerActive then
+            local isActive = IsRaidMarkerActive(markerID)
             b.icon:SetDesaturation(C_CurveUtil.EvaluateColorValueFromBoolean(isActive, 1, 0))
             b._activeHost:SetAlphaFromBoolean(isActive, 1, 0)
         end
@@ -1569,7 +1569,7 @@ end
 -- Menu Grow Direction -> which corner of the primary shell the collapsed
 -- icon occupies. The icon is the piece the user parks, so the corner it
 -- rides decides which way the windows appear to grow from it on expand:
--- icon at TOPLEFT = windows extend down-right (the original behaviour),
+-- icon at TOPLEFT = windows extend down-right (the original behavior),
 -- icon at BOTTOMLEFT = up-right, and so on.
 local ICON_CORNER = {
     downright = "TOPLEFT",
@@ -1672,7 +1672,7 @@ end
 
 -- Positions round-trip through unlock mode's CENTER/CENTER convention.
 --
--- That pairing is not decoration: for an odd-height frame the stored centre ends in .5,
+-- That pairing is not decoration: for an odd-height frame the stored center ends in .5,
 -- and ApplyCenterPosition subtracts the live half-height so the edges land back on
 -- whole pixels. Applying the stored value with a plain SetPoint skips that and leaves
 -- the frame a pixel off -- visible only after the snap tool, because a normal drag is
@@ -1682,11 +1682,11 @@ local function DefaultPos(toolKey)
     -- the screen (a small margin off the edges); two-window mode stacks
     -- Markers under Group & Pull. A saved position always wins over this.
     local MARGIN = 20
-    local topY = -MARGIN
-    if toolKey == "Markers" then topY = topY - (sectionList.Group:GetHeight() * ToolScale() + ROW_GAP) end
+    local top = -MARGIN
+    if toolKey == "Markers" then top = top - (sectionList.Group:GetHeight() * ToolScale() + ROW_GAP) end
     -- Screen-space margin converted into the frame's own scaled units.
     local s = ToolScale()
-    return { point = "TOPLEFT", relPoint = "TOPLEFT", x = MARGIN / s, y = topY / s }
+    return { point = "TOPLEFT", relPoint = "TOPLEFT", x = MARGIN / s, y = top / s }
 end
 
 local function PlaceSection(toolKey, unlockKey, posKey)

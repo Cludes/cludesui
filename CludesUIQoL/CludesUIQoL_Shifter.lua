@@ -256,18 +256,18 @@ end
 
 -- Whether a window placed at its saved position would overlap CharacterFrame
 -- (screen-absolute units, so Shifter scaling on either frame is accounted for).
-local function SavedPosOverlaps(widget, place, castFrame)
-    local effScale, cs = widget:GetEffectiveScale() or 1, castFrame:GetEffectiveScale() or 1
+local function SavedPosOverlaps(widget, place, other)
+    local effScale, cs = widget:GetEffectiveScale() or 1, other:GetEffectiveScale() or 1
     local uiScale = UIParent:GetEffectiveScale() or 1
-    local cl, cr, callback, ct =
-        castFrame:GetLeft(), castFrame:GetRight(), castFrame:GetBottom(), castFrame:GetTop()
-    if not (cl and cr and callback and ct and place.point) then return false end
+    local cl, cr, cb, ct =
+        other:GetLeft(), other:GetRight(), other:GetBottom(), other:GetTop()
+    if not (cl and cr and cb and ct and place.point) then return false end
     local wid, hgt = (widget:GetWidth() or 0) * effScale, (widget:GetHeight() or 0) * effScale
     local rx, ry = PointFrac(place.relPoint or place.point)
     local px, py = PointFrac(place.point)
-    local leftX = rx * UIParent:GetWidth() * uiScale + (place.x or 0) * effScale - px * wid
+    local left = rx * UIParent:GetWidth() * uiScale + (place.x or 0) * effScale - px * wid
     local bottom = ry * UIParent:GetHeight() * uiScale + (place.y or 0) * effScale - py * hgt
-    return leftX < cr * cs and leftX + wid > cl * cs and bottom < ct * cs and bottom + hgt > callback * cs
+    return left < cr * cs and left + wid > cl * cs and bottom < ct * cs and bottom + hgt > cb * cs
 end
 
 -- Offset from one point of a w x h box to another: a mover saves where one
@@ -518,10 +518,10 @@ end
 
 function WheelArm.Note(delta)
     local was = WheelArm.shown
-    local nowTime = was + delta
-    if nowTime < 0 then nowTime = 0 end
-    WheelArm.shown = nowTime
-    if (was == 0) ~= (nowTime == 0) then WheelArm.Sync() end
+    local now = was + delta
+    if now < 0 then now = 0 end
+    WheelArm.shown = now
+    if (was == 0) ~= (now == 0) then WheelArm.Sync() end
 end
 
 -------------------------------------------------------------------------------
@@ -763,32 +763,32 @@ local function HookFrame(widget, frameName)
             -- through the SecureSetPoint branch below; their strata/Raise
             -- touches are skipped in the OnShow/OnHide hooks (insecure writes
             -- taint a protected tree -- the PVEFrame SetMovable incident).
-            local castFrame = _G.CharacterFrame
+            local charFrame = _G.CharacterFrame
             if
                 not (
-                    castFrame
-                    and castFrame:IsShown()
-                    and (tempPos[castFrame] or GetSavedPos("CharacterFrame"))
+                    charFrame
+                    and charFrame:IsShown()
+                    and (tempPos[charFrame] or GetSavedPos("CharacterFrame"))
                 )
             then
                 return false
             end
             local own = tempPos[widget] or GetSavedPos(frameName)
-            return not own or SavedPosOverlaps(widget, own, castFrame)
+            return not own or SavedPosOverlaps(widget, own, charFrame)
         end
         DockToCharacterFrame = function()
-            local castFrame = _G.CharacterFrame
+            local charFrame = _G.CharacterFrame
             local margin = 4
             -- Compare available room in SCREEN-ABSOLUTE units. cf's edges are in CF's
             -- effective-scale space and this frame's width is in its own; raw mixing
             -- picks the wrong side (and mis-places the protected dock below) the moment
             -- either frame is Shifter-scaled -- which is the headline scenario here.
-            local cs = castFrame:GetEffectiveScale() or 1
+            local cs = charFrame:GetEffectiveScale() or 1
             local effScale = widget:GetEffectiveScale() or 1
             local uiScale = UIParent:GetEffectiveScale() or 1
             local wAbs = (widget:GetWidth() or 0) * effScale
-            local leftRoom = (castFrame:GetLeft() or 0) * cs
-            local rightRoom = (GetScreenWidth() or 0) * uiScale - (castFrame:GetRight() or 0) * cs
+            local leftRoom = (charFrame:GetLeft() or 0) * cs
+            local rightRoom = (GetScreenWidth() or 0) * uiScale - (charFrame:GetRight() or 0) * cs
             local dockLeft = leftRoom >= wAbs + margin * effScale or leftRoom >= rightRoom
             if Secured(widget) then
                 -- Plain SetPoint on a protected frame (e.g. PVEFrame) taints it -- same
@@ -803,9 +803,9 @@ local function HookFrame(widget, frameName)
                 if dockLeft then
                     absCenterX = leftRoom - margin * effScale - wAbs / 2
                 else
-                    absCenterX = (castFrame:GetRight() or 0) * cs + margin * effScale + wAbs / 2
+                    absCenterX = (charFrame:GetRight() or 0) * cs + margin * effScale + wAbs / 2
                 end
-                local absCenterY = (castFrame:GetTop() or 0) * cs - hAbs / 2
+                local absCenterY = (charFrame:GetTop() or 0) * cs - hAbs / 2
                 local uiCursorX, uiCursorY = UIParent:GetCenter()
                 if uiCursorX and effScale > 0 then
                     SecureSetPoint(
@@ -820,9 +820,9 @@ local function HookFrame(widget, frameName)
                 frameData._shIgnoreSP = true
                 widget:ClearAllPoints()
                 if dockLeft then
-                    widget:SetPoint("TOPRIGHT", castFrame, "TOPLEFT", -margin, 0)
+                    widget:SetPoint("TOPRIGHT", charFrame, "TOPLEFT", -margin, 0)
                 else
-                    widget:SetPoint("TOPLEFT", castFrame, "TOPRIGHT", margin, 0)
+                    widget:SetPoint("TOPLEFT", charFrame, "TOPRIGHT", margin, 0)
                 end
                 frameData._shIgnoreSP = false
             end
@@ -878,11 +878,11 @@ local function HookFrame(widget, frameName)
         widget:HookScript("OnShow", function()
             if not ShifterOn() then return end
             if Secured(widget) then return end
-            local castFrame = _G.CharacterFrame
+            local charFrame = _G.CharacterFrame
             if
-                castFrame
-                and castFrame:IsShown()
-                and (tempPos[castFrame] or GetSavedPos("CharacterFrame"))
+                charFrame
+                and charFrame:IsShown()
+                and (tempPos[charFrame] or GetSavedPos("CharacterFrame"))
             then
                 if liftStrata then widget:SetFrameStrata("DIALOG") end
                 widget:Raise()
@@ -1119,8 +1119,8 @@ local function PlaceLootProxy(proxyFrame, details)
     if place then
         proxyFrame:SetPoint(place.point, UIParent, place.relPoint, place.x, place.y)
     elseif details.defPos then
-        local skinData = details.defPos
-        proxyFrame:SetPoint(skinData[1], UIParent, skinData[2], skinData[3], skinData[4])
+        local defPos = details.defPos
+        proxyFrame:SetPoint(defPos[1], UIParent, defPos[2], defPos[3], defPos[4])
     else
         proxyFrame:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, details.defY)
     end
@@ -1464,12 +1464,12 @@ function CARRIER.PlaceProxy()
         CARRIER.proxy = proxyFrame
     end
     local place = CARRIER.Pos()
-    local skinData = CARRIER.defPos
+    local defPos = CARRIER.defPos
     proxyFrame:ClearAllPoints()
     if place then
         proxyFrame:SetPoint(place.point, UIParent, place.relPoint, place.x, place.y)
     else
-        proxyFrame:SetPoint(skinData[1], UIParent, skinData[2], skinData[3], skinData[4])
+        proxyFrame:SetPoint(defPos[1], UIParent, defPos[2], defPos[3], defPos[4])
     end
     return proxyFrame
 end

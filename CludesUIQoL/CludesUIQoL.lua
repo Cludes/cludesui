@@ -3,7 +3,7 @@ local CUI = CludesUI
 -------------------------------------------------------------------------------
 --  CUI_QoL.lua
 --  Runtime logic for all Quality-of-Life features toggled in the QoL Features
---  tab of Global Settings. No UI code here -- only gameplay behaviour.
+--  tab of Global Settings. No UI code here -- only gameplay behavior.
 -------------------------------------------------------------------------------
 
 -------------------------------------------------------------------------------
@@ -122,13 +122,13 @@ qolFrame:SetScript("OnEvent", function(self)
         end
 
         local function LootSpec()
-            local ident = GetLootSpecialization()
-            if ident == 0 then
+            local lootSpecID = GetLootSpecialization()
+            if lootSpecID == 0 then
                 local index = C_SpecializationInfo.GetSpecialization()
-                if index then ident = C_SpecializationInfo.GetSpecializationInfo(index) end
+                if index then lootSpecID = C_SpecializationInfo.GetSpecializationInfo(index) end
             end
-            local label = ident and select(2, GetSpecializationInfoByID(ident))
-            return ident, label or UNKNOWN
+            local label = lootSpecID and select(2, GetSpecializationInfoByID(lootSpecID))
+            return lootSpecID, label or UNKNOWN
         end
 
         local function IsCurrent(pendingRequest)
@@ -292,9 +292,9 @@ qolFrame:SetScript("OnEvent", function(self)
                 and C_MountJournal.GetNumMountsNeedingFanfare()
             if not waiting or waiting <= 0 then return false end
 
-            for _, ident in ipairs(C_MountJournal.GetMountIDs()) do
-                if C_MountJournal.NeedsFanfare(ident) then
-                    C_MountJournal.ClearFanfare(ident)
+            for _, mountID in ipairs(C_MountJournal.GetMountIDs()) do
+                if C_MountJournal.NeedsFanfare(mountID) then
+                    C_MountJournal.ClearFanfare(mountID)
                     waiting = waiting - 1
                     if waiting == 0 then break end
                 end
@@ -306,9 +306,9 @@ qolFrame:SetScript("OnEvent", function(self)
             if not C_PetJournal or not C_PetJournal.GetNumPetsNeedingFanfare then return false end
             if (C_PetJournal.GetNumPetsNeedingFanfare() or 0) == 0 then return false end
             local anyFound = false
-            for _, ident in ipairs(C_PetJournal.GetOwnedPetIDs and C_PetJournal.GetOwnedPetIDs() or {}) do
-                if ident and C_PetJournal.PetNeedsFanfare and C_PetJournal.PetNeedsFanfare(ident) then
-                    if C_PetJournal.ClearFanfare then C_PetJournal.ClearFanfare(ident) end
+            for _, petID in ipairs(C_PetJournal.GetOwnedPetIDs and C_PetJournal.GetOwnedPetIDs() or {}) do
+                if petID and C_PetJournal.PetNeedsFanfare and C_PetJournal.PetNeedsFanfare(petID) then
+                    if C_PetJournal.ClearFanfare then C_PetJournal.ClearFanfare(petID) end
                     anyFound = true
                 end
             end
@@ -319,9 +319,9 @@ qolFrame:SetScript("OnEvent", function(self)
             if not C_ToyBoxInfo or not C_ToyBoxInfo.ClearFanfare then return false end
             local anyFound = false
             if ToyBox and ToyBox.fanfareToys then
-                for ident, needs in pairs(ToyBox.fanfareToys) do
-                    if needs and ident and C_ToyBoxInfo.NeedsFanfare and C_ToyBoxInfo.NeedsFanfare(ident) then
-                        C_ToyBoxInfo.ClearFanfare(ident)
+                for toyID, needs in pairs(ToyBox.fanfareToys) do
+                    if needs and toyID and C_ToyBoxInfo.NeedsFanfare and C_ToyBoxInfo.NeedsFanfare(toyID) then
+                        C_ToyBoxInfo.ClearFanfare(toyID)
                         anyFound = true
                     end
                 end
@@ -329,9 +329,9 @@ qolFrame:SetScript("OnEvent", function(self)
             end
             if C_ToyBox and C_ToyBox.GetNumToys and C_ToyBox.GetToyFromIndex then
                 for i = 1, C_ToyBox.GetNumToys() do
-                    local ident = C_ToyBox.GetToyFromIndex(i)
-                    if ident and C_ToyBoxInfo.NeedsFanfare and C_ToyBoxInfo.NeedsFanfare(ident) then
-                        C_ToyBoxInfo.ClearFanfare(ident)
+                    local toyID = C_ToyBox.GetToyFromIndex(i)
+                    if toyID and C_ToyBoxInfo.NeedsFanfare and C_ToyBoxInfo.NeedsFanfare(toyID) then
+                        C_ToyBoxInfo.ClearFanfare(toyID)
                         anyFound = true
                     end
                 end
@@ -360,9 +360,9 @@ qolFrame:SetScript("OnEvent", function(self)
             AckPetFanfare()
         end
 
-        hooksecurefunc("MainMenuMicroButton_ShowAlert", function(_, textValue)
+        hooksecurefunc("MainMenuMicroButton_ShowAlert", function(_, text)
             if not (CludesUIDB and CludesUIDB.autoUnwrapCollections) then return end
-            if textValue == COLLECTION_UNOPENED_PLURAL or textValue == COLLECTION_UNOPENED_SINGULAR then
+            if text == COLLECTION_UNOPENED_PLURAL or text == COLLECTION_UNOPENED_SINGULAR then
                 CloseCollectionAlerts()
             end
         end)
@@ -879,12 +879,12 @@ qolFrame:SetScript("OnEvent", function(self)
                     local src = _lootSource
                     _lootSource = nil
                     if src then
-                        local nowTime = C_Container.GetContainerItemInfo(src.bag, src.slot)
+                        local now = C_Container.GetContainerItemInfo(src.bag, src.slot)
                         if
-                            nowTime
-                            and nowTime.itemID == src.itemID
-                            and not nowTime.isLocked
-                            and (nowTime.stackCount or 1) >= src.count
+                            now
+                            and now.itemID == src.itemID
+                            and not now.isLocked
+                            and (now.stackCount or 1) >= src.count
                         then
                             _failedItems[src.itemID] = true
                         end
@@ -1215,13 +1215,13 @@ qolFrame:SetScript("OnEvent", function(self)
         local function Report()
             waiting = nil
             if not atMerchant then return end
-            local leftX = CountJunk()
-            if leftX > 0 and not warned then
+            local junkCount = CountJunk()
+            if junkCount > 0 and not warned then
                 warned = true
                 CUI.Print(
                     CUI.COLOR_CODES.BRAND
                         .. "CludesUI:|r "
-                        .. CUI.Lf("%d junk item(s) could not be sold.", leftX)
+                        .. CUI.Lf("%d junk item(s) could not be sold.", junkCount)
                 )
             end
         end
@@ -1272,7 +1272,7 @@ qolFrame:SetScript("OnEvent", function(self)
 
         SellJunk = function()
             -- Bags' Junk Marker on: sell what it calls junk (marked items, and
-            -- greys not filed in another category) instead of every grey. The
+            -- grays not filed in another category) instead of every gray. The
             -- merchant is vouched for only while it is open: a sweep the repair
             -- watch held back can run after it closed.
             local bags, cats = _G.CUI_Bags, _G.CUI_CategoryManager
@@ -1389,15 +1389,15 @@ qolFrame:SetScript("OnEvent", function(self)
     end
 
     local function OnRepairWatchEvent() -- PLAYER_MONEY: accumulate only, never decide
-        local nowTime = GetMoney()
-        local spent = repairWatchLast - nowTime
+        local now = GetMoney()
+        local spent = repairWatchLast - now
         if spent > 0 then
             repairWatchOut = repairWatchOut + spent
             -- The debit is booked, so nothing later can net against it; holding
             -- the sweep longer only risks losing the sale on a visit that ends within the window.
             RunRepairWatchSweep()
         end
-        repairWatchLast = nowTime
+        repairWatchLast = now
     end
 
     -- One timer settles everything: resolving early on a big-enough deduction would
@@ -1548,8 +1548,8 @@ qolFrame:SetScript("OnEvent", function(self)
             if not serviceIcons then
                 serviceIcons = {}
                 for _, iconName in ipairs(SERVICE_ICONS) do
-                    local ident = GetFileIDFromPath and GetFileIDFromPath("Interface\\GossipFrame\\" .. iconName)
-                    if ident and ident ~= 0 then serviceIcons[ident] = true end
+                    local fileID = GetFileIDFromPath and GetFileIDFromPath("Interface\\GossipFrame\\" .. iconName)
+                    if fileID and fileID ~= 0 then serviceIcons[fileID] = true end
                 end
             end
             return option.icon ~= nil and serviceIcons[option.icon] == true
@@ -1959,9 +1959,9 @@ qolFrame:SetScript("OnEvent", function(self)
         end
 
         local function CloseDelay()
-            local skinData = CludesUIDB and CludesUIDB.lootHistoryDelay
-            if type(skinData) ~= "number" or skinData <= 0 then return DEFAULT_DELAY end
-            return skinData
+            local delay = CludesUIDB and CludesUIDB.lootHistoryDelay
+            if type(delay) ~= "number" or delay <= 0 then return DEFAULT_DELAY end
+            return delay
         end
 
         local function Enforce()
@@ -2270,19 +2270,19 @@ qolFrame:SetScript("OnEvent", function(self)
                 if not TimeManagerFrame then
                     if TimeManager_LoadUI then TimeManager_LoadUI() end
                 end
-                local callback = TimeManagerMilitaryTimeCheck
-                if callback then
-                    callback:SetChecked(true)
-                    local func = callback:GetScript("OnClick")
-                    if func then func(callback) end
+                local militaryCheck = TimeManagerMilitaryTimeCheck
+                if militaryCheck then
+                    militaryCheck:SetChecked(true)
+                    local func = militaryCheck:GetScript("OnClick")
+                    if func then func(militaryCheck) end
                 end
             end)
         end
         -- Track: hook the checkbox to remember user changes
         local function HookMilitaryTimeCheckbox()
-            local callback = TimeManagerMilitaryTimeCheck
-            if not callback then return end
-            callback:HookScript("OnClick", function(self)
+            local militaryCheck = TimeManagerMilitaryTimeCheck
+            if not militaryCheck then return end
+            militaryCheck:HookScript("OnClick", function(self)
                 if not CludesUIDB then CludesUIDB = {} end
                 CludesUIDB.clockFormat24h = self:GetChecked() and true or nil
             end)
@@ -2312,9 +2312,9 @@ do
     local function RevealOverlay()
         if not overlayFrame then return end
         if not (CludesUIDB and CludesUIDB.guildChatPrivacy) then return end
-        local castFrame = CommunitiesFrame
-        if not castFrame or not castFrame.Chat or not castFrame.Chat.MessageFrame then return end
-        local mf = castFrame.Chat.MessageFrame
+        local communities = CommunitiesFrame
+        if not communities or not communities.Chat or not communities.Chat.MessageFrame then return end
+        local mf = communities.Chat.MessageFrame
         overlayFrame:SetParent(mf)
         overlayFrame:SetAllPoints(mf)
         overlayFrame:SetFrameLevel(mf:GetFrameLevel() + 20)
@@ -2658,7 +2658,7 @@ do
 
         -- One template line per row, plus the figures to fill it. Nothing here
         -- reads a figure -- see the SECRET STATS note above.
-        local rowList, vals = {}, {}
+        local rows, vals = {}, {}
         local anySecret = false
         -- Values are white unless Colored Values is on, which colors
         -- each value with its row so the stat reads as one piece.
@@ -2689,7 +2689,7 @@ do
                     vals[#vals + 1] = second
                 end
             end
-            rowList[#rowList + 1] = format(
+            rows[#rows + 1] = format(
                 "|cff%s%s:|r%s|cff%s%s|r",
                 hex,
                 Esc(labelText),
@@ -2704,7 +2704,7 @@ do
         -- built from figures that are never secret -- so they carry no
         -- placeholder and must be escaped like any other template text.
         local function RawRow(hex, labelText, body)
-            rowList[#rowList + 1] = format("|cff%s%s:|r%s%s", hex, Esc(labelText), LABEL_GAP, Esc(body))
+            rows[#rows + 1] = format("|cff%s%s:|r%s%s", hex, Esc(labelText), LABEL_GAP, Esc(body))
         end
         local hiddenStats = CUI.QoLExtrasGet("secondaryStatsHidden")
         if type(hiddenStats) ~= "table" then hiddenStats = nil end
@@ -2808,7 +2808,7 @@ do
 
         -- The engine fills the template. This is the whole point: a secret
         -- figure is never read in Lua, so it draws its true number.
-        statsLabel:SetFormattedText(table.concat(rowList, "\n"), unpack(vals))
+        statsLabel:SetFormattedText(table.concat(rows, "\n"), unpack(vals))
 
         -- Measuring is the one thing a secret costs us: GetStringWidth errors
         -- on a FontString that was fed one. Keep the last known size until the
@@ -3037,10 +3037,10 @@ do
         local DIV_PAD = 6
 
         local function MakePanelDivider()
-            local skinData = fpsPanel:CreateTexture(nil, "OVERLAY")
-            skinData:SetColorTexture(1, 1, 1, 0.25)
-            skinData:SetSize(DIV_W, DIV_H)
-            return skinData
+            local tex = fpsPanel:CreateTexture(nil, "OVERLAY")
+            tex:SetColorTexture(1, 1, 1, 0.25)
+            tex:SetSize(DIV_W, DIV_H)
+            return tex
         end
 
         local divWorld = MakePanelDivider()
@@ -3058,14 +3058,14 @@ do
         fpsPanel._lblLocal = localLabelText
 
         local function UpdateFPS(self)
-            local cr, cg, callback, ca = CUI._fpsColorRGB()
-            fpsText:SetTextColor(cr, cg, callback, ca)
-            worldValueText:SetTextColor(cr, cg, callback, ca)
-            worldLabelText:SetTextColor(cr, cg, callback, ca * 0.6)
-            localValueText:SetTextColor(cr, cg, callback, ca)
-            localLabelText:SetTextColor(cr, cg, callback, ca * 0.6)
-            divWorld:SetColorTexture(cr, cg, callback, ca * 0.35)
-            divLocal:SetColorTexture(cr, cg, callback, ca * 0.35)
+            local cr, cg, cb, ca = CUI._fpsColorRGB()
+            fpsText:SetTextColor(cr, cg, cb, ca)
+            worldValueText:SetTextColor(cr, cg, cb, ca)
+            worldLabelText:SetTextColor(cr, cg, cb, ca * 0.6)
+            localValueText:SetTextColor(cr, cg, cb, ca)
+            localLabelText:SetTextColor(cr, cg, cb, ca * 0.6)
+            divWorld:SetColorTexture(cr, cg, cb, ca * 0.35)
+            divLocal:SetColorTexture(cr, cg, cb, ca * 0.35)
 
             local fps = floor(GetFramerate() + 0.5)
             fpsText:SetText(fps .. " fps")
@@ -3982,7 +3982,7 @@ do
         local color = G("crosshairColor")
         local cr = color and color.r or 1
         local cg = color and color.g or 1
-        local callback = color and color.b or 1
+        local cb = color and color.b or 1
         local ca = color and color.a or 0.75
 
         -- Preset gives the baseline width/length, sliders override per axis.
@@ -4006,18 +4006,18 @@ do
         hBar:ClearAllPoints()
         hBar:SetSize(Pix.Scale(hLen), Pix.Scale(hWidth))
         hBar:SetPoint("CENTER", crosshair, "CENTER", 0, 0)
-        hBar:SetColorTexture(cr, cg, callback, ca)
+        hBar:SetColorTexture(cr, cg, cb, ca)
 
         vBar:ClearAllPoints()
         vBar:SetSize(Pix.Scale(vWidth), Pix.Scale(vLen))
         vBar:SetPoint("CENTER", crosshair, "CENTER", 0, 0)
-        vBar:SetColorTexture(cr, cg, callback, ca)
+        vBar:SetColorTexture(cr, cg, cb, ca)
 
-        -- Base colour for out-of-range recolor; melee state resets so OnUpdate re-applies the range colour next tick if still needed.
-        crosshair._normalColor = { r = cr, g = cg, b = callback, a = ca }
+        -- Base color for out-of-range recolor; melee state resets so OnUpdate re-applies the range color next tick if still needed.
+        crosshair._normalColor = { r = cr, g = cg, b = cb, a = ca }
         crosshair._meleeActive = false
 
-        -- Pixel border: a slightly larger bar of border colour behind each arm.
+        -- Pixel border: a slightly larger bar of border color behind each arm.
         if bSize and bSize > 0 then
             local bp = Pix.Scale(bSize)
             local br, backdrop, bb, ba = bc.r or 0, bc.g or 0, bc.b or 0, bc.a or 1
@@ -4139,12 +4139,12 @@ do
                     local cx, cy = childFrame:GetSize()
                     if cx and cx > 0 and cy and cy > 0 then
                         local scale = childFrame:GetEffectiveScale()
-                        local leftX = childFrame:GetLeft()
-                        local topY = childFrame:GetTop()
-                        if scale and leftX and topY then
+                        local left = childFrame:GetLeft()
+                        local top = childFrame:GetTop()
+                        if scale and left and top then
                             local curX, curY = GetCursorPosition()
-                            local nx = (curX / scale - leftX) / cx
-                            local ny = (topY - curY / scale) / cy
+                            local nx = (curX / scale - left) / cx
+                            local ny = (top - curY / scale) / cy
                             if nx >= 0 and nx <= 1 and ny >= 0 and ny <= 1 then
                                 cText = format("%.0f, %.0f", nx * 100, ny * 100)
                             end
@@ -4371,8 +4371,8 @@ do
         for i = 1, #KEEP do
             local label = KEEP[i]
             role[label] = "keep"
-            local textValue = _G[label]
-            if type(textValue) == "string" then keepText[textValue] = true end
+            local text = _G[label]
+            if type(text) == "string" then keepText[text] = true end
         end
         -- The pickpocket line arrives as a plain spell failure, so it is kept
         -- by its text alone.
@@ -4432,8 +4432,8 @@ do
         if throttled[msgKind] then
             local fontStr = widget:GetFontStringByID(msgKind)
             if fontStr then
-                local textValue = fontStr:GetText()
-                if not issecretvalue(textValue) and textValue == message then
+                local text = fontStr:GetText()
+                if not issecretvalue(text) and text == message then
                     widget:ResetMessageFadeByID(msgKind)
                     return
                 end
@@ -4779,9 +4779,9 @@ do
 
     local function TryPlayDeathSound()
         if GetNumGroupMembers() > COOLDOWN_MIN_GROUP then
-            local nowTime = GetTime()
-            if nowTime - lastSoundTime < SOUND_COOLDOWN then return end
-            lastSoundTime = nowTime
+            local now = GetTime()
+            if now - lastSoundTime < SOUND_COOLDOWN then return end
+            lastSoundTime = now
         end
         PlayGroupDeathSound()
     end
@@ -5099,10 +5099,10 @@ do
         end
         local lowestY, maxY = CUI.Range_ItemBracket(unitToken)
         if lowestY == nil then return nil end
-        local textValue = FormatDistance(formatStr, lowestY, maxY)
-        if not textValue then return nil end
+        local text = FormatDistance(formatStr, lowestY, maxY)
+        if not text then return nil end
         local colorY = maxY or lowestY
-        return textValue, colorY
+        return text, colorY
     end
 
     local function SampleForFormat()
@@ -5176,8 +5176,8 @@ do
     local function ShowSample()
         BuildRangePanel()
         ApplyRangeFrame()
-        local textValue, colorY = SampleForFormat()
-        distancePanel._text:SetText(textValue)
+        local text, colorY = SampleForFormat()
+        distancePanel._text:SetText(text)
         distancePanel._text:SetTextColor(ColorForYards(colorY))
         distancePanel:SetAlpha(1)
         distancePanel:Show()
@@ -5235,14 +5235,14 @@ do
             if distancePanel then distancePanel:Hide() end
             return
         end
-        local textValue, colorY = ResolveDisplay("target")
-        if not textValue then
+        local text, colorY = ResolveDisplay("target")
+        if not text then
             if distancePanel then distancePanel:Hide() end
             return
         end
         BuildRangePanel()
         ApplyRangeFrame()
-        distancePanel._text:SetText(textValue)
+        distancePanel._text:SetText(text)
         distancePanel._text:SetTextColor(ColorForYards(colorY))
         distancePanel:Show()
     end
@@ -5462,8 +5462,8 @@ do
         if not (CludesUIDB and CludesUIDB.hideTransforms) then return end
         for _, entry in ipairs(TRANSFORMS) do
             if ItemEnabled(entry.key) then
-                for _, ident in ipairs(entry.ids) do
-                    cTable[ident] = true
+                for _, spellID in ipairs(entry.ids) do
+                    cTable[spellID] = true
                 end
             end
         end
@@ -5594,11 +5594,11 @@ end
 -------------------------------------------------------------------------------
 --  Equipment Flyout item levels -- Blizzard's gear flyout (hover a character-
 --  sheet slot -> popup of same-slot bag/equipped items) only shows icons; when
---  enabled, overlays each button with the item's level, coloured by quality. Hooks
+--  enabled, overlays each button with the item's level, colored by quality. Hooks
 --  EquipmentFlyout_UpdateItems (after every flyout shape is populated) and reads CludesUIDB
 --  live, so the toggle applies to the next flyout with no reload. Toggle: CludesUIDB.flyoutItemLevels (Quality of Life -> UI).
 --  CludesUIDB.flyoutItemStats adds the stat letters (CludesUI.GetItemStatLetters)
---  centred along the bottom edge; flyoutItemStatsTertiary == true adds Leech/Avoidance/Speed.
+--  centered along the bottom edge; flyoutItemStatsTertiary == true adds Leech/Avoidance/Speed.
 -------------------------------------------------------------------------------
 do
     local function FlyoutEnabled() return CludesUIDB and CludesUIDB.flyoutItemLevels end
@@ -5696,7 +5696,7 @@ do
         return fontStr
     end
 
-    -- Stat letters ("MH", tertiaries smaller behind them: "L") centred along
+    -- Stat letters ("MH", tertiaries smaller behind them: "L") centered along
     -- the button's bottom edge, kept off the button like the item level above.
     local _flyoutStatFS = setmetatable({}, { __mode = "k" }) -- [button] = fontstring
     local _flyoutTerFS = setmetatable({}, { __mode = "k" }) -- [button] = fontstring
@@ -5844,8 +5844,8 @@ do
         local flyout = EquipmentFlyoutFrame
         if not flyout or not flyout.buttons then return end
         local source = flyout.button
-        local hostFrame = source and source:GetParent()
-        local prefs = hostFrame and hostFrame.flyoutSettings
+        local parent = source and source:GetParent()
+        local prefs = parent and parent.flyoutSettings
         local useItemLocation = prefs and prefs.useItemLocation == true
         for _, btnFrame in ipairs(flyout.buttons) do
             PaintButton(btnFrame, useItemLocation)

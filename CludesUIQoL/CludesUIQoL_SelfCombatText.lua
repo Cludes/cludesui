@@ -267,9 +267,9 @@ local function MakeRoom(lane, h)
     local nearest, distance
     for _, m in ipairs(messages) do
         if m.live and m.lane == lane and now - m.t0 < time then
-            local skinData = direction * (m.y0 + dy * Progress(m, now))
-            if not distance or skinData < distance then
-                nearest, distance = m, skinData
+            local offset = direction * (m.y0 + dy * Progress(m, now))
+            if not distance or offset < distance then
+                nearest, distance = m, offset
             end
         end
     end

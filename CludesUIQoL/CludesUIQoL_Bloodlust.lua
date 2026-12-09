@@ -333,7 +333,7 @@ local function ApplyShape()
     )
 
     -- Ready label: same font family as the countdown it replaces, but its own
-    -- size, colour and offset. Dropped back to hidden so the next poll re-renders
+    -- size, color and offset. Dropped back to hidden so the next poll re-renders
     -- it with the new style instead of leaving a stale string on screen.
     if readyText then
         readyText:SetFont(
@@ -632,8 +632,8 @@ local function _clearReady()
     _readyShown = false
 end
 
--- Grey the base icon while it shows a lockout (real or preview), never in the
--- ready state. The 40s buff overlay is its own texture and stays in colour.
+-- Gray the base icon while it shows a lockout (real or preview), never in the
+-- ready state. The 40s buff overlay is its own texture and stays in color.
 local _lastDesat = false
 local function _syncGrey()
     if not iconTexture then return end
@@ -1123,12 +1123,12 @@ boot:SetScript("OnEvent", function(self)
     local function init()
         if not (CUI and CUI.Lite) then return end
         local getDB = _G._CUI_BattleRes_DB
-        local skinData = getDB and getDB()
-        if not skinData then
+        local db = getDB and getDB()
+        if not db then
             C_Timer.After(0.2, init) -- BattleRes DB not ready yet
             return
         end
-        saved = skinData
+        saved = db
         _G._CUI_Bloodlust_DB = function() return saved end
         BuildLustFrame()
         ApplyLust()

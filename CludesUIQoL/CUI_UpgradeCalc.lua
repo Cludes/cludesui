@@ -22,7 +22,7 @@ local function Blocked() return InCombatLockdown() or (CUI.InProtectedInstance()
 
 -- ── SEASON UPDATE: replace all values in Data.tracks each new season. ────────
 -- Per track: crestName (tooltip display name),
--- hexColor (UI tint, can stay if the crest colour is unchanged), currID (currency
+-- hexColor (UI tint, can stay if the crest color is unchanged), currID (currency
 -- ID from Blizzard — check Wowhead or /dump C_CurrencyInfo.GetCurrencyInfo(id)),
 -- ranks (ilvl at each of the 6 upgrade ranks, lowest to highest).
 -- Add or remove tracks from Data.trackOrder to match the season's track list.
@@ -199,7 +199,7 @@ end
 -------------------------------------------------------------------------------
 
 -- Pointer to the active CludesUIDB profile slice for this module.
--- Set on PLAYER_LOGIN once the profile system initialises.
+-- Set on PLAYER_LOGIN once the profile system initializes.
 -- All persistent reads/writes go through DB() and Opts() which use this.
 local _cuicProfileRef = nil
 -- Cached direct references to the sub-tables, set once in PLAYER_LOGIN so that
@@ -241,7 +241,7 @@ local function Opts()
 end
 
 -- Exposed so CUI_UpgradeCalc_Options.lua can always read the live opts table,
--- regardless of whether the profile system has been initialised yet.
+-- regardless of whether the profile system has been initialized yet.
 Calc.GetOptsDB = function() return Opts() end
 Calc.GetCalcDB = function() return CalcDB() end -- exposed for Options reset helper
 
@@ -255,8 +255,8 @@ Data.slotGroups = {
 -- Build reverse lookup: slotID -> group name
 Data.slotToGroup = {}
 for grp, ids in pairs(Data.slotGroups) do
-    for _, ident in ipairs(ids) do
-        Data.slotToGroup[ident] = grp
+    for _, itemID in ipairs(ids) do
+        Data.slotToGroup[itemID] = grp
     end
 end
 
@@ -273,12 +273,12 @@ end
 local function ForEachTooltipLine(lineList, func)
     if not lineList then return end
     for _, line in ipairs(lineList) do
-        local textValue = line.leftText
-        if textValue and textValue ~= "" then func(textValue) end
+        local text = line.leftText
+        if text and text ~= "" then func(text) end
     end
 end
 
--- Strip WoW inline colour codes from a string.
+-- Strip WoW inline color codes from a string.
 local function Plain(text) return text and (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) or "" end
 
 -- Returns { slot, link, ilvl } for every equipped item on `unit` (default "player").
@@ -298,7 +298,7 @@ end
 Calc._tipCache = {} -- [link] = { track, rank, maxRank, isCrafted, craftBand, craftMaxIlvl, isVoidforged, ascendant }
 
 -- "Made by <name>" as a Lua pattern, built from the client's own global string
--- so it matches on every locale. Colour codes are stripped first because the
+-- so it matches on every locale. Color codes are stripped first because the
 -- lines we test have already been through Plain(). Falls back to the enUS literal.
 local CREATED_BY_PATTERN =
     Plain(ITEM_CREATED_BY or "Made by %s"):gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1"):gsub("%%%%s", ".+")
@@ -329,9 +329,9 @@ function Calc:ScanItemLink(itemLink)
 
     local lineList = GetTooltipLines(itemLink)
     local foundTrack, foundRank, foundVoid = apiTrack, apiRank, false
-    ForEachTooltipLine(lineList, function(textValue)
-        if not foundTrack and textValue:find("Upgrade Level") then
-            local t, region = textValue:match("Upgrade Level:%s+(%a+)%s+(%d+)/%d+")
+    ForEachTooltipLine(lineList, function(text)
+        if not foundTrack and text:find("Upgrade Level") then
+            local t, region = text:match("Upgrade Level:%s+(%a+)%s+(%d+)/%d+")
             if t then
                 foundTrack = t
                 foundRank = tonumber(region)
@@ -339,7 +339,7 @@ function Calc:ScanItemLink(itemLink)
         end
         -- enUS-only: no API exposes the Voidforged modifier. On other locales
         -- this stays false and the ilvl-band fallback covers the max ilvl.
-        if not foundVoid and Plain(textValue):find("Ascendant Voidforged") then foundVoid = true end
+        if not foundVoid and Plain(text):find("Ascendant Voidforged") then foundVoid = true end
     end)
     outcome.track = foundTrack
     outcome.rank = foundRank
@@ -439,9 +439,9 @@ function Calc:GetCraftedInfo(itemLink, itemLevel)
         local steps = Data.craftedTierSteps
         local best, bestDist = 1, math.huge
         for i, s in ipairs(steps) do
-            local skinData = math.abs(itemLevel - s)
-            if skinData < bestDist then
-                bestDist = skinData
+            local diff = math.abs(itemLevel - s)
+            if diff < bestDist then
+                bestDist = diff
                 best = i
             end
         end
@@ -710,7 +710,7 @@ local TILE_ROW_W = TILE_COLS * TILE_W + (TILE_COLS - 1) * TILE_GAP -- 559
 local QUEUE_X_OFF = TILE_ROW_W + 16 -- 575
 local QUEUE_W = FRAME_W - 20 - QUEUE_X_OFF -- 265
 
--- Per-track RGB accent colours used on tile left-edge bars
+-- Per-track RGB accent colors used on tile left-edge bars
 local TRACK_RGB = {
     Adventurer = { 0.12, 1.0, 0.0 },
     Veteran = { 0.0, 0.44, 0.87 },
@@ -734,20 +734,20 @@ local _cfSnapHooked = false
 
 local function ShouldSnapToCharacterFrame()
     if _sessionUnpinned then return false end
-    local castFrame = _G.CharacterFrame
-    return castFrame ~= nil and castFrame:IsShown()
+    local charFrame = _G.CharacterFrame
+    return charFrame ~= nil and charFrame:IsShown()
 end
 
 local function DockToCharacterFrame()
-    local castFrame = _G.CharacterFrame
-    if not castFrame or not castFrame:IsShown() then return end
+    local charFrame = _G.CharacterFrame
+    if not charFrame or not charFrame:IsShown() then return end
     local margin = 4
-    local cs = castFrame:GetEffectiveScale() or 1
+    local cs = charFrame:GetEffectiveScale() or 1
     local es = frame:GetEffectiveScale() or 1
     local ues = UIParent:GetEffectiveScale() or 1
     local wAbs = (frame:GetWidth() or 0) * es
-    local leftRoom = (castFrame:GetLeft() or 0) * cs
-    local rightRoom = (GetScreenWidth() or 0) * ues - (castFrame:GetRight() or 0) * cs
+    local leftRoom = (charFrame:GetLeft() or 0) * cs
+    local rightRoom = (GetScreenWidth() or 0) * ues - (charFrame:GetRight() or 0) * cs
     local minRoom = wAbs + margin * es
     local leftFits = leftRoom >= minRoom
     local rightFits = rightRoom >= minRoom
@@ -761,9 +761,9 @@ local function DockToCharacterFrame()
     end
     frame:ClearAllPoints()
     if dockLeft then
-        frame:SetPoint("TOPRIGHT", castFrame, "TOPLEFT", -margin, 0)
+        frame:SetPoint("TOPRIGHT", charFrame, "TOPLEFT", -margin, 0)
     else
-        frame:SetPoint("TOPLEFT", castFrame, "TOPRIGHT", margin, 0)
+        frame:SetPoint("TOPLEFT", charFrame, "TOPRIGHT", margin, 0)
     end
 end
 
@@ -773,12 +773,12 @@ end
 
 local function InstallCharacterFrameSnapHooks()
     if _cfSnapHooked then return end
-    local castFrame = _G.CharacterFrame
-    if not castFrame then return end
+    local charFrame = _G.CharacterFrame
+    if not charFrame then return end
     _cfSnapHooked = true
-    castFrame:HookScript("OnShow", TrySnapToCharacterFrame)
-    hooksecurefunc(castFrame, "SetPoint", function() TrySnapToCharacterFrame() end)
-    hooksecurefunc(castFrame, "SetScale", function() TrySnapToCharacterFrame() end)
+    charFrame:HookScript("OnShow", TrySnapToCharacterFrame)
+    hooksecurefunc(charFrame, "SetPoint", function() TrySnapToCharacterFrame() end)
+    hooksecurefunc(charFrame, "SetScale", function() TrySnapToCharacterFrame() end)
 end
 
 frame:SetScript("OnDragStart", function(self)
@@ -838,29 +838,29 @@ local tabY = -36
 -- Top divider removed for cleaner look
 
 -- Row helpers
-local function MakeRow(hostFrame, cols, yOffset, isAlt)
+local function MakeRow(parent, cols, yOffset, isAlt)
     local row = {}
     if isAlt then
-        local backdrop = FlatTex(hostFrame, "BACKGROUND", 0, 0, 0, 0.15)
-        Pix.Point(backdrop, "TOPLEFT", hostFrame, "TOPLEFT", 0, yOffset)
-        Pix.Point(backdrop, "TOPRIGHT", hostFrame, "TOPRIGHT", 0, yOffset)
+        local backdrop = FlatTex(parent, "BACKGROUND", 0, 0, 0, 0.15)
+        Pix.Point(backdrop, "TOPLEFT", parent, "TOPLEFT", 0, yOffset)
+        Pix.Point(backdrop, "TOPRIGHT", parent, "TOPRIGHT", 0, yOffset)
         Pix.Height(backdrop, ROW_H)
         row.altBg = backdrop -- stored so PopulateGear can reposition and hide/show it
     end
-    for _, colour in ipairs(cols) do
-        local cell = CalcLabel(hostFrame, 11, nil, 0.85, 0.85, 0.85, 1)
-        Pix.Point(cell, "TOPLEFT", hostFrame, "TOPLEFT", colour.x + 4, yOffset - 2)
-        Pix.Width(cell, colour.w - 8)
-        cell:SetJustifyH(colour.align)
-        row[colour.key] = cell
+    for _, col in ipairs(cols) do
+        local cell = CalcLabel(parent, 11, nil, 0.85, 0.85, 0.85, 1)
+        Pix.Point(cell, "TOPLEFT", parent, "TOPLEFT", col.x + 4, yOffset - 2)
+        Pix.Width(cell, col.w - 8)
+        cell:SetJustifyH(col.align)
+        row[col.key] = cell
     end
     return row
 end
 
-local function MakeButton(hostFrame, labelText, wid, hgt, yOff, xOff)
-    local button = CreateFrame("Button", nil, hostFrame)
+local function MakeButton(parent, labelText, wid, hgt, yOff, xOff)
+    local button = CreateFrame("Button", nil, parent)
     Pix.Size(button, wid, hgt)
-    Pix.Point(button, "TOPLEFT", hostFrame, "TOPLEFT", xOff, yOff)
+    Pix.Point(button, "TOPLEFT", parent, "TOPLEFT", xOff, yOff)
     local btnBg = FlatTex(button, "BACKGROUND", 0, 0, 0, 0.35)
     btnBg:SetAllPoints()
     local bb = CUI.MakeBorder(button, 0.2, 0.2, 0.2, 1)
@@ -919,7 +919,7 @@ for i = 1, 18 do
     local backdrop = FlatTex(button, "BACKGROUND", 1, 1, 1, 0.05)
     backdrop:SetAllPoints(button)
     button.bg = backdrop
-    -- Left accent bar (3 px, track colour)
+    -- Left accent bar (3 px, track color)
     local accentBar = FlatTex(button, "BORDER", 0.5, 0.5, 0.5, 1)
     Pix.Point(accentBar, "TOPLEFT", button, "TOPLEFT", 0, 0)
     Pix.Point(accentBar, "BOTTOMLEFT", button, "BOTTOMLEFT", 0, 0)
@@ -1310,12 +1310,12 @@ local crestTblHdr = CreateFrame("Frame", nil, crestSection)
 Pix.Size(crestTblHdr, TILE_ROW_W, CROW_H)
 local cHdrBg = FlatTex(crestTblHdr, "BACKGROUND", 0, 0, 0, 0.35)
 cHdrBg:SetAllPoints()
-local function MakeCHdr(hostFrame, textValue, posX, wid, align)
-    local labelFS = CalcLabel(hostFrame, 10, "OUTLINE", 1, 1, 1, 0.9)
-    Pix.Point(labelFS, "LEFT", hostFrame, "TOPLEFT", posX + 4, -CROW_H / 2)
+local function MakeCHdr(parent, text, posX, wid, align)
+    local labelFS = CalcLabel(parent, 10, "OUTLINE", 1, 1, 1, 0.9)
+    Pix.Point(labelFS, "LEFT", parent, "TOPLEFT", posX + 4, -CROW_H / 2)
     Pix.Width(labelFS, wid - 8)
     labelFS:SetJustifyH(align or "LEFT")
-    labelFS:SetText(CUI.L(textValue))
+    labelFS:SetText(CUI.L(text))
     return labelFS
 end
 MakeCHdr(crestTblHdr, "Crest", CC_NAME_X, CC_NAME_W, "LEFT")
@@ -1635,8 +1635,8 @@ PopulateGear = function()
     -- Position and fill tile frames
     local function getTilePos(group_start_y, local_idx)
         local row = math.floor(local_idx / TILE_COLS)
-        local colour = local_idx % TILE_COLS
-        return colour * (TILE_W + TILE_GAP), group_start_y - row * TILE_STEP
+        local col = local_idx % TILE_COLS
+        return col * (TILE_W + TILE_GAP), group_start_y - row * TILE_STEP
     end
 
     local needsStartY = -28 -- below section header(~18) + gap
@@ -1663,7 +1663,7 @@ PopulateGear = function()
             Pix.Point(button, "TOPLEFT", cc, "TOPLEFT", tx, ty)
             button:Show()
 
-            -- Tile background colour by upgrade gap
+            -- Tile background color by upgrade gap
             if record.isAtMax then
                 button.bg:SetColorTexture(0.1, 0.4, 0.1, 0.2)
             elseif type(record.max) == "number" and (record.max - record.ilvl) >= 10 then
@@ -1672,7 +1672,7 @@ PopulateGear = function()
                 button.bg:SetColorTexture(0.5, 0.35, 0.05, 0.2)
             end
 
-            -- Left accent bar: track colour
+            -- Left accent bar: track color
             local rgb = (record.trackKey and TRACK_RGB[record.trackKey])
                 or TRACK_RGB[record.trackName]
                 or { 0.4, 0.4, 0.4 }

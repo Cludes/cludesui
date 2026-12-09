@@ -197,8 +197,8 @@ local function ResolveOutline() return (CUI.GetFontOutlineFlag("extras")) or "" 
 
 -- family: a text that shows a player's name takes the font as a font family,
 -- which draws the scripts the font lacks
-local function MakeLabel(hostFrame, size, _, red, green, blue, a, family)
-    local fontStr = hostFrame:CreateFontString(nil, "OVERLAY")
+local function MakeLabel(parent, size, _, red, green, blue, a, family)
+    local fontStr = parent:CreateFontString(nil, "OVERLAY")
     local flags = ResolveOutline()
     if family then
         CludesUI.SetFontFamily(fontStr, ResolveFont(), size, flags, flags == "")
@@ -210,8 +210,8 @@ local function MakeLabel(hostFrame, size, _, red, green, blue, a, family)
     return fontStr
 end
 
-local function MakeSolid(hostFrame, layer, red, green, blue, a, sub)
-    local tex = hostFrame:CreateTexture(nil, layer, nil, sub or 0)
+local function MakeSolid(parent, layer, red, green, blue, a, sub)
+    local tex = parent:CreateTexture(nil, layer, nil, sub or 0)
     tex:SetColorTexture(red, green, blue, a)
     return tex
 end
@@ -429,9 +429,9 @@ local function PopulateRow(region, e, ccMap)
     region._nameFS:SetText(StripRealm(e.name))
     region._nameFS:SetWidth(80)
     -- Cheap paths first: the entry's own classFile, then the per-rebuild map
-    local castFrame = e.classFile
-    if not castFrame and ccMap then castFrame = ccMap[StripRealm(e.name)] end
-    local cc = castFrame and RAID_CLASS_COLORS[castFrame]
+    local classFile = e.classFile
+    if not classFile and ccMap then classFile = ccMap[StripRealm(e.name)] end
+    local cc = classFile and RAID_CLASS_COLORS[classFile]
     if cc then
         region._nameFS:SetTextColor(cc.r, cc.g, cc.b, 1)
     else

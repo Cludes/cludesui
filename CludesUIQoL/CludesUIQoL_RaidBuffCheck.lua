@@ -56,7 +56,7 @@ local CB_H = 22 -- checkbox row between the totals and the note
 
 local eventFrame = CreateFrame("Frame")
 local widget
-local rowList, heads = {}, {}
+local rows, heads = {}, {}
 local units = {} -- display order
 local isMember = {} -- [unit] = true for listed group members
 local states = {} -- [unit] = last computed state, reused
@@ -119,11 +119,11 @@ end
 
 local function Restricted() return CUI.AuraKit.AurasRestricted() end
 
-local function Msg(textValue) CUI.Print(CUI.COLOR_CODES.BRAND .. "CludesUI:|r " .. textValue) end
+local function Msg(text) CUI.Print(CUI.COLOR_CODES.BRAND .. "CludesUI:|r " .. text) end
 
 -- On-screen text in the QoL font; Raid Tools' ApplyFonts keeps it current.
-local function Text(hostFrame, size, red, green, blue)
-    return RT.Text(widget, hostFrame, size, red, green, blue)
+local function Text(parent, size, red, green, blue)
+    return RT.Text(widget, parent, size, red, green, blue)
 end
 
 -------------------------------------------------------------------------------
@@ -148,8 +148,8 @@ local function Present(aura)
 end
 
 -- Non-nil means the aura is there, even when its fields are secret.
-local function FindID(unitToken, ident)
-    local success, aura = pcall(C_UnitAuras.GetUnitAuraBySpellID, unitToken, ident)
+local function FindID(unitToken, spellID)
+    local success, aura = pcall(C_UnitAuras.GetUnitAuraBySpellID, unitToken, spellID)
     if success and aura ~= nil then return Present(aura) end
 end
 
@@ -165,13 +165,13 @@ local function ListState(unitToken, ids, readable, restricted)
 end
 
 -- Seconds left when under EXPIRE_SOON, else nil.
-local function SoonLeft(val, nowTime)
+local function SoonLeft(val, now)
     if type(val) ~= "number" then return nil end
-    local leftX = val - nowTime
-    if leftX < EXPIRE_SOON then return math.max(0, leftX) end
+    local remaining = val - now
+    if remaining < EXPIRE_SOON then return math.max(0, remaining) end
 end
 
-local function MinutesText(leftX) return CUI.Lf("%dm", math.ceil(leftX / 60)) end
+local function MinutesText(remaining) return CUI.Lf("%dm", math.ceil(remaining / 60)) end
 
 -- "eating" while the food channel is up.
 local function FoodState(unitToken, restricted)
@@ -197,7 +197,7 @@ end
 -------------------------------------------------------------------------------
 --  Window
 -------------------------------------------------------------------------------
-local function SetCell(cell, status, nowTime)
+local function SetCell(cell, status, now)
     if status == nil then
         cell.tex:Hide()
         cell.q:SetText("?")
@@ -205,10 +205,10 @@ local function SetCell(cell, status, nowTime)
         cell.q:Show()
         return
     end
-    local leftX = SoonLeft(status, nowTime)
-    if leftX then
+    local remaining = SoonLeft(status, now)
+    if remaining then
         cell.tex:Hide()
-        cell.q:SetText(MinutesText(leftX))
+        cell.q:SetText(MinutesText(remaining))
         cell.q:SetTextColor(1, 0.8, 0.2)
         cell.q:Show()
         return
@@ -224,8 +224,8 @@ local function SetCell(cell, status, nowTime)
     cell.tex:Show()
 end
 
-local function MakeCell(hostFrame)
-    local cell = CreateFrame("Frame", nil, hostFrame)
+local function MakeCell(parent)
+    local cell = CreateFrame("Frame", nil, parent)
     cell:SetSize(CELL_W, ROW_H)
     cell.tex = cell:CreateTexture(nil, "ARTWORK")
     cell.tex:SetSize(ICON, ICON)
@@ -268,7 +268,7 @@ local function MakeRow(index)
     region.buffsQ = Text(region, 11, 0.6, 0.6, 0.6)
     region.buffsQ:SetPoint("LEFT", region.buffsOk, "LEFT", 0, 0)
     region.buffsQ:SetText("?")
-    rowList[index] = region
+    rows[index] = region
     return region
 end
 
@@ -362,9 +362,9 @@ end
 local function SavePosition()
     local cfg = CDB()
     if not cfg then return end
-    local leftX, topY = widget:GetLeft(), widget:GetTop()
-    if not (leftX and topY) then return end
-    local posX, posY = leftX, topY - UIParent:GetTop()
+    local left, top = widget:GetLeft(), widget:GetTop()
+    if not (left and top) then return end
+    local posX, posY = left, top - UIParent:GetTop()
     widget:ClearAllPoints()
     widget:SetPoint("TOPLEFT", UIParent, "TOPLEFT", posX, posY)
     cfg.buffCheckPos = { point = "TOPLEFT", relPoint = "TOPLEFT", x = posX, y = posY }
@@ -416,24 +416,24 @@ local function Build()
     -- Checkbox row above the note, left to right; each label is part of its
     -- box's hit rect.
     local accR, accG, accB = CUI.GetAccentColor()
-    local function MakeCheckbox(textValue, onClick)
-        local callback = CreateFrame("Button", nil, widget)
-        callback:SetSize(14, 14)
-        local box = callback:CreateTexture(nil, "BACKGROUND")
+    local function MakeCheckbox(text, onClick)
+        local btn = CreateFrame("Button", nil, widget)
+        btn:SetSize(14, 14)
+        local box = btn:CreateTexture(nil, "BACKGROUND")
         box:SetColorTexture(0.08, 0.08, 0.08, 0.92)
-        box:SetAllPoints(callback)
-        CUI.MakeBorder(callback, 0.35, 0.35, 0.35, 1)
-        callback.check = callback:CreateTexture(nil, "ARTWORK")
-        callback.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
-        callback.check:SetPoint("CENTER")
-        callback.check:SetSize(16, 16)
-        callback.check:SetVertexColor(accR, accG, accB)
-        callback.label = Text(widget, 11, 0.85, 0.85, 0.85)
-        callback.label:SetPoint("LEFT", callback, "RIGHT", 6, 0)
-        callback.label:SetText(textValue)
-        callback:SetHitRectInsets(0, -(callback.label:GetStringWidth() + 6), 0, 0)
-        callback:SetScript("OnClick", onClick)
-        return callback
+        box:SetAllPoints(btn)
+        CUI.MakeBorder(btn, 0.35, 0.35, 0.35, 1)
+        btn.check = btn:CreateTexture(nil, "ARTWORK")
+        btn.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+        btn.check:SetPoint("CENTER")
+        btn.check:SetSize(16, 16)
+        btn.check:SetVertexColor(accR, accG, accB)
+        btn.label = Text(widget, 11, 0.85, 0.85, 0.85)
+        btn.label:SetPoint("LEFT", btn, "RIGHT", 6, 0)
+        btn.label:SetText(text)
+        btn:SetHitRectInsets(0, -(btn.label:GetStringWidth() + 6), 0, 0)
+        btn:SetScript("OnClick", onClick)
+        return btn
     end
     widget.onlyBox = MakeCheckbox(CUI.L("Hide Fully Buffed"), function()
         local cfg = CDB()
@@ -601,18 +601,18 @@ local function ComputeState(unitToken, restricted)
 end
 
 -- Missing, unknown (nil) and running out count; eating does not.
-local function NotFullyBuffed(cfg, nowTime, runeRequired, vantusRequired)
-    if runeRequired and (not cfg.rune or SoonLeft(cfg.rune, nowTime)) then return true end
-    if vantusRequired and (not cfg.vantus or SoonLeft(cfg.vantus, nowTime)) then return true end
+local function NotFullyBuffed(cfg, now, runeRequired, vantusRequired)
+    if runeRequired and (not cfg.rune or SoonLeft(cfg.rune, now)) then return true end
+    if vantusRequired and (not cfg.vantus or SoonLeft(cfg.vantus, now)) then return true end
     return not cfg.flask
         or not cfg.food
         or cfg.missing > 0
-        or SoonLeft(cfg.flask, nowTime)
-        or SoonLeft(cfg.food, nowTime)
-        or SoonLeft(cfg.buffsExp, nowTime)
+        or SoonLeft(cfg.flask, now)
+        or SoonLeft(cfg.food, now)
+        or SoonLeft(cfg.buffsExp, now)
 end
 
-local function PaintRow(region, unitToken, nowTime)
+local function PaintRow(region, unitToken, now)
     local cfg = states[unitToken]
     region.name:SetText(UnitName(unitToken))
     local cls = UnitClassToken(unitToken)
@@ -622,29 +622,29 @@ local function PaintRow(region, unitToken, nowTime)
     else
         region.name:SetTextColor(0.5, 0.5, 0.5)
     end
-    SetCell(region.flask, cfg.flask, nowTime)
-    SetCell(region.food, cfg.food, nowTime)
-    SetCell(region.rune, cfg.rune, nowTime)
-    SetCell(region.vantus, cfg.vantus, nowTime)
+    SetCell(region.flask, cfg.flask, now)
+    SetCell(region.food, cfg.food, now)
+    SetCell(region.rune, cfg.rune, now)
+    SetCell(region.vantus, cfg.vantus, now)
     local icons = cfg.icons
     for jdx = 1, BUFF_SLOTS do
-        local ident = icons[jdx]
-        if ident then
-            region.buffs[jdx]:SetTexture(C_Spell.GetSpellTexture(ident))
+        local spellID = icons[jdx]
+        if spellID then
+            region.buffs[jdx]:SetTexture(C_Spell.GetSpellTexture(spellID))
             region.buffs[jdx]:Show()
         else
             region.buffs[jdx]:Hide()
         end
     end
     -- flask is nil only for a row that was not read at all (offline, dead, out of range).
-    local leftX = cfg.missing == 0 and SoonLeft(cfg.buffsExp, nowTime)
-    region.buffsOk:SetShown(cfg.flask ~= nil and cfg.missing == 0 and not leftX)
+    local remaining = cfg.missing == 0 and SoonLeft(cfg.buffsExp, now)
+    region.buffsOk:SetShown(cfg.flask ~= nil and cfg.missing == 0 and not remaining)
     if cfg.flask == nil then
         region.buffsQ:SetText("?")
         region.buffsQ:SetTextColor(0.6, 0.6, 0.6)
         region.buffsQ:Show()
-    elseif leftX then
-        region.buffsQ:SetText(MinutesText(leftX))
+    elseif remaining then
+        region.buffsQ:SetText(MinutesText(remaining))
         region.buffsQ:SetTextColor(1, 0.8, 0.2)
         region.buffsQ:Show()
     else
@@ -655,9 +655,9 @@ end
 -- Wide enough for the note line and the checkbox row (its labels follow the font).
 local function MinWidth()
     local wid = PAD + 4
-    for index, callback in ipairs(widget.boxes) do
+    for index, box in ipairs(widget.boxes) do
         if index > 1 then wid = wid + 16 end
-        wid = wid + 14 + 6 + callback.label:GetStringWidth()
+        wid = wid + 14 + 6 + box.label:GetStringWidth()
     end
     return math.max(MIN_W, wid + PAD)
 end
@@ -683,7 +683,7 @@ local function Layout(num, nTotals)
         heads[b]:Hide()
     end
     for index = 1, num do
-        local row = rowList[index] or MakeRow(index)
+        local row = rows[index] or MakeRow(index)
         PlaceRow(row)
         local b = math.floor((index - 1) / perBlock)
         local slot = (index - 1) % perBlock
@@ -691,8 +691,8 @@ local function Layout(num, nTotals)
         row:SetPoint("TOPLEFT", heads[b + 1], "BOTTOMLEFT", 0, -slot * ROW_H)
         row:Show()
     end
-    for index = num + 1, #rowList do
-        rowList[index]:Hide()
+    for index = num + 1, #rows do
+        rows[index]:Hide()
     end
     widget:SetSize(
         math.max(MinWidth(), PAD * 2 + blocks * blockW + (blocks - 1) * BLOCK_GAP),
@@ -704,13 +704,13 @@ end
 -- totals[row][column]; columns are flask, food, rune, vantus, raid buffs.
 local totals = { {}, {}, {} }
 
-local function Tally(tbl, colour, val, nowTime)
+local function Tally(tbl, col, val, now)
     if val == false then
-        tbl[1][colour] = tbl[1][colour] + 1
+        tbl[1][col] = tbl[1][col] + 1
     elseif val == nil then
-        tbl[3][colour] = tbl[3][colour] + 1
-    elseif SoonLeft(val, nowTime) then
-        tbl[2][colour] = tbl[2][colour] + 1
+        tbl[3][col] = tbl[3][col] + 1
+    elseif SoonLeft(val, now) then
+        tbl[2][col] = tbl[2][col] + 1
     end
 end
 
@@ -718,10 +718,10 @@ end
 -- shown buff crossing into its last 10 minutes. One timer, re-armed only for
 -- an earlier time.
 local wakeAt
-local function Wake(val, nowTime)
+local function Wake(val, now)
     if type(val) ~= "number" then return end
     local at = val - EXPIRE_SOON
-    if at <= nowTime then at = nowTime + TICK end
+    if at <= now then at = now + TICK end
     if not wakeAt or at < wakeAt then wakeAt = at end
 end
 
@@ -734,7 +734,7 @@ function Render()
     local filter = OnlyMissing()
     local runeRequired, vantusRequired = RuneRequired(), VantusRequired()
     ShowColumns(runeRequired, vantusRequired)
-    local nowTime = GetTime()
+    local now = GetTime()
     for t = 1, TOTAL_ROWS do
         for key = 1, CELLS + 1 do
             totals[t][key] = 0
@@ -746,31 +746,31 @@ function Render()
         local u = units[index]
         local cfg = states[u]
         if cfg then
-            Tally(totals, 1, cfg.flask, nowTime)
-            Tally(totals, 2, cfg.food, nowTime)
-            Tally(totals, 3, cfg.rune, nowTime)
-            Tally(totals, 4, cfg.vantus, nowTime)
+            Tally(totals, 1, cfg.flask, now)
+            Tally(totals, 2, cfg.food, now)
+            Tally(totals, 3, cfg.rune, now)
+            Tally(totals, 4, cfg.vantus, now)
             -- Raid buffs: unread row = unknown, a missing buff = missing, else the soonest expiry.
             if cfg.flask == nil then
                 totals[3][5] = totals[3][5] + 1
             elseif cfg.missing > 0 then
                 totals[1][5] = totals[1][5] + 1
-            elseif SoonLeft(cfg.buffsExp, nowTime) then
+            elseif SoonLeft(cfg.buffsExp, now) then
                 totals[2][5] = totals[2][5] + 1
             end
-            Wake(cfg.flask, nowTime)
-            Wake(cfg.food, nowTime)
-            if runeRequired then Wake(cfg.rune, nowTime) end
-            if vantusRequired then Wake(cfg.vantus, nowTime) end
-            Wake(cfg.buffsExp, nowTime)
-            if not filter or NotFullyBuffed(cfg, nowTime, runeRequired, vantusRequired) then
+            Wake(cfg.flask, now)
+            Wake(cfg.food, now)
+            if runeRequired then Wake(cfg.rune, now) end
+            if vantusRequired then Wake(cfg.vantus, now) end
+            Wake(cfg.buffsExp, now)
+            if not filter or NotFullyBuffed(cfg, now, runeRequired, vantusRequired) then
                 shownUnits[#shownUnits + 1] = u
             end
         end
     end
     -- Totals rows with a non-zero count, stacked upward from the note line.
     local num = #shownUnits
-    local nTotals, topY = 0, nil
+    local nTotals, top = 0, nil
     for t = TOTAL_ROWS, 1, -1 do
         local tr = widget.totals[t]
         PlaceTotals(tr)
@@ -791,19 +791,19 @@ function Render()
             tr:ClearAllPoints()
             tr:SetPoint("BOTTOMLEFT", widget, "BOTTOMLEFT", PAD, NOTE_H + CB_H + nTotals * ROW_H)
             nTotals = nTotals + 1
-            topY = tr
+            top = tr
         end
     end
     widget.sep:ClearAllPoints()
-    if topY then
-        widget.sep:SetPoint("BOTTOMLEFT", topY, "TOPLEFT", 0, 1)
-        widget.sep:SetPoint("BOTTOMRIGHT", topY, "TOPRIGHT", 0, 1)
+    if top then
+        widget.sep:SetPoint("BOTTOMLEFT", top, "TOPLEFT", 0, 1)
+        widget.sep:SetPoint("BOTTOMRIGHT", top, "TOPRIGHT", 0, 1)
     end
-    widget.sep:SetShown(topY ~= nil)
+    widget.sep:SetShown(top ~= nil)
 
     Layout(num, nTotals)
     for index = 1, num do
-        PaintRow(rowList[index], shownUnits[index], nowTime)
+        PaintRow(rows[index], shownUnits[index], now)
     end
     -- Nobody listed (everyone fully buffed): no header and no totals either,
     -- even when a count is non-zero for a column the filter ignores.
@@ -819,7 +819,7 @@ function Render()
     end
     if wakeAt and (not widget._wakeAt or wakeAt < widget._wakeAt) then
         if widget._wake then widget._wake:Cancel() end
-        widget._wake = C_Timer.NewTimer(wakeAt - nowTime, OnWake)
+        widget._wake = C_Timer.NewTimer(wakeAt - now, OnWake)
         widget._wakeAt = wakeAt
     end
 end

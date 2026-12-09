@@ -155,14 +155,14 @@ local function NewLine(def)
 
     -- preview: play the short animation even on a persistent line, and never
     -- disturb a real persistent alert that is already up.
-    function line.Show(textValue, red, green, blue, preview)
+    function line.Show(text, red, green, blue, preview)
         if CUI._unlockActive then return end
         local real = def.persistent and not preview
         if preview and line.persistentShown then return end
         MakeAnchor()
         PositionAnchor()
         Style(line)
-        fontStr:SetText(textValue)
+        fontStr:SetText(text)
         fontStr:SetTextColor(red or 1, green or 1, blue or 1)
         if real and line.persistentShown then return end -- already up: only the text changed
         short:Stop()
@@ -188,17 +188,17 @@ local function NewLine(def)
 end
 
 -- The line for an alert, built on first use.
-function Alerts.Line(ident)
-    if not lines[ident] then
+function Alerts.Line(key)
+    if not lines[key] then
         for _, def in ipairs(DEFS) do
-            if def.id == ident then lines[ident] = NewLine(def) end
+            if def.id == key then lines[key] = NewLine(def) end
         end
     end
-    return lines[ident]
+    return lines[key]
 end
 
-function Alerts.Hide(ident)
-    if lines[ident] then lines[ident].Hide() end
+function Alerts.Hide(key)
+    if lines[key] then lines[key].Hide() end
 end
 
 -- Re-apply size, position and stacking (Text Size sliders, Unlock Mode).
@@ -356,9 +356,9 @@ do
         -- only for a potion that is really ready.
         local start, dur = ReadCD(itemId)
         if start and dur and dur > MIN_CD then
-            local leftX = start + dur - GetTime()
-            if leftX > 0.5 then
-                ArmTimer(itemId, leftX)
+            local remaining = start + dur - GetTime()
+            if remaining > 0.5 then
+                ArmTimer(itemId, remaining)
                 return
             end
         end
@@ -394,17 +394,17 @@ do
     -- Item IDs only (no per-slot tables); each item is classified once.
     local function ScanBag(bag)
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
-            local ident = C_Container.GetContainerItemID(bag, slot)
-            if ident and seen[ident] == nil then
-                local _, _, _, _, _, classID, subID = GetInstant(ident)
+            local itemID = C_Container.GetContainerItemID(bag, slot)
+            if itemID and seen[itemID] == nil then
+                local _, _, _, _, _, classID, subID = GetInstant(itemID)
                 if classID == POTION_CLASS and subID == POTION_SUBCLASS then
-                    local _, spellId = GetUseSpell(ident)
+                    local _, spellId = GetUseSpell(itemID)
                     if spellId then
-                        spellToItem[spellId] = ident
-                        seen[ident] = true
+                        spellToItem[spellId] = itemID
+                        seen[itemID] = true
                     end
                 else
-                    seen[ident] = false
+                    seen[itemID] = false
                 end
             end
         end

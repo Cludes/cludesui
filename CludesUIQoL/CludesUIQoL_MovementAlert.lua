@@ -151,14 +151,14 @@ end
 local SPELL_ALIAS_MAP = {}
 do
     for _, set in ipairs(SPELL_ALIAS_GROUPS) do
-        for _, ident in ipairs(set) do
-            SPELL_ALIAS_MAP[ident] = set
+        for _, spellID in ipairs(set) do
+            SPELL_ALIAS_MAP[spellID] = set
         end
-        for _, ident in ipairs(set) do
-            if not SPELL_CATEGORY_DURATION[ident] then
+        for _, spellID in ipairs(set) do
+            if not SPELL_CATEGORY_DURATION[spellID] then
                 for _, other in ipairs(set) do
                     if SPELL_CATEGORY_DURATION[other] then
-                        SPELL_CATEGORY_DURATION[ident] = SPELL_CATEGORY_DURATION[other]
+                        SPELL_CATEGORY_DURATION[spellID] = SPELL_CATEGORY_DURATION[other]
                         break
                     end
                 end
@@ -171,8 +171,8 @@ local function GetKnownCategoryDuration(alertSpell)
     if SPELL_CATEGORY_DURATION[alertSpell] then return SPELL_CATEGORY_DURATION[alertSpell] end
     local set = SPELL_ALIAS_MAP[alertSpell]
     if set then
-        for _, ident in ipairs(set) do
-            if SPELL_CATEGORY_DURATION[ident] then return SPELL_CATEGORY_DURATION[ident] end
+        for _, spellID in ipairs(set) do
+            if SPELL_CATEGORY_DURATION[spellID] then return SPELL_CATEGORY_DURATION[spellID] end
         end
     end
     return 0
@@ -200,16 +200,16 @@ local MIN_REAL_COOLDOWN = 3
 local function ResolveBaseDuration(record)
     local base = record and record.baseDuration
     if type(base) == "number" and not IsSecret(base) then return base end
-    local ident = record and (record.baseSpellId or record.spellId)
-    if not ident then return 0 end
+    local spellID = record and (record.baseSpellId or record.spellId)
+    if not spellID then return 0 end
     if GetSpellBaseCooldown then
-        local ms = GetSpellBaseCooldown(ident)
+        local ms = GetSpellBaseCooldown(spellID)
         if type(ms) == "number" and not IsSecret(ms) then
             local secs = ms / 1000
             if secs > MIN_REAL_COOLDOWN then return secs end
         end
     end
-    return GetKnownCategoryDuration(ident)
+    return GetKnownCategoryDuration(spellID)
 end
 
 local function IsLockoutWindow(record, seconds)
@@ -399,10 +399,10 @@ end
 -- Enum.VoiceTtsDestination doesn't exist on live clients either, so
 -- destination is the literal 1 (local playback). Silently no-ops if TTS
 -- isn't available instead of erroring.
-local function SpeakAlertText(voiceId, textValue, volume)
+local function SpeakAlertText(voiceId, text, volume)
     if not (C_VoiceChat and C_VoiceChat.SpeakText) then return end
-    if not textValue or textValue == "" then return end
-    pcall(C_VoiceChat.SpeakText, voiceId or 0, textValue, 1, volume or 100, true)
+    if not text or text == "" then return end
+    pcall(C_VoiceChat.SpeakText, voiceId or 0, text, 1, volume or 100, true)
 end
 
 -- Fires TTS if enabled for this tracker (prefix "ts"/"gw"/"ma"), otherwise
@@ -479,15 +479,15 @@ local readyAlertFresh = false
 -- Clear of a display that is coming down.
 local RequestMovementCheck
 local function OnSlotCooldownDone(cooldown)
-    local nowTime = GetTime()
+    local now = GetTime()
     if
-        nowTime == cooldown._maBoundAt
-        or nowTime - (cooldown._maDoneAt or 0) < 0.25
+        now == cooldown._maBoundAt
+        or now - (cooldown._maDoneAt or 0) < 0.25
         or not cooldown:GetParent():IsVisible()
     then
         return
     end
-    cooldown._maDoneAt = nowTime
+    cooldown._maDoneAt = now
     RequestMovementCheck()
 end
 
@@ -602,7 +602,7 @@ local function StyleSlot(slotRec)
     ) or "Interface\\Buttons\\WHITE8x8"
     local iconSz = math.max(16, math.min(128, alertCfg.iconSize or 40))
 
-    -- Pin the engine's countdown FontString to the same font object and colour
+    -- Pin the engine's countdown FontString to the same font object and color
     -- every pass: left alone it sizes itself against its host frame rather than
     -- the user's Text Size.
     if slotRec.cdNumText then
@@ -656,8 +656,8 @@ local function StyleSlot(slotRec)
         movementCdFont:SetFont(fontFile, fontPx, outline)
     end
     -- The engine draws its countdown numbers straight from this font object,
-    -- so the colour has to live here too or the prototype's number ignores the
-    -- user's Text Colour.
+    -- so the color has to live here too or the prototype's number ignores the
+    -- user's Text Color.
     movementCdFont:SetTextColor(tR, tG, tB)
 
     if slotRec.bar._lastTexPath ~= texPath then
@@ -700,8 +700,8 @@ end
 
 local function HideEngineCountdown(slotRec)
     if slotRec.cdNum then slotRec.cdNum:Hide() end
-    -- ShowEngineCountdown slides the name off centre to make room for the
-    -- number, so every render has to start from the plain centred layout or
+    -- ShowEngineCountdown slides the name off center to make room for the
+    -- number, so every render has to start from the plain centered layout or
     -- the offset accumulates across modes.
     if slotRec.text then
         slotRec.text:ClearAllPoints()
@@ -725,7 +725,7 @@ local function ShowEngineCountdown(slotRec, showMode, dur)
     -- print "1:30" where every other path in this feature prints "90".
     if cooldown.SetCountdownAbbrevThreshold then cooldown:SetCountdownAbbrevThreshold(0) end
     -- Layout. The number is a separate object from the name, so the pair has to
-    -- be centred as a unit: reserve a fixed width for the number and slide the
+    -- be centered as a unit: reserve a fixed width for the number and slide the
     -- name half of that the other way. The width is RESERVED rather than
     -- measured because the number's own width changes as it counts down
     -- (100.0 -> 9.9), and centring on a measured width would shuffle the name
@@ -734,7 +734,7 @@ local function ShowEngineCountdown(slotRec, showMode, dur)
     local reserved = fontPx * (decimals == 1 and 2.4 or 1.6)
     local shift = (reserved + gap) / 2
     local numberFirst = (showMode ~= "text_nd")
-    -- text_d: no name at all, the number IS the text -- centre it on the slot.
+    -- text_d: no name at all, the number IS the text -- center it on the slot.
     local numberOnly = (showMode == "text_d")
     if numberOnly then shift = 0 end
 
@@ -743,7 +743,7 @@ local function ShowEngineCountdown(slotRec, showMode, dur)
 
     -- Position the FontString itself when the engine hands it over, so the
     -- number matches our own text exactly; fall back to moving the host frame
-    -- (whose centred number only approximates the same place) when it does not.
+    -- (whose centered number only approximates the same place) when it does not.
     cooldown:ClearAllPoints()
     local fontStr = slotRec.cdNumText
     if fontStr then
@@ -775,7 +775,7 @@ local function ShowEngineCountdown(slotRec, showMode, dur)
     end
     if not BindEngineCountdown(cooldown, dur) then
         -- Nothing to drive the number with: undo the room made for it, or the
-        -- name is left sitting off centre with an empty gap beside it.
+        -- name is left sitting off center with an empty gap beside it.
         HideEngineCountdown(slotRec)
         return false
     end
@@ -783,7 +783,7 @@ local function ShowEngineCountdown(slotRec, showMode, dur)
     return true
 end
 
--- Bar mode's number lives centred in the bar with no name beside it, so it
+-- Bar mode's number lives centered in the bar with no name beside it, so it
 -- needs the binding but none of the two-object layout above.
 local function ShowEngineCountdownCentred(slotRec, anchor, dur)
     local cooldown = slotRec.cdNum
@@ -867,8 +867,8 @@ local function SafeGetBaseDuration(alertSpell)
     end
     local cdInfo = C_Spell.GetSpellCooldown(alertSpell)
     if cdInfo and cdInfo.duration then
-        local skinData = cdInfo.duration
-        if not IsSecret(skinData) and skinData > 1.5 then return skinData end
+        local duration = cdInfo.duration
+        if not IsSecret(duration) and duration > 1.5 then return duration end
     end
     return 0
 end
@@ -1454,16 +1454,16 @@ local function ShowMovementSlot(index, cdInfo, spellEntry, dur)
     end
 
     if not cdLeft and cdInfo then
-        local s, skinData, m = cdInfo.startTime or 0, cdInfo.duration or 0, cdInfo.modRate or 1
-        if IsSecret(s) or IsSecret(skinData) then
+        local s, duration, m = cdInfo.startTime or 0, cdInfo.duration or 0, cdInfo.modRate or 1
+        if IsSecret(s) or IsSecret(duration) then
             hasSecretDuration = true
-            cdStart, cdDuration, cdModRate, cdLeft = s, skinData, m, true
+            cdStart, cdDuration, cdModRate, cdLeft = s, duration, m, true
         -- This fallback never had the duration-object branch's own GCD floor,
         -- so anything the branch above rejected as too short landed here and
         -- rendered anyway.
-        elseif skinData > 0 and not IsLockoutWindow(spellEntry, skinData) then
-            cdStart, cdDuration, cdModRate = s, skinData, m
-            cdLeft = math.max(0, (s + skinData) - GetTime())
+        elseif duration > 0 and not IsLockoutWindow(spellEntry, duration) then
+            cdStart, cdDuration, cdModRate = s, duration, m
+            cdLeft = math.max(0, (s + duration) - GetTime())
         end
     end
 
@@ -1593,7 +1593,7 @@ local function ShowMovementSlot(index, cdInfo, spellEntry, dur)
             -- and the text one was wrong. Gating on hasSecretDuration covers
             -- both producers and drops the fragile type() test with it.
             -- text_d shows only the number, so the label stays empty and the
-            -- engine countdown is centred on the slot instead of beside it.
+            -- engine countdown is centered on the slot instead of beside it.
             slotRec.text:SetText(showMode == "text_d" and "" or ("No " .. spellName))
             -- The number Lua cannot format, drawn by the engine.
             if fromDuration and ShowEngineCountdown(slotRec, showMode, dur) then
@@ -1630,32 +1630,32 @@ end
 -------------------------------------------------------------------------------
 local BUFF_ALERT_STYLE = "qol:movealert"
 
-local function BuffAlertApplyExtra(btnFrame, skinData, style)
+local function BuffAlertApplyExtra(btnFrame, frameData, style)
     local alertCfg = AlertCfg()
     local mode = alertCfg.displayMode or "text"
-    if not skinData.maText then skinData.maText = btnFrame:CreateFontString(nil, "OVERLAY") end
+    if not frameData.maText then frameData.maText = btnFrame:CreateFontString(nil, "OVERLAY") end
     local record = style.maEntry
     local labelText = (record and (record.customText or record.spellName)) or "Active!"
     local red, green, blue = ResolveAlertColor("textColor", "textColorUseClass")
     -- same font, outline and size as the other alerts
     local fp, outline = AlertFontPath(), AlertFontOutline()
     local size = math.max(8, math.min(72, alertCfg.textSize or 24))
-    if not skinData.maText:SetFont(fp, size, outline) then
-        skinData.maText:SetFont(FALLBACK_FONT, size, outline)
+    if not frameData.maText:SetFont(fp, size, outline) then
+        frameData.maText:SetFont(FALLBACK_FONT, size, outline)
     end
-    skinData.maText:SetTextColor(red, green, blue)
-    skinData.maText:ClearAllPoints()
+    frameData.maText:SetTextColor(red, green, blue)
+    frameData.maText:ClearAllPoints()
     if mode == "icon" then
-        if skinData.icon then skinData.icon:SetAlpha(1) end
-        skinData.maText:Hide()
+        if frameData.icon then frameData.icon:SetAlpha(1) end
+        frameData.maText:Hide()
     else
         -- text AND bar modes render as the plain label: a permanent toggle
         -- buff has no duration for a bar to add, and the engine button is the
         -- only restriction-safe visibility carrier either way.
-        if skinData.icon then skinData.icon:SetAlpha(0) end
-        skinData.maText:SetPoint("CENTER", btnFrame, "CENTER", 0, 0)
-        skinData.maText:SetText(labelText)
-        skinData.maText:Show()
+        if frameData.icon then frameData.icon:SetAlpha(0) end
+        frameData.maText:SetPoint("CENTER", btnFrame, "CENTER", 0, 0)
+        frameData.maText:SetText(labelText)
+        frameData.maText:Show()
     end
 end
 
@@ -1811,14 +1811,14 @@ local function RepositionBuffAlertHost(stacks)
         return
     end
     local fw, fh = moveFrame:GetWidth(), moveFrame:GetHeight()
-    local leftX, bottom = moveFrame:GetLeft(), moveFrame:GetBottom()
-    if not (fw and fh and leftX and bottom) then return end
+    local left, bottom = moveFrame:GetLeft(), moveFrame:GetBottom()
+    if not (fw and fh and left and bottom) then return end
     buffAlertHost:ClearAllPoints()
     buffAlertHost:SetPoint(
         "CENTER",
         UIParent,
         "BOTTOMLEFT",
-        leftX + fw / 2,
+        left + fw / 2,
         bottom + stacks * (fh + 2) + fh / 2
     )
 end
@@ -1917,12 +1917,12 @@ end
 -- visibility curves read the cooldown's total, which only an event changes.
 -- False once a countdown has run out or a start-recovery window has dropped
 -- under its lockout threshold: the caller runs a full check instead.
-local function RepaintMovementSlots(nowTime)
+local function RepaintMovementSlots(now)
     for index = 1, activeSlotCount do
         local slotRec = displayPool[index]
         local kind = slotRec._maKind
         if kind == "num" then
-            local rem = slotRec._maEnd - nowTime
+            local rem = slotRec._maEnd - now
             if rem <= 0 or rem < slotRec._maFloor then return false end
             local out = slotRec._maOut
             if out == "text" then
@@ -1945,27 +1945,27 @@ end
 -- a slot's end is timed by the engine alone (its OnCooldownDone normally runs
 -- that check first; the backstop only bounds an end the engine leaves unreported).
 local function ArmMovementRepaint(stacks)
-    local nowTime = GetTime()
+    local now = GetTime()
     local tick, untimed = false, false
     for index = 1, stacks do
         local kind = displayPool[index]._maKind
         if kind == "num" or kind == "fill" then tick = true end
         if kind ~= "num" then untimed = true end
     end
-    movementBackstopAt = untimed and (nowTime + MOVEMENT_BACKSTOP) or math.huge
-    movementRepaintAt = tick and (nowTime + 0.1) or movementBackstopAt
+    movementBackstopAt = untimed and (now + MOVEMENT_BACKSTOP) or math.huge
+    movementRepaintAt = tick and (now + 0.1) or movementBackstopAt
     movementRepaintFrame:Show()
 end
 
 movementRepaintFrame:SetScript("OnUpdate", function(self)
-    local nowTime = GetTime()
-    if nowTime < movementRepaintAt then return end
-    if nowTime >= movementBackstopAt or not RepaintMovementSlots(nowTime) then
+    local now = GetTime()
+    if now < movementRepaintAt then return end
+    if now >= movementBackstopAt or not RepaintMovementSlots(now) then
         self:Hide()
         RequestMovementCheck()
         return
     end
-    movementRepaintAt = math.min(nowTime + 0.1, movementBackstopAt)
+    movementRepaintAt = math.min(now + 0.1, movementBackstopAt)
 end)
 
 CheckMovementCooldown = function()
@@ -2180,8 +2180,8 @@ local function PreviewStep()
         return
     end
 
-    local nowTime = GetTime()
-    if nowTime >= previewEnds then previewEnds = nowTime + PREVIEW_CD end
+    local now = GetTime()
+    if now >= previewEnds then previewEnds = now + PREVIEW_CD end
     previewCdInfo.startTime = previewEnds - PREVIEW_CD
     if ShowMovementSlot(1, previewCdInfo, previewEntry) then
         for index = 2, activeSlotCount do
@@ -2255,8 +2255,8 @@ local function LoadCastFilters()
     if not classData or not classData.filter then return end
     for talentId, spells in pairs(classData.filter) do
         if C_SpellBook and C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(talentId) then
-            for _, ident in ipairs(spells) do
-                castFilters[ident] = true
+            for _, spellID in ipairs(spells) do
+                castFilters[spellID] = true
             end
         end
     end
@@ -2290,7 +2290,7 @@ end
 CUI._RebuildMovementSpellLookup = RebuildMobilitySpellLookup
 
 local function IsValidTimeSpiralProc(alertSpell)
-    local nowTime = GetTime()
+    local now = GetTime()
     if BUFF_ACTIVE_SPELLS[alertSpell] then return false end
     local classFile = select(2, UnitClass("player"))
     local specId = PlayerSpecId()
@@ -2299,13 +2299,13 @@ local function IsValidTimeSpiralProc(alertSpell)
     if CUI.IS_FOREVER and specId then specSpells = ForeverMovementList() end
     local matched = false
     if specSpells then
-        for _, ident in ipairs(specSpells) do
-            if ident == alertSpell then
+        for _, spellID in ipairs(specSpells) do
+            if spellID == alertSpell then
                 matched = true
                 break
             end
             if C_Spell.GetOverrideSpell then
-                local okOvr, oid = pcall(C_Spell.GetOverrideSpell, ident)
+                local okOvr, oid = pcall(C_Spell.GetOverrideSpell, spellID)
                 if okOvr and oid and oid == alertSpell then
                     matched = true
                     break
@@ -2315,8 +2315,8 @@ local function IsValidTimeSpiralProc(alertSpell)
     end
     if not matched and allMobilitySpells[alertSpell] then matched = true end
     if not matched then return false end
-    if nowTime < glowCooldown then return false end
-    if (nowTime - procDebounce) < 0.12 then return false end
+    if now < glowCooldown then return false end
+    if (now - procDebounce) < 0.12 then return false end
     return true
 end
 

@@ -330,11 +330,11 @@ end
 --- @param b number  blue
 --- @param a number  alpha
 --- @return Frame  the ring frame with :StartRing / :StopRing / :SetRingColor / :SetRingTexture
-local function CreateRing(hostFrame, ringRadius, ringTex, red, green, blue, a)
-    local ring = CreateFrame("Frame", nil, hostFrame)
+local function CreateRing(parent, ringRadius, ringTex, red, green, blue, a)
+    local ring = CreateFrame("Frame", nil, parent)
     ring:SetSize(ringRadius * 2, ringRadius * 2)
-    ring:SetPoint("CENTER", hostFrame, "CENTER", 0, 0)
-    ring:SetFrameLevel(hostFrame:GetFrameLevel() + 1)
+    ring:SetPoint("CENTER", parent, "CENTER", 0, 0)
+    ring:SetFrameLevel(parent:GetFrameLevel() + 1)
 
     ring.radius = ringRadius
     ring.dur = 0
@@ -383,8 +383,8 @@ local function CreateRing(hostFrame, ringRadius, ringTex, red, green, blue, a)
         self.dur = max(timePassed, 0)
         self.maxDur = maxDur
         self._fg:Hide()
-        local nowTime = GetTime()
-        self._cd:SetCooldown(nowTime - timePassed, maxDur)
+        local now = GetTime()
+        self._cd:SetCooldown(now - timePassed, maxDur)
         self._cd:Show()
         self:Show()
     end
@@ -435,16 +435,16 @@ local function ArmGCDRing()
     if not gcdRing then return end
     local cdData = GetSpellCooldown(GCD_SPELL)
     if not cdData then return end
-    local skinData, s = cdData.duration, cdData.startTime
-    if issecretvalue(skinData) or issecretvalue(s) then
+    local duration, s = cdData.duration, cdData.startTime
+    if issecretvalue(duration) or issecretvalue(s) then
         -- Restricted combat hides the numbers: hand the GCD's duration object to
         -- the swipe (the Resource Bars GCD bar's native path). isActive is never
         -- secret and skips a GCD that already ended (the SUCCEEDED of a hard cast).
         if not cdData.isActive then return end
         local durObj = C_Spell.GetSpellCooldownDuration(GCD_SPELL)
         if durObj then gcdRing:StartRingFromDuration(durObj, 1.6) end
-    elseif skinData and skinData > 0 and skinData <= 1.6 and s and s > 0 then
-        gcdRing:StartRing(GetTime() - s, skinData)
+    elseif duration and duration > 0 and duration <= 1.6 and s and s > 0 then
+        gcdRing:StartRing(GetTime() - s, duration)
     end
 end
 
@@ -487,11 +487,11 @@ local function CreateGCDCircle()
             if cdData then
                 -- A secret read (restricted combat) keeps the ring: the GCD may still
                 -- be running (same rule as the Resource Bars GCD bar stop handler).
-                local skinData, s = cdData.duration, cdData.startTime
-                if issecretvalue(skinData) or issecretvalue(s) then
+                local duration, s = cdData.duration, cdData.startTime
+                if issecretvalue(duration) or issecretvalue(s) then
                     stillActive = true
                 else
-                    stillActive = (skinData and skinData > 0 and s and s > 0) and true or false
+                    stillActive = (duration and duration > 0 and s and s > 0) and true or false
                 end
             end
             if not stillActive then gcdRing:StopRing() end

@@ -191,7 +191,7 @@ local function Row(i)
             selectText = true,
             confirmText = CUI.L("Set"),
             maxLetters = MAX_VALUE,
-            onConfirm = function(textValue) Set(name, textValue or "") end,
+            onConfirm = function(text) Set(name, text or "") end,
         })
     end)
     row:SetScript("OnEnter", function(r)

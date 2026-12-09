@@ -32,7 +32,7 @@ local defaultSet = {
             countSize = 11,
             countOffsetX = 0,
             countOffsetY = 0,
-            desaturateNoCharges = true, -- grey the icon at 0 charges (icon display only)
+            desaturateNoCharges = true, -- gray the icon at 0 charges (icon display only)
             textSize = 14,
             textCountColor = { r = 1, g = 1, b = 1 },
             textTimerColor = { r = 1, g = 1, b = 1 },
@@ -52,7 +52,7 @@ local defaultSet = {
             pos = nil, -- { centerX, centerY } stored after first move
             -- Show Sated / Show Ready: independent toggles. Own keys, never proxied to
             -- battleRes (which has no ready state). Sated on / Ready off = the
-            -- pre-existing behaviour (countdown only, hidden once it expires).
+            -- pre-existing behavior (countdown only, hidden once it expires).
             showSated = true,
             showReady = false,
             readySize = 12,
@@ -158,7 +158,7 @@ local function _snapOff(val)
 end
 
 -- Custom-shape outline: the shape's mask grown by the border size and filled with
--- the border colour behind the masked icon, leaving a ring exactly that thick.
+-- the border color behind the masked icon, leaving a ring exactly that thick.
 local function _applyShapeOutline(owner, shapeKey, bs, red, green, blue, a)
     local t = owner._cuiOutline
     local maskFile = shapeKey and CUI.SHAPE_MASKS[shapeKey]

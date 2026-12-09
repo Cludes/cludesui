@@ -5,13 +5,13 @@ if CUI.IS_FOREVER then return end
 --  CludesUIQoL_UpgradeTooltip.lua - a fuller upgrade line on gear tooltips.
 --
 --  Replaces the game's "Upgrade Level: Hero 3/6" line with "3/6 Hero
---  (659-674)" in the track's quality colour, plus the crest that upgrades it
+--  (659-674)" in the track's quality color, plus the crest that upgrades it
 --  while it is not maxed. Items whose upgrade line the game leaves out (the
 --  Ascendant ones) get the line added after their item level.
 --
 --  The game rebuilds a shown tooltip every 0.2s and every gear tooltip passes
 --  the item level hook, so each item link is worked out once and kept (the
---  link carries the item's bonuses and rank; the season data, colours and
+--  link carries the item's bonuses and rank; the season data, colors and
 --  crest names do not change in a session). A read that meets a secret value
 --  keeps nothing and draws nothing.
 -------------------------------------------------------------------------------

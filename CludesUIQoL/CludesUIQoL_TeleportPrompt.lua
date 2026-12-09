@@ -74,8 +74,8 @@ local SavePosition, ApplySavedPosition, ApplyDisableVisibility
 -------------------------------------------------------------------------------
 local function ResolveFont() return (CUI.GetFontPath("extras")) or "Fonts\\FRIZQT__.TTF" end
 local function ResolveOutline() return (CUI.GetFontOutlineFlag("extras")) or "" end
-local function MakeLabel(hostFrame, size, red, green, blue, a)
-    local fontStr = hostFrame:CreateFontString(nil, "OVERLAY")
+local function MakeLabel(parent, size, red, green, blue, a)
+    local fontStr = parent:CreateFontString(nil, "OVERLAY")
     local flags = ResolveOutline()
     CUI.PrimeFontShadow(fontStr, flags == "")
     fontStr:SetFont(ResolveFont(), size, flags)

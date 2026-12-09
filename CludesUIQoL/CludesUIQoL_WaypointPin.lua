@@ -4,7 +4,7 @@ local CUI = CludesUI
 --  CludesUIQoL_WaypointPin.lua  (both clients, where the game has navigation)
 --  Waypoint Pin: the game's tracked spot in the world (a map pin, a quest,
 --  your corpse) drawn in the CludesUI look: a flat diamond, square or dot in
---  the accent colour, what it is above it, the distance under it, three
+--  the accent color, what it is above it, the distance under it, three
 --  downward arrows over it, and for a quest its unfinished objectives.
 --
 --  It rides the game's own SuperTrackedFrame, which follows the navigation
@@ -90,7 +90,7 @@ local function Build()
     return pin
 end
 
--- Shape, size and the accent colour.
+-- Shape, size and the accent color.
 local function Style()
     local Kit = CUI.Kit
     local r, g, b = Kit.Accent()
