@@ -287,15 +287,15 @@ local function SkinChatFrame(chatFrame)
         local ICON_ALPHA = 0.4
         local ICON_HOVER_ALPHA = 0.9
 
-        local function MakeSidebarIcon(hostFrame, texPath, anchorTo, anchorPoint, yOff, key)
-            local button = CreateFrame("Button", nil, hostFrame)
+        local function MakeSidebarIcon(parent, texPath, anchorTo, anchorPoint, yOff, key)
+            local button = CreateFrame("Button", nil, parent)
             button:SetSize(ICON_SIZE, ICON_SIZE)
             if anchorTo then
                 button:SetPoint("TOP", anchorTo, "BOTTOM", 0, -ICON_SPACING)
             else
                 button:SetPoint(
                     anchorPoint or "TOP",
-                    hostFrame,
+                    parent,
                     anchorPoint or "TOP",
                     0,
                     yOff or -ICON_SPACING

@@ -56,10 +56,10 @@ local INDICATOR_ATLAS_OFFSET = {
     _mail = { 1, -1 },
 }
 
-local function CreateIndicatorBtn(name, hostFrame, upAtlas, overAtlas, downAtlas, onClick)
-    local button = CreateFrame("Button", nil, hostFrame)
+local function CreateIndicatorBtn(name, parent, upAtlas, overAtlas, downAtlas, onClick)
+    local button = CreateFrame("Button", nil, parent)
     button:SetSize(GetInteractableBtnSize(), GetInteractableBtnSize())
-    button:SetFrameLevel(hostFrame:GetFrameLevel() + 20)
+    button:SetFrameLevel(parent:GetFrameLevel() + 20)
     button:EnableMouse(true)
 
     local backdrop = CreateFrame("Frame", nil, button, "BackdropTemplate")
@@ -365,10 +365,10 @@ local function SizeGreatVaultBtn(button, showBg)
     button._whole:SetPoint("CENTER", button, "CENTER", 0, 0)
 end
 
-local function CreateGreatVaultBtn(hostFrame)
-    local button = CreateFrame("Button", nil, hostFrame)
+local function CreateGreatVaultBtn(parent)
+    local button = CreateFrame("Button", nil, parent)
     button:SetSize(GetInteractableBtnSize(), GetInteractableBtnSize())
-    button:SetFrameLevel(hostFrame:GetFrameLevel() + 10)
+    button:SetFrameLevel(parent:GetFrameLevel() + 10)
     button:EnableMouse(true)
 
     local backdrop = CreateFrame("Frame", nil, button, "BackdropTemplate")
@@ -481,10 +481,10 @@ local function SizePortalBtn(button, showBg)
     button._icon:SetPoint("CENTER", button, "CENTER", 0, 0)
 end
 
-local function CreatePortalBtn(hostFrame)
-    local button = CreateFrame("Button", nil, hostFrame)
+local function CreatePortalBtn(parent)
+    local button = CreateFrame("Button", nil, parent)
     button:SetSize(GetInteractableBtnSize(), GetInteractableBtnSize())
-    button:SetFrameLevel(hostFrame:GetFrameLevel() + 10)
+    button:SetFrameLevel(parent:GetFrameLevel() + 10)
     button:EnableMouse(true)
 
     local backdrop = CreateFrame("Frame", nil, button, "BackdropTemplate")

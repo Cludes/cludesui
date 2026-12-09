@@ -173,14 +173,14 @@ end
 -- the container alone does not release them. ONE bounded generation -- direct
 -- children only, NEVER recursive -- with per-child state captured on first
 -- sight in a weak side store and restored exactly from it.
-local function PMOffChildren(frameData, key, hostFrame)
-    if not hostFrame then return end
+local function PMOffChildren(frameData, key, parent)
+    if not parent then return end
     local storage = frameData[key]
     if not storage then
         storage = setmetatable({}, { __mode = "k" })
         frameData[key] = storage
     end
-    local kids = { hostFrame:GetChildren() }
+    local kids = { parent:GetChildren() }
     for index = 1, #kids do
         local c = kids[index]
         -- Capture first sight only; assert the disable every sweep -- the SMF
@@ -193,10 +193,10 @@ local function PMOffChildren(frameData, key, hostFrame)
         if not SetMouseChannels(c, false, false) then ArmChatPMRegen() end
     end
 end
-local function PMOnChildren(frameData, key, hostFrame)
+local function PMOnChildren(frameData, key, parent)
     local storage = frameData[key]
-    if not storage or not hostFrame then return end
-    local kids = { hostFrame:GetChildren() }
+    if not storage or not parent then return end
+    local kids = { parent:GetChildren() }
     for index = 1, #kids do
         local c = kids[index]
         local st = storage[c]

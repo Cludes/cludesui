@@ -275,10 +275,10 @@ function CHAT.FV_StyleGhost(g, isActive)
         if heavy then art:SetScale(ForeverChat.tabK) end
         art:SetAllPoints(clip)
         -- Label and alert glow over the art (they are the ghost's regions).
-        local topY = CreateFrame("Frame", nil, g)
-        topY:SetAllPoints(g)
-        g._fs:SetParent(topY)
-        g._glow:SetParent(topY)
+        local overlay = CreateFrame("Frame", nil, g)
+        overlay:SetAllPoints(g)
+        g._fs:SetParent(overlay)
+        g._glow:SetParent(overlay)
         local box
         if heavy then
             -- The selected tab's rim reads warmer than the panel's (its
@@ -298,7 +298,7 @@ function CHAT.FV_StyleGhost(g, isActive)
             -- down to the ghost's bottom edge.
             SeatBox(box, art, "TOPLEFT", -ForeverChat.tabInset, -BORDER.corner, ForeverChat.tabInset)
         end
-        g._fvClip, g._fvArt, g._fvTop, g._fvBox = clip, art, topY, box
+        g._fvClip, g._fvArt, g._fvTop, g._fvBox = clip, art, overlay, box
         g._bg:Hide()
         g._underline:Hide()
         g._sep:Hide()

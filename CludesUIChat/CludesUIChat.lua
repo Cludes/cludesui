@@ -974,9 +974,9 @@ function CHAT._PositionChatPanelNow(chatFrame)
     -- and the strip visuals all anchor to THIS panel, and skipping it while
     -- hidden strands them when chat is moved. Hidden frames keep live rects.
     if not chatFrame:IsShown() and chatFrame ~= _G.ChatFrame1 then return end
-    local l, t, region, callback =
+    local l, t, r, b =
         chatFrame:GetLeft(), chatFrame:GetTop(), chatFrame:GetRight(), chatFrame:GetBottom()
-    if not (l and t and region and callback) then
+    if not (l and t and r and b) then
         -- Undock rescue: dragging a tab off the dock can end with Blizzard's
         -- StopMovingOrSizing clearing the frame's anchors and never baking the
         -- drop position back on (12.1). The point-less frame then crashes
@@ -1013,7 +1013,7 @@ function CHAT._PositionChatPanelNow(chatFrame)
     -- corners -- no secret value is ever read, and the panel+text ride the
     -- drag like the Blizzard-owned art does.
     local issecret = _G.issecretvalue
-    if issecret and (issecret(l) or issecret(t) or issecret(region) or issecret(callback)) then
+    if issecret and (issecret(l) or issecret(t) or issecret(r) or issecret(b)) then
         if _G.MOVING_CHATFRAME == chatFrame and frameData._bgL then
             local curX, curY = GetCursorPosition()
             if curX and curY and not (issecret(curX) or issecret(curY)) then
@@ -1062,24 +1062,24 @@ function CHAT._PositionChatPanelNow(chatFrame)
     else
         il, ir, it, ib = -10, 5, 3, -6
     end
-    local left, topY = (l * cs) + il, (t * cs) + it
-    local right, bottom = (region * cs) + ir, (callback * cs) + ib
-    if right - left < 1 or topY - bottom < 1 then return end
+    local left, top = (l * cs) + il, (t * cs) + it
+    local right, bottom = (r * cs) + ir, (b * cs) + ib
+    if right - left < 1 or top - bottom < 1 then return end
     local pl, pt, pr, pb = frameData._bgL, frameData._bgT, frameData._bgR, frameData._bgB
     -- Write only when it moved: this runs every frame and a redundant SetPoint
     -- is still a layout write.
     if
         pl
         and math.abs(pl - left) < 0.05
-        and math.abs(pt - topY) < 0.05
+        and math.abs(pt - top) < 0.05
         and math.abs(pr - right) < 0.05
         and math.abs(pb - bottom) < 0.05
     then
         return
     end
-    frameData._bgL, frameData._bgT, frameData._bgR, frameData._bgB = left, topY, right, bottom
+    frameData._bgL, frameData._bgT, frameData._bgR, frameData._bgB = left, top, right, bottom
     backdrop:ClearAllPoints()
-    backdrop:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, topY)
+    backdrop:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
     backdrop:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMLEFT", right, bottom)
 end
 

@@ -425,8 +425,8 @@ local function ApplyMinimap()
                 if not mapCfg or not mapCfg.useClassColor or mapCfg.borderUseClassColor then return end
                 local owner = GetFFD(mapFrame).borderHost
                 if owner and owner:IsShown() then CludesUI.SetBorderStyleColor(owner, ar, ag, ab, 1) end
-                local callback = GetFFD(mapFrame).circBorder
-                if callback and callback:IsShown() then callback._tex:SetVertexColor(ar, ag, ab, 1) end
+                local ring = GetFFD(mapFrame).circBorder
+                if ring and ring:IsShown() then ring._tex:SetVertexColor(ar, ag, ab, 1) end
                 local tcb = GetFFD(mapFrame).texCircBorder
                 if tcb and tcb:IsShown() then tcb:SetVertexColor(ar, ag, ab, 1) end
             end

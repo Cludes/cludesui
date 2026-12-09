@@ -639,8 +639,8 @@ do
             end
         end)
 
-        hooksecurefunc(Minimap, "SetParent", function(mm, hostFrame)
-            if FarmHud:IsShown() and hostFrame ~= FarmHud and not _fhLock then
+        hooksecurefunc(Minimap, "SetParent", function(mm, parent)
+            if FarmHud:IsShown() and parent ~= FarmHud and not _fhLock then
                 _fhLock = true
                 mm:SetParent(FarmHud)
                 _fhLock = false

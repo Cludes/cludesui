@@ -895,17 +895,17 @@ local function BuildMainChatResizeGrip(chatFrame)
         -- if a hide edge races the click.
         if InCombatLockdown() then return end
         local issecret = _G.issecretvalue
-        local left, topY = chatFrame:GetLeft(), chatFrame:GetTop()
+        local left, top = chatFrame:GetLeft(), chatFrame:GetTop()
         local wid, hgt = chatFrame:GetWidth(), chatFrame:GetHeight()
-        if not (left and topY and wid and hgt) then return end
-        if issecret and (issecret(left) or issecret(topY) or issecret(wid) or issecret(hgt)) then return end
+        if not (left and top and wid and hgt) then return end
+        if issecret and (issecret(left) or issecret(top) or issecret(wid) or issecret(hgt)) then return end
         -- Hold the position enforcement for the whole drag: our per-tick
         -- corner anchors rule until release.
         mod._chatSizingActive = true
         ClearFramePoints(chatFrame)
-        SetFramePoint(chatFrame, "TOPLEFT", UIParent, "BOTTOMLEFT", left, topY)
-        SetFramePoint(chatFrame, "BOTTOMRIGHT", UIParent, "BOTTOMLEFT", left + wid, topY - hgt)
-        anchorLeft, anchorTop = left, topY
+        SetFramePoint(chatFrame, "TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+        SetFramePoint(chatFrame, "BOTTOMRIGHT", UIParent, "BOTTOMLEFT", left + wid, top - hgt)
+        anchorLeft, anchorTop = left, top
         local curX, curY = GetCursorPosition()
         local es = chatFrame:GetEffectiveScale()
         startX, startY = curX / es, curY / es

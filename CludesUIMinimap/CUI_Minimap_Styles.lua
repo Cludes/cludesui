@@ -577,9 +577,9 @@ SKIN._ApplyForeverSquare = function(minimap)
     widget:ClearAllPoints()
     widget:SetAllPoints(vis)
     local o = SKIN._SqOut()
-    local topY = title and SKIN._SqTitle() or o
+    local top = title and SKIN._SqTitle() or o
     if slim then
-        CUI.ForeverBorderSeat(frameData.fvSlimRing, vis, nil, -o, topY, o, -o)
+        CUI.ForeverBorderSeat(frameData.fvSlimRing, vis, nil, -o, top, o, -o)
         local band, rule = frameData.fvSlimBand, frameData.fvSlimRule
         band:SetShown(title)
         rule:SetShown(title)
@@ -589,7 +589,7 @@ SKIN._ApplyForeverSquare = function(minimap)
             -- between the side lines' inner edges, its bottom on the map's top.
             local B = CUI.FOREVER_BORDER
             band:ClearAllPoints()
-            band:SetPoint("TOPLEFT", vis, "TOPLEFT", B.fill - o, topY - B.fill)
+            band:SetPoint("TOPLEFT", vis, "TOPLEFT", B.fill - o, top - B.fill)
             band:SetPoint("BOTTOMRIGHT", vis, "TOPRIGHT", o - B.fill, 0)
             rule:ClearAllPoints()
             rule:SetPoint("BOTTOMLEFT", vis, "TOPLEFT", B.line - o, 0)
@@ -597,25 +597,25 @@ SKIN._ApplyForeverSquare = function(minimap)
         end
     else
         CUI.ForeverHeavyTitle(frameData.fvHeavyRim, title)
-        CUI.ForeverHeavySeat(frameData.fvHeavyRim, vis, nil, -o, topY, o, -o)
+        CUI.ForeverHeavySeat(frameData.fvHeavyRim, vis, nil, -o, top, o, -o)
     end
     widget:Show()
     frameData.fvOuter:ClearAllPoints()
-    frameData.fvOuter:SetPoint("TOPLEFT", vis, "TOPLEFT", -o, topY)
+    frameData.fvOuter:SetPoint("TOPLEFT", vis, "TOPLEFT", -o, top)
     frameData.fvOuter:SetPoint("BOTTOMRIGHT", vis, "BOTTOMRIGHT", o, -o)
     frameData.fvTitleSlot:ClearAllPoints()
     if slim then
         -- The band between the side lines (2px of air past the map's sides),
         -- from 1px under the top line's inner shadow down to 5 above the
         -- map's top, clear of the divider's line and outer shadow.
-        frameData.fvTitleSlot:SetPoint("TOPLEFT", vis, "TOPLEFT", 2, topY - 4)
+        frameData.fvTitleSlot:SetPoint("TOPLEFT", vis, "TOPLEFT", 2, top - 4)
         frameData.fvTitleSlot:SetPoint("BOTTOMRIGHT", vis, "TOPRIGHT", -2, 5)
     else
         -- The band between the side rims (their inner edges 3 inside the map's
         -- sides), 2px of air at each end.
         local barFrame = CUI.FOREVER_HEAVY.title
-        frameData.fvTitleSlot:SetPoint("TOPLEFT", vis, "TOPLEFT", o + 2, topY - barFrame.band)
-        frameData.fvTitleSlot:SetPoint("BOTTOMRIGHT", vis, "TOPRIGHT", -o - 2, topY - barFrame.bandEnd)
+        frameData.fvTitleSlot:SetPoint("TOPLEFT", vis, "TOPLEFT", o + 2, top - barFrame.band)
+        frameData.fvTitleSlot:SetPoint("BOTTOMRIGHT", vis, "TOPRIGHT", -o - 2, top - barFrame.bandEnd)
     end
     local ab = CUI._ModuleNS.CludesUIActionBars
     if ab then ab.AB_ForeverEyeRelayout() end
