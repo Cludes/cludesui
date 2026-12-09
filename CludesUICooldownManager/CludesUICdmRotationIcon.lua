@@ -76,12 +76,12 @@ end
 -- and a same-frame repeat queues one trailing pass (Update repaints the swipe
 -- after the frame's events), so a later state in that frame is never dropped.
 local function UpdateGCD()
-    local nowTime = GetTime()
-    if gcdStamp == nowTime then
+    local now = GetTime()
+    if gcdStamp == now then
         driver:Show()
         return
     end
-    gcdStamp = nowTime
+    gcdStamp = now
     PaintGCD()
 end
 

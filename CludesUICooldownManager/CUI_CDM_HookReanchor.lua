@@ -243,8 +243,8 @@ local function CollectAndReanchor()
                                         -- _globalClaimSet (built from cdFrames) so Phase 3 never injects
                                         -- a duplicate. Phase 4 still treats it hands-off (viewerFrame).
                                         if not cdFrames[targetBar] then cdFrames[targetBar] = {} end
-                                        local castFrame = cdFrames[targetBar]
-                                        castFrame[#castFrame + 1] = widget
+                                        local barFrame = cdFrames[targetBar]
+                                        barFrame[#barFrame + 1] = widget
                                         local frameCache = FC(widget)
                                         frameCache.barKey = targetBar
                                         -- Hosted here, a buff is never Show When Missing hidden:
@@ -554,8 +554,8 @@ local function CollectAndReanchor()
                                                 -- FC.spellID lets Phase 3 slot it by assignedSpells
                                                 -- (via the hosted MARKER rank, like the live frame).
                                                 if not cdFrames[targetBar] then cdFrames[targetBar] = {} end
-                                                local castFrame = cdFrames[targetBar]
-                                                castFrame[#castFrame + 1] = ph
+                                                local barFrame = cdFrames[targetBar]
+                                                barFrame[#barFrame + 1] = ph
                                                 local frameCache = FC(ph)
                                                 frameCache.barKey = targetBar
                                                 frameCache.spellID = realSID
@@ -727,7 +727,7 @@ local function CollectAndReanchor()
     -- read the live timer to decide which custom buffs render. Dormant unless a
     -- buff bar has custom spells (sd.spellDurations set) -- zero cost otherwise.
     do
-        local nowTime = GetTime()
+        local now = GetTime()
         local cdmPageOpen = mod._cdmBarsPageOpen or false
         for _, edge in ipairs(profile.cdmBars.bars) do
             if edge.enabled and edge.barType == "buffs" then
@@ -743,7 +743,7 @@ local function CollectAndReanchor()
                     for position, spellRef in ipairs(spellArray) do
                         if type(spellRef) == "number" and spellRef > 0 and (durs[spellRef] or 0) > 0 then
                             local timer = _customAuraTimers[injectedKey .. ":" .. spellRef]
-                            local isActive = timer and (nowTime - timer.start) < timer.duration
+                            local isActive = timer and (now - timer.start) < timer.duration
                             -- Inactive slot-reservation wins over the options-page
                             -- preview so the icon looks the same with the panel open
                             -- or closed. Suppressed during the spec-switch stale window
@@ -792,7 +792,7 @@ local function CollectAndReanchor()
                                 -- A preset is our own buff, so this is the easy case:
                                 -- inject a placeholder through the SAME path Blizzard
                                 -- inactive buffs use. _isPlaceholderFrame makes the
-                                -- existing opacity passes grey it (Always Show) or
+                                -- existing opacity passes gray it (Always Show) or
                                 -- alpha-0 it (Keep in Same Place) automatically. Keyed
                                 -- "s"..sid by the sort -- the same key the active preset
                                 -- frame uses -- so it holds its slot across proc/expire.
@@ -1894,12 +1894,12 @@ local function CollectAndReanchor()
 
                 -- Second pass (only when a spillover exists -- steady state skips this
                 -- entirely). Give each spillover a fractional key that lands it between
-                -- its neighbours by Blizzard layoutIndex. Anchors are the present,
+                -- its neighbors by Blizzard layoutIndex. Anchors are the present,
                 -- assigned frames: a real viewer frame anchors at its OWN layoutIndex;
                 -- a frame we inject (trinket/pot/racial, or a hosted-buff placeholder --
                 -- no layoutIndex of its own in this viewer's space) anchors at an
                 -- INTERPOLATED layoutIndex derived from its nearest present Blizzard
-                -- neighbour in slot order.
+                -- neighbor in slot order.
                 -- Without preset anchors the sort can't see them, so a re-talented
                 -- cooldown parked to the LEFT of a preset could hop to its RIGHT (and
                 -- vice versa); with them, the spillover lands on the correct side.
@@ -1995,9 +1995,9 @@ local function CollectAndReanchor()
                                             end
                                         end
                                     end
-                                    -- Ride just after the left neighbour (or just before the
+                                    -- Ride just after the left neighbor (or just before the
                                     -- right when there is none). 0.001*distance keeps it
-                                    -- inside the neighbour's integer-layoutIndex gap and
+                                    -- inside the neighbor's integer-layoutIndex gap and
                                     -- monotonic for multiple presets in the same gap.
                                     local effLI
                                     if leftLI then
@@ -2037,7 +2037,7 @@ local function CollectAndReanchor()
                                 end
                                 -- Insert after the predecessor slot (or before the first
                                 -- anchor when below all). (L+1)/1e6 < 1 keeps the
-                                -- spillover strictly between its neighbouring integer
+                                -- spillover strictly between its neighboring integer
                                 -- slots and never ties its predecessor.
                                 local baseIdx = predIdx or ((firstAnchorIdx[widget.viewerFrame] or 1) - 1)
                                 frameCache.sortOrder = baseIdx + ((L + 1) / 1e6)

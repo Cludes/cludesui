@@ -30,10 +30,10 @@ local ComputeTopRowStride = mod.ComputeTopRowStride
 -- Reject secret-tainted numbers before comparing: frame:GetSpellID() on active
 -- viewer frames can return a secret, and `id > 0` on it taints us.
 -- issecretvalue/type() read safely without touching the value.
-local function _IsUsableSpellId(ident)
-    if type(ident) ~= "number" then return false end
-    if issecretvalue and issecretvalue(ident) then return false end
-    return ident > 0 and ident == math.floor(ident)
+local function _IsUsableSpellId(spellID)
+    if type(spellID) ~= "number" then return false end
+    if issecretvalue and issecretvalue(spellID) then return false end
+    return spellID > 0 and spellID == math.floor(spellID)
 end
 
 local function _BaseSpell(spellRef)
@@ -50,10 +50,10 @@ local function _GetOverride(spellRef)
     return nil
 end
 
-local function _StoreIfValid(target, ident, value, preserveExisting)
-    if not _IsUsableSpellId(ident) then return end
-    if preserveExisting and target[ident] ~= nil then return end
-    target[ident] = value
+local function _StoreIfValid(target, spellID, value, preserveExisting)
+    if not _IsUsableSpellId(spellID) then return end
+    if preserveExisting and target[spellID] ~= nil then return end
+    target[spellID] = value
 end
 
 -- Concrete case for directSet: Divine Toll and its override share cooldownID/
@@ -126,12 +126,12 @@ mod.IsVariantOf = AreVariants
 local RankName
 if CUI.IS_FOREVER then
     local nameList = {}
-    RankName = function(ident)
-        if not _IsUsableSpellId(ident) then return nil end
-        local n = nameList[ident]
+    RankName = function(spellID)
+        if not _IsUsableSpellId(spellID) then return nil end
+        local n = nameList[spellID]
         if n == nil then
-            n = C_Spell.GetSpellName(ident)
-            if n then nameList[ident] = n end
+            n = C_Spell.GetSpellName(spellID)
+            if n then nameList[spellID] = n end
         end
         return n
     end
@@ -1828,7 +1828,7 @@ function mod.AddPresetToBar(barId, preset)
 end
 
 --- Is any member of this preset already on the bar? The inverse of the "exists"
---- guard above, so the picker greys exactly what an add would reject: a preset
+--- guard above, so the picker grays exactly what an add would reject: a preset
 --- with variant ids (the invisibility potions, the two faction lust ids) counts
 --- as present no matter which member is stored.
 function mod.IsPresetOnBar(barId, preset)
@@ -1849,22 +1849,22 @@ end
 --- spell, one home, always. Picker passes IDs from GetCanonicalSpellIDForFrame
 --- (already in route-map/reanchor form; no override-to-base normalization
 --- needed here).
-function mod.AddTrackedSpell(barId, ident)
+function mod.AddTrackedSpell(barId, spellID)
     -- Non-zero integer required. Positive = real spell; negative = injection
     -- marker Phase 3 of CollectAndReanchor uses for custom frames (trinkets
     -- at -13/-14, item presets at <= -100) -- both valid.
-    if type(ident) ~= "number" or ident == 0 then return false end
+    if type(spellID) ~= "number" or spellID == 0 then return false end
     local barSpells = mod.GetBarSpellData(barId)
     if not barSpells then return false end
     if not barSpells.assignedSpells then barSpells.assignedSpells = {} end
 
     -- Dedup against THIS bar: variant-aware for positive IDs; exact-match
     -- linear scan for negatives (FindVariantIndex bails on non-positives).
-    if ident > 0 then
-        if FindVariantIndex(barSpells.assignedSpells, ident) then return false end
+    if spellID > 0 then
+        if FindVariantIndex(barSpells.assignedSpells, spellID) then return false end
     else
         for _, existing in ipairs(barSpells.assignedSpells) do
-            if existing == ident then return false end
+            if existing == spellID then return false end
         end
     end
 
@@ -1881,7 +1881,7 @@ function mod.AddTrackedSpell(barId, ident)
     if profile and profile.cdmBars and profile.cdmBars.bars then
         for _, bar in ipairs(profile.cdmBars.bars) do
             if bar.key ~= barId and bar.barType ~= "custom_buff" then
-                if IsBarBuffFamily(bar) == targetIsBuff then mod.RemoveSpellFromBar(bar.key, ident) end
+                if IsBarBuffFamily(bar) == targetIsBuff then mod.RemoveSpellFromBar(bar.key, spellID) end
             end
         end
     end
@@ -1894,16 +1894,16 @@ function mod.AddTrackedSpell(barId, ident)
     local newStride, _, newTopRow = ComputeTopRowStride(targetBd or {}, newCount)
     if newStride < 1 then newStride = 1 end
     if newStride == stride and newTopRow > topRowCount then
-        table.insert(barSpells.assignedSpells, topRowCount + 1, ident)
+        table.insert(barSpells.assignedSpells, topRowCount + 1, spellID)
     else
-        barSpells.assignedSpells[newCount] = ident
+        barSpells.assignedSpells[newCount] = spellID
     end
     mod._spellOrderDirty = true
 
-    if barSpells.removedSpells then barSpells.removedSpells[ident] = nil end
+    if barSpells.removedSpells then barSpells.removedSpells[spellID] = nil end
     -- Picked from the picker: the entry is the preset's own (an entry the reseed
     -- listed for Blizzard's row of this item stood for that row alone).
-    if barSpells.nativeItems then barSpells.nativeItems[ident] = nil end
+    if barSpells.nativeItems then barSpells.nativeItems[spellID] = nil end
 
     local widget = cdmBarFrames[barId]
     if widget then

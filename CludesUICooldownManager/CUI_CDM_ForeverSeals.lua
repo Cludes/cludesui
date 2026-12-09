@@ -5,7 +5,7 @@ local CUI = CludesUI
 --
 --  WoW Forever Paladins: a stand-in for Blizzard's "Seals" cooldown entry
 --  (SEALS), for which Blizzard's Cooldown Manager draws no frame there, with or
---  without addons (its settings row stays grey as if unlearned). An entry of
+--  without addons (its settings row stays gray as if unlearned). An entry of
 --  that spell on a cooldown or utility bar -- picked from the bar's Add menu
 --  (Seals, beside Racial) or from Blizzard's own list -- is drawn by an aura
 --  icon of ours (CUI_CDM_AuraIcons.lua), as a racial Blizzard does not track
@@ -110,10 +110,10 @@ local function Aliases()
     return ids
 end
 
-local function AddID(set, nameList, ident)
-    if type(ident) ~= "number" or IsSecret(ident) or ident <= 0 then return end
-    set[ident] = true
-    local name = C_Spell.GetSpellName(ident)
+local function AddID(set, nameList, spellID)
+    if type(spellID) ~= "number" or IsSecret(spellID) or spellID <= 0 then return end
+    set[spellID] = true
+    local name = C_Spell.GetSpellName(spellID)
     if name then nameList[name] = true end
 end
 
@@ -153,8 +153,8 @@ local function Include()
     end)
     S.known = known
     local ids = {}
-    for ident in pairs(set) do
-        ids[#ids + 1] = ident
+    for spellID in pairs(set) do
+        ids[#ids + 1] = spellID
     end
     table.sort(ids)
     return set, table.concat(ids, ",")
@@ -200,7 +200,7 @@ mod.CDM_AuraIconProvider(SEALS, {
     tip = SEALS,
     Include = Include,
     Icon = Icon,
-    -- Grey only while no seal is known; a seal that is down is the Seals icon.
+    -- Gray only while no seal is known; a seal that is down is the Seals icon.
     Desaturate = function() return not S.known end,
     Off = function() return S.native end,
     Aliases = Aliases,

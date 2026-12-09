@@ -398,7 +398,7 @@ local function DecorateFrame(widget, barInfo)
                 -- buff frame (cast-timer driven): the swipe is the aura DURATION,
                 -- so skip all cd-style logic (Suppress-GCD, active-state) and
                 -- apply only per-spell "Cooldown Swipe Color" (Default = bar's
-                -- swipe colour/black, Class/Custom per settings).
+                -- swipe color/black, Class/Custom per settings).
                 if frameData._isBuffViewerFrame or widget._isCustomBuffFrame then
                     frameData._isProcessingOverride = true
                     local fcB = _ecmeFC[widget]
@@ -570,8 +570,8 @@ local function DecorateFrame(widget, barInfo)
                     -- (override present, not on its own real CD) this icon has no real
                     -- CD, so the black swipe has no geometry -- until another ability
                     -- pushes a GCD via SetCooldown, whose geometry the PERSISTENT
-                    -- black colour sweeps as a visible bar (SetCooldown changes
-                    -- geometry, not colour, so nothing re-hides it). Paint fully
+                    -- black color sweeps as a visible bar (SetCooldown changes
+                    -- geometry, not color, so nothing re-hides it). Paint fully
                     -- transparent for exactly that case, and also for a plain
                     -- hide-active spell whose swipe color never zeroes out
                     -- (e.g. Prismatic Barrier), which pins fd._hideActiveOverriding
@@ -618,30 +618,30 @@ local function DecorateFrame(widget, barInfo)
                     end
                 elseif isActive then
                     -- Active: swipe color (custom, class, or default #FFC660).
-                    local cr, cg, callback, ca
+                    local cr, cg, cb, ca
                     if iconSettings and iconSettings.activeSwipeClassColor then
                         local _, classTok = UnitClass("player")
                         if classTok then
                             local classColor = RAID_CLASS_COLORS[classTok]
                             if classColor then
-                                cr, cg, callback = classColor.r, classColor.g, classColor.b
+                                cr, cg, cb = classColor.r, classColor.g, classColor.b
                             end
                         end
                     end
-                    -- Blizzard Style: the viewer's own active swipe colour
-                    -- unless a per-spell active colour is set.
+                    -- Blizzard Style: the viewer's own active swipe color
+                    -- unless a per-spell active color is set.
                     if
                         frameData._blizzArt
                         and not cr
                         and not (iconSettings and iconSettings.activeSwipeR)
                     then
-                        cr, cg, callback = 1, 0.95, 0.57
+                        cr, cg, cb = 1, 0.95, 0.57
                     end
                     cr = cr or (iconSettings and iconSettings.activeSwipeR) or 1
                     cg = cg or (iconSettings and iconSettings.activeSwipeG) or 0.776
-                    callback = callback or (iconSettings and iconSettings.activeSwipeB) or 0.376
+                    cb = cb or (iconSettings and iconSettings.activeSwipeB) or 0.376
                     ca = (iconSettings and iconSettings.activeSwipeA) or 0.7
-                    cooldown:SetSwipeColor(cr, cg, callback, ca)
+                    cooldown:SetSwipeColor(cr, cg, cb, ca)
                     if frameData.tex then
                         frameData.tex:SetDesaturated(false)
                         frameData._desatNA = nil
@@ -660,7 +660,7 @@ local function DecorateFrame(widget, barInfo)
                     -- Desaturate When Not Active (per-spell). Symmetric, but
                     -- re-saturates only icons WE desaturated (fd._desatNA), so
                     -- turning it off never fights cdState/buff desaturation and
-                    -- un-greys without waiting for the next cooldown event.
+                    -- un-grays without waiting for the next cooldown event.
                     if frameData.tex then
                         if iconSettings and iconSettings.desatNotActive then
                             frameData.tex:SetDesaturated(true)
@@ -912,11 +912,11 @@ local function DecorateFrame(widget, barInfo)
                 cooldown:SetCooldownFromDurationObject(durationObj)
                 if staleLink then
                     -- Blizzard's expired branch never calls SetSwipeColor, so the
-                    -- widget still carries whatever colour was painted last. For an
-                    -- aura-tracking icon that is the ACTIVE colour from the aura
+                    -- widget still carries whatever color was painted last. For an
+                    -- aura-tracking icon that is the ACTIVE color from the aura
                     -- window, and it then renders over the cooldown we just armed --
                     -- field-seen as "the swipe was still yellow". Repaint the resting
-                    -- cooldown colour, the same black the SetSwipeColor hook's
+                    -- cooldown color, the same black the SetSwipeColor hook's
                     -- not-active branch uses (the per-spell Cooldown Swipe Color only
                     -- applies to buff-viewer frames, which never reach here).
                     -- This also releases a Suppress-GCD alpha-0 that can be stuck for
@@ -924,7 +924,7 @@ local function DecorateFrame(widget, barInfo)
                     -- a GCD. Mirrors ReArmChargeRecharge, which repaints for exactly
                     -- this reason on the charge path.
                     -- Gated to the stale case on purpose: the placement-sigil case
-                    -- reaches here with a colour Blizzard has kept current, so it is
+                    -- reaches here with a color Blizzard has kept current, so it is
                     -- left alone. Bar data is resolved LIVE rather than from the
                     -- decorate-time closure, since pooled frames decorate once.
                     local bkS = iconCache.barKey
@@ -1140,8 +1140,8 @@ local function DecorateFrame(widget, barInfo)
                 -- definition runs inside the Hide-Active window. Entry B can reach
                 -- an icon whose active state paints a COLOURED swipe, and this write
                 -- sits under _isProcessingOverride so the SetSwipeColor hook cannot
-                -- put that colour back -- hence the active check. When the icon is
-                -- active, leaving the colour alone is correct: the next refresh
+                -- put that color back -- hence the active check. When the icon is
+                -- active, leaving the color alone is correct: the next refresh
                 -- repaints it, and the geometry we just armed is what mattered.
                 local bkA = iconCache.barKey
                 local bdA = bkA and barMap and barMap[bkA]
@@ -1245,7 +1245,7 @@ local function DecorateFrame(widget, barInfo)
                 -- the EFFECTIVE spell, override first: a transform's real cooldown
                 -- ticks on the OVERRIDE id while the base reports none (measured:
                 -- base isActive=false, override isActive=true isOnGCD=false), so a
-                -- base-only read verdicts "not on cooldown" and never greys. Fall
+                -- base-only read verdicts "not on cooldown" and never grays. Fall
                 -- back to the base ONLY when the override query returns nothing
                 -- (unknown), never on a clean "not active" -- that is the
                 -- castable-proc case and must win.
@@ -1301,7 +1301,7 @@ local function DecorateFrame(widget, barInfo)
                     -- "cooldownStartTime > 0 and currentCharges > 0", so false is
                     -- equally what a full-charge icon and an aura-driven one
                     -- report -- those keep falling through to the read below, which
-                    -- is why this cannot re-break greying at zero charges.
+                    -- is why this cannot re-break graying at zero charges.
                     -- Read the field, falling back to the getter: a past field
                     -- dump on a 12.0 client reported the getter as nil on these
                     -- frames while isOnActualCooldown beside it read fine, so
@@ -1334,8 +1334,8 @@ local function DecorateFrame(widget, barInfo)
                 if outOfCharges == false then onRealCD = false end
                 -- No clear-only transform guard here: asking the override first
                 -- already answers the castable-proc case. Such a guard can turn
-                -- greying off but never on, so an icon whose cooldown lives on
-                -- the override could never grey -- do not reintroduce one.
+                -- graying off but never on, so an icon whose cooldown lives on
+                -- the override could never gray -- do not reintroduce one.
                 frameData.tex:SetDesaturated(onRealCD or false)
                 frameData._isProcessingOverride = false
             end
@@ -1557,13 +1557,13 @@ local function DecorateFrame(widget, barInfo)
                         -- beside them) and records the glow as owed instead.
                         if frameData.glowOverlay and not frameData._cdStateGlowOn then
                             local style = mod.CdReadyGlowStyle(glow, iconSettings)
-                            local cr, cg, callback = mod.CdReadyGlowColor(style, iconSettings)
+                            local cr, cg, cb = mod.CdReadyGlowColor(style, iconSettings)
                             frameData._cdStateGlowOn = mod.StartCdGlow(
                                 frameData,
                                 style,
                                 cr,
                                 cg,
-                                callback,
+                                cb,
                                 mod.CdReadyGlowAlpha(iconSettings)
                             ) ~= nil
                         end
@@ -1648,13 +1648,13 @@ local function DecorateFrame(widget, barInfo)
                                 -- Blackout beside it.
                                 if frameData.glowOverlay and not frameData._cdStateGlowOn then
                                     local style = mod.CdReadyGlowStyle(self.cse, self.ss2)
-                                    local cr, cg, callback = mod.CdReadyGlowColor(style, self.ss2)
+                                    local cr, cg, cb = mod.CdReadyGlowColor(style, self.ss2)
                                     frameData._cdStateGlowOn = mod.StartCdGlow(
                                         frameData,
                                         style,
                                         cr,
                                         cg,
-                                        callback,
+                                        cb,
                                         mod.CdReadyGlowAlpha(self.ss2)
                                     ) ~= nil
                                 end
@@ -1691,7 +1691,7 @@ local function DecorateFrame(widget, barInfo)
                 if not spellKey or not barKeyOf then return end
                 local iconSettings = ResolveSpellSettings(widget, spellKey, false)
                 if not (iconSettings and iconSettings.desatNotActive) then
-                    -- Setting turned off: re-saturate if WE greyed this icon, so it
+                    -- Setting turned off: re-saturate if WE grayed this icon, so it
                     -- doesn't stay desaturated until the next cooldown event.
                     if frameData._desatNA then
                         frameData._isProcessingOverride = true
@@ -1721,11 +1721,11 @@ local function DecorateFrame(widget, barInfo)
 
         -- Keep Colored (On CD): additive hook on SetDesaturated/SetDesaturation,
         -- mirror of the block above. Desaturating on cooldown is BLIZZARD's own
-        -- behaviour (greys the icon every CD tick), so suppressing it means
+        -- behavior (grays the icon every CD tick), so suppressing it means
         -- re-saturating right after each call rather than skipping our own.
         -- Deliberately does NOT clear fd._desatNA: Desaturate When Not Active is the
         -- more specific setting and wins when both are on (bail below); this one
-        -- only removes the implicit cooldown grey. Zero-cost when unused (same shape as above).
+        -- only removes the implicit cooldown gray. Zero-cost when unused (same shape as above).
         if frameData.tex and not frameData._noDesatOnCDHooked then
             frameData._noDesatOnCDHooked = true
             local function _keepColored()

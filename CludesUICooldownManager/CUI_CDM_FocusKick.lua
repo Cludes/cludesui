@@ -331,13 +331,13 @@ local function RefreshFocusCastProxyUnit()
 end
 mod.RefreshFocusCastProxyUnit = RefreshFocusCastProxyUnit
 
-function mod.IsSpellInPlayerBook(ident, includeOverrides)
-    if IsPlayerSpell and IsPlayerSpell(ident) then return true end
+function mod.IsSpellInPlayerBook(spellID, includeOverrides)
+    if IsPlayerSpell and IsPlayerSpell(spellID) then return true end
     if
         C_SpellBook
         and C_SpellBook.IsSpellKnownOrInSpellBook
         and C_SpellBook.IsSpellKnownOrInSpellBook(
-            ident,
+            spellID,
             Enum.SpellBookSpellBank.Player,
             includeOverrides ~= false
         )
@@ -524,10 +524,10 @@ do
 
     local function PlayThrottled(key, spellRef, throttle)
         if not key then return end
-        local nowTime = GetTime()
+        local now = GetTime()
         local last = throttle[spellRef]
-        if last and (nowTime - last) < SOUND_MIN_GAP then return end
-        throttle[spellRef] = nowTime
+        if last and (now - last) < SOUND_MIN_GAP then return end
+        throttle[spellRef] = now
         local filePath = FOCUSKICK_SOUND_PATHS[key]
         if filePath then PlaySoundFile(filePath, "Master") end
     end
@@ -536,10 +536,10 @@ do
     -- Spiral, potions). They never fire a Blizzard aura alert, so their own timer
     -- start/stop hands the cue here: same loading-screen suppression, same 0.3s
     -- overlap guard (id is a "tbb:<preset>" string, clear of spell ids).
-    function mod.PlayBuffSoundEdge(key, ident, gainEdge)
+    function mod.PlayBuffSoundEdge(key, spellID, gainEdge)
         if not key or key == "none" then return end
         if mod._cdmSoundSuppressed and mod._cdmSoundSuppressed() then return end
-        PlayThrottled(key, ident, gainEdge and _soundThrottle or _soundThrottleLost)
+        PlayThrottled(key, spellID, gainEdge and _soundThrottle or _soundThrottleLost)
     end
 
     local function FlushEdges()
@@ -609,10 +609,10 @@ do
         end
         -- A new frame closes the previous batch: pairing must never reach across the
         -- boundary, or a real drop and an unrelated real gain a frame later cancel out.
-        local nowTime = GetTime()
-        if nowTime ~= _pendStamp then
+        local now = GetTime()
+        if now ~= _pendStamp then
             FlushEdges()
-            _pendStamp = nowTime
+            _pendStamp = now
         end
         if gainEdge then
             _pendGain[spellRef] = key or false

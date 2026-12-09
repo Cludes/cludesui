@@ -47,7 +47,7 @@ local _pendingCastIDs, QueueCustomBuffUpdate = Inner._pendingCastIDs, Inner.Queu
 local _presetGainSoundAt = {}
 local _presetLossSoundAt = {}
 local PRESET_GAIN_SOUND_GAP = 0.3
-local function PlayPresetBuffGainSound(sd, barId, spellRef, nowTime)
+local function PlayPresetBuffGainSound(sd, barId, spellRef, now)
     if not mod._cdmAnyBuffSound then return end
     -- Loading screen / login settle: cast/edge timers restart across a zone/login,
     -- which would false-fire the gain sound. Drop while suppressed.
@@ -57,8 +57,8 @@ local function PlayPresetBuffGainSound(sd, barId, spellRef, nowTime)
     local key = ss and ss.buffActiveSoundKey
     if not key or key == "none" then return end
     local last = _presetGainSoundAt[spellRef]
-    if last and (nowTime - last) < PRESET_GAIN_SOUND_GAP then return end
-    _presetGainSoundAt[spellRef] = nowTime
+    if last and (now - last) < PRESET_GAIN_SOUND_GAP then return end
+    _presetGainSoundAt[spellRef] = now
     local paths = mod.FOCUSKICK_SOUND_PATHS
     local filePath = paths and paths[key]
     if filePath then PlaySoundFile(filePath, "Master") end
@@ -66,15 +66,15 @@ end
 -- Loss counterpart to PlayPresetBuffGainSound for self-timed preset/custom buffs
 -- (no real aura-removed alert): fired when the displayed timer runs out. Separate
 -- throttle table so gain/loss never suppress each other.
-local function PlayPresetBuffLossSound(sd, spellRef, nowTime)
+local function PlayPresetBuffLossSound(sd, spellRef, now)
     if not mod._cdmAnyBuffSound then return end
     if mod._cdmSoundSuppressed and mod._cdmSoundSuppressed() then return end
     local ss = sd and sd.spellSettings and sd.spellSettings[spellRef]
     local key = ss and ss.buffLostSoundKey
     if not key or key == "none" then return end
     local last = _presetLossSoundAt[spellRef]
-    if last and (nowTime - last) < PRESET_GAIN_SOUND_GAP then return end
-    _presetLossSoundAt[spellRef] = nowTime
+    if last and (now - last) < PRESET_GAIN_SOUND_GAP then return end
+    _presetLossSoundAt[spellRef] = now
     local paths = mod.FOCUSKICK_SOUND_PATHS
     local filePath = paths and paths[key]
     if filePath then PlaySoundFile(filePath, "Master") end
@@ -319,26 +319,26 @@ end
 -- Regions the CDM look needs that AuraKit does not build. Runs in the button's
 -- creation window -- the only place a region may be parented to an engine aura
 -- button. Everything here is ours, so _AC.ApplyExtra can write it under secrecy.
-function _AC.InitExtra(btnFrame, skinData)
-    skinData.cdmBg = btnFrame:CreateTexture(nil, "BACKGROUND")
-    skinData.cdmBg:SetAllPoints(btnFrame)
-    skinData.cdmMask = btnFrame:CreateMaskTexture()
-    skinData.cdmMask:SetAllPoints(btnFrame)
-    skinData.cdmMask:Hide()
+function _AC.InitExtra(btnFrame, frameData)
+    frameData.cdmBg = btnFrame:CreateTexture(nil, "BACKGROUND")
+    frameData.cdmBg:SetAllPoints(btnFrame)
+    frameData.cdmMask = btnFrame:CreateMaskTexture()
+    frameData.cdmMask:SetAllPoints(btnFrame)
+    frameData.cdmMask:Hide()
     -- Shape ring draws over the swipe, below the dispel ring and text carrier.
     -- Levelled off the cooldown (always the button's own level) rather than the
     -- border host, whose level a "Show Behind" border drops below the button.
-    skinData.cdmRingHost = CreateFrame("Frame", nil, btnFrame)
-    skinData.cdmRingHost:SetAllPoints(btnFrame)
-    skinData.cdmRingHost:EnableMouse(false)
-    skinData.cdmRingHost:SetFrameLevel(skinData.cooldown:GetFrameLevel() + 2)
-    skinData.cdmRing = skinData.cdmRingHost:CreateTexture(nil, "OVERLAY", nil, 6)
-    skinData.cdmRing:SetAllPoints(skinData.cdmRingHost)
-    skinData.cdmRing:SetSnapToPixelGrid(false)
-    skinData.cdmRing:SetTexelSnappingBias(0)
-    skinData.cdmRing:Hide()
+    frameData.cdmRingHost = CreateFrame("Frame", nil, btnFrame)
+    frameData.cdmRingHost:SetAllPoints(btnFrame)
+    frameData.cdmRingHost:EnableMouse(false)
+    frameData.cdmRingHost:SetFrameLevel(frameData.cooldown:GetFrameLevel() + 2)
+    frameData.cdmRing = frameData.cdmRingHost:CreateTexture(nil, "OVERLAY", nil, 6)
+    frameData.cdmRing:SetAllPoints(frameData.cdmRingHost)
+    frameData.cdmRing:SetSnapToPixelGrid(false)
+    frameData.cdmRing:SetTexelSnappingBias(0)
+    frameData.cdmRing:Hide()
     local Kit = CUI.AuraKit
-    local style = Kit and skinData.styleKey and Kit.styles[skinData.styleKey]
+    local style = Kit and frameData.styleKey and Kit.styles[frameData.styleKey]
     -- Custom Icon art gets a texture of its own instead of a SetTexture on d.icon:
     -- the engine re-stamps the aura's art onto its registered icon on every update,
     -- so ApplyExtra hides d.icon and this takes its place. Anchored to d.icon so it
@@ -346,9 +346,9 @@ function _AC.InitExtra(btnFrame, skinData)
     -- Creation time is enough: whether a spell has a Custom Icon is part of the
     -- structural signature, so a group's style never gains or loses fixedIcon
     -- without a rebuild. Only its value changes in place, and ApplyExtra re-reads it.
-    if style and style.cdm and style.cdm.fixedIcon and skinData.icon then
-        skinData.cdmFixedIcon = btnFrame:CreateTexture(nil, "ARTWORK", nil, 1)
-        skinData.cdmFixedIcon:SetAllPoints(skinData.icon)
+    if style and style.cdm and style.cdm.fixedIcon and frameData.icon then
+        frameData.cdmFixedIcon = btnFrame:CreateTexture(nil, "ARTWORK", nil, 1)
+        frameData.cdmFixedIcon:SetAllPoints(frameData.icon)
     end
     -- Stock style regions: the ring overlay (on the ring host, above the
     -- swipe) and, under Blizzard Style, the viewer's rounded mask (Classic
@@ -356,22 +356,22 @@ function _AC.InitExtra(btnFrame, skinData)
     -- profile flag, so it is fixed for the button's whole life.
     if style and style.cdm and style.cdm.blizz then
         if not style.cdm.classic then
-            skinData.cdmBlizzMask = btnFrame:CreateMaskTexture()
-            skinData.cdmBlizzMask:SetAtlas(mod.CDM_BLIZZ_MASK)
-            skinData.cdmBlizzMask:SetAllPoints(btnFrame)
+            frameData.cdmBlizzMask = btnFrame:CreateMaskTexture()
+            frameData.cdmBlizzMask:SetAtlas(mod.CDM_BLIZZ_MASK)
+            frameData.cdmBlizzMask:SetAllPoints(btnFrame)
         end
-        skinData.cdmBlizzOverlay = skinData.cdmRingHost:CreateTexture(nil, "OVERLAY", nil, 5)
+        frameData.cdmBlizzOverlay = frameData.cdmRingHost:CreateTexture(nil, "OVERLAY", nil, 5)
         if style.cdm.classic then
-            skinData.cdmBlizzOverlay:SetTexture(mod.CDM_CLASSIC_RING)
+            frameData.cdmBlizzOverlay:SetTexture(mod.CDM_CLASSIC_RING)
         else
-            mod.CdmStockAtlas(skinData.cdmBlizzOverlay, mod.CDM_BLIZZ_OVERLAY)
+            mod.CdmStockAtlas(frameData.cdmBlizzOverlay, mod.CDM_BLIZZ_OVERLAY)
         end
-        skinData.cdmBlizzOverlay:SetSnapToPixelGrid(false)
-        skinData.cdmBlizzOverlay:SetTexelSnappingBias(0)
+        frameData.cdmBlizzOverlay:SetSnapToPixelGrid(false)
+        frameData.cdmBlizzOverlay:SetTexelSnappingBias(0)
     end
     -- AuraKit runs applyExtra BEFORE this creation hook, so the pass that draws
     -- these regions has to run once more now that they exist.
-    if style then _AC.ApplyExtra(btnFrame, skinData, style) end
+    if style then _AC.ApplyExtra(btnFrame, frameData, style) end
 end
 
 -- Re-seat a mask reference. AddMaskTexture is additive, so the drop always
@@ -386,7 +386,7 @@ end
 -- d.borderHost (created SetAllPoints(button) in the creation window) rather than
 -- the button: a SetPoint whose relative frame is the button is denied while
 -- auras are secret, which is exactly when a settings change must still land.
-function _AC.ApplyExtra(btnFrame, skinData, style)
+function _AC.ApplyExtra(btnFrame, frameData, style)
     local c = style.cdm
     if not c then return end
     local Pix = CUI.PP
@@ -396,18 +396,18 @@ function _AC.ApplyExtra(btnFrame, skinData, style)
     -- a texture's alpha and its vertex color share one slot on this client.
     -- A Custom Icon group hides the engine's art the same way and shows its own
     -- texture (d.cdmFixedIcon, see InitExtra) in its place.
-    local fixed = c.fixedIcon and skinData.cdmFixedIcon
+    local fixed = c.fixedIcon and frameData.cdmFixedIcon
     local artOn = not c.onlyNumbers
     local engineArtOn = artOn and not fixed
-    if skinData.icon then
-        skinData.icon:SetAlpha(engineArtOn and 1 or 0)
-        skinData.icon:SetShown(engineArtOn)
+    if frameData.icon then
+        frameData.icon:SetAlpha(engineArtOn and 1 or 0)
+        frameData.icon:SetShown(engineArtOn)
         -- Cropped samples a heavy vertical slice, and a snapped image edge can
         -- round to a different physical pixel than the unsnapped swipe (the 1px
         -- split ApplyShapeToCDMIcon disables snapping for). Restored otherwise.
-        if skinData.icon.SetSnapToPixelGrid then skinData.icon:SetSnapToPixelGrid(c.shape ~= "cropped") end
-        if c.shape == "cropped" and skinData.icon.SetTexelSnappingBias then
-            skinData.icon:SetTexelSnappingBias(0)
+        if frameData.icon.SetSnapToPixelGrid then frameData.icon:SetSnapToPixelGrid(c.shape ~= "cropped") end
+        if c.shape == "cropped" and frameData.icon.SetTexelSnappingBias then
+            frameData.icon:SetTexelSnappingBias(0)
         end
     end
     if fixed then
@@ -427,87 +427,87 @@ function _AC.ApplyExtra(btnFrame, skinData, style)
         fixed:SetAlpha(artOn and 1 or 0)
         fixed:SetShown(artOn)
     end
-    if skinData.cdmBg then
+    if frameData.cdmBg then
         -- Blizzard Style has no CUI background (hidden once below, never
         -- shown here first).
         if c.onlyNumbers or c.blizz then
-            skinData.cdmBg:Hide()
+            frameData.cdmBg:Hide()
         else
-            skinData.cdmBg:SetColorTexture(c.bgR, c.bgG, c.bgB, c.bgA)
-            skinData.cdmBg:Show()
+            frameData.cdmBg:SetColorTexture(c.bgR, c.bgG, c.bgB, c.bgA)
+            frameData.cdmBg:Show()
         end
     end
-    if skinData.cooldown then skinData.cooldown:SetSwipeColor(0, 0, 0, c.swipeAlpha) end
+    if frameData.cooldown then frameData.cooldown:SetSwipeColor(0, 0, 0, c.swipeAlpha) end
 
     -- Custom shape: mask on icon/background/swipe plus the shape's own ring,
     -- mirroring ApplyShapeToCDMIcon so both renderers land on the same geometry.
     local SH = mod.CDM_SHAPES
-    local mask, ring = skinData.cdmMask, skinData.cdmRing
+    local mask, ring = frameData.cdmMask, frameData.cdmRing
     local maskPath = (c.customShape and SH and not c.onlyNumbers) and SH.masks[c.shape] or nil
     local shapeKey = maskPath and (c.shape .. "|" .. c.zoom .. "|" .. c.brdSize .. "|" .. c.size) or ""
-    if skinData.cdmShapeKey ~= shapeKey and mask then
+    if frameData.cdmShapeKey ~= shapeKey and mask then
         if maskPath then
             mask:SetTexture(maskPath, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
             mask:Show()
-            _AC.SetMask(skinData.icon, mask, true)
-            _AC.SetMask(skinData.cdmFixedIcon, mask, true)
-            _AC.SetMask(skinData.cdmBg, mask, true)
-            _AC.SetMask(skinData.cooldown, mask, true)
+            _AC.SetMask(frameData.icon, mask, true)
+            _AC.SetMask(frameData.cdmFixedIcon, mask, true)
+            _AC.SetMask(frameData.cdmBg, mask, true)
+            _AC.SetMask(frameData.cooldown, mask, true)
             local exp = SH.iconExpand
                 + (SH.iconExpandOffsets[c.shape] or 0)
                 + ((c.zoom - (SH.zoomDefaults[c.shape] or 0.06)) * 200)
             if exp < 0 then exp = 0 end
             local half = exp / 2
-            if skinData.icon then
-                skinData.icon:ClearAllPoints()
-                Pix.Point(skinData.icon, "TOPLEFT", skinData.borderHost, "TOPLEFT", -half, half)
-                Pix.Point(skinData.icon, "BOTTOMRIGHT", skinData.borderHost, "BOTTOMRIGHT", half, -half)
+            if frameData.icon then
+                frameData.icon:ClearAllPoints()
+                Pix.Point(frameData.icon, "TOPLEFT", frameData.borderHost, "TOPLEFT", -half, half)
+                Pix.Point(frameData.icon, "BOTTOMRIGHT", frameData.borderHost, "BOTTOMRIGHT", half, -half)
             end
             mask:ClearAllPoints()
             if c.brdSize >= 1 then
-                Pix.Point(mask, "TOPLEFT", skinData.borderHost, "TOPLEFT", 1, -1)
-                Pix.Point(mask, "BOTTOMRIGHT", skinData.borderHost, "BOTTOMRIGHT", -1, 1)
+                Pix.Point(mask, "TOPLEFT", frameData.borderHost, "TOPLEFT", 1, -1)
+                Pix.Point(mask, "BOTTOMRIGHT", frameData.borderHost, "BOTTOMRIGHT", -1, 1)
             else
-                mask:SetAllPoints(skinData.borderHost)
+                mask:SetAllPoints(frameData.borderHost)
             end
-            if skinData.cooldown then
-                pcall(skinData.cooldown.SetSwipeTexture, skinData.cooldown, maskPath)
-                if skinData.cooldown.SetUseCircularEdge then
+            if frameData.cooldown then
+                pcall(frameData.cooldown.SetSwipeTexture, frameData.cooldown, maskPath)
+                if frameData.cooldown.SetUseCircularEdge then
                     pcall(
-                        skinData.cooldown.SetUseCircularEdge,
-                        skinData.cooldown,
+                        frameData.cooldown.SetUseCircularEdge,
+                        frameData.cooldown,
                         c.shape ~= "square" and c.shape ~= "csquare"
                     )
                 end
-                if skinData.cooldown.SetEdgeScale then
-                    pcall(skinData.cooldown.SetEdgeScale, skinData.cooldown, SH.edgeScales[c.shape] or 0.60)
+                if frameData.cooldown.SetEdgeScale then
+                    pcall(frameData.cooldown.SetEdgeScale, frameData.cooldown, SH.edgeScales[c.shape] or 0.60)
                 end
             end
         else
-            _AC.SetMask(skinData.icon, mask)
-            _AC.SetMask(skinData.cdmFixedIcon, mask)
-            _AC.SetMask(skinData.cdmBg, mask)
-            _AC.SetMask(skinData.cooldown, mask)
+            _AC.SetMask(frameData.icon, mask)
+            _AC.SetMask(frameData.cdmFixedIcon, mask)
+            _AC.SetMask(frameData.cdmBg, mask)
+            _AC.SetMask(frameData.cooldown, mask)
             mask:SetTexture(nil)
             mask:ClearAllPoints()
             mask:SetSize(0.001, 0.001)
             mask:Hide()
-            if skinData.icon then
-                skinData.icon:ClearAllPoints()
-                skinData.icon:SetAllPoints(skinData.borderHost)
+            if frameData.icon then
+                frameData.icon:ClearAllPoints()
+                frameData.icon:SetAllPoints(frameData.borderHost)
             end
-            if skinData.cooldown then
+            if frameData.cooldown then
                 pcall(
-                    skinData.cooldown.SetSwipeTexture,
-                    skinData.cooldown,
+                    frameData.cooldown.SetSwipeTexture,
+                    frameData.cooldown,
                     "Interface\\AddOns\\CludesUI\\media\\white-square.png"
                 )
-                if skinData.cooldown.SetUseCircularEdge then
-                    pcall(skinData.cooldown.SetUseCircularEdge, skinData.cooldown, false)
+                if frameData.cooldown.SetUseCircularEdge then
+                    pcall(frameData.cooldown.SetUseCircularEdge, frameData.cooldown, false)
                 end
             end
         end
-        skinData.cdmShapeKey = shapeKey
+        frameData.cdmShapeKey = shapeKey
     end
     -- Ring color follows the border color on every pass, so a color-only change
     -- lands without re-running the geometry above. Border Size 0 drops the ring,
@@ -529,22 +529,22 @@ function _AC.ApplyExtra(btnFrame, skinData, style)
     -- (Classic WoW UI keeps the square art and swipe). Anchored to
     -- d.borderHost like the shape geometry above (button-relative points are
     -- denied under secrecy). Geometry is memoized on the button size.
-    if c.blizz and skinData.cdmBlizzOverlay then
-        if skinData.cdmBg then skinData.cdmBg:Hide() end
+    if c.blizz and frameData.cdmBlizzOverlay then
+        if frameData.cdmBg then frameData.cdmBg:Hide() end
         local bKey = "blizz|" .. c.size
-        if skinData.cdmBlizzKey ~= bKey then
-            skinData.cdmBlizzKey = bKey
-            local shade = skinData.cdmBlizzOverlay
+        if frameData.cdmBlizzKey ~= bKey then
+            frameData.cdmBlizzKey = bKey
+            local shade = frameData.cdmBlizzOverlay
             if c.classic then
-                mod.CdmPlaceClassicRing(shade, skinData.borderHost, c.size, c.size)
+                mod.CdmPlaceClassicRing(shade, frameData.borderHost, c.size, c.size)
             else
-                _AC.SetMask(skinData.icon, skinData.cdmBlizzMask, true)
-                _AC.SetMask(skinData.cdmFixedIcon, skinData.cdmBlizzMask, true)
+                _AC.SetMask(frameData.icon, frameData.cdmBlizzMask, true)
+                _AC.SetMask(frameData.cdmFixedIcon, frameData.cdmBlizzMask, true)
                 shade:ClearAllPoints()
                 Pix.Point(
                     shade,
                     "TOPLEFT",
-                    skinData.borderHost,
+                    frameData.borderHost,
                     "TOPLEFT",
                     -c.size * mod.CDM_BLIZZ_RING_X,
                     c.size * mod.CDM_BLIZZ_RING_Y
@@ -552,50 +552,50 @@ function _AC.ApplyExtra(btnFrame, skinData, style)
                 Pix.Point(
                     shade,
                     "BOTTOMRIGHT",
-                    skinData.borderHost,
+                    frameData.borderHost,
                     "BOTTOMRIGHT",
                     c.size * mod.CDM_BLIZZ_RING_X,
                     -c.size * mod.CDM_BLIZZ_RING_Y
                 )
-                if skinData.cooldown then
-                    pcall(skinData.cooldown.SetSwipeTexture, skinData.cooldown, mod.CDM_BLIZZ_SWIPE)
+                if frameData.cooldown then
+                    pcall(frameData.cooldown.SetSwipeTexture, frameData.cooldown, mod.CDM_BLIZZ_SWIPE)
                 end
             end
         end
-        skinData.cdmBlizzOverlay:SetShown(artOn)
+        frameData.cdmBlizzOverlay:SetShown(artOn)
     end
 
-    if skinData.duration then
+    if frameData.duration then
         local fKey = c.font .. "|" .. c.durSize
-        if skinData.cdmDurFont ~= fKey then
-            skinData.cdmDurFont = fKey
-            CUI.ApplyIconTextFont(skinData.duration, c.font, c.durSize, "cdm")
+        if frameData.cdmDurFont ~= fKey then
+            frameData.cdmDurFont = fKey
+            CUI.ApplyIconTextFont(frameData.duration, c.font, c.durSize, "cdm")
         end
         local aKey = c.durPos .. "|" .. c.durX .. "|" .. c.durY
-        if skinData.cdmDurAnchor ~= aKey then
-            skinData.cdmDurAnchor = aKey
-            mod.AnchorCooldownText(skinData.duration, skinData.borderHost, c.durPos, c.durX, c.durY)
+        if frameData.cdmDurAnchor ~= aKey then
+            frameData.cdmDurAnchor = aKey
+            mod.AnchorCooldownText(frameData.duration, frameData.borderHost, c.durPos, c.durX, c.durY)
         end
-        skinData.duration:SetTextColor(c.durR, c.durG, c.durB)
+        frameData.duration:SetTextColor(c.durR, c.durG, c.durB)
     end
 
-    if skinData.stack then
+    if frameData.stack then
         local fKey = c.font .. "|" .. c.stackSize
-        if skinData.cdmStackFont ~= fKey then
-            skinData.cdmStackFont = fKey
-            CUI.ApplyIconTextFont(skinData.stack, c.font, c.stackSize, "cdm")
+        if frameData.cdmStackFont ~= fKey then
+            frameData.cdmStackFont = fKey
+            CUI.ApplyIconTextFont(frameData.stack, c.font, c.stackSize, "cdm")
         end
         local aKey = c.stackPos .. "|" .. c.stackX .. "|" .. c.stackY
-        if skinData.cdmStackAnchor ~= aKey then
-            skinData.cdmStackAnchor = aKey
+        if frameData.cdmStackAnchor ~= aKey then
+            frameData.cdmStackAnchor = aKey
             local pt, posY = mod.CdmStackAnchorPoint(c.stackPos, c.stackY)
-            skinData.stack:ClearAllPoints()
-            skinData.stack:SetPoint(pt, skinData.borderHost, pt, c.stackX, posY)
+            frameData.stack:ClearAllPoints()
+            frameData.stack:SetPoint(pt, frameData.borderHost, pt, c.stackX, posY)
         end
-        skinData.stack:SetTextColor(c.stackR, c.stackG, c.stackB)
+        frameData.stack:SetTextColor(c.stackR, c.stackG, c.stackB)
         -- Alpha, not Hide: the engine re-shows this font string whenever the
         -- slot's application count refreshes.
-        skinData.stack:SetAlpha(c.stackOn and 1 or 0)
+        frameData.stack:SetAlpha(c.stackOn and 1 or 0)
     end
 end
 
@@ -668,8 +668,8 @@ function _AC.Build(rec, barId, edge, sids, sig, cis)
         if ci then
             local forms = _AC.AddSpellForms({}, spellRef)
             claimed = claimed or {}
-            for ident in pairs(forms) do
-                claimed[ident] = true
+            for spellID in pairs(forms) do
+                claimed[spellID] = true
             end
             ciGroups = ciGroups or {}
             ciGroups[#ciGroups + 1] = { sid = spellRef, ci = ci, forms = forms }
@@ -679,8 +679,8 @@ function _AC.Build(rec, barId, edge, sids, sig, cis)
         end
     end
     if claimed then
-        for ident in pairs(claimed) do
-            includeMap[ident] = nil
+        for spellID in pairs(claimed) do
+            includeMap[spellID] = nil
         end
     end
     local vertical = (edge and edge.verticalOrientation) and true or false
@@ -796,7 +796,7 @@ local function UpdateCustomBuffBars()
     local LayoutCDMBar = mod.LayoutCDMBar
     local RefreshCDMIconAppearance = mod.RefreshCDMIconAppearance
     local cdmPageOpen = mod._cdmBarsPageOpen or false
-    local nowTime = GetTime()
+    local now = GetTime()
 
     for _, barInfo in ipairs(profile.cdmBars.bars) do
         if barInfo.enabled and barInfo.barType == "custom_buff" then
@@ -821,23 +821,23 @@ local function UpdateCustomBuffBars()
 
                             if _pendingCastIDs[spellRef] and duration > 0 then
                                 _customAuraTimers[timerKey] = {
-                                    start = nowTime,
+                                    start = now,
                                     duration = duration,
                                 }
                                 timer = _customAuraTimers[timerKey]
-                                PlayPresetBuffGainSound(sd, barId, spellRef, nowTime)
+                                PlayPresetBuffGainSound(sd, barId, spellRef, now)
                             end
 
                             -- Loss edge: displayed timer ran out -> fire once, drop it.
-                            if timer and (nowTime - timer.start) >= timer.duration then
-                                PlayPresetBuffLossSound(sd, spellRef, nowTime)
+                            if timer and (now - timer.start) >= timer.duration then
+                                PlayPresetBuffLossSound(sd, spellRef, now)
                                 _customAuraTimers[timerKey] = nil
                                 timer = nil
                             end
 
                             local isActive = timer
                                 and duration > 0
-                                and (nowTime - timer.start) < timer.duration
+                                and (now - timer.start) < timer.duration
 
                             if isActive or cdmPageOpen then
                                 local fkey = barId .. ":custombuff:" .. spellRef
@@ -948,16 +948,16 @@ local function UpdateCustomBuffBars()
                         local tkey = barInfo.key .. ":" .. spellRef
                         if _pendingCastIDs[spellRef] then
                             _customAuraTimers[tkey] = {
-                                start = nowTime,
+                                start = now,
                                 duration = durs[spellRef],
                             }
                             needBuffReanchor = true
-                            PlayPresetBuffGainSound(sd, barInfo.key, spellRef, nowTime)
+                            PlayPresetBuffGainSound(sd, barInfo.key, spellRef, now)
                         else
                             -- Loss edge: displayed window ran out -> fire once, drop timer.
                             local tbl = _customAuraTimers[tkey]
-                            if tbl and (nowTime - tbl.start) >= tbl.duration then
-                                PlayPresetBuffLossSound(sd, spellRef, nowTime)
+                            if tbl and (now - tbl.start) >= tbl.duration then
+                                PlayPresetBuffLossSound(sd, spellRef, now)
                                 _customAuraTimers[tkey] = nil
                                 needBuffReanchor = true
                             end

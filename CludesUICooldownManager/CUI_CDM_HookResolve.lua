@@ -451,7 +451,7 @@ function mod.ApplyActiveOverlays(widget, fd, ss, isActive, edge)
                     gr, gg, gb = ss.activeGlowR, ss.activeGlowG or 0.85, ss.activeGlowB or 0
                 end
             end
-            -- (Re)start on first activation OR style/colour change (live edits
+            -- (Re)start on first activation OR style/color change (live edits
             -- apply); a steady active window never restarts (would flicker).
             if
                 not fd._activeGlowOn
@@ -645,7 +645,7 @@ local function _loadVariantBases()
         -- Pre-release test builds stored pairs flat, keyed by spellID, before
         -- spec scoping existed. Those answers cannot be attributed to a spec so
         -- they cannot be trusted; drop them rather than leave them orphaned.
-        -- Clearing existing fields during pairs() is defined behaviour in Lua.
+        -- Clearing existing fields during pairs() is defined behavior in Lua.
         for key in pairs(root) do
             if type(key) ~= "string" then root[key] = nil end
         end
@@ -946,12 +946,12 @@ function mod.RebuildSpellRouteMap()
                             local buffSid = ss and rawget(ss, "replaceBuffID")
                             if type(buffSid) == "number" and buffSid > 0 then
                                 local buffCd = rawget(ss, "replaceBuffCdID")
-                                local ident = (type(buffCd) == "number" and buffCd > 0) and -buffCd or buffSid
+                                local entry = (type(buffCd) == "number" and buffCd > 0) and -buffCd or buffSid
                                 seenBuff = seenBuff or {}
-                                if not seenBuff[ident] then
-                                    seenBuff[ident] = true
+                                if not seenBuff[entry] then
+                                    seenBuff[entry] = true
                                     mod._buffReplaceBars[edge.key] = true
-                                    if ident < 0 then
+                                    if entry < 0 then
                                         _divertedBuffCdIDs[buffCd] = edge.key
                                         mod._buffReplaceTargetCd[buffCd] = spellRef
                                     else

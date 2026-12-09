@@ -549,9 +549,9 @@ do
         -- Store the raw name too: ApplyCachedKeybinds falls back to a name lookup,
         -- which still hits when the spell itself cannot be resolved right now.
         _SetKeybind(bindToken, formattedText, rankNum)
-        local ident = C_Spell.GetSpellIDForSpellIdentifier and C_Spell.GetSpellIDForSpellIdentifier(bindToken)
-        if ident then
-            _SetSpellKeybind(ident, formattedText, rankNum)
+        local spellID = C_Spell.GetSpellIDForSpellIdentifier and C_Spell.GetSpellIDForSpellIdentifier(bindToken)
+        if spellID then
+            _SetSpellKeybind(spellID, formattedText, rankNum)
         else
             local iid = C_Item and C_Item.GetItemInfoInstant and C_Item.GetItemInfoInstant(bindToken)
             if iid then _SetKeybind(-iid, formattedText, rankNum) end
@@ -591,7 +591,7 @@ do
 
     -- Legacy fallback for a macro that GetMacroSpell could not resolve: pull the
     -- first /use target out of the body and register it as an item. Kept verbatim
-    -- so the option-off path stays byte-for-byte the pre-feature behaviour; the
+    -- so the option-off path stays byte-for-byte the pre-feature behavior; the
     -- stable path uses the full body scan above instead.
     local function _RegisterLegacyMacroItem(macroIdx, formattedText, rankNum)
         local macroBody = GetMacroBody and GetMacroBody(macroIdx)
@@ -620,23 +620,23 @@ do
         local formattedText = FormatKeybindKey(barKey)
         if not formattedText then return end
         local macroRank = tier + _RANK_MACRO_PENALTY
-        local slotType, ident, subType = GetActionInfo(slot)
+        local slotType, id, subType = GetActionInfo(slot)
         if slotType == "spell" then
-            _SetSpellKeybind(ident, formattedText, tier)
+            _SetSpellKeybind(id, formattedText, tier)
         elseif slotType == "macro" then
             -- "Smart" single-spell macro: Blizzard already resolved it, and `id`
             -- here IS the spellID, not a macro index -- passing it to
             -- GetMacroSpell would look up the wrong thing.
             if subType == "spell" then
-                _SetSpellKeybind(ident, formattedText, macroRank)
+                _SetSpellKeybind(id, formattedText, macroRank)
                 -- Legacy took Blizzard's single answer as final. Stable mode falls
                 -- through to the body scan, which is the whole point: that answer
                 -- is state-dependent and hides the other branches.
                 if not _stableMode then return end
-            elseif subType == "item" and ident then
+            elseif subType == "item" and id then
                 -- Same contract, item side (e.g. "/use 13" trinket macros): `id`
                 -- is the actual itemID, straight from Blizzard, not the body scan.
-                _SetKeybind(-ident, formattedText, macroRank)
+                _SetKeybind(-id, formattedText, macroRank)
                 if not _stableMode then return end
             end
             -- For everything else `id` from GetActionInfo is NOT a reliable
@@ -654,10 +654,10 @@ do
                     _RegisterLegacyMacroItem(macroIdx, formattedText, macroRank)
                 end
             end
-        elseif slotType == "item" and ident then
+        elseif slotType == "item" and id then
             -- Store under negated itemID (-id) to match the FC convention for
             -- item presets/trinkets.
-            _SetKeybind(-ident, formattedText, tier)
+            _SetKeybind(-id, formattedText, tier)
         end
     end
 

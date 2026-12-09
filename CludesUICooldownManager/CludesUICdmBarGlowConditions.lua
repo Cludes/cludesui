@@ -26,8 +26,8 @@ local _, mod = ...
 
 local function ActiveHeroTree()
     local CT = C_ClassTalents
-    local ident = CT and CT.GetActiveHeroTalentSpec and CT.GetActiveHeroTalentSpec()
-    if type(ident) == "number" and ident > 0 then return ident end
+    local heroSpecID = CT and CT.GetActiveHeroTalentSpec and CT.GetActiveHeroTalentSpec()
+    if type(heroSpecID) == "number" and heroSpecID > 0 then return heroSpecID end
     return nil
 end
 
@@ -40,12 +40,12 @@ function mod.BarGlowHeroTrees()
     local configID = CT.GetActiveConfigID()
     local success, ids = pcall(CT.GetHeroTalentSpecsForClassSpec, configID)
     if not success or type(ids) ~= "table" then return result end
-    for _, ident in ipairs(ids) do
+    for _, id in ipairs(ids) do
         local details = configID
             and C_Traits
             and C_Traits.GetSubTreeInfo
-            and C_Traits.GetSubTreeInfo(configID, ident)
-        result[#result + 1] = { id = ident, name = (details and details.name) or ("Hero Tree " .. ident) }
+            and C_Traits.GetSubTreeInfo(configID, id)
+        result[#result + 1] = { id = id, name = (details and details.name) or ("Hero Tree " .. id) }
     end
     return result
 end

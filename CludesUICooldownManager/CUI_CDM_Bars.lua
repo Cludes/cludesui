@@ -795,20 +795,20 @@ local function ComputeCDMBarSize(barInfo, total)
     local sp = barInfo.spacing or 2
     -- EFFECTIVE row count from ComputeTopRowStride: collapses to 1 while a
     -- custom top-row split's second row is empty, so no empty row is reserved.
-    local stride, rowList = ComputeTopRowStride(barInfo, total)
-    if rowList < 1 then rowList = 1 end
+    local stride, rows = ComputeTopRowStride(barInfo, total)
+    if rows < 1 then rows = 1 end
     -- Minimum Bar Size reserves extra growth-axis slots (no-op when unset). Unlike LayoutCDMBar
     -- there is no match gate here: this is the pre-layout footprint estimate, and a matched bar's live frame rect (checked first by GetStableCDMBarSize) always wins over it.
     local resStride = ReserveStride(barInfo, stride)
     local growDir = barInfo.growDirection or "CENTER"
-    -- Same orientation rule as LayoutCDMBar: a centred bar grows along its orientation.
+    -- Same orientation rule as LayoutCDMBar: a centered bar grows along its orientation.
     local isH = (
         growDir == "RIGHT"
         or growDir == "LEFT"
         or (growDir == "CENTER" and not barInfo.verticalOrientation)
     )
-    if isH then return resStride * iW + (resStride - 1) * sp, rowList * iH + (rowList - 1) * sp end
-    return rowList * iW + (rowList - 1) * sp, resStride * iH + (resStride - 1) * sp
+    if isH then return resStride * iW + (resStride - 1) * sp, rows * iH + (rows - 1) * sp end
+    return rows * iW + (rows - 1) * sp, resStride * iH + (resStride - 1) * sp
 end
 
 -- Authoritative footprint for unlock mode: live frame when it has bounds, else derived from bar config, else the stable empty-bar placeholder.
@@ -860,7 +860,7 @@ mod._cdmUKey = setmetatable({}, {
 -- The width and height a CDM bar's own textured icon border draws OUTSIDE the
 -- bar frame, in bar units, from exactly the arguments the icon border renderer
 -- passes (bar-level size, texture, offsets and shifts, the "cdm" registry keyed
--- by the thickness label, the exact px, the colour's alpha). The outer icons sit
+-- by the thickness label, the exact px, the color's alpha). The outer icons sit
 -- flush with the bar's edges, so their reach is the bar's. The renderer
 -- normalizes the icon's scale away (UIParent / icon), so in bar units the ratio
 -- is UIParent / bar. nil for buff-family bars (never in a match), the stock
@@ -1133,13 +1133,13 @@ LayoutCDMBar = function(barId)
                 -- the first icon's layout gives (icons unmatched), so nothing matched to it moves
                 -- when that icon lands. The assigned-spell estimate would size it for every spell
                 -- on its list, learned or not (a low-level character).
-                local _, rowList = ComputeTopRowStride(barInfo, 1)
-                if rowList < 1 then rowList = 1 end
+                local _, rows = ComputeTopRowStride(barInfo, 1)
+                if rows < 1 then rows = 1 end
                 local wPx = math.floor(iconWidth / pixel + 0.5)
                 local hPx = math.floor(iconH / pixel + 0.5)
                 local spPx = math.floor(spacing / pixel + 0.5)
                 local growPx = minN * (horizontal and wPx or hPx) + (minN - 1) * spPx
-                local perpPx = rowList * (horizontal and hPx or wPx) + (rowList - 1) * spPx
+                local perpPx = rows * (horizontal and hPx or wPx) + (rows - 1) * spPx
                 if horizontal then
                     fallbackW, fallbackH = growPx * pixel, perpPx * pixel
                 else
@@ -1409,13 +1409,13 @@ LayoutCDMBar = function(barId)
             local iconScale = 1 / iconScale
 
             -- Sequential index -> bottom-up grid position. Icons 1..topRowCount fill the top row (visual row 0); the rest fill rows 1..effRows-1.
-            local colour, rowIndex
+            local col, rowIndex
             if index <= topRowCount then
-                colour = index - 1
+                col = index - 1
                 rowIndex = 0
             else
                 local bottomIdx = index - topRowCount - 1
-                colour = bottomIdx % stride
+                col = bottomIdx % stride
                 rowIndex = 1 + math.floor(bottomIdx / stride)
             end
             -- Visual row == data row unless row growth reverses the visual order (data row 0 renders on the pinned trailing edge). Data-row logic below (RowIconCount, expansion flags) keeps `row`.
@@ -1424,7 +1424,7 @@ LayoutCDMBar = function(barId)
             -- +1 physical pixel on expanded icons: horizontal bars expand the WIDTH axis (iconW),
             -- vertical bars (col = height-axis) expand HEIGHT (iconH). Keeps icons square on the perpendicular axis.
             local pixel = Pix.mult
-            local expandedCol = (growthW > 0 and colour < growthW)
+            local expandedCol = (growthW > 0 and col < growthW)
             local expandedRow = (growthH > 0 and rowIndex < growthH)
             local thisIconW, thisIconH
             if horizontal then
@@ -1443,7 +1443,7 @@ LayoutCDMBar = function(barId)
             -- the same axis (extraBefore = growth axis/col; extraBeforeR = perpendicular axis/row).
             -- extraBeforeR counts expanded rows VISUALLY before this one: expanded rows are data rows
             -- < growthH, so normal order has min(row, growthH) above, and reversed order has data rows in (row, effRows-1] above, of which max(0, min(growthH, effRows) - row - 1) are expanded.
-            local extraBefore = math.min(colour, growthW) * pixel
+            local extraBefore = math.min(col, growthW) * pixel
             local extraBeforeR
             if rowsReversed then
                 extraBeforeR = math.max(0, math.min(growthH, effRows) - rowIndex - 1) * pixel
@@ -1464,7 +1464,7 @@ LayoutCDMBar = function(barId)
             local rowHasLess = (rowCount > 0 and rowCount < stride)
 
             -- Offsets as absolute parent-space integers, divided by iconScale for SetPoint. NO per-position snapping: dividing integers by the same constant produces mathematically uniform gaps.
-            local posX = colour * stepW + extraBefore
+            local posX = col * stepW + extraBefore
             local posY = vRow * stepH
 
             -- Resolve anchor params first, then stamp fd._cdmAnchor BEFORE SetPoint: the SetPoint hook
@@ -1482,7 +1482,7 @@ LayoutCDMBar = function(barId)
                 if rowHasLess then rowOffset = math.floor((stride - rowCount) * stepH / 2 + 0.5) end
                 anchorPt, anchorRelPt = "TOPLEFT", "TOPLEFT"
                 anchorX = (vRow * stepW + extraBeforeR) * iconScale
-                anchorY = -(colour * stepH + extraBefore + rowOffset + padOffset) * iconScale
+                anchorY = -(col * stepH + extraBefore + rowOffset + padOffset) * iconScale
             end
 
             if anchorPt then
@@ -1661,14 +1661,14 @@ function mod.QueueShiftLayout(bk)
             else
                 newEdge = widget:GetTop()
             end
-            local skinData = newEdge and (newEdge - fixedEdge)
-            if skinData and (skinData > 0.25 or skinData < -0.25) then
+            local delta = newEdge and (newEdge - fixedEdge)
+            if delta and (delta > 0.25 or delta < -0.25) then
                 local anchorPoint, relTo, relPoint, x, y = widget:GetPoint(1)
                 if anchorPoint then
                     if growDir == "LEFT" or growDir == "RIGHT" then
-                        x = (x or 0) - skinData
+                        x = (x or 0) - delta
                     else
-                        y = (y or 0) - skinData
+                        y = (y or 0) - delta
                     end
                     widget:SetPoint(anchorPoint, relTo or widget:GetParent(), relPoint, x, y)
                 end

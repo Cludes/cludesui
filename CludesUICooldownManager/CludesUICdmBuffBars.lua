@@ -25,12 +25,12 @@ end
 -- Weak-keyed external store for Blizzard bar FontString refs: never write custom properties onto Blizzard StatusBar frames (taint).
 local _blizzBarFS = setmetatable({}, { __mode = "k" })
 local function BBFS(barFrame)
-    local skinData = _blizzBarFS[barFrame]
-    if not skinData then
-        skinData = {}
-        _blizzBarFS[barFrame] = skinData
+    local frameData = _blizzBarFS[barFrame]
+    if not frameData then
+        frameData = {}
+        _blizzBarFS[barFrame] = frameData
     end
-    return skinData
+    return frameData
 end
 
 -------------------------------------------------------------------------------
@@ -150,8 +150,8 @@ local function LifebloomPandemic(barFrame, blzChild)
     if not barFrame._isLifebloom then return false end
 
     -- Throttle the unit scan to 10/sec; return the cached result if throttled.
-    local nowTime = GetTime()
-    if (nowTime - _scanLast) < 0.1 then return _scanResult end
+    local now = GetTime()
+    if (now - _scanLast) < 0.1 then return _scanResult end
 
     local result = false
     local function check(unitToken)
@@ -163,7 +163,7 @@ local function LifebloomPandemic(barFrame, blzChild)
         local isSec = issecretvalue
         if isSec and (isSec(dur) or isSec(exp)) then return end -- shouldn't be secret, for safety
         if dur <= 0 then return end
-        local remaining = exp - nowTime
+        local remaining = exp - now
         -- The carry-over equals the remaining time once inside the window and
         -- the cap before it (a hair of slack for the two clock reads).
         local carry = aura.auraInstanceID and CarryOver(unitToken, aura.auraInstanceID)
@@ -189,7 +189,7 @@ local function LifebloomPandemic(barFrame, blzChild)
             end
         end
     end
-    _scanLast, _scanResult = nowTime, result
+    _scanLast, _scanResult = now, result
     return result
 end
 

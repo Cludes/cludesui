@@ -15,7 +15,7 @@ local CUI = CludesUI
 --  Two kinds of entry:
 --    * a custom buff spell ID on a cooldown or utility bar (the Add Buff
 --      menu's Custom Spell ID, stored as a hosted-buff marker): drawn here
---      while no Blizzard frame or placeholder claims it, its idle icon grey,
+--      while no Blizzard frame or placeholder claims it, its idle icon gray,
 --      as a hosted buff keeps its slot on such a bar;
 --    * a spell ID a provider draws (ns.CDM_AuraIconProvider): the WoW Forever
 --      Seals stand-in (CUI_CDM_ForeverSeals.lua). The drop pass and the
@@ -61,7 +61,7 @@ local hostEntry = setmetatable({}, { __mode = "k" })
 --    tip,           the spell ID the idle frame's tooltip shows
 --    Include(),     -> the aura spell IDs (a set, never empty) and a signature
 --    Icon(),        -> the idle art
---    Desaturate(),  -> whether the idle art is grey
+--    Desaturate(),  -> whether the idle art is gray
 --    Off(),         optional: true once the entry stands down
 --    Aliases(),     optional: more spell IDs it draws, read once Blizzard's
 --                   cooldown data has loaded
@@ -91,9 +91,9 @@ end
 
 -- An assigned spell ID a provider draws: kept by the drop pass and the
 -- repopulate, never dimmed as unlearned by the options preview.
-function mod.CDM_AuraIconKeeps(ident)
+function mod.CDM_AuraIconKeeps(spellID)
     if pendingAliases[1] then ReadAliases() end
-    return byID[ident] ~= nil
+    return byID[spellID] ~= nil
 end
 
 -------------------------------------------------------------------------------
@@ -132,8 +132,8 @@ local function Entry(provider)
     Rec.proxy = proxy
     -- Creation window: the CDM look's own regions, then the button fills the
     -- proxy (two-point anchors size it by the proxy for good).
-    Rec.init = function(btnFrame, skinData)
-        _AC.InitExtra(btnFrame, skinData)
+    Rec.init = function(btnFrame, frameData)
+        _AC.InitExtra(btnFrame, frameData)
         btnFrame:SetAllPoints(proxy)
     end
     entries[provider.key] = Rec
@@ -367,8 +367,8 @@ local function BuffProvider(spellRef)
         Include = function()
             local set = _AC.AddSpellForms({}, spellRef)
             local ids = {}
-            for ident in pairs(set) do
-                ids[#ids + 1] = ident
+            for spellID in pairs(set) do
+                ids[#ids + 1] = spellID
             end
             table.sort(ids)
             return set, table.concat(ids, ",")

@@ -236,13 +236,13 @@ end
 function mod.HostedBuffMarker(spellId) return -(mod.HOSTED_BUFF_MARKER_BASE + spellId) end
 
 -- Decode a hosted-buff marker to its spellID; nil otherwise. Bounded by CD_CLAIM_MARKER_BASE so a cd-claim marker never misdecodes as a spellID.
-function mod.HostedBuffMarkerToSpell(ident)
+function mod.HostedBuffMarkerToSpell(entry)
     if
-        type(ident) == "number"
-        and ident <= -mod.HOSTED_BUFF_MARKER_BASE
-        and ident > -mod.CD_CLAIM_MARKER_BASE
+        type(entry) == "number"
+        and entry <= -mod.HOSTED_BUFF_MARKER_BASE
+        and entry > -mod.CD_CLAIM_MARKER_BASE
     then
-        return -ident - mod.HOSTED_BUFF_MARKER_BASE
+        return -entry - mod.HOSTED_BUFF_MARKER_BASE
     end
     return nil
 end
@@ -288,9 +288,9 @@ function mod.NewEmptySlotMarker()
             -- Removed slots can leave saved conditions behind; never reuse their id.
             local prefs = profileTbl and profileTbl.spellSettingsCD
             if prefs then
-                for ident in pairs(prefs) do
-                    if mod.IsEmptySlotMarker(ident) then
-                        local seq = -ident - mod.EMPTY_SLOT_MARKER_BASE
+                for entry in pairs(prefs) do
+                    if mod.IsEmptySlotMarker(entry) then
+                        local seq = -entry - mod.EMPTY_SLOT_MARKER_BASE
                         if seq > maxSeq then maxSeq = seq end
                     end
                 end
@@ -300,9 +300,9 @@ function mod.NewEmptySlotMarker()
                 for _, barStore in pairs(barSpellMap) do
                     local assignedList = barStore and barStore.assignedSpells
                     if assignedList then
-                        for _, ident in ipairs(assignedList) do
-                            if mod.IsEmptySlotMarker(ident) then
-                                local seq = -ident - mod.EMPTY_SLOT_MARKER_BASE
+                        for _, entry in ipairs(assignedList) do
+                            if mod.IsEmptySlotMarker(entry) then
+                                local seq = -entry - mod.EMPTY_SLOT_MARKER_BASE
                                 if seq > maxSeq then maxSeq = seq end
                             end
                         end
@@ -315,16 +315,16 @@ function mod.NewEmptySlotMarker()
 end
 
 -- True for any Empty Slot marker; bounded above HOSTED_BUFF_MARKER_BASE so it never misreads a hosted-buff marker.
-function mod.IsEmptySlotMarker(ident)
-    return type(ident) == "number"
-        and ident <= -mod.EMPTY_SLOT_MARKER_BASE
-        and ident > -mod.HOSTED_BUFF_MARKER_BASE
+function mod.IsEmptySlotMarker(entry)
+    return type(entry) == "number"
+        and entry <= -mod.EMPTY_SLOT_MARKER_BASE
+        and entry > -mod.HOSTED_BUFF_MARKER_BASE
 end
 
 -- True for an item entry key (-itemID): an item preset or a Custom Item ID, the band
 -- below the equipment slot ids (-1..-19) and above every marker base.
-function mod.IsItemPresetKey(ident)
-    return type(ident) == "number" and ident <= -100 and ident > -mod.EMPTY_SLOT_MARKER_BASE
+function mod.IsItemPresetKey(entry)
+    return type(entry) == "number" and entry <= -100 and entry > -mod.EMPTY_SLOT_MARKER_BASE
 end
 
 -------------------------------------------------------------------------------
@@ -341,9 +341,9 @@ mod.CD_CLAIM_MARKER_BASE = 3000000000
 function mod.CdClaimMarker(cdID) return -(mod.CD_CLAIM_MARKER_BASE + cdID) end
 
 -- Decode a cd-claim marker to its cooldownID; nil for anything else.
-function mod.CdClaimMarkerToCdID(ident)
-    if type(ident) == "number" and ident <= -mod.CD_CLAIM_MARKER_BASE then
-        return -ident - mod.CD_CLAIM_MARKER_BASE
+function mod.CdClaimMarkerToCdID(entry)
+    if type(entry) == "number" and entry <= -mod.CD_CLAIM_MARKER_BASE then
+        return -entry - mod.CD_CLAIM_MARKER_BASE
     end
     return nil
 end
@@ -352,8 +352,8 @@ end
 function mod.CollectCdClaimSet(spellData)
     if not spellData or not spellData.assignedSpells then return nil end
     local keySet
-    for _, ident in ipairs(spellData.assignedSpells) do
-        local cd = mod.CdClaimMarkerToCdID(ident)
+    for _, entry in ipairs(spellData.assignedSpells) do
+        local cd = mod.CdClaimMarkerToCdID(entry)
         if cd then
             keySet = keySet or {}
             keySet[cd] = true
@@ -411,14 +411,14 @@ end
 
 -- Chain child.__index -> parent (or clear the link when parent is nil), so every read of a
 -- per-spell table falls through to the bar tiers per KEY. Cheap: one getmetatable + compare.
-function mod.ChainSettings(childFrame, hostFrame)
+function mod.ChainSettings(childFrame, parent)
     if not childFrame then return end
     local meta = getmetatable(childFrame)
-    if hostFrame then
+    if parent then
         if not meta then
-            setmetatable(childFrame, { __index = hostFrame })
-        elseif meta.__index ~= hostFrame then
-            meta.__index = hostFrame
+            setmetatable(childFrame, { __index = parent })
+        elseif meta.__index ~= parent then
+            meta.__index = parent
         end
     elseif meta and meta.__index ~= nil then
         meta.__index = nil
@@ -535,8 +535,8 @@ function mod.CopyCustomSpellToSpecs(barId, spellId, specKeys)
             local exists = false
             for _, barStore in pairs(profileTbl.barSpells) do
                 if type(barStore) == "table" and type(barStore.assignedSpells) == "table" then
-                    for _, ident in ipairs(barStore.assignedSpells) do
-                        if ident == spellId then
+                    for _, entry in ipairs(barStore.assignedSpells) do
+                        if entry == spellId then
                             exists = true
                             break
                         end
@@ -604,8 +604,8 @@ function mod.SpecsWithCustomSpell(spellId)
             local found = false
             for _, barStore in pairs(profileTbl.barSpells) do
                 if type(barStore) == "table" and type(barStore.assignedSpells) == "table" then
-                    for _, ident in ipairs(barStore.assignedSpells) do
-                        if ident == spellId then
+                    for _, entry in ipairs(barStore.assignedSpells) do
+                        if entry == spellId then
                             found = true
                             break
                         end

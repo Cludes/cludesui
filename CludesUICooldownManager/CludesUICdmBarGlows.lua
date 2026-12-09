@@ -639,15 +639,15 @@ end
 function mod.QueueBarGlowRebind(evt, slot)
     if not rebindFlush then return end
     if evt == "ACTIONBAR_SLOT_CHANGED" and slot and slot ~= 0 and mod.SlotSpellID then
-        local nowTime = mod.SlotSpellID(slot)
-        nowTime = type(nowTime) == "number"
-                and not issecretvalue(nowTime)
-                and nowTime > 0
-                and BaseSpell(nowTime)
+        local now = mod.SlotSpellID(slot)
+        now = type(now) == "number"
+                and not issecretvalue(now)
+                and now > 0
+                and BaseSpell(now)
             or nil
         local was = slotBase[slot]
-        slotBase[slot] = nowTime
-        if not ((nowTime and glowedAbilities[nowTime]) or (was and glowedAbilities[was])) then return end
+        slotBase[slot] = now
+        if not ((now and glowedAbilities[now]) or (was and glowedAbilities[was])) then return end
     end
     rebindFlush:Show()
 end
@@ -800,14 +800,14 @@ UpdateOverlayVisuals = function()
                     then
                         style = 2
                     end
-                    local cr, cg, callback
+                    local cr, cg, cb
                     if record.colorMode == "class" then
                         local classColor = CUI.GetClassColor(CUI._playerClass)
-                        cr, cg, callback = classColor.r, classColor.g, classColor.b
+                        cr, cg, cb = classColor.r, classColor.g, classColor.b
                     elseif record.colorMode == "custom" and record.glowColor then
                         cr = record.glowColor.r or 1
                         cg = record.glowColor.g or 0.788
-                        callback = record.glowColor.b or 0.137
+                        cb = record.glowColor.b or 0.137
                     end
                     -- Blackout on a CDM icon sits BELOW its cooldown swipe/countdown,
                     -- at the per-icon Blackout's level (+12): under the border (+13)
@@ -826,7 +826,7 @@ UpdateOverlayVisuals = function()
                         -- Combat replay restarts from the recorded opts, so a mask
                         -- bound out here would be missing on every texture that
                         -- replay creates fresh.
-                        StartNativeGlow(overlayFrame, style, cr, cg, callback, {
+                        StartNativeGlow(overlayFrame, style, cr, cg, cb, {
                             maskWith = gateSt.mask,
                             maskWith2 = gateSt.mask2,
                             alpha = isFill and record.glowAlpha or nil,
@@ -837,7 +837,7 @@ UpdateOverlayVisuals = function()
                             style,
                             cr,
                             cg,
-                            callback,
+                            cb,
                             isFill and { alpha = record.glowAlpha } or nil
                         )
                     end

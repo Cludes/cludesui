@@ -172,9 +172,9 @@ function mod.GetAllCDMSpecInfo()
     return result
 end
 
-local function IsRPTId(ident)
-    if type(ident) ~= "number" then return false end
-    if ident < 0 then
+local function IsRPTId(entry)
+    if type(entry) ~= "number" then return false end
+    if entry < 0 then
         -- The negative space is SHARED: trinket slots (-13/-14) and item
         -- presets (-itemID) are sync material, but Empty Slot markers, hosted-buff
         -- markers, and cd-claim markers (at/below -EMPTY_SLOT_MARKER_BASE, which
@@ -184,7 +184,7 @@ local function IsRPTId(ident)
         -- icons onto every synced spec's bars (cross-class field report,
         -- 2026-08-16), with step 2's additive re-add resurrecting them after
         -- manual removal.
-        if mod.EMPTY_SLOT_MARKER_BASE and ident <= -mod.EMPTY_SLOT_MARKER_BASE then return false end
+        if mod.EMPTY_SLOT_MARKER_BASE and entry <= -mod.EMPTY_SLOT_MARKER_BASE then return false end
         return true
     end
     -- Racial slot: match ANY race's racial, not just the current character's
@@ -193,7 +193,7 @@ local function IsRPTId(ident)
     -- recognize, collect, and strip the racial slot regardless of which race's ID
     -- is stored. NormalizeRacialAssignments remaps it to each character's own
     -- racial when that spec is built.
-    if ident > 0 and mod.ALL_RACIAL_SPELLS and mod.ALL_RACIAL_SPELLS[ident] then return true end -- racial (any race)
+    if entry > 0 and mod.ALL_RACIAL_SPELLS and mod.ALL_RACIAL_SPELLS[entry] then return true end -- racial (any race)
     return false
 end
 mod.IsRPTSyncId = IsRPTId
@@ -227,11 +227,11 @@ end
 -- sync can never remove or duration-orphan a buff preset (additive-only). The
 -- duration requirement keeps it to buffs bars (CD/utility presets use
 -- customSpellDurations, never spellDurations).
-local function IsBuffSyncId(sd, ident)
-    return BuffPresetIds()[ident]
+local function IsBuffSyncId(sd, entry)
+    return BuffPresetIds()[entry]
         and type(sd) == "table"
         and type(sd.spellDurations) == "table"
-        and (sd.spellDurations[ident] or 0) > 0
+        and (sd.spellDurations[entry] or 0) > 0
 end
 
 -- Set of buff-preset ids already present anywhere in a spec's bars, so additive
@@ -242,8 +242,8 @@ local function BuffIdsPresentOnTarget(tgtProf)
     local presetIds = BuffPresetIds()
     for barId, sd in pairs(tgtProf.barSpells) do
         if barId ~= "__ghost_cd" and type(sd.assignedSpells) == "table" then
-            for _, ident in ipairs(sd.assignedSpells) do
-                if presetIds[ident] then set[ident] = true end
+            for _, entry in ipairs(sd.assignedSpells) do
+                if presetIds[entry] then set[entry] = true end
             end
         end
     end
@@ -277,24 +277,24 @@ local function CollectRPT(specProf)
     for barId, sd in pairs(specProf.barSpells) do
         if barId ~= "__ghost_cd" and type(sd.assignedSpells) == "table" then
             local ids, durations
-            for _, ident in ipairs(sd.assignedSpells) do
-                if IsRPTId(ident) then
+            for _, entry in ipairs(sd.assignedSpells) do
+                if IsRPTId(entry) then
                     ids = ids or {}
-                    ids[#ids + 1] = ident
-                    local s = stCD and stCD[ident]
+                    ids[#ids + 1] = entry
+                    local s = stCD and stCD[entry]
                     if type(s) == "table" then
                         settingsCD = settingsCD or {}
-                        settingsCD[ident] = DeepCopy(s)
+                        settingsCD[entry] = DeepCopy(s)
                     end
-                elseif IsBuffSyncId(sd, ident) then
+                elseif IsBuffSyncId(sd, entry) then
                     ids = ids or {}
-                    ids[#ids + 1] = ident
+                    ids[#ids + 1] = entry
                     durations = durations or {}
-                    durations[ident] = sd.spellDurations[ident]
-                    local s = stBuff and stBuff[ident]
+                    durations[entry] = sd.spellDurations[entry]
+                    local s = stBuff and stBuff[entry]
                     if type(s) == "table" then
                         settingsBuff = settingsBuff or {}
-                        settingsBuff[ident] = DeepCopy(s)
+                        settingsBuff[entry] = DeepCopy(s)
                     end
                 end
             end
@@ -348,8 +348,8 @@ local function ApplyRPT(specProfiles, sourceSpecKey, targetSpecKey)
     -- re-propagation on spec change / logout no longer resets positions.
     local srcBarOf = {}
     for barId, payload in pairs(srcRPT) do
-        for _, ident in ipairs(payload.ids) do
-            srcBarOf[ident] = barId
+        for _, entry in ipairs(payload.ids) do
+            srcBarOf[entry] = barId
         end
     end
 
@@ -364,12 +364,12 @@ local function ApplyRPT(specProfiles, sourceSpecKey, targetSpecKey)
         if barId ~= "__ghost_cd" and type(sd.assignedSpells) == "table" then
             local wid = 1
             for region = 1, #sd.assignedSpells do
-                local ident = sd.assignedSpells[region]
-                if IsRPTId(ident) and srcBarOf[ident] and srcBarOf[ident] ~= barId then
+                local entry = sd.assignedSpells[region]
+                if IsRPTId(entry) and srcBarOf[entry] and srcBarOf[entry] ~= barId then
                     -- Bar move only: per-spell settings live in the family
                     -- stores now and travel with the id -- nothing to clear.
                 else
-                    sd.assignedSpells[wid] = ident
+                    sd.assignedSpells[wid] = entry
                     wid = wid + 1
                 end
             end
@@ -396,24 +396,24 @@ local function ApplyRPT(specProfiles, sourceSpecKey, targetSpecKey)
         end
         if not sd.assignedSpells then sd.assignedSpells = {} end
         local present = {}
-        for _, ident in ipairs(sd.assignedSpells) do
-            present[ident] = true
+        for _, entry in ipairs(sd.assignedSpells) do
+            present[entry] = true
         end
         local durs = payload.durations
-        for _, ident in ipairs(payload.ids) do
-            if durs and durs[ident] ~= nil then
+        for _, entry in ipairs(payload.ids) do
+            if durs and durs[entry] ~= nil then
                 -- Buff preset: add only if absent from EVERY buffs-family bar of the
                 -- target, and always pair the duration so it renders.
-                if not present[ident] and not tgtBuffPresent[ident] then
-                    sd.assignedSpells[#sd.assignedSpells + 1] = ident
-                    present[ident] = true
-                    tgtBuffPresent[ident] = true
+                if not present[entry] and not tgtBuffPresent[entry] then
+                    sd.assignedSpells[#sd.assignedSpells + 1] = entry
+                    present[entry] = true
+                    tgtBuffPresent[entry] = true
                     sd.spellDurations = sd.spellDurations or {}
-                    sd.spellDurations[ident] = sd.spellDurations[ident] or durs[ident]
+                    sd.spellDurations[entry] = sd.spellDurations[entry] or durs[entry]
                 end
-            elseif not present[ident] then
-                sd.assignedSpells[#sd.assignedSpells + 1] = ident
-                present[ident] = true
+            elseif not present[entry] then
+                sd.assignedSpells[#sd.assignedSpells + 1] = entry
+                present[entry] = true
             end
         end
     end
@@ -428,8 +428,8 @@ local function ApplyRPT(specProfiles, sourceSpecKey, targetSpecKey)
                 tgt = {}
                 tgtProf.spellSettingsCD = tgt
             end
-            for ident, s in pairs(srcSettings.cd) do
-                tgt[ident] = DeepCopy(s)
+            for entry, s in pairs(srcSettings.cd) do
+                tgt[entry] = DeepCopy(s)
             end
         end
         if srcSettings.buff then
@@ -438,8 +438,8 @@ local function ApplyRPT(specProfiles, sourceSpecKey, targetSpecKey)
                 tgt = {}
                 tgtProf.spellSettingsBuff = tgt
             end
-            for ident, s in pairs(srcSettings.buff) do
-                if tgt[ident] == nil then tgt[ident] = DeepCopy(s) end
+            for entry, s in pairs(srcSettings.buff) do
+                if tgt[entry] == nil then tgt[entry] = DeepCopy(s) end
             end
         end
         -- Sync REPLACES entry tables (fresh copies): retire memoized

@@ -140,7 +140,7 @@ do
     -- The primary-id check matters: a user who manually adds one specific
     -- variant's item id gets that literal item, never the dynamic display.
     -- Nothing owned anywhere in the chain falls back to the primary item at
-    -- count 0, so the icon keeps its slot (greyed) instead of vanishing.
+    -- count 0, so the icon keeps its slot (grayed) instead of vanishing.
     function PotSwap.Ensure(frame)
         local preset = frame._presetData
         if not (preset and preset.displayOrder and frame._presetItemID == preset.itemID) then return nil end
@@ -154,27 +154,27 @@ do
         end
         frame._potResolveGen, frame._potResolveSwap, frame._potResolveOrder = PotSwap.gen, swap, orderStr
         local chain = PotSwap.Chain(preset, frame._presetItemID)
-        local ident, count
+        local id, count
         for index = 1, #chain do
             local c = C_Item.GetItemCount(chain[index], false, true) or 0
             if c > 0 then
-                ident, count = chain[index], c
+                id, count = chain[index], c
                 break
             end
         end
-        if not ident then
-            ident, count = preset.itemID, 0
+        if not id then
+            id, count = preset.itemID, 0
         end
         frame._displayCount = count
-        if frame._displayItemID ~= ident then
-            frame._displayItemID = ident
+        if frame._displayItemID ~= id then
+            frame._displayItemID = id
             -- preset.icon is PICKER-ONLY art (the current-tier pot): every resolved
             -- variant, the primary included, paints its own item art so the icon
             -- always matches the counted/tooltipped variant.
-            local iconTex = (C_Item.GetItemIconByID and C_Item.GetItemIconByID(ident)) or preset.icon
+            local iconTex = (C_Item.GetItemIconByID and C_Item.GetItemIconByID(id)) or preset.icon
             if frame._tex then frame._tex:SetTexture(iconTex) end
         end
-        return ident
+        return id
     end
 end
 -- FakeActive (cooldown-state poll + cast-trigger mapping) reads the chain for a
@@ -359,9 +359,9 @@ end
 --
 --  The setting is implemented as a hooksecurefunc on the cooldown's
 --  SetSwipeColor (see DecorateFrame), which reaches BLIZZARD-owned CDM icons
---  only: Blizzard repaints their swipe colour as the cooldown state changes, so
+--  only: Blizzard repaints their swipe color as the cooldown state changes, so
 --  the hook gets a chance to alpha-0 it. Preset frames (racials and user-added
---  custom spells) are painted by US -- swipe colour is written once at decorate
+--  custom spells) are painted by US -- swipe color is written once at decorate
 --  time and only GEOMETRY is driven afterwards -- so the hook never fires for
 --  them and the GCD swipe stayed full alpha while the rest of the bar
 --  suppressed it. EVERY place that drives a preset frame's SPELL cooldown must
@@ -411,7 +411,7 @@ local function ApplyPresetGCDSwipe(frame, spellRef, cdInfo, barId)
     -- appearance refresh repaints the swipe from bar data and would otherwise
     -- un-hide it until the next state change. The restore arm fires on the
     -- falling edge alone, so a frame we never suppressed keeps its own paint
-    -- and nothing else is fought for ownership of the colour.
+    -- and nothing else is fought for ownership of the color.
     local fd = FD(frame)
     if hide then
         frame._gcdSwipeHidden = true
@@ -442,14 +442,14 @@ local _pcAllSettled = false
 local function ProcessPresetCooldowns()
     _presetCdDirty = false
     local anyUnsettled = false
-    local nowTime = GetTime()
+    local now = GetTime()
     -- 5s full sweep: reads every spell-preset frame regardless of arms --
     -- the self-heal net for any missed arm edge (worst staleness = 5s,
     -- once). Between sweeps, ready un-armed frames are skipped entirely.
     local fullSweep
-    if nowTime >= (mod._pcFullNext or 0) then
+    if now >= (mod._pcFullNext or 0) then
         fullSweep = true
-        mod._pcFullNext = nowTime + 5
+        mod._pcFullNext = now + 5
     end
     -- Iterate the LIVE set (shown drain-relevant frames only), not the
     -- session-cumulative _presetFrames reuse map -- see _RegisterPresetLive. The
@@ -590,7 +590,7 @@ local function ProcessPresetCooldowns()
             elseif
                 frame._isItemPresetFrame
                 and frame._presetItemID
-                and nowTime >= _encounterResetUntil
+                and now >= _encounterResetUntil
                 -- Item read-skip (probe-proven capture #12: the item branch was the
                 -- drain's entire remaining cost): a READY, un-armed, un-desaturated item
                 -- frame cannot change state -- loot/bag edges arm it, lockout/desat keep
@@ -602,7 +602,7 @@ local function ProcessPresetCooldowns()
                     or frame._countArm ~= false
                     or frame._inCombatLockout
                     or frame._lastDesat
-                    or (frame._cdStart and frame._cdDur and nowTime < frame._cdStart + frame._cdDur)
+                    or (frame._cdStart and frame._cdDur and now < frame._cdStart + frame._cdDur)
                 )
             then
                 -- Pot presets: re-resolve the display variant (generation-gated,
@@ -686,14 +686,14 @@ local function ProcessPresetCooldowns()
                         frame._cdStart = start
                         frame._cdDur = dur
                     elseif
-                        not (frame._cdStart and frame._cdDur and (nowTime < frame._cdStart + frame._cdDur))
+                        not (frame._cdStart and frame._cdDur and (now < frame._cdStart + frame._cdDur))
                     then
                         frame._cooldown:Clear()
                         frame._cdStart = nil
                         frame._cdDur = nil
                     end
                 end
-                local itemOnCD = frame._cdStart and frame._cdDur and (nowTime < frame._cdStart + frame._cdDur)
+                local itemOnCD = frame._cdStart and frame._cdDur and (now < frame._cdStart + frame._cdDur)
                 if itemOnCD or frame._inCombatLockout then anyUnsettled = true end
                 local sum
                 if dispID then
@@ -1094,10 +1094,10 @@ _customBuffFrame:SetScript("OnUpdate", function(self)
         self:Hide()
         return
     end
-    local nowTime = GetTime()
-    if nowTime - _lastCustomBuffTime < CUSTOM_BUFF_THROTTLE then return end
+    local now = GetTime()
+    if now - _lastCustomBuffTime < CUSTOM_BUFF_THROTTLE then return end
     _customBuffDirty = false
-    _lastCustomBuffTime = nowTime
+    _lastCustomBuffTime = now
     if mod.UpdateCustomBuffBars then mod.UpdateCustomBuffBars() end
 end)
 

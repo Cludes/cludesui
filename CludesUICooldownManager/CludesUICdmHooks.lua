@@ -467,21 +467,21 @@ do
             fc._missingLow = nil
             return false
         end
-        local leftX = (exp - GetTime()) / rate
-        if leftX <= seconds then
+        local remaining = (exp - GetTime()) / rate
+        if remaining <= seconds then
             -- Showing. Re-check once this aura would have ended: refreshed, it
             -- hides again; gone, Blizzard's hide edge has the last word (an
             -- expired one never re-arms).
             fc._missingLow = seconds
-            if leftX > 0 then
-                Arm(widget, fc, exp, leftX * rate + 0.2)
+            if remaining > 0 then
+                Arm(widget, fc, exp, remaining * rate + 0.2)
             else
                 DisarmMissing(fc)
             end
             return true
         end
         fc._missingLow = nil
-        Arm(widget, fc, exp, (leftX - seconds) * rate)
+        Arm(widget, fc, exp, (remaining - seconds) * rate)
         return false
     end
 

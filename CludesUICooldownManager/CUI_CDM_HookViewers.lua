@@ -76,10 +76,10 @@ local function ProcessReanchorQueue(self)
         self:Hide()
         return
     end
-    local nowTime = GetTime()
-    if nowTime - _lastReanchorTime < REANCHOR_THROTTLE then return end
+    local now = GetTime()
+    if now - _lastReanchorTime < REANCHOR_THROTTLE then return end
     needsReanchor = false
-    _lastReanchorTime = nowTime
+    _lastReanchorTime = now
     CollectAndReanchor()
     -- WoW Forever: the anti-clip glow draws the icons this placed.
     if mod.CDM_AntiClipPlaced then mod.CDM_AntiClipPlaced() end
@@ -356,8 +356,8 @@ function mod.SetupViewerHooks()
                 end
                 local boxHolder = cdmBarFrames[barId]
                 if relativeTo == boxHolder then return end
-                local hostFrame = viewerFrame:GetParent()
-                if not issecretvalue(hostFrame) and hostFrame == BottomManagedFrameContainer then
+                local parent = viewerFrame:GetParent()
+                if not issecretvalue(parent) and parent == BottomManagedFrameContainer then
                     MatchViewerToBar()
                     return
                 end
@@ -383,9 +383,9 @@ function mod.SetupViewerHooks()
     local DIRECT_REANCHOR_GUARD = 0.05
     local function DirectBuffReanchor()
         -- The shared RefreshLayout hook restores anchors before this throttle.
-        local nowTime = GetTime()
-        if nowTime - _lastDirectReanchor < DIRECT_REANCHOR_GUARD then return end
-        _lastDirectReanchor = nowTime
+        local now = GetTime()
+        if now - _lastDirectReanchor < DIRECT_REANCHOR_GUARD then return end
+        _lastDirectReanchor = now
         CollectAndReanchor()
         if mod.CDM_AntiClipPlaced then mod.CDM_AntiClipPlaced() end
     end
@@ -543,7 +543,7 @@ function mod.SetupViewerHooks()
                                 -- Always Show Buffs is off, desaturation is ignored
                                 -- (no inactive icons should be visible anyway).
                                 -- Placeholder icons (and any inactive buff) are
-                                -- greyed when this bar's Always Show Buffs +
+                                -- grayed when this bar's Always Show Buffs +
                                 -- Desaturate Off CD are on. Per-bar now -- not a
                                 -- global. Active real auras stay full color.
                                 if
@@ -623,23 +623,23 @@ function mod.SetupViewerHooks()
                                     -- each pass, matching the primary glowOverlay (+16).
                                     frameData.buffGlowOverlay:SetFrameLevel(widget:GetFrameLevel() + 16)
                                     if not frameData.buffGlowActive then
-                                        local cr, cg, callback
+                                        local cr, cg, cb
                                         if edge.buffGlowMode == "custom" then
-                                            cr, cg, callback = edge.buffGlowR, edge.buffGlowG, edge.buffGlowB
+                                            cr, cg, cb = edge.buffGlowR, edge.buffGlowG, edge.buffGlowB
                                         end
                                         local classColor = edge.buffGlowMode == "class"
                                         if frameData._bgColor == "class" then
                                             classColor = true
                                         elseif frameData._bgColor == "custom" then
                                             classColor = false
-                                            cr, cg, callback =
+                                            cr, cg, cb =
                                                 frameData._bgR or cr,
                                                 frameData._bgG or cg,
-                                                frameData._bgB or callback
+                                                frameData._bgB or cb
                                         end
                                         if classColor then
                                             local classColor = CUI.GetClassColor(CUI._playerClass)
-                                            cr, cg, callback = classColor.r, classColor.g, classColor.b
+                                            cr, cg, cb = classColor.r, classColor.g, classColor.b
                                         end
                                         frameData.buffGlowOverlay:SetAlpha(1)
                                         mod.StartNativeGlow(
@@ -647,7 +647,7 @@ function mod.SetupViewerHooks()
                                             effGlowType,
                                             cr,
                                             cg,
-                                            callback,
+                                            cb,
                                             {
                                                 N = edge.buffGlowLines or 8,
                                                 th = edge.buffGlowThickness or 2,
@@ -832,7 +832,7 @@ function mod.SetupViewerHooks()
                                 -- the hook's idempotence check then believes the glow
                                 -- is still running and never restarts it, leaving the
                                 -- icon dark for the rest of the session. Re-assert from
-                                -- the same swipe colour the hook reads so both edges
+                                -- the same swipe color the hook reads so both edges
                                 -- self-heal within a tick.
                                 if
                                     frameData
@@ -877,7 +877,7 @@ function mod.SetupViewerHooks()
                                         -- Active, but no glow is actually running
                                         -- on the overlay. Drop any orphaned flag
                                         -- so ApplyActiveOverlays really restarts,
-                                        -- then let it re-resolve style + colour.
+                                        -- then let it re-resolve style + color.
                                         frameData._activeGlowOn = false
                                         local ssA = mod._ResolveCdmSS(widget)
                                         if ssA and (tonumber(ssA.activeGlow) or 0) > 0 then

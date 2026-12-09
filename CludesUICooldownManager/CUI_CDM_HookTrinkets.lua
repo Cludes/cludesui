@@ -277,10 +277,10 @@ mod.UpdateTrinketFrame = SyncTrinketFrame
 
 -- Keep Colored (On CD) for PRESET frames (trinket slots, racials, potions and
 -- user-injected custom spells). Those never run Blizzard's cooldown desaturation
--- -- the Fake-Active engine greys them itself (UpdateTrinketCooldown below and
+-- -- the Fake-Active engine grays them itself (UpdateTrinketCooldown below and
 -- ApplySpellDesaturation further down), so there's no SetDesaturated call for the
 -- per-spell hook in DecorateFrame to ride; they read the setting from their own
--- cas entry instead, at the two points where they'd grey the icon. Zero-cost
+-- cas entry instead, at the two points where they'd gray the icon. Zero-cost
 -- when unused: the session gate is checked first (flipped by AddUserRule during the Fake-Active rebuild, so it survives /reload).
 local function PresetKeepsColor(frame)
     if not mod._cdmAnyNoDesatOnCD then return false end
@@ -585,13 +585,13 @@ do
                         -- here again once that glow ends (ns.CdGlowKick).
                         if not fd._cdStateGlowOn then
                             local style = mod.CdReadyGlowStyle(glow2, ss2)
-                            local cr, cg, callback = mod.CdReadyGlowColor(style, ss2)
+                            local cr, cg, cb = mod.CdReadyGlowColor(style, ss2)
                             fd._cdStateGlowOn = mod.StartCdGlow(
                                 fd,
                                 style,
                                 cr,
                                 cg,
-                                callback,
+                                cb,
                                 mod.CdReadyGlowAlpha(ss2)
                             ) ~= nil
                         end

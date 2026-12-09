@@ -360,11 +360,11 @@ local COOLDOWN_TEXT_POINTS = {
     right = { "LEFT", "RIGHT", "LEFT" },
 }
 
-function ns.AnchorCooldownText(textValue, ownerFrame, position, posX, posY)
+function ns.AnchorCooldownText(text, ownerFrame, position, posX, posY)
     local pointList = COOLDOWN_TEXT_POINTS[position] or COOLDOWN_TEXT_POINTS.center
-    textValue:ClearAllPoints()
-    textValue:SetPoint(pointList[1], ownerFrame, pointList[2], posX or 0, posY or 0)
-    textValue:SetJustifyH(pointList[3])
+    text:ClearAllPoints()
+    text:SetPoint(pointList[1], ownerFrame, pointList[2], posX or 0, posY or 0)
+    text:SetJustifyH(pointList[3])
 end
 
 -- Does this bar show Duration Text? The options row treats the key as ON
@@ -392,7 +392,7 @@ end
 -- The overlay (CludesUICdmFakeActive.lua) runs its own Cooldown widget whose
 -- number would otherwise use Blizzard's default font. Mirrors the Duration Text
 -- styling the real icon gets in RefreshCDMIconAppearance: font, size
--- (scale-compensated), colour, position, offset, show/hide. ssb is the resolved
+-- (scale-compensated), color, position, offset, show/hide. ssb is the resolved
 -- per-icon settings, falling back to the bar's (nil is fine). Call AFTER
 -- SetCooldown so Blizzard's countdown FontString exists.
 function ns.StyleOverlayCooldownText(origCooldown, barInfo, shapeBorder, iconScale)
@@ -449,7 +449,7 @@ do
     -- it manages (the all-off case is one weak-table read). Weak keys: pooled frames drop out on their own. State lives HERE, never on the frames (many are Blizzard-owned).
     local attached = setmetatable({}, { __mode = "k" })
 
-    local function BuildFormatter(seconds, dec, colour, red, green, blue)
+    local function BuildFormatter(seconds, dec, useColor, red, green, blue)
         if
             not (C_StringUtil and C_StringUtil.CreateNumericRuleFormatter and Enum.NumericRuleFormatRounding)
         then
@@ -458,7 +458,7 @@ do
         local Up = Enum.NumericRuleFormatRounding.Up
         local Nearest = Enum.NumericRuleFormatRounding.Nearest
         local function Wrap(fmt)
-            if not colour then return fmt end
+            if not useColor then return fmt end
             return CreateColor(red, green, blue, 1):WrapTextInColorCode(fmt)
         end
         local pointList = {}
@@ -507,10 +507,10 @@ do
         if seconds <= 0 then return nil end
         if seconds > 59 then seconds = 59 end
         local dec = spellSettings.thresholdDecimals == true
-        local colour = spellSettings.thresholdColorEnabled == true
-        if not (dec or colour) then return nil end
+        local useColor = spellSettings.thresholdColorEnabled == true
+        if not (dec or useColor) then return nil end
         local red, green, blue = 1, 0.2, 0.2
-        if colour then
+        if useColor then
             red = spellSettings.thresholdColorR or 1
             green = spellSettings.thresholdColorG or 0.2
             blue = spellSettings.thresholdColorB or 0.2
@@ -519,7 +519,7 @@ do
             "%d|%s|%s",
             seconds,
             dec and "1" or "0",
-            colour and string.format("%.3f,%.3f,%.3f", red, green, blue) or "0"
+            useColor and string.format("%.3f,%.3f,%.3f", red, green, blue) or "0"
         )
         local frame = formatters[sig]
         if frame == nil and not unsupported then
@@ -528,7 +528,7 @@ do
                 formatters = {}
                 formatterCount = 0
             end
-            frame = BuildFormatter(seconds, dec, colour, red, green, blue)
+            frame = BuildFormatter(seconds, dec, useColor, red, green, blue)
             if frame then
                 formatters[sig] = frame
                 formatterCount = formatterCount + 1
@@ -744,7 +744,7 @@ local function RefreshCDMIconAppearance(barId)
                 if shapeBorder and shapeBorder.buffGlowStackEnabled then
                     -- Default 2 when the toggle is on before the input was ever
                     -- touched (matches the input's displayed default). A missing
-                    -- operator keeps the original at-least behaviour.
+                    -- operator keeps the original at-least behavior.
                     nThreshold = tonumber(shapeBorder.buffGlowStackThreshold) or 2
                     if nThreshold < 1 then nThreshold = nil end
                     nOperator = shapeBorder.buffGlowStackOperator or "gte"
@@ -1177,13 +1177,13 @@ local function RefreshCDMIconAppearance(barId)
                             end
                             if usable == true then
                                 local style = ns.CdReadyGlowStyle(glow, spellSettings)
-                                local cr, cg, callback = ns.CdReadyGlowColor(style, spellSettings)
+                                local cr, cg, cb = ns.CdReadyGlowColor(style, spellSettings)
                                 iconData._cdStateGlowOn = ns.StartCdGlow(
                                     iconData,
                                     style,
                                     cr,
                                     cg,
-                                    callback,
+                                    cb,
                                     ns.CdReadyGlowAlpha(spellSettings)
                                 ) ~= nil
                             end
@@ -1337,13 +1337,13 @@ local function RefreshCDMIconAppearance(barId)
                                 end
                                 if usable == true and iconData then
                                     local style = ns.CdReadyGlowStyle(csGlow, csSs)
-                                    local cr, cg, callback = ns.CdReadyGlowColor(style, csSs)
+                                    local cr, cg, cb = ns.CdReadyGlowColor(style, csSs)
                                     iconData._cdStateGlowOn = ns.StartCdGlow(
                                         iconData,
                                         style,
                                         cr,
                                         cg,
-                                        callback,
+                                        cb,
                                         ns.CdReadyGlowAlpha(csSs)
                                     ) ~= nil
                                 end

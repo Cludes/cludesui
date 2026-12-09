@@ -290,7 +290,7 @@ function mod.RefreshGlowCombatGate()
     if enabled then mod._cdmGlowGateEverOn = true end
 end
 
-StartNativeGlow = function(overlayFrame, style, cr, cg, callback, options)
+StartNativeGlow = function(overlayFrame, style, cr, cg, cb, options)
     if not overlayFrame then return end
     local styleIdx = tonumber(style) or 1
     if styleIdx < 1 or styleIdx > #GLOW_STYLES then styleIdx = 1 end
@@ -300,7 +300,7 @@ StartNativeGlow = function(overlayFrame, style, cr, cg, callback, options)
 
     -- Threshold glows pass the owning icon and its size explicitly so every
     -- style sizes exactly like the normal buff-glow path.
-    local hostFrame = (options and options.owner) or overlayFrame:GetParent()
+    local parent = (options and options.owner) or overlayFrame:GetParent()
 
     -- Show Glows Only in Combat. Recorded only once the gate has ever been on
     -- this session, so a session that never switches it on pays one boolean
@@ -310,7 +310,7 @@ StartNativeGlow = function(overlayFrame, style, cr, cg, callback, options)
     -- Glows already lit at the very first enable of a session have no record
     -- until their own next edge; the option setter re-issues the bar and buff
     -- glows right away and everything is exact from the next login.
-    -- Stored verbatim, pre-defaulting, so a nil colour stays nil. The owner and
+    -- Stored verbatim, pre-defaulting, so a nil color stays nil. The owner and
     -- its resolved spellID ride along so the replay can tell a record that is
     -- still current from one whose pooled icon has since been handed a
     -- different spell (fc.spellID is our cached plain identity, never secret).
@@ -325,9 +325,9 @@ StartNativeGlow = function(overlayFrame, style, cr, cg, callback, options)
             rec = {}
             mod._cdmGlowRec[overlayFrame] = rec
         end
-        local ownerFC = hostFrame and _ecmeFC[hostFrame]
-        rec.style, rec.r, rec.g, rec.b, rec.opts = styleIdx, cr, cg, callback, options
-        rec.owner, rec.sid = hostFrame, ownerFC and ownerFC.spellID or nil
+        local ownerFC = parent and _ecmeFC[parent]
+        rec.style, rec.r, rec.g, rec.b, rec.opts = styleIdx, cr, cg, cb, options
+        rec.owner, rec.sid = parent, ownerFC and ownerFC.spellID or nil
         rec.active = true
         -- Suppressed overlays keep _glowActive = true: the buff ticker's
         -- active-glow integrity pass and the preset cd-state re-assert restart
@@ -342,22 +342,22 @@ StartNativeGlow = function(overlayFrame, style, cr, cg, callback, options)
         rec.suppressed = false
     end
 
-    if not hostFrame then return end
-    local pW = (options and options.width) or hostFrame:GetWidth()
-    local pH = (options and options.height) or hostFrame:GetHeight()
+    if not parent then return end
+    local pW = (options and options.width) or parent:GetWidth()
+    local pH = (options and options.height) or parent:GetHeight()
     if pW < 5 then pW = 36 end
     if pH < 5 then pH = 36 end
     local noColor = (cr == nil)
     if noColor then
-        cr, cg, callback = 1.0, 0.788, 0.137
+        cr, cg, cb = 1.0, 0.788, 0.137
     end
     cr = cr or 1
     cg = cg or 1
-    callback = callback or 1
+    cb = cb or 1
 
     if record.shapeGlow then
         -- CDM-specific: read shape mask/border from the icon frame
-        local iconTex = hostFrame
+        local iconTex = parent
         local ifc2 = _ecmeFC[iconTex]
         local shape = (ifc2 and ifc2.shapeApplied) and (ifc2 and ifc2.shapeName) or nil
         local shapeMask = ifc2 and ifc2.shapeMask
@@ -371,7 +371,7 @@ StartNativeGlow = function(overlayFrame, style, cr, cg, callback, options)
         end
         local maskPath = CDM_SHAPES.masks[shape]
         local borderPath = (not noShape) and CDM_SHAPES.borders[shape] or nil
-        _G_Glows.StartShapeGlow(overlayFrame, math.min(pW, pH), cr, cg, callback, 1.20, {
+        _G_Glows.StartShapeGlow(overlayFrame, math.min(pW, pH), cr, cg, cb, 1.20, {
             maskPath = maskPath,
             borderPath = borderPath,
             shapeMask = shapeMask,
@@ -399,7 +399,7 @@ StartNativeGlow = function(overlayFrame, style, cr, cg, callback, options)
                     options.bg.r or 0, options.bg.g or 0, options.bg.b or 0, options.bg.a or 1
             end
         else
-            local pfc = _ecmeFC[hostFrame]
+            local pfc = _ecmeFC[parent]
             local pbd = pfc and pfc.barKey and mod.GetBarData and mod.GetBarData(pfc.barKey)
             if pbd and mod.IsBarBuffFamily and mod.IsBarBuffFamily(pbd) then
                 -- pixelGlow* second: a buff bar that only ever held the old keys keeps
@@ -446,7 +446,7 @@ StartNativeGlow = function(overlayFrame, style, cr, cg, callback, options)
             lineLen,
             cr,
             cg,
-            callback,
+            cb,
             pW,
             pH,
             bgR,
@@ -455,30 +455,30 @@ StartNativeGlow = function(overlayFrame, style, cr, cg, callback, options)
             bgA
         )
     elseif record.buttonGlow then
-        _G_Glows.StartButtonGlow(overlayFrame, pW, cr, cg, callback, nil, pH)
+        _G_Glows.StartButtonGlow(overlayFrame, pW, cr, cg, cb, nil, pH)
     elseif record.autocast then
-        _G_Glows.StartAutoCastShine(overlayFrame, pW, cr, cg, callback, 1.0, pH)
+        _G_Glows.StartAutoCastShine(overlayFrame, pW, cr, cg, cb, 1.0, pH)
     elseif record.solidFill then
         -- Clip to the shape mask only while a custom shape is applied, decided as
         -- in the Shape branch above: a removed shape leaves its mask object on the
         -- icon (emptied and hidden), which must not clip the fill. Without one, a
         -- CDM icon under Blizzard Style clips to the rounded mask its own art
         -- carries (nil under Classic WoW UI, whose icons are square).
-        local ifc2 = _ecmeFC[hostFrame]
+        local ifc2 = _ecmeFC[parent]
         local shapeMask = (ifc2 and ifc2.shapeApplied and ifc2.shapeName) and ifc2.shapeMask or nil
-        if not shapeMask and ifc2 and mod.CdmBlizzIcons() then shapeMask = mod.CdmBlizzIconMask(hostFrame) end
+        if not shapeMask and ifc2 and mod.CdmBlizzIcons() then shapeMask = mod.CdmBlizzIconMask(parent) end
         _G_Glows.StartSolidFill(
             overlayFrame,
             noColor and 0 or cr,
             noColor and 0 or cg,
-            noColor and 0 or callback,
+            noColor and 0 or cb,
             { alpha = options and options.alpha, shapeMask = shapeMask }
         )
     else
         if noColor then
-            cr, cg, callback = nil, nil, nil
+            cr, cg, cb = nil, nil, nil
         end
-        _G_Glows.StartFlipBookGlow(overlayFrame, pW, record, cr, cg, callback, pH)
+        _G_Glows.StartFlipBookGlow(overlayFrame, pW, record, cr, cg, cb, pH)
     end
 
     -- Threshold gating: bound every texture the style just created with the
@@ -535,7 +535,7 @@ mod.StopNativeGlow = StopNativeGlow
 -- (fd._cdGlowOwed) so the edge that ends that glow lights this one at once
 -- (ns.CdGlowKick). Returns the overlay lit. alpha is the Blackout fill
 -- opacity (nil = opaque); the other styles take no opts at all.
-function mod.StartCdGlow(fd, style, cr, cg, callback, alpha)
+function mod.StartCdGlow(fd, style, cr, cg, cb, alpha)
     if not fd then return end
     local e = mod.GLOW_STYLES[style]
     local busy = fd._activeGlowOn or fd.procGlowActive or fd._faActiveGlow
@@ -566,7 +566,7 @@ function mod.StartCdGlow(fd, style, cr, cg, callback, alpha)
         end
     end
     if other and other._glowActive then StopNativeGlow(other) end
-    if overlayFrame then StartNativeGlow(overlayFrame, style, cr, cg, callback, options) end
+    if overlayFrame then StartNativeGlow(overlayFrame, style, cr, cg, cb, options) end
     return overlayFrame
 end
 
@@ -697,16 +697,16 @@ local function GetBarKeyForBlizzChild(widget)
     if (fc and fc.barKey) or widget._barKey then return (fc and fc.barKey) or widget._barKey, widget end
     local current = widget
     while current do
-        local hostFrame = current:GetParent()
-        if not hostFrame then return nil end
+        local parent = current:GetParent()
+        if not parent then return nil end
         -- Parent one of our CDM bar containers? (external cache or direct)
-        local pfc = _ecmeFC[hostFrame]
-        if (pfc and pfc.barKey) or hostFrame._barKey then
-            return (pfc and pfc.barKey) or hostFrame._barKey, current
+        local pfc = _ecmeFC[parent]
+        if (pfc and pfc.barKey) or parent._barKey then
+            return (pfc and pfc.barKey) or parent._barKey, current
         end
-        local name = hostFrame.GetName and hostFrame:GetName()
+        local name = parent.GetName and parent:GetName()
         if name and _blizzViewerToBarKey[name] then return _blizzViewerToBarKey[name], current end
-        current = hostFrame
+        current = parent
     end
     return nil
 end
@@ -811,7 +811,7 @@ end
 mod.ResolveGlowColor = ResolveGlowColor
 
 -- Show proc glow on one of our icons. Uses per-spell settings if available.
-local function ShowProcGlow(iconTex, cr, cg, callback)
+local function ShowProcGlow(iconTex, cr, cg, cb)
     if not iconTex then return end
     local frameData = _getFD(iconTex)
     local glow = frameData and frameData.glowOverlay or iconTex._glowOverlay
@@ -843,17 +843,17 @@ local function ShowProcGlow(iconTex, cr, cg, callback)
             -- Unified glow color takes priority over per-type settings
             local ur, ug, ub = ResolveGlowColor(ss)
             if ur then
-                cr, cg, callback = ur, ug, ub
+                cr, cg, cb = ur, ug, ub
             elseif ss.procGlowClassColor then
                 local _, classTok = UnitClass("player")
                 if classTok then
                     local classColor = RAID_CLASS_COLORS[classTok]
                     if classColor then
-                        cr, cg, callback = classColor.r, classColor.g, classColor.b
+                        cr, cg, cb = classColor.r, classColor.g, classColor.b
                     end
                 end
             elseif ss.procGlowR ~= nil then
-                cr, cg, callback = ss.procGlowR, ss.procGlowG or 0.788, ss.procGlowB or 0.137
+                cr, cg, cb = ss.procGlowR, ss.procGlowG or 0.788, ss.procGlowB or 0.137
             end
         end
     end
@@ -877,7 +877,7 @@ local function ShowProcGlow(iconTex, cr, cg, callback)
             frameData._cdStateGlowOn = false
         end
     end
-    StartNativeGlow(glow, style, cr, cg, callback)
+    StartNativeGlow(glow, style, cr, cg, cb)
     if frameData then frameData.procGlowActive = true end
 end
 

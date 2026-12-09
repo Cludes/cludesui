@@ -153,7 +153,7 @@ function mod.ReseedAssignedSpellsFromLiveIcons(cdUtilOnly)
             local nWalk = nLive + (tcHidden and #tcHidden or 0)
             if barSpells and (icons or nWalk > 0) then
                 if not barSpells.assignedSpells then barSpells.assignedSpells = {} end
-                -- Insert each missing spell right after its left neighbour in the live icon order
+                -- Insert each missing spell right after its left neighbor in the live icon order
                 -- (already Blizzard-layout order from CollectAndReanchor) instead of appending, so
                 -- the seeded list matches what the player sees and a re-talented cooldown returns
                 -- to its slot, not the tail. Presence is VARIANT-AWARE and the cursor is a
@@ -169,8 +169,8 @@ function mod.ReseedAssignedSpellsFromLiveIcons(cdUtilOnly)
                         iconTex = icons[walk]
                     else
                         iconTex = tcHidden[walk - nLive]
-                        -- A hidden frame has no on-screen neighbour, so place it beside its
-                        -- live neighbours in Blizzard's layout: after the nearest same-viewer
+                        -- A hidden frame has no on-screen neighbor, so place it beside its
+                        -- live neighbors in Blizzard's layout: after the nearest same-viewer
                         -- icon below its layoutIndex, else before the nearest one above, else
                         -- after the last live slot (the cursor as it stands).
                         local L, vf = iconTex.layoutIndex, iconTex.viewerFrame
@@ -480,7 +480,7 @@ function mod.ReconcileAssignedSpellDrops(barId)
     -- alone: a frame is absent mid-rebuild, and a set can lack a viewer-bound id.
     -- Both built on first need, once per pass.
     local nativeLive, nativeCats
-    local function NativeRowTracked(ident)
+    local function NativeRowTracked(entry)
         if nativeLive == nil then
             nativeLive = {}
             local icons = mod.cdmBarIcons
@@ -497,8 +497,8 @@ function mod.ReconcileAssignedSpellDrops(barId)
                 end
             end
         end
-        if nativeLive[ident] then return true end
-        local pr = mod.ItemPresetForKey(ident)
+        if nativeLive[entry] then return true end
+        local pr = mod.ItemPresetForKey(entry)
         local catalog = pr and pr.nativeCategory
         if not catalog then return true end
         if nativeCats == nil then
@@ -551,33 +551,33 @@ function mod.ReconcileAssignedSpellDrops(barId)
         end
     end
 
-    -- WoW Forever's full catalogue set and default-hidden set, built on first
-    -- need (see below). A catalogue it cannot read keeps the spell (fails open).
+    -- WoW Forever's full catalog set and default-hidden set, built on first
+    -- need (see below). A catalog it cannot read keeps the spell (fails open).
     local foreverListed, defaultHidden
-    local function DefaultHidden(ident)
+    local function DefaultHidden(entry)
         if not CUI.IS_FOREVER then return false end
         if defaultHidden == nil then defaultHidden = mod.CDMDefaultHiddenSet() or false end
-        return not defaultHidden or mod.CDMIsDefaultHidden(defaultHidden, ident)
+        return not defaultHidden or mod.CDMIsDefaultHidden(defaultHidden, entry)
     end
     local writeIndex = 1
     for readIdx = 1, #barSpells.assignedSpells do
-        local ident = barSpells.assignedSpells[readIdx]
+        local entry = barSpells.assignedSpells[readIdx]
         local keepSet = true
         -- A HOSTED buff is a real buff (never in the Essential/Utility
         -- viewer), so the "owned but not displayed -> drop" test below
         -- would wrongly delete it; always keep, like a custom spell ID/racial.
         if
-            type(ident) == "number"
-            and ident > 0
-            and not (custom and custom[ident])
-            and not (racials and racials[ident])
-            and not (cdurs and cdurs[ident])
-            and not (sdurs and sdurs[ident])
-            and not (groups and groups[ident])
-            and not (hosted and hosted[ident] and not (hostedMarkerFor and hostedMarkerFor[ident]))
+            type(entry) == "number"
+            and entry > 0
+            and not (custom and custom[entry])
+            and not (racials and racials[entry])
+            and not (cdurs and cdurs[entry])
+            and not (sdurs and sdurs[entry])
+            and not (groups and groups[entry])
+            and not (hosted and hosted[entry] and not (hostedMarkerFor and hostedMarkerFor[entry]))
             -- Drawn by an aura icon of ours (the WoW Forever Seals stand-in):
             -- user-added like a racial, never "owned but not displayed".
-            and not (mod.CDM_AuraIconKeeps and mod.CDM_AuraIconKeeps(ident))
+            and not (mod.CDM_AuraIconKeeps and mod.CDM_AuraIconKeeps(entry))
         then
             -- Plain Blizzard cooldown. Keep if still displayed OR if the
             -- player no longer HAS the spell (talented out): a talented-out
@@ -585,27 +585,27 @@ function mod.ReconcileAssignedSpellDrops(barId)
             -- when re-talented. Only a spell still OWNED but removed from
             -- Blizzard's CDM tracking (gone from the catalog too) is
             -- genuinely user-cleared -> drop.
-            local isShown = displayed[ident]
-                or displayed[NormalizeToBase(ident)]
-                or displayed[ResolveToLive(ident)]
-                or (displayedNames ~= nil and displayedNames[RankName(ident) or false] == true)
+            local isShown = displayed[entry]
+                or displayed[NormalizeToBase(entry)]
+                or displayed[ResolveToLive(entry)]
+                or (displayedNames ~= nil and displayedNames[RankName(entry) or false] == true)
             -- IsPlayerSpell is guarded (nil in some contexts): if
             -- unavailable, `have` is falsy so the spell is treated as
             -- untalented (kept unless the catalog says otherwise).
             local have = IsPlayerSpell
                 and (
-                    IsPlayerSpell(ident)
-                    or IsPlayerSpell(NormalizeToBase(ident))
-                    or IsPlayerSpell(ResolveToLive(ident))
+                    IsPlayerSpell(entry)
+                    or IsPlayerSpell(NormalizeToBase(entry))
+                    or IsPlayerSpell(ResolveToLive(entry))
                 )
             if isShown then
                 keepSet = true
             elseif
                 catalogKeys
                 and (
-                    catalogKeys[ident]
-                    or catalogKeys[NormalizeToBase(ident)]
-                    or catalogKeys[ResolveToLive(ident)]
+                    catalogKeys[entry]
+                    or catalogKeys[NormalizeToBase(entry)]
+                    or catalogKeys[ResolveToLive(entry)]
                 )
             then
                 -- Still tracked in Blizzard's catalog, just not displayed:
@@ -613,7 +613,7 @@ function mod.ReconcileAssignedSpellDrops(barId)
                 -- tracked cooldown is a talent override the player dropped.
                 -- Hold rank.
                 keepSet = true
-            elseif DefaultHidden(ident) then
+            elseif DefaultHidden(entry) then
                 -- WoW Forever: in Not Displayed by Blizzard's default, not by
                 -- the player: it holds its slot until displayed.
                 keepSet = true
@@ -627,7 +627,7 @@ function mod.ReconcileAssignedSpellDrops(barId)
                 -- LEAVE when removed from tracking -> drop.
                 keepSet = false
             elseif catalogKeys then
-                -- WoW Forever: the same, but only for an id its catalogue
+                -- WoW Forever: the same, but only for an id its catalog
                 -- lists (Not Displayed included). An id it does not list is
                 -- a spell this client cannot see (a retail layout's), so it
                 -- holds its place instead.
@@ -635,9 +635,9 @@ function mod.ReconcileAssignedSpellDrops(barId)
                 keepSet = not (
                     foreverListed
                     and (
-                        foreverListed[ident]
-                        or foreverListed[NormalizeToBase(ident)]
-                        or foreverListed[ResolveToLive(ident)]
+                        foreverListed[entry]
+                        or foreverListed[NormalizeToBase(entry)]
+                        or foreverListed[ResolveToLive(entry)]
                     )
                 )
             else
@@ -646,16 +646,16 @@ function mod.ReconcileAssignedSpellDrops(barId)
                 -- an untalented assignment.
                 keepSet = true
             end
-        elseif barSpells.nativeItems and barSpells.nativeItems[ident] and mod.IsItemPresetKey(ident) then
+        elseif barSpells.nativeItems and barSpells.nativeItems[entry] and mod.IsItemPresetKey(entry) then
             -- An entry the reseed listed for Blizzard's own item row: it goes
             -- once Blizzard no longer tracks the row (NativeRowTracked above).
-            if not NativeRowTracked(ident) then
+            if not NativeRowTracked(entry) then
                 keepSet = false
-                barSpells.nativeItems[ident] = nil
+                barSpells.nativeItems[entry] = nil
             end
         end
         if keepSet then
-            barSpells.assignedSpells[writeIndex] = ident
+            barSpells.assignedSpells[writeIndex] = entry
             writeIndex = writeIndex + 1
         end
     end
@@ -813,10 +813,10 @@ end
 -------------------------------------------------------------------------------
 
 -- Reject secret-tainted/non-positive numbers before they key a table or get compared.
-local function _IsUsableSpellId(ident)
-    if type(ident) ~= "number" then return false end
-    if issecretvalue and issecretvalue(ident) then return false end
-    return ident > 0 and ident == math.floor(ident)
+local function _IsUsableSpellId(entry)
+    if type(entry) ~= "number" then return false end
+    if issecretvalue and issecretvalue(entry) then return false end
+    return entry > 0 and entry == math.floor(entry)
 end
 
 -- Reads the ALREADY-BUILT display table, never the provider getters: those run
@@ -888,8 +888,8 @@ function mod.CDMBuildLiveCategorySetLookup(category)
     if not success or type(ids) ~= "table" then return nil end
     local lookup = {}
     for index = 1, #ids do
-        local ident = ids[index]
-        if _IsUsableSpellId(ident) then lookup[ident] = true end
+        local entry = ids[index]
+        if _IsUsableSpellId(entry) then lookup[entry] = true end
     end
     return lookup
 end
@@ -990,11 +990,11 @@ function mod.CDMEntryHiddenOrRemoved(cooldownId, combinedInfo, rawInfo, liveSetL
     return nil
 end
 
--- WoW Forever: every spell id Forever's Cooldown Manager catalogue lists, in
+-- WoW Forever: every spell id Forever's Cooldown Manager catalog lists, in
 -- any category, shown or Not Displayed, with base and live forms. A stored id
 -- outside it is a spell this client cannot see (a retail-only spell a retail
 -- layout carried in): the drop passes keep it and the options preview gives
--- it no slot. nil off Forever or while the catalogue is not readable (callers
+-- it no slot. nil off Forever or while the catalog is not readable (callers
 -- then keep everything). Read-only, drop-pass and options time only.
 function mod.CDMForeverListedSet()
     if not CUI.IS_FOREVER then return nil end
@@ -1031,12 +1031,12 @@ function mod.CDMForeverListedSet()
 end
 
 -- WoW Forever: which cooldown and utility entries are in Not Displayed only by
--- Forever's catalogue default (current category hidden and equal to the
+-- Forever's catalog default (current category hidden and equal to the
 -- default), keyed by spell id, base and live forms and rank name: true for
 -- those, false for every other cooldown entry, so a key two entries share never
 -- reads as default-hidden. Blizzard saves no category equal to its default, so
 -- an entry the player showed and hid again reads as default-hidden too. nil off
--- Forever or while the catalogue is not readable. Read with ns.CDMIsDefaultHidden.
+-- Forever or while the catalog is not readable. Read with ns.CDMIsDefaultHidden.
 function mod.CDMDefaultHiddenSet()
     if not CUI.IS_FOREVER then return nil end
     local prefs = _G.CooldownViewerSettings
@@ -1083,11 +1083,11 @@ end
 --- True when a stored spell id is a default-hidden entry of `set`
 --- (ns.CDMDefaultHiddenSet): by id, base or live form, by rank name only when
 --- no cooldown entry lists the id.
-function mod.CDMIsDefaultHidden(keySet, ident)
-    local val = keySet[ident]
-    if val == nil then val = keySet[mod.NormalizeToBase(ident)] end
-    if val == nil then val = keySet[mod.ResolveToLive(ident)] end
-    if val == nil and mod.CDMRankName then val = keySet[mod.CDMRankName(ident) or false] end
+function mod.CDMIsDefaultHidden(keySet, entry)
+    local val = keySet[entry]
+    if val == nil then val = keySet[mod.NormalizeToBase(entry)] end
+    if val == nil then val = keySet[mod.ResolveToLive(entry)] end
+    if val == nil and mod.CDMRankName then val = keySet[mod.CDMRankName(entry) or false] end
     return val == true
 end
 
@@ -1111,7 +1111,7 @@ end
 -------------------------------------------------------------------------------
 
 -- Buff-family present-set: every non-hidden, non-removed spellID/overrideSpellID/
--- linkedSpellIDs member currently catalogued under TrackedBuff/TrackedBar/GroupBuff,
+-- linkedSpellIDs member currently catalogd under TrackedBuff/TrackedBar/GroupBuff,
 -- plus SpecAgnosticTracked/EquipSlotTracked as a safety superset (membership there can
 -- only widen KEEP, never enable a new DROP), plus every live displayed buff-icon
 -- spellID. READ-only against the settings provider; nil (provider unhealthy, caller
@@ -1229,28 +1229,28 @@ function mod.ReconcileBuffFamilyDrops(barId)
     local hosted = barSpells.hostedBuffSpellIDs
 
     local dropped = false
-    -- WoW Forever's full catalogue set, built on first need (see below).
+    -- WoW Forever's full catalog set, built on first need (see below).
     local foreverListed
     local writeIndex = 1
     for readIdx = 1, #barSpells.assignedSpells do
-        local ident = barSpells.assignedSpells[readIdx]
+        local entry = barSpells.assignedSpells[readIdx]
         local keepSet = true
         if
-            type(ident) == "number"
-            and ident > 0
-            and not (custom and custom[ident])
-            and not (racials and racials[ident])
-            and not (cdurs and cdurs[ident])
-            and not (sdurs and sdurs[ident])
-            and not (groups and groups[ident])
-            and not (hosted and hosted[ident])
+            type(entry) == "number"
+            and entry > 0
+            and not (custom and custom[entry])
+            and not (racials and racials[entry])
+            and not (cdurs and cdurs[entry])
+            and not (sdurs and sdurs[entry])
+            and not (groups and groups[entry])
+            and not (hosted and hosted[entry])
         then
             -- Ledger closure: BFS over the persisted adjacency sets, seeded with the
             -- stored id AND its base/override forms (a stored base id whose live form
             -- was the one observed must still find its family).
-            local seedBase = mod.NormalizeToBase and mod.NormalizeToBase(ident) or ident
-            local seedLive = mod.ResolveToLive and mod.ResolveToLive(ident) or ident
-            local ledgerClosure = { [ident] = true, [seedBase] = true, [seedLive] = true }
+            local seedBase = mod.NormalizeToBase and mod.NormalizeToBase(entry) or entry
+            local seedLive = mod.ResolveToLive and mod.ResolveToLive(entry) or entry
+            local ledgerClosure = { [entry] = true, [seedBase] = true, [seedLive] = true }
             -- VOUCHED-ONLY (the June dual-tracked ban, reaffirmed 2026-08-13): the
             -- ledger must be able to TESTIFY about this id before absence may convict.
             -- A never-learned id (single-form buffs never enter the ledger; dual-
@@ -1259,7 +1259,7 @@ function mod.ReconcileBuffFamilyDrops(barId)
             -- accepted June tradeoff. Family-of-one drop semantics silently
             -- resurrected the Vengeance Meta data-loss class and are FORBIDDEN.
             local vouched = false
-            if ledger and (ledger[ident] or ledger[seedBase] or ledger[seedLive]) then vouched = true end
+            if ledger and (ledger[entry] or ledger[seedBase] or ledger[seedLive]) then vouched = true end
             if ledger then
                 local frontier, num = {}, 0
                 for s0 in pairs(ledgerClosure) do
@@ -1301,7 +1301,7 @@ function mod.ReconcileBuffFamilyDrops(barId)
                     break
                 end
             end
-            -- WoW Forever: a family its catalogue does not list at all (Not
+            -- WoW Forever: a family its catalog does not list at all (Not
             -- Displayed included) is a buff this client cannot see (a retail
             -- layout's): it holds its place instead.
             local unseen = false
@@ -1323,7 +1323,7 @@ function mod.ReconcileBuffFamilyDrops(barId)
             end
         end
         if keepSet then
-            barSpells.assignedSpells[writeIndex] = ident
+            barSpells.assignedSpells[writeIndex] = entry
             writeIndex = writeIndex + 1
         end
     end
@@ -1369,18 +1369,18 @@ function mod.RepopulateFromBlizzard(fromRequest)
     end
 
     -- A spell ID is "user-added" (preserved across repopulate) if it's a negative preset marker, a custom spell ID added via the picker, or a racial belonging to this character.
-    local function IsUserAdded(barSpells, ident)
-        if type(ident) ~= "number" or ident == 0 then return false end
-        if ident < 0 then return true end
-        if barSpells.customSpellIDs and barSpells.customSpellIDs[ident] then return true end
-        if _myRacialsSet and _myRacialsSet[ident] and not racialMoves then return true end
+    local function IsUserAdded(barSpells, entry)
+        if type(entry) ~= "number" or entry == 0 then return false end
+        if entry < 0 then return true end
+        if barSpells.customSpellIDs and barSpells.customSpellIDs[entry] then return true end
+        if _myRacialsSet and _myRacialsSet[entry] and not racialMoves then return true end
         -- Drawn by an aura icon of ours (the WoW Forever Seals stand-in): no
         -- Blizzard frame would bring it back.
-        if mod.CDM_AuraIconKeeps and mod.CDM_AuraIconKeeps(ident) then return true end
+        if mod.CDM_AuraIconKeeps and mod.CDM_AuraIconKeeps(entry) then return true end
         -- A positive id carrying a stored duration is one of OUR injected preset/custom buffs
         -- (Bloodlust/Heroism, potions, Time Spiral, custom buff IDs). Blizzard-tracked buffs are
         -- never written into assignedSpells with a duration, so this can only be a user-added entry -- preserve it. Presets predate the customSpellIDs flag, so the flag alone is not enough.
-        if barSpells.spellDurations and (barSpells.spellDurations[ident] or 0) > 0 then return true end
+        if barSpells.spellDurations and (barSpells.spellDurations[entry] or 0) > 0 then return true end
         return false
     end
 
@@ -1389,9 +1389,9 @@ function mod.RepopulateFromBlizzard(fromRequest)
         if type(entries) ~= "table" then return end
         local writeIndex = 1
         for readIdx = 1, #entries do
-            local ident = entries[readIdx]
-            if IsUserAdded(barSpells, ident) then
-                entries[writeIndex] = ident
+            local entry = entries[readIdx]
+            if IsUserAdded(barSpells, entry) then
+                entries[writeIndex] = entry
                 writeIndex = writeIndex + 1
             end
         end
@@ -1403,8 +1403,8 @@ function mod.RepopulateFromBlizzard(fromRequest)
     -- Filter a set in place (keys = spell IDs): drop keys that aren't user-added.
     local function FilterSetPreservingUserAdded(barSpells, keySet)
         if type(keySet) ~= "table" then return end
-        for ident in pairs(keySet) do
-            if not IsUserAdded(barSpells, ident) then keySet[ident] = nil end
+        for entry in pairs(keySet) do
+            if not IsUserAdded(barSpells, entry) then keySet[entry] = nil end
         end
     end
 
@@ -1500,12 +1500,12 @@ end
 local function LiveSpecID()
     local index = C_SpecializationInfo.GetSpecialization()
     if not index or index == 0 then return nil end
-    local ident = C_SpecializationInfo.GetSpecializationInfo(index)
-    if not ident or ident == 0 then return nil end
-    return ident
+    local specID = C_SpecializationInfo.GetSpecializationInfo(index)
+    if not specID or specID == 0 then return nil end
+    return specID
 end
 
-local function IsSpecID(ident) return type(ident) == "number" and ident > 0 and ident == math.floor(ident) end
+local function IsSpecID(specID) return type(specID) == "number" and specID > 0 and specID == math.floor(specID) end
 
 -- specIDs: nil = every spec of the player's class, or one spec ID, or a list of them.
 -- Returns true once queued, false when nothing valid was given.
@@ -1516,14 +1516,14 @@ function CUI.RequestCDMRepopulate(specIDs)
         local _, _, classID = UnitClass("player")
         local total = classID and C_SpecializationInfo.GetNumSpecializationsForClassID(classID) or 0
         for index = 1, total do
-            local ident = GetSpecializationInfoForClassID(classID, index)
-            if IsSpecID(ident) then ids[#ids + 1] = ident end
+            local specID = GetSpecializationInfoForClassID(classID, index)
+            if IsSpecID(specID) then ids[#ids + 1] = specID end
         end
     elseif IsSpecID(specIDs) then
         ids[1] = specIDs
     elseif type(specIDs) == "table" then
-        for _, ident in ipairs(specIDs) do
-            if IsSpecID(ident) then ids[#ids + 1] = ident end
+        for _, specID in ipairs(specIDs) do
+            if IsSpecID(specID) then ids[#ids + 1] = specID end
         end
     end
     if #ids == 0 then return false end
@@ -1536,9 +1536,9 @@ function CUI.RequestCDMRepopulate(specIDs)
     -- in for this one.
     local finished = CludesUIDB.cdmRepopulateDone
     local runs = finished and finished[characterKey]
-    for _, ident in ipairs(ids) do
-        mine[ident] = true
-        if runs then runs[ident] = nil end
+    for _, specID in ipairs(ids) do
+        mine[specID] = true
+        if runs then runs[specID] = nil end
     end
     if runs and not next(runs) then finished[characterKey] = nil end
     if finished and not next(finished) then CludesUIDB.cdmRepopulateDone = nil end
@@ -1572,8 +1572,8 @@ function mod.RunQueuedRepopulate()
     local characterKey = mod.GetCharKey()
     local mine = waiting[characterKey]
     if not mine then return end
-    local ident = LiveSpecID()
-    if not ident or not mine[ident] then return end
+    local specID = LiveSpecID()
+    if not specID or not mine[specID] then return end
     if not mod._cdmDataLoaded then
         mod._repopAwaitsLayouts = true
         return
@@ -1583,7 +1583,7 @@ function mod.RunQueuedRepopulate()
         return
     end
     -- Taken off the queue before it runs, so a failure can never repeat it.
-    mine[ident] = nil
+    mine[specID] = nil
     if not next(mine) then waiting[characterKey] = nil end
     if not next(waiting) then CludesUIDB.cdmRepopulatePending = nil end
     -- Recorded only once the run finished (GetCDMRepopulateStatus).
@@ -1592,7 +1592,7 @@ function mod.RunQueuedRepopulate()
         CludesUIDB.cdmRepopulateDone = finished
         local runs = finished[characterKey] or {}
         finished[characterKey] = runs
-        runs[ident] = { time = time(), layoutID = mod.GetActiveCDMLayoutID() }
+        runs[specID] = { time = time(), layoutID = mod.GetActiveCDMLayoutID() }
     end
 end
 

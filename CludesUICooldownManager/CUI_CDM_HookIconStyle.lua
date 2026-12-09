@@ -361,7 +361,7 @@ end
 --
 -- Falls back to the old resolution for frames without the accessor (preset,
 -- custom-spell and item frames are ours, not CooldownViewer items), so those
--- keep exactly today's behaviour.
+-- keep exactly today's behavior.
 local function CdmChargeInfoFor(widget, spellRef)
     if widget and type(widget.GetSpellChargeInfo) == "function" then
         local ci = widget:GetSpellChargeInfo()
@@ -513,8 +513,8 @@ local function WatchMaxStacksFrame(widget, fd)
         local ef = mod.TakeShell()
         ef:RegisterEvent("SPELL_UPDATE_CHARGES")
         ef:SetScript("OnEvent", function()
-            for frame, skinData in pairs(mod._maxStacksWatch) do
-                EvalMaxStacksFrame(frame, skinData)
+            for frame, state in pairs(mod._maxStacksWatch) do
+                EvalMaxStacksFrame(frame, state)
             end
         end)
         mod._maxStacksEventFrame = ef

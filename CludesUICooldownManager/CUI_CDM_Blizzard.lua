@@ -532,33 +532,33 @@ end
 -- Nil when the rolls are not in the column's own anchor; false (asked again
 -- after combat) when a geometry read is secret.
 local function PlaceLootRolls(widget, anchorPoint, relativeTo, relativePoint, posX, posY)
-    local colour = BottomManagedFrameContainer
-    if not colour then return nil end
+    local container = BottomManagedFrameContainer
+    if not container then return nil end
     -- Only the column's own anchor: TOP of the rolls to the TOP of the column.
-    local hostFrame = widget:GetParent()
+    local parent = widget:GetParent()
     if
-        issecretvalue(hostFrame)
-        or hostFrame ~= colour
+        issecretvalue(parent)
+        or parent ~= container
         or anchorPoint ~= "TOP"
         or relativePoint ~= "TOP"
-        or relativeTo ~= colour
+        or relativeTo ~= container
     then
         return nil
     end
-    local cs, s, us = colour:GetEffectiveScale(), widget:GetEffectiveScale(), UIParent:GetEffectiveScale()
+    local cs, s, us = container:GetEffectiveScale(), widget:GetEffectiveScale(), UIParent:GetEffectiveScale()
     local colTop, colBottom, colL, colR =
-        colour:GetTop(), colour:GetBottom(), colour:GetLeft(), colour:GetRight()
+        container:GetTop(), container:GetBottom(), container:GetLeft(), container:GetRight()
     local wid, hgt, uiTop = widget:GetWidth(), widget:GetHeight(), UIParent:GetTop()
     if AnySecret(cs, s, us, colTop, colBottom, colL, colR, wid, hgt, uiTop) then return false end
     if not (colTop and colBottom and colL and colR and uiTop) then return nil end
     -- Screen pixels. Anchor offsets are in the rolls' own scale. The roll and
-    -- Bonus Roll windows hang centred from the container and are wider than
+    -- Bonus Roll windows hang centered from the container and are wider than
     -- it: a roll window is 277 wide with 286-wide art, Bonus Roll 286.
     local height = hgt * s
     local cx = (colL + colR) * 0.5 * cs + posX * s
     local half = math.max(wid, 286) * s * 0.5
-    local leftX, right = cx - half, cx + half
-    local topY = colBottom * cs + height
+    local left, right = cx - half, cx + half
+    local top = colBottom * cs + height
 
     local num = AddLootColumnObstacles(
         0,
@@ -566,7 +566,7 @@ local function PlaceLootRolls(widget, anchorPoint, relativeTo, relativePoint, po
         _G[BLIZZ_CDM_FRAMES.cooldowns],
         _G[BLIZZ_CDM_FRAMES.utility],
         _G[BLIZZ_CDM_FRAMES.buffs],
-        colour:GetChildren()
+        container:GetChildren()
     )
     local profile = ECME.db and ECME.db.profile
     local cdmBars = profile and profile.cdmBars
@@ -641,27 +641,27 @@ local function PlaceLootRolls(widget, anchorPoint, relativeTo, relativePoint, po
     -- counts as covered too, so they never stop closer than that to one
     -- they jumped past. Each pass clears a higher top than the last, so n
     -- passes cover every rise, whatever the obstacles' order.
-    local gap = (colour.spacing or 0) * cs
+    local gap = (container.spacing or 0) * cs
     local reach = 0
     for _ = 1, num do
         local hi
         for index = 1, num do
             if
-                leftX < lootR[index]
+                left < lootR[index]
                 and right > lootL[index]
-                and topY - height < lootT[index] + reach
-                and topY > lootB[index]
+                and top - height < lootT[index] + reach
+                and top > lootB[index]
                 and not (hi and hi >= lootT[index])
             then
                 hi = lootT[index]
             end
         end
         if not hi then break end
-        topY = hi + gap + height
+        top = hi + gap + height
         reach = gap
     end
-    if topY > uiTop * us then topY = uiTop * us end
-    return anchorPoint, colour, relativePoint, posX, (topY - colTop * cs) / s
+    if top > uiTop * us then top = uiTop * us end
+    return anchorPoint, container, relativePoint, posX, (top - colTop * cs) / s
 end
 
 -- Rolls already up follow a CDM bar or Tracking Bar that was rebuilt, moved

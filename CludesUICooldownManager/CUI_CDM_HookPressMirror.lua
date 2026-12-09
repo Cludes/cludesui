@@ -25,7 +25,7 @@ local GetTime = GetTime
 --  press that ability's keybind, even while on cooldown. Hooks the
 --  action-button key-down path (ActionButtonDown/MultiActionButtonDown), which
 --  fires on the physical press regardless of cooldown or the cast-on-key-
---  down/up CVar. Pushed texture + colour are read live from the CludesUI
+--  down/up CVar. Pushed texture + color are read live from the CludesUI
 --  action bars settings, so the CDM press matches real buttons (falling back
 --  to a border-cropped Blizzard depress texture if that module isn't present).
 --  On a custom-shape bar the press is masked to the shape, so a hexagon icon
@@ -65,13 +65,13 @@ do
         if p then
             local pType = p.pushedTextureType or 2
             local color = p.pushedCustomColor or { r = 0.973, g = 0.839, b = 0.604 }
-            local cr, cg, callback = color.r, color.g, color.b
+            local cr, cg, cb = color.r, color.g, color.b
             if p.pushedUseClassColor then
                 local _, classTok = UnitClass("player")
                 if classTok then
                     local classColor = RAID_CLASS_COLORS[classTok]
                     if classColor then
-                        cr, cg, callback = classColor.r, classColor.g, classColor.b
+                        cr, cg, cb = classColor.r, classColor.g, classColor.b
                     end
                 end
             end
@@ -99,15 +99,15 @@ do
                 return false
             elseif pType == 5 then
                 texture:SetAlpha(0)
-                return "border", cr, cg, callback, p.pushedBorderSize or 4
+                return "border", cr, cg, cb, p.pushedBorderSize or 4
             end
             texture:SetAlpha(1)
             if pType <= 3 then
                 texture:SetAtlas(nil)
                 texture:SetTexture(AB_HIGHLIGHT[pType] or AB_HIGHLIGHT[2])
-                texture:SetVertexColor(cr, cg, callback, 1)
+                texture:SetVertexColor(cr, cg, cb, 1)
             elseif pType == 4 then
-                texture:SetColorTexture(cr, cg, callback, 0.35)
+                texture:SetColorTexture(cr, cg, cb, 0.35)
             end
             return true
         end
@@ -184,7 +184,7 @@ do
     -- Ring art for "border" pushed mode on a shaped icon: four straight edges
     -- around a hexagon leave the corners hanging in space, so press-flash the
     -- shape's own border texture instead. Its thickness is baked into the art,
-    -- so the bars' pushed border size doesn't apply -- colour still does.
+    -- so the bars' pushed border size doesn't apply -- color still does.
     local function EnsureShapeRing(shade)
         if shade._shapeRing then return shade._shapeRing end
         local tex = shade:CreateTexture(nil, "OVERLAY", nil, 2)
@@ -230,7 +230,7 @@ do
                 shade._blizzMask = bm
             end
         end
-        local result, cr, cg, callback, bsz = style(shade._tex)
+        local result, cr, cg, cb, bsz = style(shade._tex)
         if not result then
             shade:Hide()
             return nil
@@ -252,7 +252,7 @@ do
             end
             local ring = EnsureShapeRing(shade)
             ring:SetTexture(ringTex)
-            ring:SetVertexColor(cr, cg, callback, 1)
+            ring:SetVertexColor(cr, cg, cb, 1)
             ring:ClearAllPoints()
             ring:SetAllPoints(shade)
             ring:Show()
@@ -261,7 +261,7 @@ do
             if shade._shapeRing then shade._shapeRing:Hide() end
             local edges = EnsureBorderEdges(shade)
             for jdx = 1, 4 do
-                edges[jdx]:SetVertexColor(cr, cg, callback, 1)
+                edges[jdx]:SetVertexColor(cr, cg, cb, 1)
             end
             edges[1]:ClearAllPoints()
             edges[1]:SetPoint("TOPLEFT", shade)
@@ -311,16 +311,16 @@ do
         if success and type(res) == "number" and res > 0 then return res end
     end
 
-    local function SpellIdSet(ident)
-        local tbl = { [ident] = true }
-        local a = safeNum(GetOverrideSpell, ident)
+    local function SpellIdSet(spellID)
+        local tbl = { [spellID] = true }
+        local a = safeNum(GetOverrideSpell, spellID)
         if a then tbl[a] = true end
-        local b = safeNum(GetBaseSpell, ident)
+        local b = safeNum(GetBaseSpell, spellID)
         if b then tbl[b] = true end
-        local c = safeNum(FindBaseSpellByID, ident)
+        local c = safeNum(FindBaseSpellByID, spellID)
         if c then tbl[c] = true end
-        local skinData = safeNum(FindSpellOverrideByID, ident)
-        if skinData then tbl[skinData] = true end
+        local overrideID = safeNum(FindSpellOverrideByID, spellID)
+        if overrideID then tbl[overrideID] = true end
         return tbl
     end
 
@@ -387,9 +387,9 @@ do
             _poll:Hide()
             return
         end
-        local nowTime = GetTime()
+        local now = GetTime()
         for button, record in pairs(_held) do
-            local elapsed = nowTime - record.t
+            local elapsed = now - record.t
             local done = false
             if elapsed >= MAX_HOLD then
                 done = true
@@ -437,9 +437,9 @@ do
         -- secure restricted environment. This runs from an insecure post-hook,
         -- so a future build could hand back nil/secret here and silently no-op
         -- the press mirror. Revisit via a secure route if that ever regresses.
-        local actionType, ident, subType = GetActionInfo(slot)
+        local actionType, id, subType = GetActionInfo(slot)
         if actionType == "spell" then
-            return ident
+            return id
         elseif actionType == "item" then
             -- On-use trinkets/potions/healthstones placed directly on the
             -- action bar: hand back the itemID as a second return. Bar icons
@@ -447,10 +447,10 @@ do
             -- -invSlot for "whatever's equipped in slot X" -- see
             -- ns.INV_SLOT_NAMES / the <= -100 item-preset branch above), not a
             -- resolved spellID, so the caller builds the matching keys itself.
-            return nil, ident
+            return nil, id
         elseif actionType == "macro" then
             if subType == "spell" then
-                return ident
+                return id
             elseif subType == "item" then
                 return nil
             end
@@ -585,16 +585,16 @@ do
     ev:RegisterEvent("PLAYER_LOGIN")
     ev:SetScript("OnEvent", function()
         if type(ActionButtonDown) == "function" then
-            hooksecurefunc("ActionButtonDown", function(ident)
-                local button = (GetActionButtonForID and GetActionButtonForID(ident))
-                    or _G["ActionButton" .. ident]
-                OnPress(button, "ACTIONBUTTON" .. ident)
+            hooksecurefunc("ActionButtonDown", function(id)
+                local button = (GetActionButtonForID and GetActionButtonForID(id))
+                    or _G["ActionButton" .. id]
+                OnPress(button, "ACTIONBUTTON" .. id)
             end)
         end
         if type(MultiActionButtonDown) == "function" then
-            hooksecurefunc("MultiActionButtonDown", function(barName, ident)
+            hooksecurefunc("MultiActionButtonDown", function(barName, id)
                 local prefixText = MULTIBAR_BINDING[barName]
-                OnPress(_G[barName .. "Button" .. ident], prefixText and (prefixText .. ident) or nil)
+                OnPress(_G[barName .. "Button" .. id], prefixText and (prefixText .. id) or nil)
             end)
         end
     end)

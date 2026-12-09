@@ -173,8 +173,8 @@ local function ReadSlotItemKeys()
     local slots = mod.INV_SLOT_NAMES
     if not slots then return end
     for slotId in pairs(slots) do
-        local ident = GetInventoryItemID and GetInventoryItemID("player", slotId)
-        if ident then _slotItemKey[-slotId] = -ident end
+        local itemID = GetInventoryItemID and GetInventoryItemID("player", slotId)
+        if itemID then _slotItemKey[-slotId] = -itemID end
     end
 end
 
@@ -198,9 +198,9 @@ local function KeyMatches(ruleKey, frameKey)
     if ruleKey == nil or frameKey == nil then return false end
     if ruleKey == frameKey then return true end
     if not next(_slotItemKey) then
-        local nowTime = GetTime()
-        if nowTime >= _slotKeyNextTry then
-            _slotKeyNextTry = nowTime + 0.2
+        local now = GetTime()
+        if now >= _slotKeyNextTry then
+            _slotKeyNextTry = now + 0.2
             ReadSlotItemKeys()
         end
     end
@@ -289,23 +289,23 @@ RestoreOverlayBorders = function(iconBtn, o)
     o._brdSavedLvl, o._sbSavedLvl, o._brdRaised = nil, nil, false
 end
 
--- Active swipe colour: class, custom, or default gold. Drives our own swipe.
+-- Active swipe color: class, custom, or default gold. Drives our own swipe.
 ResolveSwipeColor = function(spellSettings)
-    local cr, cg, callback
+    local cr, cg, cb
     if spellSettings and spellSettings.activeSwipeClassColor then
         local _, classTok = UnitClass("player")
         if classTok then
             local classColor = RAID_CLASS_COLORS[classTok]
             if classColor then
-                cr, cg, callback = classColor.r, classColor.g, classColor.b
+                cr, cg, cb = classColor.r, classColor.g, classColor.b
             end
         end
     end
     cr = cr or (spellSettings and spellSettings.activeSwipeR) or 1
     cg = cg or (spellSettings and spellSettings.activeSwipeG) or 0.776
-    callback = callback or (spellSettings and spellSettings.activeSwipeB) or 0.376
+    cb = cb or (spellSettings and spellSettings.activeSwipeB) or 0.376
     local ca = (spellSettings and spellSettings.activeSwipeA) or 0.7
-    return cr, cg, callback, ca
+    return cr, cg, cb, ca
 end
 
 -- Copy the underlying icon's texture + crop so the overlay looks identical
@@ -410,8 +410,8 @@ ApplyToFrame = function(iconBtn, activeRule, window)
         if mod.ApplyShapeToOverlay then mod.ApplyShapeToOverlay(iconBtn, o.icon, o.cd, edge) end
         RaiseOverlayBorders(iconBtn, o, edge)
         o.icon:SetDesaturated(false)
-        local cr, cg, callback, ca = ResolveSwipeColor(spellSettings)
-        o.cd:SetSwipeColor(cr, cg, callback, ca)
+        local cr, cg, cb, ca = ResolveSwipeColor(spellSettings)
+        o.cd:SetSwipeColor(cr, cg, cb, ca)
         -- Per-spell Reverse Swipe: flip our active swipe's fill direction, the
         -- same setting the underlying icon honors (ss covers both sources: the
         -- resolved per-spell block for built-in rules, the customActiveStates
@@ -440,7 +440,7 @@ ApplyToFrame = function(iconBtn, activeRule, window)
         end
         -- Feed the active glow + border the underlying icon's shape / border so
         -- Shape Glow masks to the shape (it reads the shape from its glow frame's
-        -- parent FC) and Active Border can recolour the real (now-raised) border.
+        -- parent FC) and Active Border can recolor the real (now-raised) border.
         local ufd = mod._hookFrameData and mod._hookFrameData[iconBtn]
         local uifc = mod._ecmeFC and mod._ecmeFC[iconBtn]
         o.borderFrame = (ufd and ufd.borderFrame) or nil
@@ -739,8 +739,8 @@ local function Build(activeRule, state)
             cooldown:SetHideCountdownNumbers(false)
             cooldown:SetSwipeTexture("Interface\\AddOns\\CludesUI\\media\\white-square.png")
             cooldown:SetFrameLevel(btnFrame:GetFrameLevel() + 1)
-            local cr, cg, callback, ca = ResolveSwipeColor(spellSettings)
-            cooldown:SetSwipeColor(cr, cg, callback, ca)
+            local cr, cg, cb, ca = ResolveSwipeColor(spellSettings)
+            cooldown:SetSwipeColor(cr, cg, cb, ca)
             if spellSettings and spellSettings.reverseSwipe then cooldown:SetReverse(true) end
             if mod.StyleOverlayCooldownText then
                 pcall(mod.StyleOverlayCooldownText, cooldown, edge, spellSettings, scale)
@@ -950,13 +950,13 @@ EnsureTicker = function()
             self._acc = self._acc + elapsed
             if self._acc < 0.1 then return end
             self._acc = 0
-            local nowTime = GetTime()
+            local now = GetTime()
             local anyOpen = false
             for index = 1, #_rules do
                 local activeRule = _rules[index]
                 local window = _windows[activeRule]
                 if window then
-                    if nowTime >= window.expiry then
+                    if now >= window.expiry then
                         CloseWindow(activeRule)
                     else
                         anyOpen = true
@@ -992,10 +992,10 @@ CloseAll = function()
 end
 
 CastWindow = function(activeRule)
-    local nowTime = GetTime()
+    local now = GetTime()
     local duration = activeRule.duration or 0
     if duration <= 0 then return nil end
-    return { start = nowTime, dur = duration, expiry = nowTime + duration }
+    return { start = now, dur = duration, expiry = now + duration }
 end
 
 -- ---------------------------------------------------------------------------
@@ -1019,13 +1019,13 @@ EvalCustom = function(activeRule)
     _api.GetPlayerAura = GetPlayerAuraBySpellID
     local ok, region = pcall(activeRule.trigger, _api)
     if not ok then return end
-    local nowTime = GetTime()
+    local now = GetTime()
     local window
     if region == true then
         local duration = activeRule.duration or 0
-        if duration > 0 then window = { start = nowTime, dur = duration, expiry = nowTime + duration } end
-    elseif type(region) == "number" and region > nowTime then
-        local duration = activeRule.duration or (region - nowTime)
+        if duration > 0 then window = { start = now, dur = duration, expiry = now + duration } end
+    elseif type(region) == "number" and region > now then
+        local duration = activeRule.duration or (region - now)
         window = { start = region - duration, dur = duration, expiry = region }
     end
     if window then
@@ -1173,7 +1173,7 @@ UpdateListeners = function()
     end
 end
 
--- Item ID -> the cast spell IDs the consumables catalogue knows ahead
+-- Item ID -> the cast spell IDs the consumables catalog knows ahead
 -- (CludesUI.CONSUMABLES spellIDs, the IDs the Tracking Bars potion presets
 -- trigger on too), so a potion or healthstone rule maps before its item data
 -- has loaded.
@@ -1189,8 +1189,8 @@ local function KnownItemCasts(itemId)
         end
         for _, family in pairs(families) do
             if family.spellIDs then
-                for _, ident in ipairs(family.altItemIDs or {}) do
-                    if not _knownItemCasts[ident] then _knownItemCasts[ident] = family.spellIDs end
+                for _, itemID in ipairs(family.altItemIDs or {}) do
+                    if not _knownItemCasts[itemID] then _knownItemCasts[itemID] = family.spellIDs end
                 end
             end
         end
@@ -1319,7 +1319,7 @@ end
 -- Trinkets/items read the ITEM cooldown (its on-use spell can have a shorter
 -- cooldown that would fire the ready edge early). Bail on nil / Secret Values.
 PresetOnCD = function(ruleKey)
-    local nowTime = GetTime()
+    local now = GetTime()
     if ruleKey > 0 then
         -- A transform's real CD ticks on the override ID (e.g. Rushing Wind Kick over
         -- Rising Sun Kick); the base-ID query reads not-on-CD through that whole CD.
@@ -1375,7 +1375,7 @@ PresetOnCD = function(ruleKey)
         return false
     end
     if enable ~= nil and enable ~= 1 then return false end
-    return (duration > 1.5 and nowTime < startTime + duration) or false
+    return (duration > 1.5 and now < startTime + duration) or false
 end
 
 -- "Ready" for the Hidden (CD Ready) effects, which must not dismiss a charge spell that
@@ -1419,7 +1419,7 @@ local function FrameBaseAlpha(frameCache)
 end
 
 -- cas is the rule's styling entry (passed in so a trinket, whose frame key is a
--- slot, still gets the per-item glow colour). Marks the frame "touched" so the
+-- slot, still gets the per-item glow color). Marks the frame "touched" so the
 -- restore pass below can find it even after the trinket has been swapped out.
 -- hide and glow are the two halves of the effect (ns.CdStateOf), each applied
 -- on its own: the hide runs on hideCD (the form alone, or unusable counting as
@@ -1506,13 +1506,13 @@ ApplyCdState = function(widget, frameCache, customState, shouldHide, glowOn, hid
         -- proc or active-state glow keeps the shared overlay (ns.StartCdGlow
         -- returns nil), and the memo stays off until a later pass lights it.
         if not frameData._presetCdGlowOn or not (shade and shade._glowActive) then
-            local cr, cg, callback = mod.CdReadyGlowColor(style, customState)
+            local cr, cg, cb = mod.CdReadyGlowColor(style, customState)
             frameData._presetCdGlowOn = mod.StartCdGlow(
                 frameData,
                 style,
                 cr,
                 cg,
-                callback,
+                cb,
                 mod.CdReadyGlowAlpha(customState)
             ) ~= nil
         end
@@ -1817,7 +1817,7 @@ function mod.FakeActive_OnIconRestyled(iconBtn)
     local edge = barId and mod.barDataByKey and mod.barDataByKey[barId]
     IconTexture(iconBtn, o, o._rule)
     if mod.ApplyShapeToOverlay then mod.ApplyShapeToOverlay(iconBtn, o.icon, o.cd, edge) end
-    -- Re-apply Duration Text styling too (the font/size/colour may have changed).
+    -- Re-apply Duration Text styling too (the font/size/color may have changed).
     if mod.StyleOverlayCooldownText then
         mod.StyleOverlayCooldownText(o.cd, edge, o._ss, iconBtn:GetScale())
     end
@@ -1830,10 +1830,10 @@ function mod.FakeActive_OnIconRestyled(iconBtn)
     o._brdRaised = false
     RaiseOverlayBorders(iconBtn, o, edge)
     -- Re-feed the active glow / border the underlying shape + border refs, then
-    -- re-apply so a glow-colour / active-border edit takes effect live (the glow
-    -- only restarts if its style/colour actually changed). ApplyShapeToCDMIcon
-    -- just reset the shape border to its configured colour, so drop the stale
-    -- saved colour first to re-capture it for restore-on-falloff.
+    -- re-apply so a glow-color / active-border edit takes effect live (the glow
+    -- only restarts if its style/color actually changed). ApplyShapeToCDMIcon
+    -- just reset the shape border to its configured color, so drop the stale
+    -- saved color first to re-capture it for restore-on-falloff.
     local ufd = mod._hookFrameData and mod._hookFrameData[iconBtn]
     local uifc = mod._ecmeFC and mod._ecmeFC[iconBtn]
     o.borderFrame = (ufd and ufd.borderFrame) or nil

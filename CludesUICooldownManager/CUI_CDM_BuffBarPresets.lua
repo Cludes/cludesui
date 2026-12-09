@@ -43,8 +43,8 @@ local function ReadStackApplications(blzChild)
     local auraInstID = blzChild.auraInstanceID
     local auraUnit = blzChild.auraDataUnit
     if auraInstID and auraUnit and not issecretvalue(auraInstID) then
-        local success, skinData = pcall(C_UnitAuras.GetAuraDataByAuraInstanceID, auraUnit, auraInstID)
-        if success and skinData and skinData.applications then return skinData.applications end
+        local success, auraData = pcall(C_UnitAuras.GetAuraDataByAuraInstanceID, auraUnit, auraInstID)
+        if success and auraData and auraData.applications then return auraData.applications end
     end
     return nil
 end
@@ -203,9 +203,9 @@ local function GetBlizzBarFontStrings(blizzBar)
         end
     end
     -- External cache (false = "searched, not found"), never on the Blizzard frame
-    local skinData = BBFS(blizzBar)
-    skinData.nameFS = nameFS or false
-    skinData.timerFS = timerFS or false
+    local frameData = BBFS(blizzBar)
+    frameData.nameFS = nameFS or false
+    frameData.timerFS = timerFS or false
     return nameFS, timerFS
 end
 

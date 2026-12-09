@@ -129,10 +129,10 @@ end
 -- Single play point for both drivers: throttled, always disarms.
 local function PlayCdReadySound(frameData, key, liveSpellId, spellRef, bk, source)
     frameData._cdReadyArmed = false
-    local nowTime = GetTime()
+    local now = GetTime()
     local last = frameData._cdReadySoundAt
-    if last and (nowTime - last) < CD_READY_SOUND_GAP then return end
-    frameData._cdReadySoundAt = nowTime
+    if last and (now - last) < CD_READY_SOUND_GAP then return end
+    frameData._cdReadySoundAt = now
     local filePath = mod.FOCUSKICK_SOUND_PATHS and mod.FOCUSKICK_SOUND_PATHS[key]
     if filePath then PlaySoundFile(filePath, "Master") end
 end
@@ -309,8 +309,8 @@ function mod.WatchCdReadySoundIfEnabled(widget)
             ef:RegisterEvent("SPELL_UPDATE_COOLDOWN")
             ef:RegisterEvent("SPELL_UPDATE_CHARGES")
             ef:SetScript("OnEvent", function()
-                for frame, skinData in pairs(mod._cdReadySoundWatch) do
-                    EvalCdReadySound(frame, skinData)
+                for frame, state in pairs(mod._cdReadySoundWatch) do
+                    EvalCdReadySound(frame, state)
                 end
             end)
             mod._cdReadySoundEventFrame = ef
@@ -416,7 +416,7 @@ local function EvalChargeCdTextFrame(widget, frameData)
         -- enable this charge toggle, so the bar value is right).
         mod._chargeCdTextWatch[widget] = nil
         -- Through the resolver, not raw: returns baseHide unchanged but still
-        -- honours Charges/Stacks Only, so no duration flash on a no-icon bar.
+        -- honors Charges/Stacks Only, so no duration flash on a no-icon bar.
         cooldown:SetHideCountdownNumbers(mod.CdmShouldHideCountdown(widget, hideBase))
         return
     end
@@ -429,8 +429,8 @@ local function WatchChargeCdTextFrame(widget, frameData)
         local ef = mod.TakeShell()
         ef:RegisterEvent("SPELL_UPDATE_CHARGES")
         ef:SetScript("OnEvent", function()
-            for frame, skinData in pairs(mod._chargeCdTextWatch) do
-                EvalChargeCdTextFrame(frame, skinData)
+            for frame, state in pairs(mod._chargeCdTextWatch) do
+                EvalChargeCdTextFrame(frame, state)
             end
         end)
         mod._chargeCdTextEventFrame = ef
@@ -590,8 +590,8 @@ function mod.WatchZeroChargeTextIfEnabled(widget)
             local ef = mod.TakeShell()
             ef:RegisterEvent("SPELL_UPDATE_CHARGES")
             ef:SetScript("OnEvent", function()
-                for frame, skinData in pairs(mod._zeroChargeTextWatch) do
-                    EvalZeroChargeTextFrame(frame, skinData)
+                for frame, state in pairs(mod._zeroChargeTextWatch) do
+                    EvalZeroChargeTextFrame(frame, state)
                 end
             end)
             mod._zeroChargeTextEventFrame = ef
@@ -867,12 +867,12 @@ do
     end
 
     -- IsSpellKnown, kept until a talent change (ns.CdmWipeFormCache)
-    local function Knows(ident)
-        local val = known[ident]
+    local function Knows(spellID)
+        local val = known[spellID]
         if val == nil then
-            val = C_SpellBook.IsSpellKnown(ident)
+            val = C_SpellBook.IsSpellKnown(spellID)
             if issecretvalue(val) or type(val) ~= "boolean" then val = UNREAD end
-            known[ident] = val
+            known[spellID] = val
         end
         return val
     end
@@ -981,11 +981,11 @@ do
             for index = 1, #added do
                 local auraInfo = added[index]
                 if IsReadableTable(auraInfo) then
-                    local ident = auraInfo.spellId
-                    if not issecretvalue(ident) and procAuras[ident] then
-                        auraState[ident] = nil
+                    local spellID = auraInfo.spellId
+                    if not issecretvalue(spellID) and procAuras[spellID] then
+                        auraState[spellID] = nil
                         local iid = auraInfo.auraInstanceID
-                        if iid ~= nil and not issecretvalue(iid) then procIIDs[iid] = ident end
+                        if iid ~= nil and not issecretvalue(iid) then procIIDs[iid] = spellID end
                         hit = true
                     end
                 end
@@ -995,9 +995,9 @@ do
         if IsReadableTable(removed) then
             for index = 1, #removed do
                 local iid = removed[index]
-                local ident = not issecretvalue(iid) and procIIDs[iid]
-                if ident then
-                    auraState[ident] = nil
+                local spellID = not issecretvalue(iid) and procIIDs[iid]
+                if spellID then
+                    auraState[spellID] = nil
                     hit = true
                 end
             end
@@ -1067,7 +1067,7 @@ do
     -- Text test for a line not typed as a shapeshift requirement: it names one
     -- of the player's forms (an untyped line must also read as the localized
     -- "Requires %s").
-    local function NamesForm(textValue, typed)
+    local function NamesForm(text, typed)
         if not typed then
             local fits = false
             for index = 1, 2 do
@@ -1075,7 +1075,7 @@ do
                 local at = type(tpl) == "string" and tpl:find("%s", 1, true)
                 if at then
                     local pre, suf = tpl:sub(1, at - 1), tpl:sub(at + 2)
-                    if textValue:sub(1, #pre) == pre and textValue:sub(#textValue - #suf + 1) == suf then
+                    if text:sub(1, #pre) == pre and text:sub(#text - #suf + 1) == suf then
                         fits = true
                     end
                 end
@@ -1097,7 +1097,7 @@ do
             formNames, formCount = nameList, num
         end
         for index = 1, #formNames do
-            if textValue:find(formNames[index], 1, true) then return true end
+            if text:find(formNames[index], 1, true) then return true end
         end
         return false
     end
@@ -1125,11 +1125,11 @@ do
             else
                 local isForm = req ~= nil and req == REQ_FORM
                 if not isForm and (t == LINE_REQ or t == LINE_NONE or t == nil) then
-                    local textValue = line.leftText
-                    if issecretvalue(textValue) then
+                    local text = line.leftText
+                    if issecretvalue(text) then
                         unread = true
-                    elseif type(textValue) == "string" then
-                        isForm = NamesForm(textValue, LINE_REQ ~= nil and t == LINE_REQ)
+                    elseif type(text) == "string" then
+                        isForm = NamesForm(text, LINE_REQ ~= nil and t == LINE_REQ)
                         if isForm == nil then unread = true end
                     end
                 end
@@ -1203,11 +1203,11 @@ do
     -- A form change or combat end: answers that could not be read are read again
     function mod.CdmRetryUnreadForms()
         InvalidateFormAuras()
-        for ident, val in pairs(known) do
-            if val == UNREAD then known[ident] = nil end
+        for spellID, val in pairs(known) do
+            if val == UNREAD then known[spellID] = nil end
         end
-        for ident, val in pairs(exists) do
-            if val == UNREAD then exists[ident] = nil end
+        for spellID, val in pairs(exists) do
+            if val == UNREAD then exists[spellID] = nil end
         end
         local num = GetNumShapeshiftForms()
         if formCount and not issecretvalue(num) and num ~= formCount then
@@ -1400,8 +1400,8 @@ function mod.WatchCdStateChargeIfEnabled(widget)
         local ef = mod.TakeShell()
         ef:RegisterEvent("SPELL_UPDATE_CHARGES")
         ef:SetScript("OnEvent", function()
-            for frame, skinData in pairs(mod._cdStateChargeWatch) do
-                EvalCdStateChargeFrame(frame, skinData)
+            for frame, state in pairs(mod._cdStateChargeWatch) do
+                EvalCdStateChargeFrame(frame, state)
             end
         end)
         mod._cdStateChargeEventFrame = ef
@@ -1658,7 +1658,7 @@ end
 -------------------------------------------------------------------------------
 --  Ignore Resource Cost (per spell, cd/utility icons): Blizzard tints a viewer
 --  icon through SetVertexColor on every usability change -- blue while the
---  spell is short on its resource, grey while unusable for another reason, red
+--  spell is short on its resource, gray while unusable for another reason, red
 --  out of range. With the setting on only the resource tint goes: a post-hook
 --  on the icon texture repaints full color whenever IsSpellUsable reports
 --  insufficient power (a plain boolean on every client), through
@@ -1847,7 +1847,7 @@ local function ApplyOnlyNumbers(widget, frameData, barInfo)
             -- SetVertexColor share ONE alpha slot on this client, and the
             -- resource-dim pass writes a 3-arg SetVertexColor on injected
             -- custom-spell icons, resetting alpha to 1 and popping the art back.
-            -- Shown-state is an independent channel no colour writer can touch,
+            -- Shown-state is an independent channel no color writer can touch,
             -- and nothing in the addon Shows an icon texture.
             texture:Hide()
         end

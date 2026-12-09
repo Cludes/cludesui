@@ -38,12 +38,12 @@ local function Parse(value)
     local p = _parsed[value]
     if p ~= nil then return p end
     p = false
-    local mode, ident = value:match("^(%a+):([%w_]+)$")
+    local mode, key = value:match("^(%a+):([%w_]+)$")
     local m = mode and MODES[mode]
     local states = m and CUI.CLASS_PAGING_STATES[select(2, UnitClass("player"))]
     if states then
         for _, st in ipairs(states) do
-            if st.id == ident then
+            if st.id == key then
                 p = { inside = m.inside, shift = m.shift == true, macro = st.macro .. " 1" }
                 break
             end

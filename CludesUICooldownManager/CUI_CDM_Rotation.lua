@@ -219,7 +219,7 @@ do
             elseif thickness > 8 then
                 thickness = 8
             end
-            local cr, cg, callback = _rotResolveColor(conf)
+            local cr, cg, cb = _rotResolveColor(conf)
             local glowStyle = ROT_STYLE_TO_GLOW[style]
             -- Pixel Glow lines/speed/background (unset = the engine defaults).
             local lines, speed = conf.rotationAssistLines or 8, conf.rotationAssistSpeed or 4
@@ -231,7 +231,7 @@ do
                 mod._rotKeyScratch = kt
             end
             kt[1], kt[2], kt[3], kt[4], kt[5], kt[6], kt[7] =
-                style, cr or -1, cg or -1, callback or -1, thickness, outset, glowStyle or 0
+                style, cr or -1, cg or -1, cb or -1, thickness, outset, glowStyle or 0
             kt[8], kt[9], kt[10] = lines, speed, conf.rotationAssistBackground and 1 or 0
             kt[11], kt[12], kt[13] = bgc and bgc.r or 0, bgc and bgc.g or 0, bgc and bgc.b or 0
             local cfgKey = table.concat(kt, ":", 1, 13)
@@ -239,14 +239,14 @@ do
                 overlayFrame._rotCfgKey = cfgKey
                 if style == "solid" then
                     StopNativeGlow(overlayFrame)
-                    _rotSolidBorder(overlayFrame, thickness, cr or 1.0, cg or 0.788, callback or 0.137)
+                    _rotSolidBorder(overlayFrame, thickness, cr or 1.0, cg or 0.788, cb or 0.137)
                     overlayFrame._glowActive = true
                     overlayFrame:SetAlpha(1)
                 else
                     _rotHideSolid(overlayFrame)
                     local wid = (iconTex:GetWidth() or 36) + outset * 2
                     local hgt = (iconTex:GetHeight() or 36) + outset * 2
-                    StartNativeGlow(overlayFrame, glowStyle, cr, cg, callback, {
+                    StartNativeGlow(overlayFrame, glowStyle, cr, cg, cb, {
                         N = lines,
                         th = thickness,
                         period = speed,
@@ -422,7 +422,7 @@ end
 -- never the frame. The hook RE-POLLS instead of replaying a stored answer: it
 -- fires on every Blizzard repaint, including the one their own range event drives,
 -- so walking back into range clears the tint without a second event of our own. A
--- secret or unknown answer leaves their colour alone. Cleared to nil when no
+-- secret or unknown answer leaves their color alone. Cleared to nil when no
 -- override is live, since Blizzard's own check is correct for the base spell.
 -- On ns.* because the main chunk is at Lua 5.1's 200-local cap.
 function mod.ApplyOverrideRangeTint(iconTex, overrideSpellID)
@@ -537,7 +537,7 @@ end
 
 -- SPELL_RANGE_CHECK_UPDATE. Keyed off the icon's own stored override id rather than
 -- our armed set, so it still repaints for an override Blizzard arms itself. The
--- payload's isInRange is ignored in favour of ApplyOverrideRangeTint's own poll,
+-- payload's isInRange is ignored in favor of ApplyOverrideRangeTint's own poll,
 -- which already guards a secret answer. Falls through immediately for the base-spell
 -- registrations Blizzard makes, which is nearly every dispatch.
 function mod.RepaintOverrideRange(spellId)

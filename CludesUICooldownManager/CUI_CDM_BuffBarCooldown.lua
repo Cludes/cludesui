@@ -419,7 +419,7 @@ local function _ensureCooldownCastListener(enable)
                     if type(base) == "number" then canon = _cdWatch[base] end
                 end
                 if not canon then return end
-                local nowTime = GetTime()
+                local now = GetTime()
                 -- Charge spells: maxCharges is static and stays readable, and the cast just consumed one charge.
                 local ch = C_Spell.GetSpellCharges and C_Spell.GetSpellCharges(canon)
                 local maxCh = ch and ch.maxCharges
@@ -427,7 +427,7 @@ local function _ensureCooldownCastListener(enable)
                 -- NEVER overwrite an unexpired mirror: a plain spell cannot be cast while on
                 -- cooldown, and a charge spell cast while already recharging does NOT restart the next charge; only the count drops.
                 local m = _cdCast[canon]
-                if m and m.dur and (m.start + m.dur) > nowTime then
+                if m and m.dur and (m.start + m.dur) > now then
                     if maxCh and m.charges and m.charges > 0 then m.charges = m.charges - 1 end
                     return
                 end
@@ -437,7 +437,7 @@ local function _ensureCooldownCastListener(enable)
                         m = {}
                         _cdCast[canon] = m
                     end
-                    m.start = nowTime
+                    m.start = now
                     m.dur = dur
                     if maxCh then
                         -- Cast from full: the first recharge starts now.
@@ -501,7 +501,7 @@ end
 --  Cooldown-tracking bar (cfg.trackType == "cooldown"): the stock fill drains with the
 --  spell's remaining cooldown. cfg.fillUp inverts that, filling as the cooldown
 --  recovers -- it changes only WHICH WAY the value travels, and every fill source
---  below honours it. Reverse Fill is a different thing entirely and composes with
+--  below honors it. Reverse Fill is a different thing entirely and composes with
 --  it: that mirrors the bar's geometry and never touches the value. Charge Hash
 --  Lines instead fill one section per recovered charge while the timer stays the
 --  NEXT charge's cooldown, and already fill upward by construction, so fillUp is a
@@ -509,7 +509,7 @@ end
 --  charges/unknown) counts as INACTIVE for hideWhenInactive; a shown-but-ready bar
 --  renders full with no timer, in either direction.
 --
---  FILL SOURCE ORDER (each honours cfg.fillUp):
+--  FILL SOURCE ORDER (each honors cfg.fillUp):
 --  1. Engine duration handle (GetSpellCooldownDuration/GetSpellChargeDuration +
 --     SetTimerDuration): engine animates the drain and tracks CDR/resets live,
 --     secret-proof by construction; timer text reads the handle's remaining (secret
@@ -611,13 +611,13 @@ local function _UpdateCooldownBar(barFrame, conf)
     local durObj
     if wantHandle then
         durObj = barFrame._cdDurObj
-        local nowTime = GetTime()
+        local now = GetTime()
         if
             durObj == nil
             or barFrame._cdArmGen ~= _cdGen
             or barFrame._cdArmSid ~= spellRef
             or barFrame._cdArmKind ~= wantHandle
-            or nowTime - (barFrame._cdArmTime or 0) > 1
+            or now - (barFrame._cdArmTime or 0) > 1
         then
             local fetch
             if wantHandle == "charge" then
@@ -632,7 +632,7 @@ local function _UpdateCooldownBar(barFrame, conf)
             barFrame._cdArmGen = _cdGen
             barFrame._cdArmSid = spellRef
             barFrame._cdArmKind = wantHandle
-            barFrame._cdArmTime = nowTime
+            barFrame._cdArmTime = now
             -- The bar timer must be re-set from the fresh handle.
             barFrame._cdNeedSet = fetch ~= nil
         end
@@ -646,8 +646,8 @@ local function _UpdateCooldownBar(barFrame, conf)
     if unreadable and spellRef then
         local m = _cdCast[spellRef]
         if m and m.dur then
-            local nowTime = GetTime()
-            local rem = m.start + m.dur - nowTime
+            local now = GetTime()
+            local rem = m.start + m.dur - now
             -- Charge model: an expiry means one charge finished and the next recharge began
             -- at that exact moment, so advance in place. The clean at-max flag above already
             -- ends the bar when the spell truly tops off; still recharging here means the
@@ -658,8 +658,8 @@ local function _UpdateCooldownBar(barFrame, conf)
                     m.charges = m.charges + 1
                     if m.charges >= m.maxCh then m.charges = m.maxCh - 1 end
                     m.start = m.start + m.dur
-                    if m.start > nowTime then m.start = nowTime end
-                    rem = m.start + m.dur - nowTime
+                    if m.start > now then m.start = now end
+                    rem = m.start + m.dur - now
                     guard = guard - 1
                 end
             end
@@ -763,7 +763,7 @@ local function _UpdateCooldownBar(barFrame, conf)
             _restoreTBBNormalFill(barFrame, conf)
             scrollBar:SetMinMaxValues(0, duration)
             -- Both operands are clean numbers on this branch, and a
-            -- non-positive remaining was normalised away above, so Fill Up
+            -- non-positive remaining was normalized away above, so Fill Up
             -- can simply mirror the fraction in Lua.
             local fillVal = conf.fillUp and (duration - remaining) or remaining
             -- Smooth fill is baseline (see UpdateLustBar note).

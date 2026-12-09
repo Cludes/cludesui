@@ -636,9 +636,9 @@ do
             if g.globalKey and mod.TBBGlobalGroup(g.globalKey) then return end
             local registry, p = TBBGlobalDB(true)
             if not registry then return end
-            local ident = (p.tbbGlobalGroupNextId or 0) + 1
-            p.tbbGlobalGroupNextId = ident
-            local groupId = "g" .. ident
+            local groupID = (p.tbbGlobalGroupNextId or 0) + 1
+            p.tbbGlobalGroupNextId = groupID
+            local groupId = "g" .. groupID
             local L = CUI and CUI.L
             local record = {
                 name = mod.TBBGroupName(groupKey) or ((L and L("Group") or "Group") .. " " .. groupKey),
@@ -970,7 +970,7 @@ local TBB_STYLE_KEYS = {
     "hideWhenInactive",
     "onlyInCombat",
     -- Visibility rides along because the onlyInCombat toggle it replaced already did: a new
-    -- bar inheriting a neighbour's style, or one joining a group, kept that gate before.
+    -- bar inheriting a neighbor's style, or one joining a group, kept that gate before.
     "barVisibility",
     "visibilityModes",
     "visibilityMatch",

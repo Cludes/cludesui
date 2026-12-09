@@ -23,8 +23,8 @@ local _MarkTBBReflowDirty = Inner._MarkTBBReflowDirty
 -------------------------------------------------------------------------------
 --  Frame Creation
 -------------------------------------------------------------------------------
-local function CreateTrackedBuffBarFrame(hostFrame, position)
-    local wrapFrame = CreateFrame("Frame", "ECME_TBBWrap" .. position, hostFrame)
+local function CreateTrackedBuffBarFrame(parent, position)
+    local wrapFrame = CreateFrame("Frame", "ECME_TBBWrap" .. position, parent)
     -- MEDIUM strata at level 100 by default (cfg.strata can move the whole bar via
     -- ApplyTrackedBuffBarSettings); level 100 keeps it above overlapping buff-icon
     -- displays (MEDIUM, low levels). Internal level order: strips +6 < glow +7 < text +8.
@@ -355,9 +355,9 @@ local function ApplyTBBTickMarks(scrollBar, conf, tickCache, isVert, tickParent)
     end
 
     local Pix = CUI and CUI.PP
-    local hostFrame = tickParent or scrollBar
+    local parent = tickParent or scrollBar
     while #tickCache < #vals do
-        local tex = hostFrame:CreateTexture(nil, "OVERLAY", nil, 7)
+        local tex = parent:CreateTexture(nil, "OVERLAY", nil, 7)
         tex:SetSnapToPixelGrid(false)
         tex:SetTexelSnappingBias(0)
         tickCache[#tickCache + 1] = tex
@@ -715,7 +715,7 @@ end
 -- left and right, 12 above and 11 below the fill at full size) is fixed
 -- whatever the bar's size, scaled only by the bar's own Border Size
 -- percentage (`pct`, nil = the shared default), so a bar in a tight group
--- never paints across its neighbour; a vertical bar turns the art a quarter
+-- never paints across its neighbor; a vertical bar turns the art a quarter
 -- turn counter-clockwise. One-time regions, geometry memoized by the seat.
 mod.CDM_CLASSIC_BAR_SPARK = "Interface\\CastingBar\\UI-CastingBar-Spark"
 mod.ApplyTBBClassicChrome = function(barFrame, scrollBar, isVert, thick, pct)
@@ -1154,7 +1154,7 @@ local function ApplyTrackedBuffBarSettings(barFrame, conf)
     ApplyTBBTickMarks(scrollBar, conf, barFrame._threshTicks, isVert, barFrame._tickOverlay)
     ApplyTBBChargeHashLines(barFrame, conf, GetTBBMaxCharges(conf))
     barFrame._ticksDirty = true
-    -- The settings may change what the name, icon, fill colour and stacks show:
+    -- The settings may change what the name, icon, fill color and stacks show:
     -- the next live tick re-reads them (TBBContentDue in CUI_CDM_BuffBarTick.lua).
     barFrame._cChild = nil
 end

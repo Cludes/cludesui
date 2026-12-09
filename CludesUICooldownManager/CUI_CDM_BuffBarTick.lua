@@ -138,7 +138,7 @@ local function TBBUsesVisCondition(conf)
     return false
 end
 
--- Name, icon, auto fill colour and stacks on a mirrored bar change only when
+-- Name, icon, auto fill color and stacks on a mirrored bar change only when
 -- Blizzard refreshes the bound frame's data: on player and target aura events
 -- and target changes (the wake frame counts both), a new binding or slot, and
 -- the active edge. So the tick re-reads them on those edges, once more on the
@@ -148,7 +148,7 @@ end
 -- leaves the active mirror, and every settings apply, clears bar._cChild, so a
 -- return is always an edge. An unreadable cooldownID fails open to every tick.
 local TBB_CONTENT_REFRESH = 0.25
-local function TBBContentDue(barFrame, blzChild, conf, wasShown, nowTime)
+local function TBBContentDue(barFrame, blzChild, conf, wasShown, now)
     local cd = blzChild.cooldownID
     local pGen, tGen = _tbbWake._fbPGen, _tbbWake._fbTGen
     local sticky = _tbbStickyCdID[conf]
@@ -164,12 +164,12 @@ local function TBBContentDue(barFrame, blzChild, conf, wasShown, nowTime)
         barFrame._cChild, barFrame._cPGen, barFrame._cTGen, barFrame._cSticky = blzChild, pGen, tGen, sticky
         barFrame._cCdID = not issecretvalue(cd) and cd or nil
         barFrame._cAgain = true
-        barFrame._cAt = nowTime
+        barFrame._cAt = now
         return true
     end
-    if barFrame._cAgain or nowTime - barFrame._cAt >= TBB_CONTENT_REFRESH then
+    if barFrame._cAgain or now - barFrame._cAt >= TBB_CONTENT_REFRESH then
         barFrame._cAgain = nil
-        barFrame._cAt = nowTime
+        barFrame._cAt = now
         return true
     end
     return false
@@ -188,7 +188,7 @@ function mod.UpdateTrackedBuffBarTimers()
 
     -- Liveness for the idle sleeper: set by any branch below that is actually animating or tracking something this tick.
     local tickLive = false
-    local nowTime = GetTime()
+    local now = GetTime()
 
     -- Resolved once per tick, not per bar: the bind-miss fallback below asks the target
     -- for a debuff the player applied, and there is no point asking with nothing targeted.
@@ -250,9 +250,9 @@ function mod.UpdateTrackedBuffBarTimers()
     local lossLatch = mod._tbbPresetLoss
     if next(lossLatch) then
         for pk, at in pairs(lossLatch) do
-            if nowTime >= at then
+            if now >= at then
                 lossLatch[pk] = nil
-                if nowTime - at < 1 then mod.TBBPresetSoundEdge(pk, false) end
+                if now - at < 1 then mod.TBBPresetSoundEdge(pk, false) end
             else
                 tickLive = true
             end
@@ -382,8 +382,8 @@ function mod.UpdateTrackedBuffBarTimers()
                 local wasShown = barFrame:IsShown()
                 if not wasShown then barFrame:Show() end
                 local scrollBar = barFrame._bar
-                -- Name, icon, auto fill colour and stacks: on edges only (TBBContentDue).
-                local contentFrame = TBBContentDue(barFrame, blzChild, conf, wasShown, nowTime)
+                -- Name, icon, auto fill color and stacks: on edges only (TBBContentDue).
+                local contentFrame = TBBContentDue(barFrame, blzChild, conf, wasShown, now)
 
                 -- Stacks (gated)
                 if _anyStacks and contentFrame then UpdateStacks(barFrame, blzChild, conf) end

@@ -34,7 +34,7 @@ mod._presetFrames = _presetFrames
 -- know whether these auras are active (RequiresNonSecretAura: "protected
 -- APIs will return no values"), so customs can never join the bar's own
 -- icon row: in-bar mixing needs a Lua-known count. Both workarounds were
--- field-rejected (reserved grey slots push real buffs off center;
+-- field-rejected (reserved gray slots push real buffs off center;
 -- tail-injection reads off center on centered bars). The engine, however,
 -- sizes and CENTERS its own content under full secrecy, so the container
 -- hangs off the bar GROWTH-AWARE: directional bars get a tail flowing off
@@ -181,7 +181,7 @@ do
         if frame._rangeOut then
             -- Out of range the icon is range-driven: the dim memo goes (left set, it
             -- would hold the drain unsettled after the spell turned usable) and the
-            -- tint write is edge-gated. PaintTint is the only colour writer here.
+            -- tint write is edge-gated. PaintTint is the only color writer here.
             frame._lastVertexDim = nil
             if not frame._rangeTinted then
                 local c = CooldownViewerConstants and CooldownViewerConstants.ITEM_NOT_IN_RANGE_COLOR
@@ -198,7 +198,7 @@ do
         if not onRealCD then
             local isUsable, notEnoughMana = C_Spell.IsSpellUsable(spellRef)
             if notEnoughMana and mod.PresetIgnoresResourceTint(frame) then
-                -- Short on power reads as usable; other reasons keep their grey.
+                -- Short on power reads as usable; other reasons keep their gray.
                 isUsable, notEnoughMana = true, false
             end
             if notEnoughMana then
@@ -218,8 +218,8 @@ do
 
     -- Out of range is a readable false only: nil (no target) and a secret answer
     -- both read as in range.
-    local function ReadOut(ident)
-        local region = C_Spell.IsSpellInRange(ident)
+    local function ReadOut(id)
+        local region = C_Spell.IsSpellInRange(id)
         if not (issecretvalue and issecretvalue(region)) and region == false then return true end
         return nil
     end
@@ -266,7 +266,7 @@ do
     -- arm, nil while that form has no range: an opted frame stays on the
     -- override edges either way, so a form that gains a range arms. The range
     -- event itself is held only while some id is armed.
-    local function SetArm(frame, ident, opted)
+    local function SetArm(frame, id, opted)
         opted = opted or nil
         if frame._rangeOpted ~= opted then
             frame._rangeOpted = opted
@@ -284,9 +284,9 @@ do
             end
         end
         local previous = frame._rangeArmedSID
-        if previous == ident then return end
+        if previous == id then return end
         local hadArm = next(refs) ~= nil
-        frame._rangeArmedSID = ident
+        frame._rangeArmedSID = id
         if previous then
             local num = (refs[previous] or 1) - 1
             refs[previous] = (num > 0) and num or nil
@@ -303,9 +303,9 @@ do
                 if not held then C_Spell.EnableSpellRangeCheck(previous, false) end
             end
         end
-        if ident then
-            if not refs[ident] then C_Spell.EnableSpellRangeCheck(ident, true) end
-            refs[ident] = (refs[ident] or 0) + 1
+        if id then
+            if not refs[id] then C_Spell.EnableSpellRangeCheck(id, true) end
+            refs[id] = (refs[id] or 0) + 1
         end
         local hasArm = next(refs) ~= nil
         if hasArm ~= hadArm then
@@ -380,7 +380,7 @@ end
 -------------------------------------------------------------------------------
 --  Always Show Buffs placeholders
 --  Our-owned icon frames that hold an INACTIVE tracked buff's slot so the buff
---  "always shows" (greyed) without editing Blizzard's Edit Mode layout. Mirrors
+--  "always shows" (grayed) without editing Blizzard's Edit Mode layout. Mirrors
 --  _presetFrames (a UIParent Frame + .Icon + .Cooldown) so the existing
 --  DecorateFrame / LayoutCDMBar pipeline styles and positions them like any
 --  real icon. Keyed barKey:ph:spellID. Never armed with a cooldown (no strobe).
@@ -477,11 +477,11 @@ local function ResolvePlaceholderIconSID(spellRef, cdID)
     if not FO or type(spellRef) ~= "number" or spellRef <= 0 then return spellRef end
     if issecretvalue and issecretvalue(spellRef) then return spellRef end
 
-    local function TryID(ident)
-        if type(ident) ~= "number" or ident <= 0 then return nil end
-        if issecretvalue and issecretvalue(ident) then return nil end
-        local o = FO(ident)
-        if type(o) == "number" and o > 0 and o ~= ident then return o end
+    local function TryID(id)
+        if type(id) ~= "number" or id <= 0 then return nil end
+        if issecretvalue and issecretvalue(id) then return nil end
+        local o = FO(id)
+        if type(o) == "number" and o > 0 and o ~= id then return o end
         return nil
     end
 
@@ -707,11 +707,11 @@ local function GetOrCreateItemPresetFrame(barId, itemId)
     if cdFrame.SetMouseMotionEnabled then cdFrame:SetMouseMotionEnabled(false) end
     -- Item cooldowns fire no event when they naturally expire, so the
     -- desaturation pass (ProcessPresetCooldowns) wouldn't re-run at the ready
-    -- edge and the icon would stay greyed until some unrelated event marked it
+    -- edge and the icon would stay grayed until some unrelated event marked it
     -- dirty (the CD-ready glow polls continuously and lights up instantly, so
     -- without this the pot glows while still desaturated). Poke the processor at
     -- the expiry edge so the next tick re-evaluates count/CD/lockout (a plain
-    -- re-saturate would be wrong when the last charge was just used -- total==0 must keep it greyed).
+    -- re-saturate would be wrong when the last charge was just used -- total==0 must keep it grayed).
     cdFrame:SetScript("OnCooldownDone", function()
         if mod._MarkPresetCdDirty then mod._MarkPresetCdDirty() end
     end)

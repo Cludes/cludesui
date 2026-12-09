@@ -25,8 +25,8 @@ local anchors = {
 -- Style pass (settings edges): builds the badge on first need, then places
 -- and paints it for `bd`. It sits under the label's overlay so the label
 -- always draws on top: the fill two levels down, its pixel border one down.
-local function StyleBadge(textValue, edge, scale)
-    local badge = badges and badges[textValue]
+local function StyleBadge(text, edge, scale)
+    local badge = badges and badges[text]
     local bgAlpha = edge and edge.keybindBackgroundA or 0
     local borderAlpha = edge and edge.keybindBorderA or 0
     local borderSize = edge and edge.keybindBorderSize or 1
@@ -37,11 +37,11 @@ local function StyleBadge(textValue, edge, scale)
         if not badges then badges = setmetatable({}, { __mode = "k" }) end
         -- Pooled with the options preview's text overlay (an options page pool
         -- host); the plain CreateFrame on a live icon.
-        local frame = POOL.CreateFrame("Frame", nil, textValue:GetParent())
+        local frame = POOL.CreateFrame("Frame", nil, text:GetParent())
         local fillTex = frame:CreateTexture(nil, "BACKGROUND")
         fillTex:SetAllPoints()
         badge = { frame = frame, fill = fillTex, rim = Pix.CreateBorder(frame, 1, 1, 1, 1, 1) }
-        badges[textValue] = badge
+        badges[text] = badge
     end
     badge.bd, badge.on = edge, enabled
     local frame = badge.frame
@@ -49,7 +49,7 @@ local function StyleBadge(textValue, edge, scale)
         frame:Hide()
         return badge
     end
-    local level = textValue:GetParent():GetFrameLevel() - 2
+    local level = text:GetParent():GetFrameLevel() - 2
     if level < 0 then level = 0 end
     frame:SetFrameLevel(level)
     badge.rim:SetFrameLevel(level + 1)
@@ -57,8 +57,8 @@ local function StyleBadge(textValue, edge, scale)
     badge.scale = scale
     local padding = (edge.keybindPadding or 2) * scale
     frame:ClearAllPoints()
-    frame:SetPoint("TOPLEFT", textValue, "TOPLEFT", -padding, padding)
-    frame:SetPoint("BOTTOMRIGHT", textValue, "BOTTOMRIGHT", padding, -padding)
+    frame:SetPoint("TOPLEFT", text, "TOPLEFT", -padding, padding)
+    frame:SetPoint("BOTTOMRIGHT", text, "BOTTOMRIGHT", padding, -padding)
     badge.fill:SetColorTexture(
         edge.keybindBackgroundR or 0,
         edge.keybindBackgroundG or 0,
@@ -84,50 +84,50 @@ end
 
 -- Visibility pass: the badge follows its label, so a recycled or unbound
 -- icon never keeps an empty badge.
-local function ShowBadge(textValue, badge)
-    local isShown = badge.on and textValue:IsShown()
+local function ShowBadge(text, badge)
+    local isShown = badge.on and text:IsShown()
     if isShown then
-        local value = textValue:GetText()
+        local value = text:GetText()
         isShown = value ~= nil and value ~= ""
     end
     badge.frame:SetShown(isShown)
 end
 
 -- Style + visibility: settings edges and the options preview.
-local function RefreshBadge(textValue, edge, scale)
-    local badge = StyleBadge(textValue, edge, scale)
-    if badge then ShowBadge(textValue, badge) end
+local function RefreshBadge(text, edge, scale)
+    local badge = StyleBadge(text, edge, scale)
+    if badge then ShowBadge(text, badge) end
 end
 mod.RefreshCDMKeybindBadge = RefreshBadge
 
 -- The options preview dresses a pooled label again for a new preview: its
 -- badge of the previous dress went with that dress, so it is built anew.
-function mod.CdmForgetKeybindBadge(textValue)
-    if badges then badges[textValue] = nil end
+function mod.CdmForgetKeybindBadge(text)
+    if badges then badges[text] = nil end
 end
 
 -- Visibility pass for the keybind apply paths (every CDM icon, the Rotation
 -- Assist Icon). It restyles only when the label now belongs to other
 -- settings than its last style pass (a recycled icon, a profile swap).
-function mod.ShowCDMKeybindBadge(textValue, edge)
-    local badge = badges and badges[textValue]
+function mod.ShowCDMKeybindBadge(text, edge)
+    local badge = badges and badges[text]
     if not badge then
         if not (edge and edge.showKeybind and (edge.keybindBackgroundA or edge.keybindBorderA)) then
             return
         end
-        badge = StyleBadge(textValue, edge)
+        badge = StyleBadge(text, edge)
         if not badge then return end
     elseif badge.bd ~= edge then
-        StyleBadge(textValue, edge)
+        StyleBadge(text, edge)
     end
-    ShowBadge(textValue, badge)
+    ShowBadge(text, badge)
 end
 
-function mod.StyleCDMKeybind(textValue, edge, anchor, scale, fontFile)
+function mod.StyleCDMKeybind(text, edge, anchor, scale, fontFile)
     if not edge.showKeybind then
         -- Existing badges can survive a bar/profile switch; no allocation.
-        textValue:Hide()
-        if badges and badges[textValue] then RefreshBadge(textValue, edge) end
+        text:Hide()
+        if badges and badges[text] then RefreshBadge(text, edge) end
         return
     end
     scale = scale or 1
@@ -137,29 +137,29 @@ function mod.StyleCDMKeybind(textValue, edge, anchor, scale, fontFile)
     local outline = edge.keybindOutline
     if outline == "NONE" then
         -- The suite's plain text: no outline token, drop shadow.
-        CUI.ApplyModuleFont(textValue, fontFile, size, "cdm", "")
+        CUI.ApplyModuleFont(text, fontFile, size, "cdm", "")
     elseif outline == "OUTLINE" or outline == "THICKOUTLINE" then
-        CUI.ApplyModuleFont(textValue, fontFile, size, "cdm", CUI.SlugFlag(outline .. ", SLUG"))
+        CUI.ApplyModuleFont(text, fontFile, size, "cdm", CUI.SlugFlag(outline .. ", SLUG"))
     else
-        CUI.ApplyIconTextFont(textValue, fontFile, size, "cdm")
+        CUI.ApplyIconTextFont(text, fontFile, size, "cdm")
     end
     local anchorPoint = edge.keybindAnchor
     if not anchors[anchorPoint] then
         anchorPoint = edge.keybindAlign == "right" and "TOPRIGHT" or "TOPLEFT"
     end
     local right = anchorPoint:find("RIGHT", 1, true)
-    textValue:SetJustifyH(right and "RIGHT" or (anchorPoint:find("LEFT", 1, true) and "LEFT" or "CENTER"))
+    text:SetJustifyH(right and "RIGHT" or (anchorPoint:find("LEFT", 1, true) and "LEFT" or "CENTER"))
     local posX = (edge.keybindOffsetX or 2) * scale
-    textValue:ClearAllPoints()
-    textValue:SetPoint(
+    text:ClearAllPoints()
+    text:SetPoint(
         anchorPoint,
         anchor,
         anchorPoint,
         right and -posX or posX,
         (edge.keybindOffsetY or -2) * scale
     )
-    textValue:SetTextColor(edge.keybindR or 1, edge.keybindG or 1, edge.keybindB or 1, edge.keybindA or 0.9)
-    if edge.keybindBackgroundA or edge.keybindBorderA or (badges and badges[textValue]) then
-        RefreshBadge(textValue, edge, scale)
+    text:SetTextColor(edge.keybindR or 1, edge.keybindG or 1, edge.keybindB or 1, edge.keybindA or 0.9)
+    if edge.keybindBackgroundA or edge.keybindBorderA or (badges and badges[text]) then
+        RefreshBadge(text, edge, scale)
     end
 end

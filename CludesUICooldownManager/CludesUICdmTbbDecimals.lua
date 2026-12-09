@@ -143,10 +143,10 @@ end
 -- Secret-guarded AddVariants for ids read off live frames/cooldownInfo (an
 -- active frame's ids can be SECRET; a secret table key would blow up the
 -- filter). issecretvalue FIRST, arithmetic after.
-local function AddCleanID(include, ident)
-    if issecretvalue and issecretvalue(ident) then return end
-    if type(ident) ~= "number" or ident <= 0 then return end
-    AddVariants(include, ident)
+local function AddCleanID(include, spellID)
+    if issecretvalue and issecretvalue(spellID) then return end
+    if type(spellID) ~= "number" or spellID <= 0 then return end
+    AddVariants(include, spellID)
 end
 
 -- Reconcile a config's include set against Blizzard's cooldown info -- the SAME source
@@ -250,8 +250,8 @@ local function CollectDesired()
                 work = work or {}
                 claimed = claimed or {}
                 work[#work + 1] = { index = i, cfg = conf, include = include }
-                for ident in pairs(include) do
-                    if claimed[ident] == nil then claimed[ident] = i end
+                for spellID in pairs(include) do
+                    if claimed[spellID] == nil then claimed[spellID] = i end
                 end
             end
         end
@@ -264,13 +264,13 @@ local function CollectDesired()
         local wid = work[num]
         wipe(extra)
         AddCooldownInfoIDs(extra, wid.cfg)
-        for ident in pairs(extra) do
-            local ownerFrame = claimed[ident]
-            if ownerFrame == nil or ownerFrame == wid.index then wid.include[ident] = true end
+        for spellID in pairs(extra) do
+            local ownerFrame = claimed[spellID]
+            if ownerFrame == nil or ownerFrame == wid.index then wid.include[spellID] = true end
         end
         local ids = {}
-        for ident in pairs(wid.include) do
-            ids[#ids + 1] = ident
+        for spellID in pairs(wid.include) do
+            ids[#ids + 1] = spellID
         end
         table.sort(ids)
         -- thr intentionally stays OUT of the signature: a slider move

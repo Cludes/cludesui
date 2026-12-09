@@ -134,7 +134,7 @@ end
 mod.CDM_BLIZZ_RING_X = 0.18
 mod.CDM_BLIZZ_RING_Y = 0.16
 -- Classic WoW UI icon art: the vanilla action button ring, a plain 66px
--- texture on a 36px button centred one pixel low, sized by the icon it rings.
+-- texture on a 36px button centered one pixel low, sized by the icon it rings.
 -- Classic icons are square: no mask, full art, CUI's own square swipe.
 mod.CDM_CLASSIC_RING = "Interface\\Buttons\\UI-Quickslot2"
 mod.CDM_CLASSIC_RING_SCALE = 66 / 36
@@ -415,7 +415,7 @@ local function ResolveActiveRacial()
 end
 
 -- The potion and healthstone ids of the presets below: the shared consumables
--- catalogue (CludesUI_BuffPresets.lua), never copied here.
+-- catalog (CludesUI_BuffPresets.lua), never copied here.
 local CON = CUI.CONSUMABLES
 
 -- Custom Aura Bar presets (potions with hardcoded durations). Detection: SPELL_UPDATE_COOLDOWN
@@ -426,7 +426,7 @@ local CON = CUI.CONSUMABLES
 local BUFF_BAR_PRESETS = {
     {
         -- Horde order; ns.RefreshLustPresetFaction flips it for Alliance below.
-        -- BOTH ids are listed so the "already on this bar" tests recognise a lust
+        -- BOTH ids are listed so the "already on this bar" tests recognize a lust
         -- icon added by the other faction on a shared profile.
         key = "bloodlust",
         name = "Bloodlust",
@@ -871,7 +871,7 @@ local DEFAULTS = {
                     name = "Buffs",
                     enabled = true,
                     barType = "buffs",
-                    -- Always Show Buffs (per-bar): greyed placeholder icon for each
+                    -- Always Show Buffs (per-bar): grayed placeholder icon for each
                     -- inactive tracked buff; desaturateInactiveBuffs is the inline cog.
                     showInactiveBuffIcons = false,
                     desaturateInactiveBuffs = true,

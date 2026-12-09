@@ -97,15 +97,15 @@ end
 -- When the running GCD ends; 0 while none runs (or it reads secret).
 local function ReadGCD()
     local cdInfo = C_Spell.GetSpellCooldown(GCD_SPELL)
-    local s, skinData = cdInfo and cdInfo.startTime, cdInfo and cdInfo.duration
+    local s, duration = cdInfo and cdInfo.startTime, cdInfo and cdInfo.duration
     if
         type(s) == "number"
-        and type(skinData) == "number"
+        and type(duration) == "number"
         and not issecretvalue(s)
-        and not issecretvalue(skinData)
-        and skinData > 0
+        and not issecretvalue(duration)
+        and duration > 0
     then
-        gcdEnd = s + skinData
+        gcdEnd = s + duration
     else
         gcdEnd = 0
     end
@@ -114,7 +114,7 @@ end
 -- The verdict for one aura item now: true while casting its spell as your next
 -- action would land it at or after the running aura's expiry. A false verdict
 -- also returns the moment an idle wait would turn it on.
-local function Evaluate(widget, nowTime)
+local function Evaluate(widget, now)
     local exp, rate = ReadExpiration(widget)
     if not exp then return false end
     -- The tracked spell is the one you cast (an aura's own id can differ: retail
@@ -124,18 +124,18 @@ local function Evaluate(widget, nowTime)
     if type(spellRef) ~= "number" or spellRef <= 0 then
         -- A totem item's expiry came from its totem data, so the cached aura
         -- is unchecked here and may be a secret table (no index on one).
-        local skinData = widget.auraDataCached
+        local auraData = widget.auraDataCached
         spellRef = nil
-        if not issecretvalue(skinData) and skinData then spellRef = skinData.spellId end
+        if not issecretvalue(auraData) and auraData then spellRef = auraData.spellId end
     end
     local plain = type(spellRef) == "number" and not issecretvalue(spellRef)
     -- Casting the spell itself refreshes the aura: nothing to queue.
     if castName and plain and castName == SpellName(spellRef) then return false end
     local c = plain and CastTime(spellRef) or 0
-    local free = nowTime
+    local free = now
     if castEnd > free then free = castEnd end
     if gcdEnd > free then free = gcdEnd end
-    if (exp - nowTime) / rate <= (free - nowTime) + c then return true end
+    if (exp - now) / rate <= (free - now) + c then return true end
     -- Free from `free` on, it turns on once the aura's time left fits the cast.
     local t = exp - c * rate
     if t < free then t = free end
@@ -151,23 +151,23 @@ local function WakeDue()
     Probe()
 end
 
-local function Schedule(t, nowTime)
+local function Schedule(t, now)
     if t < nextWake then
         nextWake = t
-        C_Timer.After(t - nowTime + 0.02, WakeDue)
+        C_Timer.After(t - now + 0.02, WakeDue)
     end
 end
 
 -- Re-check only the icons the buff ticker last drew; wake it only when one of
 -- them flips (the ticker redraws it and stores the new verdict).
 Probe = function()
-    local nowTime = GetTime()
+    local now = GetTime()
     local flipped = false
     for widget, was in pairs(status) do
         if widget:IsShown() then
-            local on, t = Evaluate(widget, nowTime)
+            local on, t = Evaluate(widget, now)
             if on ~= was then flipped = true end
-            if t then Schedule(t, nowTime) end
+            if t then Schedule(t, now) end
         else
             status[widget] = nil
         end
@@ -303,15 +303,15 @@ end
 -- turn it on; the Tracking Bars tick needs none of that.
 function mod.CDM_AntiClip(widget, wake)
     if not armed then return false end
-    local nowTime = GetTime()
-    local on, t = Evaluate(widget, nowTime)
+    local now = GetTime()
+    local on, t = Evaluate(widget, now)
     if wake then
         if not hooked[widget] and widget.CheckSetPandemicAlertTriggerTime then
             hooked[widget] = true
             hooksecurefunc(widget, "CheckSetPandemicAlertTriggerTime", OnAuraEdge)
         end
         status[widget] = on
-        if t then Schedule(t, nowTime) end
+        if t then Schedule(t, now) end
     end
     return on
 end
