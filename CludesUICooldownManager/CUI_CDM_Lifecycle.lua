@@ -407,7 +407,7 @@ function ECME:OnInitialize()
     self.db = CUI.Lite.NewDB("CludesUICooldownManagerDB", DEFAULTS, true)
 
     -- /cd opens Blizzard's Cooldown Manager settings (SlashCmdList.CUIBLIZZCDM)
-    -- only while Quality of Life's "Type /cd to open Blizzard CDM" is on: an
+    -- only while Quality of Life's "/cd Command" is on: an
     -- account-wide key, off by default, read here once the saved variables are
     -- loaded; a change takes a reload.
     if CludesUIDB and CludesUIDB.blizzCDMSlash == true then SLASH_CUIBLIZZCDM1 = "/cd" end

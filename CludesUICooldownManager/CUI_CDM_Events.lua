@@ -501,7 +501,7 @@ end
 -- /cd toggles Blizzard's Cooldown Manager settings: out of combat, a frame
 -- later (off the chat line, as the parent's commands run). The /cd alias
 -- itself is set in ECME:OnInitialize, and only while Quality of Life's
--- "Type /cd to open Blizzard CDM" is on.
+-- "/cd Command" is on.
 SlashCmdList.CUIBLIZZCDM = function()
     C_Timer.After(0, function()
         if InCombatLockdown() then

@@ -488,17 +488,17 @@ function mod.UFO_BuildHealthBarSection(parent, cursorY, context)
             {
                 key = "dynamicColor100",
                 def = { r = 0, g = 1, b = 0 },
-                tip = "Health bar color at full (100%) health",
+                tip = "Health bar color at full (100%) health.",
             },
             {
                 key = "dynamicColor50",
                 def = { r = 0xEC / 255, g = 0xEC / 255, b = 0x32 / 255 },
-                tip = "Health bar color at half (50%) health",
+                tip = "Health bar color at half (50%) health.",
             },
             {
                 key = "dynamicColor0",
                 def = { r = 0xE3 / 255, g = 0x30 / 255, b = 0x30 / 255 },
-                tip = "Health bar color at empty (0%) health",
+                tip = "Health bar color at empty (0%) health.",
             },
         }
         local dynSwatches, dynUpdaters = {}, {}

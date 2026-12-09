@@ -2819,7 +2819,7 @@ CUI.AtOptionsLogin(function()
             apply = refreshFn,
             quality = {
                 key = prefixText .. "BorderQualityColor",
-                tip = "Quality Color: the best item's, or this color for Poor and Common",
+                tip = "Quality Color: the best item's, or this color for Poor and Common.",
             },
         })
 

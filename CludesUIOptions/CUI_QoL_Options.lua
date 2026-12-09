@@ -957,7 +957,7 @@ CUI.AtOptionsLogin(function()
         local transformRow
         transformRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
-            text = "Hide Item Transforms (ex: Chef's Hat)",
+            text = "Hide Item Transforms (e.g. Chef's Hat)",
             tooltip = "Automatically removes cosmetic transforms when they are applied to you, such as profession gear, holiday costumes, toys and consumables. Use the cog to pick exactly which transforms are removed. Transforms applied during combat are removed when combat ends.",
             getValue = function() return CludesUIDB and CludesUIDB.hideTransforms or false end,
             setValue = function(val)
@@ -1070,7 +1070,7 @@ CUI.AtOptionsLogin(function()
             -- Cooldown Manager registers /cd at load from this key, so a change reloads
             {
                 type = "toggle",
-                text = "Type /cd to open Blizzard CDM",
+                text = "/cd Command",
                 tooltip = "Lets /cd open or close Blizzard's Cooldown Manager settings.",
                 disabled = function() return not CUI._ModuleNS["CludesUICooldownManager"] end,
                 disabledTooltip = "Cooldown Manager",

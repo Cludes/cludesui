@@ -2592,7 +2592,7 @@ function mod.UFO_BuildBuffsDebuffsSection(parent, cursorY, context)
                         "Glows the buffs you can purge or spellsteal. Glowing buffs lead the row and have their own Max Buffs count."
                     CUI.BuildInlineCog(region, {
                         title = "Purgeable Buffs",
-                        tip = "Glow the buffs you can purge or spellsteal",
+                        tip = "Glows the buffs you can purge or spellsteal.",
                         -- Grays out with the Buff Display (None = no buffs to glow).
                         disabled = BuffsOff,
                         disabledTooltip = "Buffs",
