@@ -536,7 +536,7 @@ CUI.AtOptionsLogin(function()
             -- Row 1: Enable Idle Fade | Fade Delay
             _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
-                text = "Enable Idle Fade",
+                text = "Idle Fade",
                 tooltip = "Fades the chat out when nothing new arrives.",
                 getValue = function() return ChatCfg("idleFadeEnabled") ~= false end,
                 setValue = function(val)
@@ -553,7 +553,7 @@ CUI.AtOptionsLogin(function()
                 max = 30,
                 step = 1,
                 disabled = function() return ChatCfg("idleFadeEnabled") == false end,
-                disabledTooltip = "Enable Idle Fade",
+                disabledTooltip = "Idle Fade",
                 getValue = CfgOr("idleFadeDelay", 15),
                 setValue = function(val)
                     ChatSet("idleFadeDelay", val)
@@ -571,7 +571,7 @@ CUI.AtOptionsLogin(function()
                 max = 100,
                 step = 1,
                 disabled = function() return ChatCfg("idleFadeEnabled") == false end,
-                disabledTooltip = "Enable Idle Fade",
+                disabledTooltip = "Idle Fade",
                 getValue = CfgOr("idleFadeStrength", 40),
                 setValue = function(val)
                     ChatSet("idleFadeStrength", val)

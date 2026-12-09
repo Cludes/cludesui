@@ -256,7 +256,7 @@ CUI.AtLogin(function()
         local qfEnableRow
         qfEnableRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
-            text = "Enable Quick Fire",
+            text = "Quick Fire",
             tooltip = "Adds three optional world-marker keybinds that remain usable in combat. Place drops the first free marker at the cursor in Star to Skull order; Undo removes the last marker placed through Quick Fire; Clear removes all world markers. Every binding starts empty. Marker changes made elsewhere during combat are picked up afterward.",
             disabled = ModeNever,
             getValue = function() return RaidToolsCfg("quickFire") == true end,
@@ -294,7 +294,7 @@ CUI.AtLogin(function()
                         CUI._NotifySettingWrite(regionFrame, snap)
                     end,
                     disabled = QuickFireDisabled,
-                    disabledTip = function() return ModeNever() and "Show Raid Tools" or "Enable Quick Fire" end,
+                    disabledTip = function() return ModeNever() and "Show Raid Tools" or "Quick Fire" end,
                 })
                 Pix.Point(btnFrame, "RIGHT", regionFrame, "RIGHT", -20, 0)
                 CUI.RegisterWidgetRefresh(refresh)

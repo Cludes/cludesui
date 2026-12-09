@@ -595,7 +595,7 @@ function mod.RF_BuildPartyTargets(parent, cursorY, W)
     local on = db.profile.partyShowTargets == true -- build time (the page rebuilds)
     _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
-        text = "Enable Party Targets",
+        text = "Party Targets",
         tooltip = "Show a smaller secure target button beside each party frame. Left-click a button to target that party member's current target.",
         disabled = function()
             local profile = db.profile

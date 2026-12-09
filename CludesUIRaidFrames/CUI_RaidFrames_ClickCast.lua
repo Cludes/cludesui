@@ -5304,7 +5304,7 @@ function mod.CC_BuildPage(page, parent, yOffset)
     -- a /reload, so this one-time check is authoritative for the session.
     do
         local line = MakeRow(midY)
-        local labelFS = RowLabel(line, "Enable Click Casting")
+        local labelFS = RowLabel(line, "Click Casting")
         local pill = RowToggle(line, function() return clickDB.enabled end, function(v)
             mod.CC_SetEnabled(v)
             CludesUI:RefreshPage(true)

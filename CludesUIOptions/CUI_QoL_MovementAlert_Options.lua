@@ -1175,13 +1175,13 @@ local function BuildMovementAlertPage(page, parent, yOffset)
     -- it; the Gateway Shard mover stays reachable through its cog's footer.
     CUI.BuildSectionUnlockJump(
         heading,
-        { key = "CUI_TimeSpiralAlert", disabled = tsOff, disabledTooltip = "Enable Time Spiral Tracker" }
+        { key = "CUI_TimeSpiralAlert", disabled = tsOff, disabledTooltip = "Time Spiral Tracker" }
     )
 
     local extraRow
     extraRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
-        text = "Enable Time Spiral Tracker",
+        text = "Time Spiral Tracker",
         tooltip = "Flashes a banner whenever a tracked mobility spell's cooldown is proc-reset. Use Edit Layout to reposition/resize.",
         getValue = function() return ma.tsEnabled == true end,
         setValue = function(val)
@@ -1192,7 +1192,7 @@ local function BuildMovementAlertPage(page, parent, yOffset)
         end,
     }, {
         type = "toggle",
-        text = "Enable Gateway Shard Alert",
+        text = "Gateway Shard Alert",
         tooltip = "Warlock only. Alerts when your Gateway Control Shard is usable. Use Edit Layout to reposition/resize.",
         getValue = function() return ma.gwEnabled == true end,
         setValue = function(val)
@@ -1288,7 +1288,7 @@ local function BuildMovementAlertPage(page, parent, yOffset)
             footer = { unlockKey = "CUI_TimeSpiralAlert" },
             gap = 9,
             disabled = tsOff,
-            disabledTooltip = "Enable Time Spiral Tracker",
+            disabledTooltip = "Time Spiral Tracker",
         })
     end
 
@@ -1383,7 +1383,7 @@ local function BuildMovementAlertPage(page, parent, yOffset)
             footer = { unlockKey = "CUI_GatewayShardAlert" },
             gap = 9,
             disabled = gwOff,
-            disabledTooltip = "Enable Gateway Shard Alert",
+            disabledTooltip = "Gateway Shard Alert",
         })
     end
 

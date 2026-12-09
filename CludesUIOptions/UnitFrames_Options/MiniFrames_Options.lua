@@ -38,7 +38,7 @@ end
 local MINI_ENABLE_LABELS = {
     targettarget = "Enable Target of Target",
     focustarget = "Enable Focus Target",
-    pet = "Enable Pet Frame",
+    pet = "Pet Frame",
     boss = "Enable Boss Frames",
 }
 
@@ -1732,7 +1732,7 @@ function mod.UFO_BuildPetOptions(W, parent, posY)
         local ownFrames = mod.GetUnitFrameSource("pet") == "cui"
         portraitLine, height = Ww:DualRow(profile, rowY, {
             type = "toggle",
-            text = "Enable Pet Frame",
+            text = "Pet Frame",
             getValue = function() return saved.profile.enabledFrames.pet ~= false end,
             setValue = function(value)
                 saved.profile.enabledFrames.pet = value

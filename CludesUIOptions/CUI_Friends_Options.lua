@@ -197,7 +197,7 @@ local function BuildPage(_, host, yOffset)
     _, h = W:DualRow(
         host,
         y,
-        Gate(Toggle("Enable Accent Colors", "accentColors", Reapply, true)),
+        Gate(Toggle("Accent Colors", "accentColors", Reapply, true)),
         Gate(Toggle("Enable Faction Banners", "factionBanners", RepaintRows, true))
     )
     y = y - h

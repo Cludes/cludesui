@@ -1394,7 +1394,7 @@ local function BuildDisplayBars(parent, cursorY, context)
         end,
     }, {
         type = "toggle",
-        text = "Enable Focus Color",
+        text = "Focus Color",
         tooltip = "Colors your focus's nameplate.",
         getValue = function()
             local saved = DB()

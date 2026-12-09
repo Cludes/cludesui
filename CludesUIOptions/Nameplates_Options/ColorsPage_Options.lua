@@ -1796,7 +1796,7 @@ local function BuildColorsPage(page, parent, yOffset)
         },
     }, {
         type = "toggle",
-        text = "Enable Quest Mob Color",
+        text = "Quest Mob Color",
         getValue = function() return DbValue("questMobColorEnabled") == true end,
         setValue = function(val)
             DB().questMobColorEnabled = val

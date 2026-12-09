@@ -554,7 +554,7 @@ CUI.AtOptionsLogin(function()
             end,
         }, {
             type = "toggle",
-            text = "Enable Blizzard Pause Menu",
+            text = "Game Menu Skin",
             tooltip = "Reskins the Escape / Game Menu.",
             getValue = function()
                 -- Independent, default on (not tied to any master reskin toggle).
@@ -4480,7 +4480,7 @@ CUI.AtOptionsLogin(function()
             return color.r, color.g, color.b, color.a or 1
         end
         local function SkinsOff() return CBVal("enabled") ~= true end
-        local GATE = "Enable Chat Bubbles Customization"
+        local GATE = "Custom Chat Bubbles"
         -- The toggle's own label reads as an instruction; DisabledTooltip wraps whatever it
         -- is handed in "This option requires %1$s to be enabled", which needs a plain noun.
         local GATE_REQ = "Chat Bubbles"

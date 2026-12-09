@@ -5745,7 +5745,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     posY = posY - hgt
                     _, hgt = W:Toggle(
                         parent,
-                        "Enable Modern Styling",
+                        "Modern Styling",
                         posY,
                         function() return dT[k].opt1 end,
                         function(v) dT[k].opt1 = v end
@@ -5892,7 +5892,7 @@ initFrame:SetScript("OnEvent", function(self, evt)
                     posY = posY - hgt
                     _, hgt = W:Toggle(
                         parent,
-                        "Enable Mouseover Mode",
+                        "Mouseover Mode",
                         posY,
                         function() return dT[k].opt7 end,
                         function(v) dT[k].opt7 = v end

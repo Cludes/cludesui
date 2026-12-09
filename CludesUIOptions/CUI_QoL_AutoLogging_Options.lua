@@ -125,7 +125,7 @@ local function KeysSection(W, host, y)
     local function On() return Keys().enabled ~= false end
     local _, h = W:DualRow(host, y, {
         type = "toggle",
-        text = "Enable /keys Popup (or /ckeys)",
+        text = "/keys Popup (or /ckeys)",
         tooltip = "Shows a popup with party and guild keystones when typing /keys.",
         getValue = On,
         -- Window Scale below shows only while the popup is on.
@@ -356,7 +356,7 @@ local function LoggingSection(W, host, y)
     local function On() return Logging().enabled == true end
     local row, h = W:DualRow(host, y, {
         type = "toggle",
-        text = "Enable Auto Logging",
+        text = "Auto Logging",
         tooltip = "Automatically starts and stops combat logging when entering or leaving a loggable instance.",
         getValue = On,
         -- The Warcraft Recorder row below shows only while logging is on.
