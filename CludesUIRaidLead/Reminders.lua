@@ -38,9 +38,9 @@ mod.ReminderSettings = Settings
 local shared = {} -- boss (lowercase) -> { from, text }, this session only
 mod.sharedNotes = shared
 
-local function SpellName(ident)
-    local num = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(ident)
-    return (type(num) == "string" and num ~= "") and num or nil
+local function SpellName(spellID)
+    local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)
+    return (type(name) == "string" and name ~= "") and name or nil
 end
 
 local function Clean(s) return (s or ""):lower():gsub("^%s+", ""):gsub("%s+$", "") end
@@ -98,15 +98,15 @@ function mod.ApplyReminderLook()
 end
 
 local function Repaint()
-    local nowTime = GetTime()
+    local now = GetTime()
     for idx = #isActive, 1, -1 do
-        if nowTime > isActive[idx].at + HOLD then table.remove(isActive, idx) end
+        if now > isActive[idx].at + HOLD then table.remove(isActive, idx) end
     end
     for idx = 1, MAX_LINES do
         local a = isActive[idx]
         if a then
-            local leftX = a.at - nowTime
-            local tail = leftX > 0.05 and ("  " .. CUI.Kit.AccentHex() .. math.ceil(leftX) .. "|r")
+            local remaining = a.at - now
+            local tail = remaining > 0.05 and ("  " .. CUI.Kit.AccentHex() .. math.ceil(remaining) .. "|r")
                 or "  |cffff6040NOW|r"
             lines[idx]:SetText(a.text .. tail)
             lines[idx]:Show()
@@ -117,7 +117,7 @@ local function Repaint()
     if #isActive == 0 then anchor:SetScript("OnUpdate", nil) end
 end
 
-local function Speak(textValue)
+local function Speak(text)
     if not (C_VoiceChat and C_VoiceChat.SpeakText) then return end
     local voice
     if C_TTSSettings and C_TTSSettings.GetVoiceOptionID and Enum and Enum.TtsVoiceType then
@@ -136,7 +136,7 @@ local function Speak(textValue)
         local ok2, val = pcall(C_TTSSettings.GetSpeechVolume)
         if ok2 and type(val) == "number" then volume = val end
     end
-    pcall(C_VoiceChat.SpeakText, voice, (textValue:gsub("{rt%d}", ""):gsub("|T.-|t", "")), rate, volume, true)
+    pcall(C_VoiceChat.SpeakText, voice, (text:gsub("{rt%d}", ""):gsub("|T.-|t", "")), rate, volume, true)
 end
 
 local function Show(record)
@@ -158,13 +158,13 @@ end
 --- One line on the reminder display, due in `at` seconds (Boss Timelines'
 --- encounter alerts). speak: false for silence, true to say the text, or
 --- other words to say; sound: whether to play the reminder sound.
-function mod.ShowReminder(textValue, at, speak, sound)
+function mod.ShowReminder(text, at, speak, sound)
     BuildDisplay()
-    table.insert(isActive, { text = textValue, at = GetTime() + math.max(0, at) })
+    table.insert(isActive, { text = text, at = GetTime() + math.max(0, at) })
     while #isActive > MAX_LINES do
         table.remove(isActive, 1)
     end
-    if speak then Speak(type(speak) == "string" and speak or textValue) end
+    if speak then Speak(type(speak) == "string" and speak or text) end
     local r = Settings()
     if sound and r.sound and r.sound ~= "" then PlaySoundFile(SOUND_DIR .. r.sound, "Master") end
     anchor:SetScript("OnUpdate", Repaint)
@@ -196,11 +196,11 @@ end
 
 --- Starts a note's reminders as if the boss had just been pulled.
 --- Returns how many reminders are for you and how many phase lines were skipped.
-function mod.RunNote(textValue)
+function mod.RunNote(text)
     run = run + 1
     local mine = run
     wipe(isActive)
-    local entries, skipped = Parser.Parse(textValue, SpellName)
+    local entries, skipped = Parser.Parse(text, SpellName)
     local me, role, roster = UnitName("player"), MyRole(), Roster()
     local total = 0
     for _, entry in ipairs(entries) do
@@ -228,15 +228,15 @@ events:SetScript("OnEvent", function(_, evt, _, encounterName)
     if evt == "ENCOUNTER_END" then return mod.StopReminders() end
     if not Settings().enabled then return end
     if type(encounterName) ~= "string" or (issecretvalue and issecretvalue(encounterName)) then return end
-    local textValue = mod.NoteFor(encounterName)
-    if textValue then mod.RunNote(textValue) end
+    local text = mod.NoteFor(encounterName)
+    if text then mod.RunNote(text) end
 end)
 
 --- Called by Comms.lua when the leader sends a note.
-function mod.ReceiveSharedNote(from, boss, textValue)
+function mod.ReceiveSharedNote(from, boss, text)
     if not Settings().acceptShared then return end
-    shared[Clean(boss)] = { from = from, text = textValue }
-    local entries, skipped = Parser.Parse(textValue, SpellName)
+    shared[Clean(boss)] = { from = from, text = text }
+    local entries, skipped = Parser.Parse(text, SpellName)
     CUI.Print(
         CUI.Lf("|cff4cc9f0Raid Lead:|r %s sent reminders for %s (%d line%s%s).", 
             from,

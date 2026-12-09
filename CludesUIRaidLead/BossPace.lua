@@ -33,10 +33,10 @@ function mod.PaceSettings()
 end
 
 --- "m:ss" or "s" to seconds.
-function mod.ParseDuration(textValue)
-    local m, sec = (textValue or ""):match("^%s*(%d+):(%d%d)%s*$")
+function mod.ParseDuration(text)
+    local m, sec = (text or ""):match("^%s*(%d+):(%d%d)%s*$")
     if m then return tonumber(m) * 60 + tonumber(sec) end
-    local only = (textValue or ""):match("^%s*(%d+)%s*$")
+    local only = (text or ""):match("^%s*(%d+)%s*$")
     return only and tonumber(only) or nil
 end
 
@@ -99,8 +99,8 @@ local function Update()
     local unitToken = UnitExists("boss1") and "boss1" or nil
     if unitToken then
         bar:SetValue(UnitHealthPercent(unitToken, true, CurveConstants and CurveConstants.ScaleTo100) or 0)
-        local colour = UnitHealthPercent(unitToken, true, curve)
-        if colour and colour.GetRGB then bar:GetStatusBarTexture():SetVertexColor(colour:GetRGB()) end
+        local color = UnitHealthPercent(unitToken, true, curve)
+        if color and color.GetRGB then bar:GetStatusBarTexture():SetVertexColor(color:GetRGB()) end
     end
     marker:ClearAllPoints()
     marker:SetPoint("CENTER", bar, "LEFT", bar:GetWidth() * expected / 100, 0)

@@ -36,12 +36,12 @@ do
     }
     P[3182] = {
         detect = function(self, e, details)
-            local nowTime = GetTime()
+            local now = GetTime()
             if
                 e == "ENCOUNTER_TIMELINE_EVENT_REMOVED"
                 or not details
                 or not self.PhaseSwapTime
-                or not (nowTime > self.PhaseSwapTime + 5)
+                or not (now > self.PhaseSwapTime + 5)
                 or not self.EncounterID
                 or not self.Phase
             then
@@ -49,9 +49,9 @@ do
             end
             local difficultyID = self:DifficultyCheck({ 14, 15, 16, 233 })
             if not difficultyID or not detectedDurations[difficultyID] then return end
-            table.insert(self.Timelines, nowTime)
+            table.insert(self.Timelines, now)
             if self.Phase >= 2 and Near(details.duration, 40, 0.2) then
-                local diff = nowTime - self.PhaseSwapTime
+                local diff = now - self.PhaseSwapTime
                 local off = diff - 7.1
                 if diff <= 20 and off > 0.3 then -- the bird landed late: every timer moves with it
                     self:DelayAllReminders(off)
@@ -61,13 +61,13 @@ do
                 if details.duration == phaseinfo.time then
                     local total = 0
                     for _, val in ipairs(self.Timelines) do
-                        if nowTime < val + 0.1 then total = total + 1 end
+                        if now < val + 0.1 then total = total + 1 end
                     end
                     local newphase = phaseinfo.phase(self.Phase)
                     if newphase > self.Phase and total <= 1 then
                         self.Phase = newphase
                         self:StartReminders(self.Phase)
-                        self.PhaseSwapTime = nowTime
+                        self.PhaseSwapTime = now
                         break
                     end
                 end
@@ -87,12 +87,12 @@ do
     }
     P[3306] = {
         detect = function(self, e, details)
-            local nowTime = GetTime()
+            local now = GetTime()
             if
                 e == "ENCOUNTER_TIMELINE_EVENT_REMOVED"
                 or not details
                 or not self.PhaseSwapTime
-                or not (nowTime > self.PhaseSwapTime + 5)
+                or not (now > self.PhaseSwapTime + 5)
                 or not self.EncounterID
                 or not self.Phase
             then
@@ -106,7 +106,7 @@ do
                 if newphase > self.Phase then
                     self.Phase = newphase
                     self:StartReminders(self.Phase)
-                    self.PhaseSwapTime = nowTime
+                    self.PhaseSwapTime = now
                 end
             end
         end,
@@ -159,10 +159,10 @@ do
     local RequiredTimers = { 2, 4, false, 4 }
 
     local function MythicPhaseDetect(self, e, details)
-        local nowTime = GetTime()
-        if (not details) or not self.PhaseSwapTime or not (nowTime > self.PhaseSwapTime + 5) then return end
+        local now = GetTime()
+        if (not details) or not self.PhaseSwapTime or not (now > self.PhaseSwapTime + 5) then return end
         if e == "ENCOUNTER_TIMELINE_EVENT_REMOVED" then
-            table.insert(self.RemovedTimelines, nowTime)
+            table.insert(self.RemovedTimelines, now)
         else
             if
                 self.Phase >= 2
@@ -171,19 +171,19 @@ do
                     and (details.duration == 1.5 or details.duration == 25 or details.duration == 6)
                 )
             then
-                table.insert(self.Timelines, nowTime)
+                table.insert(self.Timelines, now)
             end
         end
         local addedcount = 0
         for _, val in ipairs(self.Timelines) do
-            if nowTime < val + 0.3 then addedcount = addedcount + 1 end
+            if now < val + 0.3 then addedcount = addedcount + 1 end
         end
         if self.Phase ~= 3 and RequiredTimers[self.Phase] and addedcount >= RequiredTimers[self.Phase] then
             self.Phase = self.Phase + 1
             self:StartReminders(self.Phase)
             self.Timelines = {}
             self.RemovedTimelines = {}
-            self.PhaseSwapTime = nowTime
+            self.PhaseSwapTime = now
             return
         end
         if
@@ -194,13 +194,13 @@ do
             self:StartReminders(self.Phase)
             self.Timelines = {}
             self.RemovedTimelines = {}
-            self.PhaseSwapTime = nowTime
+            self.PhaseSwapTime = now
         end
     end
 
     P[3181] = {
         detect = function(self, e, details)
-            local nowTime = GetTime()
+            local now = GetTime()
             local difficultyID = self:DifficultyCheck({ 14, 15, 16 })
             if difficultyID and difficultyID == 16 then
                 MythicPhaseDetect(self, e, details)
@@ -210,7 +210,7 @@ do
                 e == "ENCOUNTER_TIMELINE_EVENT_REMOVED"
                 or not details
                 or not self.PhaseSwapTime
-                or not (nowTime > self.PhaseSwapTime + 5)
+                or not (now > self.PhaseSwapTime + 5)
                 or not self.EncounterID
                 or not self.Phase
             then
@@ -223,7 +223,7 @@ do
                 if newphase > self.Phase then
                     self.Phase = newphase
                     self:StartReminders(self.Phase)
-                    self.PhaseSwapTime = nowTime
+                    self.PhaseSwapTime = now
                 end
             end
         end,
@@ -268,9 +268,9 @@ do
     P[3183] = {
         engage = true,
         detect = function(self, e, details)
-            local nowTime = GetTime()
+            local now = GetTime()
             if e == "INSTANCE_ENCOUNTER_ENGAGE_UNIT" and self.Phase == 4 then
-                if (not self.PhaseSwapTime) or not (nowTime > self.PhaseSwapTime + 20) then return end
+                if (not self.PhaseSwapTime) or not (now > self.PhaseSwapTime + 20) then return end
                 if not UnitExists("boss2") then
                     self.Phase = 5
                     self:StartReminders(self.Phase)
@@ -282,7 +282,7 @@ do
                 e == "ENCOUNTER_TIMELINE_EVENT_REMOVED"
                 or not details
                 or not self.PhaseSwapTime
-                or not (nowTime > self.PhaseSwapTime + 5)
+                or not (now > self.PhaseSwapTime + 5)
                 or not self.EncounterID
                 or not self.Phase
             then
@@ -296,7 +296,7 @@ do
                 if newphase > self.Phase then
                     self.Phase = newphase
                     self:StartReminders(self.Phase)
-                    self.PhaseSwapTime = nowTime
+                    self.PhaseSwapTime = now
                 end
             end
         end,
@@ -323,12 +323,12 @@ do
     }
     P[3178] = {
         detect = function(self, e, details)
-            local nowTime = GetTime()
+            local now = GetTime()
             if
                 e == "ENCOUNTER_TIMELINE_EVENT_REMOVED"
                 or not details
                 or not self.PhaseSwapTime
-                or not (nowTime > self.PhaseSwapTime + 5)
+                or not (now > self.PhaseSwapTime + 5)
                 or not self.EncounterID
                 or not self.Phase
             then
@@ -346,7 +346,7 @@ do
                     if newphase > self.Phase then
                         self.Phase = newphase
                         self:StartReminders(self.Phase)
-                        self.PhaseSwapTime = nowTime
+                        self.PhaseSwapTime = now
                     end
                 end)
             end
@@ -359,27 +359,27 @@ end
 -------------------------------------------------------------------------------
 P[3445] = {
     detect = function(self, e, details)
-        local nowTime = GetTime()
+        local now = GetTime()
         if
             e ~= "ENCOUNTER_TIMELINE_EVENT_ADDED"
             or not details
             or not self.PhaseSwapTime
-            or not (nowTime > self.PhaseSwapTime + 5)
+            or not (now > self.PhaseSwapTime + 5)
             or not self.EncounterID
             or not self.Phase
         then
             return
         end
-        table.insert(self.Timelines, nowTime)
+        table.insert(self.Timelines, now)
         local addedcount = 0
         for _, timestamp in ipairs(self.Timelines) do
-            if nowTime < timestamp + 0.3 then addedcount = addedcount + 1 end
+            if now < timestamp + 0.3 then addedcount = addedcount + 1 end
         end
         if addedcount >= 8 then
             self.Phase = self.Phase + 1
             self:StartReminders(self.Phase)
             self.Timelines = {}
-            self.PhaseSwapTime = nowTime
+            self.PhaseSwapTime = now
         end
     end,
 }
@@ -423,12 +423,12 @@ do
             end)
         end,
         detect = function(self, e, details)
-            local nowTime = GetTime()
+            local now = GetTime()
             if
                 e ~= "ENCOUNTER_TIMELINE_EVENT_ADDED"
                 or not details
                 or not self.PhaseSwapTime
-                or not (nowTime > self.PhaseSwapTime + 5)
+                or not (now > self.PhaseSwapTime + 5)
                 or not self.EncounterID
                 or not self.Phase
             then
@@ -437,15 +437,15 @@ do
             local difficultyID = self:DifficultyCheck({ 14, 15, 16 })
             if (not difficultyID) or not detectedDurations[difficultyID] then return end
             if self.Phase == 2.5 then
-                table.insert(self.Timelines, nowTime)
+                table.insert(self.Timelines, now)
                 local addedcount = 0
                 for _, timestamp in ipairs(self.Timelines) do
-                    if nowTime < timestamp + 0.3 then addedcount = addedcount + 1 end
+                    if now < timestamp + 0.3 then addedcount = addedcount + 1 end
                 end
                 if addedcount < 4 then return end
                 self.Phase = 3
                 self:StartReminders(self.Phase)
-                self.PhaseSwapTime = nowTime
+                self.PhaseSwapTime = now
                 return
             end
             local phaseinfo = detectedDurations[difficultyID][self.Phase]
@@ -455,7 +455,7 @@ do
                 if newphase <= self.Phase then return end
                 self.Phase = newphase
                 self:StartReminders(self.Phase)
-                self.PhaseSwapTime = nowTime
+                self.PhaseSwapTime = now
             end
         end,
     }
@@ -467,23 +467,23 @@ end
 -------------------------------------------------------------------------------
 P[3497] = {
     detect = function(self, e, details)
-        local nowTime = GetTime()
+        local now = GetTime()
         local requiredDiff = self.Phase == 1 and 40 or 100
         if
             e ~= "ENCOUNTER_TIMELINE_EVENT_ADDED"
             or not details
             or not self.PhaseSwapTime
-            or not (nowTime > self.PhaseSwapTime + requiredDiff)
+            or not (now > self.PhaseSwapTime + requiredDiff)
             or not self.EncounterID
             or not self.Phase
         then
             return
         end
-        table.insert(self.Timelines, { timestamp = nowTime, duration = details.duration })
+        table.insert(self.Timelines, { timestamp = now, duration = details.duration })
         local addedcount = 0
         local hasRequiredDuration = false
         for _, timelineInfo in ipairs(self.Timelines) do
-            if nowTime < timelineInfo.timestamp + 0.3 then
+            if now < timelineInfo.timestamp + 0.3 then
                 addedcount = addedcount + 1
                 if
                     Near(timelineInfo.duration, 16, 0.2)
@@ -498,7 +498,7 @@ P[3497] = {
             self.Phase = self.Phase + 1
             self:StartReminders(self.Phase)
             self.Timelines = {}
-            self.PhaseSwapTime = nowTime
+            self.PhaseSwapTime = now
         end
     end,
 }
@@ -517,14 +517,14 @@ P[3470] = {
             "boss1"
         )
         self:EncounterFunction("NekzaliPhaseDetect", function(_, e)
-            local nowTime = GetTime()
+            local now = GetTime()
             if e == "UNIT_SPELLCAST_START" and self.Phase == 1 then
-                self.NekzaliBoss1SpellcastStartTimes[#self.NekzaliBoss1SpellcastStartTimes + 1] = nowTime
+                self.NekzaliBoss1SpellcastStartTimes[#self.NekzaliBoss1SpellcastStartTimes + 1] = now
                 return
             end
             if e == "UNIT_SPELLCAST_SUCCEEDED" then
                 for _, startTime in ipairs(self.NekzaliBoss1SpellcastStartTimes) do
-                    if Near(nowTime - startTime, 1.5, 0.2) then
+                    if Near(now - startTime, 1.5, 0.2) then
                         self.NekzaliBoss1ValidCastSequence = true
                         break
                     end

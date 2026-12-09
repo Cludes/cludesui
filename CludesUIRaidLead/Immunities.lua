@@ -33,11 +33,11 @@ end
 
 local function SpellSet()
     local set = {}
-    for _, ident in ipairs(mod.IMMUNITY_DEFAULTS) do
-        set[ident] = true
+    for _, spellID in ipairs(mod.IMMUNITY_DEFAULTS) do
+        set[spellID] = true
     end
-    for _, ident in ipairs(mod.ImmunitySettings().extra) do
-        set[ident] = true
+    for _, spellID in ipairs(mod.ImmunitySettings().extra) do
+        set[spellID] = true
     end
     return set
 end

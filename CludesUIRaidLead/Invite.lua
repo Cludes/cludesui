@@ -13,7 +13,7 @@ local _, mod = ...
 
 local PARTY_MAX = 5
 
-local function Say(textValue) CUI.Print("|cff4cc9f0Raid Lead:|r " .. CUI.SentenceCase(textValue)) end
+local function Say(text) CUI.Print("|cff4cc9f0Raid Lead:|r " .. CUI.SentenceCase(text)) end
 
 local function Settings()
     local profile = mod.RaidLeadDB()
@@ -27,9 +27,9 @@ end
 mod.InviteSettings = Settings
 
 --- Names from a list: split on commas, semicolons and white space.
-function mod.SplitNames(textValue)
+function mod.SplitNames(text)
     local result, seen = {}, {}
-    for name in (textValue or ""):gmatch("[^,;%s]+") do
+    for name in (text or ""):gmatch("[^,;%s]+") do
         local key = name:lower()
         if not seen[key] then
             seen[key] = true

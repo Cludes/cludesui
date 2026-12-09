@@ -86,7 +86,7 @@ end
 
 local function Font() return CUI.GetFontPath(nil) end
 local function Secret(val) return issecretvalue and issecretvalue(val) end
-local function Say(textValue) CUI.Print("|cff4cc9f0Raid Lead:|r " .. CUI.SentenceCase(textValue)) end
+local function Say(text) CUI.Print("|cff4cc9f0Raid Lead:|r " .. CUI.SentenceCase(text)) end
 
 local function Keywords(category)
     local entries = {}
@@ -234,25 +234,25 @@ end
 local function Tick()
     if not fight then return HideBars() end
     local cfg = Settings()
-    local nowTime = GetTime()
+    local now = GetTime()
     local num = 0
     for _, cast in ipairs(fight.casts) do
-        local leftX = cast.due - nowTime
-        if leftX > -1 and leftX <= cfg.ahead and (not cfg.mine or ForRole(cast.ability, fight.role)) then
+        local remaining = cast.due - now
+        if remaining > -1 and remaining <= cfg.ahead and (not cfg.mine or ForRole(cast.ability, fight.role)) then
             num = num + 1
             if num > cfg.count then break end
             local widget = Bar(num)
             local c = Colour(cast.ability.category)
             widget:SetStatusBarColor(c[1], c[2], c[3], cast.guess and 0.5 or 0.9)
             widget:SetMinMaxValues(0, cfg.ahead)
-            widget:SetValue(math.max(0, cfg.ahead - leftX))
+            widget:SetValue(math.max(0, cfg.ahead - remaining))
             local icon = C_Spell.GetSpellTexture(cast.ability.spellID)
             widget.icon:SetTexture((not Secret(icon) and icon) or 134400)
             widget.name:SetText(
                 cast.ability.name
                     .. (cast.guess and (" |cffaaaaaa(P" .. cast.ability.phase .. ", est.)|r") or "")
             )
-            widget.time:SetText(leftX > 0 and ("%.0f"):format(leftX) or "NOW")
+            widget.time:SetText(remaining > 0 and ("%.0f"):format(remaining) or "NOW")
             widget:Show()
         end
     end
@@ -301,7 +301,7 @@ local function StartAlerts(f, phase, start)
     if not diff then return 0 end
     local role, specID = MyRole()
     local num = 0
-    local nowTime = GetTime()
+    local now = GetTime()
     for _, alert in ipairs(Data().alerts) do
         local byPhase = alert.encID == f.encID and alert.phases[diff]
         local times = byPhase and byPhase[phase]
@@ -309,9 +309,9 @@ local function StartAlerts(f, phase, start)
             local lead = alert.TTSTimer or alert.dur or 5
             for _, t in ipairs(times) do
                 local due = start + t
-                if type(t) == "number" and due > nowTime then
+                if type(t) == "number" and due > now then
                     num = num + 1
-                    C_Timer.After(math.max(0, due - lead - nowTime), function()
+                    C_Timer.After(math.max(0, due - lead - now), function()
                         if run ~= mine or fight ~= f or not Condition(alert) then return end
                         local speak = cfg.tts
                                 and (alert.TTS ~= false)
@@ -428,17 +428,17 @@ function mod.StartTimeline(encID, difficulty, testDifficulty)
     Stop()
     local timeline = Timeline(encID, difficulty)
     if not timeline then return false end
-    local nowTime = GetTime()
+    local now = GetTime()
     local f = setmetatable({
         encID = encID,
         EncounterID = encID,
         difficulty = difficulty,
         testDifficulty = testDifficulty,
         timeline = timeline,
-        pulled = nowTime,
+        pulled = now,
         Phase = 1,
-        PhaseSwapTime = nowTime,
-        phaseAt = { [1] = nowTime },
+        PhaseSwapTime = now,
+        phaseAt = { [1] = now },
         Timelines = {},
         RemovedTimelines = {},
         frames = {},
@@ -450,7 +450,7 @@ function mod.StartTimeline(encID, difficulty, testDifficulty)
         BuildBars()
         ticker = C_Timer.NewTicker(0.1, Tick)
     end
-    StartAlerts(f, 1, nowTime)
+    StartAlerts(f, 1, now)
     local rules = mod.BossPhases and mod.BossPhases[encID]
     if rules and not testDifficulty then
         if rules.start then rules.start(f) end
@@ -518,13 +518,13 @@ end)
 -------------------------------------------------------------------------------
 --  The timeline window (/cbt)
 -------------------------------------------------------------------------------
-local window, contentFrame, rowList = nil, nil, {}
+local window, contentFrame, rows = nil, nil, {}
 local shownBoss, shownDiff
 
 local function Time(sec) return ("%d:%02d"):format(math.floor(sec / 60), math.floor(sec % 60)) end
 
 local function Row(idx)
-    local r = rowList[idx]
+    local r = rows[idx]
     if r then return r end
     r = CreateFrame("Frame", nil, contentFrame)
     r:SetSize(560, 20)
@@ -541,13 +541,13 @@ local function Row(idx)
     r.text:SetWidth(530)
     r.text:SetJustifyH("LEFT")
     r.text:SetWordWrap(true)
-    rowList[idx] = r
+    rows[idx] = r
     return r
 end
 
 local function Draw()
     if not (window and window:IsShown()) then return end
-    for _, r in ipairs(rowList) do
+    for _, r in ipairs(rows) do
         r:Hide()
     end
     local timeline, diffName = Timeline(shownBoss, shownDiff == "Heroic" and 15 or 16)
@@ -653,28 +653,28 @@ local function BuildWindow()
         CUI.Kit.ContextMenu(self, function(_, root)
             local seen = {}
             local ids = {}
-            for _, ident in ipairs(Data().order or {}) do
-                ids[#ids + 1] = ident
-                seen[ident] = true
+            for _, bossID in ipairs(Data().order or {}) do
+                ids[#ids + 1] = bossID
+                seen[bossID] = true
             end
             local rest = {}
-            for ident in pairs(Data().timelines) do
-                if not seen[ident] then rest[#rest + 1] = ident end
+            for bossID in pairs(Data().timelines) do
+                if not seen[bossID] then rest[#rest + 1] = bossID end
             end
             table.sort(rest)
             root:CreateTitle("Current raid")
-            for _, ident in ipairs(ids) do
-                if Data().timelines[ident] then
-                    root:CreateButton(Data().names[ident] or tostring(ident), function()
-                        shownBoss = ident
+            for _, bossID in ipairs(ids) do
+                if Data().timelines[bossID] then
+                    root:CreateButton(Data().names[bossID] or tostring(bossID), function()
+                        shownBoss = bossID
                         Draw()
                     end)
                 end
             end
             root:CreateTitle("Earlier")
-            for _, ident in ipairs(rest) do
-                root:CreateButton(Data().names[ident] or tostring(ident), function()
-                    shownBoss = ident
+            for _, bossID in ipairs(rest) do
+                root:CreateButton(Data().names[bossID] or tostring(bossID), function()
+                    shownBoss = bossID
                     Draw()
                 end)
             end

@@ -24,7 +24,7 @@ local PART = 200 -- characters of note per message, leaving room for the header
 local PACE = 1.1 -- seconds between messages after the first burst
 local BURST = 8
 
-local function Say(textValue) CUI.Print("|cff4cc9f0Raid Lead:|r " .. CUI.SentenceCase(textValue)) end
+local function Say(text) CUI.Print("|cff4cc9f0Raid Lead:|r " .. CUI.SentenceCase(text)) end
 
 local function Channel()
     if IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then return "INSTANCE_CHAT" end
@@ -119,33 +119,33 @@ end
 local incoming = {} -- id -> { boss, n, parts = {} }
 
 --- Sends a reminder note to every CludesUI user in the group.
-function mod.ShareNote(boss, textValue)
+function mod.ShareNote(boss, text)
     if not Channel() then return Say(CUI.L("you are not in a group.")) end
     if not (UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")) then
         return Say(CUI.L("only the leader or an assistant can send reminders."))
     end
     boss = (boss or "any"):gsub("|", "")
-    textValue = (textValue or ""):gsub("|", "||") -- keep colour codes literal in transit
-    local ident = tostring(math.random(10000, 99999))
-    local num = math.max(1, math.ceil(#textValue / PART))
+    text = (text or ""):gsub("|", "||") -- keep colour codes literal in transit
+    local noteID = tostring(math.random(10000, 99999))
+    local num = math.max(1, math.ceil(#text / PART))
     for idx = 1, num do
         Send(
             ("N|%s|%d|%d|%s|%s"):format(
-                ident,
+                noteID,
                 idx,
                 num,
                 boss,
-                textValue:sub((idx - 1) * PART + 1, idx * PART)
+                text:sub((idx - 1) * PART + 1, idx * PART)
             )
         )
     end
     Say(CUI.Lf("sending the %s reminders to the group (%d message%s).", boss, num, num == 1 and "" or "s"))
 end
 
-local function OnNotePart(sender, ident, idx, num, boss, part)
+local function OnNotePart(sender, noteID, idx, num, boss, part)
     if not IsLeaderOrAssist(sender) then return end
     if UnitIsUnit(Ambiguate(sender, "none"), "player") then return end
-    local key = sender .. ident
+    local key = sender .. noteID
     local record = incoming[key] or { boss = boss, n = num, parts = {}, got = 0 }
     incoming[key] = record
     if not record.parts[idx] then
@@ -154,9 +154,9 @@ local function OnNotePart(sender, ident, idx, num, boss, part)
     end
     if record.got >= record.n then
         incoming[key] = nil
-        local textValue = table.concat(record.parts):gsub("||", "|")
+        local text = table.concat(record.parts):gsub("||", "|")
         if mod.ReceiveSharedNote then
-            mod.ReceiveSharedNote(Ambiguate(sender, "none"), record.boss, textValue)
+            mod.ReceiveSharedNote(Ambiguate(sender, "none"), record.boss, text)
         end
     end
 end
@@ -198,10 +198,10 @@ widget:SetScript("OnEvent", function(_, _, prefixText, msg, channel, sender)
     elseif msg:sub(1, 2) == "V|" then
         versions[Ambiguate(sender, "none")] = msg:sub(3, 40)
     elseif msg:sub(1, 2) == "N|" then
-        local ident, idx, num, boss, part = msg:match("^N|(%d+)|(%d+)|(%d+)|([^|]*)|(.*)$")
+        local noteID, idx, num, boss, part = msg:match("^N|(%d+)|(%d+)|(%d+)|([^|]*)|(.*)$")
         idx, num = tonumber(idx), tonumber(num)
-        if ident and idx and num and num <= 60 and idx >= 1 and idx <= num then
-            OnNotePart(sender, ident, idx, num, boss, part)
+        if noteID and idx and num and num <= 60 and idx >= 1 and idx <= num then
+            OnNotePart(sender, noteID, idx, num, boss, part)
         end
     end
 end)

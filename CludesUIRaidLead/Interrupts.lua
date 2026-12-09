@@ -37,9 +37,9 @@ end
 local function Lower(s) return (s or ""):lower() end
 
 --- The rotation lines between intstart and intend in a note.
-function mod.ParseKickBlock(textValue)
+function mod.ParseKickBlock(text)
     local lines, inside = {}, false
-    for raw in (textValue or ""):gmatch("[^\r\n]+") do
+    for raw in (text or ""):gmatch("[^\r\n]+") do
         local line = raw:gsub("|+c%x%x%x%x%x%x%x%x", ""):gsub("|+r", ""):match("^%s*(.-)%s*$")
         local l = Lower(line)
         if l == "intstart" then

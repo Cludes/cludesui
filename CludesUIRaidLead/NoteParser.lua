@@ -55,10 +55,10 @@ end
 -- Splits a note into reminder chunks: each starts at a {time:...} tag and runs
 -- to the next one or the end of the line. Works whether or not the pasted
 -- text kept its line breaks.
-local function Chunks(textValue)
+local function Chunks(text)
     local result = {}
-    textValue = textValue:gsub("\r", "\n")
-    for line in (textValue .. "\n"):gmatch("([^\n]*)\n") do
+    text = text:gsub("\r", "\n")
+    for line in (text .. "\n"):gmatch("([^\n]*)\n") do
         local starts = {}
         local place = 1
         while true do
@@ -77,9 +77,9 @@ end
 
 --- The words of a line that could be player names: letters only (accented
 --- letters included), 2 to 12 characters, an optional -Realm dropped.
-function Parser.Words(textValue)
+function Parser.Words(text)
     local words = {}
-    for wid in textValue:gmatch("[^%s%p%d]+[%-]?[^%s%p%d]*") do
+    for wid in text:gmatch("[^%s%p%d]+[%-]?[^%s%p%d]*") do
         local name = wid:match("^([^%-]+)") or wid
         if #name >= 2 then words[#words + 1] = name end
     end
@@ -90,9 +90,9 @@ end
 --- Returns a list of { at = seconds, text = shown text, raw = line, names =
 --- {lowercase names} or nil, roles = { TANK = true, ... } or nil,
 --- everyone = bool }, sorted by time, and the number of phase lines skipped.
-function Parser.Parse(textValue, spellName)
+function Parser.Parse(text, spellName)
     local entries, skipped = {}, 0
-    for _, chunk in ipairs(Chunks(textValue or "")) do
+    for _, chunk in ipairs(Chunks(text or "")) do
         local specInfo, rest = chunk:match("^{time:([^}]*)}(.*)$")
         if specInfo then
             local timePart, extra = specInfo:match("^([^,]*),(.*)$")
@@ -130,8 +130,8 @@ function Parser.Parse(textValue, spellName)
                         return "{" .. tag .. "}"
                     end)
                     -- Spells become their names.
-                    body = body:gsub("{spell:(%d+)}", function(ident)
-                        local num = spellName and spellName(tonumber(ident))
+                    body = body:gsub("{spell:(%d+)}", function(spellID)
+                        local num = spellName and spellName(tonumber(spellID))
                         return num or ""
                     end)
                     -- Names are read from the coloured text before colours go.

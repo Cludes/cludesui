@@ -79,9 +79,9 @@ function mod.SetMyNickname(nick)
 end
 
 --- Adds "Character=Nickname" lines. Returns how many were read.
-function mod.ImportNicknames(textValue)
+function mod.ImportNicknames(text)
     local num = 0
-    for name, nick in (textValue or ""):gmatch("([^=\n\r,;]+)=([^\n\r,;]+)") do
+    for name, nick in (text or ""):gmatch("([^=\n\r,;]+)=([^\n\r,;]+)") do
         name = name:gsub("^%s+", ""):gsub("%s+$", "")
         if name ~= "" then
             Remember(name, nick)

@@ -34,13 +34,13 @@ function mod.AuraGlowSettings()
 end
 
 --- "123, 456 789" to a list of spell IDs.
-function mod.ParseSpellIDs(textValue)
+function mod.ParseSpellIDs(text)
     local result, seen = {}, {}
-    for ident in (textValue or ""):gmatch("%d+") do
-        ident = tonumber(ident)
-        if ident and ident > 0 and not seen[ident] then
-            seen[ident] = true
-            result[#result + 1] = ident
+    for spellID in (text or ""):gmatch("%d+") do
+        spellID = tonumber(spellID)
+        if spellID and spellID > 0 and not seen[spellID] then
+            seen[spellID] = true
+            result[#result + 1] = spellID
         end
     end
     return result
@@ -51,8 +51,8 @@ local built, pending
 
 local function Key(cfg)
     local t = { tostring(cfg.size) }
-    for _, ident in ipairs(cfg.spells) do
-        t[#t + 1] = ident
+    for _, spellID in ipairs(cfg.spells) do
+        t[#t + 1] = spellID
     end
     return table.concat(t, ",")
 end
@@ -108,15 +108,15 @@ local function Rebuild()
         if cont.SetFlowLayoutAxis and AnchorUtil and AnchorUtil.FlowLayoutAxis then
             cont:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal)
         end
-        for idx, ident in ipairs(entries) do
+        for idx, spellID in ipairs(entries) do
             for _, filter in ipairs({ "HELPFUL", "HARMFUL" }) do
                 AK.AddGroupToContainer(cont, {
-                    key = filter .. ident,
+                    key = filter .. spellID,
                     filter = { filter },
                     maxFrameCount = 1,
                     sortMethod = AuraContainerSortMethod and AuraContainerSortMethod.Default,
                     sortDirection = AuraContainerSortDirection and AuraContainerSortDirection.Normal,
-                    candidateFilters = { includeSpellIDs = { [ident] = true } },
+                    candidateFilters = { includeSpellIDs = { [spellID] = true } },
                     style = STYLE,
                     extraInit = function(btnFrame) Decorate(btnFrame) end,
                     layout = {

@@ -27,8 +27,8 @@ local job -- { target, moves, label } while a sort is under way
 local lastLayout -- target[name] = group from before the last sort
 local widget = CreateFrame("Frame")
 
-local function Say(textValue)
-    local line = "|cff4cc9f0Raid Lead:|r " .. ((CUI and CUI.SentenceCase) and CUI.SentenceCase(textValue) or textValue)
+local function Say(text)
+    local line = "|cff4cc9f0Raid Lead:|r " .. ((CUI and CUI.SentenceCase) and CUI.SentenceCase(text) or text)
     if CUI and CUI.Print then
         CUI.Print(line)
     else
@@ -67,11 +67,11 @@ local function CanSort()
     return true
 end
 
-local function Finish(textValue)
+local function Finish(text)
     job = nil
     widget:UnregisterEvent("GROUP_ROSTER_UPDATE")
     widget:UnregisterEvent("PLAYER_REGEN_DISABLED")
-    if textValue then Say(textValue) end
+    if text then Say(text) end
 end
 
 local function Step()

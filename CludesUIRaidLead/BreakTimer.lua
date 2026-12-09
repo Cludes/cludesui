@@ -23,7 +23,7 @@ function mod.BreakSettings()
     return cfg
 end
 
-local function Say(textValue) CUI.Print("|cff4cc9f0Raid Lead:|r " .. CUI.SentenceCase(textValue)) end
+local function Say(text) CUI.Print("|cff4cc9f0Raid Lead:|r " .. CUI.SentenceCase(text)) end
 
 local bar, labelText, ticker
 local current -- { ends, total, from, warned }
@@ -65,21 +65,21 @@ end
 
 local function Update()
     if not current then return end
-    local leftX = current.ends - GetTime()
-    if leftX <= 0 then
+    local remaining = current.ends - GetTime()
+    if remaining <= 0 then
         Stop()
         Say(CUI.L("the break is over."))
         if mod.BreakSettings().sound then PlaySound(SOUNDKIT.RAID_WARNING, "Master") end
         return
     end
-    if leftX <= 60 and not current.warned then
+    if remaining <= 60 and not current.warned then
         current.warned = true
         if current.total > 90 then Say(CUI.L("one minute of break left.")) end
     end
-    bar:SetValue(leftX)
+    bar:SetValue(remaining)
     labelText:SetText(
         CUI.Lf("Break  %s%s", 
-            mod.FormatDuration(leftX),
+            mod.FormatDuration(remaining),
             current.from and ("  |cff9aa6b2" .. current.from .. "|r") or ""
         )
     )
