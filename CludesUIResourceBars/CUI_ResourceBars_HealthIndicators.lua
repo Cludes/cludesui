@@ -15,7 +15,7 @@ local Glow = CUI.AbsorbGlow
 -- The overlays in paint order (heal absorbs over damage absorbs): settings
 -- keys and defaults, read by the options rows too. An absorb is off at style
 -- None and takes its alpha from its opacity setting; the reduction has its own
--- toggle and an alpha colour.
+-- toggle and an alpha color.
 mod.HEALTH_INDICATORS = {
     {
         key = "absorb",
@@ -403,7 +403,7 @@ function mod.HealthIndicatorsApply(barFrame, conf, orientation)
         if on[k.key] then
             local shade = Overlay(k.key)
             shade:SetFrameLevel(level + (k.key == "healAbsorb" and 2 or 1))
-            -- A retexture resets the colour, so the colour goes on after it.
+            -- A retexture resets the color, so the color goes on after it.
             local style = StyleOf(conf, k)
             local tiled = TILED[style] == true
             local fw = k.key == "absorb" and shade._forward
@@ -427,7 +427,7 @@ function mod.HealthIndicatorsApply(barFrame, conf, orientation)
                 red, green, blue, a = color.r or red, color.g or green, color.b or blue, color.a or a
             end
             if k.opacity then a = (conf[k.opacity] or k.opacityDef) / 100 end
-            -- The outlined stripes carry their own colours: only the alpha tints them.
+            -- The outlined stripes carry their own colors: only the alpha tints them.
             if style == "largeOutlinedStripes" or style == "largeOutlinedStripesR" then
                 red, green, blue = 1, 1, 1
             end

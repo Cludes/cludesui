@@ -73,11 +73,11 @@ mod.SetRBFont = SetRBFont
 -- "Hide at Zero" test for the class resource text: the leading number, so "0",
 -- "0%", "0.0" and "0/5" are zero and "0.5" or "10/5" are not. Blank and secret
 -- text pass through.
-function mod.ERB_TextIsZero(textValue)
-    if textValue == nil or (issecretvalue and issecretvalue(textValue)) then return false end
-    if type(textValue) == "number" then return textValue == 0 end
-    if type(textValue) ~= "string" or textValue == "" then return false end
-    return tonumber(textValue:match("^%s*%-?%d+%.?%d*")) == 0
+function mod.ERB_TextIsZero(text)
+    if text == nil or (issecretvalue and issecretvalue(text)) then return false end
+    if type(text) == "number" then return text == 0 end
+    if type(text) ~= "string" or text == "" then return false end
+    return tonumber(text:match("^%s*%-?%d+%.?%d*")) == 0
 end
 
 -- A secret count (Insanity and other power bars read secret) goes through
@@ -208,10 +208,10 @@ local CHANNEL_TICK_DATA = {
 -- the cast bar shows the damage or heal channel the cast triggers, so each rank
 -- lists both, plus its channeled cast spell.
 if CludesUI.IS_FOREVER then
-    for _, ident in ipairs({ 15407, 17311, 17312, 17313, 17314, 18807 }) do
-        CHANNEL_TICK_DATA[ident] = { ticks = 3 } -- Mind Flay
+    for _, spellID in ipairs({ 15407, 17311, 17312, 17313, 17314, 18807 }) do
+        CHANNEL_TICK_DATA[spellID] = { ticks = 3 } -- Mind Flay
     end
-    for _, ident in ipairs({
+    for _, spellID in ipairs({
         402261,
         402277,
         402174, -- Penance rank 1: damage, heal, cast
@@ -225,7 +225,7 @@ if CludesUI.IS_FOREVER then
         1316992,
         1316995, -- rank 4
     }) do
-        CHANNEL_TICK_DATA[ident] = { ticks = 2 } -- Penance
+        CHANNEL_TICK_DATA[spellID] = { ticks = 2 } -- Penance
     end
 end
 
@@ -306,7 +306,7 @@ local POWER_COLORS = setmetatable({}, {
         return nil
     end,
 })
--- ApplyColorsToOUF is the parent's universal "colours changed" entry point (swatch
+-- ApplyColorsToOUF is the parent's universal "colors changed" entry point (swatch
 -- edits, resets, global-mode toggle, Pull Colors From, profile switches), so wiping
 -- the memo there covers every palette edge; bars simply recolor next tick.
 if CludesUI and hooksecurefunc then
@@ -398,8 +398,8 @@ local function GetPrimaryPowerType()
         local primary = ERB.db and ERB.db.profile and ERB.db.profile.primary
         local shade = primary and primary.powerTypeOverride
         if shade and shade.foreverDruid then
-            local _, castFrame = UnitClass("player")
-            if castFrame == "DRUID" then return POWER.MANA end
+            local _, classFile = UnitClass("player")
+            if classFile == "DRUID" then return POWER.MANA end
         end
         local live = UnitPowerType("player")
         if type(live) == "number" then return live end

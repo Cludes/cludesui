@@ -424,8 +424,8 @@ local function RegisterUnlockElements()
         local function HealthCfg() return ERB.db.profile.castBar end
         local function castSave(key, anchorPoint, relPoint, posX, posY)
             if not anchorPoint then return end
-            local callback = HealthCfg()
-            callback.unlockPos =
+            local healthCfg = HealthCfg()
+            healthCfg.unlockPos =
                 { point = anchorPoint, relPoint = relPoint or anchorPoint, x = posX, y = posY }
             if not CUI._unlockActive and castBarFrame then
                 castBarFrame:ClearAllPoints()
@@ -439,10 +439,10 @@ local function RegisterUnlockElements()
             return { point = pt, relPoint = place.relPoint or pt, x = place.x, y = place.y }
         end
         local function castClear()
-            local callback = HealthCfg()
-            callback.unlockPos = nil
-            callback.anchorX = 0
-            callback.anchorY = -54
+            local healthCfg = HealthCfg()
+            healthCfg.unlockPos = nil
+            healthCfg.anchorX = 0
+            healthCfg.anchorY = -54
         end
         local function castApply()
             local place = HealthCfg().unlockPos
@@ -462,8 +462,8 @@ local function RegisterUnlockElements()
             noAnchorTarget = true,
             getFrame = function() return castBarFrame end,
             getSize = function()
-                local callback = HealthCfg()
-                return callback.width + mod.ERB_CastIconW(callback), callback.height
+                local healthCfg = HealthCfg()
+                return healthCfg.width + mod.ERB_CastIconW(healthCfg), healthCfg.height
             end,
             -- Stock styles: the frame outside the bar. Classic WoW UI: the
             -- vanilla frame, icon included (it wraps bar and icon together).
@@ -486,10 +486,10 @@ local function RegisterUnlockElements()
             -- hang 13px below the bar; the mover wraps them. Classic WoW UI
             -- has no text box.
             getBottomExtra = function()
-                local callback = HealthCfg()
+                local healthCfg = HealthCfg()
                 if
                     mod.ERB_CastStyle() == "blizzard"
-                    and callback.showSpellText
+                    and healthCfg.showSpellText
                     and mod.ERB_BlizzAtlas("textbox")
                 then
                     return 13
@@ -497,8 +497,8 @@ local function RegisterUnlockElements()
                 return 0
             end,
             setWidth = function(_, wid)
-                local callback = HealthCfg()
-                SetDim(callback, "width", Pix.Snap(math.max(wid - mod.ERB_CastIconW(callback), 10)))
+                local healthCfg = HealthCfg()
+                SetDim(healthCfg, "width", Pix.Snap(math.max(wid - mod.ERB_CastIconW(healthCfg), 10)))
             end,
             setHeight = function(_, hgt) SetDim(HealthCfg(), "height", Pix.Snap(hgt)) end,
             savePos = castSave,

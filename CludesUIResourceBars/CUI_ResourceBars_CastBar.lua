@@ -40,14 +40,14 @@ local OnCastStart, OnChannelStart, OnChannelUpdate, OnCastStop, OnEmpowerStart, 
 local ShowChannelTicks, HideChannelTicks
 
 BuildCastBar = function()
-    local callback = ERB.db.profile.castBar
+    local castCfg = ERB.db.profile.castBar
     -- Embed in Player Portrait: Unit Frames calls back after each frame reload, which
     -- can move, reshape or remove the portrait the icon sits on.
     local uf = CUI._ModuleNS["CludesUIUnitFrames"]
     if uf and uf.UF_WatchPlayerPortrait then
         uf.UF_WatchPlayerPortrait(
             "ResourceBars",
-            (callback.enabled and callback.iconOnPortrait) and mod.ERB_RefreshCastPortrait or nil
+            (castCfg.enabled and castCfg.iconOnPortrait) and mod.ERB_RefreshCastPortrait or nil
         )
     end
     -- blizz = a stock style dictates the geometry (both stock styles);
@@ -61,17 +61,17 @@ BuildCastBar = function()
     -- replacement bar is active. The shared helper arbitrates ownership
     -- across CUI modules and releases control cleanly for other addons.
     mod.RB_SyncBlizzCastSuppress()
-    mod.ERB_SyncUninterruptWatch(callback.enabled and callback.uninterruptibleOverride and not blizzKit)
-    mod.ERB_LatencySendWatch(callback.enabled and callback.latencyEnabled)
+    mod.ERB_SyncUninterruptWatch(castCfg.enabled and castCfg.uninterruptibleOverride and not blizzKit)
+    mod.ERB_LatencySendWatch(castCfg.enabled and castCfg.latencyEnabled)
 
-    if not callback.enabled then
+    if not castCfg.enabled then
         if castFrame then CUI.SetElementVisibility(castFrame, false) end
         return
     end
 
     if not castFrame then
         SetCastBarFrame(CreateFrame("Frame", "ERB_CastBarFrame", UIParent))
-        castFrame:SetFrameStrata(callback.frameStrata or "MEDIUM")
+        castFrame:SetFrameStrata(castCfg.frameStrata or "MEDIUM")
         castFrame:SetFrameLevel(15)
 
         local backdrop = castFrame:CreateTexture(nil, "BACKGROUND")
@@ -186,21 +186,21 @@ BuildCastBar = function()
     -- profile lookup. Blizzard Style only: the classic fill is the user's.
     castFrame._blizzFill = blizzKit or nil
 
-    local wid, hgt = callback.width, callback.height
-    local hasIcon = callback.showIcon ~= false
+    local wid, hgt = castCfg.width, castCfg.height
+    local hasIcon = castCfg.showIcon ~= false
     -- Total frame width includes the icon only when it is shown (a square of
     -- the bar height; under the style it also spans the text box, so the
     -- bar keeps its configured width beside it).
-    local iconW = mod.ERB_CastIconW(callback)
+    local iconW = mod.ERB_CastIconW(castCfg)
     local totalW = wid + iconW
     if CUI._TryOverrideAnchor and CUI._TryOverrideAnchor("ERB_CastBar", castFrame) then
         -- Override anchor owns position; just set size directly
         castFrame:SetSize(totalW, hgt)
-    elseif callback.unlockPos and callback.unlockPos.point then
+    elseif castCfg.unlockPos and castCfg.unlockPos.point then
         -- Position managed by unlock mode -- only animate size changes.
         -- Skip reposition during unlock mode so resize does not snap the bar.
-        local rp = callback.unlockPos.relPoint or callback.unlockPos.point
-        local px, py = callback.unlockPos.x or 0, callback.unlockPos.y or 0
+        local rp = castCfg.unlockPos.relPoint or castCfg.unlockPos.point
+        local px, py = castCfg.unlockPos.x or 0, castCfg.unlockPos.y or 0
         local anchored = CUI.IsUnlockAnchored("ERB_CastBar")
         if CUI._unlockActive then
             castFrame:SetSize(totalW, hgt)
@@ -220,8 +220,8 @@ BuildCastBar = function()
                 -- registration above) already does this; this normal-build path never
                 -- did, so a raw stored position landed the center off-grid, and the
                 -- border rendered thicker on one edge and missing on the opposite one.
-                local sx, sy = SnapXY(px, py, castFrame, callback.unlockPos)
-                castFrame:SetPoint(callback.unlockPos.point, UIParent, rp, sx, sy)
+                local sx, sy = SnapXY(px, py, castFrame, castCfg.unlockPos)
+                castFrame:SetPoint(castCfg.unlockPos.point, UIParent, rp, sx, sy)
             end
             SmoothBarAnimate(castFrame, "w", totalW, function() ApplyCastUnlockTransform() end)
             SmoothBarAnimate(castFrame, "h", hgt, function() ApplyCastUnlockTransform() end)
@@ -230,19 +230,19 @@ BuildCastBar = function()
         castFrame:SetSize(totalW, hgt)
         if not CUI._unlockActive then
             castFrame:ClearAllPoints()
-            castFrame:SetPoint("CENTER", UIParent, "CENTER", callback.anchorX, callback.anchorY)
+            castFrame:SetPoint("CENTER", UIParent, "CENTER", castCfg.anchorX, castCfg.anchorY)
         end
     end
 
     -- Border: update the dedicated child border frame (PP or textured)
     if castFrame._border then
         -- Blizzard Style: no CUI border; the stock frame art draws on this child instead.
-        local bs = blizz and 0 or (callback.borderSize or 0)
-        local texKey = callback.borderTexture or "solid"
+        local bs = blizz and 0 or (castCfg.borderSize or 0)
+        local texKey = castCfg.borderTexture or "solid"
         -- "Show Behind": +5 in front of the bar, level-1 behind it.
         local pl = castFrame:GetFrameLevel()
         castFrame._border:SetFrameLevel(
-            (callback.borderBehind and not blizz) and math.max(0, pl - 1) or (pl + 5)
+            (castCfg.borderBehind and not blizz) and math.max(0, pl - 1) or (pl + 5)
         )
         -- Same lost-rect recovery as MakePixelBorder:ApplyStyle -- re-anchoring the bar
         -- stops this child's rect from resolving and the border silently vanishes.
@@ -251,22 +251,22 @@ BuildCastBar = function()
         mod.ERB_AnchorBorderHost(
             castFrame._border,
             castFrame,
-            mod.ERB_BorderExtents((not blizz) and callback or nil)
+            mod.ERB_BorderExtents((not blizz) and castCfg or nil)
         )
         -- Exact size only for the bar's own step: the forced 0 under the style is a substitute.
-        local bpx = (not blizz) and CUI.BorderPx(callback.borderSizePx, bs, texKey) or nil
+        local bpx = (not blizz) and CUI.BorderPx(castCfg.borderSizePx, bs, texKey) or nil
         CUI.ApplyBorderStyle(
             castFrame._border,
             bs,
-            callback.borderR or 0,
-            callback.borderG or 0,
-            callback.borderB or 0,
-            callback.borderA or 1,
+            castCfg.borderR or 0,
+            castCfg.borderG or 0,
+            castCfg.borderB or 0,
+            castCfg.borderA or 1,
             texKey,
-            callback.borderTextureOffset,
-            callback.borderTextureOffsetY,
-            callback.borderTextureShiftX,
-            callback.borderTextureShiftY,
+            castCfg.borderTextureOffset,
+            castCfg.borderTextureOffsetY,
+            castCfg.borderTextureShiftX,
+            castCfg.borderTextureShiftY,
             "resourcebars",
             bs,
             nil,
@@ -275,18 +275,18 @@ BuildCastBar = function()
     end
     -- Bottom Separator: across the whole bar (icon included), above its border;
     -- none under a stock style or a Solid border (inert unless it was ever on).
-    if callback.edgeSep or castFrame._erbSep then
+    if castCfg.edgeSep or castFrame._erbSep then
         mod.ERB_Separators(
             castFrame,
-            callback,
-            (callback.edgeSep and not blizz and mod.ERB_Textured(callback)) and true or false,
+            castCfg,
+            (castCfg.edgeSep and not blizz and mod.ERB_Textured(castCfg)) and true or false,
             castFrame:GetFrameLevel() + 7
         )
     end
 
     -- Icon: left or right side (iconOnRight), full height, no inset
     local iconHolder = castFrame._iconFrame
-    local portrait, portraitSettings = mod.ERB_CastIconPortrait(callback)
+    local portrait, portraitSettings = mod.ERB_CastIconPortrait(castCfg)
     if uf and (portrait or iconHolder._pbd) then
         uf.UF_CastIconPortraitLayout(iconHolder, castFrame._icon, portrait, portraitSettings)
         if not portrait then
@@ -294,9 +294,9 @@ BuildCastBar = function()
             castFrame._icon:SetAllPoints(iconHolder)
         end
     end
-    local iconOnRight = hasIcon and callback.iconOnRight
-    local iconFree = mod.ERB_CastIconFree(callback)
-    mod.ERB_LayoutFreeCastIcon(iconHolder, castFrame, callback, iconFree)
+    local iconOnRight = hasIcon and castCfg.iconOnRight
+    local iconFree = mod.ERB_CastIconFree(castCfg)
+    mod.ERB_LayoutFreeCastIcon(iconHolder, castFrame, castCfg, iconFree)
     if portrait or iconFree then
         iconHolder:Show()
     elseif hasIcon then
@@ -329,17 +329,17 @@ BuildCastBar = function()
     local iconSplit = castFrame._iconDivider
     -- Border Art Divider: the border style's vertical companion art in place of
     -- the solid line below (ns.ERB_CastDividerArt; inert unless it was ever on).
-    local showDivider = hasIcon and not portrait and not iconFree and callback.showIconDivider
-    if mod.ERB_CastDividerArt(iconSplit, showDivider, iconHolder, iconOnRight, callback, blizz) then
+    local showDivider = hasIcon and not portrait and not iconFree and castCfg.showIconDivider
+    if mod.ERB_CastDividerArt(iconSplit, showDivider, iconHolder, iconOnRight, castCfg, blizz) then
         iconSplit:Show()
     elseif showDivider then
         local des = castFrame:GetEffectiveScale()
         local onePixel = des > 0 and (Pix.perfect / des) or Pix.mult
-        local dbs = callback.borderSize or 1
+        local dbs = castCfg.borderSize or 1
         -- An exact SOLID size drives the divider too; a textured one keeps the step.
-        local dtex = callback.borderTexture
+        local dtex = castCfg.borderTexture
         if not blizz and (not dtex or dtex == "" or dtex == "solid") then
-            dbs = CUI.BorderPx(callback.borderSizePx, callback.borderSize or 0, dtex) or dbs
+            dbs = CUI.BorderPx(castCfg.borderSizePx, castCfg.borderSize or 0, dtex) or dbs
         end
         iconSplit:ClearAllPoints()
         iconSplit:SetWidth(math.max(onePixel, math.floor(dbs + 0.5) * onePixel))
@@ -351,10 +351,10 @@ BuildCastBar = function()
             iconSplit:SetPoint("BOTTOMLEFT", iconHolder, "BOTTOMRIGHT", 0, 0)
         end
         iconSplit:SetColorTexture(
-            callback.borderR or 0,
-            callback.borderG or 0,
-            callback.borderB or 0,
-            callback.borderA or 1
+            castCfg.borderR or 0,
+            castCfg.borderG or 0,
+            castCfg.borderB or 0,
+            castCfg.borderA or 1
         )
         iconSplit:Show()
     else
@@ -366,7 +366,7 @@ BuildCastBar = function()
     local barFrame = castFrame._bar
     -- No border, no inset: the bg spans the frame, so an inset with no border
     -- over it reads as a 1px background ring around the fill.
-    local bdrInset = (not blizz and (callback.borderSize or 0) > 0 and Pix and Pix.mult) or 0
+    local bdrInset = (not blizz and (castCfg.borderSize or 0) > 0 and Pix and Pix.mult) or 0
     clipper:ClearAllPoints()
     -- The icon-adjacent side sits FLUSH against the icon (no inset): that seam is
     -- interior with no border, and insetting it exposes a 1px background column
@@ -379,7 +379,7 @@ BuildCastBar = function()
     barFrame:ClearAllPoints()
     barFrame:SetAllPoints(clipper)
 
-    local texKey = callback.texture
+    local texKey = castCfg.texture
     local isBlizzard = (texKey == "blizzard")
     -- Textured Background: back to the plain background before a branch repaints it.
     if castFrame._bg._erbBgTex then mod.ERB_BgTexture(castFrame._bg, nil) end
@@ -418,16 +418,16 @@ BuildCastBar = function()
         local texPath = CUI.ResolveTexturePath(CAST_BAR_TEXTURES, texKey, "Interface\\Buttons\\WHITE8x8")
         barFrame:SetStatusBarTexture(texPath)
         castFrame._bg:SetTexture(nil)
-        castFrame._bg:SetColorTexture(callback.bgR, callback.bgG, callback.bgB, callback.bgA)
+        castFrame._bg:SetColorTexture(castCfg.bgR, castCfg.bgG, castCfg.bgB, castCfg.bgA)
         -- Textured Background: flat while Fill Color is below 100.
-        if callback.textureBg and (callback.fillOpacity or 100) >= 100 then
+        if castCfg.textureBg and (castCfg.fillOpacity or 100) >= 100 then
             mod.ERB_BgTexture(
                 castFrame._bg,
                 CUI.ResolveTexturePath(CAST_BAR_TEXTURES, texKey, nil),
-                callback.bgR,
-                callback.bgG,
-                callback.bgB,
-                callback.bgA
+                castCfg.bgR,
+                castCfg.bgG,
+                castCfg.bgB,
+                castCfg.bgA
             )
         end
         mod.ApplyCastBgAnchor()
@@ -437,20 +437,20 @@ BuildCastBar = function()
     -- color and both gradient endpoints), so the fill turns translucent without
     -- double-dimming through a separate region alpha.
     local fillTex = barFrame:GetStatusBarTexture()
-    local fillOp = (callback.fillOpacity or 100) / 100
+    local fillOp = (castCfg.fillOpacity or 100) / 100
 
     if blizzKit then
-        -- Blizzard Style: the fill atlas carries its own colour; only Fill Opacity applies.
+        -- Blizzard Style: the fill atlas carries its own color; only Fill Opacity applies.
         fillTex:SetVertexColor(1, 1, 1, fillOp)
         if castFrame._gradClip then castFrame._gradClip:Hide() end
         castFrame._gradientFullBar = nil
         castFrame._nameText:SetParent(castFrame._textFrame)
         castFrame._timerText:SetParent(castFrame._textFrame)
-    elseif callback.gradientEnabled then
-        local direction = callback.gradientDir or "HORIZONTAL"
+    elseif castCfg.gradientEnabled then
+        local direction = castCfg.gradientDir or "HORIZONTAL"
 
-        local fR, fG, fB, fA = callback.fillR, callback.fillG, callback.fillB, 1
-        if callback.classColored then
+        local fR, fG, fB, fA = castCfg.fillR, castCfg.fillG, castCfg.fillB, 1
+        if castCfg.classColored then
             local classColor = CLASS_COLORS[cachedClass]
             if classColor then
                 fR, fG, fB = classColor[1], classColor[2], classColor[3]
@@ -461,10 +461,10 @@ BuildCastBar = function()
             direction,
             CreateColor(fR, fG, fB, fA * fillOp),
             CreateColor(
-                callback.gradientR,
-                callback.gradientG,
-                callback.gradientB,
-                callback.gradientA * fillOp
+                castCfg.gradientR,
+                castCfg.gradientG,
+                castCfg.gradientB,
+                castCfg.gradientA * fillOp
             )
         )
 
@@ -482,8 +482,8 @@ BuildCastBar = function()
         castFrame._timerText:SetParent(castFrame._textFrame)
 
         do
-            local fR, fG, fB, fA = callback.fillR, callback.fillG, callback.fillB, 1
-            if callback.classColored then
+            local fR, fG, fB, fA = castCfg.fillR, castCfg.fillG, castCfg.fillB, 1
+            if castCfg.classColored then
                 local classColor = CLASS_COLORS[cachedClass]
                 if classColor then
                     fR, fG, fB = classColor[1], classColor[2], classColor[3]
@@ -494,7 +494,7 @@ BuildCastBar = function()
     end
     -- The fill was just repainted from the settings: a live cast re-resolves its
     -- cached settings on the next tick and re-reads the Out of Range Gray, and a
-    -- live uninterruptible cast or channel takes its override colour back (or
+    -- live uninterruptible cast or channel takes its override color back (or
     -- keeps the configured paint with the option now off).
     castFrame._rangeOut = nil
     castFrame._cstKey = nil
@@ -528,9 +528,9 @@ BuildCastBar = function()
     -- Above the frame art (+5) and the icon (+6), under the texts (25);
     -- re-asserted like the art frame's level.
     if classic then sparkTex:GetParent():SetFrameLevel(castFrame:GetFrameLevel() + 7) end
-    if callback.showSpark then
-        -- The vanilla spark is a square scaled with the bar, its centre a
-        -- little above the bar's centre line.
+    if castCfg.showSpark then
+        -- The vanilla spark is a square scaled with the bar, its center a
+        -- little above the bar's center line.
         local sparkY = 0
         if classic then
             local C = mod.ERB_CLASSIC
@@ -542,7 +542,7 @@ BuildCastBar = function()
         end
         sparkTex:ClearAllPoints()
 
-        if callback.gradientEnabled and castFrame._gradClip then
+        if castCfg.gradientEnabled and castFrame._gradClip then
             sparkTex:SetPoint("CENTER", castFrame._gradClip, "RIGHT", 0, sparkY)
         else
             sparkTex:SetPoint("CENTER", fillTex, "RIGHT", 0, sparkY)
@@ -555,13 +555,13 @@ BuildCastBar = function()
 
     -- Latency overlay style. Width is computed per cast from that cast's own
     -- request-to-start time (ShowLatencyOverlay).
-    if callback.latencyEnabled then
+    if castCfg.latencyEnabled then
         local lR, lG, lB, lA =
-            callback.latencyR or 0.835,
-            callback.latencyG or 0.290,
-            callback.latencyB or 0.290,
-            callback.latencyA or 1
-        local texKey = callback.texture
+            castCfg.latencyR or 0.835,
+            castCfg.latencyG or 0.290,
+            castCfg.latencyB or 0.290,
+            castCfg.latencyA or 1
+        local texKey = castCfg.texture
         local texPath
         if texKey and texKey ~= "none" and texKey ~= "blizzard" then
             texPath = CUI.ResolveTexturePath(CAST_BAR_TEXTURES, texKey, nil)
@@ -587,51 +587,51 @@ BuildCastBar = function()
     -- Text width cap from the bar's RENDERED width, so width-matching and border
     -- insets are accounted for. Falls back to cb.width before first layout.
     local barW = barFrame:GetWidth()
-    if not barW or barW < 10 then barW = callback.width end
+    if not barW or barW < 10 then barW = castCfg.width end
 
     -- Cast text side-aware layout (mirrors nameplates / unit frames): the duration
     -- reserves a slot on its side and pushes the spell text inward when they share
     -- one; center is never pushed. Visibility stays governed by showTimer /
     -- showSpellText (the dropdown "None" sets those flags false).
-    local timerW = (callback.timerSize or 11) * 2.2
-    local durSide = callback.timerSide or "right"
-    local spellSide = callback.spellTextSide or "left"
+    local timerW = (castCfg.timerSize or 11) * 2.2
+    local durSide = castCfg.timerSide or "right"
+    local spellSide = castCfg.spellTextSide or "left"
 
     -- Timer / duration text (auto-sized, anchored to its side)
     local timeText = castFrame._timerText
-    if callback.showTimer then
-        SetRBFont(timeText, GetRBFont(), callback.timerSize or 11)
+    if castCfg.showTimer then
+        SetRBFont(timeText, GetRBFont(), castCfg.timerSize or 11)
         local pt, xb, jh = mod.GetCastTextAnchor(durSide, false, timerW)
         timeText:ClearAllPoints()
         timeText:SetJustifyH(jh)
-        timeText:SetPoint(pt, barFrame, pt, xb + (callback.timerX or 0), callback.timerY or 0)
+        timeText:SetPoint(pt, barFrame, pt, xb + (castCfg.timerX or 0), castCfg.timerY or 0)
         timeText:Show()
-        mod.ERB_CastTextColor(timeText, callback.timerR, callback.timerG, callback.timerB, callback.timerA)
+        mod.ERB_CastTextColor(timeText, castCfg.timerR, castCfg.timerG, castCfg.timerB, castCfg.timerA)
     else
         timeText:Hide()
     end
 
     -- Spell name text
     local spellText = castFrame._nameText
-    if callback.showSpellText then
-        SetRBFont(spellText, GetRBFont(), callback.spellTextSize or 11)
+    if castCfg.showSpellText then
+        SetRBFont(spellText, GetRBFont(), castCfg.spellTextSize or 11)
         local pt, xb, jh =
-            mod.GetCastTextAnchor(spellSide, callback.showTimer and durSide == spellSide, timerW)
+            mod.GetCastTextAnchor(spellSide, castCfg.showTimer and durSide == spellSide, timerW)
         spellText:ClearAllPoints()
         spellText:SetJustifyH(jh)
-        spellText:SetPoint(pt, barFrame, pt, xb + (callback.spellTextX or 0), callback.spellTextY or 0)
+        spellText:SetPoint(pt, barFrame, pt, xb + (castCfg.spellTextX or 0), castCfg.spellTextY or 0)
         if spellSide == "center" then
-            spellText:SetWidth(barW - 8 - (callback.showTimer and 2 * timerW or 0))
+            spellText:SetWidth(barW - 8 - (castCfg.showTimer and 2 * timerW or 0))
         else
-            spellText:SetWidth(barW - 8 - (callback.showTimer and timerW or 0))
+            spellText:SetWidth(barW - 8 - (castCfg.showTimer and timerW or 0))
         end
         spellText:Show()
         mod.ERB_CastTextColor(
             spellText,
-            callback.spellTextR,
-            callback.spellTextG,
-            callback.spellTextB,
-            callback.spellTextA
+            castCfg.spellTextR,
+            castCfg.spellTextG,
+            castCfg.spellTextB,
+            castCfg.spellTextA
         )
     else
         spellText:Hide()
@@ -640,10 +640,10 @@ BuildCastBar = function()
     mod.ReflowFontString(timeText)
     mod.ReflowFontString(spellText)
     -- Blizzard Style chrome: frame art + text box (moves the spell name under the bar).
-    if blizz then mod.ERB_ApplyBlizzCastChrome(callback, barW) end
+    if blizz then mod.ERB_ApplyBlizzCastChrome(castCfg, barW) end
     -- Show Full Spell Name: the font above reset the name to its configured
     -- size; re-fit a cast in flight to the width it now has.
-    if callback.fitSpellName then mod.ERB_FitCastName(callback) end
+    if castCfg.fitSpellName then mod.ERB_FitCastName(castCfg) end
 
     -- Hide pips (build reset), then RE-LAY them for an in-flight empower:
     -- same wipe-sticks class as the channel ticks below (field: Evokers
@@ -697,8 +697,8 @@ local function IsSetBonusSpellActive(spellId)
             local success, bonusSpellIDs =
                 pcall(C_Item.GetSetBonusesForSpecializationByItemID, specID, itemId)
             if success and type(bonusSpellIDs) == "table" then
-                for _, ident in ipairs(bonusSpellIDs) do
-                    if ident == spellId then
+                for _, spellID in ipairs(bonusSpellIDs) do
+                    if spellID == spellId then
                         matches = matches + 1
                         break
                     end
@@ -718,11 +718,11 @@ ShowChannelTicks = function(spellId)
     -- (see the BuildCastBar tail). Stale values are inert: the re-show gates
     -- on _channeling, and every channel start restores the stash.
     castFrame._tickSpellID = spellId
-    local callback = ERB.db.profile.castBar
-    if not callback.showChannelTicks then return end
+    local castCfg = ERB.db.profile.castBar
+    if not castCfg.showChannelTicks then return end
 
     local tickInfo = CHANNEL_TICK_DATA[spellId]
-    local wantTicks = tickInfo and (callback.showTickMarks or callback.showLastTick)
+    local wantTicks = tickInfo and (castCfg.showTickMarks or castCfg.showLastTick)
 
     -- Nothing to draw: hide stale marks and bail
     if not wantTicks then
@@ -827,14 +827,14 @@ ShowChannelTicks = function(spellId)
             -- much longer -- one more interior mark than a fresh cast.
             local M = tickInfo.missiles
             if tickInfo.addMissiles then
-                for ident, extra in pairs(tickInfo.addMissiles) do
+                for spellID, extra in pairs(tickInfo.addMissiles) do
                     -- Talent, player aura, or item set bonus -- any counts.
                     if
-                        IsPlayerSpell(ident)
+                        IsPlayerSpell(spellID)
                         or (C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID and C_UnitAuras.GetPlayerAuraBySpellID(
-                            ident
+                            spellID
                         ))
-                        or IsSetBonusSpellActive(ident)
+                        or IsSetBonusSpellActive(spellID)
                     then
                         M = M + extra
                     end
@@ -943,18 +943,18 @@ ShowChannelTicks = function(spellId)
         local count = tickPositions and #tickPositions or 0
 
         -- Pre-read colors once outside the loop
-        local showTickMarks = callback.showTickMarks
-        local showLastTick = callback.showLastTick
+        local showTickMarks = castCfg.showTickMarks
+        local showLastTick = castCfg.showLastTick
         local tmR, tmG, tmB, tmA =
-            callback.tickMarksR or 1.0,
-            callback.tickMarksG or 1.0,
-            callback.tickMarksB or 1.0,
-            callback.tickMarksA or 0.7
+            castCfg.tickMarksR or 1.0,
+            castCfg.tickMarksG or 1.0,
+            castCfg.tickMarksB or 1.0,
+            castCfg.tickMarksA or 0.7
         local ltR, ltG, ltB, ltA =
-            callback.lastTickR or 1.0,
-            callback.lastTickG or 0.82,
-            callback.lastTickB or 0.0,
-            callback.lastTickA or 0.95
+            castCfg.lastTickR or 1.0,
+            castCfg.lastTickG or 0.82,
+            castCfg.lastTickB or 0.0,
+            castCfg.lastTickA or 0.95
 
         for index = 1, count do
             local isLastTick = (index == count)
@@ -1032,14 +1032,14 @@ end
 -- every frame: unconditional formatting would rebuild an identical string five of every
 -- six frames (format+concat allocations plus SetText). Only touch the FontString when
 -- the displayed tenth actually changes. On ns, not a file local.
-function mod.SetCastTimerText(frame, nowTime, totalDurMode, totalSuffix, latSuffix)
-    local remaining = frame._endTime - nowTime
+function mod.SetCastTimerText(frame, now, totalDurMode, totalSuffix, latSuffix)
+    local remaining = frame._endTime - now
     if frame._craftExtra then
         CUI.SetCraftTimerText(frame, frame._timerText, remaining, totalDurMode)
         return
     end
     if remaining > 0 then
-        local isShown = totalDurMode and (nowTime - frame._startTime) or remaining
+        local isShown = totalDurMode and (now - frame._startTime) or remaining
         local tenths = floor(isShown * 10)
         if tenths ~= frame._timerTenths then
             frame._timerTenths = tenths
@@ -1116,7 +1116,7 @@ SetUpdateCastBar(function(dt)
     -- flight. The cast-state gate below is the real guard.
     if not (castFrame._casting or castFrame._empowering or castFrame._channeling) then return end
 
-    local nowTime = GetTime()
+    local now = GetTime()
     local barFrame = castFrame._bar
 
     -- Per-cast constants: none can change while a cast is in flight, so resolving
@@ -1125,11 +1125,11 @@ SetUpdateCastBar(function(dt)
     -- each channel update, so no stale cache is possible).
     if castFrame._cstKey ~= castFrame._startTime then
         castFrame._cstKey = castFrame._startTime
-        local callback = ERB.db.profile.castBar
-        castFrame._cstShowTimer = callback.showTimer
-        castFrame._cstTotalMode = callback.showTimer and callback.showTotalDuration
-        castFrame._cstEmpStages = callback.coloredEmpowerStages
-        castFrame._cstFillAlpha = (callback.fillOpacity or 100) / 100
+        local castCfg = ERB.db.profile.castBar
+        castFrame._cstShowTimer = castCfg.showTimer
+        castFrame._cstTotalMode = castCfg.showTimer and castCfg.showTotalDuration
+        castFrame._cstEmpStages = castCfg.coloredEmpowerStages
+        castFrame._cstFillAlpha = (castCfg.fillOpacity or 100) / 100
         -- The fill texture only changes on rebuild, so caching it here removes a
         -- GetStatusBarTexture call from the spark path below.
         castFrame._cstFillTex = barFrame:GetStatusBarTexture()
@@ -1143,7 +1143,7 @@ SetUpdateCastBar(function(dt)
         -- can drop without visible stepping.
         -- Smooth Bar Animation off: plain SetValue at true progress, and no
         -- fill lead -- there is no ease to trail the timeline.
-        local smooth = callback.smoothFill ~= false
+        local smooth = castCfg.smoothFill ~= false
         castFrame._cstInterp = smooth
                 and Enum
                 and Enum.StatusBarInterpolation
@@ -1160,7 +1160,7 @@ SetUpdateCastBar(function(dt)
         -- Out of Range Gray: armed for this cast only while the option is on and
         -- the spell has a range (self casts, crafting and mounts never read it).
         local spellRef = castFrame._spellID
-        castFrame._cstRangeSpell = (callback.outOfRangeGray and spellRef and C_Spell.SpellHasRange(spellRef))
+        castFrame._cstRangeSpell = (castCfg.outOfRangeGray and spellRef and C_Spell.SpellHasRange(spellRef))
                 and spellRef
             or nil
         castFrame._cstRangeAt = 0
@@ -1168,8 +1168,8 @@ SetUpdateCastBar(function(dt)
     -- Out of Range Gray: at most five target range reads a second, on this tick,
     -- during an armed cast; the fill repaints only when the answer flips.
     local rangeSpell = castFrame._cstRangeSpell
-    if rangeSpell and nowTime >= castFrame._cstRangeAt then
-        castFrame._cstRangeAt = nowTime + 0.2
+    if rangeSpell and now >= castFrame._cstRangeAt then
+        castFrame._cstRangeAt = now + 0.2
         mod.ERB_CastRangeTint(C_Spell.IsSpellInRange(rangeSpell, "target") == false)
     end
     local showTimer = castFrame._cstShowTimer
@@ -1185,12 +1185,12 @@ SetUpdateCastBar(function(dt)
         -- A merged craft batch checks the current craft's end, so a batch
         -- stopped between crafts goes idle too.
         local overrunAt = castFrame._craftCastEnd or castFrame._endTime
-        if overrunAt and nowTime > overrunAt + 1 then
+        if overrunAt and now > overrunAt + 1 then
             OnCastStop()
             return
         end
         local castDur = castFrame._endTime - castFrame._startTime
-        local progress = (castDur > 0) and ((nowTime - castFrame._startTime) / castDur) or 0
+        local progress = (castDur > 0) and ((now - castFrame._startTime) / castDur) or 0
         progress = min(max(progress, 0), 1)
         -- The eased SetValue chases a target computed at the LAST 20Hz tick,
         -- so the drawn fill trails true time by roughly one tick plus the
@@ -1200,7 +1200,7 @@ SetUpdateCastBar(function(dt)
         -- ease converges ON the true timeline; stages and text below keep
         -- using true progress.
         local fillProgress = (castDur > 0)
-                and ((nowTime + castFrame._cstLead - castFrame._startTime) / castDur)
+                and ((now + castFrame._cstLead - castFrame._startTime) / castDur)
             or 0
         fillProgress = min(max(fillProgress, 0), 1)
         -- Fill: only the fallback path draws from Lua. Progress is still computed
@@ -1241,13 +1241,13 @@ SetUpdateCastBar(function(dt)
             castFrame._empowerColorApplied = true
         end
 
-        if showTimer then mod.SetCastTimerText(castFrame, nowTime, totalDurMode, totalSuffix, latSuffix) end
+        if showTimer then mod.SetCastTimerText(castFrame, now, totalDurMode, totalSuffix, latSuffix) end
     elseif castFrame._channeling then
         -- Same 1s overrun safety the cast branch has. CHANNEL_UPDATE keeps
         -- _endTime current for every legitimate extension, so a channel still
         -- running a second past its end has lost its stop event -- and without
         -- this the bar has no way back to idle.
-        if castFrame._endTime and nowTime > castFrame._endTime + 1 then
+        if castFrame._endTime and now > castFrame._endTime + 1 then
             OnCastStop()
             return
         end
@@ -1255,7 +1255,7 @@ SetUpdateCastBar(function(dt)
             local chanDur = castFrame._endTime - castFrame._startTime
             -- Same lead as the cast branch, mirrored for the drain
             -- (measured: channels ended rendered at 0.018 instead of 0).
-            local progress = (chanDur > 0) and ((castFrame._endTime - nowTime - castFrame._cstLead) / chanDur)
+            local progress = (chanDur > 0) and ((castFrame._endTime - now - castFrame._cstLead) / chanDur)
                 or 0
             progress = min(max(progress, 0), 1)
             if castFrame._cstSB then
@@ -1268,7 +1268,7 @@ SetUpdateCastBar(function(dt)
                 castFrame._gradClip:SetWidth(max(0.01, barFrame:GetWidth() * progress))
             end
         end
-        if showTimer then mod.SetCastTimerText(castFrame, nowTime, totalDurMode, totalSuffix, latSuffix) end
+        if showTimer then mod.SetCastTimerText(castFrame, now, totalDurMode, totalSuffix, latSuffix) end
     end
 
     -- Spark position. The spark anchors to the RIGHT edge of the fill and the
@@ -1299,11 +1299,11 @@ local function LatencyRequestQueued()
     -- A GCD that began before this request belongs to an earlier spell. One that
     -- cannot be read counts as queued: a reading that cannot be checked is not taken.
     local cdInfo = C_Spell.GetSpellCooldown(CUI.GCD_SPELL)
-    local s, skinData = cdInfo and cdInfo.startTime, cdInfo and cdInfo.duration
-    if not (s and skinData) then return false end
-    if issecretvalue and (issecretvalue(s) or issecretvalue(skinData)) then return true end
-    local nowTime = GetTime()
-    return s > 0 and s < nowTime - 0.05 and s + skinData > nowTime
+    local s, duration = cdInfo and cdInfo.startTime, cdInfo and cdInfo.duration
+    if not (s and duration) then return false end
+    if issecretvalue and (issecretvalue(s) or issecretvalue(duration)) then return true end
+    local now = GetTime()
+    return s > 0 and s < now - 0.05 and s + duration > now
 end
 function mod.ERB_LatencySendWatch(on)
     local wid = sendTime.frame
@@ -1347,8 +1347,8 @@ local function ShowLatencyZone(castType)
     if other then other:Hide() end
     if not overlayFrame then return end
 
-    local callback = ERB.db.profile.castBar
-    if not callback.latencyEnabled then
+    local castCfg = ERB.db.profile.castBar
+    if not castCfg.latencyEnabled then
         overlayFrame:Hide()
         castFrame._latencySuffix = nil
         return
@@ -1372,11 +1372,11 @@ local function ShowLatencyZone(castType)
         or (issecretvalue and issecretvalue(spellRef))
         or sendTime.spellID == spellRef
     if sentAt and not sendTime.queued and match then
-        local skinData = GetTimePreciseSec() - sentAt
-        if skinData > 0.01 and skinData < netSec + 0.25 then
-            latencySec = skinData
+        local elapsed = GetTimePreciseSec() - sentAt
+        if elapsed > 0.01 and elapsed < netSec + 0.25 then
+            latencySec = elapsed
             if netSec > 0 then
-                local off, previous = skinData - netSec, sendTime.off
+                local off, previous = elapsed - netSec, sendTime.off
                 sendTime.off = previous and (previous + (off - previous) * 0.3) or off
             end
         end
@@ -1392,7 +1392,7 @@ local function ShowLatencyZone(castType)
     end
 
     -- Build the suffix string once; reused every frame by UpdateCastBar
-    if callback.latencyShowText then
+    if castCfg.latencyShowText then
         castFrame._latencySuffix = " (" .. floor(latencySec * 1000 + 0.5) .. "ms)"
     else
         castFrame._latencySuffix = nil
@@ -1435,15 +1435,15 @@ end
 -- idle state always spans the frame.
 function mod.ApplyCastBgAnchor()
     if not castFrame then return end
-    local callback = ERB.db.profile.castBar
+    local castCfg = ERB.db.profile.castBar
     -- The Blizzard texture draws an atlas background that always spans the
     -- frame; BuildCastBar anchors that one itself. Same for Blizzard Style
     -- (the build stamp, never the profile: the style is latched per session).
-    if callback.texture == "blizzard" or castFrame._blizzFill then return end
+    if castCfg.texture == "blizzard" or castFrame._blizzFill then return end
     local barFrame = castFrame._bar
     local casting = castFrame._casting or castFrame._channeling or castFrame._empowering
     castFrame._bg:ClearAllPoints()
-    if casting and (callback.fillOpacity or 100) < 100 then
+    if casting and (castCfg.fillOpacity or 100) < 100 then
         castFrame._bg:SetPoint("TOPLEFT", barFrame:GetStatusBarTexture(), "TOPRIGHT", 0, 0)
         castFrame._bg:SetPoint("BOTTOMRIGHT", barFrame, "BOTTOMRIGHT", 0, 0)
     else
@@ -1458,7 +1458,7 @@ end
 -- image: undoes whatever the idle state suppressed for a live cast.
 function mod.ShowIdleCastBar()
     if not castFrame then return end
-    local callback = ERB.db.profile.castBar
+    local castCfg = ERB.db.profile.castBar
 
     -- Empty the fill. A plain SetValue also cancels the engine-driven cast
     -- timer armed by ns.ApplyCastTimer, which would otherwise keep animating
@@ -1493,7 +1493,7 @@ function mod.ShowIdleCastBar()
     HideLatencyZone()
     mod.ApplyCastBgAnchor()
 
-    if callback.alwaysShow and callback.enabled and not mod._erbCastPadHidden then
+    if castCfg.alwaysShow and castCfg.enabled and not mod._erbCastPadHidden then
         castFrame:Show()
         CUI.SetElementVisibility(castFrame, true)
     else
@@ -1503,11 +1503,11 @@ end
 
 function mod.ActivateCastBar()
     if not castFrame then return end
-    local callback = ERB.db.profile.castBar
+    local castCfg = ERB.db.profile.castBar
     -- The idle state hides the spark unconditionally; a live cast brings it
     -- back if the user wants one. The icon is owned by the per-cast code,
     -- which knows whether the spell actually has one.
-    if castFrame._spark then castFrame._spark:SetShown(callback.showSpark and true or false) end
+    if castFrame._spark then castFrame._spark:SetShown(castCfg.showSpark and true or false) end
     mod.ApplyCastBgAnchor()
     castFrame:Show()
     CUI.SetElementVisibility(castFrame, true)
@@ -1516,9 +1516,9 @@ end
 -- Spell name plus its rank subtext ("Name (Rank 2)") when Show Spell Rank is on.
 -- Spell ranks exist only on WoW Forever (retail's subtext is "Racial" and the
 -- like), so the option and this read are Forever-only.
-function mod.CastDisplayName(callback, spellName, spellId)
+function mod.CastDisplayName(castCfg, spellName, spellId)
     spellName = CUI.CleanCastName(spellName)
-    if callback.showSpellRank and spellId and CUI.IS_FOREVER then
+    if castCfg.showSpellRank and spellId and CUI.IS_FOREVER then
         local rank = C_Spell.GetSpellSubtext(spellId)
         if rank and rank ~= "" then return spellName .. " (" .. rank .. ")" end
     end
@@ -1527,16 +1527,16 @@ end
 
 -- Show Full Spell Name: shrink the spell text to fit its width instead of
 -- cutting it off (player cast names are always clean strings).
-function mod.ERB_FitCastName(callback)
+function mod.ERB_FitCastName(castCfg)
     local frame = castFrame
-    if not (frame and callback.showSpellText) then return end
+    if not (frame and castCfg.showSpellText) then return end
     local fontStr = frame._nameText
     -- The layout's timer slot fits a plain countdown; Show Total Duration,
     -- latency text and Full Craft Time write wider strings. Size the name's
     -- room (and its push, when it shares the timer's side) off the widest one
     -- this cast will show. Blizzard Style moves the name off the bar.
-    if callback.showTimer and frame._endTime and frame._startTime and not mod.ERB_CastBlizz() then
-        local sum = callback.showTotalDuration
+    if castCfg.showTimer and frame._endTime and frame._startTime and not mod.ERB_CastBlizz() then
+        local sum = castCfg.showTotalDuration
         local sample
         if frame._craftExtra and frame._craftTotal then
             local t = frame._craftTotal
@@ -1547,25 +1547,25 @@ function mod.ERB_FitCastName(callback)
                 .. (frame._latencySuffix or "")
         end
         local timerW =
-            max((callback.timerSize or 11) * 2.2, CUI.MeasureCastText(frame._timerText, sample) + 6)
+            max((castCfg.timerSize or 11) * 2.2, CUI.MeasureCastText(frame._timerText, sample) + 6)
         local barFrame = frame._bar
         local barW = barFrame:GetWidth()
-        if not barW or barW < 10 then barW = callback.width end
-        local spellSide = callback.spellTextSide or "left"
-        if (callback.timerSide or "right") == spellSide then
+        if not barW or barW < 10 then barW = castCfg.width end
+        local spellSide = castCfg.spellTextSide or "left"
+        if (castCfg.timerSide or "right") == spellSide then
             local pt, xb = mod.GetCastTextAnchor(spellSide, true, timerW)
             fontStr:ClearAllPoints()
-            fontStr:SetPoint(pt, barFrame, pt, xb + (callback.spellTextX or 0), callback.spellTextY or 0)
+            fontStr:SetPoint(pt, barFrame, pt, xb + (castCfg.spellTextX or 0), castCfg.spellTextY or 0)
         end
         fontStr:SetWidth(max(20, barW - 8 - (spellSide == "center" and 2 or 1) * timerW))
     end
-    CUI.FitCastName(fontStr, fontStr:GetText(), callback.spellTextSize or 11)
+    CUI.FitCastName(fontStr, fontStr:GetText(), castCfg.spellTextSize or 11)
 end
 
 OnCastStart = function()
     if not castFrame then return end
-    local callback = ERB.db.profile.castBar
-    if not callback.enabled or mod._erbCastPadHidden then return end
+    local castCfg = ERB.db.profile.castBar
+    if not castCfg.enabled or mod._erbCastPadHidden then return end
 
     local spellName, _, _, startMs, endMs, isTradeSkill, _, notInterruptible, spellId, barID =
         UnitCastingInfo("player")
@@ -1573,7 +1573,7 @@ OnCastStart = function()
     local castDurSec = (endMs - startMs) / 1000
     CUI.SetCraftBatch(
         castFrame,
-        (callback.fullCraftTime or callback.mergeCrafts) and isTradeSkill,
+        (castCfg.fullCraftTime or castCfg.mergeCrafts) and isTradeSkill,
         spellId,
         barID,
         castDurSec
@@ -1582,7 +1582,7 @@ OnCastStart = function()
     -- Merge Bar: one bar spans the whole batch. The batch start is kept
     -- from the first craft (or backdated by the crafts done). _craftExtra becomes
     -- 0 (queued time now lives in _endTime) so the craft timer reads the batch end.
-    local merge = callback.mergeCrafts and castFrame._craftExtra
+    local merge = castCfg.mergeCrafts and castFrame._craftExtra
     local batchStart = merge and castFrame._craftMerge and castFrame._craftDone > 0 and castFrame._startTime
         or startMs / 1000 - (merge and castFrame._craftDone * castDurSec or 0)
     castFrame._casting = true
@@ -1606,11 +1606,11 @@ OnCastStart = function()
     castFrame._spellID = spellId
     castFrame._totalDurSuffix = " / " .. format("%.1f", (endMs - startMs) / 1000)
     castFrame._nameText:SetText(
-        mod.CastDisplayName(callback, spellName, spellId)
+        mod.CastDisplayName(castCfg, spellName, spellId)
             .. (castFrame._craftExtra and castFrame._craftCountSuffix or "")
     )
     mod.ERB_SetBlizzCastFill("cast")
-    mod.ERB_CastOverrideStart(callback, notInterruptible)
+    mod.ERB_CastOverrideStart(castCfg, notInterruptible)
     -- The engine timer animates the fill (a merged batch over the whole
     -- batch); the Lua fill is the fallback.
     if not mod.ApplyCastTimer(merge and "craft" or "cast") then
@@ -1641,15 +1641,15 @@ OnCastStart = function()
 
     ShowLatencyZone("cast")
     -- After the latency overlay: its " (NNms)" suffix widens the timer.
-    if callback.fitSpellName then mod.ERB_FitCastName(callback) end
+    if castCfg.fitSpellName then mod.ERB_FitCastName(castCfg) end
 
     mod.ActivateCastBar()
 end
 
 OnChannelStart = function()
     if not castFrame then return end
-    local callback = ERB.db.profile.castBar
-    if not callback.enabled or mod._erbCastPadHidden then return end
+    local castCfg = ERB.db.profile.castBar
+    if not castCfg.enabled or mod._erbCastPadHidden then return end
 
     local spellName, _, _, startMs, endMs, _, notInterruptible, spellId, _, _, channelCastID =
         UnitChannelInfo("player")
@@ -1677,9 +1677,9 @@ OnChannelStart = function()
     castFrame._spellName = spellName
     castFrame._spellID = spellId
     castFrame._totalDurSuffix = " / " .. format("%.1f", (endMs - startMs) / 1000)
-    castFrame._nameText:SetText(mod.CastDisplayName(callback, spellName, spellId))
+    castFrame._nameText:SetText(mod.CastDisplayName(castCfg, spellName, spellId))
     mod.ERB_SetBlizzCastFill("channel")
-    mod.ERB_CastOverrideStart(callback, notInterruptible)
+    mod.ERB_CastOverrideStart(castCfg, notInterruptible)
     if not mod.ApplyCastTimer("channel") then
         local chanDur = endMs - startMs
         local initProgress = (chanDur > 0) and ((endMs / 1000 - GetTime()) / (chanDur / 1000)) or 1
@@ -1709,7 +1709,7 @@ OnChannelStart = function()
     ShowChannelTicks(spellId)
 
     ShowLatencyZone("channel")
-    if callback.fitSpellName then mod.ERB_FitCastName(callback) end
+    if castCfg.fitSpellName then mod.ERB_FitCastName(castCfg) end
 
     mod.ActivateCastBar()
 end
@@ -1795,38 +1795,38 @@ local function OnChannelStop()
 end
 
 -- Put the configured fill back after a tint (empower stages, Out of Range
--- Gray): Blizzard Style white, the gradient re-issued, or the solid colour.
+-- Gray): Blizzard Style white, the gradient re-issued, or the solid color.
 -- On ns.
 mod.ERB_RestoreCastFill = function()
-    local callback = ERB.db.profile.castBar
-    -- Blizzard Style (build stamp): the fill atlas is its own colour; restore plain white.
+    local castCfg = ERB.db.profile.castBar
+    -- Blizzard Style (build stamp): the fill atlas is its own color; restore plain white.
     if castFrame._blizzFill then
-        castFrame._bar:GetStatusBarTexture():SetVertexColor(1, 1, 1, (callback.fillOpacity or 100) / 100)
+        castFrame._bar:GetStatusBarTexture():SetVertexColor(1, 1, 1, (castCfg.fillOpacity or 100) / 100)
         return
     end
     -- An uninterruptible cast under the Uninterruptible Color Override: its solid
-    -- colour, ahead of the channel override.
+    -- color, ahead of the channel override.
     if castFrame._uninterrupt then
         castFrame._bar:GetStatusBarTexture():SetVertexColor(
-            callback.uninterruptibleR or 0.5,
-            callback.uninterruptibleG or 0.5,
-            callback.uninterruptibleB or 0.5,
-            (callback.fillOpacity or 100) / 100
+            castCfg.uninterruptibleR or 0.5,
+            castCfg.uninterruptibleG or 0.5,
+            castCfg.uninterruptibleB or 0.5,
+            (castCfg.fillOpacity or 100) / 100
         )
         return
     end
-    -- A channel under the Channel Color Override: its solid colour.
+    -- A channel under the Channel Color Override: its solid color.
     if castFrame._channelPaint then
         castFrame._bar:GetStatusBarTexture():SetVertexColor(
-            callback.channelR or 0.3,
-            callback.channelG or 0.8,
-            callback.channelB or 0.3,
-            (callback.fillOpacity or 100) / 100
+            castCfg.channelR or 0.3,
+            castCfg.channelG or 0.8,
+            castCfg.channelB or 0.3,
+            (castCfg.fillOpacity or 100) / 100
         )
         return
     end
-    local fR, fG, fB, fA = callback.fillR, callback.fillG, callback.fillB, 1
-    if callback.classColored then
+    local fR, fG, fB, fA = castCfg.fillR, castCfg.fillG, castCfg.fillB, 1
+    if castCfg.classColored then
         local classColor = CLASS_COLORS[cachedClass]
         if classColor then
             fR, fG, fB = classColor[1], classColor[2], classColor[3]
@@ -1835,14 +1835,14 @@ mod.ERB_RestoreCastFill = function()
     if castFrame._gradientFullBar and castFrame._gradTex then
         empowerColorA:SetRGBA(fR, fG, fB, fA)
         empowerColorB:SetRGBA(
-            callback.gradientR or fR,
-            callback.gradientG or fG,
-            callback.gradientB or fB,
-            callback.gradientA or fA
+            castCfg.gradientR or fR,
+            castCfg.gradientG or fG,
+            castCfg.gradientB or fB,
+            castCfg.gradientA or fA
         )
-        castFrame._gradTex:SetGradient(callback.gradientDir or "HORIZONTAL", empowerColorA, empowerColorB)
-    elseif callback.gradientEnabled then
-        -- Re-ISSUE the gradient, do not just neutralise the vertex color.
+        castFrame._gradTex:SetGradient(castCfg.gradientDir or "HORIZONTAL", empowerColorA, empowerColorB)
+    elseif castCfg.gradientEnabled then
+        -- Re-ISSUE the gradient, do not just neutralize the vertex color.
         -- SetVertexColor REPLACES a texture's gradient rather than
         -- multiplying it, so the per-stage empower tint (which paints this
         -- exact texture with SetVertexColor) already destroyed the configured
@@ -1853,19 +1853,19 @@ mod.ERB_RestoreCastFill = function()
         -- already re-issues for the same reason. Fill Opacity is baked into
         -- both endpoint alphas, matching the build path.
         local fillTex = castFrame._bar:GetStatusBarTexture()
-        local fillOp = (callback.fillOpacity or 100) / 100
+        local fillOp = (castCfg.fillOpacity or 100) / 100
         fillTex:SetVertexColor(1, 1, 1, 1)
         empowerColorA:SetRGBA(fR, fG, fB, fA * fillOp)
         empowerColorB:SetRGBA(
-            callback.gradientR or fR,
-            callback.gradientG or fG,
-            callback.gradientB or fB,
-            (callback.gradientA or fA) * fillOp
+            castCfg.gradientR or fR,
+            castCfg.gradientG or fG,
+            castCfg.gradientB or fB,
+            (castCfg.gradientA or fA) * fillOp
         )
-        fillTex:SetGradient(callback.gradientDir or "HORIZONTAL", empowerColorA, empowerColorB)
+        fillTex:SetGradient(castCfg.gradientDir or "HORIZONTAL", empowerColorA, empowerColorB)
     else
         local fillTex = castFrame._bar:GetStatusBarTexture()
-        fillTex:SetVertexColor(fR, fG, fB, fA * ((callback.fillOpacity or 100) / 100))
+        fillTex:SetVertexColor(fR, fG, fB, fA * ((castCfg.fillOpacity or 100) / 100))
     end
 end
 
@@ -1893,23 +1893,23 @@ mod.ERB_CastRangeTint = function(result)
     end
 end
 
--- Fill colour overrides (both off by default), each a solid colour over the
+-- Fill color overrides (both off by default), each a solid color over the
 -- configured fill (over a gradient too, which comes back after):
 --   Channel Color Override (castBar.channelOverride): a channel, empowers
---   excepted (their stage colours own them).
+--   excepted (their stage colors own them).
 --   Uninterruptible Color Override (castBar.uninterruptibleOverride): a cast
 --   the player cannot be interrupted out of, read at each start and on the
 --   interruptible flips of a live cast (a restricted answer counts as
---   interruptible). It wins over the channel colour.
+--   interruptible). It wins over the channel color.
 -- Repaints only on a change. Out of Range Gray stays on top; the empower stage
--- colours wait. Not under Blizzard Style, whose fill art is stock. idle = the
+-- colors wait. Not under Blizzard Style, whose fill art is stock. idle = the
 -- bar just went idle: both overrides clear.
 mod.ERB_CastOverrideApply = function(idle)
-    local callback = ERB.db.profile.castBar
+    local castCfg = ERB.db.profile.castBar
     local live = not idle and not castFrame._blizzFill
-    local un = (live and callback.uninterruptibleOverride and castFrame._castUninterruptible) and true
+    local un = (live and castCfg.uninterruptibleOverride and castFrame._castUninterruptible) and true
         or false
-    local ch = (live and callback.channelOverride and castFrame._channeling and not castFrame._empowering)
+    local ch = (live and castCfg.channelOverride and castFrame._channeling and not castFrame._empowering)
             and true
         or false
     if (castFrame._uninterrupt or false) == un and (castFrame._channelPaint or false) == ch then return end
@@ -1919,11 +1919,11 @@ mod.ERB_CastOverrideApply = function(idle)
 end
 -- From the cast, channel and empower starts: one field test while both options
 -- are off and no override is painted.
-mod.ERB_CastOverrideStart = function(callback, notInterruptible)
+mod.ERB_CastOverrideStart = function(castCfg, notInterruptible)
     if
         not (
-            callback.uninterruptibleOverride
-            or callback.channelOverride
+            castCfg.uninterruptibleOverride
+            or castCfg.channelOverride
             or castFrame._uninterrupt
             or castFrame._channelPaint
         )
@@ -2028,8 +2028,8 @@ end
 -- interface style: from build 70425 that style draws the cast on Blizzard's
 -- player bar itself.
 function mod.RB_SyncBlizzCastSuppress()
-    local callback = ERB.db and ERB.db.profile and ERB.db.profile.castBar
-    local on = callback and callback.enabled and not (mod._erbCastPadHidden and CUI.PadGamepadUI())
+    local castCfg = ERB.db and ERB.db.profile and ERB.db.profile.castBar
+    local on = castCfg and castCfg.enabled and not (mod._erbCastPadHidden and CUI.PadGamepadUI())
     CUI.SetPlayerCastBarSuppressed("ResourceBars", on and true or false)
 end
 
@@ -2044,8 +2044,8 @@ end
 -- both on. padOn is the watcher's verdict; ApplyAll and the options page pass
 -- nothing and it is read live. On ns.
 function mod.RB_ApplyGamepadCastbar(padOn)
-    local callback = ERB.db and ERB.db.profile and ERB.db.profile.castBar
-    local wanted = (callback and callback.enabled and callback.gamepadHide == true) and true or false
+    local castCfg = ERB.db and ERB.db.profile and ERB.db.profile.castBar
+    local wanted = (castCfg and castCfg.enabled and castCfg.gamepadHide == true) and true or false
     if wanted ~= (mod._erbCastPadWatched == true) then
         mod._erbCastPadWatched = wanted
         if wanted then
@@ -2092,8 +2092,8 @@ end
 
 OnEmpowerStart = function()
     if not castFrame then return end
-    local callback = ERB.db.profile.castBar
-    if not callback.enabled or mod._erbCastPadHidden then return end
+    local castCfg = ERB.db.profile.castBar
+    if not castCfg.enabled or mod._erbCastPadHidden then return end
 
     local spellName, _, _, startMs, endMs, _, notInterruptible, spellId, empowering, _, empowerCastID =
         UnitChannelInfo("player")
@@ -2115,10 +2115,10 @@ OnEmpowerStart = function()
     castFrame._spellID = spellId
     castFrame._totalDurSuffix = " / " .. format("%.1f", (endMs - startMs) / 1000)
     HideLatencyZone()
-    castFrame._nameText:SetText(mod.CastDisplayName(callback, spellName, spellId))
-    if callback.fitSpellName then mod.ERB_FitCastName(callback) end
+    castFrame._nameText:SetText(mod.CastDisplayName(castCfg, spellName, spellId))
+    if castCfg.fitSpellName then mod.ERB_FitCastName(castCfg) end
     mod.ERB_SetBlizzCastFill("cast")
-    mod.ERB_CastOverrideStart(callback, notInterruptible)
+    mod.ERB_CastOverrideStart(castCfg, notInterruptible)
     if not mod.ApplyCastTimer("empower") then
         local empDur = endMs - startMs
         local empProgress = (empDur > 0) and ((GetTime() - startMs / 1000) / (empDur / 1000)) or 0

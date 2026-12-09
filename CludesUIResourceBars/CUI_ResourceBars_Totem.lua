@@ -30,7 +30,7 @@ local function TotemCfg() return ERB.db and ERB.db.profile and ERB.db.profile.to
 
 -- Effective totem-bar grow direction, clamped to the CURRENT orientation. Horizontal:
 -- RIGHT (default, left-anchored/grows-right) / LEFT (fixed right edge, grows left) /
--- CENTER (group centred). Vertical: DOWN (default, top-to-bottom) / UP (fixed bottom
+-- CENTER (group centered). Vertical: DOWN (default, top-to-bottom) / UP (fixed bottom
 -- edge) / CENTER. The clamp is applied on READ and never written back: a direction
 -- valid for the OTHER orientation (e.g. LEFT while vertical) is stale, not wrong, and
 -- persisting it would overwrite the user's horizontal choice when they flip orientation
@@ -134,11 +134,11 @@ local function PlaceTotemBar()
         buttons[index] = nil
     end
 
-    -- CENTER grow: re-anchor TotemFrame so the icon group is centred. `total` is
+    -- CENTER grow: re-anchor TotemFrame so the icon group is centered. `total` is
     -- the group's VISUAL extent (iconSize/spacing are screen units), but SetPoint
     -- offsets land in TotemFrame's own scale space (SetScale(iconScale)), so the
     -- offset must be divided by that scale, like `spacing / iconScale` below.
-    -- Without it the group sits at iconScale of the intended shift, off-centre by
+    -- Without it the group sits at iconScale of the intended shift, off-center by
     -- an error that grows with every extra totem.
     if _growDir == "CENTER" and count > 0 then
         local sum = count * iconSize + math.max(0, count - 1) * spacing

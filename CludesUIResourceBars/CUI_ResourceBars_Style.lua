@@ -84,14 +84,14 @@ mod._erbBlizzAtlasMemo = {}
 function mod.ERB_CastStyle()
     local val = mod._erbCastStyle
     if val == nil then
-        local callback = ERB.db and ERB.db.profile and ERB.db.profile.castBar
-        if not callback then return "cui" end
-        val = (callback.useClassicStyle and "classic") or (callback.useBlizzardStyle and "blizzard") or "cui"
+        local castCfg = ERB.db and ERB.db.profile and ERB.db.profile.castBar
+        if not castCfg then return "cui" end
+        val = (castCfg.useClassicStyle and "classic") or (castCfg.useBlizzardStyle and "blizzard") or "cui"
         mod._erbCastStyle = val
         -- The WoW Forever variant of Blizzard Style, latched with it.
         mod._erbFvCast = val == "blizzard"
             and CUI.IS_FOREVER == true
-            and callback.useForeverStyle == true
+            and castCfg.useForeverStyle == true
     end
     return val
 end
@@ -124,10 +124,10 @@ mod._erbBarsSlotKeys = {
 }
 -- WoW Forever: the Swing Timer's texture rides the bars' slots.
 if CUI.IS_FOREVER == true then mod._erbBarsSlotKeys[#mod._erbBarsSlotKeys + 1] = "swingTimer.texture" end
-function mod.ERB_SeedStockCast(callback)
-    if not callback or callback.stockTextureSeeded then return end
-    callback.stockTextureSeeded = true
-    callback.texture = "blizzard"
+function mod.ERB_SeedStockCast(castCfg)
+    if not castCfg or castCfg.stockTextureSeeded then return end
+    castCfg.stockTextureSeeded = true
+    castCfg.texture = "blizzard"
 end
 -- Health and power each match the main texture (general.barTexture) or take
 -- their own (the Texture cog's Health / Power Texture). An own key counts only
@@ -218,13 +218,13 @@ end
 --  weight of frame; its opaque gold rim covers the bar's ends and bottom
 --  edge, so it goes ABOVE the fill and reaches 14.5 left and right, 12 above
 --  and 11 below the bar. Vanilla bars are plain rectangles: no mask, no bevel
---  strips, and the fill stays the user's texture and colours.
+--  strips, and the fill stays the user's texture and colors.
 -------------------------------------------------------------------------------
 mod.ERB_CLASSIC = {
     spark = "Interface\\CastingBar\\UI-CastingBar-Spark",
     barH = 13,
-    -- The spark is a 32x32 additive square centred on the fill's leading
-    -- edge, 2px above the bar's centre line, scaled with the bar's height.
+    -- The spark is a 32x32 additive square centered on the fill's leading
+    -- edge, 2px above the bar's center line, scaled with the bar's height.
     sparkSize = 32,
     sparkY = 2,
 }
@@ -309,7 +309,7 @@ end
 -- (0, 1, 1, 0) so the line sits at its bottom, strip bottom 2 x f below the
 -- bar's bottom edge; vertical strip size x f wide, left edge 2 x f before the
 -- gap midpoint, full bar height; cast divider size x f wide, leading edge
--- 2 x f over the icon side of the seam. Tint with the bar's border colour and
+-- 2 x f over the icon side of the seam. Tint with the bar's border color and
 -- alpha. Anchor to the outer bar frame, never the clipped inner StatusBar.
 -- Style/build time only.
 function mod.ERB_SeparatorArt(cfg, pick, role)
@@ -344,7 +344,7 @@ end
 -- ERB.ApplyGapFills receives; isVertical / isReversed = the pip orientation).
 -- level = the host's frame level (nil: the caller levels it). Nothing on: the
 -- host hides and leaves the UI-scale re-place. Art, size and offsets are
--- ns.ERB_SeparatorArt's, the colour the bar's border colour and alpha. Build
+-- ns.ERB_SeparatorArt's, the color the bar's border color and alpha. Build
 -- paths only: nothing here runs per frame or per power tick.
 do
     -- The options page pool's table (CludesUI_PixelPerfect.lua makes it; the
@@ -412,13 +412,13 @@ function mod.ERB_SepPlace(owner)
             owner._erbH = hgt
         end
         local posY = Pix.SnapForES((c.edgeSepY or 0) - 2 * frame, es)
-        local _, _, leftX, right =
+        local _, _, left, right =
             mod.ERB_BorderExtents((not c.borderOnPips or mod.IsBarTypeSecondary()) and c or nil)
         hgt:SetTexture(filePath)
         hgt:SetTexCoord(0, 1, 1, 0)
         hgt:SetVertexColor(red, green, blue, a)
         hgt:ClearAllPoints()
-        hgt:SetPoint("BOTTOMLEFT", owner, "BOTTOMLEFT", -Pix.SnapForES(leftX, es), posY)
+        hgt:SetPoint("BOTTOMLEFT", owner, "BOTTOMLEFT", -Pix.SnapForES(left, es), posY)
         hgt:SetPoint("BOTTOMRIGHT", owner, "BOTTOMRIGHT", Pix.SnapForES(right, es), posY)
         hgt:SetHeight(Pix.SnapForES(size * frame, es))
         hgt:Show()
@@ -478,7 +478,7 @@ end
 -- runes (bar types pass no slots). Only while the class style is textured and
 -- our own bar draws: no stock style, no Blizzard Class Resource Art (its slot
 -- sits at zero alpha and the pips stop painting). Bar Spacing and the gap
--- colour are read through the pip layout, never written. Level: slot + 7,
+-- color are read through the pip layout, never written. Level: slot + 7,
 -- above the pips and the class borders (slot + 5, its strips + 6). With
 -- threshold bands it also clears the band stack (secret pip renderer: band k
 -- at slot + 1 + k, the reset bar one higher; the Ignore Pain bar's layers up
@@ -583,14 +583,14 @@ function mod.ERB_ClassRaise(sp)
     local frame = secondaryFrame
     local wanted = 10
     if sp.raiseLevel then
-        local strata, topY = frame:GetFrameStrata(), 0
+        local strata, topLevel = frame:GetFrameStrata(), 0
         local hb = health and health._border and health._border._frame
-        if hb and hb:GetFrameStrata() == strata then topY = hb:GetFrameLevel() end
+        if hb and hb:GetFrameStrata() == strata then topLevel = hb:GetFrameLevel() end
         local pbf = primaryBar and primaryBar._border and primaryBar._border._frame
-        if pbf and pbf:GetFrameStrata() == strata then topY = max(topY, pbf:GetFrameLevel()) end
+        if pbf and pbf:GetFrameStrata() == strata then topLevel = max(topLevel, pbf:GetFrameLevel()) end
         local gb = ERB.db.profile.gcdBar
-        if gb and gb.enabled and (gb.frameStrata or "MEDIUM") == strata then topY = max(topY, 20) end
-        wanted = max(10, topY + 5)
+        if gb and gb.enabled and (gb.frameStrata or "MEDIUM") == strata then topLevel = max(topLevel, 20) end
+        wanted = max(10, topLevel + 5)
     end
     if frame:GetFrameLevel() ~= wanted then frame:SetFrameLevel(wanted) end
     frame._erbRaised = sp.raiseLevel and true or nil
@@ -615,8 +615,8 @@ end
 -- Border Art Divider: the cast bar's icon/bar seam divider in the cast border
 -- style's own vertical companion art: size x f wide, its leading edge 2 x f
 -- over the icon side of the seam (the art mirrored for an icon on the right,
--- so its line stays on the seam), full icon height, the cast border's colour
--- and alpha as vertex colour. Returns true while sized from an exact Border
+-- so its line stays on the seam), full icon height, the cast border's color
+-- and alpha as vertex color. Returns true while sized from an exact Border
 -- Size. tex = our divider texture, icon = the icon frame.
 function mod.ERB_PlaceDividerArt(texture, iconTex, onRight, cfg)
     local filePath, frame, size, exact = mod.ERB_SeparatorArt(cfg, "match", "sepV")
@@ -641,7 +641,7 @@ end
 -- divider is drawn), Border Art Divider is on, no stock style (stock) and the
 -- style has vertical companion art; returns true then, and the caller shows it.
 -- Otherwise returns false for the caller's solid line, after one reset when
--- leaving the art: texcoords, the vertex colour back to white (SetColorTexture
+-- leaving the art: texcoords, the vertex color back to white (SetColorTexture
 -- keeps a stale one) and the UI-scale re-place dropped. Two compares while it
 -- was never on. The state is kept on our own texture.
 function mod.ERB_CastDividerArt(texture, show, iconTex, onRight, cfg, stock)
@@ -672,9 +672,9 @@ function mod.ERB_DividerReapply(texture)
         mod.ERB_PlaceDividerArt(texture, texture._erbIcon, texture._erbRight, texture._erbC)
     end
 end
--- Spell Text / Duration Text colour on a cast bar FontString of ours (live bar
+-- Spell Text / Duration Text color on a cast bar FontString of ours (live bar
 -- and preview): written only while set off white, or once more to restore white
--- after an earlier tint, so an untouched profile never recolours the text.
+-- after an earlier tint, so an untouched profile never recolors the text.
 function mod.ERB_CastTextColor(fontStr, red, green, blue, a)
     red, green, blue, a = red or 1, green or 1, blue or 1, a or 1
     local tinted = (red ~= 1 or green ~= 1 or blue ~= 1 or a ~= 1)

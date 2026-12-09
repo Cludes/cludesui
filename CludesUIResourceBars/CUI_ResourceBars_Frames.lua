@@ -92,16 +92,16 @@ local function GetAccent()
 end
 
 local function IsVerticalOrientation(ori) return ori == "VERTICAL_UP" or ori == "VERTICAL_DOWN" end
--- Shared with the options file, which needs a bar's drawn axes to grey the right
+-- Shared with the options file, which needs a bar's drawn axes to gray the right
 -- size slider when a dimension is matched. Exported, not duplicated, to avoid drift.
 mod.IsVerticalOrientation = IsVerticalOrientation
 
 -- Orientation-aware MatchGuard. Size sliders are labelled/stored in HORIZONTAL terms,
 -- but a match locks the axis the bar is DRAWN on (swapped on a vertical bar); guarding
--- by the slider's own label would grey the wrong field and leave the written one
+-- by the slider's own label would gray the wrong field and leave the written one
 -- editable, silently dropping the player's change. Both guards are built and picked
 -- when the widget asks (not at page build), so flipping orientation with the panel open
--- is honoured. getOri returns the bar's effective orientation.
+-- is honored. getOri returns the bar's effective orientation.
 mod.OrientedMatchGuard = function(barId, propKey, getOri, existingDisabled, existingTooltip)
     local hD, hT, hR = CUI.MatchGuard(barId, "Height", existingDisabled, existingTooltip)
     local wD, wT, wR = CUI.MatchGuard(barId, "Width", existingDisabled, existingTooltip)
@@ -130,7 +130,7 @@ local _gradColorA = CreateColor(1, 1, 1, 1)
 local _gradColorB = CreateColor(1, 1, 1, 1)
 
 local function ApplyBarGradient(ft, direction, br, backdrop, bb, ba, er, eg, eb, ea)
-    -- Bar colour only changes on a config edit or threshold/band crossing, but this
+    -- Bar color only changes on a config edit or threshold/band crossing, but this
     -- runs on every power/health event, so skip when inputs (plus the fill-opacity
     -- multiplier scaling the alphas below) are unchanged -- else four C calls
     -- repaint an identical gradient a dozen times a second. State lives on our own
@@ -153,7 +153,7 @@ local function ApplyBarGradient(ft, direction, br, backdrop, bb, ba, er, eg, eb,
     ft._lgOn, ft._lgDir, ft._lgFop = true, direction, ft._erbFillOp
     ft._lgBr, ft._lgBg, ft._lgBb, ft._lgBa = br, backdrop, bb, ba
     ft._lgEr, ft._lgEg, ft._lgEb, ft._lgEa = er, eg, eb, ea
-    ft._lfOn = nil -- a gradient invalidates any cached flat colour
+    ft._lfOn = nil -- a gradient invalidates any cached flat color
 
     -- Bypass the Fill Opacity SetVertexColor wrapper (if installed): gradient
     -- opacity is carried in the endpoint alphas below, and its re-assert would
@@ -172,7 +172,7 @@ end
 
 -- Flat-color a bar fill (no gradient).
 local function ApplyBarFlat(ft, red, green, blue, a)
-    -- As ApplyBarGradient: re-asserting an unchanged colour every event is waste.
+    -- As ApplyBarGradient: re-asserting an unchanged color every event is waste.
     a = a or 1
     if ft._lfOn and ft._lfR == red and ft._lfG == green and ft._lfB == blue and ft._lfA == a then return end
     ft._lfOn, ft._lfR, ft._lfG, ft._lfB, ft._lfA = true, red, green, blue, a
@@ -344,7 +344,7 @@ local function ApplyBarTexture(barFrame, texKey)
 end
 
 -- Textured Background: the bar's own texture on a background, tinted by the
--- background colour. Callers repaint the flat colour around it; nil path clears
+-- background color. Callers repaint the flat color around it; nil path clears
 -- the tint a texture left behind (SetColorTexture keeps it).
 function mod.ERB_BgTexture(backdrop, filePath, red, green, blue, a)
     if filePath then
@@ -405,7 +405,7 @@ end
 -- Read only while the bar's style is textured, the only state that shows the
 -- rows, so the stored values stay inert after a switch to Solid. Kept out of
 -- ns.ERB_EuiBorderPad: size matching ignores it (the extension is meant to
--- overlap a neighbour). Callers pass nil under a stock style.
+-- overlap a neighbor). Callers pass nil under a stock style.
 function mod.ERB_BorderExtents(cfg)
     if not cfg then return 0, 0, 0, 0 end
     local texture = cfg.borderTexture
@@ -425,33 +425,33 @@ end
 -- rect stopped resolving is re-seated the same way -- a bar repositioned by the
 -- unlock anchor system loses this frame's SetAllPoints edge (GetLeft() nil,
 -- GetWidth() 0) and the border vanishes until re-issued. Build paths only.
-function mod.ERB_AnchorBorderHost(bf, hostFrame, topY, bottom, leftX, right)
-    topY, bottom, leftX, right = topY or 0, bottom or 0, leftX or 0, right or 0
-    if topY > 0 or bottom > 0 or leftX > 0 or right > 0 then
+function mod.ERB_AnchorBorderHost(bf, parent, top, bottom, left, right)
+    top, bottom, left, right = top or 0, bottom or 0, left or 0, right or 0
+    if top > 0 or bottom > 0 or left > 0 or right > 0 then
         local es = bf:GetEffectiveScale()
-        topY, bottom = Pix.SnapForES(topY, es), Pix.SnapForES(bottom, es)
-        leftX, right = Pix.SnapForES(leftX, es), Pix.SnapForES(right, es)
+        top, bottom = Pix.SnapForES(top, es), Pix.SnapForES(bottom, es)
+        left, right = Pix.SnapForES(left, es), Pix.SnapForES(right, es)
         if
-            bf._erbExtT == topY
+            bf._erbExtT == top
             and bf._erbExtB == bottom
-            and bf._erbExtL == leftX
+            and bf._erbExtL == left
             and bf._erbExtR == right
             and bf:GetLeft()
         then
             return
         end
         bf:ClearAllPoints()
-        bf:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", -leftX, topY)
-        bf:SetPoint("BOTTOMRIGHT", hostFrame, "BOTTOMRIGHT", right, -bottom)
-        bf._erbExtT, bf._erbExtB, bf._erbExtL, bf._erbExtR = topY, bottom, leftX, right
+        bf:SetPoint("TOPLEFT", parent, "TOPLEFT", -left, top)
+        bf:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", right, -bottom)
+        bf._erbExtT, bf._erbExtB, bf._erbExtL, bf._erbExtR = top, bottom, left, right
     elseif bf._erbExtT or not bf:GetLeft() then
         bf._erbExtT, bf._erbExtB, bf._erbExtL, bf._erbExtR = nil, nil, nil, nil
-        bf:SetAllPoints(hostFrame)
+        bf:SetAllPoints(parent)
     end
 end
 
 local function MakePixelBorder(
-    hostFrame,
+    parent,
     red,
     green,
     blue,
@@ -465,9 +465,9 @@ local function MakePixelBorder(
 )
     local alpha = a or 1
     local sz = size or 1
-    local bf = CreateFrame("Frame", nil, hostFrame)
-    bf:SetAllPoints(hostFrame)
-    bf:SetFrameLevel(hostFrame:GetFrameLevel() + 1)
+    local bf = CreateFrame("Frame", nil, parent)
+    bf:SetAllPoints(parent)
+    bf:SetFrameLevel(parent:GetFrameLevel() + 1)
 
     CUI.ApplyBorderStyle(
         bf,
@@ -486,8 +486,8 @@ local function MakePixelBorder(
     return {
         _frame = bf,
         edges = Pix.GetBorders(bf),
-        SetColor = function(self, cr, cg, callback, ca)
-            CUI.SetBorderStyleColor(bf, cr, cg, callback, ca or 1)
+        SetColor = function(self, cr, cg, cb, ca)
+            CUI.SetBorderStyleColor(bf, cr, cg, cb, ca or 1)
         end,
         SetSize = function(self, newSz) Pix.SetBorderSize(bf, newSz) end,
         SetShown = function(self, isShown)
@@ -504,7 +504,7 @@ local function MakePixelBorder(
             newSz,
             cr,
             cg,
-            callback,
+            cb,
             ca,
             texKey,
             texOff,
@@ -525,13 +525,13 @@ local function MakePixelBorder(
             -- anchored here, so each one falls back to WHITE8X8's natural 8px on the
             -- dimension it takes from anchors and the border disappears until the border
             -- SIZE changes. Re-seating the host restores it (with the extents, if any).
-            mod.ERB_AnchorBorderHost(bf, hostFrame, extTop, extBottom, extLeft, extRight)
+            mod.ERB_AnchorBorderHost(bf, parent, extTop, extBottom, extLeft, extRight)
             CUI.ApplyBorderStyle(
                 bf,
                 newSz,
                 cr,
                 cg,
-                callback,
+                cb,
                 ca or 1,
                 texKey or "solid",
                 texOff,
@@ -548,15 +548,15 @@ local function MakePixelBorder(
 end
 
 -- Bar creation helpers
-local function CreateStatusBar(hostFrame, name, wid, hgt, borderSize, borderR, borderG, borderB, borderA)
+local function CreateStatusBar(parent, name, wid, hgt, borderSize, borderR, borderG, borderB, borderA)
     -- Outer container: holds the border and text (never clipped).
-    local barFrame = CreateFrame("Frame", name, hostFrame)
+    local barFrame = CreateFrame("Frame", name, parent)
     barFrame:SetSize(wid, hgt)
     barFrame:EnableMouse(false)
 
     -- Inner StatusBar: clips its fill. Inset by a quarter of a physical pixel so
     -- the fill can never bleed past the border at any resolution. A quarter, not
-    -- a half: an edge on a pixel centre hits the rasteriser's tie rule and the
+    -- a half: an edge on a pixel center hits the rasteriser's tie rule and the
     -- fill covers one more pixel on one side than the other.
     local scrollBar = CreateFrame("StatusBar", nil, barFrame)
     local clipInset = Pix.mult * 0.25
@@ -674,11 +674,11 @@ local function CreateStatusBar(hostFrame, name, wid, hgt, borderSize, borderR, b
     textFrame:SetAllPoints(barFrame)
     textFrame:SetFrameLevel(25)
     textFrame:EnableMouse(false)
-    local textValue = textFrame:CreateFontString(nil, "OVERLAY")
-    SetRBFont(textValue, GetRBFont(), 11)
-    textValue:SetTextColor(1, 1, 1, 0.9)
-    textValue:SetPoint("CENTER", textFrame, "CENTER")
-    barFrame._text = textValue
+    local text = textFrame:CreateFontString(nil, "OVERLAY")
+    SetRBFont(text, GetRBFont(), 11)
+    text:SetTextColor(1, 1, 1, 0.9)
+    text:SetPoint("CENTER", textFrame, "CENTER")
+    barFrame._text = text
 
     return barFrame
 end
@@ -790,8 +790,8 @@ function PipTextureHelpers.DrawFill(pip, barFrame)
 end
 
 -- Create a single pip (for combo points, holy power, etc.)
-local function CreatePip(hostFrame, wid, hgt, position, borderSize, borderR, borderG, borderB, borderA)
-    local pip = CreateFrame("Frame", nil, hostFrame)
+local function CreatePip(parent, wid, hgt, position, borderSize, borderR, borderG, borderB, borderA)
+    local pip = CreateFrame("Frame", nil, parent)
     pip:SetSize(wid, hgt)
 
     local backdrop = pip:CreateTexture(nil, "BACKGROUND")
@@ -861,7 +861,7 @@ local function CreatePip(hostFrame, wid, hgt, position, borderSize, borderR, bor
             -- Fill Opacity on: re-assert fill alpha (unified channel, wiped by the
             -- SetVertexColor above) and hide bg so the translucent fill shows the
             -- world. _fillOp is nil unless below 100 (inert default). At
-            -- factor 1 (Background on individual pips) the colour alpha
+            -- factor 1 (Background on individual pips) the color alpha
             -- written above already is the fill alpha, so it is kept.
             if self._fillOp then
                 if self._fillOp < 1 then self._fill:SetAlpha(self._fillOp) end

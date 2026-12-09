@@ -171,9 +171,9 @@ BuildGCDBar = function()
                 and C_Spell
                 and C_Spell.GetSpellCooldownDuration
             local success, elapsed, dur = pcall(function()
-                local skinData, s = cdInfo.duration, cdInfo.startTime
-                if skinData and skinData > 0 and skinData <= 1.6 and s and s > 0 then
-                    return GetTime() - s, skinData
+                local duration, s = cdInfo.duration, cdInfo.startTime
+                if duration and duration > 0 and duration <= 1.6 and s and s > 0 then
+                    return GetTime() - s, duration
                 end
                 return nil
             end)
@@ -265,9 +265,9 @@ BuildGCDBar = function()
             -- the server ack, so arming from it alone opened every fill a
             -- tenth of the way in. Same-frame collapse absorbs the storm.
             if evt == "SPELL_UPDATE_COOLDOWN" then
-                local nowTime = GetTime()
-                if self._gcdCapStamp == nowTime then return end
-                self._gcdCapStamp = nowTime
+                local now = GetTime()
+                if self._gcdCapStamp == now then return end
+                self._gcdCapStamp = now
                 if gc.instantOnly then
                     -- Hard casts and channels predict a GCD at the press too,
                     -- and this edge IS the press: UNIT_SPELLCAST_START only
@@ -280,7 +280,7 @@ BuildGCDBar = function()
                     -- cast of a spell is late rather than wrong.
                     local sent = self._sentSpellID
                     self._sentSpellID = nil -- one press edge per send
-                    if not (sent and castKind[sent] == "instant" and (nowTime - (self._sentAt or 0)) < 1) then
+                    if not (sent and castKind[sent] == "instant" and (now - (self._sentAt or 0)) < 1) then
                         return
                     end
                     -- An off-GCD press landing mid-cast must not open the bar
@@ -310,8 +310,8 @@ BuildGCDBar = function()
                 local stillActive = false
                 if cdInfo and cdInfo.startTime then
                     local success, act = pcall(function()
-                        local skinData, s = cdInfo.duration, cdInfo.startTime
-                        return (skinData and skinData > 0 and skinData <= 1.6 and s and s > 0) and true
+                        local duration, s = cdInfo.duration, cdInfo.startTime
+                        return (duration and duration > 0 and duration <= 1.6 and s and s > 0) and true
                             or false
                     end)
                     -- If the read succeeded, trust it. If it FAILED (the GCD

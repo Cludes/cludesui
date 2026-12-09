@@ -405,17 +405,17 @@ end
 -- every show without clearing, so each show is cleared and re-set here, and
 -- put back above the button once the bar is no longer a column.
 local arrowMoved = false
-local function OnFlyoutArrow(arrow, _, hostFrame)
-    if not (arrow and hostFrame) or arrow:GetParent() ~= hostFrame then return end
+local function OnFlyoutArrow(arrow, _, parent)
+    if not (arrow and parent) or arrow:GetParent() ~= parent then return end
     local c = owned and P()
     local side = (c and c.orientation == "VERTICAL") or false
     if not (side or arrowMoved) then return end
     arrowMoved = side
     arrow:ClearAllPoints()
     if side then
-        arrow:SetPoint("LEFT", hostFrame, "RIGHT", 0, 0)
+        arrow:SetPoint("LEFT", parent, "RIGHT", 0, 0)
     else
-        arrow:SetPoint("BOTTOM", hostFrame, "TOP", 0, 0)
+        arrow:SetPoint("BOTTOM", parent, "TOP", 0, 0)
     end
 end
 

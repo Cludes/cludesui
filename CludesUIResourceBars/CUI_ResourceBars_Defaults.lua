@@ -261,7 +261,7 @@ local DEFAULTS = {
                 textFillA = 1,
                 -- Powershifting: the form's shift cost marked at the end of the mana
                 -- (shiftR/G/B), the shifts left, and below one shift the mana still
-                -- needed (missR/G/B); colours unset = orange / red.
+                -- needed (missR/G/B); colors unset = orange / red.
                 powershift = true,
                 shiftMark = true,
                 shiftsLeft = true,
@@ -454,7 +454,7 @@ local DEFAULTS = {
             timerR = 1,
             timerG = 1,
             timerB = 1,
-            timerA = 1, -- Duration Text colour (white = untinted)
+            timerA = 1, -- Duration Text color (white = untinted)
             showSpellText = true,
             showSpellRank = false,
             spellTextSize = 11,
@@ -465,7 +465,7 @@ local DEFAULTS = {
             spellTextR = 1,
             spellTextG = 1,
             spellTextB = 1,
-            spellTextA = 1, -- Spell Text colour (white = untinted)
+            spellTextA = 1, -- Spell Text color (white = untinted)
             unlockPos = nil,
             showChannelTicks = true,
             showTickMarks = true,
@@ -550,7 +550,7 @@ local DEFAULTS = {
         },
         -- WoW Forever swing timer (CUI_ResourceBars_SwingTimer.lua): one row per
         -- weapon slot that can swing (Main Hand / Off Hand / Ranged), driven by the
-        -- client's native PLAYER_SWING event. Flat colour keys per module
+        -- client's native PLAYER_SWING event. Flat color keys per module
         -- convention; OFF by default, and nothing is built or registered until it
         -- is turned on. Ignored entirely on clients without C_SwingTimer.
         swingTimer = {
@@ -587,10 +587,10 @@ local DEFAULTS = {
             showSpark = false,
             sparkWidth = 8,
             sparkOverhang = 0, -- how far the spark reaches past the bar's top and bottom
-            -- Spark colours (mhSparkR/G/B/A, ohSpark.., rSpark..) are unset by default:
-            -- white, and a combined off hand's spark its fill colour.
+            -- Spark colors (mhSparkR/G/B/A, ohSpark.., rSpark..) are unset by default:
+            -- white, and a combined off hand's spark its fill color.
             depleteFill = true, -- start full and deplete instead of filling up
-            idleShowFill = nil, -- true = idle row sits full of its fill colour
+            idleShowFill = nil, -- true = idle row sits full of its fill color
             hideWhenIdle = false, -- hide the whole bar while no swing is running
             showTime = true, -- remaining seconds on each row
             showLabel = true, -- MH / OH / R tag on each row
@@ -606,14 +606,14 @@ local DEFAULTS = {
             textSize = 11,
             rangeCheck = true, -- dim rows whose target is out of auto-attack range
             outOfRangeAlpha = 0.4,
-            -- Attack State: "off" | "queued" (melee rows take the queued attack's colour + name)
+            -- Attack State: "off" | "queued" (melee rows take the queued attack's color + name)
             -- | "full" (also On while the attack is on, Waiting while it is on with nothing swinging)
             attackState = "queued",
             queueR = 1,
             queueG = 0.70,
             queueB = 0.20,
             queueA = 1, -- Queued: shared fallback for Heroic Strike / Maul / Raptor Strike
-            -- Per-attack colours (queueHSR/G/B/A, queueRaptor..., queueMaul...) are unset by default: they inherit the shared Queued colour above.
+            -- Per-attack colors (queueHSR/G/B/A, queueRaptor..., queueMaul...) are unset by default: they inherit the shared Queued color above.
             queueCleaveR = 0.95,
             queueCleaveG = 0.35,
             queueCleaveB = 0.25,
@@ -639,8 +639,8 @@ local DEFAULTS = {
             aimG = 0.82,
             aimB = 0.25,
             aimA = 0.6, -- STILL: amber, translucent so the fill shows through
-            -- Seal Colors (paladin): melee rows take the active seal's colour.
-            -- Per-seal colours (sealRighteousR/G/B/A, ...) are unset by default (built-in colours).
+            -- Seal Colors (paladin): melee rows take the active seal's color.
+            -- Per-seal colors (sealRighteousR/G/B/A, ...) are unset by default (built-in colors).
             sealColors = true,
             -- Swing Window: the last swingWindowTime seconds of each melee swing
             -- (+ one latency with windowLatency); windowR/G/B/A unset = white 35%.
@@ -670,7 +670,7 @@ local DEFAULTS = {
             unlockPos = nil,
         },
         -- Sunfury Arcane Mage Arcane Soul callout (CUI_ResourceBars_ArcaneSoul.lua).
-        -- Flat colour keys per module convention; OFF by default, and nothing at
+        -- Flat color keys per module convention; OFF by default, and nothing at
         -- all is built or registered until it is turned on.
         arcaneSoul = {
             enabled = false,

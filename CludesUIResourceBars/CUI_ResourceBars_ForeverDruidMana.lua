@@ -12,7 +12,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 -- Inside lays it over the bar's bottom edge (a vertical bar: its right edge),
 -- above the fill and under the bar's text.
 -- The look follows the Power Bar (texture, background, border, fill opacity,
--- orientation); the fill is the mana power colour.
+-- orientation); the fill is the mana power color.
 --
 -- Settings: profile.primary.foreverDruidMana, a table that exists only on
 -- Forever (DEFAULTS in the main file). The main file calls ns.FDM_Apply at the
@@ -81,7 +81,7 @@ local function FormWantsBar()
     return type(pt) == "number" and pt ~= MANA
 end
 
--- The mana colour from the Power Bar's palette (dark mode, overrides and
+-- The mana color from the Power Bar's palette (dark mode, overrides and
 -- fallbacks included). Read per apply: the palette memo is wiped on edits.
 local function ManaColor()
     local pc = _G._CURB_PowerColors[MANA]
@@ -214,8 +214,8 @@ local function PowerBarReach(pp, place, pbSide, vertical, es)
         local CF = CUI.ClassicFrame
         return ((place == "above") and CF.OVER_T or CF.OVER_B) * mod.ERB_BarFrameK(pp)
     end
-    local topY, bottom, leftX, right = mod.ERB_BorderExtents(pp)
-    return Side(pbSide, ReachOf(pp, es)) + Side(pbSide, leftX, right, topY, bottom)
+    local top, bottom, left, right = mod.ERB_BorderExtents(pp)
+    return Side(pbSide, ReachOf(pp, es)) + Side(pbSide, left, right, top, bottom)
 end
 
 -- Inside: the Power Bar's hash-line inset (an exact solid border size, else
@@ -383,9 +383,9 @@ local function EnsureBuilt(pb)
     local textFrame = CreateFrame("Frame", nil, owner)
     textFrame:SetAllPoints(owner)
     -- Font before any SetText ("Font not set" on the Forever client).
-    local textValue = textFrame:CreateFontString(nil, "OVERLAY")
-    mod.SetRBFont(textValue, mod.GetRBFont(), 8)
-    textValue:SetWordWrap(false)
+    local text = textFrame:CreateFontString(nil, "OVERLAY")
+    mod.SetRBFont(text, mod.GetRBFont(), 8)
+    text:SetWordWrap(false)
     -- Powershifting: the two marks over the fill, the shifts-left count at
     -- the bar's far end.
     local shiftTex = scrollBar:CreateTexture(nil, "ARTWORK", nil, 2)
@@ -400,7 +400,7 @@ local function EnsureBuilt(pb)
     DruidMana.shiftTex, DruidMana.missTex, DruidMana.shifts = shiftTex, missTex, shifts
     owner._sb, owner._bg = scrollBar, backdrop
     DruidMana.host, DruidMana.sb, DruidMana.bg, DruidMana.border, DruidMana.textFrame, DruidMana.text =
-        owner, scrollBar, backdrop, border, textFrame, textValue
+        owner, scrollBar, backdrop, border, textFrame, text
 end
 
 -- Levels, then position and size (sized before the border is styled: a
@@ -455,26 +455,26 @@ local function Layout(pb, pp, g, cfg)
     else
         pbSide, ownSide = above and "t" or "b", above and "b" or "t"
     end
-    local skinData = Pix.SnapForES(
+    local offset = Pix.SnapForES(
         max(cfg.gap or 2, 0) + PowerBarReach(pp, place, pbSide, vertical, es) + Side(ownSide, ReachOf(pp, es)),
         es
     )
     if vertical then
         if above then
-            owner:SetPoint("TOPRIGHT", pb, "TOPLEFT", ox - skinData, oy)
-            owner:SetPoint("BOTTOMRIGHT", pb, "BOTTOMLEFT", ox - skinData, oy)
+            owner:SetPoint("TOPRIGHT", pb, "TOPLEFT", ox - offset, oy)
+            owner:SetPoint("BOTTOMRIGHT", pb, "BOTTOMLEFT", ox - offset, oy)
         else
-            owner:SetPoint("TOPLEFT", pb, "TOPRIGHT", ox + skinData, oy)
-            owner:SetPoint("BOTTOMLEFT", pb, "BOTTOMRIGHT", ox + skinData, oy)
+            owner:SetPoint("TOPLEFT", pb, "TOPRIGHT", ox + offset, oy)
+            owner:SetPoint("BOTTOMLEFT", pb, "BOTTOMRIGHT", ox + offset, oy)
         end
         owner:SetWidth(thick)
     else
         if above then
-            owner:SetPoint("BOTTOMLEFT", pb, "TOPLEFT", ox, oy + skinData)
-            owner:SetPoint("BOTTOMRIGHT", pb, "TOPRIGHT", ox, oy + skinData)
+            owner:SetPoint("BOTTOMLEFT", pb, "TOPLEFT", ox, oy + offset)
+            owner:SetPoint("BOTTOMRIGHT", pb, "TOPRIGHT", ox, oy + offset)
         else
-            owner:SetPoint("TOPLEFT", pb, "BOTTOMLEFT", ox, oy - skinData)
-            owner:SetPoint("TOPRIGHT", pb, "BOTTOMRIGHT", ox, oy - skinData)
+            owner:SetPoint("TOPLEFT", pb, "BOTTOMLEFT", ox, oy - offset)
+            owner:SetPoint("TOPRIGHT", pb, "BOTTOMRIGHT", ox, oy - offset)
         end
         owner:SetHeight(thick)
     end
@@ -484,7 +484,7 @@ local function Layout(pb, pp, g, cfg)
     else
         DruidMana.extSide = above and "TOP" or "BOTTOM"
     end
-    DruidMana.extSig = format("%s:%s:%s:%s:%s", DruidMana.extSide, thick, skinData, ox, oy)
+    DruidMana.extSig = format("%s:%s:%s:%s:%s", DruidMana.extSide, thick, offset, ox, oy)
     return ori, false
 end
 
@@ -525,7 +525,7 @@ end
 
 -- Orientation, the Power Bar's fill texture (the plain user texture under
 -- every style), the mana fill, the Power Bar's background and fill opacity.
--- Returns the mana colour for the text.
+-- Returns the mana color for the text.
 local function ApplyLook(pp, g, profile, ori)
     local scrollBar = DruidMana.sb
     if ori == "VERTICAL_UP" or ori == "VERTICAL_DOWN" then
@@ -545,7 +545,7 @@ local function ApplyLook(pp, g, profile, ori)
     if filePath ~= DruidMana.texPath then
         DruidMana.texPath = filePath
         scrollBar:SetStatusBarTexture(filePath)
-        -- A new file resets the vertex colour: drop the fill memo so the
+        -- A new file resets the vertex color: drop the fill memo so the
         -- paint below lands.
         local ft = scrollBar:GetStatusBarTexture()
         if ft then
@@ -570,8 +570,8 @@ local function ApplyLook(pp, g, profile, ori)
     return red, green, blue
 end
 
--- Text style, same keys and colour rule as the Power Bar's text (custom, or
--- the power colour: here mana's).
+-- Text style, same keys and color rule as the Power Bar's text (custom, or
+-- the power color: here mana's).
 local function ApplyText(cfg, red, green, blue)
     local fontStr = DruidMana.text
     mod.SetRBFont(fontStr, mod.GetRBFont(), cfg.textSize or 8)
@@ -631,7 +631,7 @@ function mod.FDM_Apply(pb, pp, g)
     ApplyBorder(pp, inside)
     local red, green, blue = ApplyLook(pp, g, profile, ori)
     ApplyText(c, red, green, blue)
-    -- Powershifting look: its two mark colours and the count in the text's size.
+    -- Powershifting look: its two mark colors and the count in the text's size.
     DruidMana.cfg, DruidMana.ori = c, ori
     DruidMana.shiftTex:SetColorTexture(c.shiftR or 0.94, c.shiftG or 0.54, c.shiftB or 0.14, 1)
     DruidMana.missTex:SetColorTexture(c.missR or 0.9, c.missG or 0.15, c.missB or 0.15, 1)

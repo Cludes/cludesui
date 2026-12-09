@@ -5,7 +5,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 -- in the class resource bar's slot. The slot (ERB_SecondaryFrame) stays shown
 -- and sized at zero alpha, so its unlock element, anchors, shift and expand act
 -- exactly as with our pips. A host frame of ours covers the slot and holds
--- Blizzard's frame with its points centred (ArtOffset), scaled by the Scale
+-- Blizzard's frame with its points centered (ArtOffset), scaled by the Scale
 -- cog; the class resource visibility settings (combat, mouseover, opacity,
 -- fade, vehicle) ride the host.
 --
@@ -213,8 +213,8 @@ local function Forget(barFrame, atHome)
     keyed = false
 end
 
--- Where the frame's centre goes on the host so its points, not its rect, are
--- centred: Blizzard's class resource frames are layout frames (Holy Power's
+-- Where the frame's center goes on the host so its points, not its rect, are
+-- centered: Blizzard's class resource frames are layout frames (Holy Power's
 -- aside) whose points sit inside their own padding (topPadding 5 to 10, the
 -- runes' and shards' leftPadding, the 6 and 7 point rogue bar's negative
 -- leftPadding), so the frame is offset by half the padding difference.
@@ -224,7 +224,7 @@ local function ArtOffset(barFrame)
         ((barFrame.topPadding or 0) - (barFrame.bottomPadding or 0)) / 2
 end
 
--- Seat the frame on the host, centred. With Blizzard's player frame taken down
+-- Seat the frame on the host, centered. With Blizzard's player frame taken down
 -- set Blizzard's opt-out first (the real field, not a cache: Unit Frames clears
 -- the same field when it drops the frame): a show would otherwise send the frame
 -- back into that hidden home, hide it and loop. With Blizzard's player frame
@@ -274,10 +274,10 @@ end
 -- Inert (two compares) when not ours.
 local function OnBarShow(barFrame)
     if barFrame == heldBar then
-        local hostFrame = barFrame:GetParent()
-        if hostFrame == owner then
+        local parent = barFrame:GetParent()
+        if parent == owner then
             if barFrame:GetNumPoints() == 0 and not Blocked(barFrame) then Seat(barFrame) end
-        elseif hostFrame ~= barFrame.layoutParent then
+        elseif parent ~= barFrame.layoutParent then
             Forget(barFrame, false)
         elseif not Blocked(barFrame) then
             local home = barFrame.layoutParent
@@ -302,7 +302,7 @@ end
 
 -- The second hook, a posthook on the claimed frame's Layout: the rogue bar
 -- changes its leftPadding with its max points and lays out again, so the held
--- frame is re-centred when its offset moved. Inert (a compare) when not ours.
+-- frame is re-centered when its offset moved. Inert (a compare) when not ours.
 local function OnBarLayout(barFrame)
     if barFrame ~= heldBar or barFrame:GetParent() ~= owner then return end
     local dx, dy = ArtOffset(barFrame)
@@ -366,14 +366,14 @@ local function Claim(barFrame, slot, sp, details)
         owner:SetFrameLevel(slot:GetFrameLevel() + 2)
     end
     ApplyHostLook(sp)
-    local hostFrame = barFrame:GetParent()
-    if heldBar == barFrame and hostFrame == owner then return end
+    local parent = barFrame:GetParent()
+    if heldBar == barFrame and parent == owner then return end
     -- Another owner holds it (Unit Frames between its config and its runtime,
     -- or anything else): never take it.
-    if hostFrame ~= owner and hostFrame ~= barFrame.layoutParent and hostFrame ~= PlayerFrame then return end
+    if parent ~= owner and parent ~= barFrame.layoutParent and parent ~= PlayerFrame then return end
     -- Home hidden with Blizzard's player frame live: seating would loop (OnBarShow).
     local home = barFrame.layoutParent
-    if hostFrame ~= owner and not HomeTakenDown() and not (home and home:IsVisible()) then return end
+    if parent ~= owner and not HomeTakenDown() and not (home and home:IsVisible()) then return end
     if Blocked(barFrame) then return end
     if not hooked[barFrame] then
         hooked[barFrame] = true

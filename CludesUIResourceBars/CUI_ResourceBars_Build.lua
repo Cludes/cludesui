@@ -1719,19 +1719,19 @@ local function BuildBars()
                 secondaryFrame._countText._cuiOrigSetText = secondaryFrame._countText.SetText
                 secondaryFrame._countText._cuiOrigSetFormattedText =
                     secondaryFrame._countText.SetFormattedText
-                secondaryFrame._countText.SetText = function(self, textValue, ...)
-                    if issecretvalue and issecretvalue(textValue) then
-                        local success, isShown = mod.ERB_TruncateSecretZero(textValue)
+                secondaryFrame._countText.SetText = function(self, text, ...)
+                    if issecretvalue and issecretvalue(text) then
+                        local success, isShown = mod.ERB_TruncateSecretZero(text)
                         if success then
-                            self._cuiHidden, self._cuiHiddenText = true, textValue
+                            self._cuiHidden, self._cuiHiddenText = true, text
                             return self._cuiOrigSetText(self, isShown)
                         end
-                    elseif mod.ERB_TextIsZero(textValue) then
-                        self._cuiHidden, self._cuiHiddenText = true, textValue
+                    elseif mod.ERB_TextIsZero(text) then
+                        self._cuiHidden, self._cuiHiddenText = true, text
                         return self._cuiOrigSetText(self, "")
                     end
                     self._cuiHidden, self._cuiHiddenText = false, nil
-                    return self._cuiOrigSetText(self, textValue, ...)
+                    return self._cuiOrigSetText(self, text, ...)
                 end
                 secondaryFrame._countText.SetFormattedText = function(self, fmt, first, ...)
                     if fmt == "%s" and select("#", ...) == 0 and issecretvalue and issecretvalue(first) then

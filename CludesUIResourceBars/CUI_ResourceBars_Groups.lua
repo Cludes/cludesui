@@ -517,7 +517,7 @@ function mod.ERB_ApplyBlizzGroupPanel(owner, vertical, sepLevel)
 end
 -- Separator lines between the grouped bars (the Border Around All cog):
 -- general.classicBorderAllSepSize physical pixels (nil = 1, 0 = none) in
--- classicBorderAllSepR/G/B (nil = black), centred in each gap and snapped to
+-- classicBorderAllSepR/G/B (nil = black), centered in each gap and snapped to
 -- whole physical pixels, on the group frame's art frame (above the fills,
 -- like the frame). Runs on the evaluator's sorted members; textures made
 -- once, re-seated per evaluation, spares hidden.
@@ -784,56 +784,56 @@ end
 -- text shows, so the icon spans bar and box (Classic WoW UI has no text box:
 -- the icon stays a square of the bar height). The frame width, the fill
 -- inset and the unlock sizing all take it from here.
-function mod.ERB_CastIconW(callback)
-    if callback.showIcon == false or mod.ERB_CastIconPortrait(callback) or mod.ERB_CastIconFree(callback) then
+function mod.ERB_CastIconW(castCfg)
+    if castCfg.showIcon == false or mod.ERB_CastIconPortrait(castCfg) or mod.ERB_CastIconFree(castCfg) then
         return 0
     end
-    local hgt = callback.height
-    if mod.ERB_CastStyle() == "blizzard" and callback.showSpellText and mod.ERB_BlizzAtlas("textbox") then
+    local hgt = castCfg.height
+    if mod.ERB_CastStyle() == "blizzard" and castCfg.showSpellText and mod.ERB_BlizzAtlas("textbox") then
         return hgt + 13
     end
     return hgt
 end
 -- Resolve lazily: Unit Frames can load after Resource Bars.
-function mod.ERB_CastIconPortrait(callback)
-    if not callback.iconOnPortrait or callback.showIcon == false then return nil end
+function mod.ERB_CastIconPortrait(castCfg)
+    if not castCfg.iconOnPortrait or castCfg.showIcon == false then return nil end
     local uf = CUI._ModuleNS["CludesUIUnitFrames"]
     if uf and uf.UF_GetPlayerCastPortrait then return uf.UF_GetPlayerCastPortrait() end
 end
 -- Icon Size / Offset: a custom size or any offset takes the icon out of the
 -- frame (ERB_CastIconW is 0) and it floats beside the bar with its own border.
 -- The stock styles keep it inside their frame art.
-function mod.ERB_CastIconFree(callback)
-    if callback.showIcon == false or mod.ERB_CastIconPortrait(callback) or mod.ERB_CastStyle() ~= "cui" then
+function mod.ERB_CastIconFree(castCfg)
+    if castCfg.showIcon == false or mod.ERB_CastIconPortrait(castCfg) or mod.ERB_CastStyle() ~= "cui" then
         return false
     end
-    return (callback.iconSize or 0) > 0
-        or (callback.iconOffsetX or 0) ~= 0
-        or (callback.iconOffsetY or 0) ~= 0
+    return (castCfg.iconSize or 0) > 0
+        or (castCfg.iconOffsetX or 0) ~= 0
+        or (castCfg.iconOffsetY or 0) ~= 0
 end
 -- Lays out a floating icon (live bar and options preview), or hides its border.
-function mod.ERB_LayoutFreeCastIcon(iconFrame, owner, callback, free)
+function mod.ERB_LayoutFreeCastIcon(iconFrame, owner, castCfg, free)
     local P = CUI.PP
     if not free then
         if P.GetBorders(iconFrame) then P.HideBorder(iconFrame) end
         return
     end
-    local size = (callback.iconSize or 0) > 0 and callback.iconSize or callback.height
+    local size = (castCfg.iconSize or 0) > 0 and castCfg.iconSize or castCfg.height
     iconFrame:SetSize(size, size)
     iconFrame:ClearAllPoints()
-    if callback.iconOnRight then
-        iconFrame:SetPoint("LEFT", owner, "RIGHT", callback.iconOffsetX or 0, callback.iconOffsetY or 0)
+    if castCfg.iconOnRight then
+        iconFrame:SetPoint("LEFT", owner, "RIGHT", castCfg.iconOffsetX or 0, castCfg.iconOffsetY or 0)
     else
-        iconFrame:SetPoint("RIGHT", owner, "LEFT", callback.iconOffsetX or 0, callback.iconOffsetY or 0)
+        iconFrame:SetPoint("RIGHT", owner, "LEFT", castCfg.iconOffsetX or 0, castCfg.iconOffsetY or 0)
     end
-    if (callback.borderSize or 0) > 0 then
+    if (castCfg.borderSize or 0) > 0 then
         if not P.GetBorders(iconFrame) then P.CreateBorder(iconFrame, 0, 0, 0, 1, 1) end
         P.SetBorderColor(
             iconFrame,
-            callback.borderR or 0,
-            callback.borderG or 0,
-            callback.borderB or 0,
-            callback.borderA or 1
+            castCfg.borderR or 0,
+            castCfg.borderG or 0,
+            castCfg.borderB or 0,
+            castCfg.borderA or 1
         )
         P.ShowBorder(iconFrame)
     elseif P.GetBorders(iconFrame) then
@@ -852,10 +852,10 @@ function mod.ERB_SetBlizzCastFill(kind)
     frame._bar:GetStatusBarTexture():SetAtlas(atlas)
 end
 -- Frame art around the bar plus, under Blizzard Style, the text box under it
--- (the spell name moves into the box, honouring the Spell Text side and
+-- (the spell name moves into the box, honoring the Spell Text side and
 -- offsets); Classic WoW UI draws the vanilla frame alone. Rebuilt on every
 -- BuildCastBar pass; regions are created once.
-function mod.ERB_ApplyBlizzCastChrome(callback, barW)
+function mod.ERB_ApplyBlizzCastChrome(castCfg, barW)
     local frame = castBarFrame
     if not frame then return end
     local clip = frame._barClip
@@ -888,7 +888,7 @@ function mod.ERB_ApplyBlizzCastChrome(callback, barW)
         -- frame's window beside the fill and the frame wraps the bar's rect,
         -- not the fill's clip); no text box, the spell name stays on the bar
         -- where the text pass put it.
-        mod.ERB_SeatClassicChrome(fr, frame, callback.height, false, mod.ERB_ClassicFrameK(callback))
+        mod.ERB_SeatClassicChrome(fr, frame, castCfg.height, false, mod.ERB_ClassicFrameK(castCfg))
         tb:Hide()
         return
     end
@@ -902,7 +902,7 @@ function mod.ERB_ApplyBlizzCastChrome(callback, barW)
     else
         fr:Hide()
     end
-    local boxAtlas = callback.showSpellText and mod.ERB_BlizzAtlas("textbox")
+    local boxAtlas = castCfg.showSpellText and mod.ERB_BlizzAtlas("textbox")
     if boxAtlas then
         mod.ERB_StockAtlas(tb, boxAtlas)
         tb:ClearAllPoints()
@@ -910,8 +910,8 @@ function mod.ERB_ApplyBlizzCastChrome(callback, barW)
         tb:SetPoint("BOTTOMRIGHT", clip, "BOTTOMRIGHT", 0, -13)
         tb:Show()
         local nameText = frame._nameText
-        local side = callback.spellTextSide or "left"
-        local posX, posY = callback.spellTextX or 0, callback.spellTextY or 0
+        local side = castCfg.spellTextSide or "left"
+        local posX, posY = castCfg.spellTextX or 0, castCfg.spellTextY or 0
         nameText:ClearAllPoints()
         if side == "right" then
             nameText:SetJustifyH("RIGHT")
@@ -923,7 +923,7 @@ function mod.ERB_ApplyBlizzCastChrome(callback, barW)
             nameText:SetJustifyH("LEFT")
             nameText:SetPoint("LEFT", tb, "LEFT", 8 + posX, posY)
         end
-        nameText:SetWidth(math.max(10, (barW or callback.width or 220) - 16))
+        nameText:SetWidth(math.max(10, (barW or castCfg.width or 220) - 16))
         mod.ReflowFontString(nameText)
     else
         tb:Hide()

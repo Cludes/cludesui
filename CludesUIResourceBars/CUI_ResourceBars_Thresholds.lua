@@ -156,11 +156,11 @@ do
     -- WoW Forever: true when a card counts for this spec in the class's pick: it
     -- names the spec and, as in the scan below, is not skipped for an inactive
     -- talent gate.
-    function mod.ThresholdCardLiveFor(record, ident)
+    function mod.ThresholdCardLiveFor(record, spellID)
         local ids = record.specIDs
         if not ids then return false end
         for jdx = 1, #ids do
-            if ids[jdx] == ident then
+            if ids[jdx] == spellID then
                 local gate = record.talentSpellID
                 return not gate or TalentGateOn(gate)
             end
@@ -169,9 +169,9 @@ do
     end
 
     -- WoW Forever: true when any card of the list counts for this spec.
-    function mod.ThresholdEntriesMention(ident, entries)
+    function mod.ThresholdEntriesMention(spellID, entries)
         for i = 1, #entries do
-            if mod.ThresholdCardLiveFor(entries[i], ident) then return true end
+            if mod.ThresholdCardLiveFor(entries[i], spellID) then return true end
         end
         return false
     end

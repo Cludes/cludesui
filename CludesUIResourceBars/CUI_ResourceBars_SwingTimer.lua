@@ -72,7 +72,7 @@ local IMMEDIATE = Enum.StatusBarInterpolation.Immediate
 local UNLOCK_KEY = "ERB_SwingTimer"
 local MO_KEY = "swing" -- ERB._moEligible slot for the shared mouseover poll
 
--- Display order, top to bottom. `key` is the colour-key prefix in the store
+-- Display order, top to bottom. `key` is the color-key prefix in the store
 -- (mhR/mhG/... ohR/... rR/..., and mhSparkR/... for the spark), `show` the
 -- per-row toggle key, `melee` the rows the Auto Attack state colors, `queue` the
 -- row a queued attack always lands on (Main Hand).
@@ -107,8 +107,8 @@ local PARRY_HIGH, PARRY_CUT, PARRY_LOW = 0.6, 0.4, 0.2
 
 -- On-next-swing attacks: CludesUI.FOREVER_NEXT_SWING (Warrior Heroic Strike
 -- / Cleave, Druid Maul, Hunter Raptor Strike). While one is queued the melee
--- rows take that attack's colour and carry its name, so the swing that will
--- consume it is visible. Colours: `key` is the colour-key prefix in the store
+-- rows take that attack's color and carry its name, so the swing that will
+-- consume it is visible. Colors: `key` is the color-key prefix in the store
 -- (queueR/G/B/A, queueCleaveR/...), r/g/b its fallback; Cleave has its own,
 -- every other attack shares "queue". Names resolve once per session and only
 -- for a class that has one: ACTIONBAR_UPDATE_STATE storms in combat and is
@@ -125,7 +125,7 @@ local QUEUE_COLORS = {
 }
 
 -- Attack State Full, On: while a row's auto attack is on, its fill takes the On
--- colour (melee rows: Auto Attack; Ranged: the auto-repeat shot, Shoot or
+-- color (melee rows: Auto Attack; Ranged: the auto-repeat shot, Shoot or
 -- Auto Shot). The on/off edges are events; START_AUTOREPEAT_SPELL fires on the
 -- press, so a shot queued behind a cast already reads as on. AUTO_ATTACK and
 -- the action slot scan seed the state the edges missed (enable, /reload
@@ -134,7 +134,7 @@ local ACTIVE_COLOR = { r = 0.298, g = 0.788, b = 0.941 }
 local AUTO_ATTACK = 6603
 local MAX_ACTION_SLOT = 180
 
--- Attack State Full, Waiting: the colour of a waiting row (attack on, no swing
+-- Attack State Full, Waiting: the color of a waiting row (attack on, no swing
 -- running: its timer ran out, the attack started out of range or behind a
 -- cast, or moving holds the shot).
 local PENDING_COLOR = { r = 0.659, g = 0.502, b = 0.949 }
@@ -157,7 +157,7 @@ local AIM_TIME = 0.5
 local AIM_CLASS = { PRIEST = true, MAGE = true, WARLOCK = true, HUNTER = true }
 local AIM_COLOR = { r = 1, g = 0.82, b = 0.25 }
 
--- Seal Colors (paladin): while a seal is up the melee rows take its colour
+-- Seal Colors (paladin): while a seal is up the melee rows take its color
 -- (sealRighteousR/G/B/A, ...), so the swing that carries it is visible. Seals
 -- are matched by name, so every rank counts; names resolve once per session,
 -- for a paladin only. The aura is followed through UNIT_AURA's update info
@@ -208,7 +208,7 @@ shellFrame:Hide()
 -- stacked on screen; a combined off hand takes no slot), live (rows mid-swing),
 -- rangeOn[swingType] = bool, sample (unlock mode preview on), moHooked,
 -- unlockHooked, lastH (frame height last laid out), queueSpells (this class's
--- on-next-swing attacks: id, colour key + fallback, resolved name), queued (the
+-- on-next-swing attacks: id, color key + fallback, resolved name), queued (the
 -- entry painted, false = none), meleeOn / repeatOn (auto attack / auto-repeat
 -- on, from the edges), seeded (both read since the highlight came on), active
 -- (the state painted), aimClass (this class's AIM_CLASS),
@@ -272,7 +272,7 @@ end
 function mod.ST_Style() return mod.ERB_BarsStyle() end
 
 -- Under a stock style every row wears its own frame, whose rim reaches past
--- the row: the stack adds the rims of two neighbours to Row Spacing, so the
+-- the row: the stack adds the rims of two neighbors to Row Spacing, so the
 -- setting stays the gap between frames.
 local function StockGap(conf)
     local style = mod.ST_Style()
@@ -327,9 +327,9 @@ end
 -- Shield in the off hand slot: it never swings but counts as an off hand.
 local OFFHAND_SLOT = 17
 local function OffHandIsShield()
-    local ident = GetInventoryItemID("player", OFFHAND_SLOT)
-    if not (ident and IsPlainVal(ident)) then return false end
-    local _, _, _, loc = C_Item.GetItemInfoInstant(ident)
+    local itemID = GetInventoryItemID("player", OFFHAND_SLOT)
+    if not (itemID and IsPlainVal(itemID)) then return false end
+    local _, _, _, loc = C_Item.GetItemInfoInstant(itemID)
     return IsPlainVal(loc) and loc == "INVTYPE_SHIELD"
 end
 
@@ -408,9 +408,9 @@ local function RowColor(conf, defaults)
     return conf[k .. "R"] or 1, conf[k .. "G"] or 1, conf[k .. "B"] or 1, conf[k .. "A"] or 1
 end
 
--- Spark tint: the row's own spark colour once set, else white. A combined off
--- hand's spark is its whole display: unset, it takes the row's fill colour.
--- unset: the tint it has without a colour of its own.
+-- Spark tint: the row's own spark color once set, else white. A combined off
+-- hand's spark is its whole display: unset, it takes the row's fill color.
+-- unset: the tint it has without a color of its own.
 local function SparkColor(conf, defaults, merged, unset)
     local k = defaults.key .. "Spark"
     local region = not unset and conf[k .. "R"]
@@ -725,7 +725,7 @@ local function NetLatency()
     return ms and ms / 1000
 end
 
--- Attack State: Queued Only (the default) colours a queued on-next-swing
+-- Attack State: Queued Only (the default) colors a queued on-next-swing
 -- attack; Full adds On and Waiting. Movement Guide (Segments or Wind-Up Bar):
 -- GO on every row, smoothed swing timing, and on a guide row (the Ranged row of
 -- a wand or Auto Shot class) STILL as a segment or as its own phase.
@@ -917,7 +917,7 @@ local function ShouldWait(swingRow, conf)
         or false
 end
 
--- Idle render: empty (background) by default, full of the fill colour with
+-- Idle render: empty (background) by default, full of the fill color with
 -- idleShowFill. The time text is blank (no "0.0"). This is also the disarm:
 -- the bar timer is re-armed on a finished duration, whose terminal state is
 -- static (RemainingTime paints empty, ElapsedTime full: the GCD bar's idle
@@ -960,16 +960,16 @@ local END_SLACK = 0.05
 local function ArmEdges(swingRow, conf)
     local e = swingRow._end
     if not e then return end
-    local nowTime = GetTime()
-    C_Timer.After(math.max(e - nowTime, 0), EndEdge)
+    local now = GetTime()
+    C_Timer.After(math.max(e - now, 0), EndEdge)
     if not GuideRow(swingRow, conf) then return end
     local a = swingRow._aimAt
     if a and not swingRow._aiming and (conf.moveCue or WindRow(swingRow, conf)) then
-        C_Timer.After(math.max(a - nowTime, 0), EndEdge)
+        C_Timer.After(math.max(a - now, 0), EndEdge)
     end
     if conf.moveCue then
         local go = e - (swingRow._rtt or 0)
-        if go > nowTime then C_Timer.After(go - nowTime, EndEdge) end
+        if go > now then C_Timer.After(go - now, EndEdge) end
     end
 end
 
@@ -1011,13 +1011,13 @@ function SyncTimeText(swingRow, conf)
     then
         phaseNum = "swing"
         if conf.moveCue and GuideRow(swingRow, conf) then
-            local nowTime = GetTime()
-            if swingRow._end and swingRow._end - nowTime <= (swingRow._rtt or 0) + END_SLACK then
+            local now = GetTime()
+            if swingRow._end and swingRow._end - now <= (swingRow._rtt or 0) + END_SLACK then
                 phaseNum = "go"
             elseif
                 swingRow._aiming
                 or not (swingRow._aimAt and swingRow._start)
-                or nowTime >= swingRow._aimAt - END_SLACK
+                or now >= swingRow._aimAt - END_SLACK
             then
                 phaseNum = "still"
             elseif CueBind(swingRow) then
@@ -1048,19 +1048,19 @@ function SyncTimeText(swingRow, conf)
         swingRow._timeBindOn = swinging
         widget:SetEnabled(swinging)
     end
-    local callback = swingRow._cueBind
+    local cueBind = swingRow._cueBind
     local moveOn = phaseNum == "move"
     if moveOn then
         swingRow._cueObj:SetTimeFromStart(swingRow._start, math.max(swingRow._aimAt - swingRow._start, 0.01))
     end
-    if callback and moveOn ~= swingRow._cueBindOn then
+    if cueBind and moveOn ~= swingRow._cueBindOn then
         swingRow._cueBindOn = moveOn
-        callback:SetEnabled(moveOn)
+        cueBind:SetEnabled(moveOn)
     end
     if swinging then
         widget:UpdateFontString()
     elseif moveOn then
-        callback:UpdateFontString()
+        cueBind:UpdateFontString()
     elseif phaseNum == "still" then
         swingRow._time:SetText(CludesUI.L("Still"))
     elseif phaseNum == "go" then
@@ -1080,11 +1080,11 @@ end
 -- only, up to _aimAt; a deadline there starts the aim phase.
 local function StartRow(swingRow, dur, conf)
     if type(dur) ~= "number" or dur ~= dur or dur <= 0 or dur == math.huge then return end
-    local nowTime = GetTime()
-    local start = nowTime
+    local now = GetTime()
+    local start = now
     local due = swingRow._due
     if GuideOn(conf) and due and not swingRow._def.target then
-        local late = nowTime - due
+        local late = now - due
         if late > -SMOOTH_TOL and late < SMOOTH_TOL then start = due + late * SMOOTH_GAIN end
     end
     swingRow._end = start + dur
@@ -1120,7 +1120,7 @@ local function StartRow(swingRow, dur, conf)
     end
 end
 
--- Waiting (attack on, no swing running): parked full, in the Waiting colour
+-- Waiting (attack on, no swing running): parked full, in the Waiting color
 -- under Attack State Full, else the row's own. Entered from a finished swing or
 -- from idle (a guide row also from a shot held by moving); the row counts as
 -- live (Hide When Idle keeps it) but has no deadline. The next swing
@@ -1150,7 +1150,7 @@ end
 
 -- Aim phase: the half second a wand or Auto Shot needs the player still, plus
 -- one latency, as its own fill from `from` to the predicted shot `to`, in the
--- Still colour: a Wind-Up row's every swing from Stop by, and any guide row's
+-- Still color: a Wind-Up row's every swing from Stop by, and any guide row's
 -- restart after a held shot. It runs opposite to the swing so the two join
 -- (Deplete Fill: the reload drains, the aim fills), with GO at its end.
 local function EnterAim(swingRow, conf, from, to)
@@ -1186,7 +1186,7 @@ end
 function EndEdge()
     local conf = P()
     if not (conf and conf.enabled and SwingState.built) then return end
-    local nowTime = GetTime()
+    local now = GetTime()
     local running = false
     for i = 1, #SwingState.rows do
         local swingRow = SwingState.rows[i]
@@ -1197,7 +1197,7 @@ function EndEdge()
             and not swingRow._waiting
             and swingRow._aimAt
             and not swingRow._aiming
-            and nowTime >= swingRow._aimAt - END_SLACK
+            and now >= swingRow._aimAt - END_SLACK
             and WindRow(swingRow, conf)
         then
             if not AttackOn(swingRow._def) then
@@ -1209,7 +1209,7 @@ function EndEdge()
             end
         end
         if swingRow._live and not swingRow._waiting then
-            if swingRow._end - nowTime <= END_SLACK then
+            if swingRow._end - now <= END_SLACK then
                 if ShouldWait(swingRow, conf) then
                     EnterWaiting(swingRow, conf)
                 else
@@ -1228,11 +1228,11 @@ end
 --  Layout + look
 -------------------------------------------------------------------------------
 
--- Fill colour: the row's own (or class) colour; the seal's colour on a melee
--- row while a paladin seal is up (Seal Colors); the On colour while its auto
--- attack is on (Attack State Full); the queued attack's own colour on a melee
+-- Fill color: the row's own (or class) color; the seal's color on a melee
+-- row while a paladin seal is up (Seal Colors); the On color while its auto
+-- attack is on (Attack State Full); the queued attack's own color on a melee
 -- row while an on-next-swing attack is queued (not with Attack State Off); the
--- Still colour (opaque) in an aim phase; the Waiting colour while the row waits
+-- Still color (opaque) in an aim phase; the Waiting color while the row waits
 -- under Attack State Full (each wins over the ones before). A combined
 -- off-hand row paints no fill: its bar keeps running under its spark, unseen.
 function ApplyRowFill(swingRow, conf)
@@ -1258,7 +1258,7 @@ function ApplyRowFill(swingRow, conf)
         fR, fG, fB, fA = conf.aimR or color.r, conf.aimG or color.g, conf.aimB or color.b, 1
     elseif q then
         local k = q.key
-        -- Unset per-ability colour: the shared Queued colour (older profiles).
+        -- Unset per-ability color: the shared Queued color (older profiles).
         if q.shared and conf[k .. "R"] == nil then k = q.shared end
         fR, fG, fB, fA =
             conf[k .. "R"] or q.r, conf[k .. "G"] or q.g, conf[k .. "B"] or q.b, conf[k .. "A"] or 1
@@ -1473,8 +1473,8 @@ end
 -- Target Swing parry haste: the running swing moved earlier, re-armed the way
 -- a settings pass re-arms a running row.
 local function ParryHaste(swingRow, conf)
-    local nowTime, dur = GetTime(), swingRow._dur
-    local rem = swingRow._end - nowTime
+    local now, dur = GetTime(), swingRow._dur
+    local rem = swingRow._end - now
     if rem > PARRY_HIGH * dur then
         rem = rem - PARRY_CUT * dur
     elseif rem > PARRY_LOW * dur then
@@ -1482,7 +1482,7 @@ local function ParryHaste(swingRow, conf)
     else
         return
     end
-    swingRow._end = nowTime + rem
+    swingRow._end = now + rem
     swingRow._due = swingRow._end
     swingRow._start = swingRow._end - dur
     local object = swingRow._durObj
@@ -1582,7 +1582,7 @@ end
 
 -- Stack the applicable rows and size the frame to them; a combined off-hand
 -- row is laid over the Main Hand row instead of taking a slot. Returns true
--- when the frame height changed (anchored neighbours need a nudge).
+-- when the frame height changed (anchored neighbors need a nudge).
 local function Layout(conf)
     local hgt = conf.height or 12
     local sp = RowGap(conf)
@@ -1939,13 +1939,13 @@ shellFrame:SetScript("OnEvent", function(self, evt, a1, a2, a3, _a4, a5)
         SwingState.moving = false
         local swingRow = SwingState.byType[SWING.Ranged]
         if swingRow and swingRow._live and GuideRow(swingRow, conf) and AttackOn(swingRow._def) then
-            local nowTime = GetTime()
+            local now = GetTime()
             if
-                swingRow._waiting or (swingRow._aimAt and not swingRow._aiming and nowTime >= swingRow._aimAt)
+                swingRow._waiting or (swingRow._aimAt and not swingRow._aiming and now >= swingRow._aimAt)
             then
-                local shot = nowTime + AIM_TIME + (NetLatency() or 0)
+                local shot = now + AIM_TIME + (NetLatency() or 0)
                 if swingRow._end and swingRow._end > shot then shot = swingRow._end end
-                EnterAim(swingRow, conf, nowTime, shot)
+                EnterAim(swingRow, conf, now, shot)
                 swingRow._due = shot
             end
         end
@@ -2202,7 +2202,7 @@ end
 -- Off: drop events and range checks, and idle every live row (its bar timer is
 -- parked on a finished duration, its countdown off; a pending end-edge deadline
 -- finds the timer off and does nothing); the frame stays shown at alpha 0
--- so anchored neighbours keep a valid rect (SetElementVisibility rule).
+-- so anchored neighbors keep a valid rect (SetElementVisibility rule).
 local function TearDownSwing()
     if not SwingState.built then return end
     UnregisterEvents()
@@ -2354,8 +2354,8 @@ function mod.ST_UpdateVisibility()
     CludesUI.SetElementVisibility(shellFrame, vis == true)
 end
 
--- The colour a row's spark paints (by colour key), for the options swatch;
--- unset = true gives the tint it has without a colour of its own.
+-- The color a row's spark paints (by color key), for the options swatch;
+-- unset = true gives the tint it has without a color of its own.
 function mod.ST_SparkColor(key, unset)
     local conf = P()
     if not conf then return 1, 1, 1, 1 end

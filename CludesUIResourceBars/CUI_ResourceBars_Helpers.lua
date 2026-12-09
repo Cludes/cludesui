@@ -21,7 +21,7 @@ end
 -- Cards that target another spec, or a talent you aren't running right now, are not
 -- shadowed. Spec-overlap mirrors the popup's SpecsConflict (a concrete spec shared, or
 -- both "All Specs"); an All-Specs card and a spec-specific card do not shadow each
--- other since the resolver prioritises the specific one.
+-- other since the resolver prioritizes the specific one.
 mod._CURB_IsThresholdCardShadowed = function(entries, position)
     local current = entries and entries[position]
     if not current or not current.specIDs then return false end
@@ -101,20 +101,20 @@ end
 -- Advanced, its Simple controls are being ignored right now. Cover them with
 -- a click-to-Advanced hint so edits here aren't silently lost
 -- sectionKey: "health" | "primary" | "secondary".
-mod.ERB_SimpleOverrideOverlay = function(hostFrame, topY, botY, sectionKey)
-    if not topY then return end
+mod.ERB_SimpleOverrideOverlay = function(parent, top, botY, sectionKey)
+    if not top then return end
     if not (_G._CURB_CurSpecOverridesSection and _G._CURB_CurSpecOverridesSection(sectionKey)) then return end
     local EGc = CUI.CLUDES_GREEN or { r = 0.30, g = 0.79, b = 0.94 }
     local CPAD = CUI.CONTENT_PAD or 45
     local Pix = CUI.PanelPP or CUI.PP
     -- On an options page (an options page pool host) the overlay is pooled
     -- with the page.
-    local shade = POOL.CreateFrame("Button", nil, hostFrame)
+    local shade = POOL.CreateFrame("Button", nil, parent)
     -- Anchor via PP so it lines up with the section header/rows.
-    Pix.Point(shade, "TOPLEFT", hostFrame, "TOPLEFT", CPAD, topY)
-    Pix.Point(shade, "TOPRIGHT", hostFrame, "TOPRIGHT", -CPAD, topY)
-    Pix.Point(shade, "BOTTOMLEFT", hostFrame, "TOPLEFT", CPAD, botY)
-    shade:SetFrameLevel(hostFrame:GetFrameLevel() + 50)
+    Pix.Point(shade, "TOPLEFT", parent, "TOPLEFT", CPAD, top)
+    Pix.Point(shade, "TOPRIGHT", parent, "TOPRIGHT", -CPAD, top)
+    Pix.Point(shade, "BOTTOMLEFT", parent, "TOPLEFT", CPAD, botY)
+    shade:SetFrameLevel(parent:GetFrameLevel() + 50)
     local obg = shade:CreateTexture(nil, "BACKGROUND")
     obg:SetAllPoints()
     obg:SetColorTexture(13 / 255, 17 / 255, 25 / 255, 0.9)
@@ -217,7 +217,7 @@ end
 
 -- Helper: returns true if the current class/spec uses a bar-type secondary (no pips)
 mod.IsBarTypeSecondary = function()
-    local _, castFrame = UnitClass("player")
+    local _, classFile = UnitClass("player")
     local specInfo = C_SpecializationInfo.GetSpecialization()
     local gsr = _G._CURB_GetSecondaryResource
     local details = gsr and gsr()
@@ -226,12 +226,12 @@ mod.IsBarTypeSecondary = function()
     -- WoW Forever: no bar-type class resource exists there (the runtime never
     -- builds one), so the retail spec positions below do not apply.
     if CUI.IS_FOREVER then return false end
-    if castFrame == "DRUID" and specInfo == 1 then return true end -- Balance (Astral Power bar)
-    if castFrame == "SHAMAN" and specInfo == 1 then return true end -- Elemental
-    if castFrame == "PRIEST" and specInfo == 3 then return true end -- Shadow
-    if castFrame == "MONK" and specInfo == 1 then return true end -- Brewmaster
-    if castFrame == "HUNTER" and (specInfo == 1 or specInfo == 2) then return true end -- BM / MM Focus bar
-    if castFrame == "DEMONHUNTER" and specInfo then
+    if classFile == "DRUID" and specInfo == 1 then return true end -- Balance (Astral Power bar)
+    if classFile == "SHAMAN" and specInfo == 1 then return true end -- Elemental
+    if classFile == "PRIEST" and specInfo == 3 then return true end -- Shadow
+    if classFile == "MONK" and specInfo == 1 then return true end -- Brewmaster
+    if classFile == "HUNTER" and (specInfo == 1 or specInfo == 2) then return true end -- BM / MM Focus bar
+    if classFile == "DEMONHUNTER" and specInfo then
         local specID = C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo(specInfo)
         if specID == 1480 then return true end -- Devourer
     end

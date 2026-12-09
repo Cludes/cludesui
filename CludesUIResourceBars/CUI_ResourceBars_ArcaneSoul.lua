@@ -200,12 +200,12 @@ end
 
 local function ReadLiveGcd()
     local cd = C_Spell and C_Spell.GetSpellCooldown and C_Spell.GetSpellCooldown(GCD_SPELL_ID)
-    local skinData = cd and cd.duration
-    if skinData == nil then return nil end
-    if issecretvalue and issecretvalue(skinData) then return nil end
-    if type(skinData) ~= "number" then return nil end
+    local duration = cd and cd.duration
+    if duration == nil then return nil end
+    if issecretvalue and issecretvalue(duration) then return nil end
+    if type(duration) ~= "number" then return nil end
     -- duration only means anything while the cooldown runs; idle it reports 0.
-    if skinData >= 0.7 and skinData <= 1.6 then return skinData end
+    if duration >= 0.7 and duration <= 1.6 then return duration end
     return nil
 end
 
@@ -409,7 +409,7 @@ end
 -------------------------------------------------------------------------------
 
 -- Colors bake in at AddPoint time, so a curve exists per distinct color set.
--- Dragging a colour picker walks through hundreds of them, so the cache is
+-- Dragging a color picker walks through hundreds of them, so the cache is
 -- bounded rather than unbounded-but-small: past the cap it starts over, and
 -- the settled color is rebuilt once on the next apply.
 local CURVE_CACHE_MAX = 64
@@ -750,15 +750,15 @@ end
 -------------------------------------------------------------------------------
 --  Live preview: the combat sequence replayed for the options page, in its
 --  header and, while that page shows out of combat, as this sample at its real
---  spot. Texts and colours follow the formatters and curves above. The driver
+--  spot. Texts and colors follow the formatters and curves above. The driver
 --  only runs while a frame using it shows.
 -------------------------------------------------------------------------------
 
 local SOUL_LEN, DEMO_GAP, DEMO_GCD_AGE = 4, 1, 5
 
 -- ceil(left / gcd) with the band boundary rule of GcdBandPoints.
-local function DemoGcdCount(leftX, gcdInfo)
-    local num = math.floor((leftX - BAND_EPS) / gcdInfo) + 1
+local function DemoGcdCount(remaining, gcdInfo)
+    local num = math.floor((remaining - BAND_EPS) / gcdInfo) + 1
     return (num < 1) and 1 or num
 end
 
@@ -772,20 +772,20 @@ local function DemoText(fontStr, t, gcdInfo)
     local red, green, blue
     if t < thresholdVal then
         -- The hide rule owns thr itself: the first visible value is below it.
-        local leftX = math.min(thresholdVal - t, thresholdVal - 0.01)
+        local remaining = math.min(thresholdVal - t, thresholdVal - 0.01)
         if PhaseMode("surge") == "gcd" then
-            fontStr:SetFormattedText(CUI.L("Soul in %d"), DemoGcdCount(leftX, gcdInfo))
+            fontStr:SetFormattedText(CUI.L("Soul in %d"), DemoGcdCount(remaining, gcdInfo))
         else
-            fontStr:SetFormattedText(CUI.L("Soul in %.1f"), math.floor(leftX * 10) / 10)
+            fontStr:SetFormattedText(CUI.L("Soul in %.1f"), math.floor(remaining * 10) / 10)
         end
         red, green, blue = PreColor()
     else
-        local leftX = thresholdVal + SOUL_LEN - t
+        local remaining = thresholdVal + SOUL_LEN - t
         if PhaseMode("soul") ~= "gcd" then
-            fontStr:SetFormattedText("%.1f", math.floor(leftX * 10) / 10)
+            fontStr:SetFormattedText("%.1f", math.floor(remaining * 10) / 10)
             red, green, blue = SoulColor()
         else
-            local num = DemoGcdCount(leftX, gcdInfo)
+            local num = DemoGcdCount(remaining, gcdInfo)
             if num == 1 then
                 fontStr:SetText(CUI.L("LAST"))
                 red, green, blue = PrevColor()

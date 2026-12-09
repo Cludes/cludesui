@@ -231,8 +231,8 @@ function ERB:ApplyAll()
     if classFrame then classFrame:SetFrameStrata(barStrata) end
     local tb = ERB.db.profile.totemBar
     if totemBarFrame then totemBarFrame:SetFrameStrata(tb and tb.frameStrata or "MEDIUM") end
-    local callback = ERB.db.profile.castBar
-    if castFrame then castFrame:SetFrameStrata(callback and callback.frameStrata or "MEDIUM") end
+    local castCfg = ERB.db.profile.castBar
+    if castFrame then castFrame:SetFrameStrata(castCfg and castCfg.frameStrata or "MEDIUM") end
     local gb = ERB.db.profile.gcdBar
     if gcdBarFrame then gcdBarFrame:SetFrameStrata(gb and gb.frameStrata or "MEDIUM") end
     -- Draw Above GCD Bar / Draw Above Other Bars / the power Bottom Separator:
@@ -886,11 +886,11 @@ function ERB:OnEnable()
     -- unseeded one keeps its own texture in the CludesUI slot first, so a
     -- switch back restores it.
     if mod.ERB_CastBlizz() then
-        local callback = self.db.profile.castBar
-        if callback and not callback.stockTextureSeeded and CUI.BankEuiStyleSlot then
-            CUI.BankEuiStyleSlot(callback, mod._erbCastSlotKeys)
+        local castCfg = self.db.profile.castBar
+        if castCfg and not castCfg.stockTextureSeeded and CUI.BankEuiStyleSlot then
+            CUI.BankEuiStyleSlot(castCfg, mod._erbCastSlotKeys)
         end
-        mod.ERB_SeedStockCast(callback)
+        mod.ERB_SeedStockCast(castCfg)
     end
     -- The same for the bars: an unseeded profile keeps its own values in the
     -- CludesUI slot before the Classic seed writes over them.
@@ -910,7 +910,7 @@ function ERB:OnEnable()
     RegisterUnlockElements()
 
     -- Re-render when the global Dark Mode palette changes so the class resource
-    -- bar's dark colours update live (colours are fetched live each render, so a
+    -- bar's dark colors update live (colors are fetched live each render, so a
     -- plain rebuild is enough). ApplyAll touches secure positioning, so guard combat.
     CUI.RegisterDarkModeRefresh(function()
         if InCombatLockdown() then return end
@@ -957,7 +957,7 @@ SlashCmdList.ERB = function(message)
     end
     if InCombatLockdown and InCombatLockdown() then return end
     CUI:ShowModule("CludesUIResourceBars")
-end ------------------------------------------------------------------------------- --  Party Mode: spinning resource and power bars (CludesUI.PartySpin_Create). --  Resource Bars: pips / runes orbit the class resource bar's centre. --  Power Bars: the health and primary power bars orbit the screen centre. ------------------------------------------------------------------------------- -- Wrapped in a function to keep its locals out of the main chunk.
+end ------------------------------------------------------------------------------- --  Party Mode: spinning resource and power bars (CludesUI.PartySpin_Create). --  Resource Bars: pips / runes orbit the class resource bar's center. --  Power Bars: the health and primary power bars orbit the screen center. ------------------------------------------------------------------------------- -- Wrapped in a function to keep its locals out of the main chunk.
 (function()
     -- Party Mode visibility axis: no game event; the core fires its own edge.
     if CUI.RegisterVisEdge then CUI.RegisterVisEdge(function() UpdateVisibility() end) end

@@ -263,7 +263,7 @@ local function UpdatePrimaryBar()
     -- Config resolution cache: ResolvePowerCfg/ResolveThresholdSpecEntry/
     -- ResolveBandConfig walk profile tables and only change on a profile edit,
     -- spec swap or form change, but power events fire a dozen times/sec while
-    -- casting -- and this pair sat above the "is threshold colouring even on"
+    -- casting -- and this pair sat above the "is threshold coloring even on"
     -- branch, so it ran in full for users with the feature off. Resolve once per
     -- config generation (bumped by ApplyAll).
     local powerColor = mod.PPC
@@ -697,20 +697,20 @@ end
 -- bar is the active class resource so the tick list can't grow unbounded.
 local function HandleIronfurCast(spellId)
     if not (cachedSecondary and cachedSecondary.power == "IRONFUR_BAR") then return end
-    local nowTime = GetTime()
+    local now = GetTime()
     if spellId == IRONFUR_SPELL then
         ironfurBaseDur = IronfurBaseDuration()
         local hasGoE = ironfurGoEUntil > 0
-            and nowTime < ironfurGoEUntil
+            and now < ironfurGoEUntil
             and C_SpellBook
             and C_SpellBook.IsSpellKnown
             and C_SpellBook.IsSpellKnown(GUARDIAN_OF_ELUNE)
         local dur = ironfurBaseDur + (hasGoE and IRONFUR_GOE_BONUS or 0)
-        ironfurTicks[#ironfurTicks + 1] = { endTime = nowTime + dur, duration = dur }
+        ironfurTicks[#ironfurTicks + 1] = { endTime = now + dur, duration = dur }
         if hasGoE then ironfurGoEUntil = 0 end
     elseif spellId == MANGLE_SPELL then
         if C_SpellBook and C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(GUARDIAN_OF_ELUNE) then
-            ironfurGoEUntil = nowTime + IRONFUR_GOE_WINDOW
+            ironfurGoEUntil = now + IRONFUR_GOE_WINDOW
         end
     elseif spellId == FRENZIED_REGEN then
         ironfurGoEUntil = 0
@@ -900,9 +900,9 @@ function mod.SecondaryTracksSpender(e, ids)
     if not entries then return false end
     local any = false
     for i = 1, #entries do
-        local ident = entries[i].spellID
-        if ident then
-            ids[ident] = true
+        local spellID = entries[i].spellID
+        if spellID then
+            ids[spellID] = true
             any = true
         end
     end
@@ -924,8 +924,8 @@ function mod.SecTracks()
         -- Nothing latches a spell that left the list, so its verdict would go
         -- stale if it came back later: drop it.
         local oncd, ids = tbl.oncd, tbl.ids
-        for ident in pairs(oncd) do
-            if not ids[ident] then oncd[ident] = nil end
+        for spellID in pairs(oncd) do
+            if not ids[spellID] then oncd[spellID] = nil end
         end
     end
     return tbl.buff, tbl.spend
@@ -944,8 +944,8 @@ function mod.PowTracks()
         tbl.spend = mod.SecondaryTracksSpender(e, tbl.ids)
         tbl.w = nil
         local oncd, ids = tbl.oncd, tbl.ids
-        for ident in pairs(oncd) do
-            if not ids[ident] then oncd[ident] = nil end
+        for spellID in pairs(oncd) do
+            if not ids[spellID] then oncd[spellID] = nil end
         end
     end
     return tbl.spend
@@ -971,10 +971,10 @@ function mod.SpenderScan(record, oncd)
     for i = 1, #entries do
         local spellRef = entries[i].spellID
         if spellRef then
-            local ident = S.GetOverrideSpell(spellRef) or spellRef
-            if S.IsSpellUsable(ident) then
+            local spellID = S.GetOverrideSpell(spellRef) or spellRef
+            if S.IsSpellUsable(spellID) then
                 local ready
-                local ch = S.GetSpellCharges(ident)
+                local ch = S.GetSpellCharges(spellID)
                 local mx = ch and ch.maxCharges
                 if mx and mx > 1 then
                     local num = ch.currentCharges
@@ -987,7 +987,7 @@ function mod.SpenderScan(record, oncd)
                 if ready == nil then
                     local oc = oncd[spellRef]
                     if oc == nil then
-                        local cd = S.GetSpellCooldown(ident)
+                        local cd = S.GetSpellCooldown(spellID)
                         oc = cd and cd.isActive and not cd.isOnGCD
                     end
                     ready = not oc
@@ -1050,11 +1050,11 @@ end
 local function SyncIronfurBar()
     if not (classBar and classBar:IsShown()) then return end
     local secondaryCfg = _G._CURB_ResolveSecondaryCfg() or ERB.db.profile.secondary
-    local nowTime = GetTime()
+    local now = GetTime()
 
     -- Prune expired casts
     for i = #ironfurTicks, 1, -1 do
-        if ironfurTicks[i].endTime <= nowTime then table.remove(ironfurTicks, i) end
+        if ironfurTicks[i].endTime <= now then table.remove(ironfurTicks, i) end
     end
 
     local total = #ironfurTicks
@@ -1074,7 +1074,7 @@ local function SyncIronfurBar()
 
     for i = 1, total do
         local tbl = ironfurTicks[i]
-        local frac = (tbl.duration > 0) and ((tbl.endTime - nowTime) / tbl.duration) or 0
+        local frac = (tbl.duration > 0) and ((tbl.endTime - now) / tbl.duration) or 0
         if frac < 0 then
             frac = 0
         elseif frac > 1 then
@@ -1553,7 +1553,7 @@ local function SyncSecondary()
     if _tsReverse == nil then _tsReverse = secondaryCfg.thresholdReverse end
     -- "Only Color At or Above Threshold" (partial pip recolor) is "From"-only --
     -- meaningless under "Up to" (low count = no pips past the threshold), so the
-    -- option is greyed there and ignored here.
+    -- option is grayed there and ignored here.
     if _tsReverse then _tsPartialOnly = false end
     -- Per-entry threshold color (falls back to global sp.thresholdR/G/B/A)
     local _tsR = _tsEntry and _tsEntry.thresholdR or secondaryCfg.thresholdR
@@ -1640,7 +1640,7 @@ local function SyncSecondary()
     end
 
     if cachedSecondary.type == "runes" then
-        local nowTime = GetTime()
+        local now = GetTime()
         local readyN, cdN = 0, 0
         for i = 1, 6 do
             local start, duration, ready = GetRuneCooldown(i)
@@ -1654,7 +1654,7 @@ local function SyncSecondary()
             else
                 _runeReady[i] = false
                 _runeRemaining[i] = (start and duration and duration > 0)
-                        and max(0, start + duration - nowTime)
+                        and max(0, start + duration - now)
                     or 999
                 cdN = cdN + 1
             end
@@ -1853,7 +1853,7 @@ local function SyncSecondary()
                         local frac = 0
                         local rStart, rDur = _runeStart[runeIdx], _runeDuration[runeIdx]
                         if rStart and rDur and rDur > 0 then
-                            local elapsed = nowTime - rStart
+                            local elapsed = now - rStart
                             frac = max(0, min(1, elapsed / rDur))
                         end
                         resourceFrame._rechargeBar:SetValue(frac)
@@ -2157,8 +2157,8 @@ local function SyncSecondary()
                                 local success, colorResult =
                                     pcall(UnitPowerPercent, "player", pType, false, colorCurve)
                                 if success and colorResult and colorResult.GetRGBA then
-                                    local cr, cg, callback = colorResult:GetRGBA()
-                                    colorText(true, true, cr, cg, callback)
+                                    local cr, cg, cb = colorResult:GetRGBA()
+                                    colorText(true, true, cr, cg, cb)
                                 end
                             end
                         elseif colorCurve then
@@ -2659,7 +2659,7 @@ local function SyncSecondary()
                     -- fill's moving edge so it covers only the empty remainder,
                     -- never reading the secret value. _fillOp is nil at 100.
                     -- Factor 1 (Background on individual pips) keeps the
-                    -- colour alpha each SetStatusBarColor above wrote.
+                    -- color alpha each SetStatusBarColor above wrote.
                     if pipTex._fillOp then
                         local _fo = pipTex._fillOp < 1 and pipTex._fillOp
                         local _sft = pipTex._secretBar:GetStatusBarTexture()
@@ -2878,7 +2878,7 @@ local function SyncSecondary()
             end
         elseif powerKind == PT.ESSENCE then
             -- Evoker Essence: timer-based recharge (UnitPower partial doesn't work)
-            local nowTime = GetTime()
+            local now = GetTime()
             local maxE = UnitPowerMax("player", PT.ESSENCE) or pointCap
             if issecretvalue and issecretvalue(maxE) then maxE = pointCap end
 
@@ -2887,7 +2887,7 @@ local function SyncSecondary()
             if current ~= _essenceLastCount then
                 if current < maxE then
                     _essenceTickDur = mod.EssenceTickDuration()
-                    _essenceNextTick = nowTime + _essenceTickDur
+                    _essenceNextTick = now + _essenceTickDur
                 else
                     _essenceNextTick = nil
                 end
@@ -2897,7 +2897,7 @@ local function SyncSecondary()
             -- If below max and no timer running, start one
             if current < maxE and not _essenceNextTick then
                 _essenceTickDur = mod.EssenceTickDuration()
-                _essenceNextTick = nowTime + _essenceTickDur
+                _essenceNextTick = now + _essenceTickDur
             end
 
             -- At max: clear timer
@@ -2905,7 +2905,7 @@ local function SyncSecondary()
 
             -- Compute fill fraction for the recharging pip
             if _essenceNextTick and _essenceTickDur > 0 then
-                local remaining = max(0, _essenceNextTick - nowTime)
+                local remaining = max(0, _essenceNextTick - now)
                 frac = 1 - (remaining / _essenceTickDur)
                 frac = max(0, min(1, frac))
                 preciseCur = current + frac
@@ -2926,7 +2926,7 @@ local function SyncSecondary()
                 end
             end
         end
-        local cr, cg, callback, ca =
+        local cr, cg, cb, ca =
             secondaryCfg.chargedR or 0.44,
             secondaryCfg.chargedG or 0.77,
             secondaryCfg.chargedB or 1.00,
@@ -2937,9 +2937,9 @@ local function SyncSecondary()
                 local active = i <= current
                 if chargedSet and chargedSet[i] then
                     if active then
-                        pips[i]:SetActive(true, cr, cg, callback, ca)
+                        pips[i]:SetActive(true, cr, cg, cb, ca)
                     else
-                        pips[i]:SetActive(true, cr * 0.5, cg * 0.5, callback * 0.5, ca)
+                        pips[i]:SetActive(true, cr * 0.5, cg * 0.5, cb * 0.5, ca)
                     end
                 elseif active and useThresh then
                     if not _tsBandOn and _tsPartialOnly and i < _tsThreshCount then
@@ -3172,9 +3172,9 @@ end
 
 -- SetParent resets the frame level; the strata follows the new parent (the
 -- wrapper takes the bar's own on entry, so an inherited strata is never pinned).
-local function MissingRehome(barFrame, hostFrame)
+local function MissingRehome(barFrame, parent)
     local level = barFrame:GetFrameLevel()
-    barFrame:SetParent(hostFrame)
+    barFrame:SetParent(parent)
     barFrame:SetFrameLevel(level)
 end
 
@@ -3316,7 +3316,7 @@ local function UpdateVisibility()
         local secondaryCfg = ERB.db.profile.secondary
         -- cachedPrimary is also checked: specs with no primary power (BM/MM Hunter)
         -- hide the power bar even when it is enabled in settings. "Hide Power Bar if
-        -- Resource" applies only while the Class Resource is on: its toggle is greyed
+        -- Resource" applies only while the Class Resource is on: its toggle is grayed
         -- out otherwise, and a WoW Forever druid has combo points in Cat Form alone.
         local hidePower = secondaryCfg
             and secondaryCfg.hidePowerIfResource
@@ -3599,10 +3599,10 @@ do
                 cd:SetScript("OnCooldownDone", OnDone)
                 cds[k] = cd
             end
-            local ident = entries[i].spellID
-            cd._sid = ident
+            local spellID = entries[i].spellID
+            cd._sid = spellID
             cd._oncd = oncd
-            local dur = ident and S.GetSpellCooldownDuration(S.GetOverrideSpell(ident) or ident, true)
+            local dur = spellID and S.GetSpellCooldownDuration(S.GetOverrideSpell(spellID) or spellID, true)
             if dur then
                 cd:SetCooldownFromDurationObject(dur)
             else
