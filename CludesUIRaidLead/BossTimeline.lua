@@ -342,7 +342,7 @@ function Fight:StartReminders(phase)
     self.phaseAt[phase] = GetTime()
     self.casts = Casts(self)
     StartAlerts(self, phase, self.phaseAt[phase])
-    if Settings().phaseChat then Say(("phase %s."):format(phase)) end
+    if Settings().phaseChat then Say(CUI.Lf("phase %s.", phase)) end
 end
 
 -- The phase began late by `delay` seconds: everything still to come moves.
@@ -579,7 +579,7 @@ local function Draw()
             r.icon:Hide()
             local phase = timeline.phases[a.phase]
             r.text:SetText(
-                ("|cffffd100Phase %s|r  |cff9aa6b2from %s%s|r"):format(
+                CUI.Lf("|cffffd100Phase %s|r  |cff9aa6b2from %s%s|r", 
                     a.phase,
                     Time(phase and phase.start or 0),
                     phase and phase.name and ("  " .. phase.name) or ""

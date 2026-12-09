@@ -65,7 +65,7 @@ function mod.ReceiveDrop(who, kind)
     local cfg = mod.HelperSettings()
     if not cfg.drops or not DROP_TEXT[kind] then return end
     local name = (CUI.GetNickname and CUI.GetNickname(who)) or who
-    CUI.Print(("|cff4cc9f0Raid Lead:|r %s dropped %s."):format(name, DROP_TEXT[kind]))
+    CUI.Print(CUI.Lf("|cff4cc9f0Raid Lead:|r %s dropped %s.", name, DROP_TEXT[kind]))
     if cfg.dropSound then PlaySound(SOUNDKIT.READY_CHECK, "Master") end
 end
 
@@ -161,7 +161,7 @@ local function StatsUpdate()
     end
     local function F(val) return val and ("%.1f%%"):format(val) or "?" end
     statsText:SetText(
-        ("|cff9aa6b2Crit|r %s\n|cff9aa6b2Haste|r %s\n|cff9aa6b2Mastery|r %s\n|cff9aa6b2Vers|r %s"):format(
+        CUI.Lf("|cff9aa6b2Crit|r %s\n|cff9aa6b2Haste|r %s\n|cff9aa6b2Mastery|r %s\n|cff9aa6b2Vers|r %s", 
             F(crit),
             F(haste),
             F(mastery),

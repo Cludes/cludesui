@@ -139,7 +139,7 @@ function mod.ShareNote(boss, textValue)
             )
         )
     end
-    Say(("sending the %s reminders to the group (%d message%s)."):format(boss, num, num == 1 and "" or "s"))
+    Say(CUI.Lf("sending the %s reminders to the group (%d message%s).", boss, num, num == 1 and "" or "s"))
 end
 
 local function OnNotePart(sender, ident, idx, num, boss, part)

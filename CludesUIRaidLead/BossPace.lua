@@ -105,7 +105,7 @@ local function Update()
     marker:ClearAllPoints()
     marker:SetPoint("CENTER", bar, "LEFT", bar:GetWidth() * expected / 100, 0)
     labelText:SetText(
-        ("%s  |cff9aa6b2pace %d%%  %s / %s|r"):format(
+        CUI.Lf("%s  |cff9aa6b2pace %d%%  %s / %s|r", 
             fight.name,
             math.floor(expected + 0.5),
             mod.FormatDuration(elapsed),

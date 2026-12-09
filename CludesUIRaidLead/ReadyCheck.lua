@@ -256,7 +256,7 @@ function mod.RefreshReadyWindow()
             end
             lines[#lines + 1] = {
                 bad = #problems > 0,
-                text = ("%s  |cff9aa6b2%s|r  %s"):format(
+                text = CUI.Lf("%s  |cff9aa6b2%s|r  %s", 
                     name,
                     CUI.Lf("Item Level %d", r.ilvl),
                     #problems > 0 and table.concat(problems, "   ") or ("|cff60d080" .. CUI.L("All good") .. "|r")

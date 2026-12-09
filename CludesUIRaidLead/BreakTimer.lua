@@ -78,7 +78,7 @@ local function Update()
     end
     bar:SetValue(leftX)
     labelText:SetText(
-        ("Break  %s%s"):format(
+        CUI.Lf("Break  %s%s", 
             mod.FormatDuration(leftX),
             current.from and ("  |cff9aa6b2" .. current.from .. "|r") or ""
         )

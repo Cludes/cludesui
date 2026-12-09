@@ -116,11 +116,11 @@ function BankMarker.Deposit()
         local stack = stacks[index]
         if not stack then
             local left = #MarkedStacks()
-            Say(("deposited %d %s (%d items)%s."):format(
+            Say(CUI.Lf("deposited %d %s (%d items)%s.", 
                 moved,
                 moved == 1 and "stack" or "stacks",
                 items,
-                left > 0 and ("; %d marked %s left in your bags: the bank is full"):format(left, left == 1 and "stack" or "stacks") or ""
+                left > 0 and CUI.Lf("; %d marked %s left in your bags: the bank is full", left, left == 1 and "stack" or "stacks") or ""
             ))
             return
         end
@@ -160,7 +160,7 @@ events:SetScript("OnEvent", function(_, event)
         if mode == "ask" and CUI.ShowConfirmPopup then
             CUI:ShowConfirmPopup({
                 title = "Bank Marker",
-                message = ("Deposit %d marked %s in your character bank?"):format(stacks, stacks == 1 and "stack" or "stacks"),
+                message = CUI.Lf("Deposit %d marked %s in your character bank?", stacks, stacks == 1 and "stack" or "stacks"),
                 confirmText = "Deposit",
                 cancelText = "Not Now",
                 onConfirm = function() BankMarker.Deposit() end,

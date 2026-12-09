@@ -238,7 +238,7 @@ function mod.ReceiveSharedNote(from, boss, textValue)
     shared[Clean(boss)] = { from = from, text = textValue }
     local entries, skipped = Parser.Parse(textValue, SpellName)
     CUI.Print(
-        ("|cff4cc9f0Raid Lead:|r %s sent reminders for %s (%d line%s%s)."):format(
+        CUI.Lf("|cff4cc9f0Raid Lead:|r %s sent reminders for %s (%d line%s%s).", 
             from,
             boss,
             #entries,
