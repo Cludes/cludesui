@@ -547,8 +547,8 @@ CUI.AtOptionsLogin(function()
                 end,
             }, {
                 type = "slider",
-                text = "Fade Delay",
-                tooltip = "How long before the chat fades.",
+                text = "Fade Delay (seconds)",
+                tooltip = "How many seconds of quiet before the chat fades.",
                 min = 5,
                 max = 30,
                 step = 1,
