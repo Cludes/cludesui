@@ -10057,7 +10057,7 @@ L["CludesUI could not save this change to your Edit Mode layout, so it has to be
 L["Enable Call Totem Bar"] = "启用召唤图腾条"
 L["Enable Dragon Riding"] = "启用驭龙术"
 L["Enable External Defensives Frame first"] = "请先启用外部防御框体"
-L["Enable Focus Tracking"] = "启用焦点追踪"
+L["Target/Focus Switch"] = "启用焦点追踪"
 L["Enable Mythic+ Tools"] = "启用史诗钥石工具"
 L["Enable Party Targets"] = "启用小队目标"
 L["Enable Player Frame Dragon"] = "启用玩家框体龙"

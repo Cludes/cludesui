@@ -9201,7 +9201,7 @@ L["Shows everyone's threat on your target, highest first. With a friendly target
 L["Only With Threat"] = "Только при угрозе"
 L["Only show the meter while there is threat to list. When off, the header and its buttons stay on screen."] = "Показывать счетчик, только пока есть угроза для списка. Если выключено, заголовок и его кнопки остаются на экране."
 L["Adds a Target/Focus switch to the meter header."] = "Добавляет переключатель цель/фокус в заголовок счетчика."
-L["Enable Focus Tracking"] = "Включить отслеживание фокуса"
+L["Target/Focus Switch"] = "Включить отслеживание фокуса"
 L["Leaves pets out of the list."] = "Не включает питомцев в список."
 L["WARNING"] = "ПРЕДУПРЕЖДЕНИЕ"
 L["Plays once when your threat climbs past the threshold, and again only after it has dropped back below."] = "Звучит один раз, когда ваша угроза превышает порог, и снова — только после того, как опустится ниже."

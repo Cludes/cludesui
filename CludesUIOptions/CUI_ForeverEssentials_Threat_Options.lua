@@ -317,7 +317,7 @@ _G._CUI_BuildThreatMeterPage = function(page, parent, yOffset)
         cursorY,
         ListToggle(
             "focusEnabled",
-            "Enable Focus Tracking",
+            "Target/Focus Switch",
             "Adds a Target/Focus switch to the meter header.",
             function(val)
                 mod.SetFocusEnabled(val)

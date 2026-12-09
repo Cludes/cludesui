@@ -232,7 +232,7 @@ function _G._CUI_BuildForeverTradePage(_, parent, yOffset)
             type = "toggle",
             text = "Include Your Own",
             disabled = csOff,
-            tooltip = "Also says when you place one yourself.",
+            tooltip = "Stations you place yourself are announced too.",
             getValue = function() return CS.Get("own") end,
             setValue = function(val) CS.Cfg().own = val and true or false end,
         }, nil)
