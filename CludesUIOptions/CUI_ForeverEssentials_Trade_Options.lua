@@ -201,6 +201,45 @@ function _G._CUI_BuildForeverTradePage(_, parent, yOffset)
     end
 
     ---------------------------------------------------------------------------
+    --  CAMP STATIONS
+    ---------------------------------------------------------------------------
+    local CS = CUI._CampStations
+    if CS then
+        local function csOff() return not CS.Get("enabled") end
+        _, height = W:Spacer(parent, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(parent, "CAMP STATIONS", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(parent, cursorY, {
+            type = "toggle",
+            text = "Camp Station Alert",
+            tooltip = "When another player places a profession workstation at a camp (Sewing Machine, Loom, Anvil, Alchemy Laboratory, Repair Bot and the rest), chat says who and what. The game only reports players in your group, your target and focus, and anyone with a nameplate showing: turn friendly nameplates on to catch strangers.",
+            getValue = function() return not csOff() end,
+            setValue = function(val)
+                CS.Cfg().enabled = val and true or false
+                CS.Apply()
+            end,
+        }, {
+            type = "toggle",
+            text = "Ping Sound",
+            disabled = csOff,
+            tooltip = "Plays the map ping sound with the chat line.",
+            getValue = function() return CS.Get("sound") end,
+            setValue = function(val) CS.Cfg().sound = val and true or false end,
+        })
+        cursorY = cursorY - height
+        _, height = W:DualRow(parent, cursorY, {
+            type = "toggle",
+            text = "Include Your Own",
+            disabled = csOff,
+            tooltip = "Also says when you place one yourself.",
+            getValue = function() return CS.Get("own") end,
+            setValue = function(val) CS.Cfg().own = val and true or false end,
+        }, nil)
+        cursorY = cursorY - height
+    end
+
+    ---------------------------------------------------------------------------
     --  THE MARKET
     ---------------------------------------------------------------------------
     local MK = CUI._Market
