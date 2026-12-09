@@ -75,7 +75,7 @@ local CANCEL_BUTTON = "MiddleButton"
 
 -- Selection is drawn with two cues: the icon border takes the selection
 -- color, and the entry grows. No additive glow -- at palette scale it bloomed
--- over the neighbouring entries and made the border it was supposed to
+-- over the neighboring entries and made the border it was supposed to
 -- emphasise harder to read. Border weights are PHYSICAL pixels through the
 -- suite's PP border system (PP.CreateBorder on each widget's bhost,
 -- PP.UpdateBorder per state in ApplySlotVisual): idle and selected both 2,
@@ -124,7 +124,7 @@ local function SelectedZoom() return 1 end
 -- SlotUsability), applied here rather than there because these three branches
 -- rewrite the icon's tint on every selection change and would erase it.
 local function ApplySlotVisual(widget, selected, armed)
-    -- The editor's centred "+" cell is drawn as the suite's picker add
+    -- The editor's centered "+" cell is drawn as the suite's picker add
     -- button: dark plate, thin gray border, accent "+" at 0.6 alpha, and on
     -- hover a doubled accent border with the "+" at full alpha -- not as an
     -- entry, which it is not. No zoom either: the add button holds its size
@@ -359,11 +359,11 @@ local function CreateSlotWidget(view, index)
     -- why the nest used to be previewed faintly instead -- and a preview drawn
     -- over the open nest's own children is what that cost.
     wid.nestDots = {}
-    for skinData = 1, 3 do
+    for i = 1, 3 do
         local tex = wid:CreateTexture(nil, "OVERLAY", nil, 7)
         tex:SetTexture("Interface\\Buttons\\WHITE8X8")
         tex:Hide()
-        wid.nestDots[skinData] = tex
+        wid.nestDots[i] = tex
     end
 
     wid.label = wid:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -394,7 +394,7 @@ local PaletteViewMeta = { __index = PaletteView }
 -- radius, iconSize, deadZone for this view: the geometry the view was created
 -- with when there is one (the options preview fits its own), else the view's
 -- own palette -- radius and iconSize are per-menu appearance. The 24 is the
--- dead zone, hardcoded: release inside it cancels, and near the centre the
+-- dead zone, hardcoded: release inside it cancels, and near the center the
 -- pointer's angle is too unstable to select by.
 -- radius, icon size, dead zone. The radius is the ARC's, and it is worked out
 -- rather than read: Menu Radius is a MINIMUM, and a ring holding more entries
@@ -415,16 +415,16 @@ function PaletteView:Geom(shownOverride)
     if self:LayoutMode() == "ARC" then
         local isShown = max(1, shownOverride or self.shownCount or 1)
         if isShown > 1 then
-            -- The chord between two neighbouring entries is 2R sin(step/2).
+            -- The chord between two neighboring entries is 2R sin(step/2).
             -- Holding that to the separation two entries need and solving for R
             -- gives the smallest ring they do not overlap on. A half-step at or
             -- past a quarter turn is left alone: entries that far apart cannot
             -- crowd, and the sine is on its way back down.
             --
             -- The separation is not one pitch. Entries are SQUARES, and two
-            -- axis-aligned squares clear each other only once their centres are
+            -- axis-aligned squares clear each other only once their centers are
             -- a full icon apart along x or along y -- so a pair whose chord
-            -- runs diagonally needs iconSize * root 2 between centres, which is
+            -- runs diagonally needs iconSize * root 2 between centers, which is
             -- more than a pitch at the shipped sizes. A ring sized on the pitch
             -- alone therefore still touched at the four diagonals, and only
             -- there, which is exactly what a sixteen-entry ring showed.

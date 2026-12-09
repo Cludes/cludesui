@@ -206,7 +206,7 @@ local SIZE_KEY = {
 local SIZE_DEF = { zone = 13, quest = 12, recipe = 12, obj = 10 }
 
 -- key: objective identity, so a flash survives re-renders of the same row.
-local function AcquireLine(kind, ident, textValue, posX, posY, width, key)
+local function AcquireLine(kind, id, text, posX, posY, width, key)
     used = used + 1
     local l = lines[used]
     if not l then
@@ -227,7 +227,7 @@ local function AcquireLine(kind, ident, textValue, posX, posY, width, key)
         l.lastText = nil
         l.dashW = nil -- a timer bar's indent, measured in this font
     end
-    l.id = ident
+    l.id = id
     if l.flash and l.key ~= key then l.flash:Stop() end
     l.key = key
     if l.focus and kind ~= "quest" then l.focus:Hide() end
@@ -239,11 +239,11 @@ local function AcquireLine(kind, ident, textValue, posX, posY, width, key)
     if l.bar then l.bar:Hide() end
     -- Only a changed row is measured or moved.
     local wrap = TrackerCfg(kind == "obj" and "customWrapObjectives" or "customWrapTitles") ~= false
-    if l.lastText ~= textValue or l.lastWidth ~= width or l.lastWrap ~= wrap then
-        l.lastText, l.lastWidth, l.lastWrap = textValue, width, wrap
+    if l.lastText ~= text or l.lastWidth ~= width or l.lastWrap ~= wrap then
+        l.lastText, l.lastWidth, l.lastWrap = text, width, wrap
         l.text:SetWordWrap(wrap)
         l.text:SetWidth(width)
-        l.text:SetText(textValue)
+        l.text:SetText(text)
         l.lastH = math.ceil(l.text:GetStringHeight())
         -- Font not ready: measure again next pass.
         if l.lastH <= 0 then l.lastText = nil end
@@ -304,9 +304,9 @@ local function TitleRGB(questId, isComplete)
     return TrackerNS.GetTitleRGB()
 end
 
--- Zone headers: the colour picked on Group Quests by Zone (the accent or a
--- custom colour); with no pick, the Header Color. The fourth return is true
--- while that colour is the accent.
+-- Zone headers: the color picked on Group Quests by Zone (the accent or a
+-- custom color); with no pick, the Header Color. The fourth return is true
+-- while that color is the accent.
 local function ZoneRGB()
     local cfg = TrackerNS.DB()
     local accent = cfg.customZoneUseAccent
@@ -510,10 +510,10 @@ local function AddObjectives(questId, posY, width, posX)
     end
     if C_QuestLog.IsComplete(questId) then
         local logIndex = C_QuestLog.GetLogIndexForQuestID(questId)
-        local textValue = logIndex and GetQuestLogCompletionText(logIndex)
+        local text = logIndex and GetQuestLogCompletionText(logIndex)
             or C_QuestLog.GetNextWaypointText(questId)
             or QUEST_WATCH_QUEST_READY
-        l, hgt = AcquireLine("obj", questId, "- " .. textValue, posX, posY, wid)
+        l, hgt = AcquireLine("obj", questId, "- " .. text, posX, posY, wid)
         local red, green, blue = TrackerNS.GetCompletedRGB()
         l.text:SetTextColor(red, green, blue, 1)
         return posY + hgt + gap
@@ -527,16 +527,16 @@ local function AddObjectives(questId, posY, width, posX)
         prevObj[questId] = previous
     end
     for index, object in ipairs(objectives) do
-        local textValue = object.text
-        if textValue and textValue ~= "" then
+        local text = object.text
+        if text and text ~= "" then
             if object.type == "progressbar" then
-                textValue = textValue .. " (" .. math.floor(GetQuestProgressBarPercent(questId) or 0) .. "%)"
+                text = text .. " (" .. math.floor(GetQuestProgressBarPercent(questId) or 0) .. "%)"
             end
-            l, hgt = AcquireLine("obj", questId, "- " .. textValue, posX, posY, wid, questId * 100 + index)
+            l, hgt = AcquireLine("obj", questId, "- " .. text, posX, posY, wid, questId * 100 + index)
             l.text:SetTextColor(ObjectiveRGBA(object))
             if previous then
-                if previous[index] and previous[index] ~= textValue then Flash(l) end
-                previous[index] = textValue
+                if previous[index] and previous[index] ~= text then Flash(l) end
+                previous[index] = text
             end
             posY = posY + hgt + gap
         end
@@ -556,7 +556,7 @@ local timerLines, timerN = {}, 0 -- the timer lines the last render placed
 local tickArmed = false
 local TimerTick -- defined below
 local BAR_H = 5
--- Fill: gold, red under a third of the time left (the skin's timer colours).
+-- Fill: gold, red under a third of the time left (the skin's timer colors).
 local TIMER_FILL, TIMER_LOW = { 1, 0.82, 0.2 }, { 1, 0.3, 0.3 }
 
 -- Blizzard's timer ramp: white, yellow under two thirds left, red under one.
@@ -566,7 +566,7 @@ local function TimerRGB(pct)
     return 1, pct / 0.33, 0
 end
 
-local function TimerText(leftX) return "- " .. TIME_REMAINING .. " " .. SecondsToClock(leftX) end
+local function TimerText(remaining) return "- " .. TIME_REMAINING .. " " .. SecondsToClock(remaining) end
 
 -- The bar under a timer line: a track in the shared pixel border, made once
 -- per line (AcquireLine hides it).
@@ -587,17 +587,17 @@ end
 
 -- Repaints one timer line. False when its new text no longer fits the row it
 -- was laid out in: a full render places it again.
-local function PaintTimer(l, nowTime)
-    local leftX = timerEnd[l.timerQuest] - nowTime
-    if leftX < 0 then leftX = 0 end
-    local textValue = TimerText(leftX)
-    if l.lastText ~= textValue then
-        l.text:SetText(textValue)
-        l.lastText = textValue
+local function PaintTimer(l, now)
+    local remaining = timerEnd[l.timerQuest] - now
+    if remaining < 0 then remaining = 0 end
+    local text = TimerText(remaining)
+    if l.lastText ~= text then
+        l.text:SetText(text)
+        l.lastText = text
         if math.ceil(l.text:GetStringHeight()) ~= l.lastH then return false end
     end
     local sum = l.timerTotal
-    local pct = sum and math.min(leftX / sum, 1) or 1
+    local pct = sum and math.min(remaining / sum, 1) or 1
     l.text:SetTextColor(TimerRGB(pct))
     local barFrame = sum and l.bar
     if barFrame then
@@ -611,13 +611,13 @@ end
 
 -- The next tick lands just after the soonest displayed second changes
 -- (SecondsToClock floors).
-local function ArmTick(nowTime)
+local function ArmTick(now)
     if tickArmed or timerN == 0 then return end
     local wait = 1
     for index = 1, timerN do
-        local leftX = timerEnd[timerLines[index].timerQuest] - nowTime
-        if leftX > 0 then
-            local frac = leftX - math.floor(leftX)
+        local remaining = timerEnd[timerLines[index].timerQuest] - now
+        if remaining > 0 then
+            local frac = remaining - math.floor(remaining)
             if frac < wait then wait = frac end
         end
     end
@@ -633,22 +633,22 @@ TimerTick = function()
         stale = true
         return
     end
-    local nowTime = GetTime()
+    local now = GetTime()
     for index = 1, timerN do
-        if not PaintTimer(timerLines[index], nowTime) then
+        if not PaintTimer(timerLines[index], now) then
             Queue()
             return
         end
     end
-    ArmTick(nowTime)
+    ArmTick(now)
 end
 
 local function AddTimer(questId, posY, width, posX)
     local ends = timerEnd[questId]
     if not ends then return posY end
-    local nowTime = GetTime()
+    local now = GetTime()
     local l, hgt =
-        AcquireLine("obj", questId, TimerText(math.max(ends - nowTime, 0)), posX, posY, width - posX)
+        AcquireLine("obj", questId, TimerText(math.max(ends - now, 0)), posX, posY, width - posX)
     posY = posY + hgt + (TrackerCfg("customObjSpacing") or 1)
     local sum = C_QuestLog.GetTimeAllowed(questId)
     l.timerQuest = questId
@@ -668,7 +668,7 @@ local function AddTimer(questId, posY, width, posX)
         barFrame:Show()
         posY = posY + BAR_H + 2
     end
-    PaintTimer(l, nowTime)
+    PaintTimer(l, now)
     return posY
 end
 
@@ -690,7 +690,7 @@ local schematics = {} -- recipe id (negative: recraft) -> its schematic, until t
 
 -- One required reagent slot: "- 2/4 Linen Cloth". A reagent whose item name
 -- has not loaded is left out, asked for once; its load renders the list again.
-local function AddReagent(ident, slotFrame, posY, width, posX)
+local function AddReagent(itemID, slotFrame, posY, width, posX)
     local region = slotFrame.reagents and slotFrame.reagents[1]
     if not region then return posY end
     local name
@@ -712,21 +712,21 @@ local function AddReagent(ident, slotFrame, posY, width, posX)
         name = slotFrame.slotInfo.slotText
     end
     if not name then return posY end
-    local textValue
+    local text
     if slotFrame:IsVariableQuantityReagent(region) then
-        textValue =
+        text =
             PROFESSIONS_TRACKER_REAGENT_RANGE_FORMAT:format(slotFrame:GetVariableQuantityRange(region))
         reagentState.finished, reagentState.numRequired = false, 0
     else
         local need = slotFrame:GetQuantityRequired(region)
         local have = ProfessionsUtil.AccumulateReagentsInPossession(slotFrame.reagents)
-        textValue = PROFESSIONS_TRACKER_REAGENT_COUNT_FORMAT:format(have, need)
+        text = PROFESSIONS_TRACKER_REAGENT_COUNT_FORMAT:format(have, need)
         reagentState.finished, reagentState.numFulfilled, reagentState.numRequired = have >= need, have, need
     end
     local l, hgt = AcquireLine(
         "obj",
-        ident,
-        "- " .. PROFESSIONS_TRACKER_REAGENT_FORMAT:format(textValue, name),
+        itemID,
+        "- " .. PROFESSIONS_TRACKER_REAGENT_FORMAT:format(text, name),
         posX,
         posY,
         width - posX
@@ -738,24 +738,24 @@ end
 -- id: the recipe, negative for a recraft, as Blizzard keys its blocks.
 local function AddRecipeList(entries, isRecraft, posY, width, titleX, objX)
     for _, recipeID in ipairs(entries) do
-        local ident = isRecraft and -recipeID or recipeID
+        local recipeKey = isRecraft and -recipeID or recipeID
         -- A recipe's schematic is game data: read once and kept until the
         -- tracked recipes change (names and counts are read on every pass).
-        local schematic = schematics[ident]
+        local schematic = schematics[recipeKey]
         if not schematic then
             schematic = ProfessionsUtil.GetRecipeSchematic(recipeID, isRecraft)
-            schematics[ident] = schematic
+            schematics[recipeKey] = schematic
         end
         local name = schematic.name or ""
         if isRecraft then name = PROFESSIONS_CRAFTING_FORM_RECRAFTING_HEADER:format(name) end
-        local l, hgt = AcquireLine("recipe", ident, name, titleX, posY, math.max(TITLE_MIN_W, width - titleX))
+        local l, hgt = AcquireLine("recipe", recipeKey, name, titleX, posY, math.max(TITLE_MIN_W, width - titleX))
         l.text:SetTextColor(TrackerNS.GetTitleRGB())
         posY = posY + hgt + 2
         -- Modifying reagent slots first, as Blizzard lists them.
         local slots = schematic.reagentSlotSchematics
         for _, slotFrame in ipairs(slots) do
             if ProfessionsUtil.IsReagentSlotModifyingRequired(slotFrame) then
-                posY = AddReagent(ident, slotFrame, posY, width, objX)
+                posY = AddReagent(recipeKey, slotFrame, posY, width, objX)
             end
         end
         for _, slotFrame in ipairs(slots) do
@@ -763,7 +763,7 @@ local function AddRecipeList(entries, isRecraft, posY, width, titleX, objX)
                 ProfessionsUtil.IsReagentSlotRequired(slotFrame)
                 and not ProfessionsUtil.IsReagentSlotModifyingRequired(slotFrame)
             then
-                posY = AddReagent(ident, slotFrame, posY, width, objX)
+                posY = AddReagent(recipeKey, slotFrame, posY, width, objX)
             end
         end
         posY = posY + (TrackerCfg("customQuestSpacing") or 4)
@@ -826,7 +826,7 @@ local itemLayer
 local itemList, itemWant, itemN = {}, {}, 0 -- itemWant: pooled, first itemN in use
 local cdRegistered = false
 
--- Tooltip side facing the screen centre, away from the edge.
+-- Tooltip side facing the screen center, away from the edge.
 local function TooltipAnchorSide()
     local cx = widget:GetCenter()
     local onLeft = cx
@@ -884,13 +884,13 @@ function SyncItems()
         return
     end
     local num = 0
-    local topY, bottom = scroller:GetTop(), scroller:GetBottom()
-    if widget:IsVisible() and topY then
+    local top, bottom = scroller:GetTop(), scroller:GetBottom()
+    if widget:IsVisible() and top then
         for index = 1, itemN do
             local wid = itemWant[index]
             local l = wid.line
             local lt, lr = l:GetTop(), l:GetRight()
-            if lt and lt <= topY + 0.5 and lt - wid.size >= bottom - 0.5 then
+            if lt and lt <= top + 0.5 and lt - wid.size >= bottom - 0.5 then
                 num = num + 1
                 local widget = ItemButton(num)
                 local s = l:GetEffectiveScale() / widget:GetEffectiveScale()
@@ -961,9 +961,9 @@ local function Draw()
     timerN = 0
     local timers = C_QuestLog.GetQuestTimers()
     if timers then
-        local nowTime = GetTime()
+        local now = GetTime()
         for _, t in ipairs(timers) do
-            if t.questID and t.questTimer then timerEnd[t.questID] = nowTime + t.questTimer end
+            if t.questID and t.questTimer then timerEnd[t.questID] = now + t.questTimer end
         end
     end
     BuildList()
@@ -1022,7 +1022,7 @@ local function Draw()
                 end
                 local itemW = entry and itemSize + 8 or 0
                 if posY == 0 then posY = focusRise end
-                local topY = posY
+                local top = posY
                 local l, hgt = AcquireLine(
                     "quest",
                     questId,
@@ -1048,7 +1048,7 @@ local function Draw()
                 end
                 if not shut then posY = AddObjectives(questId, posY, width, objX) end
                 posY = AddTimer(questId, posY, width, objX)
-                if entry then posY = math.max(posY, topY + itemSize + 2) end
+                if entry then posY = math.max(posY, top + itemSize + 2) end
                 posY = posY + (TrackerCfg("customQuestSpacing") or 4)
             end
         end
@@ -1071,7 +1071,7 @@ local function Draw()
     local hgt = CUI._unlockActive and maxH or math.min(HEADER_H + body, maxH)
     viewH = math.max(hgt - HEADER_H - PAD, 0)
     widget:SetHeight(hgt)
-    -- An Unlock Mode link places the tracker by its centre, from its height:
+    -- An Unlock Mode link places the tracker by its center, from its height:
     -- back onto it in the render that changed the height, as Unlock Mode's own
     -- resize notice is throttled and can skip the last change of a burst (a
     -- quest in a new zone arrives over several renders).
@@ -1102,13 +1102,13 @@ TrackerNS.RefreshCustom = Queue
 -- Public: fn(slot, questID, titleFontString) runs for each quest title row on
 -- every render. width (0-64, default 0) is kept free right of the title.
 local HOOK_MAX_W = 64
-function CUI.RegisterQuestTrackerRow(ident, func, width)
-    if type(ident) ~= "string" or ident == "" or type(func) ~= "function" then return false end
+function CUI.RegisterQuestTrackerRow(key, func, width)
+    if type(key) ~= "string" or key == "" or type(func) ~= "function" then return false end
     for _, hgt in ipairs(rowHooks) do
-        if hgt.id == ident then return false end
+        if hgt.id == key then return false end
     end
     width = Clamp(math.floor(tonumber(width) or 0), 0, HOOK_MAX_W)
-    rowHooks[#rowHooks + 1] = { id = ident, fn = func, width = width, x = hookW }
+    rowHooks[#rowHooks + 1] = { id = key, fn = func, width = width, x = hookW }
     hookW = hookW + width
     Queue()
     return true
@@ -1219,31 +1219,31 @@ local function ToggleCollapsed(key)
 end
 
 function OnLineClick(self, btnFrame)
-    local ident = self.id
+    local id = self.id
     if self.kind == "zone" then
-        ToggleCollapsed("z:" .. ident)
+        ToggleCollapsed("z:" .. id)
     elseif self.kind == "quest" then
         if btnFrame == "RightButton" then
-            ShowMenu(self, ident)
+            ShowMenu(self, id)
             return
         end
-        if IsModifiedClick("CHATLINK") and ChatFrameUtil.TryInsertQuestLinkForQuestID(ident) then return end
+        if IsModifiedClick("CHATLINK") and ChatFrameUtil.TryInsertQuestLinkForQuestID(id) then return end
         if IsModifiedClick("QUESTWATCHTOGGLE") then
-            Untrack(ident)
+            Untrack(id)
             return
         end
         local action = TrackerCfg("customClickAction") or "collapse"
         if action ~= "collapse" and not IsModifierKeyDown() then
-            if action == "details" then TrackerNS.ShowQuestDetails(ident) end
+            if action == "details" then TrackerNS.ShowQuestDetails(id) end
             -- map: the overlay's job; reached only in combat, where it is off.
             return
         end
-        if TrackerCfg("customCollapseCompleted") and C_QuestLog.IsComplete(ident) then
+        if TrackerCfg("customCollapseCompleted") and C_QuestLog.IsComplete(id) then
             local open = CharStore().ctDoneOpen
-            open[ident] = not open[ident] or nil
+            open[id] = not open[id] or nil
             Queue()
         else
-            ToggleCollapsed(ident)
+            ToggleCollapsed(id)
         end
     end
 end
@@ -1280,9 +1280,9 @@ end
 
 -- The header button of Blizzard's block for a tracked recipe (id: negative
 -- for a recraft, as Blizzard keys its blocks), if it has one.
-local function RecipeHeader(ident)
+local function RecipeHeader(recipeID)
     local module = _G.ProfessionsRecipeTracker
-    local block = module and module.GetExistingBlock and module:GetExistingBlock(ident)
+    local block = module and module.GetExistingBlock and module:GetExistingBlock(recipeID)
     return block and block.HeaderButton
 end
 
@@ -1332,14 +1332,14 @@ local function ShowLineOverlay(l)
         headerFrame = BlizzardHeader(l.id)
     end
     if not headerFrame then return end
-    local topY, bottom =
+    local top, bottom =
         math.min(l:GetTop(), scroller:GetTop()), math.max(l:GetBottom(), scroller:GetBottom())
-    if topY <= bottom then return end
+    if top <= bottom then return end
     local o = Overlay()
     local s = l:GetEffectiveScale() / o:GetEffectiveScale()
     o:ClearAllPoints()
-    o:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l:GetLeft() * s, topY * s)
-    o:SetSize(l:GetWidth() * s, (topY - bottom) * s)
+    o:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l:GetLeft() * s, top * s)
+    o:SetSize(l:GetWidth() * s, (top - bottom) * s)
     -- Plain left click: Open Quest Log only. The untrack modifier: always.
     -- A recipe: every left and right click.
     local map = recipe or TrackerCfg("customClickAction") == "map"
@@ -1366,7 +1366,7 @@ local function AddRewardLine(e, ownerFrame)
         end)
         return
     end
-    local textValue = e.count
+    local text = e.count
             and e.count > 1
             and BONUS_OBJECTIVE_REWARD_WITH_COUNT_FORMAT:format(
                 e.texture,
@@ -1376,9 +1376,9 @@ local function AddRewardLine(e, ownerFrame)
         or BONUS_OBJECTIVE_REWARD_FORMAT:format(e.texture, e.name)
     local color = e.quality and ColorManager.GetColorDataForItemQuality(e.quality)
     if color then
-        GameTooltip:AddLine(textValue, color.r, color.g, color.b)
+        GameTooltip:AddLine(text, color.r, color.g, color.b)
     else
-        GameTooltip:AddLine(textValue, 1, 1, 1)
+        GameTooltip:AddLine(text, 1, 1, 1)
     end
 end
 
@@ -1526,11 +1526,11 @@ local function Anchored(profile)
     if not widget then return profile end
     local px = UIParent:GetWidth() * HX[rel] + (profile.x or 0)
     local py = UIParent:GetHeight() * VY[rel] + (profile.y or 0)
-    local leftX = px - widget:GetWidth() * HX[anchorPoint]
+    local left = px - widget:GetWidth() * HX[anchorPoint]
     if up then
-        return { point = "BOTTOMLEFT", relPoint = "BOTTOMLEFT", x = leftX, y = py - widget:GetHeight() * vy }
+        return { point = "BOTTOMLEFT", relPoint = "BOTTOMLEFT", x = left, y = py - widget:GetHeight() * vy }
     end
-    return { point = "TOPLEFT", relPoint = "BOTTOMLEFT", x = leftX, y = py + widget:GetHeight() * (1 - vy) }
+    return { point = "TOPLEFT", relPoint = "BOTTOMLEFT", x = left, y = py + widget:GetHeight() * (1 - vy) }
 end
 
 -- The saved spot by the edge the tracker keeps: what Unlock Mode reads and
@@ -1575,35 +1575,35 @@ end
 local function BlizzardPanel()
     if not BlizzardTrackerReady() then return end
     local objectiveTracker = _G.ObjectiveTrackerFrame
-    local leftX, topY, wid, hgt =
+    local left, top, wid, hgt =
         objectiveTracker:GetLeft(),
         objectiveTracker:GetTop(),
         objectiveTracker:GetWidth(),
         objectiveTracker:GetHeight()
     local scale, ui = objectiveTracker:GetEffectiveScale(), UIParent:GetEffectiveScale()
-    if not (leftX and topY and wid and hgt and scale and ui) then return end
-    if IsSecret(leftX) or IsSecret(topY) or IsSecret(wid) or IsSecret(hgt) or IsSecret(scale) then return end
+    if not (left and top and wid and hgt and scale and ui) then return end
+    if IsSecret(left) or IsSecret(top) or IsSecret(wid) or IsSecret(hgt) or IsSecret(scale) then return end
     if wid < 1 or hgt < 1 or ui <= 0 then return end
     local s = scale / ui
-    if TrackerNS.Blizz() then return leftX * s, topY * s, wid * s, hgt * s end
+    if TrackerNS.Blizz() then return left * s, top * s, wid * s, hgt * s end
     local padLeft = TrackerCfg("showQuestIcons") and SKIN_LEFT_ICONS or SKIN_LEFT
-    local panelTop = topY
+    local panelTop = top
     local headerFrame = objectiveTracker.HeaderMenu or objectiveTracker.Header
     if headerFrame and TrackerNS.ShouldHideMasterHeader() then
         local bottom = headerFrame:GetBottom()
-        if bottom and not IsSecret(bottom) and bottom < topY then panelTop = bottom end
+        if bottom and not IsSecret(bottom) and bottom < top then panelTop = bottom end
     end
-    return (leftX - padLeft) * s,
+    return (left - padLeft) * s,
         panelTop * s,
         (wid + padLeft + SKIN_RIGHT) * s,
-        (hgt - (topY - panelTop)) * s
+        (hgt - (top - panelTop)) * s
 end
 
 -- Takes the spot from Blizzard's tracker, and its width and height while ours
 -- are still the ones a new profile starts on. False while it has no place.
 local function TakeBlizzardSpot()
-    local leftX, topY, wid, hgt = BlizzardPanel()
-    if not leftX then return false end
+    local left, top, wid, hgt = BlizzardPanel()
+    if not left then return false end
     local cfg = TrackerNS.DB()
     if (cfg.customWidth or DEF_WIDTH) == DEF_WIDTH then
         cfg.customWidth = Clamp(math.floor(wid + 0.5), WIDTH_MIN, WIDTH_MAX)
@@ -1615,8 +1615,8 @@ local function TakeBlizzardSpot()
     cfg.customPos = Anchored({
         point = "TOPLEFT",
         relPoint = "BOTTOMLEFT",
-        x = math.floor(leftX + 0.5),
-        y = math.floor(topY + 0.5),
+        x = math.floor(left + 0.5),
+        y = math.floor(top + 0.5),
     })
     return true
 end

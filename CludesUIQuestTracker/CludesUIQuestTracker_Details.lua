@@ -130,7 +130,7 @@ local function PlaceText(value, x, y, size, red, green, blue, a)
     return math.ceil(text:GetStringHeight())
 end
 
--- A section heading: small capitals in the accent colour.
+-- A section heading: small capitals in the accent color.
 local function AddHeading(value, y)
     local red, green, blue = Accent()
     return PlaceText(value:upper(), 0, y, 11, red, green, blue) + 6
@@ -247,7 +247,7 @@ local function AddTiles(entries, y)
     return rows * TILE + math.max(0, rows - 1) * GAP
 end
 
--- The level (in its difficulty colour), the quest type and "Complete".
+-- The level (in its difficulty color), the quest type and "Complete".
 local function LevelLine()
     local parts = {}
     local level = C_QuestLog.GetQuestDifficultyLevel(questID)

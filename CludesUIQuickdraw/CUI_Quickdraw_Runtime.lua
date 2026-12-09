@@ -105,8 +105,8 @@ function ReleaseSecureState(index)
         end
     end
     if pool.lattice then
-        for skinData = -MAX_LATTICE, MAX_LATTICE do
-            local lg = pool.lattice[skinData]
+        for k = -MAX_LATTICE, MAX_LATTICE do
+            local lg = pool.lattice[k]
             if lg then lg:Hide() end
         end
     end
@@ -388,9 +388,9 @@ local function PushPalette(index)
     local num = #slotsEff
     local step, arcStart, full = liveView:ArcGeom(num)
     local _, _, deadZone = liveView:Geom()
-    -- Where the palette's centre will be, so the snippet can work in UIParent
+    -- Where the palette's center will be, so the snippet can work in UIParent
     -- units without a handle to the palette itself. Cursor mode has no fixed
-    -- centre, so the snippet takes the opening cursor position instead.
+    -- center, so the snippet takes the opening cursor position instead.
     button:SetAttribute("eqdFixed", p.centerMode == "SCREEN")
     button:SetAttribute("eqdPosX", p.posX or 0)
     button:SetAttribute("eqdPosY", p.posY or 0)
@@ -422,7 +422,7 @@ local function PushPalette(index)
         (type(cancelKey) == "string" and cancelKey ~= "") and cancelKey or nil
     )
 
-    -- Pointer layouts: the cell centres, worked out here rather than in the
+    -- Pointer layouts: the cell centers, worked out here rather than in the
     -- snippet. GridDims and GridBase already encode the auto-column rule and the
     -- short-final-row centring, and re-deriving either in the sandbox would give
     -- the palette a second, drifting copy of the layout -- the same mistake the
@@ -430,10 +430,10 @@ local function PushPalette(index)
     if model == "POINTER" then
         local _, iconSize = liveView:Geom()
         local pitch = iconSize + (p.fanGap or 10)
-        local cols, rowList = liveView:GridDims(num)
+        local cols, rows = liveView:GridDims(num)
         for i = 1, MAX_SLOTS do
             if i <= num then
-                local bx, by = liveView:GridBase(i, cols, rowList, pitch, num)
+                local bx, by = liveView:GridBase(i, cols, rows, pitch, num)
                 button:SetAttribute("eqdBX" .. i, bx)
                 button:SetAttribute("eqdBY" .. i, by)
             else
@@ -479,7 +479,7 @@ local function PushPalette(index)
     -- GLOBAL atan2 (RestrictedEnvironment.lua:60), which answers in DEGREES --
     -- where HitTest upvalues math.atan2, which answers in radians. Treating the
     -- sandbox's as radians silently rotated every selection: a release aimed at
-    -- one entry fired its neighbour, and a release near the arc's edge missed
+    -- one entry fired its neighbor, and a release near the arc's edge missed
     -- entirely. Converting here keeps the one conversion in Lua, where the unit
     -- is named, and lets the snippet wrap on an exact 360.
     button:SetAttribute("eqdStepDeg", step * 180 / pi)
@@ -614,7 +614,7 @@ local function PushPalette(index)
     -- past MAX_CHILD_ROWS never happens (ChildGeom caps there too), so every
     -- claim's rings fit in this fixed span of attributes. Angles in degrees,
     -- and a ring's start is the EDGE of its first child's sector rather than
-    -- its centre, so the snippet's test is a plain division with no half-step
+    -- its center, so the snippet's test is a plain division with no half-step
     -- to remember.
     --
     -- A block layout's nests need none of this: they were pushed as ordinary
@@ -869,7 +869,7 @@ end
 -- refresh is deferred to PLAYER_REGEN_ENABLED. Nothing is lost by waiting:
 -- the bindings already in place keep working until then.
 --
--- The signature guard is required for correctness, not an optimisation.
+-- The signature guard is required for correctness, not an optimization.
 -- Registering an override binding itself fires UPDATE_BINDINGS, and
 -- UPDATE_BINDINGS is what brings us here -- so an unconditional rewrite feeds
 -- itself forever. Action Bars hit exactly this and solved it the same way (see

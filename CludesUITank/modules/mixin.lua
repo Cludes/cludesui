@@ -99,7 +99,7 @@ function CoTankAuras_Mixin:ShowMockDefensives()
     if not self.bigDefensives then return end
     local mocks = K.MOCK_PREVIEW_DEFENSIVE_SPELLS
     local max = math.min(self:MaxShownDefensives(), #mocks)
-    local nowTime = GetTime()
+    local now = GetTime()
     for i, f in ipairs(self.bigDefensives) do
         if i <= max then
             f.auraInstanceID = nil
@@ -108,8 +108,8 @@ function CoTankAuras_Mixin:ShowMockDefensives()
             f.count:SetAlpha(0)
             local duration = 8 + (i * 4)
             local elapsed = (i * 2.3) % duration
-            f.cd:SetCooldown(nowTime - elapsed, duration)
-            f.expirationTime = nowTime + (duration - elapsed)
+            f.cd:SetCooldown(now - elapsed, duration)
+            f.expirationTime = now + (duration - elapsed)
             f:SetAlpha(1)
         else
             f:SetAlpha(0)
@@ -135,7 +135,7 @@ function CoTankAuras_Mixin:ShowMockDebuffs()
     local highlightAt = mod.StackHighlightAt()
     local mocks = K.MOCK_PREVIEW_DEBUFF_ICONS
     local max = math.min(self:MaxShownDebuffs(), #mocks)
-    local nowTime = GetTime()
+    local now = GetTime()
     for i = 1, #self.debuffs do
         local frame = self.debuffs[i]
         if i <= max then
@@ -153,8 +153,8 @@ function CoTankAuras_Mixin:ShowMockDebuffs()
             -- Mock cooldown sweep (each icon at a different point in its timer)
             local duration = 8 + (i * 2)
             local elapsed = (i * 1.7) % duration
-            frame.cd:SetCooldown(nowTime - elapsed, duration)
-            frame.expirationTime = nowTime + (duration - elapsed)
+            frame.cd:SetCooldown(now - elapsed, duration)
+            frame.expirationTime = now + (duration - elapsed)
             SetPreviewHighlight(frame, stacks)
             SetPreviewTypeBorder(frame, i)
             if highlightAt > 0 and stacks >= highlightAt then anyAtThreshold = true end
@@ -192,7 +192,7 @@ end
 -- ── Health / Power bars ───────────────────────────────────────────────────
 function CoTankAuras_Mixin:UpdateHealthBarColor()
     if mod.isTestMode then
-        -- Paladin pink as mock class colour
+        -- Paladin pink as mock class color
         self.health:SetStatusBarColor(
             0.96 * K.HEALTH_BAR_INTENSITY,
             0.55 * K.HEALTH_BAR_INTENSITY,
@@ -479,12 +479,12 @@ timerUpdater:SetScript("OnUpdate", function()
     if not mod.DB().cdAbove then return end
     if not CoTankAuras then return end
     if not (mod.isTestMode or mod.IsInEditMode()) then return end
-    local nowTime = GetTime()
+    local now = GetTime()
     local function updateList(entries)
         if not entries then return end
         for _, f in ipairs(entries) do
             if f.timerText and f:GetAlpha() > 0 and (f.expirationTime or 0) > 0 then
-                local rem = f.expirationTime - nowTime
+                local rem = f.expirationTime - now
                 if rem > 0 then
                     if rem >= 60 then
                         f.timerText:SetFormattedText("%d:%02d", math.floor(rem / 60), rem % 60)
@@ -507,8 +507,8 @@ timerUpdater:SetScript("OnUpdate", function()
 end)
 
 -- ── Icon frame factory ────────────────────────────────────────────────────
-local function CreateIconFrame(iconList, iconSize, anchorPoint, hostFrame, relativePoint, ofsx, ofsy)
-    local frame = CreateFrame("Button", nil, hostFrame, "BackdropTemplate")
+local function CreateIconFrame(iconList, iconSize, anchorPoint, parent, relativePoint, ofsx, ofsy)
+    local frame = CreateFrame("Button", nil, parent, "BackdropTemplate")
     frame:SetFrameStrata("MEDIUM")
     frame:SetMouseClickEnabled(true)
     frame:SetSize(iconSize, iconSize)
@@ -560,7 +560,7 @@ local function CreateIconFrame(iconList, iconSize, anchorPoint, hostFrame, relat
 
     local position = #iconList + 1
     if position == 1 then
-        frame:SetPoint(anchorPoint, hostFrame, relativePoint, ofsx, ofsy)
+        frame:SetPoint(anchorPoint, parent, relativePoint, ofsx, ofsy)
     else
         frame:SetPoint("RIGHT", iconList[position - 1], "LEFT", -K.DEBUFF_SPACING, 0)
     end
@@ -670,7 +670,7 @@ function CoTankAuras_Mixin:AttachPrivateAnchors()
     local borderScale = borderVal <= 0 and -100 or borderVal
     local stackScale = mod.SettingNumber("privateAuraStackScale", K.PRIVATE_AURA_STACK_SCALE_DEFAULT)
     for i = 1, #self.anchorFrames do
-        local ident = C_UnitAuras.AddPrivateAuraAnchor({
+        local anchorID = C_UnitAuras.AddPrivateAuraAnchor({
             unitToken = unit,
             auraIndex = i,
             parent = self.anchorFrames[i],
@@ -689,7 +689,7 @@ function CoTankAuras_Mixin:AttachPrivateAnchors()
                 },
             },
         })
-        if ident then table.insert(self.privateAnchorIDs, ident) end
+        if anchorID then table.insert(self.privateAnchorIDs, anchorID) end
         if stackScale > 1 then
             if not self.privateStackFrames[i] then
                 local scrollFrame = CreateFrame("Frame", nil, self.anchorFrames[i])
@@ -731,14 +731,14 @@ end
 
 function CoTankAuras_Mixin:CleanupPrivateAnchors()
     if self.privateAnchorIDs then
-        for _, ident in ipairs(self.privateAnchorIDs) do
-            C_UnitAuras.RemovePrivateAuraAnchor(ident)
+        for _, anchorID in ipairs(self.privateAnchorIDs) do
+            C_UnitAuras.RemovePrivateAuraAnchor(anchorID)
         end
         self.privateAnchorIDs = {}
     end
     if self.privateStackAnchorIDs then
-        for _, ident in ipairs(self.privateStackAnchorIDs) do
-            C_UnitAuras.RemovePrivateAuraAnchor(ident)
+        for _, anchorID in ipairs(self.privateStackAnchorIDs) do
+            C_UnitAuras.RemovePrivateAuraAnchor(anchorID)
         end
         self.privateStackAnchorIDs = {}
     end
@@ -804,21 +804,21 @@ function CoTankAuras_Mixin:UpdateVisuals(_event, _unusedUnit, _info)
     -- table is secret while auras are restricted, and info.isFullUpdate is a
     -- secret boolean - testing it for truth is an immediate Lua error. The
     -- UPDATE_THROTTLE below already does the rate limiting this was for.
-    local nowTime = GetTime()
-    if (self.nextUpdate or 0) > nowTime then
+    local now = GetTime()
+    if (self.nextUpdate or 0) > now then
         -- Throttled. Queue one catch-up pass for the end of the window, or
         -- the last change in a burst is dropped and the bar sits on a stale
         -- value until the co-tank next takes damage or healing.
         if not self.updateQueued then
             self.updateQueued = true
-            C_Timer.After(self.nextUpdate - nowTime, function()
+            C_Timer.After(self.nextUpdate - now, function()
                 self.updateQueued = false
                 self:UpdateVisuals()
             end)
         end
         return
     end
-    self.nextUpdate = nowTime + K.UPDATE_THROTTLE
+    self.nextUpdate = now + K.UPDATE_THROTTLE
     local unit = self:GetAttribute("unit")
     if not unit or not UnitExists(unit) then return end
     self:UpdateHealthBar()

@@ -232,8 +232,8 @@ end
 
 mod.EDM = {}
 mod.EDM.DB = function()
-    local skinData = _G._CUDM_DB
-    if skinData and skinData.profile and skinData.profile.dm then return skinData.profile.dm end
+    local db = _G._CUDM_DB
+    if db and db.profile and db.profile.dm then return db.profile.dm end
     return {}
 end
 

@@ -320,8 +320,8 @@ local function CreateSATimer()
         self:StopMovingOrSizing()
         local cfg = DB()
         if (cfg.standaloneTimerAnchor or "free") == "free" then
-            local leftX, topY = self:GetLeft(), self:GetTop()
-            if leftX and topY then cfg.standaloneTimerPos = { x = leftX, y = topY } end
+            local left, top = self:GetLeft(), self:GetTop()
+            if left and top then cfg.standaloneTimerPos = { x = left, y = top } end
         end
     end)
 

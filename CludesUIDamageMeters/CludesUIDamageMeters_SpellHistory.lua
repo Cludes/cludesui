@@ -89,9 +89,9 @@ local _spellInfoCache = {}
 local _shDB
 local function HistoryDB()
     if _shDB then return _shDB end
-    local skinData = mod.EDM.DB()
-    if not skinData.spellHistory then skinData.spellHistory = {} end
-    local historyCfg = skinData.spellHistory
+    local db = mod.EDM.DB()
+    if not db.spellHistory then db.spellHistory = {} end
+    local historyCfg = db.spellHistory
     for key, val in pairs(SH_DEFAULTS) do
         if historyCfg[key] == nil then historyCfg[key] = val end
     end
@@ -222,7 +222,7 @@ local _knownOverrides = {} -- spellID -> true for override spells that pass IsSp
 
 -- Healthstones and potions cast spells outside the spellbook, so the known-spell
 -- filter lets exactly their cast ids through: the ids the shared consumables
--- catalogue lists (CludesUI.CONSUMABLES) plus each of its items' use spell.
+-- catalog lists (CludesUI.CONSUMABLES) plus each of its items' use spell.
 -- Each id maps to the item whose icon its entry shows (a use spell's own icon
 -- is often a generic one). An item the client has not cached yet adds its
 -- spell once its data arrives, through a listener held only while one is
@@ -302,13 +302,13 @@ local function FinishPending(castGuid, statusText)
     end
     -- Snapshot fill progress for interrupted/failed casts so the bar freezes
     if statusText == "interrupted" or statusText == "failed" then
-        local nowTime = GetTime()
+        local now = GetTime()
         local dur = record.endTime - record.startTime
         if dur > 0 then
             if record.isChannel then
-                record.fillProgress = max(0, min(1, (record.endTime - nowTime) / dur))
+                record.fillProgress = max(0, min(1, (record.endTime - now) / dur))
             else
-                record.fillProgress = max(0, min(1, (nowTime - record.startTime) / dur))
+                record.fillProgress = max(0, min(1, (now - record.startTime) / dur))
             end
         end
     end
@@ -608,10 +608,10 @@ end
 
 local function SaveIconPositionFromFrame(total)
     if not _iconContainer then return end
-    local leftX, topY = _iconContainer:GetLeft(), _iconContainer:GetTop()
-    if not leftX or not topY then return end
+    local left, top = _iconContainer:GetLeft(), _iconContainer:GetTop()
+    if not left or not top then return end
     local _, _, _, _, _, leftOffset, upOffset = IconStripGeometry(total)
-    HistoryDB().iconPos = { x = leftX + leftOffset, y = topY - upOffset }
+    HistoryDB().iconPos = { x = left + leftOffset, y = top - upOffset }
 end
 
 local function StartIconDrag(button)
@@ -671,14 +671,14 @@ local function ScheduleFade(fadeSecs, maxIcons)
     CancelFade()
     local num = min(#_history, maxIcons)
     if num == 0 then return end
-    local nowTime = GetTime()
+    local now = GetTime()
     local fading = false
     local nextIn
     for i = 1, num do
-        local age = nowTime - FadeBase(_history[i])
+        local age = now - FadeBase(_history[i])
         if age < fadeSecs then
-            local skinData = fadeSecs - age
-            if not nextIn or skinData < nextIn then nextIn = skinData end
+            local remaining = fadeSecs - age
+            if not nextIn or remaining < nextIn then nextIn = remaining end
         elseif age < fadeSecs + FADE_DUR then
             fading = true
             break
@@ -717,12 +717,12 @@ local function EnsureFadeEvents()
             local cs = _combatStart
             _combatStart = nil
             if (HistoryDB().iconFadeTime or 0) <= 0 then return end
-            local nowTime = GetTime()
-            cs = cs or nowTime
+            local now = GetTime()
+            cs = cs or now
             for i = 1, #_history do
                 local e = _history[i]
                 local base = FadeBase(e)
-                e._fadeBase = base + (nowTime - max(cs, base))
+                e._fadeBase = base + (now - max(cs, base))
             end
             BuildIconStrip()
         end
@@ -793,9 +793,9 @@ local function PlayIconAnim(iconCell, animType, direction, targetAlpha)
     end)
 end
 
-local function MakeIcon(hostFrame)
+local function MakeIcon(parent)
     local iconCell = {}
-    iconCell.frame = CreateFrame("Frame", nil, hostFrame)
+    iconCell.frame = CreateFrame("Frame", nil, parent)
     iconCell.frame:EnableMouse(false)
     -- Shift+drag on any icon moves the entire strip
     iconCell.frame:SetScript("OnMouseDown", function(_, button) StartIconDrag(button) end)
@@ -819,8 +819,8 @@ local function GetPreviewIcons()
     _previewIcons = {}
     -- Pull from action bars first (most recognizable spells)
     for slot = 1, 120 do
-        local actionType, ident = GetActionInfo(slot)
-        if actionType == "spell" and ident and ident > 0 then
+        local actionType, id = GetActionInfo(slot)
+        if actionType == "spell" and id and id > 0 then
             local texture = GetActionTexture(slot)
             if texture then
                 -- Deduplicate
@@ -1109,13 +1109,13 @@ mod.MakeIconHistoryUnlockElement = function(MK)
             local iconSize, _, direction, w, height = UnlockGeometry()
             local firstLeft = place and place.x or (UIParent:GetWidth() * 0.5 - iconSize * 0.5)
             local firstTop = place and place.y or (UIParent:GetHeight() * 0.5 + iconSize * 0.5)
-            local leftX = firstLeft - (direction == "LEFT" and (w - iconSize) or 0)
-            local topY = firstTop + (direction == "UP" and (height - iconSize) or 0)
+            local left = firstLeft - (direction == "LEFT" and (w - iconSize) or 0)
+            local top = firstTop + (direction == "UP" and (height - iconSize) or 0)
             return {
                 point = "CENTER",
                 relPoint = "CENTER",
-                x = leftX + w * 0.5 - UIParent:GetWidth() * 0.5,
-                y = topY - height * 0.5 - UIParent:GetHeight() * 0.5,
+                x = left + w * 0.5 - UIParent:GetWidth() * 0.5,
+                y = top - height * 0.5 - UIParent:GetHeight() * 0.5,
             }
         end,
         clearPos = function() HistoryDB().iconPos = nil end,
@@ -1138,9 +1138,9 @@ local _barFontCache = "" -- tracks font changes to avoid per-bar SetFont calls
 local _barLayoutCache = "" -- tracks layout changes (barH, spacing, texture)
 local _lastBarVisible = 0 -- tracks visible bar count for minimal loop
 
-local function MakeHistoryBar(hostFrame)
+local function MakeHistoryBar(parent)
     local barFrame = {}
-    barFrame.row = CreateFrame("Frame", nil, hostFrame)
+    barFrame.row = CreateFrame("Frame", nil, parent)
     barFrame.row:SetHeight(18)
 
     -- Icon anchored to row left; fill starts right of icon
@@ -1348,10 +1348,10 @@ local function BuildBarWindow()
         end)
         resizeBtnHdr:SetScript("OnMouseDown", function(_, button)
             if button ~= "LeftButton" or widget._locked then return end
-            local leftX, topY = widget:GetLeft(), widget:GetTop()
-            if leftX and topY then
+            local left, top = widget:GetLeft(), widget:GetTop()
+            if left and top then
                 widget:ClearAllPoints()
-                widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
+                widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
             end
             local curX = GetCursorPosition()
             resizeStartX = curX / widget:GetEffectiveScale()
@@ -1392,7 +1392,7 @@ local function BuildBarWindow()
     end
 
     -- Apply styling (bg from spell history settings, header from DM settings;
-    -- the classic header shade follows this window's own colour)
+    -- the classic header shade follows this window's own color)
     mod.DMPaintWindowBg(
         _barWin._bg,
         historyCfg.bgR or 0,
@@ -1569,24 +1569,24 @@ RefreshBarWindow = function()
             local statusText = record.status
             if barFrame._cachedStatus ~= statusText then
                 barFrame._cachedStatus = statusText
-                local cr, cg, callback
+                local cr, cg, cb
                 if statusText == "failed" or statusText == "interrupted" then
-                    cr, cg, callback = stR, stG, stB
+                    cr, cg, cb = stR, stG, stB
                 else
-                    cr, cg, callback = nR, nG, nB
+                    cr, cg, cb = nR, nG, nB
                 end
-                barFrame.fill:SetStatusBarColor(cr, cg, callback, barAlpha)
+                barFrame.fill:SetStatusBarColor(cr, cg, cb, barAlpha)
             end
 
             -- Fill value: always set for active casts, once for finished
             if record.fillProgress then
                 barFrame.fill:SetValue(record.fillProgress)
             elseif statusText == "casting" or statusText == "channeling" then
-                local nowTime = GetTime()
+                local now = GetTime()
                 local dur = record.endTime - record.startTime
                 if dur > 0 then
-                    local progress = statusText == "channeling" and (record.endTime - nowTime) / dur
-                        or (nowTime - record.startTime) / dur
+                    local progress = statusText == "channeling" and (record.endTime - now) / dur
+                        or (now - record.startTime) / dur
                     barFrame.fill:SetValue(min(max(progress, 0), 1))
                 else
                     barFrame.fill:SetValue(1)
@@ -1638,7 +1638,7 @@ _castAnimFrame:SetScript("OnUpdate", function(self)
         self:Hide()
         return
     end
-    local nowTime = GetTime()
+    local now = GetTime()
     local visibleSlots = _barWin._visSlots or 5
     local scroll = _barScroll or 0
     for i = 1, min(visibleSlots, BAR_POOL_SIZE) do
@@ -1651,8 +1651,8 @@ _castAnimFrame:SetScript("OnUpdate", function(self)
             if barFrame and barFrame.row:IsShown() then
                 local dur = record.endTime - record.startTime
                 if dur > 0 then
-                    local progress = statusText == "channeling" and (record.endTime - nowTime) / dur
-                        or (nowTime - record.startTime) / dur
+                    local progress = statusText == "channeling" and (record.endTime - now) / dur
+                        or (now - record.startTime) / dur
                     barFrame.fill:SetValue(min(max(progress, 0), 1))
                 end
                 barFrame.rightText:SetText(BuildRightText(record))

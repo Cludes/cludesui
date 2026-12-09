@@ -115,7 +115,7 @@ end
 -- FireInsecure the way a battle pet does.
 local RANDOM_FAVORITE_MOUNT = 150544
 
-local function MarkerIcon(ident) return "Interface\\TargetingFrame\\UI-RaidTargetingIcon_" .. ident end
+local function MarkerIcon(markerIndex) return "Interface\\TargetingFrame\\UI-RaidTargetingIcon_" .. markerIndex end
 
 -- The CURRENT index of the specialization a slot names, for both kinds that
 -- name one. Either way, nil leaves the slot doing nothing.
@@ -282,8 +282,8 @@ end
 
 -- Store the stable outfitID; the secure action uses the reorderable index.
 function mod.OutfitInfo(slot)
-    local ident = type(slot) == "table" and slot.id or slot
-    local details = type(ident) == "number" and C_TransmogOutfitInfo.GetOutfitInfo(ident)
+    local id = type(slot) == "table" and slot.id or slot
+    local details = type(id) == "number" and C_TransmogOutfitInfo.GetOutfitInfo(id)
     return details and not details.isDisabled and details or nil
 end
 
@@ -324,11 +324,11 @@ function mod.EquipmentSetSlots()
     local result = {}
     local ownerFrame = EquipmentSetOwner()
     if not ownerFrame then return result end
-    for _, ident in ipairs(C_EquipmentSet.GetEquipmentSetIDs()) do
-        local name, iconTex = C_EquipmentSet.GetEquipmentSetInfo(ident)
+    for _, setID in ipairs(C_EquipmentSet.GetEquipmentSetIDs()) do
+        local name, iconTex = C_EquipmentSet.GetEquipmentSetInfo(setID)
         if name then
             result[#result + 1] =
-                { kind = "equipmentset", id = ident, owner = ownerFrame, name = name, icon = iconTex }
+                { kind = "equipmentset", id = setID, owner = ownerFrame, name = name, icon = iconTex }
         end
     end
     return result

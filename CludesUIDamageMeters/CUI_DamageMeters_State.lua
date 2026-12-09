@@ -439,10 +439,10 @@ end
 local function GetCurrentViewDuration()
     if _inCombat or _needsFinalRefresh then
         if C_DamageMeter and C_DamageMeter.GetSessionDurationSeconds then
-            local skinData = C_DamageMeter.GetSessionDurationSeconds(Enum.DamageMeterSessionType.Current)
-            if type(skinData) == "number" and not (issecretvalue and issecretvalue(skinData)) then
-                _curViewFrozenDur = skinData -- keep the pin warm with the last live value
-                return skinData
+            local duration = C_DamageMeter.GetSessionDurationSeconds(Enum.DamageMeterSessionType.Current)
+            if type(duration) == "number" and not (issecretvalue and issecretvalue(duration)) then
+                _curViewFrozenDur = duration -- keep the pin warm with the last live value
+                return duration
             end
         end
         return _curViewFrozenDur or 0
@@ -450,9 +450,9 @@ local function GetCurrentViewDuration()
     -- Not live: show the pinned final duration, falling back to the API if unpinned (fresh load/reload with retained session data)
     if _curViewFrozenDur and _curViewFrozenDur > 0 then return _curViewFrozenDur end
     if C_DamageMeter and C_DamageMeter.GetSessionDurationSeconds then
-        local skinData = C_DamageMeter.GetSessionDurationSeconds(Enum.DamageMeterSessionType.Current)
-        if type(skinData) == "number" and not (issecretvalue and issecretvalue(skinData)) then
-            return skinData
+        local duration = C_DamageMeter.GetSessionDurationSeconds(Enum.DamageMeterSessionType.Current)
+        if type(duration) == "number" and not (issecretvalue and issecretvalue(duration)) then
+            return duration
         end
     end
     return 0
@@ -463,13 +463,13 @@ end
 local function FreezeCombat(ts)
     SetCombatEndTime(ts or GetTime())
     if C_DamageMeter and C_DamageMeter.GetSessionDurationSeconds then
-        local skinData = C_DamageMeter.GetSessionDurationSeconds(Enum.DamageMeterSessionType.Current)
+        local duration = C_DamageMeter.GetSessionDurationSeconds(Enum.DamageMeterSessionType.Current)
         if
-            type(skinData) == "number"
-            and not (issecretvalue and issecretvalue(skinData))
-            and skinData >= (_curViewFrozenDur or 0)
+            type(duration) == "number"
+            and not (issecretvalue and issecretvalue(duration))
+            and duration >= (_curViewFrozenDur or 0)
         then
-            SetCurViewFrozenDur(skinData)
+            SetCurViewFrozenDur(duration)
         end
     end
 end

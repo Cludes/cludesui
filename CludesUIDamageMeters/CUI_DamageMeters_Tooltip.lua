@@ -125,7 +125,7 @@ local function MakeTooltipFrame()
     _ttFrame._hdrText:SetWordWrap(false)
     SetDMFont(_ttFrame._hdrText, 10)
 
-    -- Combat lockdown message (shown instead of bars), centred in the body
+    -- Combat lockdown message (shown instead of bars), centered in the body
     -- under the header: the note's own 40-unit body, or the taller one sized
     -- for the mid-fight enemy panels.
     local msgArea = CreateFrame("Frame", nil, _ttFrame)
@@ -149,9 +149,9 @@ end
 
 -- One breakdown row (fill, icon, name and amount), built hidden; the caller
 -- places it.
-local function NewTTRow(hostFrame)
+local function NewTTRow(parent)
     local b = {}
-    b.row = CreateFrame("Frame", nil, hostFrame)
+    b.row = CreateFrame("Frame", nil, parent)
     b.row:SetHeight(TT_BAR_H)
     b.fill = CreateFrame("StatusBar", nil, b.row)
     b.fill:SetAllPoints()
@@ -207,7 +207,7 @@ local function HideTTTargets()
 end
 
 -- An Enemy Damage Taken attacker row (AggregateEnemyPlayers): spec icon or
--- class art, class coloured fill, name and amount. A secret name or amount
+-- class art, class colored fill, name and amount. A secret name or amount
 -- passes whole to the bar and text setters.
 local function PaintAttackerRow(b, profile, maxAmount, texFile, textureKey, numFmt)
     local specIcon = profile.specIcon
@@ -313,10 +313,10 @@ end
 
 -- A hidden bar: its fill draws nothing and is never snapped to the pixel
 -- grid, so its edge sits exactly where the value puts it.
-local function NewGateBar(hostFrame)
-    local gate = CreateFrame("StatusBar", nil, hostFrame)
+local function NewGateBar(parent)
+    local gate = CreateFrame("StatusBar", nil, parent)
     gate:EnableMouse(false)
-    gate:SetAllPoints(hostFrame)
+    gate:SetAllPoints(parent)
     gate:SetStatusBarTexture("Interface\\Buttons\\WHITE8x8")
     local fillTex = gate:GetStatusBarTexture()
     fillTex:SetVertexColor(0, 0, 0, 0)
@@ -328,8 +328,8 @@ local function NewGateBar(hostFrame)
     return gate, fillTex
 end
 
-local function NewGateClip(hostFrame)
-    local clip = CreateFrame("Frame", nil, hostFrame)
+local function NewGateClip(parent)
+    local clip = CreateFrame("Frame", nil, parent)
     clip:SetClipsChildren(true)
     clip:EnableMouse(false)
     return clip
@@ -392,7 +392,7 @@ local function ShowGatePanel(group, isShown)
     group.clipA:SetShown(isShown)
 end
 
--- The tooltip's own background colour, opaque, so a panel covers the note.
+-- The tooltip's own background color, opaque, so a panel covers the note.
 local function TooltipBgRGB()
     if BlizzardSkinBordersAvailable() and CUI.GetTooltipBg then
         local red, green, blue = CUI.GetTooltipBg()
@@ -440,13 +440,13 @@ local function GatedEnemyPreview(barFrame, curSession, curSessionID, ApplyTTHead
                     HangGatePanel(group)
                     group.bg:SetColorTexture(bgR, bgG, bgB, 1)
                     local maxAmount = players[1].total
-                    local rowList = group.rows
-                    for ri = 1, math.max(num, #rowList) do
-                        local b = rowList[ri]
+                    local rows = group.rows
+                    for ri = 1, math.max(num, #rows) do
+                        local b = rows[ri]
                         if ri <= num then
                             if not b then
                                 b = NewTTRow(group.body)
-                                rowList[ri] = b
+                                rows[ri] = b
                             end
                             b.row:ClearAllPoints()
                             b.row:SetPoint("TOPLEFT", group.body, "TOPLEFT", 0, -((ri - 1) * tipStride))

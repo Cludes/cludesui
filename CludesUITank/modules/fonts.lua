@@ -68,7 +68,7 @@ function mod.FontFlags()
     return "OUTLINE"
 end
 
--- Per-element text colour, stored as {r, g, b}.
+-- Per-element text color, stored as {r, g, b}.
 function mod.FontColor(key)
     local stored = mod.DB()[key]
     local default = mod.K.FONT_COLOR_DEFAULTS[key] or { 1, 1, 1 }

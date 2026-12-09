@@ -191,7 +191,7 @@ function TrackerNS.RefreshStateDriver() SyncTrackerShown() end
 -------------------------------------------------------------------------------
 --  The background: our own frame under UIParent, on the tracker's bounds.
 --  Never a child of ObjectiveTrackerFrame, which keeps us off its secure
---  tree. Colour and alpha from bgR/G/B/Alpha; a 1px accent line on top.
+--  tree. Color and alpha from bgR/G/B/Alpha; a 1px accent line on top.
 -------------------------------------------------------------------------------
 -- Anchors f's top-left and top-right to the tracker's top (see BackgroundTop).
 local function PinTop(frame, anchor, side)
@@ -223,7 +223,7 @@ local function MakeBackground()
     return background
 end
 
--- The top line: one physical pixel tall, in the accent colour.
+-- The top line: one physical pixel tall, in the accent color.
 local function PaintTopLine()
     local line = background and background._divider
     if not line then return end
@@ -424,7 +424,7 @@ function TrackerNS.InitVisibility()
     TrackerNS.ApplyForceOnScreen()
     HookShow()
 
-    -- The top line follows the UI accent colour (not under the stock styles,
+    -- The top line follows the UI accent color (not under the stock styles,
     -- which have no background).
     if not TrackerNS.Blizz() and CUI and CUI.RegAccent then
         CUI.RegAccent({ type = "callback", fn = PaintTopLine })

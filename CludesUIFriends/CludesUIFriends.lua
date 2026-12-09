@@ -182,12 +182,12 @@ local function SkinRaidTabButton(button)
         button:SetBackdropColor(0.025, 0.035, 0.045, 0.92)
         button:SetBackdropBorderColor(1, 1, 1, 0.4)
     end
-    local textValue = button:GetFontString()
-    if textValue then
-        textValue:SetFont(fontFile, 9, "")
-        textValue:SetTextColor(1, 1, 1, 0.5)
-        textValue:ClearAllPoints()
-        textValue:SetPoint("CENTER", button, "CENTER", 0, 0)
+    local text = button:GetFontString()
+    if text then
+        text:SetFont(fontFile, 9, "")
+        text:SetTextColor(1, 1, 1, 0.5)
+        text:ClearAllPoints()
+        text:SetPoint("CENTER", button, "CENTER", 0, 0)
     end
     button:HookScript("OnEnter", function()
         local red, green, blue, a1, a2 = 1, 1, 1, 0.7, 0.6
@@ -195,7 +195,7 @@ local function SkinRaidTabButton(button)
             red, green, blue = ACC.r, ACC.g, ACC.b
             a1, a2 = 1, 0.8
         end
-        if textValue then textValue:SetTextColor(red, green, blue, a1) end
+        if text then text:SetTextColor(red, green, blue, a1) end
         if button.SetBackdropBorderColor then button:SetBackdropBorderColor(red, green, blue, a2) end
     end)
     button:HookScript("OnLeave", function()
@@ -204,7 +204,7 @@ local function SkinRaidTabButton(button)
             red, green, blue = ACC.r, ACC.g, ACC.b
             a1, a2 = 0.7, 0.5
         end
-        if textValue then textValue:SetTextColor(red, green, blue, a1) end
+        if text then text:SetTextColor(red, green, blue, a1) end
         if button.SetBackdropBorderColor then button:SetBackdropBorderColor(red, green, blue, a2) end
     end)
 end
@@ -228,12 +228,12 @@ local function SkinCheckbox(checkbox)
         local regionFrame = regions[i]
         if regionFrame and regionFrame:IsObjectType("Texture") then regionFrame:SetTexture("") end
     end
-    local textValue = checkbox.Text
+    local text = checkbox.Text
         or checkbox.text
         or (checkbox.GetName and _G[checkbox:GetName() .. "Text"])
-    if textValue and textValue.SetFont then
-        textValue:SetFont(fontFile, 10, "")
-        textValue:SetTextColor(1, 1, 1, 0.8)
+    if text and text.SetFont then
+        text:SetFont(fontFile, 10, "")
+        text:SetTextColor(1, 1, 1, 0.8)
     end
 end
 
@@ -520,15 +520,15 @@ local function UpdateRaidTabButtonAccent()
             button = _G[name]
         end
         if button and GetFFD(button).btnSkinned then
-            local textValue = button:GetFontString()
+            local text = button:GetFontString()
             GetFFD(button).accent = useAccent
             if useAccent then
-                if textValue then textValue:SetTextColor(ACC.r, ACC.g, ACC.b, 0.7) end
+                if text then text:SetTextColor(ACC.r, ACC.g, ACC.b, 0.7) end
                 if button.SetBackdropBorderColor then
                     button:SetBackdropBorderColor(ACC.r, ACC.g, ACC.b, 0.5)
                 end
             else
-                if textValue then textValue:SetTextColor(1, 1, 1, 0.5) end
+                if text then text:SetTextColor(1, 1, 1, 0.5) end
                 if button.SetBackdropBorderColor then button:SetBackdropBorderColor(1, 1, 1, 0.4) end
             end
         end
@@ -740,12 +740,12 @@ local function UpdateNameColor(btnFrame, bnetAccount, wowInfo)
         local classColor = RAID_CLASS_COLORS[class]
         if classColor then nameLabel:SetTextColor(classColor.r, classColor.g, classColor.b) end
     elseif bnetAccount then
-        local textValue = nameLabel:GetText()
-        if not textValue then return end
+        local text = nameLabel:GetText()
+        if not text then return end
         local colorCode = _getClassColorCode(class)
         if not colorCode then return end
-        local colored = textValue:gsub("%((.-)%)", "(" .. colorCode .. "%1|r)")
-        if colored ~= textValue then nameLabel:SetText(colored) end
+        local colored = text:gsub("%((.-)%)", "(" .. colorCode .. "%1|r)")
+        if colored ~= text then nameLabel:SetText(colored) end
     end
 end
 
@@ -1135,11 +1135,11 @@ local function SkinOneScrollbar(scrollList, scrollBar)
         if ScrollExtent() >= 1 then return end
         local _, curY = GetCursorPosition()
         curY = curY / rail:GetEffectiveScale()
-        local topY = rail:GetTop() or 0
+        local top = rail:GetTop() or 0
         local trackH = rail:GetHeight()
         local thumbH = knob:GetHeight()
         if trackH <= thumbH then return end
-        local frac = (topY - curY - thumbH / 2) / (trackH - thumbH)
+        local frac = (top - curY - thumbH / 2) / (trackH - thumbH)
         frac = math.max(0, math.min(1, frac))
         scrollBar:SetScrollPercentage(frac)
         SyncThumb()
@@ -1172,12 +1172,12 @@ local function SkinBottomButton(button)
 
     Pix.CreateBorder(button, 1, 1, 1, 0.4, 1, "OVERLAY", 7)
 
-    local textValue = button:GetFontString()
-    if textValue then
-        textValue:SetFont(fontFile, 9, "")
-        textValue:SetTextColor(1, 1, 1, 0.5)
-        textValue:ClearAllPoints()
-        textValue:SetPoint("CENTER", button, "CENTER", 0, 0)
+    local text = button:GetFontString()
+    if text then
+        text:SetFont(fontFile, 9, "")
+        text:SetTextColor(1, 1, 1, 0.5)
+        text:ClearAllPoints()
+        text:SetPoint("CENTER", button, "CENTER", 0, 0)
     end
 
     button:HookScript("OnEnter", function()
@@ -1186,7 +1186,7 @@ local function SkinBottomButton(button)
             red, green, blue = ACC.r, ACC.g, ACC.b
             a1, a2 = 1, 0.8
         end
-        if textValue then textValue:SetTextColor(red, green, blue, a1) end
+        if text then text:SetTextColor(red, green, blue, a1) end
         if Pix.GetBorders(button) then Pix.SetBorderColor(button, red, green, blue, a2) end
     end)
     button:HookScript("OnLeave", function()
@@ -1195,7 +1195,7 @@ local function SkinBottomButton(button)
             red, green, blue = ACC.r, ACC.g, ACC.b
             a1, a2 = 0.7, 0.5
         end
-        if textValue then textValue:SetTextColor(red, green, blue, a1) end
+        if text then text:SetTextColor(red, green, blue, a1) end
         if Pix.GetBorders(button) then Pix.SetBorderColor(button, red, green, blue, a2) end
     end)
 end
@@ -1240,12 +1240,12 @@ local function UpdateBottomButtonAccent()
     -- Send Message: text plus a border overlay skinned outside SkinBottomButton.
     local messageBtn = _G.FriendsFrameSendMessageButton
     if messageBtn then
-        local textValue = messageBtn:GetFontString()
-        if textValue then
+        local text = messageBtn:GetFontString()
+        if text then
             if useAccent then
-                textValue:SetTextColor(ACC.r, ACC.g, ACC.b, 0.7)
+                text:SetTextColor(ACC.r, ACC.g, ACC.b, 0.7)
             else
-                textValue:SetTextColor(1, 1, 1, 0.5)
+                text:SetTextColor(1, 1, 1, 0.5)
             end
         end
     end
@@ -1431,8 +1431,8 @@ local function PaintFriendsChrome()
     )
 
     -- Close glyph: the house close atlas inline in our own FontString.
-    local callback = frameData.closeBtn
-    local cooldown = callback and FFD[callback]
+    local closeBtn = frameData.closeBtn
+    local cooldown = closeBtn and FFD[closeBtn]
     if cooldown and cooldown.x then
         cooldown.idleA = shellFrame and 0.75 or 0.5
         cooldown.hoverA = shellFrame and 1 or 0.9
@@ -1440,7 +1440,7 @@ local function PaintFriendsChrome()
         cooldown.x:SetTextColor(1, 1, 1, 1)
         cooldown.x:SetAlpha(cooldown.idleA)
         cooldown.x:ClearAllPoints()
-        cooldown.x:SetPoint("CENTER", callback, "CENTER", -2, shellFrame and 0 or -3)
+        cooldown.x:SetPoint("CENTER", closeBtn, "CENTER", -2, shellFrame and 0 or -3)
     end
 end
 
@@ -1875,7 +1875,7 @@ local function SkinFriendsFrame()
         if copyBackdrop then copyBackdrop:Hide() end
     end
 
-    local function ShowCopyPopup(textValue, anchorBtn)
+    local function ShowCopyPopup(text, anchorBtn)
         if not copyDialog then
             copyBackdrop = CreateFrame("Button", nil, UIParent)
             copyBackdrop:SetFrameStrata("DIALOG")
@@ -1944,7 +1944,7 @@ local function SkinFriendsFrame()
             end)
             copyDialog._eb = editField
         end
-        copyDialog._eb:SetText(textValue)
+        copyDialog._eb:SetText(text)
         copyDialog:ClearAllPoints()
         copyDialog:SetPoint("BOTTOM", anchorBtn, "TOP", 0, 8)
         copyBackdrop:SetAlpha(0)
@@ -2026,8 +2026,8 @@ local function SkinFriendsFrame()
         for i = 1, #childList do
             local st = childList[i]
             if st and st:IsObjectType("Button") then
-                local textValue = st:GetFontString()
-                local name = textValue and textValue:GetText() or ("Tab " .. i)
+                local text = st:GetFontString()
+                local name = text and text:GetText() or ("Tab " .. i)
                 blizSubTabs[#blizSubTabs + 1] = { blizTab = st, name = name }
             end
         end
@@ -2744,9 +2744,9 @@ local function SkinFriendsFrame()
             end
 
             for i = 1, 4 do
-                local colour = _G["WhoFrameColumnHeader" .. i]
-                if colour then
-                    hooksecurefunc(colour, "SetPoint", function(self)
+                local header = _G["WhoFrameColumnHeader" .. i]
+                if header then
+                    hooksecurefunc(header, "SetPoint", function(self)
                         if GetFFD(self).adjusting then return end
                         GetFFD(self).adjusting = true
                         local firstPoint, relTo, p2, posX, posY = self:GetPoint(1)
@@ -2771,25 +2771,25 @@ local function SkinFriendsFrame()
             end
 
             for i = 1, 4 do
-                local colour = _G["WhoFrameColumnHeader" .. i]
-                if colour then
-                    StripArt(colour)
-                    local textValue = colour:GetFontString()
-                    if textValue then
-                        textValue:SetFont(fontFile, 10, "")
-                        textValue:SetTextColor(1, 1, 1, 0.5)
+                local header = _G["WhoFrameColumnHeader" .. i]
+                if header then
+                    StripArt(header)
+                    local text = header:GetFontString()
+                    if text then
+                        text:SetFont(fontFile, 10, "")
+                        text:SetTextColor(1, 1, 1, 0.5)
                     end
-                    colour:SetClipsChildren(true)
-                    local hlTex = colour:CreateTexture(nil, "HIGHLIGHT")
+                    header:SetClipsChildren(true)
+                    local hlTex = header:CreateTexture(nil, "HIGHLIGHT")
                     local nextCol = _G["WhoFrameColumnHeader" .. (i + 1)]
                     if nextCol then
-                        hlTex:SetPoint("TOPLEFT", colour, "TOPLEFT", 0, 0)
+                        hlTex:SetPoint("TOPLEFT", header, "TOPLEFT", 0, 0)
                         hlTex:SetPoint("BOTTOMRIGHT", nextCol, "BOTTOMLEFT", 0, 0)
                     else
                         local whoInset3 = _G.WhoFrameListInset
                         if whoInset3 then
-                            hlTex:SetPoint("TOPLEFT", colour, "TOPLEFT", 0, 0)
-                            hlTex:SetPoint("BOTTOM", colour, "BOTTOM", 0, 0)
+                            hlTex:SetPoint("TOPLEFT", header, "TOPLEFT", 0, 0)
+                            hlTex:SetPoint("BOTTOM", header, "BOTTOM", 0, 0)
                             hlTex:SetPoint("RIGHT", whoInset3, "RIGHT", 0, 0)
                         else
                             hlTex:SetAllPoints()
@@ -2798,12 +2798,12 @@ local function SkinFriendsFrame()
                     hlTex:SetColorTexture(1, 1, 1, 0.1)
                     hlTex:SetBlendMode("ADD")
                     if i > 1 then
-                        local div = colour:CreateTexture(nil, "OVERLAY", nil, 7)
+                        local div = header:CreateTexture(nil, "OVERLAY", nil, 7)
                         Pix.DisablePixelSnap(div)
                         div:SetWidth(Pix.mult or 1)
                         div:SetColorTexture(1, 1, 1, 0.1)
-                        div:SetPoint("TOPLEFT", colour, "TOPLEFT", 0, -2)
-                        div:SetPoint("BOTTOMLEFT", colour, "BOTTOMLEFT", 0, 2)
+                        div:SetPoint("TOPLEFT", header, "TOPLEFT", 0, -2)
+                        div:SetPoint("BOTTOMLEFT", header, "BOTTOMLEFT", 0, 2)
                     end
                 end
             end
@@ -3008,13 +3008,13 @@ local function SkinFriendsFrame()
         for _, button in ipairs({ addBtn, messageBtn }) do
             if button then
                 StripArt(button)
-                local textValue = button:GetFontString()
-                if textValue then
-                    textValue:SetFont(btnFont, 9, "")
+                local text = button:GetFontString()
+                if text then
+                    text:SetFont(btnFont, 9, "")
                     if button == messageBtn and btnAccent then
-                        textValue:SetTextColor(ACC.r, ACC.g, ACC.b, 0.7)
+                        text:SetTextColor(ACC.r, ACC.g, ACC.b, 0.7)
                     else
-                        textValue:SetTextColor(1, 1, 1, 0.5)
+                        text:SetTextColor(1, 1, 1, 0.5)
                     end
                 end
             end
@@ -3335,7 +3335,7 @@ end
 -- the real profile once and latched for the session (a profile switch prompts
 -- for a reload instead). Both stock styles mean the same to the tiles -- there
 -- is no vanilla version of this list -- so they keep Blizzard's own list and
--- cards and add only the CludesUI decoration (class icon, class-coloured
+-- cards and add only the CludesUI decoration (class icon, class-colored
 -- name, region mark). The legacy-skin switch above reads it too.
 function mod.FR_Style()
     local val = mod._frStyle

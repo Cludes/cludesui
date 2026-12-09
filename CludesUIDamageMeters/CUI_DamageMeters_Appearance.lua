@@ -100,7 +100,7 @@ function mod.DMPaintValueGradient(barFrame, window, source, index)
         end
     end
     t = math.max(0, math.min(1, t)) * 2
-    -- Painted only when the colour moves; the row's other colour passes clear
+    -- Painted only when the color moves; the row's other color passes clear
     -- the memo (a full rebuild, the pinned row's hand-back).
     if barFrame._gradT == t then return end
     barFrame._gradT = t
@@ -265,26 +265,26 @@ local function PlaceRow(owner)
         end
         local texture = owner.iconLine
         CUI.PlaceBorderDividerV(texture, fillTex, false, false, key, step, px, es)
-        local topY, bottom = 0, 0
+        local top, bottom = 0, 0
         -- Pinned rows have a separate rail; the scrolling row trims shorten their divider.
         if owner.style.bars and owner.slot > 0 then
-            if owner.slot > 1 then topY = math.max(0, thick / 32 - gap / 2) end
+            if owner.slot > 1 then top = math.max(0, thick / 32 - gap / 2) end
             bottom = math.max(0, thick * 3 / 32 - gap / 2)
         end
-        topY = Pix.SnapForES(topY, es)
+        top = Pix.SnapForES(top, es)
         if owner.slot > 0 and (owner.slot ~= 1 or owner.pinTop) then
-            topY = topY - Pix.perfect / es
+            top = top - Pix.perfect / es
         elseif owner.slot == -1 then
-            topY = topY + Pix.perfect / es
+            top = top + Pix.perfect / es
         end
         bottom = Pix.SnapForES(bottom, es)
         if owner.joinBottom then bottom = bottom - Pix.perfect / es end
         if owner.slot == 0 then bottom = bottom + Pix.perfect / es end
-        if topY + bottom >= hgt then
+        if top + bottom >= hgt then
             texture:Hide()
         else
             local lead = Pix.SnapForES(thick * 2 / CUI.GetBorderCompanion(key, "sepSize"), es)
-            texture:SetPoint("TOPLEFT", fillTex, "TOPLEFT", -lead, -topY)
+            texture:SetPoint("TOPLEFT", fillTex, "TOPLEFT", -lead, -top)
             texture:SetPoint("BOTTOMLEFT", fillTex, "BOTTOMLEFT", -lead, bottom)
         end
         texture:SetVertexColor(red, green, blue, a)

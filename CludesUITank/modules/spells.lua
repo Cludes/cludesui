@@ -493,9 +493,9 @@ end
 function mod.SpellData.CustomAlerts(saved)
     local entries = {}
     for key, alert in pairs(saved.spellAlerts or {}) do
-        local ident = tonumber(key)
-        if ident and type(alert) == "table" and not mod.SpellData.IsPreset(ident) then
-            entries[#entries + 1] = { id = ident, key = key, alert = alert }
+        local spellID = tonumber(key)
+        if spellID and type(alert) == "table" and not mod.SpellData.IsPreset(spellID) then
+            entries[#entries + 1] = { id = spellID, key = key, alert = alert }
         end
     end
     table.sort(entries, function(lhs, rhs) return lhs.id < rhs.id end)

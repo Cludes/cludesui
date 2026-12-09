@@ -77,10 +77,10 @@ end
 
 -- Four edge textures around `parent`, used for the stack highlight on both the
 -- live AuraButtons and the test-mode preview icons.
-function mod.CreateEdges(hostFrame, thickness)
+function mod.CreateEdges(parent, thickness)
     local edges = {}
     local function edge(point1, point2, width, height)
-        local tex = hostFrame:CreateTexture(nil, "OVERLAY")
+        local tex = parent:CreateTexture(nil, "OVERLAY")
         tex:SetPoint(point1)
         tex:SetPoint(point2)
         if width then tex:SetWidth(width) end
@@ -108,10 +108,10 @@ end
 -- The candidateFilters for the debuff row. A fresh table each call: the
 -- engine keeps what it is given.
 function mod.DebuffCandidateFilters()
-    local ident = mod.DB().debuffFilter
+    local filter = mod.DB().debuffFilter
     local mode = K.DEBUFF_FILTER_MODES[1]
     for _, m in ipairs(K.DEBUFF_FILTER_MODES) do
-        if m.id == ident then
+        if m.id == filter then
             mode = m
             break
         end
@@ -226,7 +226,7 @@ local function ApplyButtonSettings(button)
         regions.banner:Hide()
     end
 
-    -- Border coloured by debuff type. The engine tints and shows the texture
+    -- Border colored by debuff type. The engine tints and shows the texture
     -- for magic, curse, disease, poison and bleed effects and hides it for
     -- anything else, which leaves the plain dark edge underneath.
     local styles = Enum and Enum.CustomAuraButtonDispelTypeTextureStyle
@@ -249,7 +249,7 @@ local function ApplyButtonSettings(button)
 
     button:SetHideTooltipInCombat(saved.hideTooltipsInCombat and true or false)
 
-    -- Above-icon timer. The engine formats and colours this, which is what
+    -- Above-icon timer. The engine formats and colors this, which is what
     -- replaces the old per-frame OnUpdate that read expirationTime.
     if cdAbove then
         if not regions.timer then regions.timer = button:CreateFontString(nil, "OVERLAY") end
@@ -302,7 +302,7 @@ mod.StyleAuraButton = StyleAuraButton
 -- ── Container construction ────────────────────────────────────────────────
 -- AuraContainers cannot be created in combat, so this only runs from the
 -- addon's out-of-combat init path.
-local function CreateContainer(hostFrame, iconSize, growHorizontal)
+local function CreateContainer(parent, iconSize, growHorizontal)
     -- DisableUntrustedLayoutScriptsTemplate opts the container into the same
     -- forbidden layout aspect AddAuraGroup applies anyway, so its own resizing
     -- does not fight anything anchored around it.
@@ -310,13 +310,13 @@ local function CreateContainer(hostFrame, iconSize, growHorizontal)
         CreateFrame,
         "AuraContainer",
         nil,
-        hostFrame,
+        parent,
         "CustomAuraContainerTemplate, DisableUntrustedLayoutScriptsTemplate"
     )
     if not success or not boxHolder then
         -- Fall back to the bare template in case the layout template is absent.
         success, boxHolder =
-            pcall(CreateFrame, "AuraContainer", nil, hostFrame, "CustomAuraContainerTemplate")
+            pcall(CreateFrame, "AuraContainer", nil, parent, "CustomAuraContainerTemplate")
     end
     if not success or not boxHolder then return nil end
 
@@ -575,7 +575,7 @@ function mod.RefreshAuraContainerLayout(widget)
             elementWidth = iconSize,
             elementHeight = iconSize,
         })
-        -- Re-centre the row on the health bar at the new icon size.
+        -- Re-center the row on the health bar at the new icon size.
         if not InCombatLockdown() and widget.health then
             widget.defensiveContainer:ClearAllPoints()
             widget.defensiveContainer:SetPoint(

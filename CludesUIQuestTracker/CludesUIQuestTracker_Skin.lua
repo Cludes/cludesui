@@ -29,10 +29,10 @@ local _skinned = setmetatable({}, { __mode = "k" })
 
 -- Stock styles (Blizzard Style / Classic WoW UI), latched once in InitSkin.
 -- STOCK keeps Blizzard's own tracker art, fonts and POI icons: the skin passes
--- stand down and only the behaviour (visibility, click sinks, click-anywhere
+-- stand down and only the behavior (visibility, click sinks, click-anywhere
 -- headers, QoL) runs. Both stock styles draw the tracker the same way
 -- (Blizzard's header bars included); CLASSIC only keeps its gold header
--- colour for any remaining GetHeaderRGB reader.
+-- color for any remaining GetHeaderRGB reader.
 local STOCK, CLASSIC = false, false
 
 -- Blizzard's native quest POI icons instead of our classified icons: the
@@ -473,11 +473,11 @@ local function SkinHeader(headerFrame, knownCollapsed)
         end
 
         if not STOCK then
-            local textValue = headerFrame.Text
-            if textValue then
+            local text = headerFrame.Text
+            if text then
                 local red, green, blue = GetHeaderRGB()
-                textValue:SetTextColor(red, green, blue)
-                StyleHeaderFS(textValue)
+                text:SetTextColor(red, green, blue)
+                StyleHeaderFS(text)
             end
 
             -- Catch any other FontString regions on the header (subtitle, count text).
@@ -783,11 +783,11 @@ do
     scrollFrame:RegisterEvent("SUPER_TRACKING_CHANGED")
     scrollFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
     scrollFrame:SetScript("OnEvent", function(_, event)
-        -- The cached ID only colours our focus highlight, which the stock
+        -- The cached ID only colors our focus highlight, which the stock
         -- styles never paint.
         if not STOCK and C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID then
-            local ident = C_SuperTrack.GetSuperTrackedQuestID()
-            _superTrackedID = (ident and ident ~= 0) and ident or nil
+            local questID = C_SuperTrack.GetSuperTrackedQuestID()
+            _superTrackedID = (questID and questID ~= 0) and questID or nil
         end
         -- Super-tracking assigns a fresh POI button to the block.
         -- Defer one frame so Blizzard's assignment lands first. Nothing to
@@ -834,10 +834,10 @@ end
 -- update, so the color comes back once the focus moves on.
 local IS_FOREVER = CUI.IS_FOREVER
 local function StripTitleColorCodes(fontStr)
-    local textValue = fontStr:GetText()
-    if not textValue or issecretvalue(textValue) or not textValue:find("|c", 1, true) then return end
-    local plain = textValue:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[^:]*:", ""):gsub("|r", "")
-    if plain ~= textValue then fontStr:SetText(plain) end
+    local text = fontStr:GetText()
+    if not text or issecretvalue(text) or not text:find("|c", 1, true) then return end
+    local plain = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[^:]*:", ""):gsub("|r", "")
+    if plain ~= text then fontStr:SetText(plain) end
 end
 
 -- Title Difficulty Colors (WoW Forever; the Colors section's toggle) is the
@@ -1724,9 +1724,9 @@ function TrackerNS.InitSkin()
     -- ResumeQTEvents from re-registering what is dropped here.
     if STOCK and TrackerNS._eventFrames then
         local ci = TrackerNS._classifyFrameIdx
-        local castFrame = ci and TrackerNS._eventFrames[ci]
-        if castFrame then
-            castFrame:UnregisterAllEvents()
+        local eventFrame = ci and TrackerNS._eventFrames[ci]
+        if eventFrame then
+            eventFrame:UnregisterAllEvents()
             TrackerNS._eventRegistrations[ci] = {}
         end
         local si = TrackerNS._superTrackFrameIdx

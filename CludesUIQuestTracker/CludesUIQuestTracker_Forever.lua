@@ -6,7 +6,7 @@ if not CUI.IS_FOREVER then return end
 --
 --  Sorting, filters and zone auto-track (behind the Experimental Quest Tools
 --  switch on Blizzard's tracker; always available on ours), objective
---  progress colours, completion sounds and party progress messages. None of
+--  progress colors, completion sounds and party progress messages. None of
 --  it exists on retail: the file stops above, and the loader, skin and
 --  options reach it only through EQT fields that are nil there.
 -------------------------------------------------------------------------------
@@ -14,7 +14,7 @@ local _, mod = ...
 local TrackerNS = mod.EQT
 local Cfg = TrackerNS.Cfg
 
--- The progress colour stops: the defaults, the paint's fallbacks and the
+-- The progress color stops: the defaults, the paint's fallbacks and the
 -- options' swatches all read this.
 local OBJ_STOPS = {
     Start = { 1.0, 0.4, 0.4 },
@@ -45,7 +45,7 @@ do
     trackerCfg.soundObjective = "none"
     trackerCfg.soundQuest = "none"
     trackerCfg.announceProgress = false
-    -- Objective line colours (CludesUI style only).
+    -- Objective line colors (CludesUI style only).
     trackerCfg.objProgressColor = false
     trackerCfg.objDimCompleted = false
     trackerCfg.objDimAlpha = 45
@@ -843,11 +843,11 @@ function TrackerNS.ApplyQuestProgress()
 end
 
 -------------------------------------------------------------------------------
---  Objective line colours (CludesUI style; the skin paints): a progress
+--  Objective line colors (CludesUI style; the skin paints): a progress
 --  gradient over the three stops and/or dimmed finished lines. Blizzard
---  recolours a line only when its colour style changes, so ours holds
+--  recolors a line only when its color style changes, so ours holds
 --  between passes. Each line is stamped with what it was painted from (its
---  text, Blizzard's colour style, the settings), and only a line whose stamp
+--  text, Blizzard's color style, the settings), and only a line whose stamp
 --  moved is painted again: an unchanged block costs no objective lookup.
 -------------------------------------------------------------------------------
 local painted = setmetatable({}, { __mode = "k" })
@@ -900,7 +900,7 @@ local function ProgressRGB(frame)
 end
 TrackerNS.ProgressRGB = ProgressRGB
 
--- Back to Blizzard's colour.
+-- Back to Blizzard's color.
 local function Restore(text)
     local style = text.colorStyle
     if style then text:SetTextColor(style.r, style.g, style.b, 1) end
@@ -916,7 +916,7 @@ local function Stale(text, gen)
 end
 
 -- Whether the skin should hand blocks over: a mode is on, or lines still
--- carry our colour.
+-- carry our color.
 function TrackerNS.ObjColorsWanted()
     return Cfg("objProgressColor") or Cfg("objDimCompleted") or next(painted) ~= nil
 end
@@ -936,7 +936,7 @@ function TrackerNS.ColorObjectiveLines(questBlock)
     end
     local gen = Generation()
     -- Anything to do? An objective line whose stamp moved, or a non-objective
-    -- line still carrying our colour.
+    -- line still carrying our color.
     local stale = false
     for key, line in pairs(lines) do
         local text = line.Text
@@ -962,7 +962,7 @@ function TrackerNS.ColorObjectiveLines(questBlock)
                     red, green, blue = style.r, style.g, style.b
                 end
                 if gradient then
-                    -- Finished lines take the End colour, not Blizzard's grey.
+                    -- Finished lines take the End color, not Blizzard's gray.
                     if o.finished then
                         red, green, blue = ProgressRGB(1)
                     elseif type(o.numRequired) == "number" and o.numRequired > 0 then

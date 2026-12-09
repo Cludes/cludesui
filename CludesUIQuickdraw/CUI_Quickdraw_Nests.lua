@@ -33,7 +33,7 @@ local ParentHoles, RunReach = Inner.ParentHoles, Inner.RunReach
 --  fixed 2D arrangement is far easier to build muscle memory against than a
 --  position along a line.
 --
---  Rows are centred individually, so a short final row sits under the middle of
+--  Rows are centered individually, so a short final row sits under the middle of
 --  the one above it instead of hanging off the left edge.
 -------------------------------------------------------------------------------
 
@@ -80,7 +80,7 @@ local NEST_DIM_SCALE = 0.7
 local FAN_CANCEL_REACH = 2.25
 
 -- Columns for a grid the user has not pinned. Near-square, because the whole
--- point of a grid is to shorten the WORST pointer travel, and that is minimised
+-- point of a grid is to shorten the WORST pointer travel, and that is minimized
 -- when the two axes are balanced: nine entries want 3x3, not 4 + 4 + 1.
 --
 -- The remainder check is the one refinement on ceil(sqrt). A final row holding a
@@ -125,12 +125,12 @@ function PaletteView:GridDims(shownOverride)
     return cols, ceil(isShown / cols)
 end
 
--- Centre-relative position of slot i, in the frame's own units.
-function PaletteView:GridBase(index, cols, rowList, pitch, shownOverride)
+-- Center-relative position of slot i, in the frame's own units.
+function PaletteView:GridBase(index, cols, rows, pitch, shownOverride)
     local region = floor((index - 1) / cols)
     local c = (index - 1) % cols
     local inRow = min(cols, (shownOverride or self.shownCount) - region * cols)
-    return (c - (inRow - 1) * 0.5) * pitch, -(region - (rowList - 1) * 0.5) * pitch
+    return (c - (inRow - 1) * 0.5) * pitch, -(region - (rows - 1) * 0.5) * pitch
 end
 
 -------------------------------------------------------------------------------
@@ -142,7 +142,7 @@ end
 --  run in ANY direction -- along it, across it, back over the parent -- and you
 --  are out of it, because you are outside its boxes. Boxes are also what let a
 --  nest sit over ground the block is using, which the styles below need and a
---  nearest-centre rule could never allow.
+--  nearest-center rule could never allow.
 --
 --  Boxes are tested in cell order and the FIRST hit wins, so two that overlap
 --  still have exactly one answer. The drawing and the snippet walk them in the
@@ -254,7 +254,7 @@ local function PerimeterStep(ta, HX, HY, Radius, pitch)
 end
 
 -- The parameter of the point on that same band NEAREST (px, py): PerimeterPoint
--- read backwards. A lane centres its run here, which is what puts a nest
+-- read backwards. A lane centers its run here, which is what puts a nest
 -- opposite the entry that opens it however that entry sits in the block.
 --
 -- Worked out per side and per corner arc rather than by walking the path: a
@@ -267,9 +267,9 @@ end
 -- rather than the awkward one. The band stands
 -- the same distance off every edge, so a CORNER cell is exactly as far from
 -- both of the edges that meet there: two ADJACENT sides tie, and the answer is
--- the corner between them -- a run centred there wraps its L around it. Two
+-- the corner between them -- a run centered there wraps its L around it. Two
 -- OPPOSITE sides tie for a cell on the block's own middle line, and all four
--- tie for a cell dead centre, where there is no lean to read at all and the
+-- tie for a cell dead center, where there is no lean to read at all and the
 -- run belongs on the middle of the positive edge.
 --
 -- axisOnly keeps a degenerate one-row or one-column block breaking out ACROSS
@@ -277,11 +277,11 @@ end
 -- projection altogether rather than merely losing a tie-break.
 local function PerimeterNearest(px, py, HX, HY, Radius, positive, axisOnly)
     local sx, sy, arc, L = PerimeterSpan(HX, HY, Radius)
-    -- Where the corner arcs are centred, and so also the corners of the region
+    -- Where the corner arcs are centered, and so also the corners of the region
     -- in which some straight side is the nearest part of the path at all.
     local cx, cy = HX - Radius, HY - Radius
 
-    -- Diagonally past one of those centres no straight side can answer, and the
+    -- Diagonally past one of those centers no straight side can answer, and the
     -- nearest point is on that corner's own arc, at the angle the offset points
     -- in. Nothing inside a block ever lands here -- the band stands off further
     -- than it turns -- but an inverse that held only where the caller happens to
@@ -304,7 +304,7 @@ local function PerimeterNearest(px, py, HX, HY, Radius, positive, axisOnly)
     local far = L * 2
     local acrossX = (not axisOnly) or axisOnly == "X"
     local acrossY = (not axisOnly) or axisOnly == "Y"
-    local skinData = {
+    local edges = {
         acrossX and (HY - py) or far,
         acrossY and (HX - px) or far,
         acrossX and (py + HY) or far,
@@ -326,10 +326,10 @@ local function PerimeterNearest(px, py, HX, HY, Radius, positive, axisOnly)
     -- Exact wherever it decides anything -- every cell of a row stands the same
     -- distance off the edge it is on -- but compared with a tolerance anyway,
     -- the two distances arriving by different arithmetic.
-    local best = min(skinData[1], skinData[2], skinData[3], skinData[4])
+    local best = min(edges[1], edges[2], edges[3], edges[4])
     local tie = {}
     for si = 1, 4 do
-        tie[si] = (skinData[si] - best) <= 1e-4
+        tie[si] = (edges[si] - best) <= 1e-4
     end
 
     if tie[1] and tie[2] and tie[3] and tie[4] then
@@ -360,13 +360,13 @@ function PaletteView:NestMetrics(isShown)
     local pitch = self:Pitch()
     local base = profile.iconSize or 40
     local k = (base > 0) and (iconSize / base) or 1
-    local cols, rowList = self:GridDims(isShown)
+    local cols, rows = self:GridDims(isShown)
 
     local m = {
         icon = iconSize,
         pitch = pitch,
         cols = cols,
-        rows = rowList,
+        rows = rows,
         band = max(0, profile.nestBand or NEST_BAND_DEFAULT) * k,
         gap = (profile.fanGap or 10) * k,
         -- FIXED true -- nests break out above/right wherever the sides tie
@@ -380,7 +380,7 @@ function PaletteView:NestMetrics(isShown)
         style = (profile.gridNestStyle == "HALO") and "HALO" or "PERIMETER",
     }
     m.halfX = (cols - 1) * 0.5 * pitch
-    m.halfY = (rowList - 1) * 0.5 * pitch
+    m.halfY = (rows - 1) * 0.5 * pitch
     -- Nested entries are drawn smaller than the palette's own, so a nest reads
     -- as subordinate to the entry it hangs off rather than as a second block of
     -- equals.
@@ -399,9 +399,9 @@ function PaletteView:NestMetrics(isShown)
     m.bandExtra = max(0, (profile.nestBand or NEST_BAND_DEFAULT) - NEST_BAND_DEFAULT) * k
     -- A strip has no interior to displace and no corner to wrap, so the styles
     -- that rearrange a block have nothing to rearrange: it is always a small
-    -- block of its own, centred on the parent and broken out perpendicular to
+    -- block of its own, centered on the parent and broken out perpendicular to
     -- the strip, whatever gridNestStyle asks for.
-    if cols <= 1 or rowList <= 1 then m.style = "STRIP" end
+    if cols <= 1 or rows <= 1 then m.style = "STRIP" end
     return m
 end
 
@@ -411,7 +411,7 @@ local function RunBox(posX, posY, axis, along, across)
     return { x = posX, y = posY, hw = across * 0.5, hh = along * 0.5 }
 end
 
--- (A) A halo hugging the block's own perimeter: one run of children, centred on
+-- (A) A halo hugging the block's own perimeter: one run of children, centered on
 -- the point of that perimeter NEAREST the entry they hang off, wrapping the
 -- corners when the run is long. A parent on the middle of an edge is served by
 -- the stretch of lane just outside it, a parent in the middle of the block by
@@ -427,7 +427,7 @@ function PaletteView:PerimeterNest(claims, isShown, m)
     -- Snug against the block, which is the whole read of this style: the
     -- children's inner edges stand one gap outside the block's own outer edge,
     -- so the lane looks like a halo ON the grid rather than a second block of
-    -- entries floating off it. Nest Distance is honoured as clearance BEYOND
+    -- entries floating off it. Nest Distance is honored as clearance BEYOND
     -- that, so a user who wants the children held further out can still say so.
     local clear = m.gap + m.bandExtra
     local standoff = m.icon * 0.5 + clear + m.childIcon * 0.5
@@ -468,7 +468,7 @@ function PaletteView:PerimeterNest(claims, isShown, m)
         -- on how tightly that run ends up packed, which is not known until its
         -- cells are placed below.
         -- Along the lane, a caption is drawn at CHILD pitch rather than at the
-        -- pitch the palette's own entries get, so two neighbouring captions
+        -- pitch the palette's own entries get, so two neighboring captions
         -- overlap long before their icons do. Unlabelled, like every other
         -- style's nest.
         claim.label = false
@@ -489,7 +489,7 @@ function PaletteView:PerimeterNest(claims, isShown, m)
     -- ever open, and only one is ever armed, so two runs overlapping on the lane
     -- is not an ambiguity -- the cursor can only be inside the armed claim's
     -- cells, and the unarmed one is neither drawn nor answerable. Sharing the
-    -- lane out between the claims instead left two nests in neighbouring cells
+    -- lane out between the claims instead left two nests in neighboring cells
     -- with three quarters of a pitch each, which collapses cols to one or two
     -- and stacks the run outward into rows: the user asked for a run round the
     -- block and got a cluster hanging off the entry.
@@ -515,7 +515,7 @@ function PaletteView:PerimeterNest(claims, isShown, m)
             walked, room = walked + step, room + 1
         end
         local cols = room
-        -- One row of parameters per row of cells, each row centred on t0 the
+        -- One row of parameters per row of cells, each row centered on t0 the
         -- way the even spacing was: walked once from a guessed start to learn
         -- the path length it really spends, then again from the start that
         -- puts half of that either side of t0.
@@ -576,7 +576,7 @@ function PaletteView:PerimeterNest(claims, isShown, m)
         for ja = 1, claim.n - 1 do
             for jb = ja + 1, claim.n do
                 local pa, pb = claim.cells[ja], claim.cells[jb]
-                -- Square icons drawn on the cell centres, so a pair clears as
+                -- Square icons drawn on the cell centers, so a pair clears as
                 -- soon as ONE axis separates them by a whole icon.
                 local sep = max(abs(pa.x - pb.x), abs(pa.y - pb.y))
                 if sep < tight then tight = sep end
@@ -608,12 +608,12 @@ function PaletteView:PerimeterNest(claims, isShown, m)
 end
 
 -- (B) The eight positions around the parent's own cell, the block behind them
--- faded and shrunk. The neighbours keep their centres -- the halo is drawn tight
+-- faded and shrunk. The neighbors keep their centers -- the halo is drawn tight
 -- enough that they stay outside it -- so what they lose is the ground a pointer
 -- could have approached them across, not the entries themselves.
 function PaletteView:HaloNest(claims, isShown, m)
     -- Three boxes across must stay inside one pitch either side, or a
-    -- neighbouring entry's own centre would fall inside the halo and become
+    -- neighboring entry's own center would fall inside the halo and become
     -- unselectable while the halo is up. That caps the ring at two thirds of a
     -- pitch, and the ring is pushed right out to it: the parent icon sits in the
     -- middle at full size and a ring any tighter has its children touching it.
@@ -630,7 +630,7 @@ function PaletteView:HaloNest(claims, isShown, m)
         -- caption to move to and it keeps the placement it would have had.
         claim.icon, claim.dim = iconTex, true
         -- The parent draws back to leave the ring somewhere to be. It keeps its
-        -- full colour, unlike the rest of the block: it is what the ring is
+        -- full color, unlike the rest of the block: it is what the ring is
         -- about, and dimming it would leave nothing saying which entry opened.
         claim.parentScale = 0.6
         -- Eight captions around one icon are eight captions on top of each
@@ -638,11 +638,11 @@ function PaletteView:HaloNest(claims, isShown, m)
         claim.label = false
         claim.cells = {}
         for jdx = 1, min(claim.n, #HALO_DIRS) do
-            local skinData = HALO_DIRS[jdx]
+            local dir = HALO_DIRS[jdx]
             claim.cells[jdx] =
-                { x = bx + skinData[1] * hp, y = by + skinData[2] * hp, hw = hp * 0.5, hh = hp * 0.5 }
+                { x = bx + dir[1] * hp, y = by + dir[2] * hp, hw = hp * 0.5, hh = hp * 0.5 }
         end
-        -- The centre is left to the parent, which fires nothing: a pointer that
+        -- The center is left to the parent, which fires nothing: a pointer that
         -- comes to rest back on the entry it opened does nothing, rather than
         -- picking whichever child happened to be nearest.
         claim.n = #claim.cells
@@ -650,7 +650,7 @@ function PaletteView:HaloNest(claims, isShown, m)
     return claims
 end
 
--- (C) A single row or column's nest: a small block of its own, centred on the
+-- (C) A single row or column's nest: a small block of its own, centered on the
 -- parent's own place along the strip and broken out perpendicular to it. A
 -- strip has only the one line every parent already sits on, so there is no
 -- interior for PERIMETER's lane to run around -- the crowding that style
@@ -688,7 +688,7 @@ function PaletteView:StripCellNest(claims, isShown, m)
         -- plain distance rather than a distance around a wrap -- but the
         -- answer it feeds into cols is the same one: a crowded nest gives up
         -- columns and grows another row instead of colliding with its
-        -- neighbour.
+        -- neighbor.
         local room = math.huge
         for jdx = 1, #claims do
             if jdx ~= index then room = min(room, abs(claims[jdx].t0 - claim.t0) * 0.5) end
@@ -702,12 +702,12 @@ function PaletteView:StripCellNest(claims, isShown, m)
             local cc = (jdx - 1) % ccols
             local row = min(ccols, claim.n - cr * ccols)
             local a = (cc - (row - 1) * 0.5) * m.childPitch
-            local skinData = result + cr * m.childPitch
+            local pos = result + cr * m.childPitch
             local posX, posY
             if axis == "X" then
-                posX, posY = claim._bx + a, claim._by + sign * skinData
+                posX, posY = claim._bx + a, claim._by + sign * pos
             else
-                posX, posY = claim._bx + sign * skinData, claim._by + a
+                posX, posY = claim._bx + sign * pos, claim._by + a
             end
             claim.cells[jdx] = { x = posX, y = posY, hw = m.childPitch * 0.5, hh = m.childPitch * 0.5 }
         end
@@ -720,7 +720,7 @@ end
 -- across the strip from there -- the same perpendicular row a pointer-steered
 -- strip gets, at the one place this layout can put it.
 --
--- Every nest is built at that same centre; the drawing and the hit tests
+-- Every nest is built at that same center; the drawing and the hit tests
 -- shift a claim's cells to its parent's own fold offset when the hover
 -- channel is on. Nothing is lost by it: only one nest is ever live -- the
 -- wheel's entry's under wheel-only steering, the ARMED claim's under the
@@ -742,7 +742,7 @@ function PaletteView:StripNest(claims, isShown)
         claim.icon = m.childIcon
         claim.axis, claim.sign = axis, sign
         -- Unlabelled, like the strip's own entries: at strip spacing the
-        -- captions of neighbouring icons collide, and a nest is drawn at the
+        -- captions of neighboring icons collide, and a nest is drawn at the
         -- same spacing or tighter.
         claim.label = false
         claim.cells = {}
@@ -794,7 +794,7 @@ function PaletteView:CellChildGeom(claims, isShown)
     -- every side, so there is no one direction to run a corridor in, and the
     -- old single bounding box (parent cell plus every ring position) is
     -- already close enough to the true shape that a second rect buys
-    -- nothing: the neighbour centres HaloNest leaves clear of the ring stay
+    -- nothing: the neighbor centers HaloNest leaves clear of the ring stay
     -- clear of this box too. Every other style hangs its nest off ONE side
     -- of the parent, so a box across the two would swallow whatever plain
     -- ground of the block lies between them -- the dim-never-backs-out
@@ -803,7 +803,7 @@ function PaletteView:CellChildGeom(claims, isShown)
     -- connecting them, so standing on the block's own ground either side of
     -- that corridor is standing outside the nest. Those also get the
     -- overshoot grace (see GraceBox); the halo's box does NOT, because it
-    -- already reaches to just short of its neighbours' centres and a grace on
+    -- already reaches to just short of its neighbors' centers and a grace on
     -- top of that would swallow one, leaving that entry unselectable while
     -- the ring is up.
     --

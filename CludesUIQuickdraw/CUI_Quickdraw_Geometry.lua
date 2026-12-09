@@ -64,7 +64,7 @@ end
 --
 -- As WIDE as the wider of the parent cell or the nest box, not one child
 -- cell: a natural diagonal reach from the parent toward the nest's own
--- centre drifts outside a one-cell-wide band long before it arrives, and
+-- center drifts outside a one-cell-wide band long before it arrives, and
 -- once LeaveSnippet's true-shape test actually runs (see EnsureGates) that
 -- reads as having left the claim -- the nest vanishing mid-reach. minWidth
 -- is only a floor, for the degenerate case of a single-cell nest whose box
@@ -131,7 +131,7 @@ local function RunReach(parentBox, run) return NestBBox({ run, parentBox }) end
 -- side of the block it lies on. ALONG the run the grace applies both ways --
 -- either end of a run is more run, or empty screen. ACROSS it, only OUTWARD:
 -- inward is the block itself, and for a lane hugging it that is a plain entry's
--- own centre less than half an icon away, which a region reaching over would
+-- own center less than half an icon away, which a region reaching over would
 -- leave unselectable while the nest was up. A nest set a whole band out has the
 -- room to spare either way, and nothing wants the inward half of it.
 local function GraceBox(box, grace, axis, sign)
@@ -145,7 +145,7 @@ local function GraceBox(box, grace, axis, sign)
     return box
 end
 
--- The carve below works in edges; everything else here works in centre and
+-- The carve below works in edges; everything else here works in center and
 -- half-extent.
 local function EdgesOf(b) return b.x - b.hw, b.x + b.hw, b.y - b.hh, b.y + b.hh end
 
@@ -211,7 +211,7 @@ local function CarveBox(result, b, hole, splitY)
 end
 
 -- A hole pulled back off this claim's OWN children, or nil when there is no
--- hole left worth punching. A child cell that stands over a neighbouring
+-- hole left worth punching. A child cell that stands over a neighboring
 -- claim's cell has to WIN there -- it is drawn there, and a hole under it would
 -- make it unselectable -- but a child that merely grazes the cell must not cost
 -- the whole hole: a lane hugs the block so closely that its cells reach back
@@ -220,7 +220,7 @@ end
 --
 -- Each pass gives away the one side a child has got LEAST far in through, which
 -- is the smallest concession that answers that child. What must survive it is
--- the neighbour's own CENTRE: that is where a cursor aimed at the neighbour's
+-- the neighbor's own CENTRE: that is where a cursor aimed at the neighbor's
 -- icon lands, and the hole exists so that landing there is outside this claim.
 local function ClipHole(hole, cells)
     local x0, x1, y0, y1 = EdgesOf(hole)
@@ -231,16 +231,16 @@ local function ClipHole(hole, cells)
         for jdx = 1, (cells and #cells or 0) do
             local qx0, qx1, qy0, qy1 = EdgesOf(cells[jdx])
             if qx1 > x0 and qx0 < x1 and qy1 > y0 and qy0 < y1 then
-                local skinData = min(qx1 - x0, x1 - qx0, qy1 - y0, y1 - qy0)
-                if not best or skinData < best then
-                    best, bx0, bx1, by0, by1 = skinData, qx1, qx0, qy1, qy0
+                local gap = min(qx1 - x0, x1 - qx0, qy1 - y0, y1 - qy0)
+                if not best or gap < best then
+                    best, bx0, bx1, by0, by1 = gap, qx1, qx0, qy1, qy0
                 end
             end
         end
         if not best then
             local hgt = EdgeBox(x0, x1, y0, y1)
-            -- The centre, with room around it: a hole clipped down to a line
-            -- through the neighbour's icon is not somewhere a hand can land.
+            -- The center, with room around it: a hole clipped down to a line
+            -- through the neighbor's icon is not somewhere a hand can land.
             if abs(hgt.x - hole.x) + CARVE_MIN <= hgt.hw and abs(hgt.y - hole.y) + CARVE_MIN <= hgt.hh then
                 return hgt
             end
@@ -272,8 +272,8 @@ end
 --
 -- The claim's OWN side only -- groups[1], the nearest one, which PerimeterNest
 -- has already sorted to the front -- not every side a long run wrapped onto. The
--- tail of a wrapped run reaches back past the parent's neighbours, and protecting
--- those directions too would leave a block whose neighbouring entries both nest
+-- tail of a wrapped run reaches back past the parent's neighbors, and protecting
+-- those directions too would leave a block whose neighboring entries both nest
 -- with no hole anywhere and no swap at all. Reaching a wrapped cell out past
 -- another claim's entry hands the claim over instead, which is the trade the carve
 -- is for; what must not happen is a nest with no way in.
@@ -346,7 +346,7 @@ do
     -- other is allowed to touch.
     --
     -- The tolerance is for the touch itself. Two edges that meet by construction
-    -- still arrive here through different arithmetic -- a centre and a half-extent
+    -- still arrive here through different arithmetic -- a center and a half-extent
     -- recovered from a pair of edges -- and a boundary this rests on cannot be left
     -- to land on the exact same float twice.
     --
@@ -426,15 +426,15 @@ end
 -- ONE allocator, read by the drawing, by the hit test and by the push onto the
 -- secure button. A second copy of any of this inside the snippet would drift
 -- from what the palette draws the first time an option moved -- the same reason
--- the grid's cell centres are pushed rather than re-derived.
+-- the grid's cell centers are pushed rather than re-derived.
 --
 -- How much of the arc a claim's children may spread along: up to
 -- arcChildMaxSpan, whatever its parent's own sector is worth. Child sectors
--- do NOT have to partition the plane against their neighbours: a claim
+-- do NOT have to partition the plane against their neighbors: a claim
 -- answers a release only while it is armed, and only the cursor's passing
 -- through that parent entry arms it, so ground two claims' children both
 -- cover is never ambiguous -- at most one of them is live. arcChildOverflow
--- decides whether the widening is allowed onto a neighbouring CLAIM's ground
+-- decides whether the widening is allowed onto a neighboring CLAIM's ground
 -- at all:
 --
 --   NONE      stop at the midpoint to the nearest other claim, so no two
@@ -513,7 +513,7 @@ function PaletteView:ChildGeom(isShown, slots)
     local total = #claims
 
     -- Angles for all of them before any of them is sized: a claim keeping clear
-    -- of its neighbours measures against the claim either side of it, and half
+    -- of its neighbors measures against the claim either side of it, and half
     -- of those sit later in the array.
     for index = 1, total do
         claims[index].angle = arcStart + (claims[index].parent - 1) * step
@@ -528,7 +528,7 @@ function PaletteView:ChildGeom(isShown, slots)
         local claim = claims[index]
         -- The whole cap by default. NONE stops at the midpoint with the nearest
         -- CLAIMANT either side, so two nests never share ground; a lone
-        -- claimant on a full circle has no neighbour to meet, and on an open
+        -- claimant on a full circle has no neighbor to meet, and on an open
         -- arc the ends are free space.
         local half = capHalf
         if keepClear and total > 1 then
@@ -560,17 +560,17 @@ function PaletteView:ChildGeom(isShown, slots)
         -- that makes it, which is the same trade the old radius clamp made
         -- except it no longer drifts the children away from the arc to make
         -- it.
-        local rowList, placed, ri = {}, 0, 0
+        local rows, placed, ri = {}, 0, 0
         while placed < claim.n and ri < MAX_CHILD_ROWS do
             local rr = inner + ri * childPitch
             -- The arc length one child pitch buys at this ring's radius, in
             -- radians -- further out, the same angle spans more distance, so
-            -- fewer degrees are needed to keep neighbours a pitch apart.
+            -- fewer degrees are needed to keep neighbors a pitch apart.
             local angStep = childPitch / rr
             local capacity = (ri == MAX_CHILD_ROWS - 1) and (claim.n - placed)
                 or max(1, floor((half * 2) / angStep + 1e-6) + 1)
             local m = min(claim.n - placed, capacity)
-            rowList[#rowList + 1] = {
+            rows[#rows + 1] = {
                 radius = rr,
                 step = angStep,
                 n = m,
@@ -584,15 +584,15 @@ function PaletteView:ChildGeom(isShown, slots)
         -- the further ring's children are the nearer ones underfoot. The
         -- first ring's inner edge is c.band, the parent/child hand-off
         -- already computed above; the last ring has no outer edge at all.
-        rowList[1].lo = claim.band
-        for region = 2, #rowList do
-            local mid = (rowList[region - 1].radius + rowList[region].radius) * 0.5
-            rowList[region - 1].hi, rowList[region].lo = mid, mid
+        rows[1].lo = claim.band
+        for region = 2, #rows do
+            local mid = (rows[region - 1].radius + rows[region].radius) * 0.5
+            rows[region - 1].hi, rows[region].lo = mid, mid
         end
-        claim.rows = rowList
+        claim.rows = rows
         -- The outermost ring's radius, so Layout can size the frame to hold
         -- every ring rather than just the first.
-        claim.radius = rowList[#rowList].radius
+        claim.radius = rows[#rows].radius
 
         -- The ground the DISARM test keeps this claim armed on, in two pieces
         -- (LeaveSnippet, ANGULAR branch). Neither is the release's own per-ring
@@ -622,25 +622,25 @@ function PaletteView:ChildGeom(isShown, slots)
         -- entry ring -- a nest spread 44 degrees either side of a 30-degree
         -- entry is crossed at 11 to 25 degrees while still inside the ring's
         -- own radius -- and that ground answers to no ring and no icon box.
-        -- The beam is a half-icon wide at the palette's centre and opens at
+        -- The beam is a half-icon wide at the palette's center and opens at
         -- the parent's own sector angle, which is what keeps it clear of the
         -- NEIGHBOURING entries' icons: the room between the beam's edge and a
-        -- neighbour's centre works out to radius * tan(step / 2) - icon / 2,
-        -- i.e. the beam misses the neighbour exactly when the two entries'
+        -- neighbor's center works out to radius * tan(step / 2) - icon / 2,
+        -- i.e. the beam misses the neighbor exactly when the two entries'
         -- icons do not overlap in the first place. That clearance is what lets
-        -- a neighbouring claim take over -- gliding onto its entry leaves this
+        -- a neighboring claim take over -- gliding onto its entry leaves this
         -- ground, which disarms, which puts its parent gate back up.
         local wide, coarsest = 0, 0
-        for region = 1, #rowList do
-            wide = max(wide, rowList[region].n * rowList[region].step * 0.5)
-            coarsest = max(coarsest, rowList[region].step)
+        for region = 1, #rows do
+            wide = max(wide, rows[region].n * rows[region].step * 0.5)
+            coarsest = max(coarsest, rows[region].step)
         end
         claim.ground = {
             -- Radial projection onto the parent's own axis, not plain
             -- distance: the beam is measured along and across that axis.
             ax = sin(claim.angle),
             ay = cos(claim.angle),
-            -- Inward of the icon's inner face is a retreat toward the centre,
+            -- Inward of the icon's inner face is a retreat toward the center,
             -- and disarming there is what hands the other claims their gates
             -- back.
             lo = radius - iconSize * 0.5,
@@ -649,7 +649,7 @@ function PaletteView:ChildGeom(isShown, slots)
             -- there is to work with: a nest spread wider than its parent's
             -- sector is reached by a line that crosses its NEIGHBOURS' icons,
             -- so some of that ground has to answer to the armed claim or the
-            -- reach breaks -- while a neighbouring entry's own CENTRE sits at
+            -- reach breaks -- while a neighboring entry's own CENTRE sits at
             -- the ring itself and so is always outside the wedge, whatever the
             -- step. That is what a handoff needs: gliding onto another claim's
             -- entry leaves this ground, which disarms, which puts that claim's
@@ -687,7 +687,7 @@ function PaletteView:ChildGeom(isShown, slots)
 
         -- The corridor's break-out direction is whichever screen axis the
         -- parent's own radial position leans further along -- an
-        -- approximation of "straight out from the centre", which is all a
+        -- approximation of "straight out from the center", which is all a
         -- rect can ever be for a wedge.
         local axis, sign
         if abs(px) >= abs(py) then
@@ -709,9 +709,9 @@ end
 -- radius to a ring, but lands on this same row.start/row.step to turn the
 -- local index it finds back into the child it belongs to.
 function PaletteView:ChildRingPos(cfg, jdx)
-    local rowList = cfg.rows
-    for region = 1, #rowList do
-        local row = rowList[region]
+    local rows = cfg.rows
+    for region = 1, #rows do
+        local row = rows[region]
         if jdx <= row.n then return row.radius, row.start + (jdx - 1) * row.step end
         jdx = jdx - row.n
     end
@@ -750,12 +750,12 @@ function PaletteView:IsPointerLayout() return self:IsGrid() or self:IsHoverFan()
 -------------------------------------------------------------------------------
 --  Fan layout
 --
---  A coverflow strip: the selected entry sits at the centre at full size, and
---  its neighbours shrink and fade by a fixed per-step ratio. Selection is
---  whatever is centred, so there is no hit test at all -- the mouse wheel
---  scrubs the strip and the centre is the answer.
+--  A coverflow strip: the selected entry sits at the center at full size, and
+--  its neighbors shrink and fade by a fixed per-step ratio. Selection is
+--  whatever is centered, so there is no hit test at all -- the mouse wheel
+--  scrubs the strip and the center is the answer.
 --
---  Distance from the centre is the INTEGRAL of the scale curve plus a constant
+--  Distance from the center is the INTEGRAL of the scale curve plus a constant
 --  gap rather than a sum of discrete steps. Two reasons: the spacing then
 --  derives from the sizes it separates, so the strip tapers instead of leaving
 --  shrunken icons floating in dead space; and it stays defined for fractional
@@ -798,12 +798,12 @@ mod.FalloffRatios = function(paletteIndex) return FalloffRatios(PA(paletteIndex)
 -- The identity past one full step is what keeps the settled drawing untouched:
 -- an entry a whole step out is still decay ^ 1, two steps decay ^ 2, a grid
 -- diagonal decay ^ sqrt 2. Only the half-step band between an entry's edge and
--- its neighbour's centre is redrawn, at twice the rate, and the strip -- whose
+-- its neighbor's center is redrawn, at twice the rate, and the strip -- whose
 -- entries come to rest at whole steps -- never leaves the identity at all.
 --
 -- Fed ONE AXIS AT A TIME on the grid, then combined: flattening the 2D distance
 -- instead would leave the corners of a cell outside the flat disc, still
--- breathing, and would pull the diagonal neighbour in off sqrt 2.
+-- breathing, and would pull the diagonal neighbor in off sqrt 2.
 local function FalloffK(key)
     if key <= 0.5 then return 0 end
     if key >= 1 then return key end
@@ -825,13 +825,13 @@ local function FanOffset(scale, size, gap, decay, minScale)
     return size * (1 - minScale) / lnd + gap * knee + (size * minScale + gap) * (scale - knee)
 end
 
--- Half-length of the editor's strip: centre to the outer edge of the last
+-- Half-length of the editor's strip: center to the outer edge of the last
 -- entry, at the editor's own floors. Exported so the options preview can fit a
 -- strip to the panel without duplicating any of the constants above.
 --
 -- HALF the count, from the full count the caller counted: the strip is cyclic,
 -- and ApplyFanGeometry folds every offset into [-shown/2, shown/2], so the
--- entry drawn farthest from the centre is half the palette out and not the
+-- entry drawn farthest from the center is half the palette out and not the
 -- whole of it. Measured over the whole count the strip was fitted to about
 -- twice its own drawn length -- the preview shrank its icons to half what the
 -- panel had room for.
@@ -841,7 +841,7 @@ function mod.FanReach(total, iconSize, gap, decay)
         + iconSize * (SelectedZoom() - 1) * 0.5
 end
 
--- Position every widget from self.fanVisual, the CONTINUOUS centre. Called
+-- Position every widget from self.fanVisual, the CONTINUOUS center. Called
 -- from Layout and from every animation step; it never repaints icons, so it is
 -- cheap enough to run each frame while the strip settles.
 function PaletteView:ApplyFanGeometry()
@@ -861,7 +861,7 @@ function PaletteView:ApplyFanGeometry()
         minA = max(minA, FAN_EDIT_MIN_ALPHA)
     end
     local horiz = self:FanHoriz()
-    -- The editor windows exactly like play now: it draws the centre plus
+    -- The editor windows exactly like play now: it draws the center plus
     -- fanVisible each side and the wheel scrolls the rest into view, so what
     -- the preview shows is what a hold shows.
     local window = profile.fanVisible or 2
@@ -874,13 +874,13 @@ function PaletteView:ApplyFanGeometry()
     local crossOff = self._fanCrossOff or 0
 
     -- Half the width the selected entry gains, added to every offset past the
-    -- centre so magnifying it cannot close the gaps under its neighbours. A
+    -- center so magnifying it cannot close the gaps under its neighbors. A
     -- CONSTANT, applied whichever entry is selected: making it follow the
     -- selection would reflow the whole strip on every step.
     --
     -- Ramped in over the first step rather than switched on the moment k leaves
     -- 0 -- see the offset below. The strip settles onto its entry CONTINUOUSLY,
-    -- so a term that appeared the instant k was nonzero held the centre entry a
+    -- so a term that appeared the instant k was nonzero held the center entry a
     -- few pixels out for the whole slide and then dropped it back as k reached
     -- exactly 0: the whole strip came to rest and the middle icon twitched a
     -- moment later, against the direction of travel. At every integer k the
@@ -893,10 +893,10 @@ function PaletteView:ApplyFanGeometry()
         local wid = self.widgets[index]
         -- Shortest cyclic path, so wrapping past the end slides forward
         -- instead of rewinding the whole strip.
-        local skinData = (index - center) % isShown
-        if skinData > half then skinData = skinData - isShown end
+        local offset = (index - center) % isShown
+        if offset > half then offset = offset - isShown end
 
-        local key = abs(skinData)
+        local key = abs(offset)
         -- The strip FLOWS at its ends instead of popping: an entry keeps
         -- drawing for one slot past the last settled one, its alpha fading
         -- to exactly zero at the first slot a settled strip hides -- alpha
@@ -913,7 +913,7 @@ function PaletteView:ApplyFanGeometry()
             local s = max(minS, decay ^ key)
             local off = FanOffset(key, iconSize, gap, decay, minS)
             off = off + extra * min(1, key)
-            if skinData < 0 then off = -off end
+            if offset < 0 then off = -off end
 
             wid:SetAlpha(min(1, edge) * max(minA, aDecay ^ key))
             -- Depth is size, not scale: SetPoint offsets are read in the

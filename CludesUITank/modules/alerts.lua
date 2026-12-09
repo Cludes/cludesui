@@ -69,14 +69,14 @@ local function CreateAlertFrame()
     alertFrame:SetFrameStrata("HIGH")
     alertFrame:SetClampedToScreen(true)
 
-    local textValue = alertFrame:CreateFontString(nil, "OVERLAY")
+    local text = alertFrame:CreateFontString(nil, "OVERLAY")
     local sz = (mod.DB and mod.DB().alertTextSize) or 22
-    textValue:SetFont(mod.FontPath(), sz, mod.FontFlags())
-    textValue:SetPoint("CENTER")
-    textValue:SetTextColor(1, 0.3, 0.3)
-    textValue:SetShadowOffset(2, -2)
-    textValue:SetShadowColor(0, 0, 0, 0.8)
-    alertFrame.text = textValue
+    text:SetFont(mod.FontPath(), sz, mod.FontFlags())
+    text:SetPoint("CENTER")
+    text:SetTextColor(1, 0.3, 0.3)
+    text:SetShadowOffset(2, -2)
+    text:SetShadowColor(0, 0, 0, 0.8)
+    alertFrame.text = text
     alertFrame:Hide()
 
     local saved = mod.DB and mod.DB() or {}
@@ -136,13 +136,13 @@ function mod.Alert:Anchor()
 end
 
 function mod.Alert:BannerText()
-    local textValue = (mod.DB and mod.DB() or {}).alertText
-    if type(textValue) ~= "string" or textValue == "" then return "TAUNT" end
-    return textValue
+    local text = (mod.DB and mod.DB() or {}).alertText
+    if type(text) ~= "string" or text == "" then return "TAUNT" end
+    return text
 end
 
-function mod.Alert:SetText(textValue)
-    mod.DB().alertText = textValue
+function mod.Alert:SetText(text)
+    mod.DB().alertText = text
     mod.RestyleAuraButtons()
 end
 
@@ -185,11 +185,11 @@ local function GetLSM()
 end
 
 -- Registered keys often carry UI escape codes (Northern Sky prefixes all of
--- its sounds with a colour), so "Interrupt" would never match the actual key
+-- its sounds with a color), so "Interrupt" would never match the actual key
 -- "|cFF4BAAC8Interrupt|r". Compare on the stripped, lowercased name instead.
-local function StripEscapes(textValue)
-    if type(textValue) ~= "string" then return "" end
-    return (textValue:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("^%s+", ""):gsub("%s+$", ""))
+local function StripEscapes(text)
+    if type(text) ~= "string" then return "" end
+    return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
 -- Returns a lowercased-name -> registered-key lookup, plus the display names
@@ -264,8 +264,8 @@ end
 
 function mod.Alert:ClearAuraSounds()
     if C_UnitAuras and C_UnitAuras.RemoveAuraSound then
-        for _, ident in ipairs(auraSoundIDs) do
-            pcall(C_UnitAuras.RemoveAuraSound, ident)
+        for _, spellID in ipairs(auraSoundIDs) do
+            pcall(C_UnitAuras.RemoveAuraSound, spellID)
         end
     end
     wipe(auraSoundIDs)
@@ -319,13 +319,13 @@ function mod.Alert:RegisterAuraSounds(unit)
 
     local attempted = 0
     for spellId, sa in pairs(saved.spellAlerts or {}) do
-        local ident = tonumber(spellId)
-        if ident and sa and sa.enabled then
+        local spellID = tonumber(spellId)
+        if spellID and sa and sa.enabled then
             for _, trigger in ipairs(triggers) do
                 -- A fresh table each call; the engine keeps what it is given.
                 local sound = {
                     unitToken = unit,
-                    spellID = ident,
+                    spellID = spellID,
                     outputChannel = channel,
                     soundFileID = saved.alertSoundFileID,
                     soundFileName = soundPath,
@@ -411,12 +411,12 @@ function mod.Alert:Check(unit)
     if not getBySpellID then return end
 
     local saved = mod.DB and mod.DB() or {}
-    local nowTime = GetTime()
+    local now = GetTime()
 
     for spellId, sa in pairs(saved.spellAlerts or {}) do
-        local ident = tonumber(spellId)
-        if ident and sa and sa.enabled and sa.threshold then
-            local success, aura = pcall(getBySpellID, unit, ident)
+        local spellID = tonumber(spellId)
+        if spellID and sa and sa.enabled and sa.threshold then
+            local success, aura = pcall(getBySpellID, unit, spellID)
             -- A boolean test on a non-boolean secret is permitted, so this is
             -- safe even when the engine hands back a secret table.
             if success and aura and mod.CanRead(aura) then
@@ -424,10 +424,10 @@ function mod.Alert:Check(unit)
                 if not mod.IsSecret(apps) then
                     local stacks = tonumber(apps) or 1
                     if stacks >= sa.threshold then
-                        local last = lastAlerted[ident] or 0
-                        if (nowTime - last) >= REPEAT_COOLDOWN then
-                            lastAlerted[ident] = nowTime
-                            FireAlert(SpellName(ident), stacks)
+                        local last = lastAlerted[spellID] or 0
+                        if (now - last) >= REPEAT_COOLDOWN then
+                            lastAlerted[spellID] = now
+                            FireAlert(SpellName(spellID), stacks)
                             return
                         end
                     end

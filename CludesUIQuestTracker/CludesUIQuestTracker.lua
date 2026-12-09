@@ -64,7 +64,7 @@ local DEFAULTS = {
             bgAlpha = 0.75,
             showTopLine = true,
 
-            -- Text colours: titles, completed objectives, the focused quest.
+            -- Text colors: titles, completed objectives, the focused quest.
             titleR = 1.000,
             titleG = 0.910,
             titleB = 0.471, -- FFE878
@@ -104,8 +104,8 @@ end
 
 -- The profile's quest tracker settings, if the database is ready.
 local function SavedSettings()
-    local skinData = Database()
-    return skinData and skinData.profile and skinData.profile.questTracker
+    local db = Database()
+    return db and db.profile and db.profile.questTracker
 end
 
 function EQT.DB()

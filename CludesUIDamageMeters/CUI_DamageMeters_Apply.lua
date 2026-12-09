@@ -57,7 +57,7 @@ mod.RefreshColors = function()
     for _, wid in ipairs(_windows) do
         wid._stickyClassCache = false
         wid._stickySpecCache = nil
-        -- The key bust re-seeds every populated row's colour memo (the full-rebuild pass).
+        -- The key bust re-seeds every populated row's color memo (the full-rebuild pass).
         wid._barCacheKey = nil
         wid.Refresh()
     end
@@ -128,7 +128,7 @@ mod.ApplyBackground = function()
             mod.DMPaintWindowBg(wid.sourceFrame._bg, red, green, blue, a, nil, conf.bgTexture)
         end
     end
-    -- Under Classic WoW UI the header tint is shaded from the window colour.
+    -- Under Classic WoW UI the header tint is shaded from the window color.
     if mod.DMClassic() then mod.ApplyHeader() end
 end
 
@@ -270,7 +270,7 @@ mod.ApplyIconColor = function()
     end
     for _, wid in ipairs(_windows) do
         for _, iconTex in ipairs(wid.hdrIcons) do
-            -- Stock-style art carries its own colours.
+            -- Stock-style art carries its own colors.
             if not iconTex._hdrArt then iconTex:SetVertexColor(red, green, blue, ICON_ALPHA) end
         end
     end

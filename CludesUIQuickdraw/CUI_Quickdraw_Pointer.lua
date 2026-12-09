@@ -106,7 +106,7 @@ end
 -- One animation step. The live view calls this from its open-palette
 -- OnUpdate OUTSIDE the steer skip: the grow-in and the sweep both keep
 -- moving under a cursor that is holding still.
-function PaletteView:AdvanceNeedle(nowTime)
+function PaletteView:AdvanceNeedle(now)
     local index = self._needleTarget
     local hub = self.hub
     local line = index and hub.needle
@@ -143,7 +143,7 @@ function PaletteView:AdvanceNeedle(nowTime)
     -- selection color -- lifted toward white for the streak, the same lift
     -- the armed border uses -- so the line and the entry it lands on agree.
     local red, green, blue = SelectColor(self:P())
-    local t = (nowTime - (self._needleT0 or nowTime)) / 0.25
+    local t = (now - (self._needleT0 or now)) / 0.25
     if t > 1 then t = 1 end
     local ease = 1 - (1 - t) * (1 - t)
     line:SetStartPoint("CENTER", self.frame, sx, sy)
@@ -156,7 +156,7 @@ function PaletteView:AdvanceNeedle(nowTime)
         -- Streak: a 1.5s cycle, the first 56% of it sweeping (the rest is
         -- pause), smooth ease-in-out motion overshooting to twice the line so
         -- the tail chases the head off the far end.
-        local pulseAge = nowTime - self._needleT0 - 0.3
+        local pulseAge = now - self._needleT0 - 0.3
         local cycleT = (pulseAge % 1.5) / 1.5
         if cycleT <= 0.56 then
             local st = cycleT / 0.56
@@ -212,12 +212,12 @@ end
 --  with the same fade. Driven from the open palette's own OnUpdate, outside
 --  the steer skip; costs one table read per frame once landed. Steering,
 --  selection and the connector line all run live throughout -- the line even
---  tracks the moving icons, since it reads their centres per frame.
+--  tracks the moving icons, since it reads their centers per frame.
 -------------------------------------------------------------------------------
-function PaletteView:AdvanceSlam(nowTime)
+function PaletteView:AdvanceSlam(now)
     local t0 = self._slamT0
     if not t0 then return end
-    local t = (nowTime - t0) / 0.12
+    local t = (now - t0) / 0.12
     if t >= 1 then
         self._slamT0 = nil
         t = 1
@@ -258,7 +258,7 @@ function PaletteView:ArmMovementGate()
 end
 
 -- Where the cursor is in the arc's own terms: the angle clockwise from straight
--- up, and the distance from the centre, both in the frame's units. nil while the
+-- up, and the distance from the center, both in the frame's units. nil while the
 -- movement gate is still armed, or before the frame has been placed.
 --
 -- One copy, read by the hit test and by the falloff alike, so what the arc DRAWS
@@ -390,7 +390,7 @@ function PaletteView:AdvanceArc()
 
     local step, arcStart = self:ArcGeom(isShown)
     -- Inside the dead zone the cursor is not pointing anywhere yet: an angle
-    -- read a pixel from the centre swings wildly on the smallest movement, and
+    -- read a pixel from the center swings wildly on the smallest movement, and
     -- the ring would strobe under a hand that had barely left the middle. The
     -- palette is drawn evenly there, which is also what it opens as.
     local steer = theta and step > 0 and dist >= deadZone
@@ -404,9 +404,9 @@ function PaletteView:AdvanceArc()
             -- one step from it rather than a whole turn away. Flattened over
             -- the entry's own sector -- see FalloffK -- so the entry the cursor
             -- is on holds still while the cursor moves about inside it.
-            local skinData = (theta - (arcStart + (i - 1) * step)) % TWO_PI
-            if skinData > pi then skinData = TWO_PI - skinData end
-            local key = FalloffK(skinData / step)
+            local delta = (theta - (arcStart + (i - 1) * step)) % TWO_PI
+            if delta > pi then delta = TWO_PI - delta end
+            local key = FalloffK(delta / step)
             s = max(minS, decay ^ key)
             a = max(minA, aDecay ^ key)
         end

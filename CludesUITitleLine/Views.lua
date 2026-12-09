@@ -89,8 +89,8 @@ function Views.keys(panelFrame, context)
     panelFrame.scroll = nil
     if panelFrame.bar then panelFrame.bar:Hide() end
     local kit, wid = Kit(panelFrame), mod.UI.PANEL_W
-    local goals, rowList = mod.Targets(context.maps, context.myRuns, context.summary.tiers)
-    if #rowList == 0 then
+    local goals, rows = mod.Targets(context.maps, context.myRuns, context.summary.tiers)
+    if #rows == 0 then
         Put(
             panelFrame,
             "body",
@@ -127,7 +127,7 @@ function Views.keys(panelFrame, context)
 
     -- A level scale wide enough for every best and both lines.
     local lo, hi = math.huge, -math.huge
-    for _, r in ipairs(rowList) do
+    for _, r in ipairs(rows) do
         if r.played then
             lo, hi = math.min(lo, r.best), math.max(hi, r.best)
         end
@@ -139,8 +139,8 @@ function Views.keys(panelFrame, context)
     local X0, X1 = 230, wid - 90
     local function LX(level) return X0 + (level - lo) / (hi - lo) * (X1 - X0) end
 
-    local topY = posY
-    for _, r in ipairs(rowList) do
+    local top = posY
+    for _, r in ipairs(rows) do
         Put(panelFrame, "body", C.ink, 14, posY, C_ChallengeMode.GetMapUIInfo(r.map) or "?")
         Rect(kit.fill, panelFrame, X0, posY - 5, X1 - X0, 6, C.grid)
         if r.played then
@@ -163,7 +163,7 @@ function Views.keys(panelFrame, context)
 
     -- The title lines, through every row.
     for _, g in ipairs(goals) do
-        Rect(kit.line, panelFrame, LX(g.level) - 1, topY + 2, 2, topY - posY - 2, g.tier.color)
+        Rect(kit.line, panelFrame, LX(g.level) - 1, top + 2, 2, top - posY - 2, g.tier.color)
     end
 
     -- The level axis under the rows.
@@ -262,11 +262,11 @@ local function DrawGuild(panelFrame)
 end
 
 -- Move the list by `rows`, redrawing only if it actually moved.
-local function ScrollBy(panelFrame, rowList)
+local function ScrollBy(panelFrame, rows)
     local scroll = panelFrame.scroll
     if not scroll then return end
     local before = scroll.offset
-    scroll.offset = scroll.offset + rowList
+    scroll.offset = scroll.offset + rows
     Clamp(scroll)
     if scroll.offset ~= before then DrawGuild(panelFrame) end
 end
@@ -300,8 +300,8 @@ local function SetUpScrolling(panelFrame)
         self:SetScript("OnUpdate", function()
             local _, curY = GetCursorPosition()
             local moved = self.startY - curY / self:GetEffectiveScale()
-            local rowList = (#scroll.entries - scroll.capacity) * moved / self.travel
-            ScrollBy(panelFrame, math.floor(self.startOffset + rowList + 0.5) - scroll.offset)
+            local rows = (#scroll.entries - scroll.capacity) * moved / self.travel
+            ScrollBy(panelFrame, math.floor(self.startOffset + rows + 0.5) - scroll.offset)
         end)
     end)
     bar:SetScript("OnMouseUp", function(self)
@@ -350,9 +350,9 @@ local function SetUpCard(panelFrame)
     return cardFrame
 end
 
-local function Ago(at, nowTime)
+local function Ago(at, now)
     if not at then return nil end
-    return nowTime - at < 120 and "just now" or mod.DateText(at)
+    return now - at < 120 and "just now" or mod.DateText(at)
 end
 
 local function DrawCard(panelFrame)
@@ -363,9 +363,9 @@ local function DrawCard(panelFrame)
         p:Reset()
     end
     local context = panelFrame.cardCtx
-    local nowTime = time()
+    local now = time()
     local wid = mod.UI.PANEL_W - 28
-    local function textValue(font, c, posX, posY, s, right)
+    local function text(font, c, posX, posY, s, right)
         return ui.Text(
             kit.text,
             font,
@@ -379,25 +379,25 @@ local function DrawCard(panelFrame)
         )
     end
 
-    local name = textValue("title", mod.ClassColor(m.class), 14, -12, "")
+    local name = text("title", mod.ClassColor(m.class), 14, -12, "")
     name:SetText(m.name or "?")
 
     local payload, source = mod.Share.Keys(m.key)
     local asking = mod.Share.AskState(m.key)
     local sub
     if source == "shared" then
-        sub = ("%s rating, from their TitleLine %s"):format(mod.Fmt(m.score), Ago(payload.at, nowTime))
+        sub = ("%s rating, from their TitleLine %s"):format(mod.Fmt(m.score), Ago(payload.at, now))
         if (payload.count or 0) > 0 then sub = sub .. (", %d keys this season"):format(payload.count) end
     elseif source == "grouped" then
         sub = ("%s rating. Keys as of when you grouped, %s"):format(
             mod.Fmt(m.score),
-            Ago(payload.at, nowTime) or "earlier"
+            Ago(payload.at, now) or "earlier"
         )
     else
         sub = mod.Fmt(m.score) .. " rating"
     end
     if asking == "asking" then sub = sub .. ". Asking their TitleLine..." end
-    textValue("small", C.muted, 14, -36, sub)
+    text("small", C.muted, 14, -36, sub)
 
     if not payload then
         local why
@@ -419,35 +419,35 @@ local function DrawCard(panelFrame)
     for _, r in ipairs(payload.runs) do
         byMap[r.map] = r
     end
-    local rowList = {}
+    local rows = {}
     for _, map in ipairs(context.maps) do
-        rowList[#rowList + 1] = byMap[map] or { map = map }
+        rows[#rows + 1] = byMap[map] or { map = map }
     end
-    table.sort(rowList, function(lhs, rhs) return (lhs.level or 0) > (rhs.level or 0) end)
+    table.sort(rows, function(lhs, rhs) return (lhs.level or 0) > (rhs.level or 0) end)
 
     local NAME, BEST, SCORE, WHEN = 14, 300, 470, wid
     local posY = -66
-    textValue("tiny", C.muted, NAME, posY, "Dungeon")
-    textValue("tiny", C.muted, BEST, posY, "Best")
-    textValue("tiny", C.muted, SCORE, posY, "Score", true)
-    textValue("tiny", C.muted, WHEN, posY, "When", true)
+    text("tiny", C.muted, NAME, posY, "Dungeon")
+    text("tiny", C.muted, BEST, posY, "Best")
+    text("tiny", C.muted, SCORE, posY, "Score", true)
+    text("tiny", C.muted, WHEN, posY, "When", true)
     posY = posY - 20
-    for idx = 1, math.min(#rowList, CARD_ROWS) do
-        local r = rowList[idx]
-        textValue("body", C.ink, NAME, posY, C_ChallengeMode.GetMapUIInfo(r.map) or "?")
+    for idx = 1, math.min(#rows, CARD_ROWS) do
+        local r = rows[idx]
+        text("body", C.ink, NAME, posY, C_ChallengeMode.GetMapUIInfo(r.map) or "?")
         if r.level then
-            textValue(
+            text(
                 "body",
                 r.timed and C.ink2 or C.muted,
                 BEST,
                 posY,
                 ("+%d"):format(r.level) .. (r.timed and "" or " over time")
             )
-            textValue("body", C.ink2, SCORE, posY, mod.Fmt(r.score), true)
+            text("body", C.ink2, SCORE, posY, mod.Fmt(r.score), true)
             local when = r.day and mod.DateText(context.region.startsAt + r.day * mod.DAY) or "-"
-            textValue("body", C.muted, WHEN, posY, when, true)
+            text("body", C.muted, WHEN, posY, when, true)
         else
-            textValue("body", C.muted, BEST, posY, "not run")
+            text("body", C.muted, BEST, posY, "not run")
         end
         posY = posY - ROW_H
     end
@@ -516,7 +516,7 @@ function Views.guild(panelFrame, context)
         li = li + 1
     end
 
-    -- A roster refresh keeps your place; a fresh open centres on you.
+    -- A roster refresh keeps your place; a fresh open centers on you.
     local fresh = not panelFrame.scroll
     local st = panelFrame.scroll or { offset = 0 }
     panelFrame.scroll = st

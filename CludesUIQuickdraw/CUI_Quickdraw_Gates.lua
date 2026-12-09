@@ -49,7 +49,7 @@ local ARM_CLAIM = Inner.ARM_CLAIM
 --  time -- which is what both rules lean on:
 --
 --    Exclusive arming, in the BLOCK layouts.  While claim A is armed, every
---    OTHER claim's parent gate is hidden, so brushing past a neighbour's cell
+--    OTHER claim's parent gate is hidden, so brushing past a neighbor's cell
 --    cannot steal focus from A's own ground no matter how close the two sit.
 --    A hidden gate cannot receive
 --    OnEnter, so B stays unarmable until A's OnLeave test actually disarms it
@@ -57,7 +57,7 @@ local ARM_CLAIM = Inner.ARM_CLAIM
 --
 --    The ARC does the opposite and leaves them alight, because there the two
 --    grounds do not interleave: a claim's children sit radially outside the
---    entry ring, and its ground clears the neighbouring entries' own centres
+--    entry ring, and its ground clears the neighboring entries' own centers
 --    (see ChildGeom). What it cannot do is cover that ground with rects -- the
 --    ground is a wedge -- so a cursor that has left every rect of A while
 --    still on A's ground has nothing left to fire the leave test again, and
@@ -72,7 +72,7 @@ local ARM_CLAIM = Inner.ARM_CLAIM
 --    already inside it raises no OnEnter at all until the cursor leaves and
 --    comes back -- and both of the moments gates are shown are moments the
 --    cursor is very likely already on one. In cursor mode the palette opens
---    centred on the pointer, so a middle cell's gate is under it at every
+--    centered on the pointer, so a middle cell's gate is under it at every
 --    single press; and a disarm re-shows every parent gate, possibly beneath
 --    a cursor that has already arrived on another claim's entry. Left to the
 --    OnEnter edge alone, the nest was drawn and its children dead until the
@@ -161,7 +161,7 @@ do
     -- (see CorridorBox); this is what actually decides the ground. Two pieces, both
     -- sized by ChildGeom -- a BEAM out of the parent entry, and a WEDGE past the
     -- entry ring's outer edge -- and nothing at all inward of the icon's inner face,
-    -- where a retreat toward the centre has to disarm so the other claims get their
+    -- where a retreat toward the center has to disarm so the other claims get their
     -- parent gates back.
     --
     -- Neither piece is the release's own ring resolution, and both are supersets of
@@ -242,10 +242,10 @@ __CURSOR_OFFSET__
                 local armedNow = tonumber(btn:GetAttribute("eqdArmed"))
                 -- The armed claim keeps the cursor while it still holds it.
                 -- Claim grounds OVERLAP -- a wedge widens as it goes out, and
-                -- one claim's beam crosses its neighbour's wedge near the ring
+                -- one claim's beam crosses its neighbor's wedge near the ring
                 -- -- so a rule that just picked a holder would hand a reach for
-                -- a child over to whichever neighbour also covered that point.
-                -- Reaching past a nest's own icons pulled the neighbouring nest
+                -- a child over to whichever neighbor also covered that point.
+                -- Reaching past a nest's own icons pulled the neighboring nest
                 -- open on top of it.
                 local hold
                 if armedNow then
@@ -492,7 +492,7 @@ do
     -- SetMouseClickEnabled(false) alone was not enough. With it, a latched menu's
     -- mouse Select key did nothing for as long as any claim was armed: nested
     -- entries could not be picked at all, and the next top-level entry stayed dead
-    -- until a retreat through the centre disarmed and took the floor gate down with
+    -- until a retreat through the center disarmed and took the floor gate down with
     -- it. A keyboard Select key was unaffected throughout, which is what identified
     -- the gates as the thing in the way. (Confirmed in game, 2026-08-11.)
     --
@@ -614,7 +614,7 @@ do
             -- is the one with focus there, and a region gate is only ever the
             -- topmost alongside or beyond the cell. Wherever a region does not
             -- extend past the parent cell at all -- HALO skipping a ring
-            -- position a plain neighbour already occupies is the everyday case
+            -- position a plain neighbor already occupies is the everyday case
             -- of this -- leaving the parent cell in exactly that direction
             -- leaves NO gate underneath at all, and the topmost-wins focus
             -- model this depends on hands focus straight to nothing without
@@ -678,7 +678,7 @@ do
     -- no gate at all, which is the sticky reach. No region gates and no floor:
     -- the release only fires a child while the pointer is inside its cell, so a
     -- claim left armed costs a release nothing anywhere else.
-    local function LatticeSnippet(skinData)
+    local function LatticeSnippet(k)
         return (
             ([==[
         local btn = self:GetFrameRef("btn")
@@ -692,7 +692,7 @@ do
         local slot = ((t - 1 + (__D__)) % n) + 1
         btn:SetAttribute("eqdArmed",
             tonumber(btn:GetAttribute("eqdClaimAt" .. slot)))
-    ]==]):gsub("__D__", tostring(skinData))
+    ]==]):gsub("__D__", tostring(k))
         )
     end
 
@@ -704,13 +704,13 @@ do
         local pool = gatePools[index]
         if not pool or pool.lattice then return end
         pool.lattice = {}
-        for skinData = -MAX_LATTICE, MAX_LATTICE do
+        for k = -MAX_LATTICE, MAX_LATTICE do
             -- Named by 0-based position rather than by the signed offset, so the
             -- global name carries no minus sign; the frame REFS keep the signed
             -- offset, which is what the snippets loop.
             local g = CreateFrame(
                 "Frame",
-                "CUIQuickdrawButton" .. index .. "LGate" .. (skinData + MAX_LATTICE),
+                "CUIQuickdrawButton" .. index .. "LGate" .. (k + MAX_LATTICE),
                 UIParent,
                 "SecureHandlerEnterLeaveTemplate"
             )
@@ -724,9 +724,9 @@ do
             -- retains, per the sticky -- so there is no OnLeave body and the
             -- "_wrapentered" precondition the region gates work around never
             -- comes up.
-            SecureHandlerWrapScript(g, "OnEnter", EnsureSecureHeader(), LatticeSnippet(skinData))
-            SecureHandlerSetFrameRef(button, "lgate" .. skinData, g)
-            pool.lattice[skinData] = g
+            SecureHandlerWrapScript(g, "OnEnter", EnsureSecureHeader(), LatticeSnippet(k))
+            SecureHandlerSetFrameRef(button, "lgate" .. k, g)
+            pool.lattice[k] = g
         end
     end
 end

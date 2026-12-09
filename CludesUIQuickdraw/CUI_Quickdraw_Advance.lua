@@ -49,10 +49,10 @@ function PaletteView:AdvanceGrid(noPointer)
         minA = max(minA, FAN_EDIT_MIN_ALPHA)
     end
 
-    local cols, rowList = self:GridDims()
+    local cols, rows = self:GridDims()
     local widget = self.frame
 
-    -- Pointer offset from the grid's centre, or nil while the movement gate is
+    -- Pointer offset from the grid's center, or nil while the movement gate is
     -- still armed -- without it an entry is selected the instant the grid opens
     -- and "open and release" would fire instead of cancelling.
     local dx, dy
@@ -87,11 +87,11 @@ function PaletteView:AdvanceGrid(noPointer)
 
     -- Nearest of the palette's own, once the nests have declined. Past
     -- GRID_REACH cells from every one of them nothing is selected -- this
-    -- layout's cancel, and it has no dead zone, a grid's centre being an
+    -- layout's cancel, and it has no dead zone, a grid's center being an
     -- ordinary cell.
     if dx and not best then
         for index = 1, isShown do
-            local bx, by = self:GridBase(index, cols, rowList, pitch)
+            local bx, by = self:GridBase(index, cols, rows, pitch)
             local ox, oy = (dx - bx) / pitch, (dy - by) / pitch
             -- ^0.5, not sqrt: the snippet has no sqrt and must use the power
             -- form, and the two are not bit-identical in Lua 5.1. Matching them
@@ -115,7 +115,7 @@ function PaletteView:AdvanceGrid(noPointer)
 
     for index = 1, isShown do
         local wid = self.widgets[index]
-        local bx, by = self:GridBase(index, cols, rowList, pitch)
+        local bx, by = self:GridBase(index, cols, rows, pitch)
 
         -- Falloff is the 2D distance, in cells. A grid has no privileged axis,
         -- so projecting onto one -- as the strip does -- would make the zoom
@@ -132,7 +132,7 @@ function PaletteView:AdvanceGrid(noPointer)
             s = max(minS, decay ^ key)
             a = max(minA, aDecay ^ key)
         end
-        -- The entry a nest hangs off keeps its colour: it is what the nest is
+        -- The entry a nest hangs off keeps its color: it is what the nest is
         -- about, and dimming it would leave nothing on screen saying which entry
         -- was opened. It may still draw back to make room -- the halo needs the
         -- ground its parent would otherwise be standing on.
@@ -182,7 +182,7 @@ function PaletteView:AdvanceGrid(noPointer)
     self:SetSelection(best)
 end
 
--- Centre the strip on a slot with no animation. The options preview uses this
+-- Center the strip on a slot with no animation. The options preview uses this
 -- to follow the entry the user has clicked.
 function PaletteView:SetFanCenter(index)
     if not index or self.shownCount < 1 then return end
@@ -203,7 +203,7 @@ function PaletteView:FanHalfLength()
     local window = (profile and profile.fanVisible) or 2
     local minS = self.opts.interactive and FAN_EDIT_MIN_SCALE or ((profile and profile.fanMinScale) or 0.30)
     -- Plus the room ApplyFanGeometry leaves for the selected entry to grow into,
-    -- which every offset past the centre carries. Left out, the frame would be
+    -- which every offset past the center carries. Left out, the frame would be
     -- narrower than the strip drawn in it and the cancel box would sit inside
     -- the last entry rather than beyond it.
     return FanOffset(window, iconSize, (profile and profile.fanGap) or 10, (FalloffRatios(profile)), minS)
@@ -244,11 +244,11 @@ function PaletteView:FanSlotOffset(slot)
     local isShown = self.shownCount
     local target = self:StripTarget()
     if not slot or not target or isShown < 1 then return nil end
-    local skinData = (slot - target) % isShown
-    if skinData * 2 > isShown then skinData = skinData - isShown end
+    local offset = (slot - target) % isShown
+    if offset * 2 > isShown then offset = offset - isShown end
     local profile = self:P()
-    if abs(skinData) > ((profile and profile.fanVisible) or 2) + 0.5 then return nil end
-    return skinData
+    if abs(offset) > ((profile and profile.fanVisible) or 2) + 0.5 then return nil end
+    return offset
 end
 
 -- How far the pointer has been carried toward leaving the strip: 0 while it is
@@ -281,7 +281,7 @@ end
 -- Has the pointer been thrown clear of the strip?
 function PaletteView:FanCancelled() return self:FanCancelProgress() > 1 end
 
--- Advance the settle animation and publish the centred entry as the selection.
+-- Advance the settle animation and publish the centered entry as the selection.
 -- The LOGICAL index moves the instant the tick arrives; only the geometry is
 -- interpolated. A release mid-animation therefore always fires what the user
 -- last scrolled to, never whatever the strip happens to be sliding past.
@@ -361,8 +361,8 @@ function PaletteView:AdvanceFan(elapsed)
     -- sits under a stationary pointer, but it holds no selection of its own:
     -- pointing away from every icon deselects, and a release there cancels
     -- (the snippet runs this identical test, so drawn and fired agree).
-    -- Measured against the SETTLED strip -- fanTarget centred on the FRAME,
-    -- full pitch -- from the frame's own centre: the gate point in cursor
+    -- Measured against the SETTLED strip -- fanTarget centered on the FRAME,
+    -- full pitch -- from the frame's own center: the gate point in cursor
     -- mode, the pinned point in Fixed Position, so the test is against what
     -- is actually drawn in both.
     if not sel and target and self.fanTarget and mouseSel then
@@ -373,14 +373,14 @@ function PaletteView:AdvanceFan(elapsed)
             local along, across = mx2 / es2 - fx2, my2 / es2 - fy2
             -- NEGATED dy, not raw: a vertical strip runs DOWNWARD --
             -- ApplyFanGeometry draws positive offsets at -off -- so below
-            -- the centre is positive d. Raw dy read the strip mirrored.
+            -- the center is positive d. Raw dy read the strip mirrored.
             -- The snippet's hover test negates identically (drawn == fired).
             if not self:FanHoriz() then
                 along, across = -across, along
             end
             local _, iconSize = self:Geom()
             local pitch = iconSize + ((p2 and p2.fanGap) or 10)
-            local skinData = floor(along / pitch + 0.5)
+            local step = floor(along / pitch + 0.5)
             -- One window everywhere now -- the editor draws it too -- and
             -- the same number the snippet was pushed as eqdFanWin, so drawn
             -- and fired agree.
@@ -396,12 +396,12 @@ function PaletteView:AdvanceFan(elapsed)
             -- real icon and the -half slot is empty ground.
             if
                 abs(across) <= iconSize * 0.5
-                and abs(along - skinData * pitch) <= iconSize * 0.5
-                and abs(skinData) <= window + 0.5
-                and skinData * 2 <= isShown
-                and -skinData * 2 < isShown
+                and abs(along - step * pitch) <= iconSize * 0.5
+                and abs(step) <= window + 0.5
+                and step * 2 <= isShown
+                and -step * 2 < isShown
             then
-                sel = ((self.fanTarget - 1 + skinData) % isShown) + 1
+                sel = ((self.fanTarget - 1 + step) % isShown) + 1
             end
         end
     end
@@ -480,7 +480,7 @@ function PaletteView:AdvanceFan(elapsed)
     end
 end
 
--- This view's centre as a delta from UIParent's centre, in UIParent-logical
+-- This view's center as a delta from UIParent's center, in UIParent-logical
 -- units. Both sides are converted through their effective scales because the
 -- strip carries the user's own Scale setting while UIParent carries the game's.
 function PaletteView:ScreenOffset()
@@ -526,8 +526,8 @@ function PaletteView:PlaceHubText()
     local pad = iconSize * 0.5 + 14
     if mode == "GRID" then
         local profile = self:P()
-        local _, rowList = self:GridDims()
-        pad = rowList * (iconSize + ((profile and profile.fanGap) or 10)) * 0.5 + 14
+        local _, rows = self:GridDims()
+        pad = rows * (iconSize + ((profile and profile.fanGap) or 10)) * 0.5 + 14
     end
     -- The editor is pinned rather than quadrant-tested: its block sits wherever
     -- the options page happens to be scrolled to, and a caption that jumped
@@ -578,7 +578,7 @@ function PaletteView:PlaceHubText()
     end
 end
 
-function mod.CreatePaletteView(hostFrame, options)
+function mod.CreatePaletteView(parent, options)
     local view = setmetatable({
         opts = options or {},
         widgets = {},
@@ -595,9 +595,9 @@ function mod.CreatePaletteView(hostFrame, options)
     -- billed to -- see the top of CludesUIQuickdraw.lua.
     local widget = view.opts.frame
     if widget then
-        widget:SetParent(hostFrame)
+        widget:SetParent(parent)
     else
-        widget = CreateFrame("Frame", view.opts.frameName, hostFrame)
+        widget = CreateFrame("Frame", view.opts.frameName, parent)
     end
     widget:SetSize(1, 1)
     widget:EnableMouse(false)
@@ -611,7 +611,7 @@ function mod.CreatePaletteView(hostFrame, options)
     hub:SetPoint("CENTER")
     -- Above the entry widgets (created after it, so otherwise over it): the
     -- fan's caption anchors beside the SELECTED icon now, and where a long
-    -- name reaches across neighbouring icons it has to stay readable.
+    -- name reaches across neighboring icons it has to stay readable.
     -- Everything else the hub draws sits on ground of its own anyway.
     hub:SetFrameLevel(widget:GetFrameLevel() + 40)
     view.hub = hub

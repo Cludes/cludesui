@@ -22,7 +22,7 @@ local DB, DM_TYPE_ICONS, EnsureDB, MEDIA = Inner.DB, Inner.DM_TYPE_ICONS, Inner.
 --  Blizzard Style = the stock meter's atlases; Classic WoW UI = the stock
 --  meter's shape in vanilla art: the tiled tooltip background inside the
 --  vanilla chat tab's border (the classic chat tabs' own art) as the window,
---  a lighter band of the same tile under a rim-grey hairline as the header,
+--  a lighter band of the same tile under a rim-gray hairline as the header,
 --  and the user's bar texture
 --  over a plain track (seeded a quarter black on the first switch). Reload-gated
 --  per-profile flags; every read is on a build/refresh path. On ns so the
@@ -46,8 +46,8 @@ mod.DM_CLASSIC_HDR_LIFT = 0.05 -- plus this, so a black window still gets a visi
 function mod.DMStyle()
     local val = mod._dmStyle
     if val == nil then
-        local skinData = _G._CUDM_DB
-        local dm = skinData and skinData.profile and skinData.profile.dm
+        local db = _G._CUDM_DB
+        local dm = db and db.profile and db.profile.dm
         if not dm then return "cui" end
         val = (dm.useClassicStyle and "classic") or (dm.useBlizzardStyle and "blizzard") or "cui"
         mod._dmStyle = val
@@ -134,7 +134,7 @@ end
 --  smaller than the CUI glyphs with a gap between them (the art fills its
 --  crop, the glyphs carry their own margin). Blizzard Style keeps the CUI
 --  glyphs (no entries). A key with no entry keeps the glyph. Stock art is
---  coloured: no desaturation, no Icon Colour tint, hover is a brightness
+--  colored: no desaturation, no Icon Color tint, hover is a brightness
 --  step, and an entry with hover art swaps it in.
 -------------------------------------------------------------------------------
 mod.DM_HDR_ART = {
@@ -262,7 +262,7 @@ function mod.DMSeatHdrArt(texture, size)
 end
 -- Paints an art entry on a header icon texture and stamps it (tex._hdrArt)
 -- for the hover pass. An atlas is never followed by SetTexCoord. An entry
--- with `tint` is a desaturated glyph in that colour, one with `plate` sits
+-- with `tint` is a desaturated glyph in that color, one with `plate` sits
 -- on WoW Forever's square button plate (ns.DMFvPlate).
 function mod.DMApplyHdrArt(texture, art)
     texture._hdrArt = art
@@ -329,8 +329,8 @@ function mod.DMSetTypeIcon(texture, dmType)
     texture._hdrArt = nil
     texture:SetTexture(DM_TYPE_ICONS[dmType] or DM_TYPE_ICONS[Enum.DamageMeterType.DamageDone])
 end
--- A texture as the tiled tooltip background in the given colour and opacity
--- (the file is near-white; the vertex colour is the tone). Tiling is set up
+-- A texture as the tiled tooltip background in the given color and opacity
+-- (the file is near-white; the vertex color is the tone). Tiling is set up
 -- once per texture; every call re-tints.
 function mod.DMClassicTint(texture, red, green, blue, a)
     if not texture._classicTiled then
@@ -344,10 +344,10 @@ end
 -- Header background: the stock atlas (opacity still applies) under Blizzard
 -- Style, Forever's header band in its place under the WoW Forever variant
 -- (ns.DMFvHeader); under Classic WoW UI the window's tooltip background
--- again as a lighter band (the header's own colour is not used, its opacity
+-- again as a lighter band (the header's own color is not used, its opacity
 -- is), the way the stock meter's header stands off its body: the window
--- colour is the trailing winR/winG/winB when given (a window body tinted
--- from its own settings), the main meter's otherwise; the configured colour
+-- color is the trailing winR/winG/winB when given (a window body tinted
+-- from its own settings), the main meter's otherwise; the configured color
 -- on the CUI look.
 function mod.DMPaintHeaderBg(texture, red, green, blue, a, winR, winG, winB)
     local style = mod.DMStyle()
@@ -370,8 +370,8 @@ function mod.DMPaintHeaderBg(texture, red, green, blue, a, winR, winG, winB)
 end
 -- Classic WoW UI window edge: the vanilla chat tab's own border, the art the
 -- classic chat tabs wear, cut from Interface\ChatFrame\ChatFrameTab (64x32,
--- greyscale; measured on the sheet): a 2px soft black shadow outside, a 1px
--- opaque grey rim (row 11 on top, brighter than the side rims at columns 4
+-- grayscale; measured on the sheet): a 2px soft black shadow outside, a 1px
+-- opaque gray rim (row 11 on top, brighter than the side rims at columns 4
 -- and 59) and a 2px darker bevel inside, rounded top corners stepping in
 -- about 2px, a flat 40% black inside and an open bottom. So every piece is
 -- 5x5 at 1x: the top corners at columns 2..6 / 57..61, rows 9..13; the top
@@ -425,7 +425,7 @@ end
 -- window carrying the texture wears the whole classic box: the tinted
 -- tooltip tile spanning the window rect inside the rim, the eight chat tab
 -- edge pieces along the rect's inside, and the bg texture itself paints
--- nothing. The tab's own inside is pure black (no vertex tint could colour
+-- nothing. The tab's own inside is pure black (no vertex tint could color
 -- it), so the window keeps the tile as its body. All regions of the window
 -- frame, under every child; built once per bg texture, re-tinted per call.
 function mod.DMPaintClassicBg(texture, red, green, blue, a, edged)
@@ -462,7 +462,7 @@ function mod.DMClassicInset()
     return 0
 end
 -- The header's bottom line under Classic WoW UI: one hairline (h = the
--- caller's physical pixel) in the chat tab rim's own grey (0x68 on the top
+-- caller's physical pixel) in the chat tab rim's own gray (0x68 on the top
 -- rim), whatever the header border setting says (that line is an CUI-look
 -- control). Returns true when it painted.
 function mod.DMClassicSeparator(texture, hgt)
@@ -472,7 +472,7 @@ function mod.DMClassicSeparator(texture, hgt)
     texture:Show()
     return true
 end
--- Window background: the configured colour on the CUI look, drawn through the
+-- Window background: the configured color on the CUI look, drawn through the
 -- texKey bar texture when one is given (the meter windows pass their
 -- Background Texture; Spell History passes none); the classic box above under
 -- Classic WoW UI (`edged` = this texture's window wears the edge).
@@ -484,7 +484,7 @@ end
 -- 20px top band running from half the body alpha up to it over a flat black
 -- body, both hung off the bg texture's own rect (the window code owns that
 -- rect and re-anchors it under the header), which itself paints nothing.
--- Parts are created once per bg texture; every call re-colours them with
+-- Parts are created once per bg texture; every call re-colors them with
 -- the configured opacity multiplied in.
 mod.DM_BLIZZ_BG_BODY = 245 / 255
 mod._dmBgLo = CreateColor(0, 0, 0, 1)
@@ -514,11 +514,11 @@ function mod.DMPaintWindowBg(texture, red, green, blue, a, edged, texKey)
     if mod._dmForever and mod.DMPaintForeverBg(texture, a, edged) then return end
     local parts = texture._blizzParts
     if not parts then
-        local hostFrame = texture:GetParent()
+        local parent = texture:GetParent()
         local layer, sub = texture:GetDrawLayer()
         parts = {}
         for index = 1, 2 do
-            local tex = hostFrame:CreateTexture(nil, layer or "BACKGROUND", nil, sub or 0)
+            local tex = parent:CreateTexture(nil, layer or "BACKGROUND", nil, sub or 0)
             tex:SetTexture("Interface\\Buttons\\WHITE8X8")
             if tex.SetSnapToPixelGrid then
                 tex:SetSnapToPixelGrid(false)
@@ -542,8 +542,8 @@ function mod.DMPaintWindowBg(texture, red, green, blue, a, edged, texKey)
     parts[1]:SetGradient("VERTICAL", mod._dmBgLo, mod._dmBgHi)
     parts[2]:SetGradient("VERTICAL", mod._dmBgLo, mod._dmBgLo)
 end
--- Bar fill: the user's own texture keeps its colour (the stock fill art is
--- pre-coloured and halves every tint, the ruling the unit frames and plates
+-- Bar fill: the user's own texture keeps its color (the stock fill art is
+-- pre-colored and halves every tint, the ruling the unit frames and plates
 -- follow), and the bevel that art bakes in is drawn over the filled part:
 -- four gradient strips anchored to the fill TEXTURE so they follow the
 -- value, above the fill and under the edge highlight and the texts. Created
@@ -584,14 +584,14 @@ function mod.DMApplyBlizzFill(fillTex)
     if hgt <= 0 then hgt = 18 end
     if not ft or (sh._tex == ft and sh._h == hgt) then return end
     sh._tex, sh._h = ft, hgt
-    local topY, bottom, ends =
+    local top, bottom, ends =
         math.max(2, math.floor(hgt * 0.2)),
         math.max(1, math.floor(hgt * 0.1)),
         math.max(2, math.floor(hgt * 0.15))
     sh[1]:ClearAllPoints()
     sh[1]:SetPoint("TOPLEFT", ft, "TOPLEFT", 0, 0)
     sh[1]:SetPoint("TOPRIGHT", ft, "TOPRIGHT", 0, 0)
-    sh[1]:SetHeight(topY)
+    sh[1]:SetHeight(top)
     sh[2]:ClearAllPoints()
     sh[2]:SetPoint("BOTTOMLEFT", ft, "BOTTOMLEFT", 0, 0)
     sh[2]:SetPoint("BOTTOMRIGHT", ft, "BOTTOMRIGHT", 0, 0)
@@ -804,7 +804,7 @@ function mod.DMFvRail(hgt)
     if not (CUI.ForeverBorderOK() and mod.DMFvAtlas(FV.header)) then return 0 end
     return math.floor(hgt * FV.hdrRail + 0.5)
 end
--- How far a header's title and buttons rise to centre on the band's body
+-- How far a header's title and buttons rise to center on the band's body
 -- (h = the header's own height setting; nil = the meter's Header Height).
 function mod.DMHdrLift(hgt) return mod.DMFvRail(hgt or DB().hdrHeight or 22) / 2 end
 -- A header glyph's square plate (Forever's button art, normal or hover)
@@ -849,7 +849,7 @@ function mod.DMFvMenuArt(frame, backdrop)
 end
 -- A home page card's background as Forever's list button ("normal" |
 -- "hover" | "selected"), `a` its opacity (the add button reads fainter).
--- False off the variant or without the art (the caller paints its colour).
+-- False off the variant or without the art (the caller paints its color).
 function mod.DMFvCard(texture, status, a)
     if not mod._dmForever then return false end
     local C = mod.DM_FV.card

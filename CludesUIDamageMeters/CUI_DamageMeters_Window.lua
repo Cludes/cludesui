@@ -398,9 +398,9 @@ local function CreateDMWindow(winIdx)
     local homeFrame
 
     -- Row factory
-    local function MakeRow(hostFrame)
+    local function MakeRow(parent)
         local barFrame = {}
-        barFrame.row = CreateFrame("Button", nil, hostFrame)
+        barFrame.row = CreateFrame("Button", nil, parent)
         barFrame.row:SetHeight(18)
         barFrame.row:EnableMouse(true)
         barFrame.row:RegisterForClicks("AnyUp")
@@ -550,13 +550,13 @@ local function CreateDMWindow(winIdx)
             -- alpha), else the custom bg color. classFile can be secret, so guard before indexing
             -- (RAID_CLASS_COLORS[secret] throws); GetClassColor honors global overrides. Mirrors fill/text class coloring.
             if cfg.barBgUseClassColor then
-                local castFrame = barFrame._class
+                local classFile = barFrame._class
                 if
-                    castFrame
-                    and (not issecretvalue or not issecretvalue(castFrame))
-                    and RAID_CLASS_COLORS[castFrame]
+                    classFile
+                    and (not issecretvalue or not issecretvalue(classFile))
+                    and RAID_CLASS_COLORS[classFile]
                 then
-                    local cc = CUI.GetClassColor(castFrame)
+                    local cc = CUI.GetClassColor(classFile)
                     if cc then
                         barFrame._bg:SetColorTexture(cc.r, cc.g, cc.b, a)
                         return
@@ -782,9 +782,9 @@ local function CreateDMWindow(winIdx)
         GameTooltip:Show()
     end
 
-    local function MakeSpellRow(hostFrame)
+    local function MakeSpellRow(parent)
         local barFrame = {}
-        barFrame.row = CreateFrame("Button", nil, hostFrame)
+        barFrame.row = CreateFrame("Button", nil, parent)
         barFrame.row:SetHeight(18)
         barFrame.row:EnableMouse(true)
         barFrame.row:RegisterForClicks("AnyUp")
@@ -1068,11 +1068,11 @@ local function CreateDMWindow(winIdx)
                 isInput = true,
                 getValue = function() return math.floor(widget:GetWidth() + 0.5) end,
                 setValue = function(v)
-                    local leftX, topY = widget:GetLeft(), widget:GetTop()
+                    local left, top = widget:GetLeft(), widget:GetTop()
                     widget:SetSize(math.max(MIN_W, v), widget:GetHeight())
-                    if leftX and topY then
+                    if left and top then
                         widget:ClearAllPoints()
-                        widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
+                        widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
                     end
                     wdb.width = math.floor(widget:GetWidth() + 0.5)
                 end,
@@ -1083,11 +1083,11 @@ local function CreateDMWindow(winIdx)
                 isInput = true,
                 getValue = function() return math.floor(widget:GetHeight() + 0.5) end,
                 setValue = function(v)
-                    local leftX, topY = widget:GetLeft(), widget:GetTop()
+                    local left, top = widget:GetLeft(), widget:GetTop()
                     widget:SetSize(widget:GetWidth(), math.max(MIN_H, v))
-                    if leftX and topY then
+                    if left and top then
                         widget:ClearAllPoints()
-                        widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
+                        widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
                     end
                     wdb.height = math.floor(widget:GetHeight() + 0.5)
                 end,
@@ -1492,15 +1492,15 @@ local function CreateDMWindow(winIdx)
         if not IsMouseButtonDown("LeftButton") then
             dragging = false
             dragFrame:Hide()
-            local leftX, topY = widget:GetLeft(), widget:GetTop()
-            if leftX and topY then
+            local left, top = widget:GetLeft(), widget:GetTop()
+            if left and top then
                 if Pix and Pix.Snap then
-                    leftX = Pix.Snap(leftX)
-                    topY = Pix.Snap(topY)
+                    left = Pix.Snap(left)
+                    top = Pix.Snap(top)
                 end
-                wdb.position = { x = leftX, y = topY }
+                wdb.position = { x = left, y = top }
                 widget:ClearAllPoints()
-                widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
+                widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
                 -- Manual placement overrides any unlock-mode anchor on this window
                 if CludesUIDB and CludesUIDB.unlockAnchors then
                     CludesUIDB.unlockAnchors["EDM_Win" .. Win.idx] = nil
@@ -1605,15 +1605,15 @@ local function CreateDMWindow(winIdx)
         if btnFrame ~= "LeftButton" or not dragging then return end
         dragging = false
         dragFrame:Hide()
-        local leftX, topY = widget:GetLeft(), widget:GetTop()
-        if leftX and topY then
+        local left, top = widget:GetLeft(), widget:GetTop()
+        if left and top then
             if Pix and Pix.Snap then
-                leftX = Pix.Snap(leftX)
-                topY = Pix.Snap(topY)
+                left = Pix.Snap(left)
+                top = Pix.Snap(top)
             end
-            wdb.position = { x = leftX, y = topY }
+            wdb.position = { x = left, y = top }
             widget:ClearAllPoints()
-            widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
+            widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
             -- Manual placement overrides any unlock-mode anchor on this window
             if CludesUIDB and CludesUIDB.unlockAnchors then
                 CludesUIDB.unlockAnchors["EDM_Win" .. Win.idx] = nil
@@ -1894,10 +1894,10 @@ local function CreateDMWindow(winIdx)
     Win.resizeGrip:SetScript("OnMouseDown", function(_, btnFrame)
         if btnFrame ~= "LeftButton" or Win.windowLocked then return end
         if CUI.InProtectedInstance() then return end
-        local leftX, topY = widget:GetLeft(), widget:GetTop()
-        if leftX and topY then
+        local left, top = widget:GetLeft(), widget:GetTop()
+        if left and top then
             widget:ClearAllPoints()
-            widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", leftX, topY)
+            widget:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
             -- Convert the STORED position to match the pin immediately, not
             -- just on mouse-up. wdb.position is point-format whenever unlock
             -- mode saved it (an imported profile is all point-format), and
@@ -1908,10 +1908,10 @@ local function CreateDMWindow(winIdx)
             -- whether a refresh happens while the mouse is down. A window whose
             -- position is already legacy format never showed it, since that
             -- re-applies to the same corner the pin uses.
-            if wdb.position and wdb.position.point then wdb.position = { x = leftX, y = topY } end
+            if wdb.position and wdb.position.point then wdb.position = { x = left, y = top } end
         end
-        resizeAnchorLeft = leftX
-        resizeAnchorTop = topY
+        resizeAnchorLeft = left
+        resizeAnchorTop = top
         local curX, curY = GetCursorPosition()
         local es = widget:GetEffectiveScale()
         resizeStartX = curX / es
@@ -1930,8 +1930,8 @@ local function CreateDMWindow(winIdx)
         -- Resize pins the TOPLEFT corner, so a point-based position from unlock mode (e.g.
         -- CENTER-anchored) no longer describes this spot; re-save in TOPLEFT drag format to match
         if wdb.position and wdb.position.point then
-            local leftX, topY = widget:GetLeft(), widget:GetTop()
-            if leftX and topY then wdb.position = { x = leftX, y = topY } end
+            local left, top = widget:GetLeft(), widget:GetTop()
+            if left and top then wdb.position = { x = left, y = top } end
         end
         Win.UpdateSticky(nil, Win.visibleCount)
         if Win._decorSync then mod.DMSyncRowDecor(Win) end
@@ -2195,7 +2195,7 @@ local function CreateDMWindow(winIdx)
             SetDMFont(barFrame.amount, rightFS)
             barFrame.label:SetWidth(math.max(20, (widget:GetWidth() or 200) * 0.60))
             Win._stickyClassCache = false
-            Win._stickySpecCache = nil -- false: never a classFilename, forces the icon/colour pass
+            Win._stickySpecCache = nil -- false: never a classFilename, forces the icon/color pass
         end
         barFrame.row:Show()
         -- Icon + color: only when class changes
@@ -2337,7 +2337,7 @@ local function CreateDMWindow(winIdx)
                 Win.curDMType == Enum.DamageMeterType.Interrupts
                 or Win.curDMType == Enum.DamageMeterType.Dispels
             )
-            -- WoW Forever's Threat rows carry their rank, value text and highlight colour.
+            -- WoW Forever's Threat rows carry their rank, value text and highlight color.
             local isThreat = (Win.curDMType == "threat")
             -- Deaths: reverse to chronological (API returns most recent first) and filter feign
             -- deaths; CleanupFeignCache runs first so real deaths after Feign Death aren't hidden by the cached spell 5384 GUID
@@ -2500,7 +2500,7 @@ local function CreateDMWindow(winIdx)
                         end
 
                         -- Color (a Threat row's highlight wins; false makes the
-                        -- next plain row repaint its own colour, which drops the
+                        -- next plain row repaint its own color, which drops the
                         -- highlight memo)
                         local threatColor = isThreat and source.threatColor
                         if threatColor then
@@ -3302,8 +3302,8 @@ local function CreateDMWindow(winIdx)
     local CARD_BG_R, CARD_BG_G, CARD_BG_B, CARD_BG_A = 0.12, 0.12, 0.12, 0.8
     local CARD_HL_A = 0.18
 
-    local function MakeCard(hostFrame)
-        local cardFrame = CreateFrame("Button", nil, hostFrame)
+    local function MakeCard(parent)
+        local cardFrame = CreateFrame("Button", nil, parent)
         cardFrame:SetHeight(CARD_H)
         cardFrame:RegisterForClicks("AnyUp")
 
@@ -3367,7 +3367,7 @@ local function CreateDMWindow(winIdx)
 
         -- Layout bookmarks in 2-column grid. Cards go by display position (shown);
         -- idx stays the bookmark's place in the saved list, for removal.
-        local row, colour = 0, 0
+        local row, col = 0, 0
         local startY = -CARD_PAD_TOP
         local isShown = 0
 
@@ -3382,7 +3382,7 @@ local function CreateDMWindow(winIdx)
             local labelText = Loc(DM_TYPE_NAMES[dmType] or "Unknown")
             local isActive = (dmType == Win.curDMType)
 
-            local xOff = CARD_PAD_X + colour * (colW + CARD_COL_GAP)
+            local xOff = CARD_PAD_X + col * (colW + CARD_COL_GAP)
             local yOff = startY - row * (CARD_H + CARD_GAP)
             cardFrame:ClearAllPoints()
             cardFrame:SetPoint("TOPLEFT", homeChild, "TOPLEFT", xOff, yOff)
@@ -3455,16 +3455,16 @@ local function CreateDMWindow(winIdx)
             end)
 
             cardFrame:Show()
-            colour = colour + 1
-            if colour >= 2 then
-                colour = 0
+            col = col + 1
+            if col >= 2 then
+                col = 0
                 row = row + 1
             end
         end
 
         -- "+ ADD NEW" button (full width, below the grid), while a type this client
         -- offers has no card yet
-        local addRow = (colour > 0) and (row + 1) or row
+        local addRow = (col > 0) and (row + 1) or row
         local offered = 0
         for _ in pairs(DM_TYPE_NAMES) do
             offered = offered + 1
@@ -3909,7 +3909,7 @@ local function CreateDMWindow(winIdx)
         SetDMFont(Win.timerText, titleFS)
         Win.timerText:SetText("(0:00)")
         Win.timerText:SetShown(not wdb.hideTimer)
-        -- Header buttons: size, glyph colour, meter type icon, close icon, lock state
+        -- Header buttons: size, glyph color, meter type icon, close icon, lock state
         local sz = mod.DMHdrIconSize(cfg)
         local ir, ig, ib = IconColor()
         for _, button in ipairs(Win.hdrBtns) do

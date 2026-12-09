@@ -44,7 +44,7 @@ local function GetAccentRGB()
         CUI.DEFAULT_ACCENT_G or 201 / 255,
         CUI.DEFAULT_ACCENT_B or 240 / 255
 end
--- A header title's "Use Accent" colour: WoW Forever's gold under the variant
+-- A header title's "Use Accent" color: WoW Forever's gold under the variant
 -- (its kit carries no CludesUI accent), the accent otherwise.
 function mod.DMTitleRGB()
     if mod.DMForever() then
@@ -454,9 +454,9 @@ local function GetBreakdownDuration(session, sessionID)
     elseif session == Enum.DamageMeterSessionType.Current then
         return GetCurrentViewDuration()
     elseif C_DamageMeter and C_DamageMeter.GetSessionDurationSeconds then
-        local skinData = C_DamageMeter.GetSessionDurationSeconds(session)
-        if type(skinData) == "number" and not (issecretvalue and issecretvalue(skinData)) then
-            return skinData
+        local duration = C_DamageMeter.GetSessionDurationSeconds(session)
+        if type(duration) == "number" and not (issecretvalue and issecretvalue(duration)) then
+            return duration
         end
     end
 end
@@ -586,9 +586,9 @@ end
 -- and sorted again. Mid-combat the names and amounts are secret, so Lua can
 -- neither key a table by them nor add them up: the entries pass through in the
 -- engine's order and reach the screen only through the text and bar setters.
--- The class and spec icon never read secret, which keeps the icon and colour.
+-- The class and spec icon never read secret, which keeps the icon and color.
 local _enemyByName = {}
-local function AggregateEnemyPlayers(srcData, duration, rowList)
+local function AggregateEnemyPlayers(srcData, duration, rows)
     local spells = srcData and srcData.combatSpells
     local count = spells and #spells or 0
     if count == 0 then return nil end
@@ -612,10 +612,10 @@ local function AggregateEnemyPlayers(srcData, duration, rowList)
                 p.total = p.total + (spell.totalAmount or 0)
             else
                 num = num + 1
-                p = rowList[num]
+                p = rows[num]
                 if not p then
                     p = {}
-                    rowList[num] = p
+                    rows[num] = p
                 end
                 local cls, iconTex, pet, mob = det.unitClassFilename, det.specIconID, det.isPet, det.isMob
                 p.name = name
@@ -634,20 +634,20 @@ local function AggregateEnemyPlayers(srcData, duration, rowList)
     if num == 0 then return nil end
     if not secret then
         for index = 1, num do
-            local p = rowList[index]
+            local p = rows[index]
             p.amountPerSecond = AmountPerSecond(p.total, duration)
         end
         -- Largest first; an insertion sort, since only the first n rows are live.
         for index = 2, num do
-            local p, jdx = rowList[index], index - 1
-            while jdx >= 1 and rowList[jdx].total < p.total do
-                rowList[jdx + 1] = rowList[jdx]
+            local p, jdx = rows[index], index - 1
+            while jdx >= 1 and rows[jdx].total < p.total do
+                rows[jdx + 1] = rows[jdx]
                 jdx = jdx - 1
             end
-            rowList[jdx + 1] = p
+            rows[jdx + 1] = p
         end
     end
-    return rowList, num
+    return rows, num
 end
 
 -- Damage Done targets: cross-reference EnemyDamageTaken to build a complete map of ALL players'

@@ -61,8 +61,8 @@ local function Paint(fontStr, font, cfg)
     fontStr:SetTextColor(cfg[1], cfg[2], cfg[3], cfg[4] or 1)
 end
 
-local function FS(hostFrame, font, c, layer)
-    local fontStr = hostFrame:CreateFontString(nil, layer or "OVERLAY")
+local function FS(parent, font, c, layer)
+    local fontStr = parent:CreateFontString(nil, layer or "OVERLAY")
     Paint(fontStr, font, c)
     fontStr:SetWordWrap(false)
     return fontStr
@@ -143,7 +143,7 @@ local function Line(pool, rel, x1, y1, x2, y2, cfg, a, th)
     return l
 end
 
--- A dot or diamond `size` across, on a ring in the surface colour so it reads
+-- A dot or diamond `size` across, on a ring in the surface color so it reads
 -- over any line. The shape fills SHAPE_FILL of its texture.
 local function Marker(rings, marks, rel, posX, posY, c, size)
     for _, m in ipairs({ { rings, size + 4, C.surface }, { marks, size, c } }) do
@@ -266,9 +266,9 @@ end
 
 -- The time window and value range for this render.
 function mod.Window(context, mode, hidden)
-    local nowTime, regionFrame, sum = context.now, context.region, context.summary
+    local now, regionFrame, sum = context.now, context.region, context.summary
     local x0 = regionFrame.startsAt
-    if mode ~= "season" then x0 = math.max(x0, nowTime - RECENT_DAYS * DAY) end
+    if mode ~= "season" then x0 = math.max(x0, now - RECENT_DAYS * DAY) end
 
     -- Reach far enough ahead to show the crossings, within reason.
     local ahead = MIN_AHEAD
@@ -277,7 +277,7 @@ function mod.Window(context, mode, hidden)
             ahead = math.max(ahead, math.min(tier.days * 1.15 + 1, MAX_AHEAD))
         end
     end
-    local x1 = nowTime + ahead * DAY
+    local x1 = now + ahead * DAY
     -- The season view runs to the season's end.
     if mode == "season" and sum.endsAt and sum.endsAt > x1 then x1 = sum.endsAt end
 
@@ -291,7 +291,7 @@ function mod.Window(context, mode, hidden)
     for _, p in ipairs(context.history.points) do
         if p.t >= x0 then take(p.score) end
     end
-    take(sum.you + sum.pace * (x1 - nowTime) / DAY)
+    take(sum.you + sum.pace * (x1 - now) / DAY)
     for _, tier in ipairs(sum.tiers) do
         if not hidden[tier.tier.key] then
             take(mod.LineValue(tier.pts, tier.fit, x0))
@@ -334,8 +334,8 @@ end
 
 -- The window ----------------------------------------------------------------------------
 
-local function MakeSegmented(hostFrame, options)
-    local box = CreateFrame("Frame", nil, hostFrame)
+local function MakeSegmented(parent, options)
+    local box = CreateFrame("Frame", nil, parent)
     local bw = 72
     box:SetSize(#options * bw + 2, 24)
     Hairlines(box, 0.10)
@@ -370,8 +370,8 @@ local function MakeSegmented(hostFrame, options)
     return box
 end
 
-local function MakeClose(hostFrame)
-    local widget = CreateFrame("Button", nil, hostFrame)
+local function MakeClose(parent)
+    local widget = CreateFrame("Button", nil, parent)
     widget:SetSize(24, 24)
     widget.lines = {}
     for idx, d in ipairs({ { -5, -5, 5, 5 }, { -5, 5, 5, -5 } }) do
@@ -389,7 +389,7 @@ local function MakeClose(hostFrame)
     tint(C.muted)
     widget:SetScript("OnEnter", function() tint(C.ink) end)
     widget:SetScript("OnLeave", function() tint(C.muted) end)
-    widget:SetScript("OnClick", function() hostFrame:Hide() end)
+    widget:SetScript("OnClick", function() parent:Hide() end)
     return widget
 end
 
@@ -617,23 +617,23 @@ local function Create()
     cross:SetWidth(1)
     cross:Hide()
 
-    local function lines(hostFrame, layer, sub, smooth)
+    local function lines(parent, layer, sub, smooth)
         local p = Pool(function()
-            local l = hostFrame:CreateLine(nil, layer, nil, sub)
+            local l = parent:CreateLine(nil, layer, nil, sub)
             return smooth and Smooth(l, "Line") or l
         end)
         p.smooth = smooth
         return p
     end
-    local function textures(hostFrame, layer, sub, file)
+    local function textures(parent, layer, sub, file)
         return Pool(function()
-            local tex = hostFrame:CreateTexture(nil, layer, nil, sub)
+            local tex = parent:CreateTexture(nil, layer, nil, sub)
             return file and Smooth(tex, file) or tex
         end)
     end
-    local function texts(hostFrame)
+    local function texts(parent)
         return Pool(function()
-            local fontStr = hostFrame:CreateFontString(nil, "OVERLAY")
+            local fontStr = parent:CreateFontString(nil, "OVERLAY")
             fontStr:SetWordWrap(false)
             return fontStr
         end)
@@ -1058,7 +1058,7 @@ local function DrawGroup(context)
 end
 
 -- Groupmates on the graph: a marker on today's line at their rating, named in
--- their class colour, and the line remembered from earlier groups behind it.
+-- their class color, and the line remembered from earlier groups behind it.
 local function DrawParty(context)
     local today, placed = X(context.now), { Y(context.summary.you) }
     -- Off-scale ratings ride the plot's edge rather than leave it.
@@ -1258,9 +1258,9 @@ function Graph.OnHover()
         if not CludesUITitleLineDB.hidden[tier.tier.key] then
             local lo, val, hi = mod.LineRange(tier.pts, tier.fit, t)
             Marker(pools.hoverRings, pools.hoverMarks, plot, posX, Y(val), tier.tier.color, 8)
-            local textValue = mod.Fmt(val)
-            if hi - lo >= 2 then textValue = mod.Fmt(lo) .. "-" .. mod.Fmt(hi) end
-            posY = TipRow(tier.tier.color, tier.tier.label, textValue, posY)
+            local text = mod.Fmt(val)
+            if hi - lo >= 2 then text = mod.Fmt(lo) .. "-" .. mod.Fmt(hi) end
+            posY = TipRow(tier.tier.color, tier.tier.label, text, posY)
         end
     end
 

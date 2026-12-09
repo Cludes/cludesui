@@ -100,7 +100,7 @@ local WHEEL_SNIPPET = [==[
     local cx, cy = x * ui:GetWidth(), y * ui:GetHeight()
     local s = tonumber(btn:GetAttribute("eqdScale")) or 1
     if s <= 0 then s = 1 end
-    -- The strip's centre: the fixed position, or where it opened (the cursor).
+    -- The strip's center: the fixed position, or where it opened (the cursor).
     local hx, hy
     if btn:GetAttribute("eqdFixed") then
         hx = ui:GetWidth() * 0.5 + (tonumber(btn:GetAttribute("eqdPosX")) or 0)
@@ -119,7 +119,7 @@ local WHEEL_SNIPPET = [==[
     end
     local band = tonumber(btn:GetAttribute("eqdFanBand")) or 0
     local win = tonumber(btn:GetAttribute("eqdFanWin")) or 0
-    local d = floor(along / pitch + 0.5) -- slots from the centre
+    local d = floor(along / pitch + 0.5) -- slots from the center
     if abs(across) <= band and abs(along - d * pitch) <= band
        and abs(d) <= win + 0.5 and d * 2 <= n and -d * 2 < n then
         btn:SetAttribute("eqdArmed",
@@ -268,7 +268,7 @@ local function StartSelection()
         liveView:AdvanceGrid(true)
         liveView:SetSelection(nil)
     elseif liveView:IsFan() then
-        -- Fan: opens centred on entry 1, already selected, so the first tick
+        -- Fan: opens centered on entry 1, already selected, so the first tick
         -- moves by one and entry 1 needs no scrolling. Not when the palette
         -- is empty, and not when hover selection (Select Action with Mouse)
         -- meets a pinned strip, which may open nowhere near the pointer: the
@@ -337,7 +337,7 @@ function mod.Close()
     WatchMounts(false)
     ReleaseSecureState(liveView:GetPaletteIndex())
     ReleaseCancelBinding()
-    -- Both together: a fan centre left behind with no target reads as a
+    -- Both together: a fan center left behind with no target reads as a
     -- settle that never ends, and SteerUnchanged would then deny every later
     -- open (any layout) its per-frame skip. The next fan open seeds both.
     liveView.fanTarget, liveView.fanVisual = nil, nil

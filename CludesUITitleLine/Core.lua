@@ -21,14 +21,14 @@ mod.REGIONS = { [1] = "us", [2] = "kr", [3] = "eu", [4] = "tw", [5] = "cn" }
 -- The tiers are ordered, so they share one hue stepped by lightness, brightest
 -- for the most elite; your rating is the only accent. Checked against the dark
 -- surface: the ramp passes the ordinal checks and every tier sits at least
--- dE 24 from the accent under colour-blind simulation.
+-- dE 24 from the accent under color-blind simulation.
 mod.TIERS = {
     { key = "p999", label = "Top 0.1%", short = "0.1%", color = { 0.525, 0.714, 0.937 } }, -- #86b6ef
     { key = "p990", label = "Top 1%", short = "1%", color = { 0.224, 0.529, 0.898 } }, -- #3987e5
 }
 mod.YOU_COLOR = { 0.788, 0.522, 0 } -- #c98500
 
--- Surfaces and ink. Text never takes a series colour; a key beside it does.
+-- Surfaces and ink. Text never takes a series color; a key beside it does.
 mod.COLORS = {
     surface = { 0.102, 0.102, 0.098 }, -- #1a1a19
     raised = { 0.141, 0.141, 0.133 }, -- #242422
@@ -74,7 +74,7 @@ end
 
 function mod.Hex(cfg) return ("|cff%02x%02x%02x"):format(cfg[1] * 255, cfg[2] * 255, cfg[3] * 255) end
 
--- A short coloured line, inline in text, to key a series.
+-- A short colored line, inline in text, to key a series.
 function mod.Key(cfg)
     return ("|TInterface\\Buttons\\WHITE8X8:2:10:0:0:8:8:0:8:0:8:%d:%d:%d|t"):format(
         cfg[1] * 255,
@@ -88,13 +88,13 @@ end
 -- Run dates are realm time. time() reads a date table as local time, so measure
 -- how far the realm clock sits from the local one and correct by that.
 local function RealmOffset()
-    local nowTime = C_DateAndTime.GetCurrentCalendarTime()
+    local now = C_DateAndTime.GetCurrentCalendarTime()
     local asLocal = time({
-        year = nowTime.year,
-        month = nowTime.month,
-        day = nowTime.monthDay,
-        hour = nowTime.hour,
-        min = nowTime.minute,
+        year = now.year,
+        month = now.month,
+        day = now.monthDay,
+        hour = now.hour,
+        min = now.minute,
     })
     return math.floor((time() - asLocal) / 900 + 0.5) * 900
 end
@@ -107,7 +107,7 @@ end
 -- The rating is the sum of each dungeon's best run score, so replaying the
 -- season's runs in order rebuilds it over time. `exact` says whether the replay
 -- lands on the rating the game reports; when it does not, the graph says so.
-function mod.Replay(runs, actual, nowTime)
+function mod.Replay(runs, actual, now)
     table.sort(runs, function(lhs, rhs) return lhs.t < rhs.t end)
     local best, total, points = {}, 0, {}
     for _, run in ipairs(runs) do
@@ -116,7 +116,7 @@ function mod.Replay(runs, actual, nowTime)
             best[run.map] = run.score
             total = total - prev + run.score
             points[#points + 1] = {
-                t = math.min(run.t, nowTime),
+                t = math.min(run.t, now),
                 score = total,
                 gain = run.score - prev,
                 map = run.map,
@@ -126,11 +126,11 @@ function mod.Replay(runs, actual, nowTime)
     end
     local exact = math.abs(total - actual) <= 1
     -- Always end on the live rating, so the line reaches today.
-    points[#points + 1] = { t = nowTime, score = actual }
+    points[#points + 1] = { t = now, score = actual }
     return { points = points, rebuilt = total, actual = actual, exact = exact, runs = #runs }
 end
 
-function mod.BuildHistory(nowTime)
+function mod.BuildHistory(now)
     local off = RealmOffset()
     local runs = {}
     for _, r in ipairs(C_MythicPlus.GetRunHistory(true, true, true) or {}) do
@@ -143,7 +143,7 @@ function mod.BuildHistory(nowTime)
             }
         end
     end
-    return mod.Replay(runs, C_ChallengeMode.GetOverallDungeonScore() or 0, nowTime)
+    return mod.Replay(runs, C_ChallengeMode.GetOverallDungeonScore() or 0, now)
 end
 
 -- Your rating is a step function: it only moves when a key raises a best.
@@ -255,11 +255,11 @@ end
 -- Days from now until a straight-line pace meets the line, or nil within a
 -- year. The line is a curve, so step a day at a time, then bisect the step.
 -- `edge` -1 or +1 aims at the low or high side of the line's range instead.
-function mod.Crossing(pts, fit, nowTime, you, pace, edge)
+function mod.Crossing(pts, fit, now, you, pace, edge)
     if pace <= 0 then return nil end
     local last = pts[#pts][1]
     local function ahead(d)
-        local t = nowTime + d * DAY
+        local t = now + d * DAY
         local line = mod.LineValue(pts, fit, t)
         if edge then line = line + edge * mod.Band((t - last) / DAY) end
         return you + pace * d >= line
@@ -283,10 +283,10 @@ end
 
 -- Where you stand against each line, and when you would cross it if you kept
 -- your recent pace and the line kept its course.
-function mod.Summary(regionFrame, history, nowTime, you)
+function mod.Summary(regionFrame, history, now, you)
     you = you or history.actual
-    local from = math.max(regionFrame.startsAt, nowTime - PACE_DAYS * DAY)
-    local window = (nowTime - from) / DAY
+    local from = math.max(regionFrame.startsAt, now - PACE_DAYS * DAY)
+    local window = (now - from) / DAY
     -- A season's rating never falls; floor at zero so the rebuilt history's
     -- decimals against the game's whole-number rating cannot read as a loss.
     local pace = 0
@@ -295,25 +295,25 @@ function mod.Summary(regionFrame, history, nowTime, you)
     -- The season end: Blizzard's date once announced, until then the last
     -- season's length (Data.lua says which).
     local endsAt = regionFrame.endsAt
-    local daysLeft = endsAt and endsAt > nowTime and (endsAt - nowTime) / DAY or nil
+    local daysLeft = endsAt and endsAt > now and (endsAt - now) / DAY or nil
 
     local tiers = {}
     for _, tier in ipairs(mod.TIERS) do
         local pts = regionFrame.lines[tier.key]
         if pts and #pts > 0 then
             local fit = mod.Fit(pts, regionFrame.startsAt)
-            local lineNow = mod.LineValue(pts, fit, nowTime)
+            local lineNow = mod.LineValue(pts, fit, now)
             local cfg = { tier = tier, pts = pts, fit = fit, lineNow = lineNow, gap = lineNow - you }
             if cfg.gap > 0 then
-                cfg.days = mod.Crossing(pts, fit, nowTime, you, pace)
-                cfg.eta = cfg.days and (nowTime + cfg.days * DAY)
+                cfg.days = mod.Crossing(pts, fit, now, you, pace)
+                cfg.eta = cfg.days and (now + cfg.days * DAY)
                 cfg.afterEnd = cfg.eta and endsAt and cfg.eta > endsAt
                 -- The same crossing against the low and high side of the line's range.
                 local early, late =
-                    mod.Crossing(pts, fit, nowTime, you, pace, -1),
-                    mod.Crossing(pts, fit, nowTime, you, pace, 1)
-                cfg.etaEarly = early and (nowTime + early * DAY)
-                cfg.etaLate = late and (nowTime + late * DAY)
+                    mod.Crossing(pts, fit, now, you, pace, -1),
+                    mod.Crossing(pts, fit, now, you, pace, 1)
+                cfg.etaEarly = early and (now + early * DAY)
+                cfg.etaLate = late and (now + late * DAY)
             end
             -- Where the line should finish, and the daily gain that reaches it.
             if daysLeft then
@@ -358,9 +358,9 @@ end
 
 -- Days until a line you are above would catch your straight-line pace, or
 -- nil if it does not within `limit` days.
-function mod.Overtake(pts, fit, nowTime, you, pace, limit)
+function mod.Overtake(pts, fit, now, you, pace, limit)
     for d = 1, math.floor(limit) do
-        if mod.LineValue(pts, fit, nowTime + d * DAY) >= you + pace * d then return d end
+        if mod.LineValue(pts, fit, now + d * DAY) >= you + pace * d then return d end
     end
     return nil
 end
@@ -400,19 +400,19 @@ function mod.Targets(maps, runs, tiers)
             level = mod.LevelFor(rating),
         }
     end
-    local rowList = {}
+    local rows = {}
     for _, map in ipairs(maps) do
         local r = byMap[map]
         local row = { map = map, best = r and r.bestRunLevel or 0, score = r and r.mapScore or 0 }
         row.played = row.score > 0
         row.timed = row.played and r.finishedSuccess
-        rowList[#rowList + 1] = row
+        rows[#rows + 1] = row
     end
-    table.sort(rowList, function(posX, posY)
+    table.sort(rows, function(posX, posY)
         if posX.best ~= posY.best then return posX.best < posY.best end
         return posX.score < posY.score
     end)
-    return goals, rowList
+    return goals, rows
 end
 
 -- Guild ---------------------------------------------------------------------------
@@ -436,7 +436,7 @@ end
 -- Your guild's rated members this season, best first, read from the guild
 -- roster the way Blizzard's own member list reads it. During a chat lockdown
 -- (combat in instances) those values are secret, so it waits instead.
-function mod.Guild(startsAt, nowTime)
+function mod.Guild(startsAt, now)
     if not IsInGuild() then return { state = "none" } end
     if C_ChatInfo.InChatMessagingLockdown() then return { state = "hidden" } end
     local success, members = pcall(function()
@@ -444,9 +444,9 @@ function mod.Guild(startsAt, nowTime)
         local ids = club and C_Club.GetClubMembers(club)
         if not ids or #ids == 0 then return nil end
         local result, stale = {}, 0
-        local seasonDays = (nowTime - startsAt) / DAY
-        for _, ident in ipairs(ids) do
-            local details = C_Club.GetMemberInfo(club, ident)
+        local seasonDays = (now - startsAt) / DAY
+        for _, id in ipairs(ids) do
+            local details = C_Club.GetMemberInfo(club, id)
             local score = details and details.overallDungeonScore
             if score and score > 0 then
                 if mod.SeenThisSeason(details, seasonDays) then
@@ -476,22 +476,22 @@ end
 -- The game gives a groupmate's rating only as it is now, with no history. So
 -- each one is remembered whenever you are grouped, and over time that builds
 -- their own line. A season's rating only rises, so a lower reading is stale.
-function mod.Remember(m, nowTime)
+function mod.Remember(m, now)
     local slug = mod.Data and mod.Data.season.slug
     local e = CludesUITitleLineDB.seen[m.key]
     if not e or e.season ~= slug then
         e = { season = slug, pts = {} }
         CludesUITitleLineDB.seen[m.key] = e
     end
-    e.name, e.class, e.last = m.name, m.class, nowTime
+    e.name, e.class, e.last = m.name, m.class, now
     local last = e.pts[#e.pts]
-    if not last or m.score > last[2] then e.pts[#e.pts + 1] = { nowTime, m.score } end
+    if not last or m.score > last[2] then e.pts[#e.pts + 1] = { now, m.score } end
     return e
 end
 
 -- Your party as it stands, each with their rating, per-dungeon bests and what
 -- has been remembered of them. Raids are skipped: M+ is a five-player party.
-function mod.Party(nowTime)
+function mod.Party(now)
     local result = {}
     if not IsInGroup() or IsInRaid() then return result end
     for idx = 1, 4 do
@@ -514,7 +514,7 @@ function mod.Party(nowTime)
             }
             if m.key then
                 if m.score > 0 then
-                    m.seen = mod.Remember(m, nowTime)
+                    m.seen = mod.Remember(m, now)
                     -- Their dungeons too, for the Guild view to show later.
                     if #m.runs > 0 then
                         local runs = {}
@@ -524,7 +524,7 @@ function mod.Party(nowTime)
                                     { r.challengeModeID, r.bestRunLevel, r.mapScore, r.finishedSuccess }
                             end
                         end
-                        m.seen.runs, m.seen.runsAt = runs, nowTime
+                        m.seen.runs, m.seen.runsAt = runs, now
                     end
                 end
                 result[#result + 1] = m
@@ -594,15 +594,15 @@ function mod.Chars(regionKey)
 end
 
 -- A stored character's history and bests, in the shapes the live ones have.
-local function StoredChar(key, nowTime)
+local function StoredChar(key, now)
     local c = CludesUITitleLineDB.chars[key]
     local points = {}
     for _, p in ipairs(c.points) do
         points[#points + 1] = { t = p[1], score = p[2], gain = p[3], map = p[4], level = p[5] }
     end
     -- Flat from when you last played it to today.
-    if #points == 0 or points[#points].t < nowTime then
-        points[#points + 1] = { t = nowTime, score = c.score }
+    if #points == 0 or points[#points].t < now then
+        points[#points + 1] = { t = now, score = c.score }
     end
     local runs = {}
     for _, r in ipairs(c.runs) do
@@ -616,8 +616,8 @@ end
 -- best character unless `opts.subject` is "current", or you chose to view
 -- the one you are playing.
 function mod.Context(options)
-    local nowTime = time()
-    local context = { now = nowTime, warnings = {} }
+    local now = time()
+    local context = { now = now, warnings = {} }
     if not mod.Data then
         context.error = "Cutoff data is missing. Reinstall TitleLine."
         return context
@@ -630,7 +630,7 @@ function mod.Context(options)
     end
 
     -- The character you are on, live, and kept for the others to show.
-    local live = mod.BuildHistory(nowTime)
+    local live = mod.BuildHistory(now)
     local mine = C_PlayerInfo.GetPlayerMythicPlusRatingSummary("player")
     local liveRuns = mine and mine.runs or {}
     local key, name = mod.CharKey()
@@ -641,7 +641,7 @@ function mod.Context(options)
     local wanted = (options and options.subject) or CludesUITitleLineDB.showChar or "best"
     local _, class = UnitClass("player")
     if wanted == "best" and best and best.key ~= key and best.score > live.actual then
-        context.history, context.myRuns = StoredChar(best.key, nowTime)
+        context.history, context.myRuns = StoredChar(best.key, now)
         context.subject = { name = best.name, class = best.class, isCurrent = false, isBest = true }
     else
         context.history, context.myRuns = live, liveRuns
@@ -652,8 +652,8 @@ function mod.Context(options)
             isBest = not best or best.key == key or live.actual >= best.score,
         }
     end
-    context.summary = mod.Summary(context.region, context.history, nowTime)
-    context.party = mod.Party(nowTime)
+    context.summary = mod.Summary(context.region, context.history, now)
+    context.party = mod.Party(now)
 
     -- Each title line as a key level timed in every dungeon.
     context.maps = C_ChallengeMode.GetMapTable() or {}
@@ -662,7 +662,7 @@ function mod.Context(options)
         tier.levelEnd = tier.lineEnd and mod.LevelFor(tier.lineEnd)
     end
 
-    local age = (nowTime - context.region.updatedAt) / DAY
+    local age = (now - context.region.updatedAt) / DAY
     if age > STALE_DAYS then
         context.warnings[#context.warnings + 1] = ("The cutoff data is %d days old. Update TitleLine for newer lines."):format(
             math.floor(age)
@@ -735,13 +735,13 @@ end
 
 -- Line alerts ---------------------------------------------------------------------
 
--- Said in chat, and for a crossing also at the centre of the screen with a
+-- Said in chat, and for a crossing also at the center of the screen with a
 -- sound, the way Blizzard's own alarm clock does it.
-local function Alert(textValue, loud, good)
-    mod.Print(textValue)
+local function Alert(text, loud, good)
+    mod.Print(text)
     if loud then
         if RaidWarningUtil then
-            RaidWarningUtil.AddMessage("TitleLine: " .. textValue, ChatTypeInfo["RAID_WARNING"])
+            RaidWarningUtil.AddMessage("TitleLine: " .. text, ChatTypeInfo["RAID_WARNING"])
         end
         PlaySound(good and SOUNDKIT.UI_PERSONAL_LOOT_BANNER or SOUNDKIT.RAID_WARNING)
     end

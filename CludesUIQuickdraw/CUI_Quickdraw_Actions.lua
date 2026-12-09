@@ -34,16 +34,16 @@ local TopRank
 do
     local memo = {}
     function mod.WipeRankCache() wipe(memo) end
-    TopRank = function(ident)
-        if not CUI.IS_FOREVER or type(ident) ~= "number" then return ident end
-        local hit = memo[ident]
+    TopRank = function(spellID)
+        if not CUI.IS_FOREVER or type(spellID) ~= "number" then return spellID end
+        local hit = memo[spellID]
         if hit then return hit end
-        local details = C_Spell.GetSpellInfo(ident)
-        local topY = details and C_Spell.GetSpellInfo(details.name)
-        if not topY then return ident end
-        local result = ident
-        if topY.spellID ~= ident and C_SpellBook.IsSpellKnown(topY.spellID) then result = topY.spellID end
-        memo[ident] = result
+        local details = C_Spell.GetSpellInfo(spellID)
+        local spellInfo = details and C_Spell.GetSpellInfo(details.name)
+        if not spellInfo then return spellID end
+        local result = spellID
+        if spellInfo.spellID ~= spellID and C_SpellBook.IsSpellKnown(spellInfo.spellID) then result = spellInfo.spellID end
+        memo[spellID] = result
         return result
     end
 end
@@ -124,12 +124,12 @@ do
         local kit = class and REZ_BY_CLASS[class]
         if not kit then return nil end
         local bank = Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player
-        local function KnownRank(ident)
-            if not ident then return nil end
+        local function KnownRank(spellID)
+            if not spellID then return nil end
             -- A rank list (Forever) answers with the first rank in the book.
-            if type(ident) == "table" then
-                for index = 1, #ident do
-                    local hit = KnownRank(ident[index])
+            if type(spellID) == "table" then
+                for index = 1, #spellID do
+                    local hit = KnownRank(spellID[index])
                     if hit then return hit end
                 end
                 return nil
@@ -137,11 +137,11 @@ do
             if
                 C_SpellBook.IsSpellInSpellBook
                 and bank
-                and not C_SpellBook.IsSpellInSpellBook(ident, bank, true)
+                and not C_SpellBook.IsSpellInSpellBook(spellID, bank, true)
             then
                 return nil
             end
-            return ident
+            return spellID
         end
         return KnownRank(kit.battle), KnownRank(kit.single), KnownRank(kit.group)
     end
@@ -193,10 +193,10 @@ do
         if not Name then return nil end
 
         local parts = {}
-        local function Add(cond, ident)
+        local function Add(cond, id)
             -- By NAME: /cast resolves against the localized one, and a hardcoded
             -- English name would fail silently on every other client.
-            local name = ident and Name(ident)
+            local name = id and Name(id)
             if name then parts[#parts + 1] = cond .. name end
         end
 
@@ -262,14 +262,14 @@ do
     -- opens in a row rarely draw the same toy.
     function Hearth.Roll()
         local lastID = pickID
-        local kind, ident = CUI.ResolveHearthSlot(true)
-        if ident == lastID then
-            kind, ident = CUI.ResolveHearthSlot(true)
+        local kind, hearthID = CUI.ResolveHearthSlot(true)
+        if hearthID == lastID then
+            kind, hearthID = CUI.ResolveHearthSlot(true)
         end
         -- The flyout fires every toy as "item"; the toy action is the one the
         -- rest of this module uses for toys.
-        if kind == "item" and PlayerHasToy(ident) then kind = "toy" end
-        pickKind, pickID = kind, ident
+        if kind == "item" and PlayerHasToy(hearthID) then kind = "toy" end
+        pickKind, pickID = kind, hearthID
     end
 
     -- kind ("toy" or "item") and itemID of what the entry fires right now.
@@ -312,15 +312,15 @@ do
     -- hiding a castable entry is a worse failure than drawing a dead one, so
     -- every form is checked before answering no, and a malformed id answers yes
     -- and leaves the slot to render as the placeholder it always was.
-    local function SpellKnownHere(ident)
-        if type(ident) ~= "number" or ident <= 0 then return true end
-        if KnownForm(ident) then return true end
+    local function SpellKnownHere(spellID)
+        if type(spellID) ~= "number" or spellID <= 0 then return true end
+        if KnownForm(spellID) then return true end
         local ovr = C_SpellBook
             and C_SpellBook.FindSpellOverrideByID
-            and C_SpellBook.FindSpellOverrideByID(ident)
-        if ovr ~= ident and KnownForm(ovr) then return true end
-        local base = C_Spell.GetBaseSpell and C_Spell.GetBaseSpell(ident)
-        return base ~= ident and KnownForm(base)
+            and C_SpellBook.FindSpellOverrideByID(spellID)
+        if ovr ~= spellID and KnownForm(ovr) then return true end
+        local base = C_Spell.GetBaseSpell and C_Spell.GetBaseSpell(spellID)
+        return base ~= spellID and KnownForm(base)
     end
 
     -- Can this character do anything with the slot? Only the kinds that resolve
@@ -451,9 +451,9 @@ local function ResolveAction(slot, profile)
         if type(slot.id) ~= "number" then return nil end
         return "toy", "toy", slot.id
     elseif key == "randomhearth" then
-        local kind, ident = Hearth.Current()
-        if kind == "toy" then return "toy", "toy", ident end
-        return "item", "item", "item:" .. ident
+        local kind, hearthID = Hearth.Current()
+        if kind == "toy" then return "toy", "toy", hearthID end
+        return "item", "item", "item:" .. hearthID
     elseif key == "outfit" then
         local details = mod.OutfitInfo(slot)
         if not details then return nil end
@@ -508,9 +508,9 @@ local function ResolveAction(slot, profile)
         -- anything about SetRaidTarget: it is protected, and refuses any call
         -- an addon makes from its own Lua. See the clearmarkers branch below,
         -- which was written on the opposite assumption and did not work.
-        local ident = tonumber(slot.id)
-        if not ident or ident < 0 or ident > 8 then return nil end
-        return "macro", "macrotext", "/tm " .. ident, "macro"
+        local id = tonumber(slot.id)
+        if not id or id < 0 or id > 8 then return nil end
+        return "macro", "macrotext", "/tm " .. id, "macro"
     elseif key == "clearmarkers" then
         -- SECURE_ACTIONS.raidtarget's own clear-all branch, which calls
         -- RemoveRaidTargets (SecureTemplates.lua:590-592). SetRaidTarget is
@@ -533,9 +533,9 @@ local function ResolveAction(slot, profile)
         -- Same one-attribute reasoning as /tm above: /wm places a world
         -- marker, /cwm clears. Both take the ENGINE's marker number, so the
         -- stored icon position goes through the map.
-        local ident = tonumber(slot.id)
-        if not ident or ident < 0 or ident > 8 then return nil end
-        if ident == 0 then
+        local id = tonumber(slot.id)
+        if not id or id < 0 or id > 8 then return nil end
+        if id == 0 then
             -- The /cwm handler compares its argument against the client's own
             -- ALL string (SlashCommands.lua:824-830), so that string is what
             -- gets baked -- a hardcoded "all" would fail on a localized client.
@@ -552,7 +552,7 @@ local function ResolveAction(slot, profile)
             --
             -- Placement is unchanged: neither Blizzard nor /wm passes a unit
             -- token, so the marker still lands under the cursor.
-            return "worldmarker", "marker", WORLD_MARKER_ENGINE[ident]
+            return "worldmarker", "marker", WORLD_MARKER_ENGINE[id]
         end
         -- Repeating ONE marker fast stalls here, where cycling eight does not:
         -- the game holds each marker on its own cooldown -- about four spammed
@@ -565,25 +565,25 @@ local function ResolveAction(slot, profile)
         -- behind it lands inside the window, which reads as a toggle. Blizzard
         -- gets away with it by calling both C functions straight from an
         -- OnClick, which is not a route an addon has.
-        return "macro", "macrotext", "/wm " .. WORLD_MARKER_ENGINE[ident], "macro"
+        return "macro", "macrotext", "/wm " .. WORLD_MARKER_ENGINE[id], "macro"
     elseif key == "dynamicrez" then
         -- Fired as macro text, which is what makes it dynamic in the way that
         -- matters: the attributes are written out of combat, and a rez has to
         -- pick its branch DURING the fight. The game evaluates [combat] when
         -- the macro runs, so a menu pushed before the pull still casts the
         -- battle rez in it. A resolved spellID could not do that.
-        local textValue = Rez.MacroText()
-        if not textValue then return nil end
-        return "macro", "macrotext", textValue, "macro"
+        local text = Rez.MacroText()
+        if not text then return nil end
+        return "macro", "macrotext", text, "macro"
     elseif key == "panel" then
         -- "/click <micro button>", so the panel opens on Blizzard's own click
         -- rather than on ours: the macro runs untainted from the secure
         -- button, and a panel opened by an addon's Lua carries that addon's
         -- taint into everything it draws. The panels with no micro button
         -- answer nothing here and go to FireInsecure instead.
-        local textValue = mod.PanelMacro(mod.PanelDef(slot))
-        if not textValue then return nil end
-        return "macro", "macrotext", textValue, "macro"
+        local text = mod.PanelMacro(mod.PanelDef(slot))
+        if not text then return nil end
+        return "macro", "macrotext", text, "macro"
     elseif key == "cycleraidtarget" or key == "cycleworldmarker" then
         -- The step the position on the slot says is up. The snippet overwrites
         -- this with its own answer on every press -- see the eqdCycN branch --
@@ -629,8 +629,8 @@ local function FireInsecure(slot)
         -- favorite rather than doing nothing: an entry that answers a press
         -- with silence reads as broken.
         local popFrame = P()
-        local ident = popFrame and popFrame.lastMountID
-        C_MountJournal.SummonByID(type(ident) == "number" and ident or 0)
+        local mountID = popFrame and popFrame.lastMountID
+        C_MountJournal.SummonByID(type(mountID) == "number" and mountID or 0)
     elseif slot.kind == "panel" then
         -- Only the panels ResolveAction had no micro button for. Out of combat
         -- only, which is the game's rule rather than ours: an insecure
@@ -711,14 +711,14 @@ local function SlotDisplay(slot)
     local key = slot.kind
 
     if key == "spell" then
-        local ident = SlotSpellRank(slot)
-        local details = C_Spell.GetSpellInfo(ident)
+        local spellID = SlotSpellRank(slot)
+        local details = C_Spell.GetSpellInfo(spellID)
         if details then
             local name = details.name
             -- A pinned rank is named with it ("Shadow Bolt (Rank 3)"); nothing
             -- else tells it from the entry that follows the highest rank.
             if slot.rankPinned and CUI.IS_FOREVER then
-                local sub = C_Spell.GetSpellSubtext(ident)
+                local sub = C_Spell.GetSpellSubtext(spellID)
                 if sub and sub ~= "" then name = name .. " (" .. sub .. ")" end
             end
             return details.iconID or QUESTION_MARK, name
@@ -736,13 +736,13 @@ local function SlotDisplay(slot)
         -- The hearthstone this open rolled, like the last-mount entry draws
         -- the mount it would summon. The entry's own name stands in until the
         -- toy's data has loaded.
-        local kind, ident = Hearth.Current()
+        local kind, hearthID = Hearth.Current()
         if kind == "toy" then
-            local _, name, iconTex = C_ToyBox.GetToyInfo(ident)
+            local _, name, iconTex = C_ToyBox.GetToyInfo(hearthID)
             return iconTex or QUESTION_MARK, name or "Random Hearthstone"
         end
-        local _, _, _, _, iconTex = C_Item.GetItemInfoInstant(ident)
-        return iconTex or QUESTION_MARK, C_Item.GetItemInfo(ident) or "Random Hearthstone"
+        local _, _, _, _, iconTex = C_Item.GetItemInfoInstant(hearthID)
+        return iconTex or QUESTION_MARK, C_Item.GetItemInfo(hearthID) or "Random Hearthstone"
     elseif key == "outfit" then
         local details = mod.OutfitInfo(slot)
         return mod.OutfitIcon(details) or mod.OutfitIcon(slot) or QUESTION_MARK,
@@ -768,8 +768,8 @@ local function SlotDisplay(slot)
         -- The spell it would cast, not a fixed emblem: the entry is worth
         -- having because it changes, and one picture over three different casts
         -- would hide the only thing it has to say.
-        local ident = Rez.SpellNow()
-        local details = ident and C_Spell.GetSpellInfo(ident)
+        local spellID = Rez.SpellNow()
+        local details = spellID and C_Spell.GetSpellInfo(spellID)
         if details then return details.iconID or QUESTION_MARK, details.name end
         -- A character with no resurrection spell at all -- the mage carrying
         -- the shared palette. Drawn as an occupied slot under its own name, the
@@ -786,9 +786,9 @@ local function SlotDisplay(slot)
         -- a name that says what the entry IS rather than what it is standing
         -- in for.
         local popFrame = P()
-        local ident = popFrame and popFrame.lastMountID
-        if type(ident) == "number" then
-            local name, _, iconTex = C_MountJournal.GetMountInfoByID(ident)
+        local mountID = popFrame and popFrame.lastMountID
+        if type(mountID) == "number" then
+            local name, _, iconTex = C_MountJournal.GetMountInfoByID(mountID)
             if name then return iconTex or QUESTION_MARK, name end
         end
         local details = C_Spell.GetSpellInfo(RANDOM_FAVORITE_MOUNT)
@@ -853,26 +853,26 @@ local function SlotDisplay(slot)
         local _, _, _, _, _, _, _, name, iconTex = C_PetJournal.GetPetInfoByPetID(slot.guid)
         return iconTex or QUESTION_MARK, name or slot.name
     elseif key == "raidtarget" then
-        local ident = tonumber(slot.id) or 0
-        if ident < 1 or ident > 8 then
+        local id = tonumber(slot.id) or 0
+        if id < 1 or id > 8 then
             return "Interface\\Buttons\\UI-GroupLoot-Pass-Up", "Clear Target Marker"
         end
-        return MarkerIcon(ident), "Target Marker: " .. MARKER_NAMES[ident]
+        return MarkerIcon(id), "Target Marker: " .. MARKER_NAMES[id]
     elseif key == "clearmarkers" then
         return "Interface\\Buttons\\UI-GroupLoot-Pass-Up", "Clear All Target Markers"
     elseif key == "worldmarker" then
-        local ident = tonumber(slot.id) or 0
-        if ident < 1 or ident > 8 then
+        local id = tonumber(slot.id) or 0
+        if id < 1 or id > 8 then
             return "Interface\\Buttons\\UI-GroupLoot-Pass-Up", "Clear World Markers"
         end
-        return MarkerIcon(ident), "World Marker: " .. MARKER_NAMES[ident]
+        return MarkerIcon(id), "World Marker: " .. MARKER_NAMES[id]
     elseif key == "cycleraidtarget" or key == "cycleworldmarker" then
         -- Drawn as the marker the next press places, not as a fixed emblem: in
         -- a radial the icon is what the entry is picked by, and one that never
         -- changed while the action did would be worse than no entry at all.
-        local ident = CycleNext(slot)
+        local id = CycleNext(slot)
         local what = (key == "cycleraidtarget") and "Target" or "World"
-        return MarkerIcon(ident), "Cycle " .. what .. " Marker: " .. MARKER_NAMES[ident]
+        return MarkerIcon(id), "Cycle " .. what .. " Marker: " .. MARKER_NAMES[id]
     elseif key == "panel" then
         -- The art is ours rather than the micro button's own: those atlases
         -- are the 32x40 shape of a micro button and would be stretched square
@@ -941,8 +941,8 @@ local function SlotItemID(slot)
     if key == "item" or key == "toy" then
         return type(slot.id) == "number" and slot.id or nil
     elseif key == "randomhearth" then
-        local _, ident = Hearth.Current()
-        return ident
+        local _, hearthID = Hearth.Current()
+        return hearthID
     end
     return nil
 end
@@ -960,16 +960,16 @@ function mod.SlotDataReady(slot)
     local key = slot.kind
 
     if key == "spell" or key == "dynamicrez" or key == "dynamicprofession" then
-        local ident = SlotSpellID(slot)
-        return not ident or C_Spell.IsSpellDataCached(ident)
+        local spellID = SlotSpellID(slot)
+        return not spellID or C_Spell.IsSpellDataCached(spellID)
     end
 
     -- A toy's id IS its itemID, so the two kinds share the one cache. An item's
     -- icon comes off the client's own table and is right either way; its NAME
     -- is what the load is for, and the hub caption reads that.
     if key == "item" or key == "toy" or key == "randomhearth" then
-        local ident = SlotItemID(slot)
-        return not ident or C_Item.IsItemDataCachedByID(ident)
+        local itemID = SlotItemID(slot)
+        return not itemID or C_Item.IsItemDataCachedByID(itemID)
     end
 
     -- Every other kind reads a client-side table -- the mount journal, the pet
@@ -1001,25 +1001,25 @@ local function SlotCooldown(slot)
         or key == "dynamicprofession"
         or key == "outfit"
     then
-        local ident
+        local id
         if key == "mount" then
             -- No falling back to slot.id here: that is a mountID, and looking
             -- a mountID up as a spellID reports some unrelated spell's cooldown.
-            ident = slot.spellID or select(2, C_MountJournal.GetMountInfoByID(slot.id))
+            id = slot.spellID or select(2, C_MountJournal.GetMountInfoByID(slot.id))
         elseif key == "outfit" then
-            ident = Constants.TransmogOutfitDataConsts.EQUIP_TRANSMOG_OUTFIT_MANUAL_SPELL_ID
+            id = Constants.TransmogOutfitDataConsts.EQUIP_TRANSMOG_OUTFIT_MANUAL_SPELL_ID
         else
-            ident = SlotSpellID(slot)
+            id = SlotSpellID(slot)
         end
-        if ident and C_Spell.GetSpellCooldownDuration then
+        if id and C_Spell.GetSpellCooldownDuration then
             -- Parenthesised, so only the duration comes back: 12.1 returns a
             -- second value that would land in this function's `start` slot and
             -- hand a boolean to CooldownFrame_Set.
-            return (C_Spell.GetSpellCooldownDuration(ident))
+            return (C_Spell.GetSpellCooldownDuration(id))
         end
     elseif key == "item" or key == "toy" or key == "randomhearth" then
-        local ident = SlotItemID(slot)
-        if ident and C_Item.GetItemCooldown then return nil, C_Item.GetItemCooldown(ident) end
+        local itemID = SlotItemID(slot)
+        if itemID and C_Item.GetItemCooldown then return nil, C_Item.GetItemCooldown(itemID) end
     end
     return nil
 end
@@ -1050,9 +1050,9 @@ local function SlotCount(slot)
     -- A battle rez is the charge-carrying spell this matters most for: how many
     -- are left is the whole question a raid asks of it.
     if key == "spell" or key == "dynamicrez" then
-        local ident = SlotSpellID(slot)
-        if not ident or not C_Spell.GetSpellCharges then return false end
-        local charges = C_Spell.GetSpellCharges(ident)
+        local spellID = SlotSpellID(slot)
+        if not spellID or not C_Spell.GetSpellCharges then return false end
+        local charges = C_Spell.GetSpellCharges(spellID)
         if not charges then return false end
         return true, charges.currentCharges
     elseif key == "item" then
@@ -1113,10 +1113,10 @@ local function SlotUsability(slot)
     local key = slot.kind
 
     if key == "spell" or key == "dynamicrez" then
-        local ident = SlotSpellID(slot)
-        if not ident then return nil end
-        if C_Spell.IsSpellInRange(ident) == false then return "OUTOFRANGE" end
-        local usable, noPower = C_Spell.IsSpellUsable(ident)
+        local spellID = SlotSpellID(slot)
+        if not spellID then return nil end
+        if C_Spell.IsSpellInRange(spellID) == false then return "OUTOFRANGE" end
+        local usable, noPower = C_Spell.IsSpellUsable(spellID)
         if usable then return nil end
         return noPower and "NOPOWER" or "UNUSABLE"
     elseif key == "item" then
@@ -1151,13 +1151,13 @@ local function SlotUsability(slot)
         -- before a mount is tracked, or when the journal answers nothing (its
         -- getter may return nothing).
         if key == "randommount" then return (IsIndoors() or InCombatLockdown()) and "UNUSABLE" or nil end
-        local ident = slot.id
+        local id = slot.id
         if key == "lastmount" then
             local popFrame = P()
-            ident = popFrame and popFrame.lastMountID
+            id = popFrame and popFrame.lastMountID
         end
-        if type(ident) == "number" and ident > 0 then
-            local usable = C_MountJournal.GetMountUsabilityByID(ident, true)
+        if type(id) == "number" and id > 0 then
+            local usable = C_MountJournal.GetMountUsabilityByID(id, true)
             if usable ~= nil then return usable == false and "UNUSABLE" or nil end
         end
         if key == "lastmount" and (IsIndoors() or InCombatLockdown()) then return "UNUSABLE" end

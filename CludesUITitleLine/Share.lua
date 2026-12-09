@@ -45,8 +45,8 @@ end
 
 -- A reply from another player is untrusted: anything out of shape or out of
 -- range is dropped rather than shown.
-function Share.Decode(textValue)
-    local score, class, total, entries = textValue:match("^K1|(%d+)|(%u*)|(%d+)|([%d,;]*)$")
+function Share.Decode(text)
+    local score, class, total, entries = text:match("^K1|(%d+)|(%u*)|(%d+)|([%d,;]*)$")
     score, total = tonumber(score), tonumber(total)
     if not score or score > 9999 or not total then return nil end
     local runs = {}
@@ -103,21 +103,21 @@ function Share.AskState(key)
     return time() - at < ASK_WAIT and "asking" or "silent"
 end
 
-function Share.OnMessage(prefixText, textValue, channel, sender)
+function Share.OnMessage(prefixText, text, channel, sender)
     if prefixText ~= PREFIX or channel ~= "WHISPER" then return end
     sender = Share.Key(sender)
     if not sender then return end
-    if textValue == "Q1" then
-        local nowTime = time()
-        if (answered[sender] or 0) + REPLY_GAP > nowTime or C_ChatInfo.InChatMessagingLockdown() then
+    if text == "Q1" then
+        local now = time()
+        if (answered[sender] or 0) + REPLY_GAP > now or C_ChatInfo.InChatMessagingLockdown() then
             return
         end
-        answered[sender] = nowTime
+        answered[sender] = now
         local reply = MyKeys()
         if reply then C_ChatInfo.SendAddonMessage(PREFIX, reply, "WHISPER", sender) end
     elseif asked[sender] then
         -- Only answers to an ask are taken; anything unsolicited is ignored.
-        local payload = Share.Decode(textValue)
+        local payload = Share.Decode(text)
         if payload then
             asked[sender] = nil
             payload.at, payload.season = time(), mod.Data.season.slug

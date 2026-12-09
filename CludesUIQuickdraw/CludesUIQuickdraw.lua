@@ -10,11 +10,11 @@ local CUI = CludesUI
 --  One palette of actions, drawn and steered three ways:
 --
 --    ARC     entries spread over `arcSpan` degrees, steered by the ANGLE from
---            the centre. The sectors are unbounded in depth, so the gesture is
+--            the center. The sectors are unbounded in depth, so the gesture is
 --            a flick rather than a click. A span of 360 is the whole turn.
 --    FAN     a strip running along one axis, horizontal or vertical by
 --            `fanOrientation`. Scroll-steered it cycles a compressed window
---            past a fixed centre; pointer-steered it is a GRID one entry deep.
+--            past a fixed center; pointer-steered it is a GRID one entry deep.
 --    GRID    every entry at a fixed cell, the nearest one zoomed.
 --
 --  The layouts differ in INPUT MODEL -- angle, scroll-cycle, pointer-nearest --
@@ -85,7 +85,7 @@ local MAX_PALETTES = 16
 
 -- Entries one menu may hold. Twelve was what a ring of the SETTING'S OWN
 -- radius could seat without its entries touching -- at the shipped 100 and a
--- 50-unit pitch, the thirteenth overlaps its neighbour. That is no longer the
+-- 50-unit pitch, the thirteenth overlaps its neighbor. That is no longer the
 -- constraint: Menu Radius is a minimum now and the ring grows with the count
 -- (see PaletteView:Geom), so the cap answers to how many entries a person can
 -- still aim at rather than to how many fit. Twenty, which is where a full
@@ -146,7 +146,7 @@ local MAX_CHILD_ROWS = 4
 local REGION_MAX = 14
 
 -- How many drawn positions the scroll strip's arming lattice may span each
--- side of its centre: the widest each-side window the "Visible Icons" slider
+-- side of its center: the widest each-side window the "Visible Icons" slider
 -- can ask for ((9 - 1) / 2). One motion gate per position -- see
 -- EnsureLatticeGates -- and the snippets loop it as __LATTICE_MAX__.
 local MAX_LATTICE = 4
@@ -215,17 +215,17 @@ local DB_DEFAULTS = {
         gridColumns = 4, -- used only when gridAutoColumns is off
 
         -- Arc. 360 is a full turn. Anything less fans the entries across a
-        -- sector centred on arcRotation (0 = straight up, growing clockwise),
+        -- sector centered on arcRotation (0 = straight up, growing clockwise),
         -- which keeps a palette clear of a screen edge and gives a nested palette
         -- somewhere to open that does not cover its parent.
         arcSpan = 360, -- degrees, 30..360
-        arcRotation = 0, -- degrees, direction the arc is centred on
+        arcRotation = 0, -- degrees, direction the arc is centered on
 
         -- Nesting. A slot of kind "palette" opens another palette's entries one
         -- level further out, on ground reached through the parent entry itself
         -- -- see ChildGeom.
         -- A clear GAP between the parent's icon and its children, not a
-        -- centre-to-centre radius: measured centre to centre it has to cover
+        -- center-to-center radius: measured center to center it has to cover
         -- both icons' halves before it separates anything at all, and at any
         -- ordinary icon size the two rings came out touching.
         nestBand = NEST_BAND_DEFAULT,
@@ -237,9 +237,9 @@ local DB_DEFAULTS = {
         -- stored profiles is never read.
         -- Where a GRID puts a nest. A strip ignores this: one row or column has
         -- no interior to lay a lane or halo into, so it always builds a small
-        -- block of its own, centred on the parent and broken out across the
+        -- block of its own, centered on the parent and broken out across the
         -- strip.
-        --   PERIMETER  a lane hugging the block, centred on the point of it
+        --   PERIMETER  a lane hugging the block, centered on the point of it
         --              nearest the parent and wrapping the corners when long
         --   HALO       the eight positions around the parent, block faded behind
         -- A retired POPOUT value -- the nested palette as a detached block --
@@ -265,7 +265,7 @@ local DB_DEFAULTS = {
         -- SelectedZoom are the two switches. falloff / fanScaleDecay /
         -- fanAlphaDecay / fanMinScale / fanMinAlpha / selectedZoom keys left
         -- in stored profiles are never read.
-        -- Entries drawn each side of the centre. The "Visible Icons" slider
+        -- Entries drawn each side of the center. The "Visible Icons" slider
         -- shows the whole strip instead -- the odd total, window * 2 + 1 --
         -- and converts both ways, so this stays the number every window,
         -- hover and snippet test is written in.
@@ -856,8 +856,8 @@ end
 function mod.PaletteActive(index)
     local specs = mod.PaletteSpecs(index)
     if not specs then return true end
-    for ident in pairs(specs) do
-        if CUI.IsPlayerSpec(ident) then return true end
+    for specID in pairs(specs) do
+        if CUI.IsPlayerSpec(specID) then return true end
     end
     return false
 end
@@ -879,8 +879,8 @@ function mod.PalettesExclusive(a, b)
         end
         return true
     end
-    for ident in pairs(sa) do
-        if scrollBar[ident] then return false end
+    for id in pairs(sa) do
+        if scrollBar[id] then return false end
     end
     return true
 end

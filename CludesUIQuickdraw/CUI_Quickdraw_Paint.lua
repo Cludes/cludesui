@@ -89,7 +89,7 @@ local function PaintCell(
     -- that changed under a settled hand would read as a flicker rather than as
     -- information. Mounts are the exception (RefreshMountTints): where you can
     -- mount changes a handful of times a session, at a doorway, and a menu
-    -- left open should follow it. ApplySlotVisual turns this into a colour.
+    -- left open should follow it. ApplySlotVisual turns this into a color.
     wid.usability = (showUsability and not placeholder) and SlotUsability(slot) or nil
 
     local iconTex, name = SlotDisplay(slot)
@@ -143,11 +143,11 @@ local function PaintCell(
     if wid.nestDots then
         local px = CUI.PP and CUI.PP.mult or 1
         local dot = max(px, floor((iconSize or 40) * 0.055 / px + 0.5) * px)
-        for skinData = 1, 3 do
-            local t = wid.nestDots[skinData]
+        for i = 1, 3 do
+            local t = wid.nestDots[i]
             t:SetSize(dot, dot)
             t:ClearAllPoints()
-            t:SetPoint("BOTTOMLEFT", wid, "BOTTOMLEFT", dot + (skinData - 1) * dot * 2, dot)
+            t:SetPoint("BOTTOMLEFT", wid, "BOTTOMLEFT", dot + (i - 1) * dot * 2, dot)
             t:SetVertexColor(1, 1, 1, 0.85)
             t:SetShown(nests and true or false)
         end
@@ -192,7 +192,7 @@ function PaletteView:Layout(paletteIndex)
     -- ground the live menu spends on hub art, which the editor does not draw
     -- -- so the ring holds only real entries and the connector line runs out
     -- of the button to whatever is hovered. Block and strip layouts have no
-    -- free centre (their middle is an entry), so there the button still
+    -- free center (their middle is an entry), so there the button still
     -- takes the trailing slot, and adding an action visibly re-fans them.
     local isArc = self:LayoutMode() == "ARC"
     local arcCenter = options.interactive and isArc
@@ -237,7 +237,7 @@ function PaletteView:Layout(paletteIndex)
             end
         else
             -- Plus the child's own half-width: a ring of icons reaches further
-            -- than the circle their centres sit on, and that is what clips.
+            -- than the circle their centers sit on, and that is what clips.
             outer = max(outer, claim.radius + claim.icon * 0.5 - iconSize * 0.5)
         end
     end
@@ -262,9 +262,9 @@ function PaletteView:Layout(paletteIndex)
         -- is just a grid one entry deep, so GridDims has already reduced it to
         -- the same cols/rows the extent is measured from.
         local pitch = iconSize + (p.fanGap or 10)
-        local cols, rowList = self:GridDims()
+        local cols, rows = self:GridDims()
         -- Whichever is wider: the block itself, or a nest hanging off it.
-        widget:SetSize(max(cols * pitch, nestX * 2) + 40, max(rowList * pitch, nestY * 2) + 60)
+        widget:SetSize(max(cols * pitch, nestX * 2) + 40, max(rows * pitch, nestY * 2) + 60)
     elseif fan then
         local along = self:FanHalfLength() * 2 + 40
         local across = iconSize + 60 -- room for the hub caption
@@ -344,7 +344,7 @@ function PaletteView:Layout(paletteIndex)
         -- A nil slot is only reachable on an interactive view, whose trailing
         -- "+" placeholder is drawn as a real entry: shown == n otherwise.
         -- The fan never labels its entries: at strip spacing the captions of
-        -- neighbouring icons collide, and the centre entry -- the only one that
+        -- neighboring icons collide, and the center entry -- the only one that
         -- can be fired -- is already named on the hub.
         PaintCell(
             wid,
@@ -436,7 +436,7 @@ function PaletteView:Layout(paletteIndex)
         self.widgets[index]:EnableMouse(false)
     end
 
-    -- The ARC editor's centred add button, painted after the sweep above
+    -- The ARC editor's centered add button, painted after the sweep above
     -- because it borrows the slot widget one past the palette's own entries
     -- (which that sweep just hid). Gone at the cap: a full menu has nothing
     -- to add. It stays outside shownCount, so the falloff and the hit test
@@ -504,15 +504,15 @@ function PaletteView:Layout(paletteIndex)
 
     local hub = self.hub
     self:HideNeedle()
-    -- In fan modes the centre of the frame is occupied by the selected entry,
+    -- In fan modes the center of the frame is occupied by the selected entry,
     -- so the hub's disc would sit under it and its caption on top of it. Drop
     -- the disc and hang the caption clear of the strip instead.
-    -- Exactly one piece of hub art, and only where the centre is empty.
+    -- Exactly one piece of hub art, and only where the center is empty.
     -- Hub art is HARDCODED (the logo settings were removed): the logo at its
     -- shipped size and opacity, scaled by whatever the view scaled its
     -- geometry by -- the options preview fits the palette to its panel, and
     -- a hub drawn at the profile's literal pixel size would swamp a palette
-    -- shrunk to two-thirds. The ARC editor draws none at all: its centre
+    -- shrunk to two-thirds. The ARC editor draws none at all: its center
     -- belongs to the add button. hubIcon* keys left in stored profiles are
     -- never read.
     local drawHub = not fan and not arcCenter
@@ -566,8 +566,8 @@ end
 --
 -- ICON only, deliberately. The label stays the name the paint gave it -- for a
 -- macro that is the macro's own name, which is what Blizzard's action buttons
--- show and what the player recognises -- and the usability tint stays where the
--- paint left it, for the reason PaintCell gives: a colour that moves under a
+-- show and what the player recognizes -- and the usability tint stays where the
+-- paint left it, for the reason PaintCell gives: a color that moves under a
 -- settled hand reads as a flicker.
 --
 -- Five C calls per frame for a palette holding one of these kinds, none for one
@@ -619,10 +619,10 @@ function PaletteView:MarkerPip(wid, slot, iconSize)
         pip:Hide()
         return
     end
-    local ident
+    local id
     if slot then
         if slot.kind == "worldmarker" then
-            ident = tonumber(slot.id)
+            id = tonumber(slot.id)
         elseif slot.kind == "cycleworldmarker" then
             -- The one the NEXT press places, which is the marker this entry is
             -- already drawing (SlotDisplay). Through CycleNext rather than off
@@ -633,10 +633,10 @@ function PaletteView:MarkerPip(wid, slot, iconSize)
             -- and IsRaidMarkerActive answers for world markers alone -- which
             -- Blizzard says in as many words at
             -- Mainline/Blizzard_CompactRaidFrameManager.lua:1088.
-            ident = CycleNext(slot)
+            id = CycleNext(slot)
         end
     end
-    if not ident or ident < 1 or ident > 8 then
+    if not id or id < 1 or id > 8 then
         pip:Hide()
         return
     end
@@ -661,7 +661,7 @@ function PaletteView:MarkerPip(wid, slot, iconSize)
         wid.markerPipHost = owner
         pip:SetParent(owner)
     end
-    owner:SetAlphaFromBoolean(IsRaidMarkerActive(WORLD_MARKER_ENGINE[ident]), 1, 0)
+    owner:SetAlphaFromBoolean(IsRaidMarkerActive(WORLD_MARKER_ENGINE[id]), 1, 0)
     pip:Show()
 end
 
@@ -827,7 +827,7 @@ end
 -- A nest is OPEN when its claim is ARMED, which means the cursor has actually
 -- passed through the entry that opens it -- see ArmedClaim and the gate frames
 -- EnsureGates builds. That is what keeps a nest open across the ground between
--- its parent and its children without two neighbouring claims fighting over
+-- its parent and its children without two neighboring claims fighting over
 -- ground they both think they own, and it is the same claim NestHit, HitTest
 -- and the release branch of SNIPPET_PRE answer for, so what is drawn and what a
 -- release fires cannot disagree about which nest is live.
@@ -971,7 +971,7 @@ function PaletteView:SetSelection(index)
         -- The connector line to the chosen entry, always drawn where one is
         -- drawn at all (the Show Direction Needle setting was removed; a
         -- showNeedle key left in stored profiles is never read). Only the
-        -- arc has one: everywhere else the selection has no fixed centre to
+        -- arc has one: everywhere else the selection has no fixed center to
         -- connect a line to.
         if not self:IsFan() then
             self:ShowNeedle(index)

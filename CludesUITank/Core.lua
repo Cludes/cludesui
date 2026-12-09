@@ -402,7 +402,7 @@ local function InitializeFrame()
     _G["ClickCastFrames"] = _G["ClickCastFrames"] or {}
     _G["ClickCastFrames"][widget] = true
 
-    -- Initialise alert and options sub-systems (modules already loaded by TOC order)
+    -- Initialize alert and options sub-systems (modules already loaded by TOC order)
     mod.Alert:Initialize()
     mod.Options:Initialize()
 

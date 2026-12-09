@@ -28,7 +28,7 @@ Inner.cancelButtonSetters[#Inner.cancelButtonSetters + 1] = function(val) cancel
 -- the live view does:
 --
 --   ANGULAR  ARC, whether it spans a full turn or a sector of one -- chosen
---            by the angle from the centre.
+--            by the angle from the center.
 --   POINTER  GRID, and either fan on pointer input -- the entry nearest the
 --            cursor wins. A pointer fan is a grid one entry deep, so it is the
 --            same search and the same pushed cell positions.
@@ -51,7 +51,7 @@ end
 -- gates" section in CUI_Quickdraw_Gates.lua for what arming means. Three
 -- hand-kept copies would only have to agree with each other, and the live
 -- view reads eqdArmed and nothing else -- so a copy that forgot to hide a
--- neighbour's gate or to show its own regions would draw one claim while the
+-- neighbor's gate or to show its own regions would draw one claim while the
 -- release fired from another.
 --
 -- Two locals have to be in scope where this is interpolated: `btn`, the
@@ -64,13 +64,13 @@ local ARM_CLAIM = [==[
     btn:SetAttribute("eqdArmed", k)
     -- Exclusive ground: every OTHER claim's parent gate goes dark while
     -- this one is armed, so nothing but leaving this claim's own region
-    -- (see LeaveSnippet) can hand focus to a neighbour. A block layout's
+    -- (see LeaveSnippet) can hand focus to a neighbor. A block layout's
     -- nest reaches over other claims' own cells, and a gate left alight
     -- there would take every reach that has to cross one.
     --
     -- Not on the ARC, where they stay alight. A claim's children live
     -- radially outside the entry ring and its ground clears the
-    -- neighbouring entries' centres, so no neighbour's gate stands on
+    -- neighboring entries' centers, so no neighbor's gate stands on
     -- ground this claim holds. Leaving them up is what lets a glide from
     -- one entry straight onto another hand over at all: rect gates cannot
     -- cover a wedge, so a cursor that has left every rect of this claim
@@ -78,7 +78,7 @@ local ARM_CLAIM = [==[
     -- again, and the claim would stay armed over the entry the cursor
     -- came to rest on. (A nest set to Overflowing can be spread far
     -- enough that the reach for its outermost children crosses a
-    -- neighbouring CLAIM's entry, which hands over mid-reach; Contained,
+    -- neighboring CLAIM's entry, which hands over mid-reach; Contained,
     -- the default, stops at the midpoint between the two and cannot.)
     if btn:GetAttribute("eqdMode") ~= "ANGULAR" then
         local armGm = tonumber(btn:GetAttribute("eqdGateMax")) or 0
@@ -160,9 +160,9 @@ ARM_CLAIM = ARM_CLAIM:gsub("__REGION_MAX__", tostring(REGION_MAX))
 --     palette the cursor could
 --     start outside that box entirely.
 --
--- UIParent is protected, covers the screen, and never moves. The palette's centre
+-- UIParent is protected, covers the screen, and never moves. The palette's center
 -- is therefore derived rather than measured: in fixed-position mode it is
--- UIParent's centre plus the configured offset, and in cursor mode it is
+-- UIParent's center plus the configured offset, and in cursor mode it is
 -- wherever the cursor was when the palette opened -- which is the position the
 -- press captured, since PositionPalette ran in our PreClick just before this.
 --
@@ -342,7 +342,7 @@ local SNIPPET_PRE = [==[
         self:SetAttribute("eqdArmed", nil)
         -- Place every gate this palette pushed a box for, in the same origin
         -- the release below measures against -- cursor mode takes the point
-        -- just captured above, fixed mode UIParent's centre plus the offset.
+        -- just captured above, fixed mode UIParent's center plus the offset.
         -- Parent gates go up shown, every claim's, and region gates go down
         -- hidden, because nothing is armed at this point. The geometric
         -- pre-arm at the end of the loop is what may then take one claim's
@@ -427,7 +427,7 @@ local SNIPPET_PRE = [==[
                 -- SHOWN under a cursor that is already inside it raises no
                 -- such edge until the cursor leaves and comes back. In cursor
                 -- mode that happens on every single press: the palette opens
-                -- centred on the pointer, so a middle cell sits right under
+                -- centered on the pointer, so a middle cell sits right under
                 -- it, and a claim there would have been drawn but dead. So
                 -- the press asks the question geometrically instead, once,
                 -- against the same parent boxes the gates were just placed
@@ -492,7 +492,7 @@ local SNIPPET_PRE = [==[
 
                 -- The lattice's own geometric pre-arm, the same reasoning as
                 -- the block gates' above: in cursor mode the strip opens with
-                -- the pointer already standing on its centre entry, and a
+                -- the pointer already standing on its center entry, and a
                 -- gate shown under a still cursor raises no OnEnter.
                 if lm and lpitch > 0 and ln > 0 then
                     local pgx = tonumber(self:GetAttribute("eqdGX"))
@@ -518,7 +518,7 @@ local SNIPPET_PRE = [==[
             -- Which button the wheel snippet re-derives the hover arming
             -- for; the catcher carries a ref per palette (GetSecureButton).
             catcher:SetAttribute("eqdOwnerIdx", self:GetAttribute("eqdPalette"))
-            -- 1, not nil: the strip opens centred on its first entry and that
+            -- 1, not nil: the strip opens centered on its first entry and that
             -- entry is selected from the outset. See the wheel snippet.
             catcher:SetAttribute("eqdFanTarget", 1)
             catcher:SetAttribute("eqdShown", self:GetAttribute("eqdShown"))
@@ -593,7 +593,7 @@ local SNIPPET_PRE = [==[
         -- Offset from where the pointer was when the palette opened, which is
         -- what this layout measures both its cancel and its nests from. The
         -- absolute reading and the scale are kept too: the hover test below
-        -- measures from the strip's own centre, which is a different origin
+        -- measures from the strip's own center, which is a different origin
         -- in fixed mode.
         local gx = tonumber(self:GetAttribute("eqdGX"))
         local gy = tonumber(self:GetAttribute("eqdGY"))
@@ -681,7 +681,7 @@ local SNIPPET_PRE = [==[
         -- so a strip showing nothing selected fires nothing. After the nests
         -- (containment there outranks the strip behind it); a hover hit skips
         -- the thrown-clear test below, being on the strip by construction.
-        -- Measured from the strip's own centre: the pinned point in fixed
+        -- Measured from the strip's own center: the pinned point in fixed
         -- mode, the gate in cursor mode, where the two are one point.
         if not hit and self:GetAttribute("eqdFanMouse") then
             local pitch = tonumber(self:GetAttribute("eqdPitch")) or 0
@@ -697,7 +697,7 @@ local SNIPPET_PRE = [==[
                 local along = (cxa - hox) / sca
                 local across = (cya - hoy) / sca
                 -- NEGATED dy: a vertical strip runs downward, so below the
-                -- centre is positive d. Mirrors AdvanceFan's hover test.
+                -- center is positive d. Mirrors AdvanceFan's hover test.
                 if not self:GetAttribute("eqdFanHoriz") then
                     along, across = -across, along
                 end
@@ -759,7 +759,7 @@ local SNIPPET_PRE = [==[
         local gy = tonumber(self:GetAttribute("eqdGY"))
 
         -- SetPoint offsets are read in the palette's own scaled space, so the
-        -- centre sits exactly posX/posY UIParent units from UIParent's centre;
+        -- center sits exactly posX/posY UIParent units from UIParent's center;
         -- the scale only converts the distance from there.
         local s = tonumber(self:GetAttribute("eqdScale")) or 1
         if s <= 0 then s = 1 end
@@ -829,7 +829,7 @@ local SNIPPET_PRE = [==[
             -- has no privileged axis, so projecting onto one would let sideways
             -- movement change the choice. Past eqdReach cells from every entry
             -- nothing is selected -- that is this layout's cancel, and it has no
-            -- dead zone: the centre of a grid can hold an entry, so cancelling
+            -- dead zone: the center of a grid can hold an entry, so cancelling
             -- there would make the middle of an odd-sized grid unfireable.
             if not idx then
                 local bestK
@@ -858,7 +858,7 @@ local SNIPPET_PRE = [==[
             -- The armed claim's rings, and no other's -- see the note above the
             -- POINTER branch's own use of eqdArmed, and ArmedClaim on the live
             -- side. A child sector reaches past its parent entry's own, which is
-            -- exactly the ground a neighbouring claim could otherwise steal
+            -- exactly the ground a neighboring claim could otherwise steal
             -- before the cursor had ever gone through its own parent to earn it.
             local armed = tonumber(self:GetAttribute("eqdArmed"))
             if armed then
