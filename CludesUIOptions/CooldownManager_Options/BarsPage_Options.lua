@@ -4035,8 +4035,8 @@ local function BuildCDMBarsPage(page, parent, yOffset)
                     panDesc,
                     antiClip and "Anti-Clip Glow" or "Pandemic Glow",
                     antiClip
-                            and "Show a glow on icons when casting the spell next, after your current cast or global cooldown, won't clip it"
-                        or "Show a glow on icons when the remaining duration is in the pandemic window (last 30%)"
+                            and "Shows a glow on icons when casting the spell next, after your current cast or global cooldown, won't clip it."
+                        or "Shows a glow on icons when the remaining duration is in the pandemic window (the last 30%)."
                 ),
                 { type = "label", text = antiClip and "Anti-Clip Glow Color" or "Pandemic Glow Color" }
             )

@@ -2576,7 +2576,7 @@ CUI.AtOptionsLogin(function()
                 GatedSwatch(
                     colorSwatch,
                     updateSwatch,
-                    "Enable Block Background",
+                    "Block Background",
                     10,
                     function() return block.bg end
                 )

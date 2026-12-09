@@ -2279,7 +2279,7 @@ CUI.AtOptionsLogin(function()
         local themedInspectSheetRow
         themedInspectSheetRow, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
-            text = "Enable Inspect Sheet",
+            text = "Inspect Sheet",
             tooltip = "Applies CludesUI theme styling to the inspect sheet window.",
             getValue = function() return not CludesUIDB or CludesUIDB.themedInspectSheet ~= false end,
             setValue = function(val)
@@ -4120,7 +4120,7 @@ CUI.AtOptionsLogin(function()
                 text = name,
                 tooltip = "Skin " .. name .. " to match the CludesUI theme.",
                 disabled = MasterOff,
-                disabledTooltip = "Enable Skin Third-Party Addons",
+                disabledTooltip = "Skin Third-Party Addons",
                 getValue = function()
                     local tbl = CludesUIDB and CludesUIDB.thirdPartySkinAddons
                     return not (tbl and tbl[name] == false)

@@ -1887,7 +1887,7 @@ function mod.ERB_BuildBarDisplayPage(page, parent, yOffset)
         -- Row: Enable Arcane Soul Helper (+ position cog) | Show Threshold
         asEnableRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
-            text = "Enable Arcane Soul Helper",
+            text = "Arcane Soul Helper",
             tooltip = "Shows a countdown to the Arcane Soul window over the last seconds of Arcane Surge, then the time left inside it. Sunfury Arcane Mages only.",
             getValue = function()
                 local profile = DB()

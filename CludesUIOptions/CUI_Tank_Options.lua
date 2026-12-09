@@ -671,7 +671,7 @@ CUI.AtOptionsLogin(function()
             for _, record in ipairs(custom) do
                 local name = mod.Alert.SpellName(record.id) or ("Spell " .. record.id)
                 cursorY = cursorY
-                    - AlertRow(W, parent, cursorY, name, record.key, "Spell ID " .. record.id)
+                    - AlertRow(W, parent, cursorY, name, record.key, "Spell ID " .. record.id .. ".")
                 _, height = W:DualRow(parent, cursorY, {
                     type = "labeledButton",
                     text = "Remove " .. name,
@@ -701,7 +701,7 @@ CUI.AtOptionsLogin(function()
                             cursorY,
                             labelText,
                             spell.id,
-                            (spell.note and (spell.note .. ". ") or "") .. "Spell ID " .. spell.id
+                            (spell.note and (spell.note .. ". ") or "") .. "Spell ID " .. spell.id .. "."
                         )
                 end
             end

@@ -381,7 +381,7 @@ CUI.AtOptionsLogin(function()
             cursorY,
             {
                 type = "toggle",
-                text = "Enable Loadout Manager",
+                text = "Loadout Manager",
                 tooltip = "Swaps gear and talents as you change content.",
                 getValue = function() return LoadoutDB().enabled end,
                 setValue = function(val)

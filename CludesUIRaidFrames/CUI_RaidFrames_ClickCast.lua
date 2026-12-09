@@ -5495,7 +5495,7 @@ function mod.CC_BuildPage(page, parent, yOffset)
                 or t == "trinket2"
             if canSmartRez then
                 local line = MakeRow(midY)
-                RowLabel(line, "Enable Dynamic Rez")
+                RowLabel(line, "Dynamic Rez")
                 RowToggle(line, function() return pickedBinding.smartRez end, function(v)
                     pickedBinding.smartRez = v
                     mod.CC_ApplyBindings()

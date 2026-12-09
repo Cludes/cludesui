@@ -872,7 +872,7 @@ CUI.AtOptionsLogin(function()
             _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Play a Sound for " .. name,
-                tooltip = "Spell ID " .. entry.id,
+                tooltip = "Spell ID " .. entry.id .. ".",
                 getValue = function() return entry.on ~= false end,
                 setValue = function(val)
                     entry.on = val and true or false

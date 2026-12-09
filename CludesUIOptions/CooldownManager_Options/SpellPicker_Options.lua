@@ -3675,7 +3675,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                                     },
                                     order = { "lt", "lte", "eq", "gte", "gt" },
                                     disabled = function() return not spellSettings.buffGlowStackEnabled end,
-                                    disabledTooltip = "Enable Glow at Stacks",
+                                    disabledTooltip = "Glow at Stacks",
                                     get = function() return spellSettings.buffGlowStackOperator or "gte" end,
                                     set = function(value)
                                         EnsureStored()
@@ -3692,7 +3692,7 @@ local function ShowSpellPicker(anchor, barId, slotIndex, excludeSet, onSelect, r
                                     inputWidth = 42,
                                     commitOnBlur = true,
                                     disabled = function() return not spellSettings.buffGlowStackEnabled end,
-                                    disabledTooltip = "Enable Glow at Stacks",
+                                    disabledTooltip = "Glow at Stacks",
                                     get = function()
                                         return tostring(tonumber(spellSettings.buffGlowStackThreshold) or 2)
                                     end,

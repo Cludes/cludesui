@@ -468,7 +468,7 @@ local function InitAnimationsPage(Pix, ABAR, PAGE_ANIMATIONS)
         cursorY = cursorY - height
 
         local INTERACTIONS_TIP =
-            "Bar Interactions are the light effects that happen when you hover/press a spell, your cooldown swipe line, aura active border glow, etc"
+            "Bar Interactions are the light effects shown when you hover or press a spell, the cooldown swipe line, the glow on an active aura's border and the like."
 
         -- Helper: apply unified color to ALL interaction systems
         local function ApplyAllInteractionColors()

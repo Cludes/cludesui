@@ -2095,7 +2095,7 @@ function mod.UFO_BuildPortraitSection(parent, cursorY, context)
             cursorY,
             CUI.BlizzStyle.Gate("unitframes", {
                 type = "toggle",
-                text = playerDragon and "Player Frame Dragon" or "Enable Elite Enemy Dragon",
+                text = playerDragon and "Player Frame Dragon" or "Elite Enemy Dragon",
                 tooltip = playerDragon and "Curls Blizzard's gold dragon around the portrait."
                     or "Curls a gold dragon around the portrait of elite and boss enemies, and a silver one around rares.",
                 getValue = function() return DVal("on") end,

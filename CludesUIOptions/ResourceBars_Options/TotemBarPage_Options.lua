@@ -607,7 +607,7 @@ function mod.ERB_BuildTotemBarPage(page, parent, yOffset)
             enableRow = function(ry, sizeCfg, ApplyTotemBar)
                 return W:DualRow(parent, ry, {
                     type = "toggle",
-                    text = "Enable Call Totem Bar",
+                    text = "Call Totem Bar",
                     tooltip = "Reskins Blizzard's call totem bar in this look and moves it with Edit Layout instead of Edit Mode.",
                     getValue = function()
                         local profile = DB()

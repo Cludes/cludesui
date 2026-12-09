@@ -4536,8 +4536,8 @@ local function InitBuffBarsPage(
                     glowDesc,
                     antiClip and "Anti-Clip Glow" or "Pandemic Glow",
                     antiClip
-                            and "Show a glow on the bar when casting the spell next, after your current cast or global cooldown, won't clip it"
-                        or "Show a glow on the bar when the remaining duration is in the pandemic window (last 30%)"
+                            and "Shows a glow on the bar when casting the spell next, after your current cast or global cooldown, won't clip it."
+                        or "Shows a glow on the bar when the remaining duration is in the pandemic window (the last 30%)."
                 ),
                 stackSlot
             )
@@ -4576,7 +4576,7 @@ local function InitBuffBarsPage(
         local maxStacksRow
         maxStacksRow, height = W:DualRow(body, cursorY, {
             type = "toggle",
-            text = "Enable Max Stacks",
+            text = "Max Stacks",
             getValue = function()
                 local barData = SelectedTBB()
                 return barData and barData.stackThresholdMaxEnabled
