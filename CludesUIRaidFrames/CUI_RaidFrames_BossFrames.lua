@@ -97,14 +97,14 @@ do
         if not entries then return nil end
         local bank = C_SpellBook and C_SpellBook.IsSpellInSpellBook and Enum.SpellBookSpellBank
         for index = 1, #entries do
-            local ident = entries[index]
+            local spellID = entries[index]
             local known
             if bank then
-                known = C_SpellBook.IsSpellInSpellBook(ident, bank.Player, true)
+                known = C_SpellBook.IsSpellInSpellBook(spellID, bank.Player, true)
             else
-                known = IsSpellKnown and IsSpellKnown(ident)
+                known = IsSpellKnown and IsSpellKnown(spellID)
             end
-            if known then return ident end
+            if known then return spellID end
         end
         return nil
     end
@@ -237,9 +237,9 @@ do
         local bs = cfg.borderSize or 1
         local bc = cfg.borderColor or { r = 0, g = 0, b = 0 }
         local pl = widget:GetFrameLevel()
-        local skinData = Inner.FFD[widget]
+        local frameData = Inner.FFD[widget]
         local compact = mod.RF_PetCompactOn(widget, cfg)
-        if compact or (skinData and skinData._petCompactBorder) then skinData._petCompactBorder = compact end
+        if compact or (frameData and frameData._petCompactBorder) then frameData._petCompactBorder = compact end
         if compact then
             CUI.ApplyBorderStyle(widget._borderFrame, 0, 0, 0, 0, 0, "solid")
             BossKit.ApplyBorderColor(widget)
@@ -290,7 +290,7 @@ do
         end
     end
 
-    -- Bar colour: the owner's own colour setting (default #17AC31). The raid color modes mislead here:
+    -- Bar color: the owner's own color setting (default #17AC31). The raid color modes mislead here:
     -- gradient modes read as damage states, and many NPCs carry real class tokens (a friendly add can
     -- come out yellow).
     BossKit.PaintBarColor = function(b, ownerFrame, cfg)
@@ -333,7 +333,7 @@ do
             and Enum.StatusBarInterpolation.ExponentialEaseOut
         -- Missing health under Inverted Fill (the _cuiInv stamp FB.StyleVisuals leaves);
         -- the texts keep the current-health pct. Dead units are not special-cased: there
-        -- is no status colour here, so a full bar is what tells a dead unit apart.
+        -- is no status color here, so a full bar is what tells a dead unit apart.
         local barPct = pct
         if healthBar._cuiInv then barPct = GetSafeHealthPercent(unitToken, true) end
         if smooth then
@@ -450,9 +450,9 @@ do
                 BossKit.visCount = (BossKit.visCount or 0) + 1
                 -- Containers first: an error in the legacy refresh must not starve the unit assignment.
                 if mod.RFC_OnUnitAssigned then
-                    local skinData = GetFFD(self)
+                    local frameData = GetFFD(self)
                     local unitToken = BossKit.UnitOf(self)
-                    if skinData and unitToken then mod.RFC_OnUnitAssigned(self, skinData, unitToken) end
+                    if frameData and unitToken then mod.RFC_OnUnitAssigned(self, frameData, unitToken) end
                 end
                 BossKit.Update(self)
                 BossKit.ApplyRange(self)
@@ -479,9 +479,9 @@ do
                 if label == "unit" and self:IsVisible() then
                     -- Containers first (same rationale as the OnShow hook).
                     if mod.RFC_OnUnitAssigned then
-                        local skinData = GetFFD(self)
+                        local frameData = GetFFD(self)
                         local unitToken = BossKit.UnitOf(self)
-                        if skinData and unitToken then mod.RFC_OnUnitAssigned(self, skinData, unitToken) end
+                        if frameData and unitToken then mod.RFC_OnUnitAssigned(self, frameData, unitToken) end
                     end
                     BossKit.Update(self)
                     BossKit.ApplyRange(self)
@@ -511,8 +511,8 @@ do
             BossKit.buttons[index] = widget
 
             if mod.RFC_SetupButton then
-                local skinData = GetFFD(widget)
-                mod.RFC_SetupButton(widget, widget._health, skinData)
+                local frameData = GetFFD(widget)
+                mod.RFC_SetupButton(widget, widget._health, frameData)
             end
         end
 
@@ -688,7 +688,7 @@ do
         c:SetPoint(anchorPoint, rel, relPoint, posX, posY)
     end
 
-    -- Free Move pin off UIParent's centre. The saved offsets are raw mover geometry and the centre
+    -- Free Move pin off UIParent's center. The saved offsets are raw mover geometry and the center
     -- itself can sit on a half pixel (odd physical size), so snap the pinned point's absolute
     -- position at the container's own scale, or every border inside it blurs. A CENTER pin snaps
     -- with the container's size so odd-pixel dimensions still put both edges on whole pixels.
@@ -698,7 +698,7 @@ do
         if unitX then
             local es = c:GetEffectiveScale()
             if anchorPoint == "CENTER" then
-                -- A secret size falls back to the even (whole-pixel) centre.
+                -- A secret size falls back to the even (whole-pixel) center.
                 local wid, hgt = c:GetWidth(), c:GetHeight()
                 if issecretvalue(wid) then wid = nil end
                 if issecretvalue(hgt) then hgt = nil end
@@ -1050,7 +1050,7 @@ do
 
     -- Free Move corner pin (Extra Frames, Pet Frames): the corner a grid grows from (hDir, vDir: its
     -- horizontal and vertical growth), so its first frame stays put as frames come and go, and with a
-    -- saved rect r (FB.SaveMoverRect) that corner's offset from UIParent's centre.
+    -- saved rect r (FB.SaveMoverRect) that corner's offset from UIParent's center.
     BossKit.CornerPin = function(hDir, vDir, region)
         local corner
         if vDir == "UP" then
@@ -1065,7 +1065,7 @@ do
     end
 
     -- The shared mover's drag stop, for corner-pinned owners: the dropped rect, relative to UIParent's
-    -- centre, into set.freeRect.
+    -- center, into set.freeRect.
     BossKit.SaveMoverRect = function(mover, set)
         if not set then return end
         local unitX, unitY = UIParent:GetCenter()

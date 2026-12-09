@@ -270,11 +270,11 @@ do
             )
             -- The bulk passes size inner elements for the BASE frame size;
             -- correct the height/width-derived pieces for the offset size.
-            local skinData = GetFFD(btn)
-            if skinData.health then
-                skinData.health:SetHeight(
+            local frameData = GetFFD(btn)
+            if frameData.health then
+                frameData.health:SetHeight(
                     (
-                        (skinData.power and skinData.power:IsShown())
+                        (frameData.power and frameData.power:IsShown())
                             and PixelSnap(hgt - mod.RF_HealthPowerInset(cfg, powerH))
                         or hgt
                     ) - topBarH
@@ -285,71 +285,71 @@ do
             -- the extra proxy (mirrors ReloadFrames per-button styling) so texts/
             -- indicators/auras/BM buffs auto-resize. Bounded to the built slots.
             local xs = mod._scaledExtraProxy
-            if xs.topNameBarDivider == true or (skinData.topNameBar and skinData.topNameBar._divider) then
+            if xs.topNameBarDivider == true or (frameData.topNameBar and frameData.topNameBar._divider) then
                 LayoutTopNameBar(
                     xs,
                     hgt,
-                    (skinData.power and skinData.power:IsShown()) and powerH or 0,
-                    skinData.health,
-                    skinData.topNameBar,
-                    skinData.topNameBarBg,
-                    skinData.topNameBarText,
-                    skinData.power
+                    (frameData.power and frameData.power:IsShown()) and powerH or 0,
+                    frameData.health,
+                    frameData.topNameBar,
+                    frameData.topNameBarBg,
+                    frameData.topNameBarText,
+                    frameData.power
                 )
                 if
                     xs.topNameBarDividerMatchColor == true
-                    and skinData.topNameBar
-                    and skinData.topNameBar._divider
-                    and skinData.topNameBar._divider._powerArtMode == "divider"
+                    and frameData.topNameBar
+                    and frameData.topNameBar._divider
+                    and frameData.topNameBar._divider._powerArtMode == "divider"
                 then
-                    skinData.ApplyBorderColor()
+                    frameData.ApplyBorderColor()
                 end
             end
             -- The texts through the extra proxy; the name width follows the offset
             -- width (the layout derives it from the BASE frame width).
-            if skinData.AnchorTexts then
-                skinData.AnchorTexts()
-                mod.RF_TextNameWidth(skinData, wid)
+            if frameData.AnchorTexts then
+                frameData.AnchorTexts()
+                mod.RF_TextNameWidth(frameData, wid)
             end
-            if skinData.statusText then
-                ApplyFont(skinData.statusText, xs.statusTextSize or 14)
-                if skinData.AnchorStatusText then skinData.AnchorStatusText() end
+            if frameData.statusText then
+                ApplyFont(frameData.statusText, xs.statusTextSize or 14)
+                if frameData.AnchorStatusText then frameData.AnchorStatusText() end
             end
-            if skinData.roleIcon then
+            if frameData.roleIcon then
                 local riSz = PixelSnap(xs.roleIconSize or 14)
-                skinData.roleIcon:SetSize(riSz, riSz)
-                if skinData.AnchorRoleIcon then skinData.AnchorRoleIcon() end
+                frameData.roleIcon:SetSize(riSz, riSz)
+                if frameData.AnchorRoleIcon then frameData.AnchorRoleIcon() end
             end
-            if skinData.leaderIcon then
+            if frameData.leaderIcon then
                 local liSz = PixelSnap(xs.leaderIconSize or 14)
-                skinData.leaderIcon:SetSize(liSz, liSz)
-                skinData.leaderIcon:ClearAllPoints()
+                frameData.leaderIcon:SetSize(liSz, liSz)
+                frameData.leaderIcon:ClearAllPoints()
                 local liPos = (xs.leaderIconPosition or "top"):upper()
-                skinData.leaderIcon:SetPoint(
+                frameData.leaderIcon:SetPoint(
                     liPos,
-                    mod.RF_AnchorHost(skinData.health, xs),
+                    mod.RF_AnchorHost(frameData.health, xs),
                     liPos,
                     xs.leaderIconOffsetX or 0,
                     xs.leaderIconOffsetY or 0
                 )
             end
-            if skinData.raidMarker then
+            if frameData.raidMarker then
                 local rmSz = PixelSnap(xs.raidMarkerSize or 16)
-                skinData.raidMarker:SetSize(rmSz, rmSz)
-                if skinData.AnchorRaidMarker then skinData.AnchorRaidMarker() end
+                frameData.raidMarker:SetSize(rmSz, rmSz)
+                if frameData.AnchorRaidMarker then frameData.AnchorRaidMarker() end
             end
-            if skinData.readyCheck then
+            if frameData.readyCheck then
                 local rcSz = PixelSnap(xs.readyCheckSize or 20)
-                skinData.readyCheck:SetSize(rcSz, rcSz)
-                if skinData.AnchorReadyCheck then skinData.AnchorReadyCheck() end
+                frameData.readyCheck:SetSize(rcSz, rcSz)
+                if frameData.AnchorReadyCheck then frameData.AnchorReadyCheck() end
             end
-            if skinData.combatIcon then
+            if frameData.combatIcon then
                 local cciSz = PixelSnap(xs.combatIndicatorSize or 16)
-                skinData.combatIcon:SetSize(cciSz, cciSz)
-                if skinData.AnchorCombatIcon then skinData.AnchorCombatIcon() end
+                frameData.combatIcon:SetSize(cciSz, cciSz)
+                if frameData.AnchorCombatIcon then frameData.AnchorCombatIcon() end
             end
-            if skinData.pingFrame then mod._RFAnchorPing(skinData) end
-            if mod.RF_FvMissingAnchor then mod.RF_FvMissingAnchor(btn, skinData) end
+            if frameData.pingFrame then mod._RFAnchorPing(frameData) end
+            if mod.RF_FvMissingAnchor then mod.RF_FvMissingAnchor(btn, frameData) end
         end
     end
 
@@ -416,43 +416,43 @@ do
                         -- changes touch nothing UpdateAbsorb paints (overlays are
                         -- clip-anchored; the missing-health clamp edge rides the
                         -- armed belt / next absorb event instead).
-                        local skinData = GetFFD(widget)
-                        if skinData._absActive then mod._MarkAbsorbDirty(widget, unitToken) end
+                        local frameData = GetFFD(widget)
+                        if frameData._absActive then mod._MarkAbsorbDirty(widget, unitToken) end
                     end
                 elseif evt == "UNIT_POWER_UPDATE" then
-                    local skinData = GetFFD(widget)
-                    if skinData.power and skinData.power:IsShown() then
+                    local frameData = GetFFD(widget)
+                    if frameData.power and frameData.power:IsShown() then
                         -- Value only; type/color/bounds ride the UNIT_DISPLAYPOWER
                         -- edge (see the header dispatcher's branch).
-                        local pType = skinData._pwType
+                        local pType = frameData._pwType
                         if pType == nil then
-                            mod._RFPowerTypeEdge(skinData, unitToken)
-                            pType = skinData._pwType
+                            mod._RFPowerTypeEdge(frameData, unitToken)
+                            pType = frameData._pwType
                         end
                         local ppct = UnitPowerPercent(unitToken, pType, true, CurveConstants.ScaleTo100)
-                        skinData.power:SetValue(ppct)
+                        frameData.power:SetValue(ppct)
                         -- Power Texts ride the same value (one field test while off);
                         -- the Custom texts follow below, power bar or not.
-                        if skinData._pwtOn then mod.RF_TextPower(skinData, unitToken, ppct, pType, true) end
+                        if frameData._pwtOn then mod.RF_TextPower(frameData, unitToken, ppct, pType, true) end
                     end
-                    local tp = skinData._txP
+                    local tp = frameData._txP
                     if tp and tp.reads and tp.reads.pp then
-                        mod.RF_TextRepaintCustom(skinData, unitToken, "pp")
+                        mod.RF_TextRepaintCustom(frameData, unitToken, "pp")
                     end
                 elseif evt == "UNIT_DISPLAYPOWER" then
-                    local skinData = GetFFD(widget)
-                    if skinData.power and skinData.power:IsShown() then
-                        mod._RFPowerTypeEdge(skinData, unitToken)
+                    local frameData = GetFFD(widget)
+                    if frameData.power and frameData.power:IsShown() then
+                        mod._RFPowerTypeEdge(frameData, unitToken)
                         local ppct =
-                            UnitPowerPercent(unitToken, skinData._pwType, true, CurveConstants.ScaleTo100)
-                        skinData.power:SetValue(ppct)
-                        if skinData._pwtOn then
-                            mod.RF_TextPower(skinData, unitToken, ppct, skinData._pwType, true)
+                            UnitPowerPercent(unitToken, frameData._pwType, true, CurveConstants.ScaleTo100)
+                        frameData.power:SetValue(ppct)
+                        if frameData._pwtOn then
+                            mod.RF_TextPower(frameData, unitToken, ppct, frameData._pwType, true)
                         end
                     end
-                    local tp = skinData._txP
+                    local tp = frameData._txP
                     if tp and tp.reads and tp.reads.pp then
-                        mod.RF_TextRepaintCustom(skinData, unitToken, "pp")
+                        mod.RF_TextRepaintCustom(frameData, unitToken, "pp")
                     end
                 elseif
                     evt == "UNIT_ABSORB_AMOUNT_CHANGED"
@@ -498,10 +498,10 @@ do
                         end
                     end -- prediction view-gate else
                 elseif evt == "UNIT_THREAT_LIST_UPDATE" or evt == "UNIT_THREAT_SITUATION_UPDATE" then
-                    local skinData = GetFFD(widget)
+                    local frameData = GetFFD(widget)
                     mod.RF_PaintThreat(
-                        skinData,
-                        skinData._isExtra and mod._scaledExtraProxy or mod._scaledProfile,
+                        frameData,
+                        frameData._isExtra and mod._scaledExtraProxy or mod._scaledProfile,
                         unitToken
                     )
                 elseif evt == "UNIT_IN_RANGE_UPDATE" then
@@ -579,9 +579,9 @@ do
             t:UnregisterAllEvents()
             if unitToken then
                 -- Class token cache for the power border (mirrors RebuildUnitMap)
-                local skinData = GetFFD(widget)
+                local frameData = GetFFD(widget)
                 local _, classToken = UnitClass(unitToken)
-                skinData.classToken = classToken
+                frameData.classToken = classToken
                 widget:SetAttribute("unit", unitToken)
                 mod._xfUnitToButton[unitToken] = widget
                 -- Fail-open backstop for a mid-raid reconnect: the roster can still be

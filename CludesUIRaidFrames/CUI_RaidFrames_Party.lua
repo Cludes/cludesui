@@ -870,9 +870,9 @@ mod._RebuildPartyUnitMap = function()
             local u = button:GetAttribute("unit")
             if u then
                 mod._partyUnitToButton[u] = button
-                local skinData = GetFFD(button)
+                local frameData = GetFFD(button)
                 local _, classToken = UnitClass(u)
-                skinData.classToken = classToken
+                frameData.classToken = classToken
             end
         end
     end

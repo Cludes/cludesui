@@ -4,7 +4,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --
 --  The texts of a raid frame (CUI_RaidFrames_TextKeys.lua) on live buttons: a
 --  text plan per settings source, one FontString per text built on first need,
---  its font, anchor and colour, and one painter per kind. The event paths read
+--  its font, anchor and color, and one painter per kind. The event paths read
 --  the plan and settings the button was last painted with (d._txP, d._txS).
 -------------------------------------------------------------------------------
 local _, mod = ...
@@ -41,7 +41,7 @@ for index = 1, NTEXTS do
 end
 
 -- Per kind, as the old element FontStrings: width (a share of the frame width; the
--- name its own), word wrap, alpha and the colour a mode falls back to.
+-- name its own), word wrap, alpha and the color a mode falls back to.
 local KIND = {
     name = { width = mod.RF_NAME_WIDTH_FRACTION, wrap = false, a = 1 },
     level = { wrap = false, a = 1 },
@@ -204,12 +204,12 @@ end
 function mod.RF_TextNameAttach(s) return Plan(s).nameAttach end
 
 -------------------------------------------------------------------------------
---  Layout and colour
+--  Layout and color
 -------------------------------------------------------------------------------
 local function Dead(unitToken) return UnitIsDeadOrGhost(unitToken) or not UnitIsConnected(unitToken) end
 
--- A text's colour for its colour mode; pr, pg, pb: the unit's power colour when the
--- caller has it. Unknown or unreadable falls back to the content's colour.
+-- A text's color for its color mode; pr, pg, pb: the unit's power color when the
+-- caller has it. Unknown or unreadable falls back to the content's color.
 local function TextColor(e, unitToken, cfg, pr, pg, pb)
     local mode, P = cfg[e.k.ColorMode], e.prop
     if mode == "accent" then
@@ -231,7 +231,7 @@ local function TextColor(e, unitToken, cfg, pr, pg, pb)
     return P.r or 1, P.g or 1, P.b or 1
 end
 
--- Stamped on the FontString (ours) so a repaint with the same colour sets nothing.
+-- Stamped on the FontString (ours) so a repaint with the same color sets nothing.
 local function Tint(fontStr, e, unitToken, s, pr, pg, pb)
     local red, green, blue = TextColor(e, unitToken, s, pr, pg, pb)
     if fontStr._r ~= red or fontStr._g ~= green or fontStr._b ~= blue then
@@ -244,19 +244,19 @@ end
 -- reload passes level it); a text set the other way goes on a second carrier at the
 -- other level (live buttons build it with the first; previews here, on first need).
 -- Boss and pet frames have no aura band.
-local function CarrierOf(skinData, cfg, e)
-    local main = skinData.textCarrier
-    if skinData._txFB then return main end
+local function CarrierOf(frameData, cfg, e)
+    local main = frameData.textCarrier
+    if frameData._txFB then return main end
     local base = cfg.nameTextAboveIcons and true or false
     local val = cfg[e.k.Above]
     if val == nil then val = base end
     if (val and true or false) == base then return main end
     local ownerFrame = main:GetParent()
-    local alt = skinData._txAlt
+    local alt = frameData._txAlt
     if not alt then
         alt = CreateFrame("Frame", nil, ownerFrame)
         alt:SetAllPoints(main)
-        skinData._txAlt = alt
+        frameData._txAlt = alt
     end
     local lvl = ownerFrame:GetFrameLevel() + (val and (mod.LVL_AURA + 6) or mod.LVL_TEXT)
     if alt:GetFrameLevel() ~= lvl then alt:SetFrameLevel(lvl) end
@@ -268,12 +268,12 @@ end
 -- sit on the bar host. Power Text shows only while the power bar does (d._pwtOn).
 -- Boss and pet frames (d._txFB) bring their own host (d._txHost) and width (d._txW),
 -- never wrap and have no Top Name Bar. Preview frames keep their bar as d._health.
-local function Place(skinData, cfg, e, fontStr)
-    local key, P, g, fb = e.k, e.prop, skinData.kitG, skinData._txFB
-    local health = skinData.health or skinData._health
+local function Place(frameData, cfg, e, fontStr)
+    local key, P, g, fb = e.k, e.prop, frameData.kitG, frameData._txFB
+    local health = frameData.health or frameData._health
     local posX, posY = cfg[key.X] or 0, cfg[key.Y] or 0
-    local fw = skinData._txW or cfg.frameWidth or 72
-    local carrier = CarrierOf(skinData, cfg, e)
+    local fw = frameData._txW or cfg.frameWidth or 72
+    local carrier = CarrierOf(frameData, cfg, e)
     if fontStr._cr ~= carrier then
         fontStr:SetParent(carrier)
         fontStr._cr = carrier
@@ -284,7 +284,7 @@ local function Place(skinData, cfg, e, fontStr)
     if e.kind == "name" and g then
         fontStr:SetWidth(g.name.w)
         fontStr:SetHeight(0)
-        mod.RF_KitSpot(g.name, fontStr, skinData.kitOwner, posX, posY)
+        mod.RF_KitSpot(g.name, fontStr, frameData.kitOwner, posX, posY)
         fontStr:SetJustifyH("LEFT")
         fontStr:SetJustifyV(g.name.jv)
         local txt = fontStr:GetText()
@@ -297,7 +297,7 @@ local function Place(skinData, cfg, e, fontStr)
         end
         mod.AnchorRFText(
             fontStr,
-            skinData._txHost or mod.RF_AnchorHost(health, cfg),
+            frameData._txHost or mod.RF_AnchorHost(health, cfg),
             e.pos,
             posX,
             posY,
@@ -306,9 +306,9 @@ local function Place(skinData, cfg, e, fontStr)
     else
         local wid = P.width and (g and g.health.w or fw * P.width)
         if not wid then fontStr:SetWidth(0) end
-        mod.AnchorRFText(fontStr, skinData._txHost or mod.RF_BarHost(health, cfg), e.pos, posX, posY, wid)
+        mod.AnchorRFText(fontStr, frameData._txHost or mod.RF_BarHost(health, cfg), e.pos, posX, posY, wid)
     end
-    fontStr:SetShown(e.kind ~= "pp" or skinData._pwtOn == true)
+    fontStr:SetShown(e.kind ~= "pp" or frameData._pwtOn == true)
 end
 
 -- Boss and pet frames show no level and have no power bar.
@@ -317,46 +317,46 @@ local FB_SKIP = { level = true, pp = true }
 -- Builds (on first need), fonts, anchors and shows the texts of s's plan on a
 -- live button and hides the others. Re-run by every reload and kit pass; the paints
 -- run it themselves when the plan changed since (ns._RFTextReady).
-function mod.RF_TextLayout(skinData, s)
+function mod.RF_TextLayout(frameData, s)
     local p = Plan(s)
-    local pool = skinData._tx
+    local pool = frameData._tx
     if not pool then
         pool = {}
-        skinData._tx = pool
+        frameData._tx = pool
     end
-    local fb = skinData._txFB
+    local fb = frameData._txFB
     for index = 1, NTEXTS do
         local e, fontStr = p.bySlot[index], pool[index]
         if e and fb and FB_SKIP[e.kind] then e = nil end
         if e then
             if not fontStr then
-                fontStr = skinData.textCarrier:CreateFontString(nil, "OVERLAY")
-                fontStr._cr = skinData.textCarrier
+                fontStr = frameData.textCarrier:CreateFontString(nil, "OVERLAY")
+                fontStr._cr = frameData.textCarrier
                 pool[index] = fontStr
             end
-            Place(skinData, s, e, fontStr)
+            Place(frameData, s, e, fontStr)
         elseif fontStr then
             fontStr:Hide()
         end
     end
-    skinData._txL, skinData._txP, skinData._txS = p, p, s
+    frameData._txL, frameData._txP, frameData._txS = p, p, s
 end
 
 -- The name's width on the resize paths that know the bar width better than
 -- s.frameWidth (extra frames, party drags); the kit keeps its stock width.
-function mod.RF_TextNameWidth(skinData, wid)
-    local l = skinData._txL and skinData._txL.name
-    if not l or skinData.kitG then return end
+function mod.RF_TextNameWidth(frameData, wid)
+    local l = frameData._txL and frameData._txL.name
+    if not l or frameData.kitG then return end
     for jdx = 1, #l do
-        skinData._tx[l[jdx].i]:SetWidth(wid * l[jdx].prop.width)
+        frameData._tx[l[jdx].i]:SetWidth(wid * l[jdx].prop.width)
     end
 end
 
 -- Fonts only, for the live resize drags that rescale sizes without a layout pass.
-function mod.RF_TextFonts(skinData, cfg)
-    local p = skinData._txL
+function mod.RF_TextFonts(frameData, cfg)
+    local p = frameData._txL
     if not p then return end
-    local all, pool = p.all, skinData._tx
+    local all, pool = p.all, frameData._tx
     for jdx = 1, #all do
         ApplyFont(pool[all[jdx].i], cfg[all[jdx].k.Size] or 10)
     end
@@ -364,10 +364,10 @@ end
 
 -- Stamps the button's plan and settings for the event paths; lays out first when
 -- the plan changed. Returns the plan.
-local function Ready(skinData, s)
+local function Ready(frameData, s)
     local p = Plan(s)
-    if skinData._txL ~= p then mod.RF_TextLayout(skinData, s) end
-    skinData._txP, skinData._txS = p, s
+    if frameData._txL ~= p then mod.RF_TextLayout(frameData, s) end
+    frameData._txP, frameData._txS = p, s
     return p
 end
 mod._RFTextReady = Ready
@@ -401,11 +401,11 @@ end
 -- d._txArgs[i]: the values text i was last painted with on this button. A repaint for
 -- value classes a / b reads only the tags reading them (a health tick never resolves
 -- the name again); a full paint (a nil) reads every tag.
-local function PaintCustom(fontStr, e, unitToken, cfg, skinData, a, b)
-    local all = skinData._txArgs
+local function PaintCustom(fontStr, e, unitToken, cfg, frameData, a, b)
+    local all = frameData._txArgs
     if not all then
         all = {}
-        skinData._txArgs = all
+        frameData._txArgs = all
     end
     local args = all[e.i]
     if not args then
@@ -416,9 +416,9 @@ local function PaintCustom(fontStr, e, unitToken, cfg, skinData, a, b)
 end
 
 -- The full paint's share: every text but Power Text (the power paint owns it).
-function mod.RF_TextFull(skinData, s, unitToken)
-    local p = Ready(skinData, s)
-    local all, pool, fb = p.all, skinData._tx, skinData._txFB
+function mod.RF_TextFull(frameData, s, unitToken)
+    local p = Ready(frameData, s)
+    local all, pool, fb = p.all, frameData._tx, frameData._txFB
     local gone = Dead(unitToken)
     local pct = p.hp and not gone and GetSafeHealthPercent(unitToken)
     for jdx = 1, #all do
@@ -433,7 +433,7 @@ function mod.RF_TextFull(skinData, s, unitToken)
                 Tint(fontStr, e, unitToken, s)
             end
         elseif kind == "custom" then
-            PaintCustom(fontStr, e, unitToken, s, skinData)
+            PaintCustom(fontStr, e, unitToken, s, frameData)
             Tint(fontStr, e, unitToken, s)
         elseif kind == "hp" then
             if gone then
@@ -450,10 +450,10 @@ end
 
 -- Name and Level texts and the Custom texts' names and levels (nickname changes,
 -- UNIT_LEVEL).
-function mod.RF_TextNames(skinData, unitToken)
-    local p = skinData._txP
+function mod.RF_TextNames(frameData, unitToken)
+    local p = frameData._txP
     if not p then return end
-    local s, pool, fb = skinData._txS, skinData._tx, skinData._txFB
+    local s, pool, fb = frameData._txS, frameData._tx, frameData._txFB
     local l = p.name
     if l then
         for jdx = 1, #l do
@@ -468,99 +468,99 @@ function mod.RF_TextNames(skinData, unitToken)
             mod._RFLevelInto(pool[l[jdx].i], unitToken)
         end
     end
-    if p.reads and p.reads.id then mod.RF_TextRepaintCustom(skinData, unitToken, "id") end
+    if p.reads and p.reads.id then mod.RF_TextRepaintCustom(frameData, unitToken, "id") end
 end
 
 -- Heal Absorb Texts (the absorb-only event path).
-function mod.RF_TextHealAbsorb(skinData, unitToken)
-    local p = skinData._txP
+function mod.RF_TextHealAbsorb(frameData, unitToken)
+    local p = frameData._txP
     local l = p and p.ha
     if not l then return end
-    local s, pool, gone = skinData._txS, skinData._tx, Dead(unitToken)
+    local s, pool, gone = frameData._txS, frameData._tx, Dead(unitToken)
     for jdx = 1, #l do
         PaintHealAbsorb(pool[l[jdx].i], l[jdx], unitToken, s, gone)
     end
 end
 
 -- The Custom texts reading value class a or b (the event paths that move only those).
-function mod.RF_TextRepaintCustom(skinData, unitToken, a, b)
-    local p = skinData._txP
+function mod.RF_TextRepaintCustom(frameData, unitToken, a, b)
+    local p = frameData._txP
     local region = p and p.reads
     if not (region and (region[a] or (b and region[b]))) then return end
-    local s, pool, l = skinData._txS, skinData._tx, p.custom
+    local s, pool, l = frameData._txS, frameData._tx, p.custom
     for jdx = 1, #l do
         local e = l[jdx]
         local er = e.reads
-        if er and (er[a] or (b and er[b])) then PaintCustom(pool[e.i], e, unitToken, s, skinData, a, b) end
+        if er and (er[a] or (b and er[b])) then PaintCustom(pool[e.i], e, unitToken, s, frameData, a, b) end
     end
 end
 local RepaintCustom = mod.RF_TextRepaintCustom
 
 -------------------------------------------------------------------------------
 --  Power Text: shown only while the button's power bar shows (d._pwtOn). The
---  full power paint shows it ahead of the identity edge that colours it; the
+--  full power paint shows it ahead of the identity edge that colors it; the
 --  value rides every power value push; dead/offline blanks it on the edge the
 --  health tick sees (d._pwtGone, cleared by the full power paint).
 -------------------------------------------------------------------------------
-function mod.RF_TextPowerShow(skinData, s)
-    local l = Ready(skinData, s).pp
+function mod.RF_TextPowerShow(frameData, s)
+    local l = Ready(frameData, s).pp
     if not l then
-        skinData._pwtOn = nil
+        frameData._pwtOn = nil
         return
     end
-    skinData._pwtOn, skinData._pwtGone = true, nil
-    local pool = skinData._tx
+    frameData._pwtOn, frameData._pwtGone = true, nil
+    local pool = frameData._tx
     for jdx = 1, #l do
         pool[l[jdx].i]:Show()
     end
 end
 
-function mod.RF_TextPowerHide(skinData)
-    if not skinData._pwtOn then return end
-    skinData._pwtOn = nil
-    local l = skinData._txP and skinData._txP.pp
+function mod.RF_TextPowerHide(frameData)
+    if not frameData._pwtOn then return end
+    frameData._pwtOn = nil
+    local l = frameData._txP and frameData._txP.pp
     if not l then return end
-    local pool = skinData._tx
+    local pool = frameData._tx
     for jdx = 1, #l do
         pool[l[jdx].i]:Hide()
     end
 end
 
 -- A power value push. full: the full power paint, whose tail paints the Custom texts.
-function mod.RF_TextPower(skinData, unitToken, ppct, pType, full)
-    local p = skinData._txP
+function mod.RF_TextPower(frameData, unitToken, ppct, pType, full)
+    local p = frameData._txP
     if not p then return end
-    local l = skinData._pwtOn and p.pp
+    local l = frameData._pwtOn and p.pp
     if l then
-        local pool = skinData._tx
+        local pool = frameData._tx
         for jdx = 1, #l do
             mod.RF_PowerTextInto(pool[l[jdx].i], l[jdx].mode, ppct, unitToken, pType)
         end
     end
-    if not full and p.reads and p.reads.pp then RepaintCustom(skinData, unitToken, "pp") end
+    if not full and p.reads and p.reads.pp then RepaintCustom(frameData, unitToken, "pp") end
 end
 
--- Power Text colour on the identity edge; pr, pg, pb: the unit's power colour.
-function mod.RF_TextPowerColor(skinData, unitToken, s, pr, pg, pb)
-    local l = skinData._pwtOn and skinData._txP and skinData._txP.pp
+-- Power Text color on the identity edge; pr, pg, pb: the unit's power color.
+function mod.RF_TextPowerColor(frameData, unitToken, s, pr, pg, pb)
+    local l = frameData._pwtOn and frameData._txP and frameData._txP.pp
     if not l then return end
-    local pool = skinData._tx
+    local pool = frameData._tx
     for jdx = 1, #l do
         Tint(pool[l[jdx].i], l[jdx], unitToken, s, pr, pg, pb)
     end
 end
 
-local function PowerLife(skinData, l, unitToken, gone)
-    if skinData._pwtGone == gone then return end
-    skinData._pwtGone = gone
-    local pool = skinData._tx
+local function PowerLife(frameData, l, unitToken, gone)
+    if frameData._pwtGone == gone then return end
+    frameData._pwtGone = gone
+    local pool = frameData._tx
     if gone then
         for jdx = 1, #l do
             pool[l[jdx].i]:SetText("")
         end
         return
     end
-    local pType = skinData._pwType or UnitPowerType(unitToken) or 0
+    local pType = frameData._pwType or UnitPowerType(unitToken) or 0
     local ppct = UnitPowerPercent(unitToken, pType, true, CurveConstants.ScaleTo100)
     for jdx = 1, #l do
         mod.RF_PowerTextInto(pool[l[jdx].i], l[jdx].mode, ppct, unitToken, pType)
@@ -570,9 +570,9 @@ end
 -- The health tick's share (callers gate on d._txP.tick): Health and Heal Absorb
 -- Text, Power Text's dead/offline edge, and the Custom texts reading health.
 -- allCustom: every Custom text (boss and pet frames, which have no other text events).
-function mod.RF_TextHealth(skinData, unitToken, pct, gone, allCustom)
-    local p = skinData._txP
-    local s, pool = skinData._txS, skinData._tx
+function mod.RF_TextHealth(frameData, unitToken, pct, gone, allCustom)
+    local p = frameData._txP
+    local s, pool = frameData._txS, frameData._tx
     local l = p.hp
     if l then
         for jdx = 1, #l do
@@ -592,15 +592,15 @@ function mod.RF_TextHealth(skinData, unitToken, pct, gone, allCustom)
             PaintHealAbsorb(pool[l[jdx].i], l[jdx], unitToken, s, gone)
         end
     end
-    l = skinData._pwtOn and p.pp
-    if l then PowerLife(skinData, l, unitToken, gone) end
+    l = frameData._pwtOn and p.pp
+    if l then PowerLife(frameData, l, unitToken, gone) end
     l = allCustom and p.custom
     if l then
         for jdx = 1, #l do
-            PaintCustom(pool[l[jdx].i], l[jdx], unitToken, s, skinData)
+            PaintCustom(pool[l[jdx].i], l[jdx], unitToken, s, frameData)
         end
     elseif p.reads and p.reads.hp then
-        RepaintCustom(skinData, unitToken, "hp")
+        RepaintCustom(frameData, unitToken, "hp")
     end
 end
 
@@ -608,7 +608,7 @@ end
 --  Previews: no unit, made-up values in pv (hpPct, hpPer, ppPct, ppPer, ha:
 --  the heal absorb amount, name: as the name text shows it, dead, offline,
 --  power: the power bar shows, class and pToken: the sample member's class
---  and power type for the colours). The same layout and rules as live.
+--  and power type for the colors). The same layout and rules as live.
 -------------------------------------------------------------------------------
 local function PvPaint(fontStr, e, cfg, pv, fb)
     local kind = e.kind
@@ -647,23 +647,23 @@ end
 
 -- Lays out and paints every shown text of a preview frame (d: the frame or a state with
 -- textCarrier, _health and, for a replica, _txW). Keeps pv for the animated previews.
-function mod.RF_TextPreview(skinData, s, pv)
-    skinData._pwtOn = pv.power or nil
-    mod.RF_TextLayout(skinData, s)
-    local all, pool, fb = skinData._txL.all, skinData._tx, skinData._txFB
+function mod.RF_TextPreview(frameData, s, pv)
+    frameData._pwtOn = pv.power or nil
+    mod.RF_TextLayout(frameData, s)
+    local all, pool, fb = frameData._txL.all, frameData._tx, frameData._txFB
     for jdx = 1, #all do
         local e = all[jdx]
         if not (fb and FB_SKIP[e.kind]) then PvPaint(pool[e.i], e, s, pv, fb) end
     end
-    skinData._txPv = pv
+    frameData._txPv = pv
 end
 
 -- An animated preview's step after it moved pv: the texts following health ("hp") or
 -- power ("pp"), Custom texts reading it included.
-function mod.RF_TextPreviewTick(skinData, what)
-    local p, pv = skinData._txL, skinData._txPv
+function mod.RF_TextPreviewTick(frameData, what)
+    local p, pv = frameData._txL, frameData._txPv
     if not (p and pv) then return end
-    local all, pool, s, fb = p.all, skinData._tx, skinData._txS, skinData._txFB
+    local all, pool, s, fb = p.all, frameData._tx, frameData._txS, frameData._txFB
     for jdx = 1, #all do
         local e = all[jdx]
         local kind = e.kind

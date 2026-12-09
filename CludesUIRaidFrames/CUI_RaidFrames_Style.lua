@@ -58,17 +58,17 @@ mod._abFlush = CreateFrame("Frame")
 mod._abFlush:Hide()
 mod._abFlush:SetScript("OnUpdate", function(self)
     local dirty = mod._abDirty
-    local leftX = mod._abFlushBudget
-    local nowTime = GetTime()
+    local budget = mod._abFlushBudget
+    local now = GetTime()
     for btnFrame in pairs(dirty) do
         dirty[btnFrame] = nil
         -- The button's CURRENT occupant, never the token captured at mark
         -- time: a header reassignment between mark and flush would paint the
         -- old occupant's absorb onto the new one.
         local unitToken = btnFrame:GetAttribute("unit")
-        if unitToken then UpdateAbsorb(btnFrame, unitToken, nowTime) end
-        leftX = leftX - 1
-        if leftX <= 0 then break end
+        if unitToken then UpdateAbsorb(btnFrame, unitToken, now) end
+        budget = budget - 1
+        if budget <= 0 then break end
     end
     -- Leftovers past the budget keep the frame shown for the next frame.
     if next(dirty) == nil then self:Hide() end
@@ -99,12 +99,12 @@ end
 -- visited twice in a row or waits one extra sweep once.
 mod._abArmed = mod._abArmed or {}
 mod._abBeltPhase = 0
-function mod._AbArm(btnFrame, unitToken, skinData)
-    skinData._absActive = true
+function mod._AbArm(btnFrame, unitToken, frameData)
+    frameData._absActive = true
     mod._abArmed[btnFrame] = unitToken
     if not mod._abBelt and C_Timer then
         mod._abBelt = C_Timer.NewTicker(0.1, function()
-            local nowTime = GetTime()
+            local now = GetTime()
             local phase = mod._abBeltPhase
             mod._abBeltPhase = (phase + 1) % 5
             local any = false
@@ -113,7 +113,7 @@ function mod._AbArm(btnFrame, unitToken, skinData)
                 any = true
                 if index % 5 == phase then
                     local ab = GetFFD(button).absorbBar
-                    if not ab or (nowTime - (ab._paintAt or 0)) > 0.45 then
+                    if not ab or (now - (ab._paintAt or 0)) > 0.45 then
                         mod._MarkAbsorbDirty(button, u)
                     end
                 end
@@ -225,19 +225,19 @@ function mod.DebuffGridPoint(cfg, idx0, sum, options)
     end
 
     -- perRow == 1 is a single line ALONG the growth direction (no wrapping), keeping the growth control meaningful; >= 2 wraps into rows.
-    local row, colour
+    local row, col
     if perRow <= 1 then
-        row, colour = 0, idx0
+        row, col = 0, idx0
     else
         row = floor(idx0 / perRow)
-        colour = idx0 % perRow
+        col = idx0 % perRow
     end
     local centerOff = 0
     if grow == "CENTER" then
         local rowCount = (perRow <= 1) and (sum or 0) or min(perRow, max(0, (sum or 0) - row * perRow))
         if rowCount > 0 then centerOff = -((rowCount - 1) * step) / 2 end
     end
-    local along = colour * step
+    local along = col * step
     local across = row * step
     local fx = ox + gvx * along + svx * across + centerOff
     local fy = oy + gvy * along + svy * across
@@ -605,9 +605,9 @@ mod.RF_ButtonOnEnter, mod.RF_ButtonOnLeave = ButtonOnEnter, ButtonOnLeave
 --  Style a single button (called once per button at creation time)
 -------------------------------------------------------------------------------
 local function StyleButton(btnFrame)
-    local skinData = GetFFD(btnFrame)
-    if skinData.styled then return end
-    skinData.styled = true
+    local frameData = GetFFD(btnFrame)
+    if frameData.styled then return end
+    frameData.styled = true
 
     -- Register our unit buttons so the free right-click camera watcher can tell when the cursor is
     -- over one. These are SecureGroupHeader/SecureUnitButton frames (Blizzard-owned), so membership
@@ -621,8 +621,8 @@ local function StyleButton(btnFrame)
     -- rather than capture this raid `s`, or party/extra frames would anchor every indicator, text
     -- and aura at the RAID position. The body keeps the raw `s` for creation-time sizing.
     local function LiveS()
-        return skinData._isParty and mod._scaledPartyProxy
-            or (skinData._isExtra and mod._scaledExtraProxy)
+        return frameData._isParty and mod._scaledPartyProxy
+            or (frameData._isExtra and mod._scaledExtraProxy)
             or mod._scaledProfile
     end
     local wid = PixelSnap(cfg.frameWidth or 72)
@@ -643,7 +643,7 @@ local function StyleButton(btnFrame)
     local bgc = cfg.customBgColor or defaultSet.customBgColor
     backdrop:SetColorTexture(bgc.r, bgc.g, bgc.b, (cfg.bgDarkness or 50) / 100)
     if Pix then Pix.DisablePixelSnap(backdrop) end
-    skinData.bg = backdrop
+    frameData.bg = backdrop
 
     -- Health bar
     local health = CreateFrame("StatusBar", nil, btnFrame)
@@ -666,18 +666,18 @@ local function StyleButton(btnFrame)
     -- color a few frames after login (the styling drain). Start dark so the
     -- loading shell reads as calm empty frames instead of a flat white flash.
     health:SetStatusBarColor(0.12, 0.12, 0.12)
-    skinData.health = health
+    frameData.health = health
 
     -- Full-height anchor reference for Uniform Icon Anchoring: top tracks the health bar (so the
     -- Top Name Bar inset carries over), bottom pins to the button -- exactly where the health bar
     -- sits with no power bar. ns.RF_AnchorHost swaps decorations onto it; _cuiHealth points back
     -- for the few sites that must hug the real bar (full-overlay BM bars).
-    skinData.uniformRef = CreateFrame("Frame", nil, btnFrame)
-    skinData.uniformRef:SetFrameLevel(health:GetFrameLevel())
-    skinData.uniformRef:SetPoint("TOPLEFT", health, "TOPLEFT", 0, 0)
-    skinData.uniformRef:SetPoint("BOTTOMRIGHT", btnFrame, "BOTTOMRIGHT", 0, 0)
-    health._cuiUniformRef = skinData.uniformRef
-    skinData.uniformRef._cuiHealth = health
+    frameData.uniformRef = CreateFrame("Frame", nil, btnFrame)
+    frameData.uniformRef:SetFrameLevel(health:GetFrameLevel())
+    frameData.uniformRef:SetPoint("TOPLEFT", health, "TOPLEFT", 0, 0)
+    frameData.uniformRef:SetPoint("BOTTOMRIGHT", btnFrame, "BOTTOMRIGHT", 0, 0)
+    health._cuiUniformRef = frameData.uniformRef
+    frameData.uniformRef._cuiHealth = health
 
     -- Power bar: ALWAYS created, hidden, anchored to the button bottom for pixel alignment;
     -- UpdateButton's per-role gate shows/fills it. Unconditional creation is what lets a
@@ -704,15 +704,15 @@ local function StyleButton(btnFrame)
             (cfg.powerBgDarkness or 70) / 100
         )
         if Pix then Pix.DisablePixelSnap(pwBg) end
-        skinData.power = power
-        skinData.powerBg = pwBg
+        frameData.power = power
+        frameData.powerBg = pwBg
 
         -- Power border frame
         local pwBdrFrame = CreateFrame("Frame", nil, btnFrame)
         pwBdrFrame:SetAllPoints(power)
         pwBdrFrame:SetFrameLevel(power:GetFrameLevel() + 1)
         if Pix then Pix.CreateBorder(pwBdrFrame, 0, 0, 0, 1, 1) end
-        skinData.powerBorderFrame = pwBdrFrame
+        frameData.powerBorderFrame = pwBdrFrame
 
         -- Start hidden; UpdateButton shows it per role (wasShown=false there plain-snaps the first fill, no interpolation).
         power:Hide()
@@ -732,9 +732,9 @@ local function StyleButton(btnFrame)
         local tnbText = tnb:CreateFontString(nil, "OVERLAY")
         ApplyFont(tnbText, cfg.topNameBarTextSize or 11)
         tnbText:SetWordWrap(false)
-        skinData.topNameBar = tnb
-        skinData.topNameBarBg = tnbBg
-        skinData.topNameBarText = tnbText
+        frameData.topNameBar = tnb
+        frameData.topNameBarBg = tnbBg
+        frameData.topNameBarText = tnbText
         tnb:Hide()
     end
 
@@ -745,7 +745,7 @@ local function StyleButton(btnFrame)
     local bdrFrame = CreateFrame("Frame", nil, btnFrame)
     bdrFrame:SetAllPoints(btnFrame)
     bdrFrame:SetFrameLevel(btnFrame:GetFrameLevel() + 8)
-    skinData.borderFrame = bdrFrame
+    frameData.borderFrame = bdrFrame
     -- Styled via CludesUI.ApplyBorderStyle (PP or textured/SharedMedia) in UpdateBorder.
     -- Hover/Target are color states recolored onto this single border, not separate frames.
 
@@ -754,14 +754,14 @@ local function StyleButton(btnFrame)
     threatFrame:SetAllPoints(btnFrame)
     threatFrame:SetFrameLevel(btnFrame:GetFrameLevel() + 10)
     threatFrame:Hide()
-    skinData.threatFrame = threatFrame
+    frameData.threatFrame = threatFrame
     if Pix then Pix.CreateBorder(threatFrame, 1, 0, 0, 1, 2) end
 
     -- Party Frames kit (the stock portrait party frame, latched): built here,
     -- before every anchor closure below and before the aura containers, so
     -- each of them takes the kit's host and spots from its first call.
-    if skinData._isParty and mod.RF_PartyKit() then
-        mod.RF_KitBuild(btnFrame, skinData, health, skinData.power, bdrFrame)
+    if frameData._isParty and mod.RF_PartyKit() then
+        mod.RF_KitBuild(btnFrame, frameData, health, frameData.power, bdrFrame)
     end
 
     -- Text carrier: the texts in the text band (ns.LVL_TEXT) -- above every border incl.
@@ -770,23 +770,23 @@ local function StyleButton(btnFrame)
     local textCarrier = CreateFrame("Frame", nil, btnFrame)
     textCarrier:SetAllPoints(health)
     textCarrier:SetFrameLevel(btnFrame:GetFrameLevel() + mod.LVL_TEXT)
-    skinData.textCarrier = textCarrier
+    frameData.textCarrier = textCarrier
     -- The second carrier for texts whose Show Above Icons differs from the name's: built
     -- here with the first (never in a later layout pass), levelled by ns.RF_TextLayout.
     local textCarrierAlt = CreateFrame("Frame", nil, btnFrame)
     textCarrierAlt:SetAllPoints(health)
     textCarrierAlt:SetFrameLevel(btnFrame:GetFrameLevel() + mod.LVL_TEXT)
-    skinData._txAlt = textCarrierAlt
+    frameData._txAlt = textCarrierAlt
     -- Status text (DEAD / OFFLINE / AFK -- always shown, own position/size/color).
     -- Party Frames kit: in the text band, so the Classic art (drawn over the
     -- bars) never covers it; it still anchors to the kit health bar.
-    local statusFS = (skinData.kit and textCarrier or health):CreateFontString(nil, "OVERLAY")
+    local statusFS = (frameData.kit and textCarrier or health):CreateFontString(nil, "OVERLAY")
     local stc = cfg.statusTextColor or { r = 1, g = 1, b = 1 }
     ApplyFont(statusFS, cfg.statusTextSize or 14)
     statusFS:SetJustifyH("CENTER")
     statusFS:SetTextColor(stc.r, stc.g, stc.b)
     statusFS:Hide()
-    skinData.statusText = statusFS
+    frameData.statusText = statusFS
 
     local function AnchorStatusText()
         local cfg = LiveS() -- party/extra-aware (see LiveS note above)
@@ -816,7 +816,7 @@ local function StyleButton(btnFrame)
         end
     end
     AnchorStatusText()
-    skinData.AnchorStatusText = AnchorStatusText
+    frameData.AnchorStatusText = AnchorStatusText
 
     -- Role icon. Carrier sits in the text band (ns.LVL_AURA - 1 = ns.LVL_TEXT): above every border incl. the raise, auras still over it.
     -- Level is owned by AnchorRoleIcon (live-resolves the "Show Behind Border" option); this is just the initial value.
@@ -827,7 +827,7 @@ local function StyleButton(btnFrame)
     local riSz = PixelSnap(cfg.roleIconSize or 14)
     roleIcon:SetSize(riSz, riSz)
     roleIcon:Hide()
-    skinData.roleIcon = roleIcon
+    frameData.roleIcon = roleIcon
 
     local function AnchorRoleIcon()
         local cfg = LiveS() -- party/extra-aware (see LiveS note above)
@@ -839,16 +839,16 @@ local function StyleButton(btnFrame)
         local health = mod.RF_AnchorHost(health, cfg) -- Uniform Icon Anchoring host swap
         roleIcon:ClearAllPoints()
         -- Party Frames kit: the stock spot plus the user's offsets.
-        if skinData.kitG then
-            mod.RF_KitSpot(skinData.kitG.role, roleIcon, btnFrame, cfg.roleIconOffsetX, cfg.roleIconOffsetY)
+        if frameData.kitG then
+            mod.RF_KitSpot(frameData.kitG.role, roleIcon, btnFrame, cfg.roleIconOffsetX, cfg.roleIconOffsetY)
             return
         end
         -- Attach Role Icons: the name bar's rect is the same with or without a power bar
-        if cfg.roleIconOnNameBar and cfg.topNameBarEnabled and skinData.topNameBar then
+        if cfg.roleIconOnNameBar and cfg.topNameBarEnabled and frameData.topNameBar then
             local place = (cfg.roleNameBarPosition or "left"):upper()
             roleIcon:SetPoint(
                 place,
-                skinData.topNameBar,
+                frameData.topNameBar,
                 place,
                 cfg.roleNameBarOffsetX or 0,
                 cfg.roleNameBarOffsetY or 0
@@ -861,7 +861,7 @@ local function StyleButton(btnFrame)
         roleIcon:SetPoint(place, health, place, cfg.roleIconOffsetX or 0, cfg.roleIconOffsetY or 0)
     end
     AnchorRoleIcon()
-    skinData.AnchorRoleIcon = AnchorRoleIcon
+    frameData.AnchorRoleIcon = AnchorRoleIcon
 
     -- Marker carrier: above the frame border (incl. the hover/target raise) so the raid marker renders on top, not clipped behind it.
     local markerCarrier = CreateFrame("Frame", nil, btnFrame)
@@ -871,11 +871,11 @@ local function StyleButton(btnFrame)
     -- Leader/assistant icon. Own host frame (strata/level contract in ns.ApplyLeaderStrata) --
     -- NOT the marker carrier, whose high level keeps the raid marker always on top. Parented to
     -- the button so it tracks the frame; SetAllPoints(health) anchors it to the health bar.
-    skinData.leaderHost = CreateFrame("Frame", nil, btnFrame)
-    skinData.leaderHost:SetAllPoints(health)
-    mod.ApplyLeaderStrata(skinData.leaderHost)
+    frameData.leaderHost = CreateFrame("Frame", nil, btnFrame)
+    frameData.leaderHost:SetAllPoints(health)
+    mod.ApplyLeaderStrata(frameData.leaderHost)
 
-    local leaderIcon = skinData.leaderHost:CreateTexture(nil, "OVERLAY")
+    local leaderIcon = frameData.leaderHost:CreateTexture(nil, "OVERLAY")
     local liSz = PixelSnap(cfg.leaderIconSize or 14)
     leaderIcon:SetSize(liSz, liSz)
     local liPos = (cfg.leaderIconPosition or "top"):upper()
@@ -887,9 +887,9 @@ local function StyleButton(btnFrame)
         cfg.leaderIconOffsetY or 0
     )
     leaderIcon:Hide()
-    skinData.leaderIcon = leaderIcon
+    frameData.leaderIcon = leaderIcon
     -- Party Frames kit: the stock spot (re-seated by the party reload pass).
-    if skinData.kitG then mod.RF_KitLeader(skinData, LiveS()) end
+    if frameData.kitG then mod.RF_KitLeader(frameData, LiveS()) end
 
     -- Raid marker (on marker carrier, above the border)
     local raidMarker = markerCarrier:CreateTexture(nil, "OVERLAY", nil, 2)
@@ -897,7 +897,7 @@ local function StyleButton(btnFrame)
     raidMarker:SetSize(rmSz, rmSz)
     raidMarker:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
     raidMarker:Hide()
-    skinData.raidMarker = raidMarker
+    frameData.raidMarker = raidMarker
 
     local function AnchorRaidMarker()
         local cfg = LiveS() -- party/extra-aware (see LiveS note above)
@@ -927,13 +927,13 @@ local function StyleButton(btnFrame)
         end
     end
     AnchorRaidMarker()
-    skinData.AnchorRaidMarker = AnchorRaidMarker
+    frameData.AnchorRaidMarker = AnchorRaidMarker
 
     -- Ready check icon (shared with incoming-summon / incoming-rez; above name text)
     local readyCheck = markerCarrier:CreateTexture(nil, "OVERLAY")
     readyCheck:SetSize(PixelSnap(cfg.readyCheckSize or 20), PixelSnap(cfg.readyCheckSize or 20))
     readyCheck:Hide()
-    skinData.readyCheck = readyCheck
+    frameData.readyCheck = readyCheck
 
     local function AnchorReadyCheck()
         local cfg = LiveS() -- party/extra-aware (see LiveS note above)
@@ -942,9 +942,9 @@ local function StyleButton(btnFrame)
         local place = cfg.readyCheckPosition or "center"
         local ox = cfg.readyCheckOffsetX or 0
         local oy = cfg.readyCheckOffsetY or 0
-        -- Party Frames kit: centred on the portrait, as stock.
-        if skinData.kitG and skinData.kitPortrait then
-            mod.RF_KitSpot(skinData.kitG.rc, readyCheck, skinData.kitPortrait, ox, oy)
+        -- Party Frames kit: centered on the portrait, as stock.
+        if frameData.kitG and frameData.kitPortrait then
+            mod.RF_KitSpot(frameData.kitG.rc, readyCheck, frameData.kitPortrait, ox, oy)
             return
         end
         if place == "topleft" then
@@ -968,14 +968,14 @@ local function StyleButton(btnFrame)
         end
     end
     AnchorReadyCheck()
-    skinData.AnchorReadyCheck = AnchorReadyCheck
+    frameData.AnchorReadyCheck = AnchorReadyCheck
 
     -- Combat icon (marker carrier, above the border): members currently affecting combat; 9-position anchor mirrors the role icon.
     local combatIcon = markerCarrier:CreateTexture(nil, "OVERLAY", nil, 1)
     local ciSz = PixelSnap(cfg.combatIndicatorSize or 16)
     combatIcon:SetSize(ciSz, ciSz)
     combatIcon:Hide()
-    skinData.combatIcon = combatIcon
+    frameData.combatIcon = combatIcon
 
     local function AnchorCombatIcon()
         local cfg = LiveS() -- party/extra-aware (see LiveS note above)
@@ -991,7 +991,7 @@ local function StyleButton(btnFrame)
         )
     end
     AnchorCombatIcon()
-    skinData.AnchorCombatIcon = AnchorCombatIcon
+    frameData.AnchorCombatIcon = AnchorCombatIcon
 
     -- The texts: font, anchor and visibility of every shown text (Top Name Bar
     -- hides the name, the Party Frames kit puts it on the stock spot).
@@ -1003,16 +1003,16 @@ local function StyleButton(btnFrame)
         textCarrier:SetFrameLevel(
             btnFrame:GetFrameLevel() + (cfg.nameTextAboveIcons and (mod.LVL_AURA + 6) or mod.LVL_TEXT)
         )
-        mod.RF_TextLayout(skinData, cfg)
+        mod.RF_TextLayout(frameData, cfg)
     end
     AnchorTexts()
-    skinData.AnchorTexts = AnchorTexts
+    frameData.AnchorTexts = AnchorTexts
     -- Raise the border above neighbors while hovered/targeted (or recolored for aggro): buttons share a frame level, so with
     -- small/negative Frame Spacing a neighbor's border would cover this frame's highlight.
     -- Highlight states bump it up, normal restores the base level. The PP container's level is
     -- fixed at creation, so it must be moved explicitly (borderFrame alone won't move it).
     local function ApplyBorderLevel(raised, cfg)
-        if not (Pix and skinData.borderFrame) then return end
+        if not (Pix and frameData.borderFrame) then return end
         local pl = btnFrame:GetFrameLevel()
         -- Under a stock style the CludesUI border is stood down, so Show
         -- Behind has nothing to lower (the hover border must stay on top).
@@ -1020,22 +1020,22 @@ local function StyleButton(btnFrame)
         -- party that keeps its own Show Behind (and the Color Custom Borders copy that
         -- follows it) stays in step.
         cfg = cfg or LiveS()
-        local lvl = (cfg.borderBehind and not skinData.stockEdge and not skinData.kit) and math.max(0, pl - 1)
+        local lvl = (cfg.borderBehind and not frameData.stockEdge and not frameData.kit) and math.max(0, pl - 1)
             or (pl + (raised and mod.LVL_RAISE or 8))
         -- Runs on hover/target transitions and restyles: skip the SetFrameLevel calls unless
         -- the level actually changes -- the common case is two getters.
-        local boxHolder = Pix.GetBorders(skinData.borderFrame)
+        local boxHolder = Pix.GetBorders(frameData.borderFrame)
         if
-            skinData.borderFrame:GetFrameLevel() == lvl
+            frameData.borderFrame:GetFrameLevel() == lvl
             and (not boxHolder or boxHolder:GetFrameLevel() == lvl + 1)
         then
             return
         end
-        skinData.borderFrame:SetFrameLevel(lvl)
+        frameData.borderFrame:SetFrameLevel(lvl)
         if boxHolder then boxHolder:SetFrameLevel(lvl + 1) end
         -- A textured style draws on a backdrop child levelled only at style time: carry
         -- it too, so the raise also clears the Color Custom Borders copies (base + 1).
-        local edge = CUI._bdBorderData and CUI._bdBorderData[skinData.borderFrame]
+        local edge = CUI._bdBorderData and CUI._bdBorderData[frameData.borderFrame]
         if edge then edge:SetFrameLevel(lvl) end
     end
 
@@ -1043,52 +1043,52 @@ local function StyleButton(btnFrame)
     -- Borders' Color Custom Borders, flagged by ns.RF_PaintThreat) > normal. A borderless
     -- frame has nothing to recolor, so the highlight draws its own (ns.ApplyHighlightBorder).
     local function PaintBorder()
-        if not (Pix and skinData.borderFrame) then return end
+        if not (Pix and frameData.borderFrame) then return end
         -- Re-called long after StyleButton: resolve LIVE (see LiveS note) so party overrides and profile swaps are honored.
         local cfg = LiveS()
-        if mod.RF_ButtonCompact(skinData, cfg) then
-            mod.RF_CompactHighlight(skinData.borderFrame, skinData, cfg, btnFrame)
+        if mod.RF_ButtonCompact(frameData, cfg) then
+            mod.RF_CompactHighlight(frameData.borderFrame, frameData, cfg, btnFrame)
             return
         end
         -- Party Frames kit: hover and target glow along the frame art.
-        if skinData.kit then
+        if frameData.kit then
             ApplyBorderLevel(false, cfg)
             mod.RF_KitHighlight(
-                skinData,
-                skinData.borderFrame,
+                frameData,
+                frameData.borderFrame,
                 cfg,
-                skinData._hovered and cfg.hoverBorderEnabled ~= false,
-                skinData._isTarget and cfg.targetBorderEnabled ~= false
+                frameData._hovered and cfg.hoverBorderEnabled ~= false,
+                frameData._isTarget and cfg.targetBorderEnabled ~= false
             )
             return
         end
         -- Stock styles: the stock selection ring for the target, the hover
         -- border on the stood-down border frame.
-        if skinData.stockEdge then
-            local hover = skinData._hovered and cfg.hoverBorderEnabled ~= false
+        if frameData.stockEdge then
+            local hover = frameData._hovered and cfg.hoverBorderEnabled ~= false
             ApplyBorderLevel(hover, cfg)
             mod.RF_StockHighlight(
-                skinData,
-                skinData.borderFrame,
+                frameData,
+                frameData.borderFrame,
                 cfg,
                 hover,
-                skinData._isTarget and cfg.targetBorderEnabled ~= false
+                frameData._isTarget and cfg.targetBorderEnabled ~= false
             )
             return
         end
         local red, green, blue, a
         local raised, hlSize, hlPx = false, nil, nil
-        if skinData._hovered and cfg.hoverBorderEnabled ~= false then
+        if frameData._hovered and cfg.hoverBorderEnabled ~= false then
             local color = cfg.hoverBorderColor or { r = 1, g = 1, b = 1 }
             red, green, blue, a = color.r, color.g, color.b, cfg.hoverBorderAlpha or 1
             raised, hlSize = true, cfg.hoverBorderSize or 1
             hlPx = CUI.BorderPx(cfg.hoverBorderSizePx, hlSize, cfg.borderTexture or "solid")
-        elseif skinData._isTarget and cfg.targetBorderEnabled ~= false then
+        elseif frameData._isTarget and cfg.targetBorderEnabled ~= false then
             local color = cfg.targetBorderColor or { r = 1, g = 1, b = 1 }
             red, green, blue, a = color.r, color.g, color.b, cfg.targetBorderAlpha or 1
             raised, hlSize = true, cfg.targetBorderSize or 1
             hlPx = CUI.BorderPx(cfg.targetBorderSizePx, hlSize, cfg.borderTexture or "solid")
-        elseif skinData._aggroBdr and cfg.threatCustomBorder == true and mod.RF_CustomBorderOn(cfg) then
+        elseif frameData._aggroBdr and cfg.threatCustomBorder == true and mod.RF_CustomBorderOn(cfg) then
             -- The threat color, raised like hover/target so it also covers the dispel
             -- Color Custom Borders copies (base + 9). Settings re-checked live: a
             -- restyle can run before the next threat paint clears the flag.
@@ -1100,71 +1100,71 @@ local function StyleButton(btnFrame)
         end
         ApplyBorderLevel(raised, cfg)
         if (cfg.borderSize or 1) <= 0 then
-            mod.ApplyHighlightBorder(skinData.borderFrame, cfg, hlSize, red, green, blue, a, hlPx)
+            mod.ApplyHighlightBorder(frameData.borderFrame, cfg, hlSize, red, green, blue, a, hlPx)
             return
         end
         if hlSize then
             red, green, blue = mod.RF_VisibleHighlight(cfg, red, green, blue)
         end
-        skinData.borderFrame._hlBorderSize = nil
-        CUI.SetBorderStyleColor(skinData.borderFrame, red, green, blue, a)
+        frameData.borderFrame._hlBorderSize = nil
+        CUI.SetBorderStyleColor(frameData.borderFrame, red, green, blue, a)
         if
             cfg.powerBorderMatchColor == true
-            and skinData.powerBorderFrame
-            and skinData.powerBorderFrame._powerArtMode == "divider"
+            and frameData.powerBorderFrame
+            and frameData.powerBorderFrame._powerArtMode == "divider"
         then
-            mod.RF_ColorPowerDivider(skinData.powerBorderFrame, red, green, blue, a)
+            mod.RF_ColorPowerDivider(frameData.powerBorderFrame, red, green, blue, a)
         end
         if
             cfg.topNameBarDividerMatchColor == true
-            and skinData.topNameBar
-            and skinData.topNameBar._divider
+            and frameData.topNameBar
+            and frameData.topNameBar._divider
         then
-            mod.RF_ColorPowerDivider(skinData.topNameBar._divider, red, green, blue, a)
+            mod.RF_ColorPowerDivider(frameData.topNameBar._divider, red, green, blue, a)
         end
     end
-    skinData.ApplyBorderColor = PaintBorder
+    frameData.ApplyBorderColor = PaintBorder
 
     -- Apply border (style/size/texture/offsets via shared ApplyBorderStyle,
     -- then recolor for state). "Show Behind" lowers it below the frame; else +8.
     local function UpdateBorder()
-        if not (Pix and skinData.borderFrame) then return end
+        if not (Pix and frameData.borderFrame) then return end
         -- Re-called from Reload paths long after StyleButton: resolve LIVE (see LiveS note).
         local cfg = LiveS()
         local bs = cfg.borderSize or 1
         local bc = cfg.borderColor or { r = 0, g = 0, b = 0 }
         local texKey = cfg.borderTexture or "solid"
         local pl = btnFrame:GetFrameLevel()
-        local compact = mod.RF_ButtonCompact(skinData, cfg)
-        if compact or skinData._compactBorder then skinData._compactBorder = compact end
+        local compact = mod.RF_ButtonCompact(frameData, cfg)
+        if compact or frameData._compactBorder then frameData._compactBorder = compact end
         if compact then
-            CUI.ApplyBorderStyle(skinData.borderFrame, 0, 0, 0, 0, 0, "solid")
+            CUI.ApplyBorderStyle(frameData.borderFrame, 0, 0, 0, 0, 0, "solid")
             PaintBorder()
             CUI.RoundCorners(btnFrame, 0)
             return
         end
         -- Stock styles: the CludesUI border stands down for the stock edge
         -- (for the art under the Party Frames kit).
-        if skinData.kit then
-            skinData.borderFrame:SetFrameLevel(pl + 8)
-            CUI.ApplyBorderStyle(skinData.borderFrame, 0, 0, 0, 0, 0, "solid")
-            skinData.borderFrame._hlBorderSize = nil
+        if frameData.kit then
+            frameData.borderFrame:SetFrameLevel(pl + 8)
+            CUI.ApplyBorderStyle(frameData.borderFrame, 0, 0, 0, 0, 0, "solid")
+            frameData.borderFrame._hlBorderSize = nil
             PaintBorder()
             CUI.RoundCorners(btnFrame, 0)
             return
         end
-        if skinData.stockEdge then
-            skinData.borderFrame:SetFrameLevel(pl + 8)
-            CUI.ApplyBorderStyle(skinData.borderFrame, 0, 0, 0, 0, 0, "solid")
-            skinData.borderFrame._hlBorderSize = nil
-            mod.RF_StockSeat(skinData)
+        if frameData.stockEdge then
+            frameData.borderFrame:SetFrameLevel(pl + 8)
+            CUI.ApplyBorderStyle(frameData.borderFrame, 0, 0, 0, 0, 0, "solid")
+            frameData.borderFrame._hlBorderSize = nil
+            mod.RF_StockSeat(frameData)
             PaintBorder()
             CUI.RoundCorners(btnFrame, 0)
             return
         end
-        skinData.borderFrame:SetFrameLevel(cfg.borderBehind and math.max(0, pl - 1) or (pl + 8))
+        frameData.borderFrame:SetFrameLevel(cfg.borderBehind and math.max(0, pl - 1) or (pl + 8))
         CUI.ApplyBorderStyle(
-            skinData.borderFrame,
+            frameData.borderFrame,
             bs,
             bc.r,
             bc.g,
@@ -1186,9 +1186,9 @@ local function StyleButton(btnFrame)
         local radius = cfg.cornerRadius or 0
         if radius > 0 then
             CUI.RoundCorners(btnFrame, radius, {
-                roots = { skinData.health, skinData.power, skinData.topNameBar, skinData.powerBorderFrame },
-                textures = { skinData.bg },
-                border = skinData.borderFrame,
+                roots = { frameData.health, frameData.power, frameData.topNameBar, frameData.powerBorderFrame },
+                textures = { frameData.bg },
+                border = frameData.borderFrame,
                 style = texKey,
                 corners = cfg.cornerMask,
             })
@@ -1196,42 +1196,42 @@ local function StyleButton(btnFrame)
             CUI.RoundCorners(btnFrame, 0)
         end
     end
-    if mod.RF_Stock() and not skinData.kit then mod.RF_StockBuild(btnFrame, skinData, skinData.power) end
+    if mod.RF_Stock() and not frameData.kit then mod.RF_StockBuild(btnFrame, frameData, frameData.power) end
     UpdateBorder()
-    skinData.UpdateBorder = UpdateBorder
+    frameData.UpdateBorder = UpdateBorder
 
     -- Apply power border
     local function UpdatePowerBorder(force)
         -- Party Frames kit: the mana bar sits in the art's own track.
-        if skinData.kit then
-            mod.RF_ClearPowerBorderArt(skinData.powerBorderFrame)
-            if skinData.powerBorderFrame then skinData.powerBorderFrame:Hide() end
+        if frameData.kit then
+            mod.RF_ClearPowerBorderArt(frameData.powerBorderFrame)
+            if frameData.powerBorderFrame then frameData.powerBorderFrame:Hide() end
             return
         end
         -- No-op while the power bar is hidden: the border frame always exists and unconditional
         -- callers must not draw over a hidden bar. UpdateButton calls this AFTER power:Show().
-        if not Pix or not skinData.powerBorderFrame then return end
-        if skinData.power and not skinData.power:IsShown() then
-            mod.RF_ClearPowerBorderArt(skinData.powerBorderFrame)
-            skinData.powerBorderFrame:Hide()
+        if not Pix or not frameData.powerBorderFrame then return end
+        if frameData.power and not frameData.power:IsShown() then
+            mod.RF_ClearPowerBorderArt(frameData.powerBorderFrame)
+            frameData.powerBorderFrame:Hide()
             return
         end
         -- Classic WoW UI: the stock health/power divider in place of the power border.
-        if skinData.stockDiv then
-            mod.RF_ClearPowerBorderArt(skinData.powerBorderFrame)
-            skinData.powerBorderFrame:Hide()
-            mod.RF_StockDivider(skinData)
+        if frameData.stockDiv then
+            mod.RF_ClearPowerBorderArt(frameData.powerBorderFrame)
+            frameData.powerBorderFrame:Hide()
+            mod.RF_StockDivider(frameData)
             return
         end
         -- Re-called long after StyleButton: resolve LIVE (see LiveS note) -- a captured `s` misses party overrides and profile swaps.
         local cfg = LiveS()
-        if cfg.powerBorderMatchFrame == true or skinData.powerBorderFrame._powerArtKey then
-            local handled, refreshed = mod.RF_ApplyPowerBorderArt(skinData.powerBorderFrame, cfg, force)
+        if cfg.powerBorderMatchFrame == true or frameData.powerBorderFrame._powerArtKey then
+            local handled, refreshed = mod.RF_ApplyPowerBorderArt(frameData.powerBorderFrame, cfg, force)
             if handled then
                 if
                     refreshed
                     and cfg.powerBorderMatchColor == true
-                    and skinData.powerBorderFrame._powerArtMode == "divider"
+                    and frameData.powerBorderFrame._powerArtMode == "divider"
                 then
                     PaintBorder()
                 end
@@ -1241,9 +1241,9 @@ local function StyleButton(btnFrame)
         local style = cfg.powerBorderStyle or "cui"
         if style == "cui" then
             -- CUI style: 1px divider, white at 20% opacity
-            Pix.UpdateBorder(skinData.powerBorderFrame, 1, 1, 1, 1, 0.2)
-            skinData.powerBorderFrame:Show()
-            local ppC = Pix.GetBorders(skinData.powerBorderFrame)
+            Pix.UpdateBorder(frameData.powerBorderFrame, 1, 1, 1, 1, 0.2)
+            frameData.powerBorderFrame:Show()
+            local ppC = Pix.GetBorders(frameData.powerBorderFrame)
             if ppC then
                 if ppC._bottom then ppC._bottom:SetAlpha(0) end
                 if ppC._left then ppC._left:SetAlpha(0) end
@@ -1254,14 +1254,14 @@ local function StyleButton(btnFrame)
         end
         local bs = cfg.powerBorderSize or 1
         if bs <= 0 then
-            skinData.powerBorderFrame:Hide()
+            frameData.powerBorderFrame:Hide()
             return
         end
         local bc = cfg.powerBorderColor
         local ba = cfg.powerBorderAlpha or 1
-        Pix.UpdateBorder(skinData.powerBorderFrame, bs, bc.r, bc.g, bc.b, ba)
-        skinData.powerBorderFrame:Show()
-        local ppC = Pix.GetBorders(skinData.powerBorderFrame)
+        Pix.UpdateBorder(frameData.powerBorderFrame, bs, bc.r, bc.g, bc.b, ba)
+        frameData.powerBorderFrame:Show()
+        local ppC = Pix.GetBorders(frameData.powerBorderFrame)
         if ppC then
             if style == "divider" then
                 if ppC._bottom then ppC._bottom:SetAlpha(0) end
@@ -1277,7 +1277,7 @@ local function StyleButton(btnFrame)
         end
     end
     UpdatePowerBorder()
-    skinData.UpdatePowerBorder = UpdatePowerBorder
+    frameData.UpdatePowerBorder = UpdatePowerBorder
 
     -- Tooltip handlers
     btnFrame:HookScript("OnEnter", ButtonOnEnter)
@@ -1296,15 +1296,15 @@ local function StyleButton(btnFrame)
             -- Repaint + remap the instant the header (re)assigns this button, so a late assignment
             -- landing after the roster-timer rebuild can never leave it blank or route live events
             -- to a stale button.
-            local skinData = GetFFD(self)
+            local frameData = GetFFD(self)
             -- Extra Frames duplicates never enter the real routing maps (one button per unit);
             -- XF_Apply owns ns._xfUnitToButton. The repaint/range work below is 1:1.
             -- A set flagged hidden stays out of the maps: its headers can still
             -- re-process until the visibility driver hides them (the next tick), and
             -- a hidden button would win the routing over the set actually shown.
-            if skinData._isExtra then
+            if frameData._isExtra then
                 -- map owned by XF_Apply
-            elseif skinData._isParty then
+            elseif frameData._isParty then
                 if mod._partyFramesVisible then mod._partyUnitToButton[u] = self end
             elseif mod._raidFramesVisible then
                 unitToButton[u] = self
@@ -1319,33 +1319,33 @@ local function StyleButton(btnFrame)
             -- (never memoized) or a cleared/unstyled button takes the full path.
             local unitGuid = UnitGUID(u)
             if issecretvalue(unitGuid) then unitGuid = nil end
-            if unitGuid and skinData._lastGuid == unitGuid and skinData._lastUnit == u then
-                if mod.RFC_OnUnitAssigned then mod.RFC_OnUnitAssigned(self, skinData, u) end
+            if unitGuid and frameData._lastGuid == unitGuid and frameData._lastUnit == u then
+                if mod.RFC_OnUnitAssigned then mod.RFC_OnUnitAssigned(self, frameData, u) end
                 return
             end
             -- Identity caches (class token, power type) drop on a real assignment:
             -- a different person can land on this button under the same token, and
             -- those derive again on the next tick for one cheap read each.
-            skinData._clsTok = nil
-            skinData._pwType = nil
-            skinData._rmhPct = nil
+            frameData._clsTok = nil
+            frameData._pwType = nil
+            frameData._rmhPct = nil
             -- Drop the power-hide cache only on a token change -- else it forces an
             -- unconditional Show/Hide/SetHeight repaint, reintroducing the pop the
             -- deferred-power fix removed.
-            if skinData._lastUnit ~= u then
-                skinData._lastUnit = u
-                skinData._appliedHidePower = nil
+            if frameData._lastUnit ~= u then
+                frameData._lastUnit = u
+                frameData._appliedHidePower = nil
             end
-            skinData._lastGuid = skinData.styled and unitGuid or nil
+            frameData._lastGuid = frameData.styled and unitGuid or nil
             -- A ping marker belongs to the previous occupant; its pin-removed edge
             -- can no longer reach this button once the person moved.
-            if skinData.pingFrame then skinData.pingFrame:Hide() end
+            if frameData.pingFrame then frameData.pingFrame:Hide() end
             -- Containers first: the legacy refresh below still has restriction-era failure modes,
             -- and an error there must not starve the container of its unit assignment.
-            if mod.RFC_OnUnitAssigned then mod.RFC_OnUnitAssigned(self, skinData, u) end
+            if mod.RFC_OnUnitAssigned then mod.RFC_OnUnitAssigned(self, frameData, u) end
             -- Party Frames kit / party portrait: the new occupant's portrait
             -- (ahead of the legacy refresh for the same reason as the containers).
-            if skinData.kitPortrait or skinData.pt then mod.RF_PtPaint(skinData, u, "UnitChanged") end
+            if frameData.kitPortrait or frameData.pt then mod.RF_PtPaint(frameData, u, "UnitChanged") end
             if mod._RefreshAssignedButton then mod._RefreshAssignedButton(self, u) end
             if mod._UpdateButtonRange then mod._UpdateButtonRange(u, self) end
         else
@@ -1357,7 +1357,7 @@ local function StyleButton(btnFrame)
 
     -- 12.1 aura containers (container shell creation is combat-legal since
     -- 68914, so this rides the deferred styling pass with the rest of the body)
-    if mod.RFC_SetupButton then mod.RFC_SetupButton(btnFrame, health, skinData) end
+    if mod.RFC_SetupButton then mod.RFC_SetupButton(btnFrame, health, frameData) end
 end
 
 -------------------------------------------------------------------------------
@@ -1370,13 +1370,13 @@ end
 --  pays for it. Idempotent via d.securestyled, mirroring d.styled.
 -------------------------------------------------------------------------------
 mod._StyleButtonSecure = function(btnFrame)
-    local skinData = GetFFD(btnFrame)
-    if skinData.securestyled then return end
-    skinData.securestyled = true
+    local frameData = GetFFD(btnFrame)
+    if frameData.securestyled then return end
+    frameData.securestyled = true
     local cfg = saved.profile
     -- Party buttons take the party box (their creator stamps _isParty
     -- first); everything else the raid size.
-    if skinData._isParty then
+    if frameData._isParty then
         local pw, ph = mod.RF_PartyDims(cfg)
         btnFrame:SetSize(PixelSnap(pw), PixelSnap(ph))
     else

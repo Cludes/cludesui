@@ -70,12 +70,12 @@ do
     -- stored in FFD so BM can read it; BM alpha lives in _bmSavedAlpha so range can
     -- read it. Each system stores its own value; final apply multiplies the two.
     local function ApplyRangeAlpha(button, rangeAlpha)
-        local skinData = GetFFD(button)
-        skinData.rangeAlpha = rangeAlpha
+        local frameData = GetFFD(button)
+        frameData.rangeAlpha = rangeAlpha
         local bmA = button._bmSavedAlpha or 1
         button:SetAlpha(bmA * rangeAlpha)
         -- A 3D party portrait does not take the button's alpha: mirror it.
-        if skinData.pt and skinData.pt._3dOn then mod.RF_PtModelAlpha(skinData, bmA * rangeAlpha) end
+        if frameData.pt and frameData.pt._3dOn then mod.RF_PtModelAlpha(frameData, bmA * rangeAlpha) end
     end
 
     -- Secret-safe range alpha via SetAlphaFromBoolean (UnitInRange can return a
@@ -89,11 +89,11 @@ do
             ApplyRangeAlpha(button, inAlpha)
             return
         end
-        local skinData = GetFFD(button)
-        skinData.rangeAlpha = nil
+        local frameData = GetFFD(button)
+        frameData.rangeAlpha = nil
         -- A 3D party portrait does not take the button's alpha: mirror it.
-        if skinData.pt and skinData.pt._3dOn then
-            mod.RF_PtModelAlphaSecret(skinData, inRange, bmA * inAlpha, bmA * outAlpha)
+        if frameData.pt and frameData.pt._3dOn then
+            mod.RF_PtModelAlphaSecret(frameData, inRange, bmA * inAlpha, bmA * outAlpha)
         end
     end
 
@@ -163,12 +163,12 @@ do
     -- are owned by the event and skipped here, so the poll does ~no work for a stable raid.
     local function RefineButtonRange(unitToken, button)
         if not UnitExists(unitToken) or UnitIsUnit(unitToken, "player") then return end
-        local skinData = GetFFD(button)
+        local frameData = GetFFD(button)
         if UnitIsDeadOrGhost(unitToken) then
-            skinData._rangeWasDead = true
+            frameData._rangeWasDead = true
             UpdateButtonRange(unitToken, button)
-        elseif skinData._rangeWasDead then
-            skinData._rangeWasDead = nil
+        elseif frameData._rangeWasDead then
+            frameData._rangeWasDead = nil
             UpdateButtonRange(unitToken, button)
         elseif usesSpellRange then
             UpdateButtonRange(unitToken, button)
@@ -246,42 +246,42 @@ local ghostTicker = nil
 
 local function GhostAuraCheck()
     local function checkUnit(unitToken, button)
-        local skinData = GetFFD(button)
+        local frameData = GetFFD(button)
         -- unitToButton et al. only ever gain entries on reassignment, never drop
         -- the old one, so unit/btn here can be a stale pairing; re-confirm against
         -- the button's own live attribute before writing to it.
         if button:GetAttribute("unit") == unitToken and mod.RFC_RepointStale then
-            mod.RFC_RepointStale(skinData, unitToken)
+            mod.RFC_RepointStale(frameData, unitToken)
         end
         if not UnitIsVisible(unitToken) or not UnitIsConnected(unitToken) then
-            if not skinData.ghostCleared then
-                skinData.ghostCleared = true
+            if not frameData.ghostCleared then
+                frameData.ghostCleared = true
                 -- Binding at ghost time: a reassignment inside the window already
                 -- re-parsed the containers (RFC_OnUnitAssigned), so the regain pass
                 -- skips a button whose binding moved.
-                skinData.ghostUnit = skinData.rfcUnit
+                frameData.ghostUnit = frameData.rfcUnit
             end
         else
-            if skinData.ghostCleared then
-                skinData.ghostCleared = false
+            if frameData.ghostCleared then
+                frameData.ghostCleared = false
                 -- unitToButton only ever gains entries, so unit/btn can be a stale
                 -- pairing: re-parse only containers still bound to this unit.
-                if skinData.rfcUnit == unitToken and skinData.ghostUnit == unitToken then
-                    if skinData.rfcDebuffs then skinData.rfcDebuffs:UpdateAllAuras() end
-                    if skinData.rfcDispLoc then skinData.rfcDispLoc:UpdateAllAuras() end
-                    if skinData.rfcBm then skinData.rfcBm:UpdateAllAuras() end
-                    if skinData.rfcBmChain then
-                        for _, cc in pairs(skinData.rfcBmChain) do
+                if frameData.rfcUnit == unitToken and frameData.ghostUnit == unitToken then
+                    if frameData.rfcDebuffs then frameData.rfcDebuffs:UpdateAllAuras() end
+                    if frameData.rfcDispLoc then frameData.rfcDispLoc:UpdateAllAuras() end
+                    if frameData.rfcBm then frameData.rfcBm:UpdateAllAuras() end
+                    if frameData.rfcBmChain then
+                        for _, cc in pairs(frameData.rfcBmChain) do
                             cc:UpdateAllAuras()
                         end
                     end
-                    if skinData.dmTiles then
-                        for _, c in pairs(skinData.dmTiles) do
+                    if frameData.dmTiles then
+                        for _, c in pairs(frameData.dmTiles) do
                             c:UpdateAllAuras()
                         end
                     end
                 end
-                skinData.ghostUnit = nil
+                frameData.ghostUnit = nil
             end
         end
     end
@@ -307,16 +307,16 @@ local function StopGhostTicker()
     end
     -- Clear ghost flags
     for _, button in pairs(unitToButton) do
-        local skinData = GetFFD(button)
-        skinData.ghostCleared = nil
+        local frameData = GetFFD(button)
+        frameData.ghostCleared = nil
     end
     for _, button in pairs(mod._partyUnitToButton) do
-        local skinData = GetFFD(button)
-        skinData.ghostCleared = nil
+        local frameData = GetFFD(button)
+        frameData.ghostCleared = nil
     end
     for _, button in pairs(mod._xfUnitToButton) do
-        local skinData = GetFFD(button)
-        skinData.ghostCleared = nil
+        local frameData = GetFFD(button)
+        frameData.ghostCleared = nil
     end
 end
 
@@ -430,8 +430,8 @@ end
 -- next assignment, in combat too, takes the full repaint.
 mod._RFForgetOccupants = function(entries)
     for index = 1, #entries do
-        local skinData = FFD[entries[index]]
-        if skinData then skinData._lastGuid = nil end
+        local frameData = FFD[entries[index]]
+        if frameData then frameData._lastGuid = nil end
     end
 end
 

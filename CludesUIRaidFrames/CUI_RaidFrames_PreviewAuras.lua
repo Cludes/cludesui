@@ -445,7 +445,7 @@ end
 
 local function PvTickAuras()
     if not PvActive() then return end
-    local nowTime = GetTime()
+    local now = GetTime()
     local s2 = PreviewCfg()
     local wantDef = mod._defensivesPreviewVisible and (s2.showDefensives or s2.showExternals)
     local wantDb = mod._debuffsPreviewVisible and s2.debuffFilter ~= "none"
@@ -458,7 +458,7 @@ local function PvTickAuras()
     -- slot 1) is never looped here; it hits every frame at once on its own pulse cycle.
     local loopSame = not mod._testMode
     for key, details in pairs(mod._pvActiveAuras) do
-        if key ~= "_stackKey" and key ~= "raidwide:db" and details.expTime and details.expTime <= nowTime then
+        if key ~= "_stackKey" and key ~= "raidwide:db" and details.expTime and details.expTime <= now then
             local isRandom = details.auraType == "def" or (details.auraType == "db" and details.slot >= 2)
             if loopSame and isRandom then
                 -- Re-spawn on the same frame/slot (overwrites this same key, so the
@@ -491,10 +491,10 @@ local function PvTickAuras()
         local pulseInfo = mod._pvActiveAuras[pulseKey]
         if not pulseInfo then
             -- First tick or after expiry gap: schedule next pulse
-            mod._pvActiveAuras[pulseKey] = { nextPulse = nowTime, active = false }
+            mod._pvActiveAuras[pulseKey] = { nextPulse = now, active = false }
             pulseInfo = mod._pvActiveAuras[pulseKey]
         end
-        if pulseInfo.active and pulseInfo.expTime and pulseInfo.expTime <= nowTime then
+        if pulseInfo.active and pulseInfo.expTime and pulseInfo.expTime <= now then
             -- Pulse expired: hide slot 1 on all frames. While wrapping is on,
             -- skip the player frame (index 1) -- it's a dedicated full showcase
             -- (filled below) so its slots stay put instead of pulsing.
@@ -512,9 +512,9 @@ local function PvTickAuras()
                 mod._pvActiveAuras[fi .. ":db:1"] = nil
             end
             pulseInfo.active = false
-            pulseInfo.nextPulse = nowTime + 15 -- 15s gap before next pulse
+            pulseInfo.nextPulse = now + 15 -- 15s gap before next pulse
         end
-        if not pulseInfo.active and nowTime >= (pulseInfo.nextPulse or 0) then
+        if not pulseInfo.active and now >= (pulseInfo.nextPulse or 0) then
             -- Apply 10s debuff to all frames (skip the player showcase frame 1
             -- while wrapping is on; it owns its own debuff slots, filled below).
             local dur = 10
@@ -529,7 +529,7 @@ local function PvTickAuras()
                     iconTex._tex:SetTexCoord(_z, 1 - _z, _z, 1 - _z)
                     iconTex:SetSize(mod.RFC_DebuffSize(s2), mod.RFC_DebuffSize(s2))
                     if iconTex._cooldown then
-                        iconTex._cooldown:SetCooldown(nowTime, dur)
+                        iconTex._cooldown:SetCooldown(now, dur)
                         iconTex._cooldown:SetDrawSwipe(s2.debuffShowSwipe ~= false)
                         iconTex._cooldown:SetHideCountdownNumbers(not s2.debuffShowDurText)
                         iconTex._cooldown:Show()
@@ -567,12 +567,12 @@ local function PvTickAuras()
                         frameIndex = fi,
                         auraType = "db",
                         slot = 1,
-                        expTime = nowTime + dur,
+                        expTime = now + dur,
                     }
                 end
             end
             pulseInfo.active = true
-            pulseInfo.expTime = nowTime + dur
+            pulseInfo.expTime = now + dur
         end
 
         -- Row-wrap showcase: when wrapping is enabled, fill the player frame
@@ -589,7 +589,7 @@ local function PvTickAuras()
                     if f1._pvDebuffs[slot] then
                         local key = "1:db:" .. slot
                         local details = mod._pvActiveAuras[key]
-                        if not (details and details.expTime > nowTime) then
+                        if not (details and details.expTime > now) then
                             PvAuraApply(1, "db", slot)
                             changed = true
                         end
@@ -628,7 +628,7 @@ local function PvTickAuras()
         local stackKey = mod._pvActiveAuras._stackKey
         local stackAlive = stackKey
             and mod._pvActiveAuras[stackKey]
-            and mod._pvActiveAuras[stackKey].expTime > nowTime
+            and mod._pvActiveAuras[stackKey].expTime > now
         if not stackAlive then
             -- Clear old stacks text
             if stackKey then
@@ -646,7 +646,7 @@ local function PvTickAuras()
                     key ~= "_stackKey"
                     and details.auraType == "db"
                     and details.slot >= 2
-                    and details.expTime > nowTime
+                    and details.expTime > now
                 then
                     mod._pvActiveAuras._stackKey = key
                     local frame = PvFrames()[details.frameIndex]

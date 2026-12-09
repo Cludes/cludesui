@@ -389,10 +389,10 @@ STORED_NAME_BY_ID[212641] = "Guardian of Ancient Kings (Glyph of the Queen)"
 -- API cannot ("Echo Reversion" vs "Reversion") and localize via L(); the client
 -- name is the uncurated fallback. No cache -- L() must stay live for locale swaps.
 local SPELL_NAME_BY_ID = setmetatable({}, {
-    __index = function(_, ident)
-        local nm = STORED_NAME_BY_ID[ident]
+    __index = function(_, key)
+        local nm = STORED_NAME_BY_ID[key]
         if nm then return CludesUI.L(nm) end
-        return C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(ident)
+        return C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(key)
     end,
 })
 -- Shared with CludesUIOptions/CUI_RaidFrames_ManagerPages.lua (same ns):
@@ -793,8 +793,8 @@ local function ApplyEffectBorder(borderFrame, indicator, red, green, blue, a, wi
     if style == "sweepcw" or style == "sweepccw" then style = "solid" end
     local bw = indicator.borderWidth or 2
     local Glows = CludesUI.Glows
-    local hostFrame = borderFrame:GetParent()
-    local baseLvl = (hostFrame and hostFrame:GetFrameLevel()) or borderFrame:GetFrameLevel()
+    local parent = borderFrame:GetParent()
+    local baseLvl = (parent and parent:GetFrameLevel()) or borderFrame:GetFrameLevel()
     -- One under the raise (+9: solid strips +10, textured +9): over the base border,
     -- under the hover/target/aggro raise and the text band. Matches creation.
     borderFrame:SetFrameLevel(baseLvl + mod.LVL_RAISE - 1)
@@ -856,8 +856,8 @@ function mod.BM_ApplyEffectBorder(borderFrame, indicator, red, green, blue, a, w
     if wid and (indicator.borderStyle or "solid") == "dashed" then
         CludesUI.HideBorderStyle(borderFrame)
         -- Same level as the static styles (this branch returns first): otherwise the host stays at slot+1, one level BELOW the health bar (unit+2).
-        local hostFrame = borderFrame:GetParent()
-        local baseLvl = (hostFrame and hostFrame:GetFrameLevel()) or borderFrame:GetFrameLevel()
+        local parent = borderFrame:GetParent()
+        local baseLvl = (parent and parent:GetFrameLevel()) or borderFrame:GetFrameLevel()
         borderFrame:SetFrameLevel(baseLvl + mod.LVL_RAISE - 1)
         Glows.StartAnimatedAnts(
             borderFrame,
@@ -1177,8 +1177,8 @@ function mod.BM_ApplyPreviewIndicators(frame, index, cfg)
         if not edClass and type(activeSpecKey) == "string" then
             local spellRef = activeSpecKey:match("^spec(%d+)$")
             if spellRef and GetSpecializationInfoByID then
-                local _, _, _, _, _, castFrame = GetSpecializationInfoByID(tonumber(spellRef))
-                edClass = castFrame
+                local _, _, _, _, _, classFile = GetSpecializationInfoByID(tonumber(spellRef))
+                edClass = classFile
             end
             -- WoW Forever: no by-ID spec lookup; the class from the spec table.
             if not edClass and spellRef and CludesUI.IS_FOREVER then
@@ -1186,8 +1186,8 @@ function mod.BM_ApplyPreviewIndicators(frame, index, cfg)
             end
         end
         if not edClass then
-            local _, castFrame = UnitClass("player")
-            edClass = castFrame
+            local _, classFile = UnitClass("player")
+            edClass = classFile
         end
         local spellClass = mod.BM2_SpellClass
         local result = {}
@@ -1592,10 +1592,10 @@ function mod.BM_ApplyPreviewIndicators(frame, index, cfg)
                                             local seed = GetPvCDSeed(index, spellRef)
                                             local fakeDisplay = math.floor(3 + seed * 17)
                                             -- Use a long future expiry so swipe barely moves
-                                            local nowTime = GetTime()
+                                            local now = GetTime()
                                             local dur = 3600
                                             local elapsed = dur * (1 - seed)
-                                            tile._cooldown:SetCooldown(nowTime - elapsed, dur)
+                                            tile._cooldown:SetCooldown(now - elapsed, dur)
                                             tile._cooldown:SetDrawSwipe(
                                                 (not pvHideIcon) and (indicator.showDuration ~= false)
                                             )
@@ -1717,8 +1717,8 @@ local function SelectedBucketClass()
     if hs then return hs.classToken end
     local spellRef = type(keyName) == "string" and keyName:match("^spec(%d+)$")
     if spellRef and GetSpecializationInfoByID then
-        local _, _, _, _, _, castFrame = GetSpecializationInfoByID(tonumber(spellRef))
-        return castFrame
+        local _, _, _, _, _, classFile = GetSpecializationInfoByID(tonumber(spellRef))
+        return classFile
     end
     -- WoW Forever: no by-ID spec lookup; the class from the spec table.
     if spellRef and CludesUI.IS_FOREVER then return CludesUI.SpecClassOf(tonumber(spellRef)) end
@@ -1752,7 +1752,7 @@ end
 --  kitAuras ("buffs" | "debuffs": the kit hint under that row),
 --  overrideTips ({ raid = tip, party = tip }: override marks per segment).
 --  Returns pvFrame, sectionH, scale.
-function mod.BM_BuildSimplePreview(hostFrame, cfg, fontFile, Pix, centerX, topY, options)
+function mod.BM_BuildSimplePreview(parent, cfg, fontFile, Pix, centerX, top, options)
     -- Options page pool (CludesUI_FramePool.lua): on a manager page's kept
     -- root the replica is handed out again, in creation order, by the next render.
     local CreateFrame = POOL.CreateFrame
@@ -1787,14 +1787,14 @@ function mod.BM_BuildSimplePreview(hostFrame, cfg, fontFile, Pix, centerX, topY,
         and mod.RF_KitBuffMode(mod.db and mod.db.profile)
     local rowH = 0
     if options.styleToggle then
-        local row = CreateFrame("Frame", nil, hostFrame)
+        local row = CreateFrame("Frame", nil, parent)
         local cap = row:CreateFontString(nil, "OVERLAY")
         cap:SetFont(fontFile, 12, "")
         cap:SetTextColor(1, 1, 1, 0.75)
         cap:SetText(CludesUI.L("Preview"))
         local seg, segBtn = mod.BM_BuildPreviewStyleToggle(row)
         row:SetSize(math.ceil(cap:GetStringWidth()) + 10 + seg:GetWidth(), 22)
-        row:SetPoint("TOP", hostFrame, "TOPLEFT", floor(centerX), topY)
+        row:SetPoint("TOP", parent, "TOPLEFT", floor(centerX), top)
         cap:SetPoint("LEFT", row, "LEFT", 0, 0)
         seg:SetPoint("RIGHT", row, "RIGHT", 0, 0)
         -- Overrides that apply on that side: a gold "i" (the overrides UI's
@@ -1839,10 +1839,10 @@ function mod.BM_BuildSimplePreview(hostFrame, cfg, fontFile, Pix, centerX, topY,
         row:SetScript("OnLeave", function() CludesUI.HideWidgetTooltip() end)
         rowH = 22 + 24
         -- The kit decides these auras' size and place on party frames: name
-        -- the override and its value, in the accent colour.
+        -- the override and its value, in the accent color.
         if kitMode and options.kitAuras then
             local p = mod.db.profile
-            local hintText = hostFrame:CreateFontString(nil, "OVERLAY")
+            local hintText = parent:CreateFontString(nil, "OVERLAY")
             hintText:SetFont(fontFile, 11, "")
             local ar, ag, ab = CludesUI.ResolveActiveAccent()
             hintText:SetTextColor(ar or 1, ag or 1, ab or 1, 0.9)
@@ -1874,12 +1874,12 @@ function mod.BM_BuildSimplePreview(hostFrame, cfg, fontFile, Pix, centerX, topY,
         aboveH = math.ceil(mod.RF_KitAboveUnits(mod.db.profile) * (mod._partyBmScale or 1) * PV_SCALE)
     end
     sectionH = max(sectionH + rowH + aboveH, options.minH or 91)
-    topY = topY - rowH - aboveH
+    top = top - rowH - aboveH
 
-    local previewFrame = CreateFrame("Frame", nil, hostFrame)
+    local previewFrame = CreateFrame("Frame", nil, parent)
     previewFrame:SetSize(rawW, rawH)
     previewFrame:SetScale(PV_SCALE)
-    previewFrame:SetPoint("TOP", hostFrame, "TOPLEFT", floor(centerX / PV_SCALE), topY / PV_SCALE)
+    previewFrame:SetPoint("TOP", parent, "TOPLEFT", floor(centerX / PV_SCALE), top / PV_SCALE)
     -- The side the kit's buff run takes (callers keep their controls off it).
     previewFrame._bmKitSide = (options.kitAuras == "buffs") and kitMode or nil
 
@@ -2282,9 +2282,9 @@ end
 -- Raid / Party style switch of the manager pages' previews. Session only
 -- (never saved): the Buff and Debuff Manager settings are shared by both.
 -- Returns the control and its segment buttons by key.
-function mod.BM_BuildPreviewStyleToggle(hostFrame)
+function mod.BM_BuildPreviewStyleToggle(parent)
     local seg, _, _, btnOf = CludesUI.BuildSegmentedControl({
-        parent = hostFrame,
+        parent = parent,
         keys = { "raid", "party" },
         labels = { raid = "Raid", party = "Party" },
         autoWidth = true,
@@ -2292,7 +2292,7 @@ function mod.BM_BuildPreviewStyleToggle(hostFrame)
         height = 22,
         getChecked = function(keyName) return (keyName == "party") == mod.BM_PreviewIsParty() end,
         -- An override editing session whose contexts show one kind of frames
-        -- pins the preview to that side; the other segment greys out.
+        -- pins the preview to that side; the other segment grays out.
         isDisabled = function(keyName)
             local pinned = mod.BM_PreviewPinnedSide()
             return pinned ~= nil and keyName ~= pinned
@@ -2331,7 +2331,7 @@ do
     reg.CludesUIRaidFrames = pages
 end
 
-function mod.BM_BuildOverrideList(hostFrame, posY, width, fontFile, kind)
+function mod.BM_BuildOverrideList(parent, posY, width, fontFile, kind)
     local specGids, condGids = CludesUI.SpecOverrides_ManagerForkOwners(kind)
     if #specGids + #condGids == 0 then return posY end
     -- The fork live on this page (session-applied conditional first).
@@ -2367,14 +2367,14 @@ function mod.BM_BuildOverrideList(hostFrame, posY, width, fontFile, kind)
     local Pix = CludesUI.PanelPP
 
     -- PAB section header: inset divider, centered caps label.
-    local hdrLine = hostFrame:CreateTexture(nil, "ARTWORK")
+    local hdrLine = parent:CreateTexture(nil, "ARTWORK")
     Pix.Height(hdrLine, 1)
-    Pix.Point(hdrLine, "TOPLEFT", hostFrame, "TOPLEFT", 8, posY)
-    Pix.Point(hdrLine, "TOPRIGHT", hostFrame, "TOPLEFT", width - 8, posY)
+    Pix.Point(hdrLine, "TOPLEFT", parent, "TOPLEFT", 8, posY)
+    Pix.Point(hdrLine, "TOPRIGHT", parent, "TOPLEFT", width - 8, posY)
     hdrLine:SetColorTexture(1, 1, 1, 0.08)
-    local heading = hostFrame:CreateFontString(nil, "OVERLAY")
+    local heading = parent:CreateFontString(nil, "OVERLAY")
     heading:SetFont(fontFile, 11, "")
-    Pix.Point(heading, "TOP", hostFrame, "TOPLEFT", floor(width / 2), posY - 13)
+    Pix.Point(heading, "TOP", parent, "TOPLEFT", floor(width / 2), posY - 13)
     heading:SetTextColor(0.6, 0.6, 0.6)
     -- Caps like the PAB headers; string.upper is ASCII-only, so a translation
     -- with non-ASCII letters keeps its own case instead of mixing.
@@ -2390,7 +2390,7 @@ function mod.BM_BuildOverrideList(hostFrame, posY, width, fontFile, kind)
     local goldColor = CludesUI._SPECOV_GOLD
     for idx = 1, #ovList do
         local shade = ovList[idx]
-        local tileH = CludesUI.BuildManagerTile(hostFrame, posY, {
+        local tileH = CludesUI.BuildManagerTile(parent, posY, {
             width = width,
             fontPath = fontFile,
             height = 58,
@@ -2410,7 +2410,7 @@ function mod.BM_BuildOverrideList(hostFrame, posY, width, fontFile, kind)
     return posY - 8
 end
 
-function mod.BM_BuildPage(page, hostFrame, yOffset)
+function mod.BM_BuildPage(page, parent, yOffset)
     local W = CludesUI.Widgets
     if not W then return 0 end
     local saved = mod.db
@@ -2966,10 +2966,10 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                     placeholder = current,
                     confirmText = CludesUI.L("Rename"),
                     cancelText = CludesUI.L("Cancel"),
-                    onConfirm = function(textValue)
-                        textValue = textValue and textValue:gsub("^%s+", ""):gsub("%s+$", "") or ""
+                    onConfirm = function(text)
+                        text = text and text:gsub("^%s+", ""):gsub("%s+$", "") or ""
                         -- Empty reverts to the type-name default.
-                        indicator.name = (textValue ~= "") and textValue or nil
+                        indicator.name = (text ~= "") and text or nil
                         CludesUI:RefreshPage(true)
                     end,
                 })
@@ -3240,19 +3240,19 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                     fltDD:SetPoint("TOPLEFT", dialog, "TOPLEFT", POPUP_PAD, fltDDY)
                     dialog._fltDD, dialog._fltRefresh = fltDD, fltRefresh
 
-                    local function SpellEntry(ident)
+                    local function SpellEntry(spellID)
                         -- Curated name first (distinguishes variants the client
                         -- API can't, e.g. two spell IDs both named "Sense Power"
                         -- by Blizzard); SPELL_NAME_BY_ID already falls back to
                         -- the live API internally when no curated name exists.
-                        local label = SPELL_NAME_BY_ID[ident]
-                        local labelText = label or ("Spell " .. tostring(ident))
+                        local label = SPELL_NAME_BY_ID[spellID]
+                        local labelText = label or ("Spell " .. tostring(spellID))
                         -- Truncated rows still need to be told apart on hover.
                         return {
-                            key = ident,
+                            key = spellID,
                             label = labelText,
                             tooltip = labelText,
-                            icon = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(ident),
+                            icon = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(spellID),
                         }
                     end
                     -- Dynamic items: fresh per menu open. Spells already supplied by
@@ -3261,9 +3261,9 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                     -- Custom Spell ID: a typed ID is tracked as that aura alone,
                     -- one already picked from Presets included, and the closed
                     -- dropdown names it at once.
-                    local idAction = mod.BM2_SpellIdAction(function(ident)
-                        dialog._v2Extras[ident] = true
-                        dialog._v2Exact[ident] = true
+                    local idAction = mod.BM2_SpellIdAction(function(spellID)
+                        dialog._v2Extras[spellID] = true
+                        dialog._v2Exact[spellID] = true
                         dialog._exRefresh(true)
                     end)
                     local function EItems()
@@ -3276,10 +3276,10 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                             for fid in pairs(dialog._v2Filters) do
                                 local f = mod.BM2_GetFilter(fid)
                                 if f then
-                                    for ident, on in pairs(f.spells) do
-                                        if on and not mod.BM2_OtherClientSpell(f, ident) then
-                                            covered[ident] = true
-                                            if ap and ap[ident] then covered[ap[ident]] = true end
+                                    for spellID, on in pairs(f.spells) do
+                                        if on and not mod.BM2_OtherClientSpell(f, spellID) then
+                                            covered[spellID] = true
+                                            if ap and ap[spellID] then covered[ap[spellID]] = true end
                                         end
                                     end
                                 end
@@ -3288,15 +3288,15 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                         local universe = (mod.BM2_AllPresetSpells and mod.BM2_AllPresetSpells()) or {}
                         local selList, rest = {}, {}
                         local seen = {}
-                        for ident in pairs(dialog._v2Extras) do
-                            seen[ident] = true
-                            if ap and ap[ident] then seen[ap[ident]] = true end
-                            selList[#selList + 1] = SpellEntry(ident)
+                        for spellID in pairs(dialog._v2Extras) do
+                            seen[spellID] = true
+                            if ap and ap[spellID] then seen[ap[spellID]] = true end
+                            selList[#selList + 1] = SpellEntry(spellID)
                         end
                         for idx = 1, #universe do
-                            local ident = universe[idx]
-                            if not seen[ident] and not covered[ident] then
-                                rest[#rest + 1] = SpellEntry(ident)
+                            local spellID = universe[idx]
+                            if not seen[spellID] and not covered[spellID] then
+                                rest[#rest + 1] = SpellEntry(spellID)
                             end
                         end
                         table.sort(selList, LabelBefore)
@@ -3995,8 +3995,8 @@ function mod.BM_BuildPage(page, hostFrame, yOffset)
                             end
                         end,
                         icon = function(keyName)
-                            local ident = tonumber(string.match(keyName, "^@(%d+)$"))
-                            local t = ident and byId[ident]
+                            local spellID = tonumber(string.match(keyName, "^@(%d+)$"))
+                            local t = spellID and byId[spellID]
                             local spellRef = t
                                 and mod.BM2_PreferredSpell
                                 and mod.BM2_PreferredSpell(t, SelectedBucketClass())

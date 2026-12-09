@@ -79,17 +79,17 @@ end
 --  Per-frame borders under the mode: the frame's own border stands down for the
 --  shared outline, and hover and target draw a solid border of their own size.
 -------------------------------------------------------------------------------
-function mod.RF_ButtonCompact(skinData, s)
-    return not skinData._isExtra and mod.RF_CompactOn(s, skinData._isParty == true)
+function mod.RF_ButtonCompact(frameData, s)
+    return not frameData._isExtra and mod.RF_CompactOn(s, frameData._isParty == true)
 end
 
 -- A grouped pet: a header pet while its tab's mode is on, or a grouped preview pet.
 function mod.RF_PetCompactOn(btnFrame, s)
-    local skinData = FFD[btnFrame]
-    if not skinData then return false end
-    if skinData._petGroupedPreview then return mod.RF_CompactOn(s, skinData._petPreviewParty) end
+    local frameData = FFD[btnFrame]
+    if not frameData then return false end
+    if frameData._petGroupedPreview then return mod.RF_CompactOn(s, frameData._petPreviewParty) end
     local popFrame = mod._PF
-    return skinData._petHeader
+    return frameData._petHeader
             and popFrame
             and popFrame.active
             and mod.RF_CompactOn(s, popFrame.styleCtx == "party")
@@ -97,20 +97,20 @@ function mod.RF_PetCompactOn(btnFrame, s)
 end
 
 function mod.RF_PetCompactHighlight(btnFrame, s)
-    local skinData = GetFFD(btnFrame)
-    skinData._hovered, skinData._isTarget = mod._FB.hov[btnFrame], mod._FB.tgt[btnFrame]
-    mod.RF_CompactHighlight(btnFrame._borderFrame, skinData, s, btnFrame)
+    local frameData = GetFFD(btnFrame)
+    frameData._hovered, frameData._isTarget = mod._FB.hov[btnFrame], mod._FB.tgt[btnFrame]
+    mod.RF_CompactHighlight(btnFrame._borderFrame, frameData, s, btnFrame)
 end
 
-function mod.RF_CompactHighlight(widget, skinData, cfg, btnFrame)
+function mod.RF_CompactHighlight(widget, frameData, cfg, btnFrame)
     local c, a, size, px
-    if skinData._hovered and cfg.hoverBorderEnabled ~= false then
+    if frameData._hovered and cfg.hoverBorderEnabled ~= false then
         c, a, size =
             cfg.hoverBorderColor or defaultSet.profile.hoverBorderColor,
             cfg.hoverBorderAlpha or 1,
             cfg.hoverBorderSize or 1
         px = CUI.BorderPx(cfg.hoverBorderSizePx, size, "solid")
-    elseif skinData._isTarget and cfg.targetBorderEnabled ~= false then
+    elseif frameData._isTarget and cfg.targetBorderEnabled ~= false then
         c, a, size =
             cfg.targetBorderColor or defaultSet.profile.targetBorderColor,
             cfg.targetBorderAlpha or 1,
@@ -531,19 +531,19 @@ end
 local function RefreshButtonBorders(st, enabled)
     local changed = false
     for _, frame in ipairs(st.isParty and mod._partyAllButtons or allButtons) do
-        local skinData = GetFFD(frame)
+        local frameData = GetFFD(frame)
         if
-            not skinData._isExtra
-            and skinData.UpdateBorder
-            and (enabled or skinData._compactBorder)
-            and skinData._compactBorder ~= enabled
+            not frameData._isExtra
+            and frameData.UpdateBorder
+            and (enabled or frameData._compactBorder)
+            and frameData._compactBorder ~= enabled
         then
-            skinData.UpdateBorder()
+            frameData.UpdateBorder()
             changed = true
             local unitToken = frame:GetAttribute("unit")
             if unitToken then
                 mod.RF_PaintThreat(
-                    skinData,
+                    frameData,
                     st.isParty and mod._scaledPartyProxy or mod._scaledProfile,
                     unitToken
                 )
@@ -699,11 +699,11 @@ function mod.RF_SyncPetCompact()
     if st.on ~= enabled then
         st.on = enabled
         for _, frame in ipairs(popFrame.buttons) do
-            local skinData = GetFFD(frame)
+            local frameData = GetFFD(frame)
             if
                 frame._borderFrame
-                and (enabled or skinData._petCompactBorder)
-                and skinData._petCompactBorder ~= enabled
+                and (enabled or frameData._petCompactBorder)
+                and frameData._petCompactBorder ~= enabled
             then
                 mod._FB.StyleBorder(frame)
             end

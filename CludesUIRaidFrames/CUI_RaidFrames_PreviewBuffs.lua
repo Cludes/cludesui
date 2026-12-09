@@ -143,7 +143,7 @@ end
 
 mod.PvBuffTick = function()
     if not previewActive or not mod._testBuffsVisible then return end
-    local nowTime = GetTime()
+    local now = GetTime()
     local PREVIEW_COUNT2 = #previewFrames
 
     -- Loop cooldown swipes on player frame buffs (permanent, but swipe should cycle)
@@ -151,12 +151,12 @@ mod.PvBuffTick = function()
     if playerF and playerF._pvBuffs then
         for _, details in pairs(mod._pvBuffAssignments) do
             if details.permanent and details.frameIndex == 1 and not details.spellInfo.permanent then
-                if not details.cdEndTime or nowTime >= details.cdEndTime then
+                if not details.cdEndTime or now >= details.cdEndTime then
                     local ic = playerF._pvBuffs[details.slot]
                     if ic and ic._cooldown then
                         local dur = 12 + math.random() * 8 -- 12-20s
-                        ic._cooldown:SetCooldown(nowTime, dur)
-                        details.cdEndTime = nowTime + dur
+                        ic._cooldown:SetCooldown(now, dur)
+                        details.cdEndTime = now + dur
                     end
                 end
             end
@@ -165,7 +165,7 @@ mod.PvBuffTick = function()
 
     -- Expire and reassign
     for spellRef, details in pairs(mod._pvBuffAssignments) do
-        if not details.permanent and details.expTime and details.expTime <= nowTime then
+        if not details.permanent and details.expTime and details.expTime <= now then
             -- Hide old
             local frame = previewFrames[details.frameIndex]
             if frame and frame._pvBuffs and frame._pvBuffs[details.slot] then
@@ -181,7 +181,7 @@ mod.PvBuffTick = function()
                 tries = tries + 1
             end
             details.frameIndex = newFi
-            details.expTime = nowTime + 15
+            details.expTime = now + 15
             mod.PvBuffApply(details.spellInfo, newFi, details.slot)
         end
     end
@@ -194,7 +194,7 @@ mod.StartPvBuffTicker = function()
     local spells = GetConfiguredBuffSpells()
     if #spells == 0 then return end
 
-    local nowTime = GetTime()
+    local now = GetTime()
     local PREVIEW_COUNT2 = #previewFrames
     local playerSlot = 0
 
@@ -220,7 +220,7 @@ mod.StartPvBuffTicker = function()
                     spellInfo = sp,
                     frameIndex = 1,
                     slot = playerSlot,
-                    expTime = nowTime + 99999,
+                    expTime = now + 99999,
                     permanent = true, -- always visible on player
                 }
             end
@@ -238,7 +238,7 @@ mod.StartPvBuffTicker = function()
             spellInfo = sp,
             frameIndex = fi,
             slot = slot,
-            expTime = sp.permanent and (nowTime + 99999) or (nowTime + math.random(3, 15)),
+            expTime = sp.permanent and (now + 99999) or (now + math.random(3, 15)),
             permanent = sp.permanent,
         }
         mod.PvBuffApply(sp, fi, slot)

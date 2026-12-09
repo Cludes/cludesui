@@ -189,15 +189,15 @@ function mod.DM_Active()
 end
 
 -- Mirrors the containers file's tiny per-button helpers (that file is at its local cap; duplicating two 4-line lookups beats exporting them).
-local function SettingsFor(skinData)
-    if skinData._isParty then return mod._scaledPartyProxy end
-    if skinData._isExtra then return mod._scaledExtraProxy end
+local function SettingsFor(frameData)
+    if frameData._isParty then return mod._scaledPartyProxy end
+    if frameData._isExtra then return mod._scaledExtraProxy end
     return mod._scaledProfile
 end
 
-local function ClassToken(skinData)
-    if skinData._isParty then return "party" end
-    if skinData._isExtra then return "extra" end
+local function ClassToken(frameData)
+    if frameData._isParty then return "party" end
+    if frameData._isExtra then return "extra" end
     return "raid"
 end
 
@@ -217,11 +217,11 @@ local function EffectiveIconSizeForClass(rawSize, classToken)
     return mod.RFC_SnapSize((tonumber(rawSize) or 18) * scale)
 end
 
-local function EffectiveIconSize(skinData, rawSize)
-    return EffectiveIconSizeForClass(rawSize, ClassToken(skinData))
+local function EffectiveIconSize(frameData, rawSize)
+    return EffectiveIconSizeForClass(rawSize, ClassToken(frameData))
 end
 
-local function StyleKeyFor(skinData) return "rf:debuff:" .. ClassToken(skinData) end
+local function StyleKeyFor(frameData) return "rf:debuff:" .. ClassToken(frameData) end
 
 -- The category vocabulary. token = filter-string routing (negatable); cand = candidate-boolean routing (exact in
 -- both directions, a false value negates; never identity-gated -- the engine gates only spell-ID candidates).
@@ -409,9 +409,9 @@ local function FinishMatch(match)
     local br = match.cf.isBossOrRoleAura
     if br == true and match.cf.isBossAura == false and match.cf.isRoleAura == false then return nil end
     if br == false and (match.cf.isBossAura == true or match.cf.isRoleAura == true) then return nil end
-    local castFrame = {}
+    local cand = {}
     for key, val in pairs(match.cf) do
-        castFrame[key] = val
+        cand[key] = val
     end
     if match.inc then
         local included
@@ -422,13 +422,13 @@ local function FinishMatch(match)
             end
         end
         if not included then return nil end
-        castFrame.includeDispelTypes = included
+        cand.includeDispelTypes = included
     elseif match.exc and next(match.exc) then
         local exc = {}
         for T in pairs(match.exc) do
             exc[T] = true
         end
-        castFrame.excludeDispelTypes = exc
+        cand.excludeDispelTypes = exc
     end
     local tokenList = { "HARMFUL" }
     for i = 1, #MATCH_TOK_ORDER do
@@ -440,7 +440,7 @@ local function FinishMatch(match)
             tokenList[#tokenList + 1] = "!" .. tok
         end
     end
-    return tokenList, castFrame
+    return tokenList, cand
 end
 
 -- A tile hosts a catch-all record when All Debuffs is checked, or when Has
@@ -796,7 +796,7 @@ end
 -- false, clicks pass through untouched) and CONSUMING motion. While the
 -- eater is shown, hover never reaches the aura buttons and no tooltip
 -- appears (the eater forwards OnEnter/OnLeave to the unit button, so the
--- frame's own hover behaviour is untouched); holding the configured key hides it. Show/Hide on our own frames
+-- frame's own hover behavior is untouched); holding the configured key hides it. Show/Hide on our own frames
 -- stays legal while auras are secret, so this behaves identically under
 -- /cuidev, in instanced combat and in the open world -- unlike
 -- button-surface writes (SetMouseMotionEnabled), which the engine refuses
@@ -868,13 +868,13 @@ local tipModKeyApplied = false
 -- "modifier" mode. The apply pass gates every footprint/ensure write on this.
 function mod.DM_TipModWanted() return mod.DM_TipMod() ~= "none" and TipModeInUse() end
 
-function mod.DM_TipModSync(skinData)
+function mod.DM_TipModSync(frameData)
     local key = mod.DM_TipMod()
     local wanted = key ~= "none" and TipModeInUse()
     local wantKey = wanted and key or false
     if wanted == tipModArmed and wantKey == tipModKeyApplied then return end
     if InCombatLockdown() then
-        if skinData then skinData.rfcBmPending = true end
+        if frameData then frameData.rfcBmPending = true end
         return
     end
     tipModArmed = wanted
@@ -893,8 +893,8 @@ end
 -- Shared by AnchorTileContainer (the container) and the tooltip eater below,
 -- so the two can never drift apart. Party Frames kit: grid tiles seat under
 -- the kit's debuff row instead (ns.DM_KitTileY), flowing right.
-local function TilePin(tileDef, s, skinData)
-    local ky = mod.DM_KitTileY(tileDef, s, skinData)
+local function TilePin(tileDef, s, frameData)
+    local ky = mod.DM_KitTileY(tileDef, s, frameData)
     if ky then
         local _, _, bx = mod.RFC_DebuffPin(s)
         return "TOPLEFT", "TOPLEFT", bx, ky
@@ -934,13 +934,13 @@ end
 -- the same counts it declares (d.dmTipGeo). Bar and effect tiles keep their
 -- own placement. Returns the seat's Y offset on the kit host (X is the base
 -- row's), or nil off the kit.
-function mod.DM_KitTileY(tileDef, s, skinData)
+function mod.DM_KitTileY(tileDef, s, frameData)
     if
-        not (skinData and skinData.kit and tileDef and (tileDef.type == "icons" or tileDef.type == "square"))
+        not (frameData and frameData.kit and tileDef and (tileDef.type == "icons" or tileDef.type == "square"))
     then
         return nil
     end
-    local tipGeo = skinData.dmTipGeo
+    local tipGeo = frameData.dmTipGeo
     local gt = tipGeo and tipGeo.tiles and tipGeo.tiles[tileDef.id]
     return gt and gt.kitY
 end
@@ -1011,7 +1011,7 @@ local function Round2(val) return math.floor(val * 100 + 0.5) / 100 end
 -- Where the eater goes: the footprint placed at its pin, kept on the unit
 -- button's own rect. The eater is a unit button, so any part of it past that
 -- rect would answer hover, clicks and click-cast bindings for this unit over
--- empty space or over a neighbouring frame. Returns the eater's bottom-left
+-- empty space or over a neighboring frame. Returns the eater's bottom-left
 -- offset and size, relative to the pinned corner of the pin host, or (when
 -- clipped, hostRel) to the unit button's bottom-left corner, so a clipped edge
 -- stays on the button when the pin host resizes; nil when no part of the
@@ -1041,7 +1041,7 @@ local function EaterRect(owner, pinHost, anchorPoint, corner, offX, offY, wid, h
 end
 
 local function EnsureEater(
-    skinData,
+    frameData,
     slot,
     owner,
     boxHolder,
@@ -1054,12 +1054,12 @@ local function EnsureEater(
     wid,
     hgt
 )
-    local map = skinData.tipModEaters
+    local map = frameData.tipModEaters
     local entry = map and map[slot]
     if not isActive or not pinHost then
         if entry and entry._cuiActive then
             if InCombatLockdown() then
-                skinData.rfcBmPending = true
+                frameData.rfcBmPending = true
                 return
             end
             ParkEater(entry)
@@ -1068,7 +1068,7 @@ local function EnsureEater(
     end
     -- Clamp the footprint to the unit it serves: the settings maximum (cap
     -- per declared group, stacked in rows) can be taller than the frame, and
-    -- with a centered or inward pin the excess would sit on the neighbouring
+    -- with a centered or inward pin the excess would sit on the neighboring
     -- units at a higher level, stealing their hover and clicks for this unit.
     -- Bounds = the smaller of the button and the pin host (both our frames,
     -- settings-sized). Offsets that place icons outside the frame do not
@@ -1085,7 +1085,7 @@ local function EnsureEater(
         -- No part of the footprint lies on the unit: nothing to gate here.
         if entry and entry._cuiActive then
             if InCombatLockdown() then
-                skinData.rfcBmPending = true
+                frameData.rfcBmPending = true
                 return
             end
             ParkEater(entry)
@@ -1108,7 +1108,7 @@ local function EnsureEater(
         return
     end
     if InCombatLockdown() then
-        skinData.rfcBmPending = true
+        frameData.rfcBmPending = true
         return
     end
     if not entry then
@@ -1130,10 +1130,10 @@ local function EnsureEater(
         -- side forwards the unit button's own hover (highlight, unit tooltip).
         entry:HookScript("OnEnter", ForwardEnter)
         entry:HookScript("OnLeave", ForwardLeave)
-        entry._cuiD = skinData
+        entry._cuiD = frameData
         if not map then
             map = {}
-            skinData.tipModEaters = map
+            frameData.tipModEaters = map
         end
         map[slot] = entry
         tipModEaters[entry] = true
@@ -1167,16 +1167,16 @@ end
 -- plus every rendered grid tile whose effective tooltip mode (own override, else the
 -- base mode) is "modifier". Cheap when the feature is off -- a few reads and
 -- existing eaters just park hidden.
-function mod.DM_TipModEnsure(btnFrame, skinData, cfg)
-    mod.DM_TipModSync(skinData)
+function mod.DM_TipModEnsure(btnFrame, frameData, cfg)
+    mod.DM_TipModSync(frameData)
     -- Off (no key, or no display in the mode): the sync above parked any
     -- eaters on the flip, so there is nothing per button to do -- zero cost.
     if not tipModArmed then return end
     local baseMode = cfg and cfg.debuffHideTooltips
-    local health = skinData.rfcHealth
+    local health = frameData.rfcHealth
     local pinHost = health and ((mod.RF_AnchorHost and mod.RF_AnchorHost(health, cfg)) or health)
-    local tipGeo = skinData.dmTipGeo
-    if skinData.rfcDebuffs then
+    local tipGeo = frameData.dmTipGeo
+    if frameData.rfcDebuffs then
         local isActive = baseMode == "modifier"
         local anchorPoint, corner, offX, offY, wid, hgt
         if isActive and pinHost and mod.RFC_DebuffPin then
@@ -1192,10 +1192,10 @@ function mod.DM_TipModEnsure(btnFrame, skinData, cfg)
             )
         end
         EnsureEater(
-            skinData,
+            frameData,
             "base",
             btnFrame,
-            skinData.rfcDebuffs,
+            frameData.rfcDebuffs,
             isActive and anchorPoint ~= nil,
             pinHost,
             anchorPoint,
@@ -1207,7 +1207,7 @@ function mod.DM_TipModEnsure(btnFrame, skinData, cfg)
         )
     end
     tipPass = tipPass + 1
-    local hosts = skinData.dmTiles
+    local hosts = frameData.dmTiles
     if hosts then
         local entries = mod.DM_ActiveTiles()
         if entries then
@@ -1225,20 +1225,20 @@ function mod.DM_TipModEnsure(btnFrame, skinData, cfg)
                     local isActive = tileDef.enabled ~= false and eff == "modifier" and c:IsShown()
                     local anchorPoint, corner, offX, offY, wid, hgt
                     if isActive and pinHost then
-                        anchorPoint, corner, offX, offY = TilePin(tileDef, cfg, skinData)
-                        local grow = mod.DM_KitTileY(tileDef, cfg, skinData) and "RIGHT"
+                        anchorPoint, corner, offX, offY = TilePin(tileDef, cfg, frameData)
+                        local grow = mod.DM_KitTileY(tileDef, cfg, frameData) and "RIGHT"
                             or (tileDef.growDirection or "CENTER")
                         local g = tipGeo and tipGeo.tiles and tipGeo.tiles[tileDef.id]
                         wid, hgt = TipFootprint(
                             (g and g.n) or (tileDef.cap or cfg.debuffCap or 3),
-                            (g and g.cell) or EffectiveIconSize(skinData, tileDef.size or 18),
+                            (g and g.cell) or EffectiveIconSize(frameData, tileDef.size or 18),
                             tileDef.spacing or 1,
                             tonumber(tileDef.iconsPerRow) or 0,
                             (grow == "UP" or grow == "DOWN")
                         )
                     end
                     EnsureEater(
-                        skinData,
+                        frameData,
                         tileDef.id,
                         btnFrame,
                         c,
@@ -1251,19 +1251,19 @@ function mod.DM_TipModEnsure(btnFrame, skinData, cfg)
                         wid,
                         hgt
                     )
-                    local entry = skinData.tipModEaters and skinData.tipModEaters[tileDef.id]
+                    local entry = frameData.tipModEaters and frameData.tipModEaters[tileDef.id]
                     if entry then entry._cuiPass = tipPass end
                 end
             end
         end
     end
     -- Tile eaters this pass did not reach (tile deleted, disabled for this spec, or its id now another type) park.
-    local map = skinData.tipModEaters
+    local map = frameData.tipModEaters
     if map then
         for slot, entry in pairs(map) do
             if slot ~= "base" and entry._cuiActive and entry._cuiPass ~= tipPass then
                 if InCombatLockdown() then
-                    skinData.rfcBmPending = true
+                    frameData.rfcBmPending = true
                 else
                     ParkEater(entry)
                 end
@@ -1680,8 +1680,8 @@ local function BuildRecords(s, dmCfg)
     -- never touched; every other record grows an exclude map. Static vocabulary
     -- tables are never mutated.
     local typedCopies = {}
-    local function ExcludeType(castFrame, T)
-        local included = castFrame.includeDispelTypes
+    local function ExcludeType(cand, T)
+        local included = cand.includeDispelTypes
         if included then
             if (included == TYPED_DEBUFFS or typedCopies[included]) and included[T] then
                 local match = {}
@@ -1690,11 +1690,11 @@ local function BuildRecords(s, dmCfg)
                 end
                 match[T] = nil
                 typedCopies[match] = true
-                castFrame.includeDispelTypes = match
+                cand.includeDispelTypes = match
             end
             return
         end
-        local exm = castFrame.excludeDispelTypes
+        local exm = cand.excludeDispelTypes
         if exm == TYPED_DEBUFFS or (exm and exm[T]) then return end
         local match = {}
         if exm then
@@ -1703,7 +1703,7 @@ local function BuildRecords(s, dmCfg)
             end
         end
         match[T] = true
-        castFrame.excludeDispelTypes = match
+        cand.excludeDispelTypes = match
     end
 
     -- Two dispel flavors: "you" = RAID_PLAYER_DISPELLABLE token; "typed" = any dispel
@@ -1726,26 +1726,26 @@ local function BuildRecords(s, dmCfg)
     -- secret-flagged entry is accepted but inert (engine drops it silently).
     local ex = {}
     if mod.RFC_AlwaysHideDebuffs then
-        for ident in pairs(mod.RFC_AlwaysHideDebuffs) do
-            ex[ident] = true
+        for spellID in pairs(mod.RFC_AlwaysHideDebuffs) do
+            ex[spellID] = true
         end
     end
     local prof = mod.db and mod.db.profile
     if (not prof or prof.hideLustDebuff ~= false) and mod.RFC_SatedDebuffs then
-        for ident in pairs(mod.RFC_SatedDebuffs) do
-            ex[ident] = true
+        for spellID in pairs(mod.RFC_SatedDebuffs) do
+            ex[spellID] = true
         end
     end
 
     local function Cand(important, extra)
-        local castFrame = extra or {}
-        castFrame.excludeSpellIDs = ex
-        if typedMap and not castFrame.includeDispelTypes then castFrame.excludeDispelTypes = TYPED_DEBUFFS end
+        local cand = extra or {}
+        cand.excludeSpellIDs = ex
+        if typedMap and not cand.includeDispelTypes then cand.excludeDispelTypes = TYPED_DEBUFFS end
         -- Per-type ownership folds (see typeEx); a per-type record's own include
         -- map is left alone inside ExcludeType.
         if typeEx then
             for T in pairs(typeEx) do
-                ExcludeType(castFrame, T)
+                ExcludeType(cand, T)
             end
         end
         -- Add-mode hide lane, boolean categories: false-valued candidate booleans
@@ -1754,19 +1754,19 @@ local function BuildRecords(s, dmCfg)
         -- Show All the all-record's explicit sub block owns this instead, so
         -- legacy record shapes stay byte-identical.
         if negated and not allOn then
-            if negated.boss and castFrame.isBossAura == nil and castFrame.isBossOrRoleAura == nil then
-                castFrame.isBossAura = false
+            if negated.boss and cand.isBossAura == nil and cand.isBossOrRoleAura == nil then
+                cand.isBossAura = false
             end
-            if negated.role and castFrame.isRoleAura == nil and castFrame.isBossOrRoleAura == nil then
-                castFrame.isRoleAura = false
+            if negated.role and cand.isRoleAura == nil and cand.isBossOrRoleAura == nil then
+                cand.isRoleAura = false
             end
-            if negated.priority and castFrame.isPriorityAura == nil then castFrame.isPriorityAura = false end
-            if negated.nonplayer and castFrame.isFromPlayerOrPlayerPet == nil then
-                castFrame.isFromPlayerOrPlayerPet = npHideVal
+            if negated.priority and cand.isPriorityAura == nil then cand.isPriorityAura = false end
+            if negated.nonplayer and cand.isFromPlayerOrPlayerPet == nil then
+                cand.isFromPlayerOrPlayerPet = npHideVal
             end
-            if negated.canapply and castFrame.canApplyAura == nil then castFrame.canApplyAura = false end
+            if negated.canapply and cand.canApplyAura == nil then cand.canApplyAura = false end
         end
-        return castFrame
+        return cand
     end
 
     -- The cc group/record owns dispellable crowd control: its candidates must
@@ -1805,17 +1805,17 @@ local function BuildRecords(s, dmCfg)
             tokenList[#tokenList + 1] = "!RAID_IN_COMBAT"
         end
         if castActive then tokenList[#tokenList + 1] = "!PLAYER" end
-        local castFrame = Cand(false)
+        local cand = Cand(false)
         -- Subtracted boolean categories (see `sub`); fx-routed keeps its forced base record (effect wins over
         -- subtraction). Under durAlone (add mode) Cand's own hide-lane branch already applied these.
         if sub then
-            if sub.boss then castFrame.isBossAura = false end
-            if sub.role then castFrame.isRoleAura = false end
-            if sub.priority then castFrame.isPriorityAura = false end
-            if sub.nonplayer then castFrame.isFromPlayerOrPlayerPet = npHideVal end
-            if sub.canapply then castFrame.canApplyAura = false end
+            if sub.boss then cand.isBossAura = false end
+            if sub.role then cand.isRoleAura = false end
+            if sub.priority then cand.isPriorityAura = false end
+            if sub.nonplayer then cand.isFromPlayerOrPlayerPet = npHideVal end
+            if sub.canapply then cand.canApplyAura = false end
         end
-        records[#records + 1] = { key = "all", tokens = tokenList, cand = castFrame }
+        records[#records + 1] = { key = "all", tokens = tokenList, cand = cand }
     end
 
     -- Claimed crowd control: base normally rides the legacy cc group, but a claiming tile hosts cc as a normal
@@ -1898,14 +1898,14 @@ local function BuildRecords(s, dmCfg)
         local tokenList = { "HARMFUL" }
         if dispelToken then tokenList[#tokenList + 1] = dispelToken end
         Neg(tokenList, true, false, false)
-        local castFrame
+        local cand
         if typedMap then
-            castFrame = Cand(false, { includeDispelTypes = TYPED_DEBUFFS })
+            cand = Cand(false, { includeDispelTypes = TYPED_DEBUFFS })
         else
-            castFrame = Cand(false)
+            cand = Cand(false)
         end
         records[#records + 1] =
-            { key = "dispel", tokens = tokenList, cand = castFrame, tile = claimMap.dispel }
+            { key = "dispel", tokens = tokenList, cand = cand, tile = claimMap.dispel }
     end
     if eff.raid and (claimMap.raid or effectCats.raid or not allOn) then
         records[#records + 1] = {
@@ -2143,15 +2143,15 @@ local function BuildRecords(s, dmCfg)
     -- NOT negated here (NOT(A AND B) is no single filter), so its content also
     -- shows in this indicator (accepted, like a broad base).
     if claimsAll then
-        local castFrame = Cand(false)
+        local cand = Cand(false)
         if sub then
-            if sub.boss then castFrame.isBossAura = false end
-            if sub.role then castFrame.isRoleAura = false end
-            if sub.priority then castFrame.isPriorityAura = false end
-            if sub.nonplayer then castFrame.isFromPlayerOrPlayerPet = npHideVal end
-            if sub.canapply then castFrame.canApplyAura = false end
+            if sub.boss then cand.isBossAura = false end
+            if sub.role then cand.isRoleAura = false end
+            if sub.priority then cand.isPriorityAura = false end
+            if sub.nonplayer then cand.isFromPlayerOrPlayerPet = npHideVal end
+            if sub.canapply then cand.canApplyAura = false end
         end
-        records[#records + 1] = { key = "all", tokens = BoolTokens(), cand = castFrame, tile = claimsAll }
+        records[#records + 1] = { key = "all", tokens = BoolTokens(), cand = cand, tile = claimsAll }
     end
 
     -- Dead-corpse catch-all: ONE indicator showing Non-Player Auras drops ALL its
@@ -2265,21 +2265,21 @@ local function BuildRecords(s, dmCfg)
                 local record = records[i]
                 local own = BOOL_OWN[record.key]
                 if own then
-                    local castFrame, rank, k = record.cand, own.rank, record.key
-                    if rank > 1 and castFrame.isPriorityAura == nil and Owns(byCat.priority, k) then
-                        castFrame.isPriorityAura = false
+                    local cand, rank, k = record.cand, own.rank, record.key
+                    if rank > 1 and cand.isPriorityAura == nil and Owns(byCat.priority, k) then
+                        cand.isPriorityAura = false
                     end
-                    if rank > 2 and castFrame.isBossAura == nil and Owns(byCat.boss, k) then
-                        castFrame.isBossAura = false
+                    if rank > 2 and cand.isBossAura == nil and Owns(byCat.boss, k) then
+                        cand.isBossAura = false
                     end
-                    if rank > 3 and castFrame.isRoleAura == nil and Owns(byCat.role, k) then
-                        castFrame.isRoleAura = false
+                    if rank > 3 and cand.isRoleAura == nil and Owns(byCat.role, k) then
+                        cand.isRoleAura = false
                     end
-                    if rank > 4 and castFrame.canApplyAura == nil and Owns(byCat.canapply, k) then
-                        castFrame.canApplyAura = false
+                    if rank > 4 and cand.canApplyAura == nil and Owns(byCat.canapply, k) then
+                        cand.canApplyAura = false
                     end
-                    if rank > 5 and hasNp and castFrame.isFromPlayerOrPlayerPet == nil then
-                        castFrame.isFromPlayerOrPlayerPet = npHideVal
+                    if rank > 5 and hasNp and cand.isFromPlayerOrPlayerPet == nil then
+                        cand.isFromPlayerOrPlayerPet = npHideVal
                     end
                 end
             end
@@ -2308,7 +2308,7 @@ local function BuildRecords(s, dmCfg)
                 end
             end
             if fl then
-                local castFrame, tn, done = record.cand, record.tile and record.tile.neg, {}
+                local cand, tn, done = record.cand, record.tile and record.tile.neg, {}
                 for jdx = 1, #fl do
                     local entry = fl[jdx]
                     if FxEntryActive(entry) then
@@ -2335,12 +2335,12 @@ local function BuildRecords(s, dmCfg)
                                 and xo.rank > own.rank
                                 and has[Other]
                                 and not done[Other]
-                                and castFrame[xo.field] == nil
+                                and cand[xo.field] == nil
                                 and not (tn and tn[Other] == true)
                             then
                                 done[Other] = true
                                 local castCopy, tokenCopy = {}, {}
-                                for kk, val in pairs(castFrame) do
+                                for kk, val in pairs(cand) do
                                     castCopy[kk] = val
                                 end
                                 for kk = 1, #record.tokens do
@@ -2348,9 +2348,9 @@ local function BuildRecords(s, dmCfg)
                                 end
                                 local key, pcats = own.npKey, own.npCats
                                 if Other == "nonplayer" then
-                                    castCopy[xo.field], castFrame[xo.field] = npAny, npHideVal
+                                    castCopy[xo.field], cand[xo.field] = npAny, npHideVal
                                 else
-                                    castCopy[xo.field], castFrame[xo.field] = true, false
+                                    castCopy[xo.field], cand[xo.field] = true, false
                                     key = record.key .. "+" .. Other
                                     pcats = { Other }
                                     if merged and (Other == "boss" or Other == "role") then
@@ -2396,13 +2396,13 @@ local function BuildRecords(s, dmCfg)
         -- npdead ignores ALL filters by definition: no hide-lane folds, no duration cap.
         -- Match All records already carry their indicator's hide lane (MatchSpec).
         if tn and record.key ~= "cc" and record.key ~= "npdead" and not record.match then
-            local tokenList, castFrame, key = record.tokens, record.cand, record.key
+            local tokenList, cand, key = record.tokens, record.cand, record.key
             if tn.cc == true and not HasTok(tokenList, "!CROWD_CONTROL") then
                 tokenList[#tokenList + 1] = "!CROWD_CONTROL"
             end
             if tn.dispel == true and key ~= "dispel" then
                 if dispelMode == "typed" then
-                    if not castFrame.includeDispelTypes then castFrame.excludeDispelTypes = TYPED_DEBUFFS end
+                    if not cand.includeDispelTypes then cand.excludeDispelTypes = TYPED_DEBUFFS end
                 elseif not HasTok(tokenList, "!RAID_PLAYER_DISPELLABLE") then
                     tokenList[#tokenList + 1] = "!RAID_PLAYER_DISPELLABLE"
                 end
@@ -2413,26 +2413,26 @@ local function BuildRecords(s, dmCfg)
             if tn.raidcombat == true and key ~= "raidcombat" and not HasTok(tokenList, "!RAID_IN_COMBAT") then
                 tokenList[#tokenList + 1] = "!RAID_IN_COMBAT"
             end
-            if tn.boss == true and castFrame.isBossAura == nil and castFrame.isBossOrRoleAura == nil then
-                castFrame.isBossAura = false
+            if tn.boss == true and cand.isBossAura == nil and cand.isBossOrRoleAura == nil then
+                cand.isBossAura = false
             end
-            if tn.role == true and castFrame.isRoleAura == nil and castFrame.isBossOrRoleAura == nil then
-                castFrame.isRoleAura = false
+            if tn.role == true and cand.isRoleAura == nil and cand.isBossOrRoleAura == nil then
+                cand.isRoleAura = false
             end
-            if tn.priority == true and castFrame.isPriorityAura == nil then
-                castFrame.isPriorityAura = false
+            if tn.priority == true and cand.isPriorityAura == nil then
+                cand.isPriorityAura = false
             end
-            if tn.nonplayer == true and key ~= "nonplayer" and castFrame.isFromPlayerOrPlayerPet == nil then
-                castFrame.isFromPlayerOrPlayerPet = npHideVal
+            if tn.nonplayer == true and key ~= "nonplayer" and cand.isFromPlayerOrPlayerPet == nil then
+                cand.isFromPlayerOrPlayerPet = npHideVal
             end
             -- Less common categories: token, boolean, and per-type folds.
             if tn.castbyme == true and key ~= "castbyme" and not HasTok(tokenList, "!PLAYER") then
                 tokenList[#tokenList + 1] = "!PLAYER"
             end
-            if tn.canapply == true and castFrame.canApplyAura == nil then castFrame.canApplyAura = false end
+            if tn.canapply == true and cand.canApplyAura == nil then cand.canApplyAura = false end
             for ti = 1, #TYPE_ORDER do
                 local tcat = TYPE_ORDER[ti]
-                if tn[tcat] == true and key ~= tcat then ExcludeType(castFrame, TYPE_CATS[tcat]) end
+                if tn[tcat] == true and key ~= tcat then ExcludeType(cand, TYPE_CATS[tcat]) end
             end
         end
     end
@@ -2480,12 +2480,12 @@ local function BuildRecords(s, dmCfg)
                 end
                 if parts then
                     for profile = 1, #parts do
-                        local tokenList, castFrame = FinishMatch(parts[profile])
+                        local tokenList, cand = FinishMatch(parts[profile])
                         if tokenList then
                             result[#result + 1] = {
                                 key = record.key,
                                 tokens = tokenList,
-                                cand = castFrame,
+                                cand = cand,
                                 tile = record.tile,
                                 cats = record.cats,
                                 fxSize = record.fxSize,
@@ -2528,24 +2528,24 @@ end
 -- Order-independent fingerprint of a candidate-filter table. Candidate payloads are DECLARATION-FIXED
 -- (SetAuraGroupCandidateFilters on a live group does not retake), so a payload change must land in the group key
 -- and declare a fresh variant. Number-keyed sets (spell ids) fingerprint as count:sum; string-keyed sets (dispel names) join outright.
-local function CandFP(castFrame)
-    if not castFrame then return "-" end
+local function CandFP(cand)
+    if not cand then return "-" end
     local keyList = {}
-    for key in pairs(castFrame) do
+    for key in pairs(cand) do
         keyList[#keyList + 1] = key
     end
     table.sort(keyList)
     local parts = {}
     for i = 1, #keyList do
         local k = keyList[i]
-        local val = castFrame[k]
+        local val = cand[k]
         if type(val) == "table" then
             local first = next(val)
             if type(first) == "number" then
                 local num, sum = 0, 0
-                for ident in pairs(val) do
+                for spellID in pairs(val) do
                     num = num + 1
-                    sum = (sum + ident) % 2147483647
+                    sum = (sum + spellID) % 2147483647
                 end
                 parts[#parts + 1] = k .. "=" .. num .. ":" .. sum
             else
@@ -2619,23 +2619,23 @@ local function EffectFilterForTile(dmCfg, tileDef, category)
     -- the spec). A set that can never match keeps a plain filter; FxApply's gate
     -- (fx.matchLive) silences the slot instead.
     if category == "match" then
-        local tokenList, castFrame = FinishMatch((MatchSpec(tileDef.claim, tileDef.neg, dmCfg)))
+        local tokenList, cand = FinishMatch((MatchSpec(tileDef.claim, tileDef.neg, dmCfg)))
         if not tokenList then return { "HARMFUL" }, {} end
-        if cap then castFrame.maxDuration = cap end
-        return tokenList, castFrame
+        if cap then cand.maxDuration = cap end
+        return tokenList, cand
     end
-    local tokenList, castFrame = EffectFilterFor(dmCfg, category)
+    local tokenList, cand = EffectFilterFor(dmCfg, category)
     if cap and category ~= "cc" then
-        castFrame = castFrame or {}
-        if castFrame.maxDuration == nil then castFrame.maxDuration = cap end
+        cand = cand or {}
+        if cand.maxDuration == nil then cand.maxDuration = cap end
     end
     local tn = tileDef and tileDef.neg
     if tn and category ~= "cc" then
         if tn.cc == true then tokenList[#tokenList + 1] = "!CROWD_CONTROL" end
         if tn.dispel == true and category ~= "dispel" then
             if dmCfg.dispelMode == "typed" then
-                castFrame = castFrame or {}
-                if not castFrame.includeDispelTypes then castFrame.excludeDispelTypes = TYPED_DEBUFFS end
+                cand = cand or {}
+                if not cand.includeDispelTypes then cand.excludeDispelTypes = TYPED_DEBUFFS end
             else
                 tokenList[#tokenList + 1] = "!RAID_PLAYER_DISPELLABLE"
             end
@@ -2645,27 +2645,27 @@ local function EffectFilterForTile(dmCfg, tileDef, category)
             tokenList[#tokenList + 1] = "!RAID_IN_COMBAT"
         end
         if tn.boss == true and category ~= "boss" then
-            castFrame = castFrame or {}
-            if castFrame.isBossAura == nil then castFrame.isBossAura = false end
+            cand = cand or {}
+            if cand.isBossAura == nil then cand.isBossAura = false end
         end
         if tn.role == true and category ~= "role" then
-            castFrame = castFrame or {}
-            if castFrame.isRoleAura == nil then castFrame.isRoleAura = false end
+            cand = cand or {}
+            if cand.isRoleAura == nil then cand.isRoleAura = false end
         end
         if tn.priority == true and category ~= "priority" then
-            castFrame = castFrame or {}
-            if castFrame.isPriorityAura == nil then castFrame.isPriorityAura = false end
+            cand = cand or {}
+            if cand.isPriorityAura == nil then cand.isPriorityAura = false end
         end
         if tn.nonplayer == true and category ~= "nonplayer" then
-            castFrame = castFrame or {}
-            if castFrame.isFromPlayerOrPlayerPet == nil then
-                castFrame.isFromPlayerOrPlayerPet = (dmCfg.nonplayerMode ~= "any")
+            cand = cand or {}
+            if cand.isFromPlayerOrPlayerPet == nil then
+                cand.isFromPlayerOrPlayerPet = (dmCfg.nonplayerMode ~= "any")
             end
         end
         if tn.castbyme == true and category ~= "castbyme" then tokenList[#tokenList + 1] = "!PLAYER" end
         if tn.canapply == true and category ~= "canapply" then
-            castFrame = castFrame or {}
-            if castFrame.canApplyAura == nil then castFrame.canApplyAura = false end
+            cand = cand or {}
+            if cand.canApplyAura == nil then cand.canApplyAura = false end
         end
         -- Per-type hides: the typed dispel slot's include map shrinks (copy),
         -- any other slot gains an exclude entry; a slot's own type is skipped.
@@ -2673,8 +2673,8 @@ local function EffectFilterForTile(dmCfg, tileDef, category)
             local tcat = TYPE_ORDER[ti]
             if tn[tcat] == true and category ~= tcat then
                 local T = TYPE_CATS[tcat]
-                castFrame = castFrame or {}
-                local included = castFrame.includeDispelTypes
+                cand = cand or {}
+                local included = cand.includeDispelTypes
                 if included then
                     if included[T] then
                         local match = {}
@@ -2682,22 +2682,22 @@ local function EffectFilterForTile(dmCfg, tileDef, category)
                             match[key] = val
                         end
                         match[T] = nil
-                        castFrame.includeDispelTypes = match
+                        cand.includeDispelTypes = match
                     end
-                elseif castFrame.excludeDispelTypes ~= TYPED_DEBUFFS then
+                elseif cand.excludeDispelTypes ~= TYPED_DEBUFFS then
                     local match = {}
-                    if castFrame.excludeDispelTypes then
-                        for key, val in pairs(castFrame.excludeDispelTypes) do
+                    if cand.excludeDispelTypes then
+                        for key, val in pairs(cand.excludeDispelTypes) do
                             match[key] = val
                         end
                     end
                     match[T] = true
-                    castFrame.excludeDispelTypes = match
+                    cand.excludeDispelTypes = match
                 end
             end
         end
     end
-    return tokenList, castFrame
+    return tokenList, cand
 end
 
 -- Effect-tile category set: claimed categories plus the "all" pseudo-category
@@ -2762,7 +2762,7 @@ local function FxCreateVisuals(btnFrame, dropdown, kind, hostBtn, health, ownerF
         g:EnableMouse(false)
         g:Hide()
         dropdown.dmFxGlow = g
-        -- Every region a later colour/parameter/background change can need, created here in the window.
+        -- Every region a later color/parameter/background change can need, created here in the window.
         CUI.Glows.PrewarmEngineHost(g, 24, 24, TILE_GLOW_NEED)
         -- The slot button runs the glow's animations itself (only while it shows an aura), where the client
         -- can. The slot registers no icon: it gets a hidden one here, which restarts the glow on a later change.
@@ -3013,14 +3013,14 @@ end
 -- Icon-tile flow anchoring: corner-pinned chain, CENTER growth centers the
 -- row on the anchor point's X (based on the defensives-row math, with tile
 -- settings and the vertical seat kept flush with the anchored edge).
-local function AnchorTileContainer(boxHolder, health, s, tileDef, skinData)
+local function AnchorTileContainer(boxHolder, health, s, tileDef, frameData)
     health = mod.RF_AnchorHost and mod.RF_AnchorHost(health, s) or health
     -- Pin shared with the tooltip-modifier eater (TilePin): point = corner for
     -- directional growth, the flush edge midpoint for CENTER growth.
-    local anchorPoint, corner, offX, offY = TilePin(tileDef, s, skinData)
+    local anchorPoint, corner, offX, offY = TilePin(tileDef, s, frameData)
     -- Party Frames kit seat (TilePin): a TOPLEFT block flowing right,
     -- wrapping down.
-    local kitSeat = anchorPoint == "TOPLEFT" and mod.DM_KitTileY(tileDef, s, skinData) ~= nil
+    local kitSeat = anchorPoint == "TOPLEFT" and mod.DM_KitTileY(tileDef, s, frameData) ~= nil
     local grow = kitSeat and "RIGHT" or (tileDef.growDirection or "CENTER")
 
     AK = AK or CUI.AuraKit
@@ -3061,7 +3061,7 @@ local function AnchorTileContainer(boxHolder, health, s, tileDef, skinData)
         AK.SetContainerGrowth(boxHolder, FlowDir(gH), FlowDir(gV))
     end
 
-    local size = EffectiveIconSize(skinData, tileDef.size or 18)
+    local size = EffectiveIconSize(frameData, tileDef.size or 18)
     local spacing = tileDef.spacing or 1
     local vertical = (grow == "UP" or grow == "DOWN")
     if per >= 2 then
@@ -3114,8 +3114,8 @@ local function RefreshTileGridStyle(key, tileStyle, s, tileDef, renderSize, font
     end
 end
 
-local function EnsureTileStyle(skinData, s, tileDef, szOv, szCat)
-    local cls = ClassToken(skinData)
+local function EnsureTileStyle(frameData, s, tileDef, szOv, szCat)
+    local cls = ClassToken(frameData)
     local key
     local isGrid = (tileDef.type == "icons" or tileDef.type == "square")
     if isGrid then
@@ -3252,8 +3252,8 @@ end
 -- on size/base-style changes, group variant swaps only at the sized/unsized edge (GroupKey "|sz"). "cc" builds the
 -- CC-glow flavor so sized crowd control keeps its glow; registry entries let the containers file refresh these on its own rebuilds (DM_RefreshSizedStyles).
 local dmSizeFP = {}
-local function EnsureBaseSizeStyle(skinData, s, category, size)
-    local cls = ClassToken(skinData)
+local function EnsureBaseSizeStyle(frameData, s, category, size)
+    local cls = ClassToken(frameData)
     local key = "rf:dmsz:" .. cls .. ":" .. tostring(category)
     local tileStyle = dmSizeFP[key]
     if not tileStyle then
@@ -3367,20 +3367,20 @@ end
 -- A container is built for one tile TYPE (effect slots vs record groups) and carries its own declared keys (_dmDecl).
 -- Override layers fork the whole tile list, so a tile id can come back as another type: the built container parks
 -- hidden (dmTilesParked[id][type]) and a parked container of the right type is restored before anything is built.
-local function EnsureTileContainer(skinData, tileDef)
-    local tiles = skinData.dmTiles
+local function EnsureTileContainer(frameData, tileDef)
+    local tiles = frameData.dmTiles
     if not tiles then
         tiles = {}
-        skinData.dmTiles = tiles
+        frameData.dmTiles = tiles
     end
     local c = tiles[tileDef.id]
     if c then
         if c._dmType == tileDef.type then return c end
         ParkContainer(c)
-        local parked = skinData.dmTilesParked
+        local parked = frameData.dmTilesParked
         if not parked then
             parked = {}
-            skinData.dmTilesParked = parked
+            frameData.dmTilesParked = parked
         end
         local byType = parked[tileDef.id]
         if not byType then
@@ -3391,7 +3391,7 @@ local function EnsureTileContainer(skinData, tileDef)
         tiles[tileDef.id] = nil
         -- Its bar tints stay registered: parked containers are bounded (one per id and type) and come back as they were.
     end
-    local byType = skinData.dmTilesParked and skinData.dmTilesParked[tileDef.id]
+    local byType = frameData.dmTilesParked and frameData.dmTilesParked[tileDef.id]
     local back = byType and byType[tileDef.type]
     if back then
         byType[tileDef.type] = nil
@@ -3400,21 +3400,21 @@ local function EnsureTileContainer(skinData, tileDef)
         if back._dmType == "healthcolor" then back._dmRestyle = true end
         return back
     end
-    local pend = skinData.dmTilePend
+    local pend = frameData.dmTilePend
     if not pend then
         pend = {}
-        skinData.dmTilePend = pend
+        frameData.dmTilePend = pend
     end
     if pend[tileDef.id] then return nil end
     pend[tileDef.id] = true
     local tileId = tileDef.id
     AKWorker:Queue(function()
-        skinData.dmTilePend[tileId] = nil
-        if skinData.dmTiles[tileId] then return end
+        frameData.dmTilePend[tileId] = nil
+        if frameData.dmTiles[tileId] then return end
         if not mod.DM_Active() then return end
-        local btnFrame = skinData.dmHost
-        local health = skinData.rfcHealth
-        local unitToken = skinData.rfcUnit
+        local btnFrame = frameData.dmHost
+        local health = frameData.rfcHealth
+        local unitToken = frameData.rfcUnit
         if not (btnFrame and health) then return end
         -- Re-resolve from the ACTIVE union: a tile that left it between
         -- queue and run (delete, spec swap, per-spec disable) builds nothing.
@@ -3429,24 +3429,24 @@ local function EnsureTileContainer(skinData, tileDef)
             end
         end
         if not liveTile then return end
-        local frameCfg = SettingsFor(skinData)
+        local frameCfg = SettingsFor(frameData)
         if not frameCfg then return end
         -- A container parked for this type (the tile flipped back while this job waited) is restored, not rebuilt.
-        local parkedT = skinData.dmTilesParked and skinData.dmTilesParked[tileId]
+        local parkedT = frameData.dmTilesParked and frameData.dmTilesParked[tileId]
         local back = parkedT and parkedT[liveTile.type]
         if back then
             parkedT[liveTile.type] = nil
-            skinData.dmTiles[tileId] = back
+            frameData.dmTiles[tileId] = back
             if back._dmType == "healthcolor" then back._dmRestyle = true end
-            if skinData.rfcDebuffs then
-                mod.DM_ApplyDebuffConfig(skinData.rfcDebuffs, skinData, frameCfg, StyleKeyFor(skinData))
+            if frameData.rfcDebuffs then
+                mod.DM_ApplyDebuffConfig(frameData.rfcDebuffs, frameData, frameCfg, StyleKeyFor(frameData))
             end
             return
         end
         -- EffectFilterFor below reads dm (dispelMode); the active-union
         -- re-resolve above no longer carries it.
         local liveCfg = DM() or {}
-        local styleKey = EnsureTileStyle(skinData, frameCfg, liveTile)
+        local styleKey = EnsureTileStyle(frameData, frameCfg, liveTile)
         local boxHolder = AK.CreateContainerShell(btnFrame, {
             point = { "CENTER", health, "CENTER" },
         })
@@ -3493,10 +3493,10 @@ local function EnsureTileContainer(skinData, tileDef)
         end
         AK.FinishContainer(boxHolder, unitToken or "none")
         boxHolder._dmUnit = unitToken
-        skinData.dmTiles[tileId] = boxHolder
+        frameData.dmTiles[tileId] = boxHolder
         -- Re-drive this button's config so the fresh container gets its groups/counts/anchor (per-button, cheap).
-        local debuffBox = skinData.rfcDebuffs
-        if debuffBox then mod.DM_ApplyDebuffConfig(debuffBox, skinData, frameCfg, StyleKeyFor(skinData)) end
+        local debuffBox = frameData.rfcDebuffs
+        if debuffBox then mod.DM_ApplyDebuffConfig(debuffBox, frameData, frameCfg, StyleKeyFor(frameData)) end
     end, "rf:dm-tile")
     return nil
 end
@@ -3504,11 +3504,11 @@ end
 -------------------------------------------------------------------------------
 -- The apply pass (owns the whole debuff-container config while active)
 -------------------------------------------------------------------------------
-function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
+function mod.DM_ApplyDebuffConfig(boxHolder, frameData, cfg, styleKey)
     AK = AK or CUI.AuraKit
     -- Default-ON: no dmDebuff table yet = the defaults (Show All + cc on).
     local dmCfg = DM() or {}
-    local declared = skinData.rfcDebuffGroups
+    local declared = frameData.rfcDebuffGroups
     if not (AK and declared) then return end
 
     local cap = cfg.debuffCap or 3
@@ -3523,13 +3523,13 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
     -- is gated on the feature being wanted, so the plain apply pays nothing.
     local tipOn = mod.DM_TipModWanted and mod.DM_TipModWanted() or false
     -- The same footprint counts seat the Party Frames kit's grid tiles.
-    local geoOn = tipOn or (skinData.kit and true) or false
+    local geoOn = tipOn or (frameData.kit and true) or false
 
     local records, ccCand, claimMap, _, effectCats, matchOn = BuildRecords(cfg, dmCfg)
 
     -- Dead-corpse swap state rebuilds fresh every apply; a config that lost its
     -- npdead record sheds the swap here (the stale variant parks below).
-    skinData.dmDeadSwap = nil
+    frameData.dmDeadSwap = nil
     local deadRec, ccParkCount
 
     -- Partition records: base container vs per-tile containers.
@@ -3541,11 +3541,11 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
         record.gkey = GroupKey(AK, record)
         if record.deadOnly then deadRec = record end
         if record.tile then
-            local ident = record.tile.id
-            local entries = tileRecs[ident]
+            local tileID = record.tile.id
+            local entries = tileRecs[tileID]
             if not entries then
                 entries = {}
-                tileRecs[ident] = entries
+                tileRecs[tileID] = entries
             end
             entries[#entries + 1] = record
         else
@@ -3598,7 +3598,7 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
     local leadLayout
     for groupKey, region in pairs(wantedBase) do
         if declared[groupKey] then
-            local recordSize = region.fxSize and EffectiveIconSize(skinData, region.fxSize)
+            local recordSize = region.fxSize and EffectiveIconSize(frameData, region.fxSize)
             if geoOn then
                 tipN = tipN + cap
                 if recordSize and recordSize > tipCell then tipCell = recordSize end
@@ -3609,7 +3609,7 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
             boxHolder:SetAuraGroupCandidateFilters(groupKey, region.cand)
             if region.fxSize then
                 -- Sized record: keep the stable per-category style fresh (size edits restyle existing buttons) + same size in the flow math.
-                EnsureBaseSizeStyle(skinData, cfg, region.key, region.fxSize)
+                EnsureBaseSizeStyle(frameData, cfg, region.key, region.fxSize)
                 boxHolder:SetAuraGroupLayout(groupKey, {
                     elementWidth = recordSize,
                     elementHeight = recordSize,
@@ -3634,10 +3634,10 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
         end
     end
     if geoOn then
-        local tipGeo = skinData.dmTipGeo
+        local tipGeo = frameData.dmTipGeo
         if not tipGeo then
             tipGeo = { tiles = {} }
-            skinData.dmTipGeo = tipGeo
+            frameData.dmTipGeo = tipGeo
         end
         local gb = tipGeo.base
         if not gb then
@@ -3649,7 +3649,7 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
         -- rendering must not keep reserving room).
         wipe(tipGeo.tiles)
         -- Party Frames kit: the first grid tile seats under the base row.
-        if skinData.kit and mod.RFC_DebuffPin then
+        if frameData.kit and mod.RFC_DebuffPin then
             local _, _, _, by, _, bSpc, bPer, bVert = mod.RFC_DebuffPin(cfg)
             local _, bh = TipFootprint(tipN, tipCell, bSpc, bPer, bVert)
             tipGeo.kitY = by - ((bh > 0) and (bh + bSpc) or 0)
@@ -3666,18 +3666,18 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
             if declared[groupKey] and not region.deadOnly then park[groupKey] = cap end
         end
         if declared.cc then park.cc = ccParkCount end
-        skinData.dmDeadSwap = { show = deadRec.gkey, cap = cap, park = park }
+        frameData.dmDeadSwap = { show = deadRec.gkey, cap = cap, park = park }
     end
 
     -- Missing base record variants: declare on the combat-legal live lane, then re-apply (mirrors the containers file's preset-ensure pattern).
-    if missingBase and not skinData.dmEnsure then
-        skinData.dmEnsure = true
+    if missingBase and not frameData.dmEnsure then
+        frameData.dmEnsure = true
         AKWorker:Queue(function()
-            skinData.dmEnsure = nil
-            local debuffBox = skinData.rfcDebuffs
-            local debuffGroups = skinData.rfcDebuffGroups
+            frameData.dmEnsure = nil
+            local debuffBox = frameData.rfcDebuffs
+            local debuffGroups = frameData.rfcDebuffGroups
             if not (debuffBox and debuffGroups and mod.DM_Active()) then return end
-            local frameCfg = SettingsFor(skinData)
+            local frameCfg = SettingsFor(frameData)
             local liveCfg = DM() or {}
             if not frameCfg then return end
             local recs2 = BuildRecords(frameCfg, liveCfg)
@@ -3695,10 +3695,10 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                         -- the CC row's record form binds the row's own CC-glow style (the containers
                         -- file builds it beside the base debuff style) and leads the row.
                         local sk = region.fxSize
-                                and EnsureBaseSizeStyle(skinData, frameCfg, region.key, region.fxSize)
-                            or (region.ccLead and ("rf:debuffcc:" .. ClassToken(skinData)))
-                            or StyleKeyFor(skinData)
-                        local groupSize = region.fxSize and EffectiveIconSize(skinData, region.fxSize)
+                                and EnsureBaseSizeStyle(frameData, frameCfg, region.key, region.fxSize)
+                            or (region.ccLead and ("rf:debuffcc:" .. ClassToken(frameData)))
+                            or StyleKeyFor(frameData)
+                        local groupSize = region.fxSize and EffectiveIconSize(frameData, region.fxSize)
                             or mod.RFC_DebuffSize(frameCfg)
                         local groupSpacing = frameCfg.debuffSpacing or 1
                         AK.AddGroupToContainer(debuffBox, {
@@ -3725,17 +3725,17 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                     end
                 end
             end
-            mod.DM_ApplyDebuffConfig(debuffBox, skinData, frameCfg, StyleKeyFor(skinData))
+            mod.DM_ApplyDebuffConfig(debuffBox, frameData, frameCfg, StyleKeyFor(frameData))
         end, "rf:dm-ensure")
     end
 
     -- Tiles. Stash the host ref the deferred tile builds need (the base debuff container is parented to the unit button on every build path).
-    skinData.dmHost = skinData.dmHost or (boxHolder.GetParent and boxHolder:GetParent())
+    frameData.dmHost = frameData.dmHost or (boxHolder.GetParent and boxHolder:GetParent())
     -- The ACTIVE union: tiles from buckets the current spec doesn't render
     -- (spec swaps, per-spec disables) fall out of `present` below and park
     -- their containers exactly like a deleted tile.
     local dmTiles = mod.DM_ActiveTiles()
-    local live = skinData.dmTiles
+    local live = frameData.dmTiles
     if dmTiles then
         for i = 1, #dmTiles do
             local tileDef = dmTiles[i]
@@ -3743,11 +3743,11 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
             local isEffect = tileDef.type ~= "icons" and tileDef.type ~= "square"
             local isActive = tileDef.enabled and (isEffect or (recsFor and #recsFor > 0))
             if isActive then
-                local tileHost = EnsureTileContainer(skinData, tileDef)
+                local tileHost = EnsureTileContainer(frameData, tileDef)
                 if tileHost then
                     -- Back from a park: switched on again before it is configured (re-pointed below).
                     UnparkTileContainer(tileHost)
-                    local tStyleKey = EnsureTileStyle(skinData, cfg, tileDef)
+                    local tStyleKey = EnsureTileStyle(frameData, cfg, tileDef)
                     -- Back from the stale sweep: its overlays left the bar's registry and
                     -- missed any fill swap or fill direction change meanwhile.
                     if tileHost._dmSwept then
@@ -3785,20 +3785,20 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                         end
                         if missingCats then
                             local pendKey = "fx" .. tostring(tileDef.id)
-                            local pend = skinData.dmTilePend
+                            local pend = frameData.dmTilePend
                             if not pend then
                                 pend = {}
-                                skinData.dmTilePend = pend
+                                frameData.dmTilePend = pend
                             end
                             if not pend[pendKey] then
                                 pend[pendKey] = true
                                 local tileId = tileDef.id
                                 AKWorker:Queue(function()
-                                    skinData.dmTilePend[pendKey] = nil
-                                    local tc2 = skinData.dmTiles and skinData.dmTiles[tileId]
+                                    frameData.dmTilePend[pendKey] = nil
+                                    local tc2 = frameData.dmTiles and frameData.dmTiles[tileId]
                                     local decl2 = tc2 and tc2._dmDecl
                                     if not (decl2 and mod.DM_Active()) then return end
-                                    local frameCfg = SettingsFor(skinData)
+                                    local frameCfg = SettingsFor(frameData)
                                     local liveCfg = DM() or {}
                                     if not frameCfg then return end
                                     -- Active-union re-resolve (delete/spec
@@ -3814,15 +3814,15 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                                             end
                                         end
                                     end
-                                    local owner = skinData.dmHost
-                                    local hp = skinData.rfcHealth
+                                    local owner = frameData.dmHost
+                                    local hp = frameData.rfcHealth
                                     -- Effect slots only ever go on an effect container of the tile's current type; a flip
                                     -- to a grid tile (its icons container restored meanwhile) was configured by that apply.
                                     if not (liveTile and owner and hp and tc2._dmType == liveTile.type) then
                                         return
                                     end
                                     if liveTile.type == "icons" or liveTile.type == "square" then return end
-                                    local styleKey2 = EnsureTileStyle(skinData, frameCfg, liveTile)
+                                    local styleKey2 = EnsureTileStyle(frameData, frameCfg, liveTile)
                                     local tileKind = liveTile.type
                                     local cs2 = EffectCatSet(liveTile)
                                     for category in pairs(cs2 or {}) do
@@ -3855,13 +3855,13 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                                             decl2[skey] = AK.Filter(unpack(filter))
                                         end
                                     end
-                                    local debuffBox = skinData.rfcDebuffs
+                                    local debuffBox = frameData.rfcDebuffs
                                     if debuffBox then
                                         mod.DM_ApplyDebuffConfig(
                                             debuffBox,
-                                            skinData,
+                                            frameData,
                                             frameCfg,
-                                            StyleKeyFor(skinData)
+                                            StyleKeyFor(frameData)
                                         )
                                     end
                                 end, "rf:dm-fx-slots")
@@ -3880,7 +3880,7 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                             if tWanted[key] == nil then CUI.AuraKit.SetGroupCap(tileHost, key, 0) end
                         end
                         local tCap = tileDef.cap or cap
-                        local tSize = EffectiveIconSize(skinData, tileDef.size or 18)
+                        local tSize = EffectiveIconSize(frameData, tileDef.size or 18)
                         local tLayout = {
                             elementWidth = tSize,
                             elementHeight = tSize,
@@ -3892,7 +3892,7 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                         for groupKey, region in pairs(tWanted) do
                             if tDecl[groupKey] then
                                 local recordSize = region.fxSize
-                                    and EffectiveIconSize(skinData, region.fxSize)
+                                    and EffectiveIconSize(frameData, region.fxSize)
                                 if geoOn then
                                     tN = tN + tCap
                                     if recordSize and recordSize > tCell then tCell = recordSize end
@@ -3903,7 +3903,7 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                                 tileHost:SetAuraGroupCandidateFilters(groupKey, region.cand)
                                 if region.fxSize then
                                     -- Sized record: per-category tile style variant fresh + matching flow math.
-                                    EnsureTileStyle(skinData, cfg, tileDef, region.fxSize, region.key)
+                                    EnsureTileStyle(frameData, cfg, tileDef, region.fxSize, region.key)
                                     tileHost:SetAuraGroupLayout(groupKey, {
                                         elementWidth = recordSize,
                                         elementHeight = recordSize,
@@ -3916,10 +3916,10 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                             end
                         end
                         if geoOn then
-                            local tipGeo = skinData.dmTipGeo
+                            local tipGeo = frameData.dmTipGeo
                             if not tipGeo then
                                 tipGeo = { tiles = {} }
-                                skinData.dmTipGeo = tipGeo
+                                frameData.dmTipGeo = tipGeo
                             end
                             local gt = tipGeo.tiles[tileDef.id]
                             if not gt then
@@ -3944,20 +3944,20 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                         if tMissing then
                             -- Combat-legal group adds on the existing tile container; keyed ensure per tile.
                             local pendKey = "g" .. tostring(tileDef.id)
-                            local pend = skinData.dmTilePend
+                            local pend = frameData.dmTilePend
                             if not pend then
                                 pend = {}
-                                skinData.dmTilePend = pend
+                                frameData.dmTilePend = pend
                             end
                             if not pend[pendKey] then
                                 pend[pendKey] = true
                                 local tileId = tileDef.id
                                 AKWorker:Queue(function()
-                                    skinData.dmTilePend[pendKey] = nil
-                                    local tc2 = skinData.dmTiles and skinData.dmTiles[tileId]
+                                    frameData.dmTilePend[pendKey] = nil
+                                    local tc2 = frameData.dmTiles and frameData.dmTiles[tileId]
                                     local decl2 = tc2 and tc2._dmDecl
                                     if not (decl2 and mod.DM_Active()) then return end
-                                    local frameCfg = SettingsFor(skinData)
+                                    local frameCfg = SettingsFor(frameData)
                                     local liveCfg = DM() or {}
                                     if not frameCfg then return end
                                     local recs2 = BuildRecords(frameCfg, liveCfg)
@@ -3972,7 +3972,7 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                                             if not decl2[groupKey] then
                                                 local catKey = region.cats or region.key
                                                 local groupSize = EffectiveIconSize(
-                                                    skinData,
+                                                    frameData,
                                                     region.fxSize or region.tile.size or 18
                                                 )
                                                 local groupSpacing = region.tile.spacing or 1
@@ -3984,13 +3984,13 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                                                     -- Sized records bind the per-category sized tile-style variant.
                                                     style = region.fxSize
                                                             and EnsureTileStyle(
-                                                                skinData,
+                                                                frameData,
                                                                 frameCfg,
                                                                 region.tile,
                                                                 region.fxSize,
                                                                 region.key
                                                             )
-                                                        or EnsureTileStyle(skinData, frameCfg, region.tile),
+                                                        or EnsureTileStyle(frameData, frameCfg, region.tile),
                                                     layout = {
                                                         elementWidth = groupSize,
                                                         elementHeight = groupSize,
@@ -4009,13 +4009,13 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                                             end
                                         end
                                     end
-                                    local debuffBox = skinData.rfcDebuffs
+                                    local debuffBox = frameData.rfcDebuffs
                                     if debuffBox then
                                         mod.DM_ApplyDebuffConfig(
                                             debuffBox,
-                                            skinData,
+                                            frameData,
                                             frameCfg,
-                                            StyleKeyFor(skinData)
+                                            StyleKeyFor(frameData)
                                         )
                                     end
                                 end, "rf:dm-tile-groups")
@@ -4027,19 +4027,19 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                             for groupKey, region in pairs(tWanted) do
                                 if tDecl[groupKey] and not region.deadOnly then park[groupKey] = tCap end
                             end
-                            skinData.dmDeadSwap =
+                            frameData.dmDeadSwap =
                                 { show = deadRec.gkey, cap = tCap, park = park, tileId = tileDef.id }
                         end
-                        AnchorTileContainer(tileHost, skinData.rfcHealth, cfg, tileDef, skinData)
+                        AnchorTileContainer(tileHost, frameData.rfcHealth, cfg, tileDef, frameData)
                     end
 
                     -- Shown on every unit (no assist gate, see the base records).
                     tileHost:Show()
                     -- Same-unit re-sets are a full engine re-registration (the RF roster-reprocess storm lesson), so stamp on our own container frame and re-point on change.
-                    if skinData.rfcUnit and tileHost._dmUnit ~= skinData.rfcUnit then
-                        tileHost:SetUnit(skinData.rfcUnit)
+                    if frameData.rfcUnit and tileHost._dmUnit ~= frameData.rfcUnit then
+                        tileHost:SetUnit(frameData.rfcUnit)
                         tileHost:UpdateAllAuras()
-                        tileHost._dmUnit = skinData.rfcUnit
+                        tileHost._dmUnit = frameData.rfcUnit
                     end
                 end
             elseif live and live[tileDef.id] then
@@ -4055,8 +4055,8 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                 present[dmTiles[i].id] = true
             end
         end
-        for ident, c in pairs(live) do
-            if not present[ident] then
+        for spellID, c in pairs(live) do
+            if not present[spellID] then
                 ParkContainer(c)
                 -- A parked container keeps its slot buttons, so a healthcolor tile's
                 -- overlays would stay registered on the health bar and every later
@@ -4065,7 +4065,7 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
                 -- so a fill swap or fill direction change still re-anchors them. It
                 -- restyles once if it comes back (_dmSwept, the tile loop above).
                 if c._dmType == "healthcolor" then
-                    if skinData.rfcHealth then mod.RF_ClearBarTints(skinData.rfcHealth, c) end
+                    if frameData.rfcHealth then mod.RF_ClearBarTints(frameData.rfcHealth, c) end
                     c._dmSwept = true
                 end
             end
@@ -4076,8 +4076,8 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
     -- (the base row's footprint, then every grid tile), which the Friendly
     -- Boss group clears below horizontal frames. Every party button reads
     -- one settings view, so any button's value is the floor.
-    if skinData.kit and skinData._isParty then
-        local floor = skinData.dmTipGeo and skinData.dmTipGeo.kitY
+    if frameData.kit and frameData._isParty then
+        local floor = frameData.dmTipGeo and frameData.dmTipGeo.kitY
         if floor ~= mod._kitDmFloor then
             mod._kitDmFloor = floor
             if mod.FB_ReAnchor then mod.FB_ReAnchor() end
@@ -4087,14 +4087,14 @@ function mod.DM_ApplyDebuffConfig(boxHolder, skinData, cfg, styleKey)
     -- Sync the dead swap to the unit's actual state: the count loops above wrote
     -- alive-shape counts, so a corpse existing at apply time (config change while
     -- someone is dead) must swap now -- no later event is guaranteed on a corpse.
-    skinData.dmDead = nil
-    if skinData.dmDeadSwap and skinData.rfcUnit then mod.DM_DeadEdge(skinData, skinData.rfcUnit) end
+    frameData.dmDead = nil
+    if frameData.dmDeadSwap and frameData.rfcUnit then mod.DM_DeadEdge(frameData, frameData.rfcUnit) end
 
     -- Tooltip-modifier eaters: footprint inputs above are fresh, and tile
     -- containers built on the deferred lanes re-enter through this apply.
     -- Off: nothing runs here (the containers reload's ensure parks on a flip).
-    if tipOn and mod.DM_TipModEnsure and skinData.dmHost then
-        mod.DM_TipModEnsure(skinData.dmHost, skinData, cfg)
+    if tipOn and mod.DM_TipModEnsure and frameData.dmHost then
+        mod.DM_TipModEnsure(frameData.dmHost, frameData, cfg)
     end
 end
 
@@ -4103,18 +4103,18 @@ end
 -- unless a config qualifies, so the hot-path cost is one field read. Count flips
 -- re-render engine-side; where a cap of 0 also switches the group off (12.1.5+,
 -- AuraKit.SetGroupCap) a group switched back on re-parses once.
-function mod.DM_DeadEdge(skinData, unitToken)
-    local swap = skinData.dmDeadSwap
+function mod.DM_DeadEdge(frameData, unitToken)
+    local swap = frameData.dmDeadSwap
     if not swap or not unitToken then return end
     local dead = UnitIsDeadOrGhost(unitToken) and true or false
-    if skinData.dmDead == dead then return end
-    skinData.dmDead = dead
+    if frameData.dmDead == dead then return end
+    frameData.dmDead = dead
     -- A tile swap never falls back to the base container: its keys are tile group keys.
     local c
     if swap.tileId then
-        c = skinData.dmTiles and skinData.dmTiles[swap.tileId]
+        c = frameData.dmTiles and frameData.dmTiles[swap.tileId]
     else
-        c = skinData.rfcDebuffs
+        c = frameData.rfcDebuffs
     end
     if not c then return end
     if dead then
@@ -4132,12 +4132,12 @@ end
 
 -- Legacy-config tail hook: while INACTIVE the legacy ApplyDebuffConfig drives only its own preset groups, so a
 -- just-disabled manager's record variants and tile containers would otherwise keep rendering.
-function mod.DM_ParkGroups(boxHolder, declared, skinData)
+function mod.DM_ParkGroups(boxHolder, declared, frameData)
     for key in pairs(declared) do
         if key:sub(1, 3) == "dm_" then CUI.AuraKit.SetGroupCap(boxHolder, key, 0) end
     end
-    if skinData and skinData.dmTiles then
-        for _, c in pairs(skinData.dmTiles) do
+    if frameData and frameData.dmTiles then
+        for _, c in pairs(frameData.dmTiles) do
             ParkContainer(c)
         end
     end
@@ -4145,13 +4145,13 @@ end
 
 -- Unit re-assignment hook (from RFC_OnUnitAssigned's unit-change branch): tile containers must re-point like every
 -- per-button container; the engine does not re-parse on unit change alone.
-function mod.DM_OnUnitAssigned(skinData, unitToken)
+function mod.DM_OnUnitAssigned(frameData, unitToken)
     -- New unit, unknown dead state: force the dead swap to re-evaluate.
-    if skinData.dmDeadSwap then
-        skinData.dmDead = nil
-        mod.DM_DeadEdge(skinData, unitToken)
+    if frameData.dmDeadSwap then
+        frameData.dmDead = nil
+        mod.DM_DeadEdge(frameData, unitToken)
     end
-    local tiles = skinData.dmTiles
+    local tiles = frameData.dmTiles
     if not tiles then return end
     for _, c in pairs(tiles) do
         -- The container's own binding, not the stamp beside it: the stamp is a
@@ -4249,8 +4249,8 @@ end
 -- WoW Forever: a class acts as the first of its retail specs (class order)
 -- whose "spec<ID>" bucket holds data (tiles, per-spec disables or Base
 -- Icons off), else its first spec. Class rows edit that same bucket.
-function mod.DM_BucketHasData(ident, tileStyle)
-    local b = tileStyle and tileStyle["spec" .. ident]
+function mod.DM_BucketHasData(specID, tileStyle)
+    local b = tileStyle and tileStyle["spec" .. specID]
     if b == nil then return false end
     if (b.tiles and #b.tiles > 0) or b.baseOff == true then return true end
     local dis = b.inhDis
@@ -4295,17 +4295,17 @@ end
 
 -- Per-spec disable of a GROUP bucket's tile, stored on the viewing spec's
 -- concrete "spec<ID>" bucket (ids are global, so the bare id suffices).
-function mod.DM_InhDisabled(concreteKey, ident)
+function mod.DM_InhDisabled(concreteKey, id)
     local dmCfg = DM()
     local b = dmCfg and SpecBucket(dmCfg, concreteKey, false)
-    return (b and b.inhDis[ident]) and true or false
+    return (b and b.inhDis[id]) and true or false
 end
 
-function mod.DM_SetInhDisabled(concreteKey, ident, disabled)
+function mod.DM_SetInhDisabled(concreteKey, id, disabled)
     local dmCfg = DM()
-    if not (dmCfg and concreteKey and ident) then return end
+    if not (dmCfg and concreteKey and id) then return end
     local b = SpecBucket(dmCfg, concreteKey, true)
-    b.inhDis[ident] = disabled and true or nil
+    b.inhDis[id] = disabled and true or nil
 end
 
 -- Per-spec disable of the Base Icons grid (the All Specs base, inherited by
@@ -4446,7 +4446,7 @@ function mod.DM_AddTile(tileType, bucketKey)
         profile.dmDebuff = dmCfg
     end
     if not dmCfg.tiles then dmCfg.tiles = {} end
-    local ident = (dmCfg.nextTileId or 1)
+    local tileID = (dmCfg.nextTileId or 1)
     -- Counter heal: ids must stay GLOBALLY unique across every bucket
     -- (per-spec disables key on the bare id), so a reset/hand-edited
     -- counter re-bases above every existing tile before allocating.
@@ -4467,10 +4467,10 @@ function mod.DM_AddTile(tileType, bucketKey)
                 end
             end
         end
-        if ident <= maxId then ident = maxId + 1 end
+        if tileID <= maxId then tileID = maxId + 1 end
     end
-    dmCfg.nextTileId = ident + 1
-    local tileDef = { id = ident, enabled = true, type = tileType or "icons" }
+    dmCfg.nextTileId = tileID + 1
+    local tileDef = { id = tileID, enabled = true, type = tileType or "icons" }
     if tileDef.type == "icons" or tileDef.type == "square" then
         -- Grid tiles (Icon / Square): identical shape; squares add a color.
         tileDef.claim = {}
@@ -4528,12 +4528,12 @@ function mod.DM_CopyTile(source, bucketKey)
     return tileDef
 end
 
-function mod.DM_DeleteTile(ident)
+function mod.DM_DeleteTile(tileID)
     local dmCfg = DM()
     if not dmCfg then return end
     if dmCfg.tiles then
         for i = #dmCfg.tiles, 1, -1 do
-            if dmCfg.tiles[i].id == ident then table.remove(dmCfg.tiles, i) end
+            if dmCfg.tiles[i].id == tileID then table.remove(dmCfg.tiles, i) end
         end
     end
     local tileStyle = dmCfg.specTiles
@@ -4542,12 +4542,12 @@ function mod.DM_DeleteTile(ident)
             local tileList = b.tiles
             if tileList then
                 for i = #tileList, 1, -1 do
-                    if tileList[i].id == ident then table.remove(tileList, i) end
+                    if tileList[i].id == tileID then table.remove(tileList, i) end
                 end
             end
             -- Sweep the per-spec disable keys everywhere: ids are global and
             -- never reused, so a deleted tile's key can only leak.
-            if b.inhDis then b.inhDis[ident] = nil end
+            if b.inhDis then b.inhDis[tileID] = nil end
         end
     end
 end

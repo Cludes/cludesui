@@ -195,7 +195,7 @@ do
 end
 
 -- Textured Background (Health Bar Fill cog; off by default): the bar texture on the
--- bar backgrounds, tinted by the colour each is painted. A tinted background's own
+-- bar backgrounds, tinted by the color each is painted. A tinted background's own
 -- SetColorTexture tints the texture, so every existing paint keeps it: paint these
 -- backgrounds only through SetColorTexture. The health background follows the fill
 -- edge, so there the texture is a fixed full-size layer on the health bar, shown
@@ -223,7 +223,7 @@ do
         return (cfg.healthBarOpacity or 100) >= 100
     end
     -- A background that never moves: swapped to the texture at path, tinted by its
-    -- paints (vertical: turned with a vertical bar); nil puts the flat colour back at
+    -- paints (vertical: turned with a vertical bar); nil puts the flat color back at
     -- the next paint.
     function mod.RF_TexBgTint(backdrop, filePath, vertical)
         if filePath then
@@ -272,28 +272,28 @@ do
             backdrop._rfTexBgLayer:Hide()
         end
     end
-    -- Buttons with a health layer, re-checked by every colour push before
+    -- Buttons with a health layer, re-checked by every color push before
     -- ERF:UpdateAllFrames repaints (a Dark Mode Fill edit can cross 100 with no
     -- reload). Nil until the option is first on.
     local watched
     function mod.RF_TexBgRecheck()
         if not watched then return end
         for btnFrame, health in pairs(watched) do
-            local skinData = GetFFD(btnFrame)
-            local cfg = skinData._isParty and mod._scaledPartyProxy
-                or (skinData._isExtra and mod._scaledExtraProxy)
+            local frameData = GetFFD(btnFrame)
+            local cfg = frameData._isParty and mod._scaledPartyProxy
+                or (frameData._isExtra and mod._scaledExtraProxy)
                 or mod._scaledProfile
             local filePath = mod.RF_TexBgPath(cfg)
             filePath = filePath
-                    and not skinData.kit
+                    and not frameData.kit
                     and mod.RF_TexBgOpaque(cfg, cfg.healthColorMode == "dark")
                     and filePath
                 or nil
-            if (filePath ~= nil) ~= (skinData.bg.SetColorTexture == PaintLayer) then
-                mod.RF_TexBgLayer(health, skinData.bg, filePath)
-                skinData._bgSt, skinData._bgA = nil, nil
+            if (filePath ~= nil) ~= (frameData.bg.SetColorTexture == PaintLayer) then
+                mod.RF_TexBgLayer(health, frameData.bg, filePath)
+                frameData._bgSt, frameData._bgA = nil, nil
                 local u = btnFrame:GetAttribute("unit")
-                if u and UnitExists(u) then mod._ApplyHealthBg(skinData, health, cfg, u) end
+                if u and UnitExists(u) then mod._ApplyHealthBg(frameData, health, cfg, u) end
             end
         end
         if mod._PT_TexBgRecheck then mod._PT_TexBgRecheck() end
@@ -304,17 +304,17 @@ do
     end
     -- The raid, party and Extra Frames buttons (ReanchorAbsorbToFill: built, and
     -- every settings reload before both backgrounds repaint). s: the button's view.
-    function mod.RF_TexBgApply(btnFrame, skinData, health, cfg)
+    function mod.RF_TexBgApply(btnFrame, frameData, health, cfg)
         local filePath = mod.RF_TexBgPath(cfg)
-        if not (filePath or skinData._rfTexBg) then return end
-        skinData._rfTexBg = filePath and true or nil
+        if not (filePath or frameData._rfTexBg) then return end
+        frameData._rfTexBg = filePath and true or nil
         local hp = filePath
-                and not skinData.kit
+                and not frameData.kit
                 and mod.RF_TexBgOpaque(cfg, cfg.healthColorMode == "dark")
                 and filePath
             or nil
-        if skinData.bg then mod.RF_TexBgLayer(health, skinData.bg, hp) end
-        if skinData.powerBg then mod.RF_TexBgTint(skinData.powerBg, filePath) end
+        if frameData.bg then mod.RF_TexBgLayer(health, frameData.bg, hp) end
+        if frameData.powerBg then mod.RF_TexBgTint(frameData.powerBg, filePath) end
         if hp then
             mod.RF_TexBgWatch()[btnFrame] = health
         elseif watched then
@@ -334,24 +334,24 @@ end
 -- death/resurrect transitions) stay in lockstep -- else a resurrect arriving only via UNIT_HEALTH
 -- strands the tint. Colors overridable via the Status Colors swatch in Extras; inline fallbacks
 -- allocate only when the DB key is missing.
-function mod._ApplyHealthBg(skinData, health, cfg, unitToken, connected, deadOrGhost)
+function mod._ApplyHealthBg(frameData, health, cfg, unitToken, connected, deadOrGhost)
     local CludesUI = mod.CludesUI -- upvalue read, not a global read (see the taint note at the top of CludesUIRaidFrames.lua)
-    local backdrop = skinData.bg
+    local backdrop = frameData.bg
     if connected == nil then connected = UnitIsConnected(unitToken) end
     if deadOrGhost == nil then deadOrGhost = UnitIsDeadOrGhost(unitToken) end
-    -- Party Frames kit: the portrait greys out while offline, as stock does
+    -- Party Frames kit: the portrait grays out while offline, as stock does
     -- (every connection edge passes through here).
-    local kp = skinData.kitPortrait
+    local kp = frameData.kitPortrait
     if kp then
         local off = not connected
-        if skinData._kitDesat ~= off then
-            skinData._kitDesat = off
+        if frameData._kitDesat ~= off then
+            frameData._kitDesat = off
             kp:SetDesaturated(off)
         end
     end
-    -- Party portrait (CUI_RaidFrames_Portrait.lua): the same grey.
-    local pt = skinData.pt
-    if pt and pt._on and pt._desat ~= not connected then mod.RF_PtOffline(skinData, unitToken, connected) end
+    -- Party portrait (CUI_RaidFrames_Portrait.lua): the same gray.
+    local pt = frameData.pt
+    if pt and pt._on and pt._desat ~= not connected then mod.RF_PtOffline(frameData, unitToken, connected) end
     -- Dead/offline: bg covers the FULL bar, fill dims. State+color stamped so
     -- a repeated tick in the same state re-applies nothing; entering either
     -- state clears the alive-path anchor/color stamps AND the fill-color
@@ -362,18 +362,18 @@ function mod._ApplyHealthBg(skinData, health, cfg, unitToken, connected, deadOrG
             or (cfg.statusColorDead or { r = 0x24 / 255, g = 0x17 / 255, b = 0x17 / 255 })
         local st = (not connected) and 3 or 2
         -- Under Inverted Fill a corpse paints a full missing-health bar (UpdateButton):
-        -- its own state, so that fill is hidden and the status colour shows undimmed.
+        -- its own state, so that fill is hidden and the status color shows undimmed.
         local hideFill = deadOrGhost and health and health._cuiInv
         if hideFill then st = st + 2 end
         if
-            skinData._bgSt ~= st
-            or skinData._bgR ~= color.r
-            or skinData._bgG ~= color.g
-            or skinData._bgB ~= color.b
+            frameData._bgSt ~= st
+            or frameData._bgR ~= color.r
+            or frameData._bgG ~= color.g
+            or frameData._bgB ~= color.b
         then
-            skinData._bgSt, skinData._bgR, skinData._bgG, skinData._bgB = st, color.r, color.g, color.b
-            skinData._bgTex, skinData._bgA = nil, nil
-            skinData._hcR = nil
+            frameData._bgSt, frameData._bgR, frameData._bgG, frameData._bgB = st, color.r, color.g, color.b
+            frameData._bgTex, frameData._bgA = nil, nil
+            frameData._hcR = nil
             if backdrop then
                 backdrop:ClearAllPoints()
                 backdrop:SetAllPoints(health)
@@ -400,14 +400,14 @@ function mod._ApplyHealthBg(skinData, health, cfg, unitToken, connected, deadOrG
     -- object, the axis, or the inversion does; all three change only in the
     -- restyle passes (ReloadFrames / ReloadPartyFrames), which clear d._bgSt right
     -- after, so the steady-state tick skips the reads and the anchor pass entirely.
-    if skinData._bgSt ~= 1 then
+    if frameData._bgSt ~= 1 then
         -- Axis and inversion both read off the bar, never the settings, so the
         -- bg follows the direction the fill actually paints.
         local vert = health.GetOrientation and health:GetOrientation() == "VERTICAL"
         local invert = health:GetReverseFill()
         local texture = health:GetStatusBarTexture()
-        skinData._bgSt, skinData._bgTex, skinData._bgVert = 1, texture, vert
-        skinData._bgA = nil
+        frameData._bgSt, frameData._bgTex, frameData._bgVert = 1, texture, vert
+        frameData._bgA = nil
         backdrop:ClearAllPoints()
         if vert then
             if invert then
@@ -436,8 +436,8 @@ function mod._ApplyHealthBg(skinData, health, cfg, unitToken, connected, deadOrG
         -- refresh clobbers the class-colored bg.
         br, bgr, bb, ba = mod.GetBgColor(unitToken, cfg)
     end
-    if skinData._bgR ~= br or skinData._bgG ~= bgr or skinData._bgB ~= bb or skinData._bgA ~= ba then
-        skinData._bgR, skinData._bgG, skinData._bgB, skinData._bgA = br, bgr, bb, ba
+    if frameData._bgR ~= br or frameData._bgG ~= bgr or frameData._bgB ~= bb or frameData._bgA ~= ba then
+        frameData._bgR, frameData._bgG, frameData._bgB, frameData._bgA = br, bgr, bb, ba
         backdrop:SetColorTexture(br, bgr, bb, ba)
     end
 end
@@ -661,7 +661,7 @@ local function GetTopNameBarColor(unitToken, cfg)
 end
 
 -- Top Name Bar text placement. With Attach Role Icons the name is bounded clear of a shown
--- icon's side (tnb._cuiRoleIcon, "..." past it); a centred name keeps equal room both sides.
+-- icon's side (tnb._cuiRoleIcon, "..." past it); a centered name keeps equal room both sides.
 function mod.RF_PlaceTopNameText(tnbText, tnb, cfg)
     local align = cfg.topNameBarTextAlign or "center"
     local ox = cfg.topNameBarTextOffsetX or 0
@@ -711,14 +711,14 @@ local function LayoutTopNameBar(cfg, baseH, powerH, healthBar, tnb, tnbBg, tnbTe
     local enabled = cfg.topNameBarEnabled
     local topBarH = enabled and PixelSnap(cfg.topNameBarHeight or 20) or 0
     local bottomY = (enabled and cfg.topNameBarBottom == true) and topBarH or 0
-    local hostFrame
+    local parent
     if healthBar then
         -- A party portrait's bars' area (CUI_RaidFrames_Portrait.lua), else the frame.
-        hostFrame = healthBar._cuiBarArea or healthBar:GetParent()
-        local topY = (bottomY > 0) and 0 or -topBarH
+        parent = healthBar._cuiBarArea or healthBar:GetParent()
+        local top = (bottomY > 0) and 0 or -topBarH
         healthBar:ClearAllPoints()
-        healthBar:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", 0, topY)
-        healthBar:SetPoint("TOPRIGHT", hostFrame, "TOPRIGHT", 0, topY)
+        healthBar:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, top)
+        healthBar:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, top)
         healthBar:SetHeight(PixelSnap(baseH - mod.RF_HealthPowerInset(cfg, powerH) - topBarH))
         if bottomY > 0 or (healthBar._cuiTnbBottomY or 0) > 0 then
             local uref = healthBar._cuiUniformRef
@@ -733,12 +733,12 @@ local function LayoutTopNameBar(cfg, baseH, powerH, healthBar, tnb, tnbBg, tnbTe
                 if uref then
                     uref:ClearAllPoints()
                     uref:SetPoint("TOPLEFT", healthBar, "TOPLEFT", 0, 0)
-                    uref:SetPoint("BOTTOMRIGHT", hostFrame, "BOTTOMRIGHT", 0, bottomY)
+                    uref:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, bottomY)
                 end
                 if powerBar then
                     powerBar:ClearAllPoints()
-                    powerBar:SetPoint("BOTTOMLEFT", hostFrame, "BOTTOMLEFT", 0, bottomY)
-                    powerBar:SetPoint("BOTTOMRIGHT", hostFrame, "BOTTOMRIGHT", 0, bottomY)
+                    powerBar:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 0, bottomY)
+                    powerBar:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, bottomY)
                 end
                 healthBar._cuiTnbBottomY = bottomY
             end
@@ -750,14 +750,14 @@ local function LayoutTopNameBar(cfg, baseH, powerH, healthBar, tnb, tnbBg, tnbTe
         tnb:Hide()
         return topBarH
     end
-    if hostFrame and (bottomY > 0 or tnb._cuiTnbBottom) then
+    if parent and (bottomY > 0 or tnb._cuiTnbBottom) then
         tnb:ClearAllPoints()
         if bottomY > 0 then
-            tnb:SetPoint("BOTTOMLEFT", hostFrame, "BOTTOMLEFT", 0, 0)
-            tnb:SetPoint("BOTTOMRIGHT", hostFrame, "BOTTOMRIGHT", 0, 0)
+            tnb:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 0, 0)
+            tnb:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, 0)
         else
-            tnb:SetPoint("TOPLEFT", hostFrame, "TOPLEFT", 0, 0)
-            tnb:SetPoint("TOPRIGHT", hostFrame, "TOPRIGHT", 0, 0)
+            tnb:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
+            tnb:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, 0)
         end
         tnb._cuiTnbBottom = (bottomY > 0) or nil
     end
@@ -792,25 +792,25 @@ function mod.RefreshAllNames()
     local s = saved and saved.profile
     if not s then return end
     local function refresh(unitToken, button)
-        local skinData = GetFFD(button)
+        local frameData = GetFFD(button)
         -- Party buttons read through the party proxy so a per-party cap applies.
-        local bs = (skinData and skinData._isParty) and (mod._scaledPartyProxy or s) or s
-        if skinData then mod.RF_TextNames(skinData, unitToken) end
+        local bs = (frameData and frameData._isParty) and (mod._scaledPartyProxy or s) or s
+        if frameData then mod.RF_TextNames(frameData, unitToken) end
         -- The Top Name Bar keeps the level in front of the name as the name does.
         local attach = mod.RF_TextNameAttach(bs)
-        if skinData and skinData.topNameBarText and bs.topNameBarEnabled then
+        if frameData and frameData.topNameBarText and bs.topNameBarEnabled then
             if attach then
                 mod._RFNameWithLevel(
-                    skinData.topNameBarText,
+                    frameData.topNameBarText,
                     ResolveDisplayName(unitToken, false, bs),
                     unitToken,
                     attach
                 )
             else
-                skinData.topNameBarText:SetText(ResolveDisplayName(unitToken, false, bs))
+                frameData.topNameBarText:SetText(ResolveDisplayName(unitToken, false, bs))
             end
             local tr, tg, tb = GetTopNameBarColor(unitToken, bs)
-            skinData.topNameBarText:SetTextColor(tr, tg, tb)
+            frameData.topNameBarText:SetTextColor(tr, tg, tb)
         end
     end
     for unitToken, button in pairs(unitToButton) do
@@ -821,9 +821,9 @@ function mod.RefreshAllNames()
     end
 end
 
--- A preview text's colour for its colour mode: accent, class (classToken: the sample member's
+-- A preview text's color for its color mode: accent, class (classToken: the sample member's
 -- class; none, as for a pet, reads white), power (pToken: the sample member's power type) or
--- custom (custom: the colour). r, g, b: the colour without one.
+-- custom (custom: the color). r, g, b: the color without one.
 function mod.RF_PreviewTextColor(mode, custom, classToken, red, green, blue, pToken)
     if mode == "accent" then
         local ar, ag, ab = CludesUI.ResolveActiveAccent()
@@ -1227,30 +1227,30 @@ end
 -- the value alone. Stamps d._pwType (nil = not derived for this occupant).
 -- force = full paint: settings may have changed, so the bg re-tints even when
 -- the type/darken stamps still match.
-mod._RFPowerTypeEdge = function(skinData, unitToken, force)
+mod._RFPowerTypeEdge = function(frameData, unitToken, force)
     local pType = UnitPowerType(unitToken) or 0
     local pr, pg, pb = GetPowerColor(unitToken)
-    skinData._pwType = pType
-    skinData.power:SetMinMaxValues(0, 100)
-    skinData.power:SetStatusBarColor(pr, pg, pb, 1)
-    local cfg = skinData._isParty and mod._scaledPartyProxy
-        or (skinData._isExtra and mod._scaledExtraProxy)
+    frameData._pwType = pType
+    frameData.power:SetMinMaxValues(0, 100)
+    frameData.power:SetStatusBarColor(pr, pg, pb, 1)
+    local cfg = frameData._isParty and mod._scaledPartyProxy
+        or (frameData._isExtra and mod._scaledExtraProxy)
         or mod._scaledProfile
-    if cfg.powerBgPowerColored and skinData.powerBg then
+    if cfg.powerBgPowerColored and frameData.powerBg then
         local frame = mod.CludesUI.GetPowerBgDarkenFactor()
-        if force or skinData._pwBgTintType ~= pType or skinData._pwBgTintF ~= frame then
-            skinData.powerBg:SetColorTexture(
+        if force or frameData._pwBgTintType ~= pType or frameData._pwBgTintF ~= frame then
+            frameData.powerBg:SetColorTexture(
                 pr * frame,
                 pg * frame,
                 pb * frame,
                 (cfg.powerBgDarkness or 70) / 100
             )
-            skinData._pwBgTintType = pType
-            skinData._pwBgTintF = frame
+            frameData._pwBgTintType = pType
+            frameData._pwBgTintF = frame
         end
     end
-    -- Power Text's colour is identity-class state too (its Power mode is this type's colour).
-    if skinData._pwtOn then mod.RF_TextPowerColor(skinData, unitToken, cfg, pr, pg, pb) end
+    -- Power Text's color is identity-class state too (its Power mode is this type's color).
+    if frameData._pwtOn then mod.RF_TextPowerColor(frameData, unitToken, cfg, pr, pg, pb) end
 end
 
 -------------------------------------------------------------------------------

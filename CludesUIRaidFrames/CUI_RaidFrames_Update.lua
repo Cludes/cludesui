@@ -88,16 +88,16 @@ mod.PING_EXPIRE = 20
 -- anchor set as the raid marker, and the size as a factor of Blizzard's native
 -- 30 so both atlases keep their proportions. Re-run by every reload path that
 -- re-anchors the other indicators.
-mod._RFAnchorPing = function(skinData)
-    local popFrame = skinData.pingFrame
+mod._RFAnchorPing = function(frameData)
+    local popFrame = frameData.pingFrame
     if not popFrame then return end
-    local cfg = skinData._isParty and mod._scaledPartyProxy
-        or (skinData._isExtra and mod._scaledExtraProxy)
+    local cfg = frameData._isParty and mod._scaledPartyProxy
+        or (frameData._isExtra and mod._scaledExtraProxy)
         or mod._scaledProfile
     local size = PixelSnap(cfg.pingMarkerSize or 30)
     popFrame:SetSize(size, size)
     popFrame._factor = size / 30
-    local owner = mod.RF_AnchorHost(skinData.health, cfg)
+    local owner = mod.RF_AnchorHost(frameData.health, cfg)
     local place = cfg.pingMarkerPosition or "center"
     local ox = cfg.pingMarkerOffsetX or 0
     local oy = cfg.pingMarkerOffsetY or 0
@@ -123,8 +123,8 @@ mod._RFAnchorPing = function(skinData)
     end
 end
 
-mod._RFPingOverlay = function(btnFrame, skinData)
-    local popFrame = skinData.pingFrame
+mod._RFPingOverlay = function(btnFrame, frameData)
+    local popFrame = frameData.pingFrame
     if popFrame then return popFrame end
     popFrame = CreateFrame("Frame", nil, btnFrame)
     popFrame:SetFrameLevel(btnFrame:GetFrameLevel() + mod.LVL_MARKER + 1)
@@ -134,15 +134,15 @@ mod._RFPingOverlay = function(btnFrame, skinData)
     popFrame.icon = popFrame:CreateTexture(nil, "ARTWORK")
     popFrame.icon:SetPoint("CENTER")
     popFrame:Hide()
-    skinData.pingFrame = popFrame
-    mod._RFAnchorPing(skinData)
+    frameData.pingFrame = popFrame
+    mod._RFAnchorPing(frameData)
     return popFrame
 end
 
 mod._RFPingHide = function(btnFrame)
     if not btnFrame then return end
-    local skinData = GetFFD(btnFrame)
-    if skinData.pingFrame then skinData.pingFrame:Hide() end
+    local frameData = GetFFD(btnFrame)
+    if frameData.pingFrame then frameData.pingFrame:Hide() end
 end
 
 -- Frame art per texture kit, read once: both atlases with their native sizes,
@@ -178,12 +178,12 @@ end
 mod._RFPingLight = function(btnFrame, kit)
     local art = mod._PingKitArt(kit)
     if not art then return end
-    local skinData = GetFFD(btnFrame)
-    local cfg = skinData._isParty and mod._scaledPartyProxy
-        or (skinData._isExtra and mod._scaledExtraProxy)
+    local frameData = GetFFD(btnFrame)
+    local cfg = frameData._isParty and mod._scaledPartyProxy
+        or (frameData._isExtra and mod._scaledExtraProxy)
         or mod._scaledProfile
     if cfg.showPingMarker == false then return end
-    local popFrame = mod._RFPingOverlay(btnFrame, skinData)
+    local popFrame = mod._RFPingOverlay(btnFrame, frameData)
     local factor = popFrame._factor or 1
     popFrame.bg:SetAtlas(art.bg)
     popFrame.bg:SetSize(art.bgW * factor, art.bgH * factor)
@@ -192,10 +192,10 @@ mod._RFPingLight = function(btnFrame, kit)
     popFrame:Show()
     -- Expiry belt: a pin has a finite engine lifetime; if its removed edge can
     -- no longer reach this button (see header), the overlay still goes away.
-    local stamp = (skinData._pingStamp or 0) + 1
-    skinData._pingStamp = stamp
+    local stamp = (frameData._pingStamp or 0) + 1
+    frameData._pingStamp = stamp
     C_Timer.After(mod.PING_EXPIRE, function()
-        if skinData._pingStamp == stamp and skinData.pingFrame then skinData.pingFrame:Hide() end
+        if frameData._pingStamp == stamp and frameData.pingFrame then frameData.pingFrame:Hide() end
     end)
 end
 
@@ -283,34 +283,34 @@ local function SecretRoleMap(style, cfg)
     return map
 end
 
-local function PaintSecretRole(skinData, unitToken, style, cfg)
+local function PaintSecretRole(frameData, unitToken, style, cfg)
     local paint = UnitFrameUtil and UnitFrameUtil.UpdateUnitFrameRoleIcon
     local map = paint and not cfg.roleText and SecretRoleMap(style, cfg)
-    local texture = skinData.roleIconSecret
+    local texture = frameData.roleIconSecret
     if not map then
         if texture then texture:Hide() end
         return
     end
     if not texture then
-        local iconTex = skinData.roleIcon
+        local iconTex = frameData.roleIcon
         local layer, sub = iconTex:GetDrawLayer()
         texture = iconTex:GetParent():CreateTexture(nil, layer, nil, sub)
         texture:SetAllPoints(iconTex)
-        skinData.roleIconSecret = texture
-        skinData.roleSecretProxy =
+        frameData.roleIconSecret = texture
+        frameData.roleSecretProxy =
             { roleIcon = texture, optionTable = { displayRoleIcon = true, displayRaidRoleIcon = false } }
     end
-    local proxy = skinData.roleSecretProxy
+    local proxy = frameData.roleSecretProxy
     proxy.unit = unitToken
     proxy.optionTable.textureMap = map
     pcall(paint, proxy)
 end
 
-local function UpdateRoleIconShown(skinData, cfg, unitToken)
-    local roleIcon = skinData.roleIcon
+local function UpdateRoleIconShown(frameData, cfg, unitToken)
+    local roleIcon = frameData.roleIcon
     if not roleIcon then return end
     if roleIcon._roleText then roleIcon._roleText:Hide() end
-    local secretTex = skinData.roleIconSecret
+    local secretTex = frameData.roleIconSecret
     local style = cfg.roleIconStyle or "modern"
     if style == "none" and not cfg.roleText then
         roleIcon:Hide()
@@ -325,7 +325,7 @@ local function UpdateRoleIconShown(skinData, cfg, unitToken)
     local role, roleSecret = CludesUI.UnitEffectiveRole(unitToken)
     if roleSecret then
         roleIcon:Hide()
-        PaintSecretRole(skinData, unitToken, style, cfg)
+        PaintSecretRole(frameData, unitToken, style, cfg)
     elseif role then
         if secretTex then secretTex:Hide() end
         local showForRole = (role == "TANK" and cfg.showRoleForTank)
@@ -345,17 +345,17 @@ end
 
 -- Attach Role Icons: the name only makes room on frames whose icon shows (a secret
 -- role's Blizzard-painted icon counts as shown).
-mod._UpdateRoleIcon = function(skinData, cfg, unitToken)
-    if not skinData.roleIcon then return end
-    UpdateRoleIconShown(skinData, cfg, unitToken)
-    local tnb = skinData.topNameBar
-    if not (cfg.roleIconOnNameBar and tnb and skinData.topNameBarText) then return end
-    local sec = skinData.roleIconSecret
+mod._UpdateRoleIcon = function(frameData, cfg, unitToken)
+    if not frameData.roleIcon then return end
+    UpdateRoleIconShown(frameData, cfg, unitToken)
+    local tnb = frameData.topNameBar
+    if not (cfg.roleIconOnNameBar and tnb and frameData.topNameBarText) then return end
+    local sec = frameData.roleIconSecret
     local secShown = sec and sec:IsShown()
-    local has = skinData.roleIcon:IsShown() or issecretvalue(secShown) or secShown or false
+    local has = frameData.roleIcon:IsShown() or issecretvalue(secShown) or secShown or false
     if tnb._cuiRoleIcon ~= has then
         tnb._cuiRoleIcon = has
-        mod.RF_PlaceTopNameText(skinData.topNameBarText, tnb, cfg)
+        mod.RF_PlaceTopNameText(frameData.topNameBarText, tnb, cfg)
     end
 end
 
@@ -364,8 +364,8 @@ end
 --  lightweight ns._UpdateLeaderIcons combat-transition updater (lockstep). Honors
 --  the "Show In Combat" cog (default on; off = hidden in combat).
 -------------------------------------------------------------------------------
-mod._UpdateLeaderIcon = function(skinData, cfg, unitToken)
-    local leaderIcon = skinData.leaderIcon
+mod._UpdateLeaderIcon = function(frameData, cfg, unitToken)
+    local leaderIcon = frameData.leaderIcon
     if not leaderIcon then return end
     if not cfg.showLeaderIcon then
         leaderIcon:Hide()
@@ -395,8 +395,8 @@ end
 --  awareness). Driven by UpdateButton and the lightweight ns._UpdateCombatIcons
 --  updater (UNIT_FLAGS / regen). Texture Show/Hide is combat-legal. On ns (cap).
 -------------------------------------------------------------------------------
-mod._UpdateCombatIcon = function(skinData, cfg, unitToken)
-    local iconTex = skinData.combatIcon
+mod._UpdateCombatIcon = function(frameData, cfg, unitToken)
+    local iconTex = frameData.combatIcon
     if not iconTex then return end
     if not cfg.showCombatIndicator then
         iconTex:Hide()
@@ -417,7 +417,7 @@ mod._UpdateCombatIcon = function(skinData, cfg, unitToken)
         if iconTex.SetDesaturated then iconTex:SetDesaturated(false) end
         iconTex:SetVertexColor(1, 1, 1, 1)
     else
-        local classToken = skinData.classToken
+        local classToken = frameData.classToken
         if not classToken then
             local _, classTok = UnitClass(unitToken)
             classToken = classTok
@@ -460,24 +460,24 @@ local function UpdateButton(btnFrame)
         return
     end
 
-    local skinData = GetFFD(btnFrame)
+    local frameData = GetFFD(btnFrame)
     -- Login gap guard: events registered in the loading-screen window can
     -- dispatch before the deferred styling pass builds this button's visual
     -- body; the pass ends with a full repaint, so skipping here loses nothing.
-    if not skinData.styled then return end
-    if not skinData.styled then return end
+    if not frameData.styled then return end
+    if not frameData.styled then return end
 
-    local cfg = skinData._isParty and mod._scaledPartyProxy
-        or (skinData._isExtra and mod._scaledExtraProxy)
+    local cfg = frameData._isParty and mod._scaledPartyProxy
+        or (frameData._isExtra and mod._scaledExtraProxy)
         or mod._scaledProfile
     -- Restore alpha respecting BM frame alpha + range alpha. nil rangeAlpha = managed by the
     -- secret-safe SetAlphaFromBoolean path; overriding it flashes full alpha until the next
     -- range ticker run (0.2s).
-    if skinData.rangeAlpha then
+    if frameData.rangeAlpha then
         local baseA = btnFrame._bmSavedAlpha or 1
-        btnFrame:SetAlpha(baseA * skinData.rangeAlpha)
-        if skinData.pt and skinData.pt._3dOn then
-            mod.RF_PtModelAlpha(skinData, baseA * skinData.rangeAlpha)
+        btnFrame:SetAlpha(baseA * frameData.rangeAlpha)
+        if frameData.pt and frameData.pt._3dOn then
+            mod.RF_PtModelAlpha(frameData, baseA * frameData.rangeAlpha)
         end
     end
 
@@ -487,7 +487,7 @@ local function UpdateButton(btnFrame)
         and Enum.StatusBarInterpolation
         and Enum.StatusBarInterpolation.ExponentialEaseOut
 
-    local health = skinData.health
+    local health = frameData.health
     -- Offline/dead units keep the gray tint _ApplyHealthBg owns. That tint is
     -- state-stamped there (applied on the transition, not on every call), so a
     -- full paint must never lay a class color over it -- the same split as
@@ -499,7 +499,7 @@ local function UpdateButton(btnFrame)
         -- unit, so the current-health area the Health Bar Color tints and the dispel
         -- wash cover (ns.RF_AnchorCurHealth) is the unit's own, last-known while
         -- offline. A corpse paints a full missing bar, the empty current-health area
-        -- of a normal bar at 0%; _ApplyHealthBg hides that fill over the Dead colour.
+        -- of a normal bar at 0%; _ApplyHealthBg hides that fill over the Dead color.
         local pct
         if health._cuiInv then
             pct = deadOrGhost and 100 or GetSafeHealthPercent(unitToken, true)
@@ -528,23 +528,23 @@ local function UpdateButton(btnFrame)
     end
 
     -- Background (+ dead/offline status tint). Centralized in ns._ApplyHealthBg so the lightweight UNIT_HEALTH path stays in lockstep.
-    mod._ApplyHealthBg(skinData, health, cfg, unitToken, connected, deadOrGhost)
+    mod._ApplyHealthBg(frameData, health, cfg, unitToken, connected, deadOrGhost)
 
     -- Power (filtered by role + hide if unit has no power)
-    mod._PaintPower(btnFrame, skinData, cfg, unitToken)
+    mod._PaintPower(btnFrame, frameData, cfg, unitToken)
 
     -- Absorb (full paint: re-read the reduced-max percent too)
-    skinData._rmhPct = nil
+    frameData._rmhPct = nil
     UpdateAbsorb(btnFrame, unitToken)
 
-    mod._PaintButtonTail(btnFrame, skinData, cfg, unitToken)
+    mod._PaintButtonTail(btnFrame, frameData, cfg, unitToken)
 end
 
 -- Power bar layout + value: role-gated show/hide, health-height reflow, then the
 -- value/color push. Split out of UpdateButton so the roster-state refresh
 -- (ns._RefreshRosterState) can re-evaluate the role gate without a full paint.
-mod._PaintPower = function(btnFrame, skinData, cfg, unitToken)
-    local power = skinData.power
+mod._PaintPower = function(btnFrame, frameData, cfg, unitToken)
+    local power = frameData.power
     if power then
         local role = mod._ResolvePowerRole(unitToken)
         local showForRole = (role == "HEALER" and cfg.powerShowForHealer)
@@ -562,12 +562,12 @@ mod._PaintPower = function(btnFrame, skinData, cfg, unitToken)
         local tnbH = (cfg.topNameBarEnabled and PixelSnap(cfg.topNameBarHeight or 20)) or 0
         -- Extra Frames duplicates carry a per-group size offset (Extra Height), so the BUTTON is
         -- authoritative -- the shared setting would shrink health and leave a gap every update.
-        local frameH = skinData._isExtra and btnFrame:GetHeight() or (cfg.frameHeight or 46)
+        local frameH = frameData._isExtra and btnFrame:GetHeight() or (cfg.frameHeight or 46)
 
         -- Party Frames kit: the mana bar is part of the stock frame and always
         -- shows (an empty track reads as no mana); the kit owns the bar rects.
-        if skinData.kit then
-            skinData._appliedHidePower = false
+        if frameData.kit then
+            frameData._appliedHidePower = false
             hidePower = false
         end
 
@@ -584,29 +584,29 @@ mod._PaintPower = function(btnFrame, skinData, cfg, unitToken)
         -- reassignment (new occupant on a built button) would then write SetHeight under lockdown
         -- and be blocked. A first paint after a mid-combat reload has nothing anchored yet, so
         -- IsProtected is false there and it still applies.
-        if skinData._appliedHidePower ~= hidePower then
+        if frameData._appliedHidePower ~= hidePower then
             if
                 inCombat
-                and (skinData._appliedHidePower ~= nil or (skinData.health and skinData.health:IsProtected()))
+                and (frameData._appliedHidePower ~= nil or (frameData.health and frameData.health:IsProtected()))
             then
-                skinData._powerDirtyInCombat = true
+                frameData._powerDirtyInCombat = true
                 mod._powerDirtyInCombat = true
             else
-                skinData._appliedHidePower = hidePower
+                frameData._appliedHidePower = hidePower
                 if hidePower then
                     power:Hide()
-                    if skinData.powerBorderFrame and skinData.powerBorderFrame._powerArtKey then
-                        mod.RF_ClearPowerBorderArt(skinData.powerBorderFrame)
+                    if frameData.powerBorderFrame and frameData.powerBorderFrame._powerArtKey then
+                        mod.RF_ClearPowerBorderArt(frameData.powerBorderFrame)
                     end
-                    if skinData.powerBorderFrame then skinData.powerBorderFrame:Hide() end
-                    mod.RF_TextPowerHide(skinData)
+                    if frameData.powerBorderFrame then frameData.powerBorderFrame:Hide() end
+                    mod.RF_TextPowerHide(frameData)
                     -- Expand health bar to full frame height (minus the Top Name Bar)
-                    if skinData.health then skinData.health:SetHeight(PixelSnap(frameH - tnbH)) end
+                    if frameData.health then frameData.health:SetHeight(PixelSnap(frameH - tnbH)) end
                 else
                     -- Restore health bar height with power bar space (and Top Name Bar)
                     local powerH = PixelSnap(cfg.powerHeight or 4)
-                    if skinData.health then
-                        skinData.health:SetHeight(
+                    if frameData.health then
+                        frameData.health:SetHeight(
                             PixelSnap(frameH - mod.RF_HealthPowerInset(cfg, powerH) - tnbH)
                         )
                     end
@@ -617,15 +617,15 @@ mod._PaintPower = function(btnFrame, skinData, cfg, unitToken)
         -- Value/color refresh for the power bar in its last APPLIED shown state (not the
         -- freshly computed one), so a deferred transition keeps rendering the old state
         -- instead of updating a bar whose show/hide hasn't actually changed yet.
-        if skinData._appliedHidePower == false then
+        if frameData._appliedHidePower == false then
             -- Smooth interpolation only animates correctly on a bar already shown last frame; on a
             -- fresh hidden->shown transition (profile swap replacing the fill texture) it leaves
             -- the fill at 0. Snap plainly on first show, smooth only after that.
             local wasShown = power:IsShown()
             power:Show()
-            if skinData.UpdatePowerBorder then skinData.UpdatePowerBorder() end
-            -- Power Texts: shown ahead of the edge below, which colours them.
-            mod.RF_TextPowerShow(skinData, cfg)
+            if frameData.UpdatePowerBorder then frameData.UpdatePowerBorder() end
+            -- Power Texts: shown ahead of the edge below, which colors them.
+            mod.RF_TextPowerShow(frameData, cfg)
             local smoothPower = wasShown
                 and cfg.smoothPowerBars
                 and Enum
@@ -637,7 +637,7 @@ mod._PaintPower = function(btnFrame, skinData, cfg, unitToken)
             -- Type + color + bounds (+ power-colored bg) through the shared edge,
             -- which stamps d._pwType for the per-tick value path; forced so a
             -- settings-driven full paint always re-tints.
-            mod._RFPowerTypeEdge(skinData, unitToken, true)
+            mod._RFPowerTypeEdge(frameData, unitToken, true)
             local ppct = UnitPowerPercent(unitToken, pType, true, CurveConstants.ScaleTo100)
             if smoothPower then
                 power:SetValue(ppct, smoothPower)
@@ -646,7 +646,7 @@ mod._PaintPower = function(btnFrame, skinData, cfg, unitToken)
             end
             -- Power Text rides the same value (RF_TextPowerShow cleared the dead/offline
             -- stamp, so the next health tick re-checks a possibly new occupant).
-            if skinData._pwtOn then mod.RF_TextPower(skinData, unitToken, ppct, pType, true) end
+            if frameData._pwtOn then mod.RF_TextPower(frameData, unitToken, ppct, pType, true) end
         end
     end
 end
@@ -656,14 +656,14 @@ end
 -- Everything else on the button is driven by its own unit events and was current
 -- before the roster event, so the full paint (name resolution, absorb, texts,
 -- marker, threat) is skipped.
-mod._RefreshRosterState = function(btnFrame, skinData, s, unitToken)
-    if not skinData.styled then return end
-    mod._UpdateRoleIcon(skinData, s, unitToken)
-    mod._UpdateLeaderIcon(skinData, s, unitToken)
-    mod._PaintPower(btnFrame, skinData, s, unitToken)
+mod._RefreshRosterState = function(btnFrame, frameData, s, unitToken)
+    if not frameData.styled then return end
+    mod._UpdateRoleIcon(frameData, s, unitToken)
+    mod._UpdateLeaderIcon(frameData, s, unitToken)
+    mod._PaintPower(btnFrame, frameData, s, unitToken)
     -- Custom texts showing [group]: the raid group can change with the occupant staying.
-    local tp = skinData._txP
-    if tp and tp.reads then mod.RF_TextRepaintCustom(skinData, unitToken, "roster") end
+    local tp = frameData._txP
+    if tp and tp.reads then mod.RF_TextRepaintCustom(frameData, unitToken, "roster") end
 end
 
 -- One button's share of the coalesced roster pass (both roster timers). A paint
@@ -673,79 +673,79 @@ end
 -- Anything else -- no painted occupant on record, secret guid -- takes the full
 -- paint, exactly the old pass.
 mod._RosterPassPaint = function(btnFrame, unitToken)
-    local skinData = GetFFD(btnFrame)
+    local frameData = GetFFD(btnFrame)
     local armAt = mod._rosterArmAt
-    if armAt and skinData._fpAt and skinData._fpAt >= armAt and skinData._fpUnit == unitToken then return end
-    local unitGuid = skinData._lastGuid and UnitGUID(unitToken)
+    if armAt and frameData._fpAt and frameData._fpAt >= armAt and frameData._fpUnit == unitToken then return end
+    local unitGuid = frameData._lastGuid and UnitGUID(unitToken)
     if
         unitGuid
         and not issecretvalue(unitGuid)
-        and skinData._lastGuid == unitGuid
-        and skinData._lastUnit == unitToken
+        and frameData._lastGuid == unitGuid
+        and frameData._lastUnit == unitToken
     then
-        local s = skinData._isParty and mod._scaledPartyProxy
-            or (skinData._isExtra and mod._scaledExtraProxy)
+        local s = frameData._isParty and mod._scaledPartyProxy
+            or (frameData._isExtra and mod._scaledExtraProxy)
             or mod._scaledProfile
-        mod._RefreshRosterState(btnFrame, skinData, s, unitToken)
+        mod._RefreshRosterState(btnFrame, frameData, s, unitToken)
     else
         UpdateButton(btnFrame)
     end
 end
 
 -- Second half of the full paint (after power + absorb).
-mod._PaintButtonTail = function(btnFrame, skinData, cfg, unitToken)
+mod._PaintButtonTail = function(btnFrame, frameData, cfg, unitToken)
     local CludesUI = mod.CludesUI -- upvalue read, not a global read (see the taint note at the top of CludesUIRaidFrames.lua)
 
     -- The texts (name, level, Health, Heal Absorb and Custom Text; Power Text is the
     -- power paint's). Health, Power and Heal Absorb Text blank while dead or offline (the
     -- status text shows DEAD/OFFLINE); Custom stays, its tags name the status.
-    mod.RF_TextFull(skinData, cfg, unitToken)
+    mod.RF_TextFull(frameData, cfg, unitToken)
 
     -- Top Name Bar text (unit name + class/custom color); size/anchor/visibility are LayoutTopNameBar's.
     -- It keeps the level in front of the name as the name does.
-    if skinData.topNameBarText and cfg.topNameBarEnabled then
+    if frameData.topNameBarText and cfg.topNameBarEnabled then
         local lvlAttach = mod.RF_TextNameAttach(cfg)
         if lvlAttach then
             mod._RFNameWithLevel(
-                skinData.topNameBarText,
+                frameData.topNameBarText,
                 ResolveDisplayName(unitToken, false, cfg),
                 unitToken,
                 lvlAttach
             )
         else
-            skinData.topNameBarText:SetText(ResolveDisplayName(unitToken, false, cfg))
+            frameData.topNameBarText:SetText(ResolveDisplayName(unitToken, false, cfg))
         end
         local tr, tg, tb = GetTopNameBarColor(unitToken, cfg)
-        skinData.topNameBarText:SetTextColor(tr, tg, tb)
+        frameData.topNameBarText:SetTextColor(tr, tg, tb)
     end
 
     -- Status text (DEAD / OFFLINE / AFK). The SAME stamped painter as the
     -- UNIT_HEALTH path: the stamp records what is on screen, so a full paint
     -- that shows DEAD on a freshly assigned corpse leaves a stamp the later
     -- resurrect tick can see as a transition.
-    mod._PaintStatusText(skinData, cfg, unitToken, UnitIsConnected(unitToken), UnitIsDeadOrGhost(unitToken))
+    mod._PaintStatusText(frameData, cfg, unitToken, UnitIsConnected(unitToken), UnitIsDeadOrGhost(unitToken))
 
     -- Role icon
-    mod._UpdateRoleIcon(skinData, cfg, unitToken)
+    mod._UpdateRoleIcon(frameData, cfg, unitToken)
 
     -- Leader/assistant icon (honors the "Show In Combat" cog)
-    mod._UpdateLeaderIcon(skinData, cfg, unitToken)
+    mod._UpdateLeaderIcon(frameData, cfg, unitToken)
 
     -- Combat icon (members currently in combat)
-    mod._UpdateCombatIcon(skinData, cfg, unitToken)
+    mod._UpdateCombatIcon(frameData, cfg, unitToken)
 
     -- Raid marker
-    if skinData.raidMarker then
+    if frameData.raidMarker then
         if cfg.showRaidMarker then
             local position = GetRaidTargetIndex(unitToken)
             if position then
                 if issecretvalue(position) then
                     -- Secret-safe path: use SetSpriteSheetCell for secret marker index
-                    skinData.raidMarker:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
-                    if skinData.raidMarker.SetSpriteSheetCell then
+                    frameData.raidMarker:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
+                    if frameData.raidMarker.SetSpriteSheetCell then
                         pcall(
-                            skinData.raidMarker.SetSpriteSheetCell,
-                            skinData.raidMarker,
+                            frameData.raidMarker.SetSpriteSheetCell,
+                            frameData.raidMarker,
                             position,
                             4,
                             4,
@@ -753,19 +753,19 @@ mod._PaintButtonTail = function(btnFrame, skinData, cfg, unitToken)
                             64
                         )
                     end
-                    skinData.raidMarker:Show()
+                    frameData.raidMarker:Show()
                 elseif RAID_MARKER_TEXCOORDS[position] then
                     local tc = RAID_MARKER_TEXCOORDS[position]
-                    skinData.raidMarker:SetTexCoord(tc[1], tc[2], tc[3], tc[4])
-                    skinData.raidMarker:Show()
+                    frameData.raidMarker:SetTexCoord(tc[1], tc[2], tc[3], tc[4])
+                    frameData.raidMarker:Show()
                 else
-                    skinData.raidMarker:Hide()
+                    frameData.raidMarker:Hide()
                 end
             else
-                skinData.raidMarker:Hide()
+                frameData.raidMarker:Hide()
             end
         else
-            skinData.raidMarker:Hide()
+            frameData.raidMarker:Hide()
         end
     end
 
@@ -775,14 +775,14 @@ mod._PaintButtonTail = function(btnFrame, skinData, cfg, unitToken)
     do
         local isTarget = UnitIsUnit(unitToken, "target")
         local newTarget = (not issecretvalue(isTarget) and isTarget) and true or false
-        if newTarget ~= skinData._isTarget then
-            skinData._isTarget = newTarget
-            if skinData.ApplyBorderColor then skinData.ApplyBorderColor() end
+        if newTarget ~= frameData._isTarget then
+            frameData._isTarget = newTarget
+            if frameData.ApplyBorderColor then frameData.ApplyBorderColor() end
         end
     end
 
     -- Threat highlight (aggro): the inner border (size 0 = off) or the Color Custom Borders recolor
-    mod.RF_PaintThreat(skinData, cfg, unitToken)
+    mod.RF_PaintThreat(frameData, cfg, unitToken)
 end
 
 -- UNIT_LEVEL: only the name and level texts repaint (and the Top Name Bar while it
@@ -790,14 +790,14 @@ end
 mod._RFRepaintLevel = function(btnFrame)
     local unitToken = btnFrame:GetAttribute("unit")
     if not unitToken or not UnitExists(unitToken) then return end
-    local skinData = GetFFD(btnFrame)
-    local p = skinData._txP
-    if not (skinData.styled and p and p.wantLevel) then return end
-    mod.RF_TextNames(skinData, unitToken)
-    local cfg = skinData._txS
-    if p.nameAttach and skinData.topNameBarText and cfg.topNameBarEnabled then
+    local frameData = GetFFD(btnFrame)
+    local p = frameData._txP
+    if not (frameData.styled and p and p.wantLevel) then return end
+    mod.RF_TextNames(frameData, unitToken)
+    local cfg = frameData._txS
+    if p.nameAttach and frameData.topNameBarText and cfg.topNameBarEnabled then
         mod._RFNameWithLevel(
-            skinData.topNameBarText,
+            frameData.topNameBarText,
             ResolveDisplayName(unitToken, false, cfg),
             unitToken,
             p.nameAttach
@@ -830,15 +830,15 @@ function mod._RebuildDispelCurves()
         local color = C_CurveUtil.CreateColorCurve()
         color:SetType(Enum.LuaCurveType.Step)
         local function add(position, key, dr, dg, saved)
-            local colour = profile and profile[key]
+            local savedColor = profile and profile[key]
             -- Per-type alpha rides the curve too (0 = type opted out of the dispel border/overlay). Never darkened by mult.
             color:AddPoint(
                 position,
                 CreateColor(
-                    (colour and colour.r or dr) * mult,
-                    (colour and colour.g or dg) * mult,
-                    (colour and colour.b or saved) * mult,
-                    ((colour and colour.a) or 1) * (alphaMult or 1)
+                    (savedColor and savedColor.r or dr) * mult,
+                    (savedColor and savedColor.g or dg) * mult,
+                    (savedColor and savedColor.b or saved) * mult,
+                    ((savedColor and savedColor.a) or 1) * (alphaMult or 1)
                 )
             )
         end
@@ -904,15 +904,15 @@ end
 -- d.readyCheck is shared by the ready-check, incoming-summon and incoming-rez indicators (rez only
 -- on dead units). Priority: active ready check > pending summon > incoming rez.
 local function UpdateReadyCheck(btnFrame, unitToken)
-    local skinData = GetFFD(btnFrame)
-    local texture = skinData.readyCheck
+    local frameData = GetFFD(btnFrame)
+    local texture = frameData.readyCheck
     if not texture then return end
 
     -- Party/extra-aware settings source, same as every other indicator updater.
     -- AnchorReadyCheck already resolves LIVE this way, so a raw db.profile read
     -- here re-sized the shared texture back to the RAID value on every paint.
-    local cfg = skinData._isParty and mod._scaledPartyProxy
-        or (skinData._isExtra and mod._scaledExtraProxy)
+    local cfg = frameData._isParty and mod._scaledPartyProxy
+        or (frameData._isExtra and mod._scaledExtraProxy)
         or mod._scaledProfile
 
     local sz = PixelSnap(cfg.readyCheckSize or 20)
@@ -974,20 +974,20 @@ local function RebuildUnitMap()
         if button:IsVisible() then
             local u = button:GetAttribute("unit")
             if u then
-                local skinData = GetFFD(button)
+                local frameData = GetFFD(button)
                 -- Extra Frames duplicates stay out of the routing map (one button per unit; the
                 -- real frame owns the slot). Everything else here applies to them.
-                if not skinData._isExtra then unitToButton[u] = button end
+                if not frameData._isExtra then unitToButton[u] = button end
                 -- Cache class token for power border (avoids UnitClass in hot path)
                 local _, classToken = UnitClass(u)
-                skinData.classToken = classToken
+                frameData.classToken = classToken
                 -- Repair a container binding the OnAttributeChanged hook dropped because
                 -- UnitExists(u) was false at the moment the header assigned it (roster still
                 -- streaming in on a zone/group transition). Nothing else re-drives this once
                 -- the header stops re-asserting the same token, so aura containers can stay
                 -- bound to a stale unit indefinitely.
-                if skinData.rfcUnit ~= u and UnitExists(u) and mod.RFC_OnUnitAssigned then
-                    mod.RFC_OnUnitAssigned(button, skinData, u)
+                if frameData.rfcUnit ~= u and UnitExists(u) and mod.RFC_OnUnitAssigned then
+                    mod.RFC_OnUnitAssigned(button, frameData, u)
                 end
             end
         end
@@ -1006,15 +1006,15 @@ end
 -- writes (_BumpAbsorbGen), profile swaps (_CURF_RefreshAll) and cross-module pushes (UpdateAllFrames).
 mod._paintGen = 0
 local function UpdateAllButtons()
-    local nowTime, gen = GetTime(), mod._paintGen
+    local now, gen = GetTime(), mod._paintGen
     for _, button in ipairs(allButtons) do
         local u = button:GetAttribute("unit")
         if u and button:IsVisible() then
-            local skinData = GetFFD(button)
-            if not (skinData._fpAt == nowTime and skinData._fpUnit == u and skinData._fpGen == gen) then
-                skinData._fpAt = nowTime
-                skinData._fpUnit = u
-                skinData._fpGen = gen
+            local frameData = GetFFD(button)
+            if not (frameData._fpAt == now and frameData._fpUnit == u and frameData._fpGen == gen) then
+                frameData._fpAt = now
+                frameData._fpUnit = u
+                frameData._fpGen = gen
                 UpdateButton(button)
                 UpdateReadyCheck(button, u)
             end
@@ -1026,16 +1026,16 @@ end
 -- UpdateAllButtons. On ns so the OnAttributeChanged("unit") watch in StyleButton (created before
 -- these locals exist) can repaint the instant the secure header assigns a unit.
 mod._RefreshAssignedButton = function(btnFrame, unitToken)
-    local skinData = GetFFD(btnFrame)
-    if not skinData.styled then return end -- not built yet; init paint handles it
+    local frameData = GetFFD(btnFrame)
+    if not frameData.styled then return end -- not built yet; init paint handles it
     -- Same stamp as UpdateAllButtons (identical body): the assignment paint and a same-frame full pass collapse to one paint.
-    local nowTime = GetTime()
-    if skinData._fpAt == nowTime and skinData._fpUnit == unitToken and skinData._fpGen == mod._paintGen then
+    local now = GetTime()
+    if frameData._fpAt == now and frameData._fpUnit == unitToken and frameData._fpGen == mod._paintGen then
         return
     end
-    skinData._fpAt = nowTime
-    skinData._fpUnit = unitToken
-    skinData._fpGen = mod._paintGen
+    frameData._fpAt = now
+    frameData._fpUnit = unitToken
+    frameData._fpGen = mod._paintGen
     UpdateButton(btnFrame)
     UpdateReadyCheck(btnFrame, unitToken)
 end
@@ -1055,7 +1055,7 @@ function ERF:UpdateAllFrames()
         if mod._partyUnitToButton then
             for u, button in pairs(mod._partyUnitToButton) do
                 mod._UpdateButtonHealth(button)
-                -- Power Text's accent/power colour moves with these pushes too (raid and extra
+                -- Power Text's accent/power color moves with these pushes too (raid and extra
                 -- buttons take it from the full paint above): one field read while it is off.
                 local pd = GetFFD(button)
                 if pd._pwtOn then mod.RF_TextPowerColor(pd, u, mod._scaledPartyProxy, GetPowerColor(u)) end
@@ -1067,7 +1067,7 @@ function ERF:UpdateAllFrames()
             end
         end
     end
-    -- Boss and pet frames paint through their own painter (names and their colours included).
+    -- Boss and pet frames paint through their own painter (names and their colors included).
     local FB = mod._FB
     for _, button in ipairs(FB.buttons) do
         if button:IsVisible() then FB.Update(button) end
@@ -1090,23 +1090,23 @@ end)
 -- Lightweight: only toggle raid markers on each button (for RAID_TARGET_UPDATE)
 mod._UpdateRaidMarkers = function()
     local function updateMarker(unitToken, button)
-        local skinData = GetFFD(button)
-        local cfg = skinData._isParty and mod._scaledPartyProxy
-            or (skinData._isExtra and mod._scaledExtraProxy)
+        local frameData = GetFFD(button)
+        local cfg = frameData._isParty and mod._scaledPartyProxy
+            or (frameData._isExtra and mod._scaledExtraProxy)
             or mod._scaledProfile
         if not cfg.showRaidMarker then
-            if skinData.raidMarker then skinData.raidMarker:Hide() end
+            if frameData.raidMarker then frameData.raidMarker:Hide() end
             return
         end
-        if skinData.raidMarker then
+        if frameData.raidMarker then
             local position = GetRaidTargetIndex(unitToken)
             if position then
                 if issecretvalue(position) then
-                    skinData.raidMarker:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
-                    if skinData.raidMarker.SetSpriteSheetCell then
+                    frameData.raidMarker:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
+                    if frameData.raidMarker.SetSpriteSheetCell then
                         pcall(
-                            skinData.raidMarker.SetSpriteSheetCell,
-                            skinData.raidMarker,
+                            frameData.raidMarker.SetSpriteSheetCell,
+                            frameData.raidMarker,
                             position,
                             4,
                             4,
@@ -1114,16 +1114,16 @@ mod._UpdateRaidMarkers = function()
                             64
                         )
                     end
-                    skinData.raidMarker:Show()
+                    frameData.raidMarker:Show()
                 elseif RAID_MARKER_TEXCOORDS[position] then
                     local tc = RAID_MARKER_TEXCOORDS[position]
-                    skinData.raidMarker:SetTexCoord(tc[1], tc[2], tc[3], tc[4])
-                    skinData.raidMarker:Show()
+                    frameData.raidMarker:SetTexCoord(tc[1], tc[2], tc[3], tc[4])
+                    frameData.raidMarker:Show()
                 else
-                    skinData.raidMarker:Hide()
+                    frameData.raidMarker:Hide()
                 end
             else
-                skinData.raidMarker:Hide()
+                frameData.raidMarker:Hide()
             end
         end
     end
@@ -1141,10 +1141,10 @@ end
 -- Lightweight: only toggle target border on each button (for PLAYER_TARGET_CHANGED)
 mod._UpdateTargetBorders = function()
     local function updateTarget(unitToken, button)
-        local skinData = GetFFD(button)
+        local frameData = GetFFD(button)
         local isTarget = UnitIsUnit(unitToken, "target")
-        skinData._isTarget = (not issecretvalue(isTarget) and isTarget) and true or false
-        if skinData.ApplyBorderColor then skinData.ApplyBorderColor() end
+        frameData._isTarget = (not issecretvalue(isTarget) and isTarget) and true or false
+        if frameData.ApplyBorderColor then frameData.ApplyBorderColor() end
     end
     for unitToken, button in pairs(unitToButton) do
         updateTarget(unitToken, button)
@@ -1161,12 +1161,12 @@ end
 -- suppresses/restores without a full repaint. Texture Show/Hide is combat-legal.
 mod._UpdateRoleIcons = function()
     local function updateRole(unitToken, button)
-        local skinData = GetFFD(button)
-        if not skinData.roleIcon then return end
-        local s = skinData._isParty and mod._scaledPartyProxy
-            or (skinData._isExtra and mod._scaledExtraProxy)
+        local frameData = GetFFD(button)
+        if not frameData.roleIcon then return end
+        local s = frameData._isParty and mod._scaledPartyProxy
+            or (frameData._isExtra and mod._scaledExtraProxy)
             or mod._scaledProfile
-        mod._UpdateRoleIcon(skinData, s, unitToken)
+        mod._UpdateRoleIcon(frameData, s, unitToken)
     end
     for unitToken, button in pairs(unitToButton) do
         updateRole(unitToken, button)
@@ -1183,12 +1183,12 @@ end
 -- In Combat" cog) without a full repaint. Texture Show/Hide is combat-legal.
 mod._UpdateLeaderIcons = function()
     local function updateLeader(unitToken, button)
-        local skinData = GetFFD(button)
-        if not skinData.leaderIcon then return end
-        local s = skinData._isParty and mod._scaledPartyProxy
-            or (skinData._isExtra and mod._scaledExtraProxy)
+        local frameData = GetFFD(button)
+        if not frameData.leaderIcon then return end
+        local s = frameData._isParty and mod._scaledPartyProxy
+            or (frameData._isExtra and mod._scaledExtraProxy)
             or mod._scaledProfile
-        mod._UpdateLeaderIcon(skinData, s, unitToken)
+        mod._UpdateLeaderIcon(frameData, s, unitToken)
     end
     for unitToken, button in pairs(unitToButton) do
         updateLeader(unitToken, button)
@@ -1205,12 +1205,12 @@ end
 -- transitions). Texture Show/Hide is combat-legal, safe from PLAYER_REGEN_DISABLED.
 mod._UpdateCombatIcons = function()
     local function updateCombat(unitToken, button)
-        local skinData = GetFFD(button)
-        if not skinData.combatIcon then return end
-        local s = skinData._isParty and mod._scaledPartyProxy
-            or (skinData._isExtra and mod._scaledExtraProxy)
+        local frameData = GetFFD(button)
+        if not frameData.combatIcon then return end
+        local s = frameData._isParty and mod._scaledPartyProxy
+            or (frameData._isExtra and mod._scaledExtraProxy)
             or mod._scaledProfile
-        mod._UpdateCombatIcon(skinData, s, unitToken)
+        mod._UpdateCombatIcon(frameData, s, unitToken)
     end
     for unitToken, button in pairs(unitToButton) do
         updateCombat(unitToken, button)
@@ -1225,12 +1225,12 @@ end
 
 -- Single-unit combat icon refresh for UNIT_FLAGS routing (raid + party).
 mod._UpdateCombatIconFor = function(unitToken, button)
-    local skinData = GetFFD(button)
-    if not skinData.combatIcon then return end
-    local s = skinData._isParty and mod._scaledPartyProxy
-        or (skinData._isExtra and mod._scaledExtraProxy)
+    local frameData = GetFFD(button)
+    if not frameData.combatIcon then return end
+    local s = frameData._isParty and mod._scaledPartyProxy
+        or (frameData._isExtra and mod._scaledExtraProxy)
         or mod._scaledProfile
-    mod._UpdateCombatIcon(skinData, s, unitToken)
+    mod._UpdateCombatIcon(frameData, s, unitToken)
 end
 
 -- True when the combat icon is enabled anywhere (raid or effective party); skips all combat-icon work while off.
@@ -1275,8 +1275,8 @@ end
 -- incoming resurrection (the offer latch also requires dead), so the C probe is
 -- skipped for the alive majority -- the same shape as Blizzard's
 -- CompactUnitFrame, which never probes rez from its UNIT_HEALTH path.
-mod._PaintStatusText = function(skinData, cfg, unitToken, connected, deadOrGhost)
-    local statusText = skinData.statusText
+mod._PaintStatusText = function(frameData, cfg, unitToken, connected, deadOrGhost)
+    local statusText = frameData.statusText
     if not statusText then return end
     local stc = cfg.statusTextColor or { r = 1, g = 1, b = 1 }
     local st
@@ -1297,8 +1297,8 @@ mod._PaintStatusText = function(skinData, cfg, unitToken, connected, deadOrGhost
         end
         st = afk and 3 or 0
     end
-    if skinData._stSt ~= st or skinData._stR ~= stc.r or skinData._stG ~= stc.g or skinData._stB ~= stc.b then
-        skinData._stSt, skinData._stR, skinData._stG, skinData._stB = st, stc.r, stc.g, stc.b
+    if frameData._stSt ~= st or frameData._stR ~= stc.r or frameData._stG ~= stc.g or frameData._stB ~= stc.b then
+        frameData._stSt, frameData._stR, frameData._stG, frameData._stB = st, stc.r, stc.g, stc.b
         if st == 0 then
             statusText:Hide()
         else
@@ -1317,13 +1317,13 @@ mod._UpdateButtonHealth = function(btnFrame, unitToken)
         unitToken = btnFrame:GetAttribute("unit")
         if not unitToken or not UnitExists(unitToken) then return end
     end
-    local skinData = GetFFD(btnFrame)
-    if not skinData.styled then return end
-    local cfg = skinData._isParty and mod._scaledPartyProxy
-        or (skinData._isExtra and mod._scaledExtraProxy)
+    local frameData = GetFFD(btnFrame)
+    if not frameData.styled then return end
+    local cfg = frameData._isParty and mod._scaledPartyProxy
+        or (frameData._isExtra and mod._scaledExtraProxy)
         or mod._scaledProfile
 
-    local health = skinData.health
+    local health = frameData.health
     local pct = GetSafeHealthPercent(unitToken)
     local connected = UnitIsConnected(unitToken)
     local deadOrGhost = UnitIsDeadOrGhost(unitToken)
@@ -1332,8 +1332,8 @@ mod._UpdateButtonHealth = function(btnFrame, unitToken)
     if health then
         -- The bar is always a percent bar; its range never changes after the
         -- first application.
-        if not skinData._hb100 then
-            skinData._hb100 = true
+        if not frameData._hb100 then
+            frameData._hb100 = true
             health:SetMinMaxValues(0, 100)
         end
         local smooth = cfg.smoothBars
@@ -1364,12 +1364,12 @@ mod._UpdateButtonHealth = function(btnFrame, unitToken)
                 -- outlive the person behind the token. A secret token (identity
                 -- restricted) is never cached: fail open to the per-tick read
                 -- and the neutral gray, exactly as before.
-                local tok = skinData._clsTok
+                local tok = frameData._clsTok
                 if not tok then
                     local _, classTok = UnitClass(unitToken)
                     if classTok and not issecretvalue(classTok) then
                         tok = classTok
-                        skinData._clsTok = classTok
+                        frameData._clsTok = classTok
                     end
                 end
                 local cc = tok and mod.CludesUI.GetClassColor(tok)
@@ -1388,13 +1388,13 @@ mod._UpdateButtonHealth = function(btnFrame, unitToken)
             else
                 local a = (mode == "dark") and 1 or (cfg.healthBarOpacity or 100) / 100
                 if
-                    skinData._hcR ~= red
-                    or skinData._hcG ~= green
-                    or skinData._hcB ~= blue
-                    or skinData._hcA ~= a
-                    or skinData._hcM ~= mode
+                    frameData._hcR ~= red
+                    or frameData._hcG ~= green
+                    or frameData._hcB ~= blue
+                    or frameData._hcA ~= a
+                    or frameData._hcM ~= mode
                 then
-                    skinData._hcR, skinData._hcG, skinData._hcB, skinData._hcA, skinData._hcM =
+                    frameData._hcR, frameData._hcG, frameData._hcB, frameData._hcA, frameData._hcM =
                         red, green, blue, a, mode
                     local fillTex = health:GetStatusBarTexture()
                     if mode == "dark" then
@@ -1413,19 +1413,19 @@ mod._UpdateButtonHealth = function(btnFrame, unitToken)
     -- The texts: Health and Heal Absorb Text, Power Text's dead/offline edge (death
     -- and resurrection need not move a power value) and the Custom texts reading health.
     -- One field read while the button's texts have none of them.
-    local tp = skinData._txP
-    if tp and tp.tick then mod.RF_TextHealth(skinData, unitToken, pct, deadOrGhost or not connected) end
+    local tp = frameData._txP
+    if tp and tp.tick then mod.RF_TextHealth(frameData, unitToken, pct, deadOrGhost or not connected) end
 
     -- Status text (dead/ghost state changes with health)
-    mod._PaintStatusText(skinData, cfg, unitToken, connected, deadOrGhost)
+    mod._PaintStatusText(frameData, cfg, unitToken, connected, deadOrGhost)
 
     -- Background + dead/offline tint. This path owns death/resurrect transitions
     -- arriving via UNIT_HEALTH, so it runs per tick (state-stamped inside).
-    mod._ApplyHealthBg(skinData, health, cfg, unitToken, connected, deadOrGhost)
+    mod._ApplyHealthBg(frameData, health, cfg, unitToken, connected, deadOrGhost)
 
     -- Debuff Manager dead-corpse swap rides the same ownership: one field read
     -- for every button without a qualifying config.
-    if skinData.dmDeadSwap then mod.DM_DeadEdge(skinData, unitToken) end
+    if frameData.dmDeadSwap then mod.DM_DeadEdge(frameData, unitToken) end
 end
 
 -- Two-step max-health landing (max first, value after): one next-frame re-read
@@ -1433,11 +1433,11 @@ end
 -- button (canonical story: UF engine RESETTLE_EVENTS). Flag lives in FFD --
 -- header children never carry insecure keys.
 mod._ResettleButtonHealth = function(btnFrame)
-    local skinData = GetFFD(btnFrame)
-    if skinData.hpResettle then return end
-    skinData.hpResettle = true
+    local frameData = GetFFD(btnFrame)
+    if frameData.hpResettle then return end
+    frameData.hpResettle = true
     C_Timer.After(0, function()
-        skinData.hpResettle = nil
+        frameData.hpResettle = nil
         if btnFrame:IsVisible() then mod._UpdateButtonHealth(btnFrame) end
     end)
 end

@@ -199,17 +199,17 @@ local function OnEvent(self, evt, arg1, ...)
         if mod._powerDirtyInCombat then
             mod._powerDirtyInCombat = nil
             for _, button in ipairs(allButtons) do
-                local skinData = GetFFD(button)
-                if skinData._powerDirtyInCombat then
-                    skinData._powerDirtyInCombat = nil
+                local frameData = GetFFD(button)
+                if frameData._powerDirtyInCombat then
+                    frameData._powerDirtyInCombat = nil
                     UpdateButton(button)
                 end
             end
             if mod._partyAllButtons then
                 for _, button in ipairs(mod._partyAllButtons) do
-                    local skinData = GetFFD(button)
-                    if skinData._powerDirtyInCombat then
-                        skinData._powerDirtyInCombat = nil
+                    local frameData = GetFFD(button)
+                    if frameData._powerDirtyInCombat then
+                        frameData._powerDirtyInCombat = nil
                         UpdateButton(button)
                     end
                 end
@@ -292,11 +292,11 @@ local function OnEvent(self, evt, arg1, ...)
                     if button:IsVisible() then
                         local u = button:GetAttribute("unit")
                         if u then
-                            local skinData = GetFFD(button)
+                            local frameData = GetFFD(button)
                             -- Extra Frames duplicates never own a map slot
-                            if not skinData._isExtra then unitToButton[u] = button end
+                            if not frameData._isExtra then unitToButton[u] = button end
                             local _, classToken = UnitClass(u)
-                            skinData.classToken = classToken
+                            frameData.classToken = classToken
                         end
                     end
                 end
@@ -309,9 +309,9 @@ local function OnEvent(self, evt, arg1, ...)
                         local u = button:GetAttribute("unit")
                         if u then
                             mod._partyUnitToButton[u] = button
-                            local skinData = GetFFD(button)
+                            local frameData = GetFFD(button)
                             local _, classToken = UnitClass(u)
-                            skinData.classToken = classToken
+                            frameData.classToken = classToken
                         end
                     end
                 end
@@ -456,36 +456,36 @@ local function OnEvent(self, evt, arg1, ...)
         local hmRows = mod._hmUnitRows
         if hmRows and hmRows[arg1] then mod._HMUpdateValue(arg1) end
         local button = unitToButton[arg1] or mod._partyUnitToButton[arg1]
-        local skinData = button and GetFFD(button)
-        if skinData and skinData.power then
+        local frameData = button and GetFFD(button)
+        if frameData and frameData.power then
             -- Value only (Blizzard's CompactUnitFrame_UpdatePower shape): type,
             -- color and bounds belong to the UNIT_DISPLAYPOWER edge below; nil
             -- = not derived yet for this occupant, derive once.
-            local pType = skinData._pwType
+            local pType = frameData._pwType
             if pType == nil then
-                mod._RFPowerTypeEdge(skinData, arg1)
-                pType = skinData._pwType
+                mod._RFPowerTypeEdge(frameData, arg1)
+                pType = frameData._pwType
             end
             -- Percent-based, secret-safe (see UpdateButton power block).
             local ppct = UnitPowerPercent(arg1, pType, true, CurveConstants.ScaleTo100)
-            skinData.power:SetValue(ppct)
+            frameData.power:SetValue(ppct)
             -- Power Texts and the Custom texts reading power ride the same value
             -- (two field reads while the button has neither).
-            local tp = skinData._txP
-            if tp and (skinData._pwtOn or tp.reads) then mod.RF_TextPower(skinData, arg1, ppct, pType) end
+            local tp = frameData._txP
+            if tp and (frameData._pwtOn or tp.reads) then mod.RF_TextPower(frameData, arg1, ppct, pType) end
         end
     elseif evt == "UNIT_DISPLAYPOWER" then
         -- The displayed power type changed (forms, spec swaps, vehicles):
-        -- re-derive type + color + bounds once (Power Text's colour too), then push the value.
+        -- re-derive type + color + bounds once (Power Text's color too), then push the value.
         local button = unitToButton[arg1] or mod._partyUnitToButton[arg1]
-        local skinData = button and GetFFD(button)
-        if skinData and skinData.power then
-            mod._RFPowerTypeEdge(skinData, arg1)
-            local ppct = UnitPowerPercent(arg1, skinData._pwType, true, CurveConstants.ScaleTo100)
-            skinData.power:SetValue(ppct)
-            local tp = skinData._txP
-            if tp and (skinData._pwtOn or tp.reads) then
-                mod.RF_TextPower(skinData, arg1, ppct, skinData._pwType)
+        local frameData = button and GetFFD(button)
+        if frameData and frameData.power then
+            mod._RFPowerTypeEdge(frameData, arg1)
+            local ppct = UnitPowerPercent(arg1, frameData._pwType, true, CurveConstants.ScaleTo100)
+            frameData.power:SetValue(ppct)
+            local tp = frameData._txP
+            if tp and (frameData._pwtOn or tp.reads) then
+                mod.RF_TextPower(frameData, arg1, ppct, frameData._pwType)
             end
         end
     elseif evt == "UNIT_NAME_UPDATE" then
@@ -538,11 +538,11 @@ local function OnEvent(self, evt, arg1, ...)
     elseif evt == "UNIT_THREAT_LIST_UPDATE" or evt == "UNIT_THREAT_SITUATION_UPDATE" then
         local button = unitToButton[arg1] or mod._partyUnitToButton[arg1]
         if button then
-            local skinData = GetFFD(button)
+            local frameData = GetFFD(button)
             mod.RF_PaintThreat(
-                skinData,
-                skinData._isParty and mod._scaledPartyProxy
-                    or (skinData._isExtra and mod._scaledExtraProxy)
+                frameData,
+                frameData._isParty and mod._scaledPartyProxy
+                    or (frameData._isExtra and mod._scaledExtraProxy)
                     or mod._scaledProfile,
                 arg1
             )

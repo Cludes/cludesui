@@ -48,7 +48,7 @@ Inner.dbSetters[#Inner.dbSetters + 1] = function(val) saved = val end
 -------------------------------------------------------------------------------
 do
     local boxHolder
-    local rowList = {} -- i -> { nameFS, valFS, unit }
+    local rows = {} -- i -> { nameFS, valFS, unit }
 
     local function HMSet()
         local prof = saved.profile
@@ -122,7 +122,7 @@ do
         local classNames = hm.classNames ~= false
         local powerMode = hm.colorMode == "power"
         local cc = hm.color
-        local cr, cg, callback = (cc and cc.r) or 1, (cc and cc.g) or 1, (cc and cc.b) or 1
+        local cr, cg, cb = (cc and cc.r) or 1, (cc and cc.g) or 1, (cc and cc.b) or 1
         local fontFile = (CUI.GetFontPath("raidFrames")) or "Fonts\\FRIZQT__.TTF"
         local outline = (CUI.GetFontOutlineFlag("raidFrames")) or "OUTLINE"
         local rowH = size + spacing
@@ -131,13 +131,13 @@ do
 
         local function addRow(unitToken, fakeName, fakeClass, fakeVal)
             total = total + 1
-            local row = rowList[total]
+            local row = rows[total]
             if not row then
                 row = {
                     nameFS = boxHolder:CreateFontString(nil, "OVERLAY"),
                     valFS = boxHolder:CreateFontString(nil, "OVERLAY"),
                 }
-                rowList[total] = row
+                rows[total] = row
             end
             row.unit = unitToken
             local nameFS, valFS = row.nameFS, row.valFS
@@ -153,25 +153,25 @@ do
                 end
                 valFS:SetTextColor(pr or 0.3, pg or 0.5, pb or 0.85, 1)
             else
-                valFS:SetTextColor(cr, cg, callback, 1)
+                valFS:SetTextColor(cr, cg, cb, 1)
             end
             -- Name first (colors + text), so center alignment can measure it.
             local nameW = 0
             if showNames then
-                local nr, ng, nb = cr, cg, callback
+                local nr, ng, nb = cr, cg, cb
                 if classNames then
                     local token = fakeClass
                     if not token and unitToken then
                         token = select(2, UnitClass(unitToken))
                         if issecretvalue and issecretvalue(token) then token = nil end
                     end
-                    local colour = token
+                    local color = token
                         and (
                             (CUI.GetClassColor(token))
                             or (RAID_CLASS_COLORS and RAID_CLASS_COLORS[token])
                         )
-                    if colour then
-                        nr, ng, nb = colour.r, colour.g, colour.b
+                    if color then
+                        nr, ng, nb = color.r, color.g, color.b
                     end
                 elseif powerMode then
                     nr, ng, nb = 1, 1, 1
@@ -264,10 +264,10 @@ do
         end
 
         -- Retire surplus rows from a previous, larger set.
-        for index = total + 1, #rowList do
-            rowList[index].nameFS:Hide()
-            rowList[index].valFS:Hide()
-            rowList[index].unit = nil
+        for index = total + 1, #rows do
+            rows[index].nameFS:Hide()
+            rows[index].valFS:Hide()
+            rows[index].unit = nil
         end
 
         mod._hmUnitRows = (not preview and total > 0) and map or nil

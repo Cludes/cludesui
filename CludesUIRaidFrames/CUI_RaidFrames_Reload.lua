@@ -97,8 +97,8 @@ local function ReloadFrames(skipButtons)
     local texPath = ResolveHealthTexture()
 
     for _, button in ipairs(skipButtons and mod._emptyList or allButtons) do
-        local skinData = GetFFD(button)
-        if not skinData.styled then
+        local frameData = GetFFD(button)
+        if not frameData.styled then
             mod._StyleButtonSecure(button)
             StyleButton(button)
         end
@@ -113,120 +113,120 @@ local function ReloadFrames(skipButtons)
             cfg,
             bh,
             powerH,
-            skinData.health,
-            skinData.topNameBar,
-            skinData.topNameBarBg,
-            skinData.topNameBarText,
-            skinData.power
+            frameData.health,
+            frameData.topNameBar,
+            frameData.topNameBarBg,
+            frameData.topNameBarText,
+            frameData.power
         )
-        if skinData.health then
-            skinData.health:SetStatusBarTexture(texPath)
-            skinData.health:GetStatusBarTexture():SetHorizTile(false)
+        if frameData.health then
+            frameData.health:SetStatusBarTexture(texPath)
+            frameData.health:GetStatusBarTexture():SetHorizTile(false)
             -- Re-anchor absorb clips to the new fill texture object
-            if skinData.ReanchorAbsorbToFill then skinData.ReanchorAbsorbToFill() end
+            if frameData.ReanchorAbsorbToFill then frameData.ReanchorAbsorbToFill() end
         end
 
         -- Background: through its stamped owner (dark-mode aware), AFTER the
         -- fill texture swap so the anchors bind the new fill edge. Stamps are
         -- cleared first so the restyle re-applies anchors + color; a direct
         -- SetColorTexture here is never overwritten by the stamped health tick.
-        if skinData.bg then
-            skinData._bgSt, skinData._bgA = nil, nil
+        if frameData.bg then
+            frameData._bgSt, frameData._bgA = nil, nil
             local u = button:GetAttribute("unit")
-            if u and UnitExists(u) then mod._ApplyHealthBg(skinData, skinData.health, cfg, u) end
+            if u and UnitExists(u) then mod._ApplyHealthBg(frameData, frameData.health, cfg, u) end
         end
 
         -- Power bar (always hide here; UpdateButton handles per-role show). This is a
         -- second writer of health height alongside UpdateButton's own cached transition
         -- (LayoutTopNameBar above sized health assuming power reserved), so drop the
         -- cache or UpdateAllButtons below sees applied == computed and never corrects it.
-        skinData._appliedHidePower = nil
-        if skinData.power then
-            skinData.power:Hide()
+        frameData._appliedHidePower = nil
+        if frameData.power then
+            frameData.power:Hide()
             if powerH > 0 then
-                skinData.power:SetHeight(powerH)
-                skinData.power:SetStatusBarTexture(texPath)
-                skinData.power:GetStatusBarTexture():SetHorizTile(false)
+                frameData.power:SetHeight(powerH)
+                frameData.power:SetStatusBarTexture(texPath)
+                frameData.power:GetStatusBarTexture():SetHorizTile(false)
             end
         end
-        if skinData.powerBg then
-            skinData.powerBg:SetColorTexture(
+        if frameData.powerBg then
+            frameData.powerBg:SetColorTexture(
                 (cfg.powerBgColor or {}).r or 0,
                 (cfg.powerBgColor or {}).g or 0,
                 (cfg.powerBgColor or {}).b or 0,
                 (cfg.powerBgDarkness or 70) / 100
             )
-            skinData._pwBgTintType = nil
+            frameData._pwBgTintType = nil
         end
-        if skinData.UpdatePowerBorder then skinData.UpdatePowerBorder(true) end
+        if frameData.UpdatePowerBorder then frameData.UpdatePowerBorder(true) end
 
         -- The texts: Power Text hidden with the bar above until UpdateAllButtons
         -- below shows it again; every text restyled and re-anchored (the full paint that
         -- follows fills them).
-        if skinData.AnchorTexts then
-            mod.RF_TextPowerHide(skinData)
-            skinData.AnchorTexts()
+        if frameData.AnchorTexts then
+            mod.RF_TextPowerHide(frameData)
+            frameData.AnchorTexts()
         end
 
         -- Status text (DEAD/OFFLINE/AFK)
-        if skinData.statusText then
+        if frameData.statusText then
             local stc = cfg.statusTextColor or { r = 1, g = 1, b = 1 }
-            ApplyFont(skinData.statusText, cfg.statusTextSize or 14)
-            skinData.statusText:SetTextColor(stc.r, stc.g, stc.b)
-            if skinData.AnchorStatusText then skinData.AnchorStatusText() end
+            ApplyFont(frameData.statusText, cfg.statusTextSize or 14)
+            frameData.statusText:SetTextColor(stc.r, stc.g, stc.b)
+            if frameData.AnchorStatusText then frameData.AnchorStatusText() end
         end
 
         -- Role icon size + position
-        if skinData.roleIcon then
+        if frameData.roleIcon then
             local riSz = PixelSnap(cfg.roleIconSize or 14)
-            skinData.roleIcon:SetSize(riSz, riSz)
-            if skinData.AnchorRoleIcon then skinData.AnchorRoleIcon() end
+            frameData.roleIcon:SetSize(riSz, riSz)
+            if frameData.AnchorRoleIcon then frameData.AnchorRoleIcon() end
         end
 
         -- Leader icon size + position
-        if skinData.leaderIcon then
+        if frameData.leaderIcon then
             local liSz = PixelSnap(cfg.leaderIconSize or 14)
-            skinData.leaderIcon:SetSize(liSz, liSz)
-            skinData.leaderIcon:ClearAllPoints()
+            frameData.leaderIcon:SetSize(liSz, liSz)
+            frameData.leaderIcon:ClearAllPoints()
             local liPos = (cfg.leaderIconPosition or "top"):upper()
-            skinData.leaderIcon:SetPoint(
+            frameData.leaderIcon:SetPoint(
                 liPos,
-                mod.RF_AnchorHost(skinData.health, cfg),
+                mod.RF_AnchorHost(frameData.health, cfg),
                 liPos,
                 cfg.leaderIconOffsetX or 0,
                 cfg.leaderIconOffsetY or 0
             )
             -- Re-assert the host's strata/level above the border
-            if skinData.leaderHost then mod.ApplyLeaderStrata(skinData.leaderHost) end
+            if frameData.leaderHost then mod.ApplyLeaderStrata(frameData.leaderHost) end
         end
 
         -- Raid marker size + position
-        if skinData.raidMarker then
+        if frameData.raidMarker then
             local rmSz = PixelSnap(cfg.raidMarkerSize or 16)
-            skinData.raidMarker:SetSize(rmSz, rmSz)
-            if skinData.AnchorRaidMarker then skinData.AnchorRaidMarker() end
+            frameData.raidMarker:SetSize(rmSz, rmSz)
+            if frameData.AnchorRaidMarker then frameData.AnchorRaidMarker() end
         end
 
         -- Ready check / summon size + position
-        if skinData.readyCheck then
+        if frameData.readyCheck then
             local rcSz = PixelSnap(cfg.readyCheckSize or 20)
-            skinData.readyCheck:SetSize(rcSz, rcSz)
-            if skinData.AnchorReadyCheck then skinData.AnchorReadyCheck() end
+            frameData.readyCheck:SetSize(rcSz, rcSz)
+            if frameData.AnchorReadyCheck then frameData.AnchorReadyCheck() end
         end
 
         -- Combat icon size + position
-        if skinData.combatIcon then
+        if frameData.combatIcon then
             local cciSz = PixelSnap(cfg.combatIndicatorSize or 16)
-            skinData.combatIcon:SetSize(cciSz, cciSz)
-            if skinData.AnchorCombatIcon then skinData.AnchorCombatIcon() end
+            frameData.combatIcon:SetSize(cciSz, cciSz)
+            if frameData.AnchorCombatIcon then frameData.AnchorCombatIcon() end
         end
 
         -- Ping marker size + position (overlay exists only after a first ping)
-        if skinData.pingFrame then mod._RFAnchorPing(skinData) end
-        if mod.RF_FvMissingAnchor then mod.RF_FvMissingAnchor(button, skinData) end
+        if frameData.pingFrame then mod._RFAnchorPing(frameData) end
+        if mod.RF_FvMissingAnchor then mod.RF_FvMissingAnchor(button, frameData) end
 
         -- Border
-        if skinData.UpdateBorder then skinData.UpdateBorder() end
+        if frameData.UpdateBorder then frameData.UpdateBorder() end
     end
 
     -- Re-layout headers (may switch between flat/grouped)
@@ -321,12 +321,12 @@ mod._ResizeButtons = function(wid, hgt)
     local topBarH = (cfg.topNameBarEnabled and PixelSnap(cfg.topNameBarHeight or 20)) or 0
     local xfset = cfg.extraFrames
     for _, button in ipairs(allButtons) do
-        local skinData = GetFFD(button)
-        if skinData.styled then
+        local frameData = GetFFD(button)
+        if frameData.styled then
             local xbw, xbh, xhealthH = bw, bh, healthH
             -- Extra Frames duplicates carry their size offset through the
             -- live slider path too (XF.Layout re-applies it on full reloads).
-            if skinData._isExtra and xfset then
+            if frameData._isExtra and xfset then
                 xbw = PixelSnap(math.max(10, wid + (xfset.extraWidth or 0)))
                 xbh = PixelSnap(math.max(10, hgt + (xfset.extraHeight or 0)))
                 xhealthH = PixelSnap(xbh - mod.RF_HealthPowerInset(cfg, powerH))
@@ -336,12 +336,12 @@ mod._ResizeButtons = function(wid, hgt)
             -- _ResizePartyButtons; avoids a dark strip on OFF-role units since
             -- d.power always exists). Top Name Bar reserves its height from the
             -- top (health top anchor stays -topBarH; only correct height here).
-            if skinData.health then
-                skinData.health:SetHeight(
-                    ((skinData.power and skinData.power:IsShown()) and xhealthH or xbh) - topBarH
+            if frameData.health then
+                frameData.health:SetHeight(
+                    ((frameData.power and frameData.power:IsShown()) and xhealthH or xbh) - topBarH
                 )
             end
-            mod.RF_TextNameWidth(skinData, xbw)
+            mod.RF_TextNameWidth(frameData, xbw)
         end
     end
     mod._activeSizeW = wid
@@ -373,23 +373,23 @@ mod._ResizePartyButtons = function(wid, hgt)
     local _, _, _, pres = mod.RF_PartyDims(cfg)
     local barW = bw - ((pres and pres > 0) and PixelSnap(pres) or 0)
     for _, button in ipairs(mod._partyAllButtons) do
-        local skinData = GetFFD(button)
-        if skinData.styled then
+        local frameData = GetFFD(button)
+        if frameData.styled then
             button:SetSize(bw, bh)
-            if skinData.kit then
+            if frameData.kit then
                 -- Party Frames kit: its own bar rects, spots and name width
                 -- (Frame Scale drags land here).
-                mod.RF_ApplyPartyKit(button, skinData, mod._scaledPartyProxy)
+                mod.RF_ApplyPartyKit(button, frameData, mod._scaledPartyProxy)
             else
                 -- Use full height if power bar is hidden for this button's role; the
                 -- Top Name Bar always reserves topBarH from the top.
-                if skinData.health then
-                    local hh = ((skinData.power and skinData.power:IsShown()) and healthH or bh) - topBarH
-                    skinData.health:SetHeight(hh)
+                if frameData.health then
+                    local hh = ((frameData.power and frameData.power:IsShown()) and healthH or bh) - topBarH
+                    frameData.health:SetHeight(hh)
                 end
-                mod.RF_TextNameWidth(skinData, barW)
+                mod.RF_TextNameWidth(frameData, barW)
                 -- Party portrait: the attached square follows the height.
-                if skinData.pt then mod.RF_PtApply(button, skinData, mod._scaledPartyProxy, bw, bh, nil) end
+                if frameData.pt then mod.RF_PtApply(button, frameData, mod._scaledPartyProxy, bw, bh, nil) end
             end
             -- Live-rescale indicators/auras. No-op for hidden buttons / no unit
             -- (e.g. options menu while not grouped), so cheap there.
@@ -397,26 +397,26 @@ mod._ResizePartyButtons = function(wid, hgt)
                 -- Scale derives from frame size (recomputed above): re-apply
                 -- the scaled sizes during the drag (same set as the full reload).
                 local pp = mod._scaledPartyProxy
-                if skinData.roleIcon then
+                if frameData.roleIcon then
                     local riSz = PixelSnap(pp.roleIconSize or 14)
-                    skinData.roleIcon:SetSize(riSz, riSz)
-                    if skinData.AnchorRoleIcon then skinData.AnchorRoleIcon() end
+                    frameData.roleIcon:SetSize(riSz, riSz)
+                    if frameData.AnchorRoleIcon then frameData.AnchorRoleIcon() end
                 end
-                if skinData.leaderIcon then
+                if frameData.leaderIcon then
                     local liSz = PixelSnap(pp.leaderIconSize or 14)
-                    skinData.leaderIcon:SetSize(liSz, liSz)
+                    frameData.leaderIcon:SetSize(liSz, liSz)
                 end
-                if skinData.raidMarker then
+                if frameData.raidMarker then
                     local rmSz = PixelSnap(pp.raidMarkerSize or 16)
-                    skinData.raidMarker:SetSize(rmSz, rmSz)
+                    frameData.raidMarker:SetSize(rmSz, rmSz)
                 end
-                if skinData.combatIcon then
+                if frameData.combatIcon then
                     local cciSz = PixelSnap(pp.combatIndicatorSize or 16)
-                    skinData.combatIcon:SetSize(cciSz, cciSz)
-                    if skinData.AnchorCombatIcon then skinData.AnchorCombatIcon() end
+                    frameData.combatIcon:SetSize(cciSz, cciSz)
+                    if frameData.AnchorCombatIcon then frameData.AnchorCombatIcon() end
                 end
-                mod.RF_TextFonts(skinData, pp)
-                if skinData.statusText then ApplyFont(skinData.statusText, pp.statusTextSize or 14) end
+                mod.RF_TextFonts(frameData, pp)
+                if frameData.statusText then ApplyFont(frameData.statusText, pp.statusTextSize or 14) end
             end
         end
     end
@@ -526,9 +526,9 @@ mod._RFFootprint = function(bw, bh, unitGrowth, groupGrowth, cs, gs)
         -- Grid flow: one column of ns._RF_GRID_ROWS groups, then the next
         -- column to its right (see ns._RFGroupFlow). MOVER_GROUPS (4) fills
         -- two columns at any row count that divides it.
-        local rowList = mod._RF_GRID_ROWS
-        local cols = floor((MOVER_GROUPS + rowList - 1) / rowList)
-        return PixelSnap(cols * groupW + (cols - 1) * gs), PixelSnap(rowList * groupH + (rowList - 1) * gs)
+        local rows = mod._RF_GRID_ROWS
+        local cols = floor((MOVER_GROUPS + rows - 1) / rows)
+        return PixelSnap(cols * groupW + (cols - 1) * gs), PixelSnap(rows * groupH + (rows - 1) * gs)
     end
     if groupGrowth == "DOWN" or groupGrowth == "UP" then
         return PixelSnap(groupW), PixelSnap(MOVER_GROUPS * groupH + (MOVER_GROUPS - 1) * gs)

@@ -31,19 +31,19 @@ local FVBW = CUI.FvBW
 -- Preset filter definitions
 -------------------------------------------------------------------------------
 -- Preset identity/order and the curated spell lists live in the parent's
--- shared catalogue (CludesUI_BuffPresets.lua) -- THE single curation
+-- shared catalog (CludesUI_BuffPresets.lua) -- THE single curation
 -- source, also consumed (alt-flattened) by Player Aura Bars' filter seed.
 -- Add or edit curated ids THERE, never here.
 local PRESET_FILTERS = CUI.BUFF_PRESETS.filters
 mod.BM2_PRESET_FILTERS = PRESET_FILTERS
 
--- Curated spell lists: see the parent catalogue (shape documented there).
+-- Curated spell lists: see the parent catalog (shape documented there).
 local DEFAULT_FILTER_SPELLS = CUI.BUFF_PRESETS.spells
 mod.BM2_DEFAULT_FILTER_SPELLS = DEFAULT_FILTER_SPELLS
 
 -- Profiles shared between retail and WoW Forever: the other client's curated
 -- ids per preset key, and the preset keys only that client offers (see the
--- parent catalogue). Preset filters keep both stored untouched; here they are
+-- parent catalog). Preset filters keep both stored untouched; here they are
 -- inert and hidden.
 local OTHER_IDS = CUI.BUFF_PRESET_OTHER_IDS
 local OTHER_ONLY_PRESETS = {}
@@ -65,16 +65,16 @@ local function OtherClientPreset(f)
     return key ~= nil and OTHER_ONLY_PRESETS[key] == true
 end
 
--- A spell a preset filter keeps only because the other client's catalogue
+-- A spell a preset filter keeps only because the other client's catalog
 -- curates it there (not curated here, not user-added): its stored state
 -- waits for that client, and here it counts as absent -- no editor row, no
 -- resolution, no filter color.
-local function OtherClientSpell(f, ident)
+local function OtherClientSpell(f, spellID)
     local key = f.preset
     local other = key and OTHER_IDS[key]
-    if not (other and other[ident]) then return false end
+    if not (other and other[spellID]) then return false end
     local curated = DEFAULT_FILTER_SPELLS[key]
-    return not (curated and curated[ident]) and not (f.custom and f.custom[ident])
+    return not (curated and curated[spellID]) and not (f.custom and f.custom[spellID])
 end
 mod.BM2_OtherClientSpell = OtherClientSpell
 
@@ -85,10 +85,10 @@ local PRESET_ALTS = {}
 -- class-aware display picks like the sidebar tile icon.
 local SPELL_CLASS = {}
 for _, spells in pairs(DEFAULT_FILTER_SPELLS) do
-    for ident, details in pairs(spells) do
-        if details.alts then PRESET_ALTS[ident] = details.alts end
+    for spellID, details in pairs(spells) do
+        if details.alts then PRESET_ALTS[spellID] = details.alts end
         if details.class then
-            SPELL_CLASS[ident] = details.class
+            SPELL_CLASS[spellID] = details.class
             if details.alts then
                 for idx = 1, #details.alts do
                     SPELL_CLASS[details.alts[idx]] = details.class
@@ -100,14 +100,14 @@ end
 mod.BM2_PresetAlts = PRESET_ALTS
 mod.BM2_SpellClass = SPELL_CLASS
 -- WoW Forever: alternate -> primary over the curated families (disjoint on
--- that catalogue). A direct pick or user filter holding a rank alternate
+-- that catalog). A direct pick or user filter holding a rank alternate
 -- resolves to its family's primary, so it keeps matching every rank. nil on
 -- every other client.
 if CUI.IS_FOREVER == true then
     local ap = {}
-    for ident, alts in pairs(PRESET_ALTS) do
+    for spellID, alts in pairs(PRESET_ALTS) do
         for idx = 1, #alts do
-            ap[alts[idx]] = ident
+            ap[alts[idx]] = spellID
         end
     end
     mod.BM2_ForeverAltPrimary = ap
@@ -117,13 +117,13 @@ end
 function mod.BM2_AllPresetSpells()
     local set = {}
     for _, spells in pairs(DEFAULT_FILTER_SPELLS) do
-        for ident in pairs(spells) do
-            set[ident] = true
+        for spellID in pairs(spells) do
+            set[spellID] = true
         end
     end
     local result = {}
-    for ident in pairs(set) do
-        result[#result + 1] = ident
+    for spellID in pairs(set) do
+        result[#result + 1] = spellID
     end
     table.sort(result)
     return result
@@ -267,8 +267,8 @@ function mod.BM2_ConvertLegacySet(source, displayMode)
             local inds = mod.BM2_ImportLegacyBucket(entries) or {}
             local maxId = 0
             for idx = 1, #inds do
-                local ident = tonumber(inds[idx].id) or 0
-                if ident > maxId then maxId = ident end
+                local indicatorID = tonumber(inds[idx].id) or 0
+                if indicatorID > maxId then maxId = indicatorID end
             end
             result.specs[specKey] = {
                 nextId = math.max(1000001, maxId + 1),
@@ -403,9 +403,9 @@ local function FilterStore()
         end
         local curated = DEFAULT_FILTER_SPELLS[def.key]
         if curated then
-            for ident, details in pairs(curated) do
-                if f.spells[ident] == nil and not f.custom[ident] then
-                    f.spells[ident] = not details.disabled
+            for spellID, details in pairs(curated) do
+                if f.spells[spellID] == nil and not f.custom[spellID] then
+                    f.spells[spellID] = not details.disabled
                 end
             end
         end
@@ -414,14 +414,14 @@ local function FilterStore()
         -- resolving onto frames and undeletable in the Filter Editor (no
         -- f.custom membership = no remove control). f.custom spells and
         -- still-curated states stay, and so does every id the other client's
-        -- catalogue curates under this preset: a profile shared with that
+        -- catalog curates under this preset: a profile shared with that
         -- client keeps those checkbox states for its next visit there
         -- (OtherClientSpell keeps them inert here). Clearing a key in pairs()
         -- is legal in 5.1.
         local other = OTHER_IDS[def.key]
-        for ident in pairs(f.spells) do
-            if not (curated and curated[ident]) and not f.custom[ident] and not (other and other[ident]) then
-                f.spells[ident] = nil
+        for spellID in pairs(f.spells) do
+            if not (curated and curated[spellID]) and not f.custom[spellID] and not (other and other[spellID]) then
+                f.spells[spellID] = nil
             end
         end
     end
@@ -448,12 +448,12 @@ end
 
 -- nil for a preset only the other client offers: resolution, pickers and
 -- colors treat an assignment to it as a dangling id.
-function mod.BM2_GetFilter(ident)
+function mod.BM2_GetFilter(filterID)
     local store = Store()
     if not store then return nil end
     for idx = 1, #store.filters.list do
         local f = store.filters.list[idx]
-        if f.id == ident then
+        if f.id == filterID then
             if OtherClientPreset(f) then return nil end
             return f
         end
@@ -463,13 +463,13 @@ end
 -- True for a stored filter id that belongs to a preset only the other client
 -- offers (BM2_GetFilter returns nil for it); false for every other id,
 -- dangling ones included. Always false while this client offers every preset.
-function mod.BM2_HiddenPresetFilter(ident)
+function mod.BM2_HiddenPresetFilter(filterID)
     if next(OTHER_ONLY_PRESETS) == nil then return false end
     local store = Store()
     if not store then return false end
     for idx = 1, #store.filters.list do
         local f = store.filters.list[idx]
-        if f.id == ident then return OtherClientPreset(f) end
+        if f.id == filterID then return OtherClientPreset(f) end
     end
     return false
 end
@@ -507,9 +507,9 @@ function mod.BM2_SquareFilterColors(ind)
             local c = fc[fids[idx]]
             local f = mod.BM2_GetFilter(fids[idx])
             if f and f.spells then
-                for ident, on in pairs(f.spells) do
-                    if on and not OtherClientSpell(f, ident) then
-                        local k = (ap and ap[ident]) or ident
+                for spellID, on in pairs(f.spells) do
+                    if on and not OtherClientSpell(f, spellID) then
+                        local k = (ap and ap[spellID]) or spellID
                         merged = merged or {}
                         if merged[k] == nil then merged[k] = c end
                     end
@@ -522,8 +522,8 @@ function mod.BM2_SquareFilterColors(ind)
         -- No filter color: the raw spellColors reference stands, unless a
         -- direct color sits under a rank alternate (WoW Forever).
         if not (ap and sc) then return nil end
-        for ident in pairs(sc) do
-            if ap[ident] then
+        for spellID in pairs(sc) do
+            if ap[spellID] then
                 merged = {}
                 break
             end
@@ -532,17 +532,17 @@ function mod.BM2_SquareFilterColors(ind)
     end
     if sc then
         local won -- primary -> the alternate whose direct color it holds
-        for ident, c in pairs(sc) do
+        for spellID, c in pairs(sc) do
             -- An alternate's direct color lands on its primary unless the
             -- primary has a direct color of its own; among alternates the
             -- lowest id wins.
-            local k = ap and ap[ident]
+            local k = ap and ap[spellID]
             if not k then
-                merged[ident] = c
-            elseif sc[k] == nil and not (won and won[k] and won[k] < ident) then
+                merged[spellID] = c
+            elseif sc[k] == nil and not (won and won[k] and won[k] < spellID) then
                 merged[k] = c
                 won = won or {}
-                won[k] = ident
+                won[k] = spellID
             end
         end
     end
@@ -559,25 +559,25 @@ function mod.BM2_AddFilter(name)
     return f
 end
 
-function mod.BM2_RenameFilter(ident, name)
-    local f = mod.BM2_GetFilter(ident)
+function mod.BM2_RenameFilter(filterID, name)
+    local f = mod.BM2_GetFilter(filterID)
     if f and not f.preset and name and name ~= "" then f.name = name end
 end
 
 -- Presets cannot be deleted; deleting a custom filter also strips its
 -- assignments from every indicator on every spec.
-function mod.BM2_DeleteFilter(ident)
+function mod.BM2_DeleteFilter(filterID)
     local store = Store()
     if not store then return end
     for idx = #store.filters.list, 1, -1 do
         local f = store.filters.list[idx]
-        if f.id == ident and not f.preset then table.remove(store.filters.list, idx) end
+        if f.id == filterID and not f.preset then table.remove(store.filters.list, idx) end
     end
     for _, specInfo in pairs(store.specs) do
         for jdx = 1, #specInfo.inds do
             local ind = specInfo.inds[jdx]
-            if ind.filters then ind.filters[ident] = nil end
-            if ind.negFilters then ind.negFilters[ident] = nil end
+            if ind.filters then ind.filters[filterID] = nil end
+            if ind.negFilters then ind.negFilters[filterID] = nil end
         end
     end
     mod.BM2_Invalidate()
@@ -605,11 +605,11 @@ end
 -- A filter's own typed mark on id (f.exact[id], written by BM2_AddCustomSpell):
 -- void where the filter's preset curates the id, since a curated spell
 -- always keeps its family.
-local function FilterExact(f, ident)
+local function FilterExact(f, spellID)
     local fx = f.exact
-    if not (fx and fx[ident]) then return false end
+    if not (fx and fx[spellID]) then return false end
     local curated = f.preset and DEFAULT_FILTER_SPELLS[f.preset]
-    return not (curated and curated[ident])
+    return not (curated and curated[spellID])
 end
 
 -- An id kept only for the other client counts as absent: adding it makes it
@@ -835,18 +835,18 @@ end
 -- The group indicator itself is untouched: every other spec keeps rendering
 -- it, and re-enabling is a pure key delete.
 -------------------------------------------------------------------------------
-function mod.BM2_InhDisabled(concreteKey, groupKey, ident)
+function mod.BM2_InhDisabled(concreteKey, groupKey, id)
     local store = Store()
     local specInfo = store and concreteKey and store.specs[concreteKey]
     local dis = specInfo and specInfo.inhDis
-    return (dis and dis[groupKey .. ":" .. ident]) and true or false
+    return (dis and dis[groupKey .. ":" .. id]) and true or false
 end
 
-function mod.BM2_SetInhDisabled(concreteKey, groupKey, ident, disabled)
+function mod.BM2_SetInhDisabled(concreteKey, groupKey, id, disabled)
     -- EnsureFilters (not bare Store): a healer key seeding here must see the
     -- preset filters or its starter groups would bake empty assignments.
     local b = FilterStore()
-    if not (b and concreteKey and groupKey and ident) then return end
+    if not (b and concreteKey and groupKey and id) then return end
     SeedSpecBucket(b, concreteKey)
     local specInfo = b.specs[concreteKey]
     -- seeded[k] can outlive specs[k] (layer payloads/imports may prune empty
@@ -856,7 +856,7 @@ function mod.BM2_SetInhDisabled(concreteKey, groupKey, ident, disabled)
         b.specs[concreteKey] = specInfo
     end
     specInfo.inhDis = specInfo.inhDis or {}
-    specInfo.inhDis[groupKey .. ":" .. ident] = disabled and true or nil
+    specInfo.inhDis[groupKey .. ":" .. id] = disabled and true or nil
     mod.BM2_Invalidate()
 end
 
@@ -885,10 +885,10 @@ end
 
 -- Deleting a GROUP indicator sweeps its per-spec disable keys from every
 -- concrete bucket (stale keys are inert but would leak forever).
-function mod.BM2_SweepInhDis(groupKey, ident)
+function mod.BM2_SweepInhDis(groupKey, id)
     local store = Store()
     if not store then return end
-    local k = groupKey .. ":" .. ident
+    local k = groupKey .. ":" .. id
     for _, specInfo in pairs(store.specs) do
         if specInfo.inhDis then specInfo.inhDis[k] = nil end
     end
@@ -928,20 +928,20 @@ end
 -- Whether a source that keeps the curated family brings id into the
 -- indicator: a direct spell with no typed mark, or an assigned filter that
 -- holds it switched on without one. Asked only for the few ids a source typed.
-local function FamilySource(ind, ident)
+local function FamilySource(ind, spellID)
     local sp = ind.spells
     if sp then
         local ex = ind.exactSpells
-        if not (ex and ex[ident]) then
+        if not (ex and ex[spellID]) then
             for idx = 1, #sp do
-                if sp[idx] == ident then return true end
+                if sp[idx] == spellID then return true end
             end
         end
     end
     if ind.filters then
         for fid in pairs(ind.filters) do
             local f = mod.BM2_GetFilter(fid)
-            if f and f.spells[ident] and not FilterExact(f, ident) and not OtherClientSpell(f, ident) then
+            if f and f.spells[spellID] and not FilterExact(f, spellID) and not OtherClientSpell(f, spellID) then
                 return true
             end
         end
@@ -972,23 +972,23 @@ function mod.BM2_ResolveSpellsOwn(ind)
     local typed
     if not ap and ind.exactSpells then
         typed = {}
-        for ident in pairs(ind.exactSpells) do
-            typed[ident] = true
+        for spellID in pairs(ind.exactSpells) do
+            typed[spellID] = true
         end
     end
-    local function Add(ident, own)
-        local current = set[ident]
+    local function Add(spellID, own)
+        local current = set[spellID]
         if current == nil then
-            set[ident] = own and true or false
+            set[spellID] = own and true or false
         elseif current and not own then
-            set[ident] = false
+            set[spellID] = false
         end
     end
     if ind.spells then
         local oe = ind.ownExtras
         for idx = 1, #ind.spells do
-            local ident = ind.spells[idx]
-            Add((ap and ap[ident]) or ident, oe and oe[ident])
+            local spellID = ind.spells[idx]
+            Add((ap and ap[spellID]) or spellID, oe and oe[spellID])
         end
     end
     if ind.filters then
@@ -998,12 +998,12 @@ function mod.BM2_ResolveSpellsOwn(ind)
             if f then
                 local fOwn = of and of[fid]
                 local fx = (not ap) and f.exact or nil
-                for ident, on in pairs(f.spells) do
-                    if on and not OtherClientSpell(f, ident) then
-                        Add((ap and ap[ident]) or ident, fOwn)
-                        if fx and fx[ident] then
+                for spellID, on in pairs(f.spells) do
+                    if on and not OtherClientSpell(f, spellID) then
+                        Add((ap and ap[spellID]) or spellID, fOwn)
+                        if fx and fx[spellID] then
                             typed = typed or {}
-                            typed[ident] = true
+                            typed[spellID] = true
                         end
                     end
                 end
@@ -1019,16 +1019,16 @@ function mod.BM2_ResolveSpellsOwn(ind)
         if ind.spells then
             direct = {}
             for idx = 1, #ind.spells do
-                local ident = ind.spells[idx]
-                direct[(ap and ap[ident]) or ident] = true
+                local spellID = ind.spells[idx]
+                direct[(ap and ap[spellID]) or spellID] = true
             end
         end
         for fid in pairs(ind.negFilters) do
             local f = mod.BM2_GetFilter(fid)
             if f then
-                for ident, on in pairs(f.spells) do
-                    local k = (ap and ap[ident]) or ident
-                    if on and not (direct and direct[k]) and not OtherClientSpell(f, ident) then
+                for spellID, on in pairs(f.spells) do
+                    local k = (ap and ap[spellID]) or spellID
+                    if on and not (direct and direct[k]) and not OtherClientSpell(f, spellID) then
                         set[k] = nil
                     end
                 end
@@ -1040,16 +1040,16 @@ function mod.BM2_ResolveSpellsOwn(ind)
     -- talent/rank id. Alt ids ride the engine include maps instead
     -- (BmIncludeMap consults BM2_PresetAlts) so they still match their slot.
     local result = {}
-    for ident in pairs(set) do
-        result[#result + 1] = ident
+    for spellID in pairs(set) do
+        result[#result + 1] = spellID
     end
     table.sort(result)
     local exact
     if typed then
-        for ident in pairs(typed) do
-            if set[ident] ~= nil and not FamilySource(ind, ident) then
+        for spellID in pairs(typed) do
+            if set[spellID] ~= nil and not FamilySource(ind, spellID) then
                 exact = exact or {}
-                exact[ident] = true
+                exact[spellID] = true
             end
         end
     end
@@ -1065,13 +1065,13 @@ end
 -- (ind.exactSpells[id]); a pick from the Presets list, like a filter, keeps the
 -- other ids of its curated family. Not written on WoW Forever, where a typed
 -- rank stands for every rank of its spell.
-function mod.BM2_SetSpellExact(ind, ident, exact)
+function mod.BM2_SetSpellExact(ind, spellID, exact)
     if exact then
         if CUI.IS_FOREVER == true then return end
         ind.exactSpells = ind.exactSpells or {}
-        ind.exactSpells[ident] = true
+        ind.exactSpells[spellID] = true
     elseif ind.exactSpells then
-        ind.exactSpells[ident] = nil
+        ind.exactSpells[spellID] = nil
         if next(ind.exactSpells) == nil then ind.exactSpells = nil end
     end
 end
@@ -1090,9 +1090,9 @@ function mod.BM2_SpellIdAction(onID)
                 placeholder = CUI.L("Spell ID"),
                 confirmText = CUI.L("Add"),
                 cancelText = CUI.L("Cancel"),
-                onConfirm = function(textValue)
-                    local ident = tonumber(textValue or "")
-                    if ident and ident > 0 then onID(ident) end
+                onConfirm = function(text)
+                    local spellID = tonumber(text or "")
+                    if spellID and spellID > 0 then onID(spellID) end
                 end,
             })
         end,
@@ -1114,20 +1114,20 @@ function mod.BM2_PreferredSpell(ind, classOverride)
     local useKnown = class == playerClass
     local classPick, allPick
     for idx = 1, #resolved do
-        local ident = resolved[idx]
+        local spellID = resolved[idx]
         if useKnown and IsPlayerSpell then
             -- One PRIMARY per family: the player may know only an alternate.
-            if IsPlayerSpell(ident) then return ident end
-            local alts = PRESET_ALTS[ident]
+            if IsPlayerSpell(spellID) then return spellID end
+            local alts = PRESET_ALTS[spellID]
             if alts then
                 for jdx = 1, #alts do
-                    if IsPlayerSpell(alts[jdx]) then return ident end
+                    if IsPlayerSpell(alts[jdx]) then return spellID end
                 end
             end
         end
-        local c = SPELL_CLASS[ident]
-        if not classPick and c == class then classPick = ident end
-        if not allPick and c == "ALL" then allPick = ident end
+        local c = SPELL_CLASS[spellID]
+        if not classPick and c == class then classPick = spellID end
+        if not allPick and c == "ALL" then allPick = spellID end
     end
     return classPick or allPick or resolved[1]
 end
@@ -1287,13 +1287,13 @@ end
 -------------------------------------------------------------------------------
 CUI._BM2FilterBridge = {
     Filters = function() return mod.BM2_Filters() end,
-    GetFilter = function(ident) return mod.BM2_GetFilter(ident) end,
+    GetFilter = function(filterID) return mod.BM2_GetFilter(filterID) end,
     AddFilter = function(name) return mod.BM2_AddFilter(name) end,
-    SetSpellState = function(ident, spellId, status) return mod.BM2_SetSpellState(ident, spellId, status) end,
-    AddCustomSpell = function(ident, spellId) return mod.BM2_AddCustomSpell(ident, spellId) end,
+    SetSpellState = function(filterID, spellId, status) return mod.BM2_SetSpellState(filterID, spellId, status) end,
+    AddCustomSpell = function(filterID, spellId) return mod.BM2_AddCustomSpell(filterID, spellId) end,
     -- True for an id typed into filter f: it tracks that aura alone here,
     -- so a copy does not fan it out to its alternates.
-    SpellExact = function(f, ident) return CUI.IS_FOREVER ~= true and FilterExact(f, ident) end,
+    SpellExact = function(f, spellID) return CUI.IS_FOREVER ~= true and FilterExact(f, spellID) end,
     PresetAlts = function() return mod.BM2_PresetAlts end,
     CuratedSpells = function(presetKey) return presetKey and DEFAULT_FILTER_SPELLS[presetKey] or nil end,
     -- True for an id a preset filter keeps only for the other client.

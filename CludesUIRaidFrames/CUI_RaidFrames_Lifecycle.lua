@@ -723,7 +723,7 @@ end
 
 -------------------------------------------------------------------------------
 --  Party Mode: spinning party and raid frames (CludesUI.PartySpin_Create).
---  Each set's shown buttons orbit the centre of its container, so the 5-slot
+--  Each set's shown buttons orbit the center of its container, so the 5-slot
 --  party box turns around its third frame. homeInCombat puts the secure
 --  buttons back on the header layout for each fight.
 -------------------------------------------------------------------------------

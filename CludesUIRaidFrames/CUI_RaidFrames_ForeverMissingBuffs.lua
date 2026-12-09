@@ -105,17 +105,17 @@ for index = 1, NUM_FAMILIES do
     local nameList, ranks, ids = {}, {}, {}
     for _, key in ipairs(fam.from) do
         local shared = CUI.FOREVER_BUFF_FAMILIES[key]
-        for _, ident in ipairs(shared.names) do
-            nameList[#nameList + 1] = ident
+        for _, spell in ipairs(shared.names) do
+            nameList[#nameList + 1] = spell
         end
-        for _, ident in ipairs(shared.single) do
-            ranks[#ranks + 1] = ident
+        for _, spellID in ipairs(shared.single) do
+            ranks[#ranks + 1] = spellID
         end
-        for _, ident in ipairs(shared.group) do
-            ranks[#ranks + 1] = ident
+        for _, spellID in ipairs(shared.group) do
+            ranks[#ranks + 1] = spellID
         end
-        for _, ident in ipairs(shared.ids) do
-            ids[#ids + 1] = ident
+        for _, spellID in ipairs(shared.ids) do
+            ids[#ids + 1] = spellID
         end
         -- Only these classes need it (nil = everyone).
         fam.only = shared.beneficiaries
@@ -125,8 +125,8 @@ end
 local FAMILY_BY_ID = {} -- spell id -> family index
 local BLESS_INDEX = {} -- blessing key -> family index
 for index = 1, NUM_FAMILIES do
-    for _, ident in ipairs(FAMILIES[index].ids) do
-        FAMILY_BY_ID[ident] = index
+    for _, spellID in ipairs(FAMILIES[index].ids) do
+        FAMILY_BY_ID[spellID] = index
     end
     if FAMILIES[index].blessing then BLESS_INDEX[FAMILIES[index].key] = index end
 end
@@ -224,9 +224,9 @@ local trusted = {} -- key -> readable right now (Trusted rebuilds it once per fr
 local nameList = {} -- family index -> { localized names }
 local icons = {} -- family index -> texture
 
-local function SettingsFor(skinData)
-    return skinData._isParty and mod._scaledPartyProxy
-        or (skinData._isExtra and mod._scaledExtraProxy)
+local function SettingsFor(frameData)
+    return frameData._isParty and mod._scaledPartyProxy
+        or (frameData._isExtra and mod._scaledExtraProxy)
         or mod._scaledProfile
 end
 
@@ -234,8 +234,8 @@ local function FamilyNames(index)
     local num = nameList[index]
     if num then return num end
     num = {}
-    for _, ident in ipairs(FAMILIES[index].names) do
-        local name = C_Spell.GetSpellName(ident)
+    for _, spell in ipairs(FAMILIES[index].names) do
+        local name = C_Spell.GetSpellName(spell)
         if name then num[#num + 1] = name end
     end
     -- Spell data can be cold this early: keep an empty answer uncached.
@@ -259,15 +259,15 @@ end
 -- secret buff into a false "missing".
 local trustedAt
 local function Trusted(index)
-    local nowTime = GetTime()
-    if trustedAt ~= nowTime then
-        trustedAt = nowTime
+    local now = GetTime()
+    if trustedAt ~= now then
+        trustedAt = now
         local S = C_Secrets
         for fi = 1, NUM_FAMILIES do
             local success = true
             if S and S.ShouldSpellAuraBeSecret then
-                for _, ident in ipairs(FAMILIES[fi].ranks) do
-                    local good, secret = pcall(S.ShouldSpellAuraBeSecret, ident)
+                for _, spellID in ipairs(FAMILIES[fi].ranks) do
+                    local good, secret = pcall(S.ShouldSpellAuraBeSecret, spellID)
                     if not good or issecretvalue(secret) or secret ~= false then
                         success = false
                         break
@@ -541,7 +541,7 @@ end
 
 -- Lays out n icons (the family indices in list) at the configured position:
 -- the overlay is exactly as wide as its icons, so a right-side position grows
--- leftward and a centred one stays centred. Same 9-point spots and edge inset
+-- leftward and a centered one stays centered. Same 9-point spots and edge inset
 -- as the raid marker.
 local function Layout(o, cfg, health, entries, num)
     local snap = mod.PixelSnap or function(val) return val end
@@ -600,11 +600,11 @@ local function Layout(o, cfg, health, entries, num)
 end
 
 local paintList = {}
-local function PaintMissing(button, skinData)
-    if not skinData.health then return end
-    local cfg = SettingsFor(skinData)
+local function PaintMissing(button, frameData)
+    if not frameData.health then return end
+    local cfg = SettingsFor(frameData)
     local on = enabled and cfg and cfg.showMissingBuffs ~= false
-    local o = skinData.fvMissing
+    local o = frameData.fvMissing
     if not on then
         if o then HideBuffOverlay(o) end
         return
@@ -642,9 +642,9 @@ local function PaintMissing(button, skinData)
     if num == 0 and not o then return end
     if not o then
         o = Overlay(button, button:GetFrameLevel() + mod.LVL_MARKER)
-        skinData.fvMissing = o
+        frameData.fvMissing = o
     end
-    Layout(o, cfg, skinData.health, paintList, num)
+    Layout(o, cfg, frameData.health, paintList, num)
 end
 
 local function PaintUnit(unitToken)
@@ -954,8 +954,8 @@ end
 -------------------------------------------------------------------------------
 -- Each reload path, per button: re-lay the icons from what is known (no
 -- look-ups), then settle the on/off state once for the whole pass.
-function mod.RF_FvMissingAnchor(button, skinData)
-    PaintMissing(button, skinData)
+function mod.RF_FvMissingAnchor(button, frameData)
+    PaintMissing(button, frameData)
     if not syncArmed then
         syncArmed = true
         C_Timer.After(0, SyncMissingBuffs)
@@ -964,12 +964,12 @@ end
 
 -- The secure header's unit assignment (every roster re-process, same unit
 -- included): only a button whose unit really changed looks its member up.
-function mod.RF_FvMissingUnit(button, skinData, unitToken)
-    if not enabled or skinData._fvUnit == unitToken then return end
-    skinData._fvUnit = unitToken
+function mod.RF_FvMissingUnit(button, frameData, unitToken)
+    if not enabled or frameData._fvUnit == unitToken then return end
+    frameData._fvUnit = unitToken
     if not unitToken then
         -- An emptied button hides: its glows leave the driver with it.
-        if skinData.fvMissing then HideBuffOverlay(skinData.fvMissing) end
+        if frameData.fvMissing then HideBuffOverlay(frameData.fvMissing) end
         return
     end
     pendingBtns[button] = true

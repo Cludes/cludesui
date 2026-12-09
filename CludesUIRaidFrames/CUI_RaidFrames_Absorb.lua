@@ -184,7 +184,7 @@ end
 -------------------------------------------------------------------------------
 local function CreateAbsorbBar(btnFrame, health)
     if not health then return end
-    local skinData = GetFFD(btnFrame)
+    local frameData = GetFFD(btnFrame)
 
     -- Mask texture: constrains absorb rendering to exact health bar bounds
     local absorbMask = health:CreateMaskTexture()
@@ -352,8 +352,8 @@ local function CreateAbsorbBar(btnFrame, health)
         -- "HP edge" the cluster hangs off moves from the fill's RIGHT/TOP to its
         -- LEFT/BOTTOM and every anchor on it flips; anchors on the health FRAME's edges
         -- are unaffected and are deliberately left alone below.
-        local vs = skinData._isParty and mod._scaledPartyProxy
-            or (skinData._isExtra and mod._scaledExtraProxy)
+        local vs = frameData._isParty and mod._scaledPartyProxy
+            or (frameData._isExtra and mod._scaledExtraProxy)
             or mod._scaledProfile
         local isVert, isInvert = mod.RF_ApplyHealthOrientation(health, vs)
         backfillBar._axisVert = isVert -- read by the Blizzard Glow Line (hidden on a vertical fill)
@@ -373,7 +373,7 @@ local function CreateAbsorbBar(btnFrame, health)
         -- is what rotates them.
         health._cuiFillOpacity = (vs.healthBarOpacity or 100) / 100
         mod.RF_RefreshBarTints(health)
-        mod.RF_TexBgApply(btnFrame, skinData, health, vs)
+        mod.RF_TexBgApply(btnFrame, frameData, health, vs)
         -- Indexed, not ipairs: a nil entry must not end the walk early.
         local axisBars = { backfillBar, forwardBar, healAbsorbBar, healPredBar, reducedBar }
         for index = 1, 5 do
@@ -684,12 +684,12 @@ local function CreateAbsorbBar(btnFrame, health)
     backfillBar._missClip = missClip
     backfillBar._absorbMask = absorbMask
 
-    skinData.absorbBar = backfillBar
+    frameData.absorbBar = backfillBar
     -- First pass here, after every bar it anchors exists: a button built mid-session
     -- (Extra Frames) may get no restyle pass, and its heal bars would keep their
     -- creation anchors (horizontal, not inverted).
     ReanchorAbsorbToFill()
-    skinData.ReanchorAbsorbToFill = ReanchorAbsorbToFill
+    frameData.ReanchorAbsorbToFill = ReanchorAbsorbToFill
     return backfillBar
 end
 
@@ -798,9 +798,9 @@ end
 
 -- now: the caller's frame clock when it has one (the flush paints a batch on
 -- one read); nil = read it here.
-local function UpdateAbsorb(btnFrame, unitToken, nowTime)
-    local skinData = GetFFD(btnFrame)
-    local ab = skinData.absorbBar
+local function UpdateAbsorb(btnFrame, unitToken, now)
+    local frameData = GetFFD(btnFrame)
+    local ab = frameData.absorbBar
     if not ab then return end
     local fw = ab._forward
     local hp = ab._hpBar
@@ -809,8 +809,8 @@ local function UpdateAbsorb(btnFrame, unitToken, nowTime)
     if not hp then return end
     local RFShow, RFHide, PushRange = mod._RFShow, mod._RFHide, mod._RFPushRange
 
-    local cfg = skinData._isParty and mod._scaledPartyProxy
-        or (skinData._isExtra and mod._scaledExtraProxy)
+    local cfg = frameData._isParty and mod._scaledPartyProxy
+        or (frameData._isExtra and mod._scaledExtraProxy)
         or mod._scaledProfile
     -- The settings this function reads on every paint, re-derived only when the settings
     -- generation or this button's proxy moves (unset keys walk the whole proxy chain).
@@ -887,8 +887,8 @@ local function UpdateAbsorb(btnFrame, unitToken, nowTime)
         if healTopBar then RFHide(healTopBar) end
         -- Nothing here paints absorbs: release a button an absorb event armed,
         -- or the belt keeps re-marking it for the session.
-        if skinData._absActive then
-            skinData._absActive = false
+        if frameData._absActive then
+            frameData._absActive = false
             mod._abArmed[btnFrame] = nil
         end
         return
@@ -955,13 +955,13 @@ local function UpdateAbsorb(btnFrame, unitToken, nowTime)
     -- absorb, a health change alters nothing this function paints). Event
     -- branches arm it; a fresh PLAIN all-zero read here disarms; secret reads
     -- keep it armed (fail-open = today's always-paint behavior in combat).
-    ab._paintAt = nowTime or GetTime()
+    ab._paintAt = now or GetTime()
     if anySec then
-        if not skinData._absActive then mod._AbArm(btnFrame, unitToken, skinData) end
+        if not frameData._absActive then mod._AbArm(btnFrame, unitToken, frameData) end
     elseif (absorbAmt or 0) > 0 or (healAbsorbAmt or 0) > 0 or incomingHeals > 0 or isClamped == true then
-        if not skinData._absActive then mod._AbArm(btnFrame, unitToken, skinData) end
+        if not frameData._absActive then mod._AbArm(btnFrame, unitToken, frameData) end
     else
-        skinData._absActive = false
+        frameData._absActive = false
         mod._abArmed[btnFrame] = nil
     end
     if anySec then
@@ -1344,11 +1344,11 @@ local function UpdateAbsorb(btnFrame, unitToken, nowTime)
         -- UNIT_MAX_HEALTH_MODIFIERS_CHANGED (both dispatchers clear the stamp
         -- there), on occupant change (the assignment hook's full path) and on
         -- a full paint (UpdateButton clears it) -- never on an absorb tick.
-        local lossPct = skinData._rmhPct
+        local lossPct = frameData._rmhPct
         if lossPct == nil then
             lossPct = GetUnitTotalModifiedMaxHealthPercent and GetUnitTotalModifiedMaxHealthPercent(unitToken)
                 or 0
-            skinData._rmhPct = lossPct
+            frameData._rmhPct = lossPct
         end
         if not rmh._styleNone and lossPct > 0 then
             if rmh._rv ~= lossPct then

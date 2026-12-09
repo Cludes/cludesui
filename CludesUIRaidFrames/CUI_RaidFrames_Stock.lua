@@ -45,7 +45,7 @@ local CLASSIC_INNER = {
     left = { 0.282, 0.282, 0.282 },
     right = { 0.282, 0.275, 0.267 },
 }
--- Classic health/power divider: grey in the health bar's last row, black in
+-- Classic health/power divider: gray in the health bar's last row, black in
 -- the power bar's first.
 local DIV_GREY = { 0.329, 0.322, 0.314 }
 local DIV_BLACK = { 0.031, 0.016, 0.031 }
@@ -70,9 +70,9 @@ local function ColorSides(widget, cols)
     local Pix = CUI.PP or CUI.PanelPP
     local c = Pix and Pix.GetBorders(widget)
     if not c then return end
-    -- Drop the ring's single stored colour: every re-snap (its own first
+    -- Drop the ring's single stored color: every re-snap (its own first
     -- frames, each loading screen and UI-scale change) repaints all four
-    -- strips from it, which would flatten these per-side colours to black.
+    -- strips from it, which would flatten these per-side colors to black.
     c._bdColor = nil
     local top, bottom, left, right = cols.top, cols.bottom, cols.left, cols.right
     if c._top then c._top:SetVertexColor(top[1], top[2], top[3], 1) end
@@ -217,9 +217,9 @@ function mod.RF_StockTarget(stockStyle, on)
     texture:SetShown(on)
 end
 
--- The stock aggro rim in the stock threat colour; `status` nil hides it.
--- Memoised on the status. Blizzard Style takes 12.1's own two colours
--- (gaining / high threat); Classic the pre-10.0 status colours.
+-- The stock aggro rim in the stock threat color; `status` nil hides it.
+-- Memoised on the status. Blizzard Style takes 12.1's own two colors
+-- (gaining / high threat); Classic the pre-10.0 status colors.
 function mod.RF_StockAggro(stockStyle, status)
     if not stockStyle.stockHl then return end
     if stockStyle._stAgg == status then return end
@@ -232,7 +232,7 @@ function mod.RF_StockAggro(stockStyle, status)
     end
     if status then
         local red, green, blue
-        -- The stock party frame (the Party Frames kit's Flash) colours its
+        -- The stock party frame (the Party Frames kit's Flash) colors its
         -- aggro by threat status too.
         if (mod.RF_Classic() or stockStyle.kit) and GetThreatStatusColor then
             red, green, blue = GetThreatStatusColor(status)
@@ -253,9 +253,9 @@ function mod.RF_StockAggro(stockStyle, status)
     end
 end
 
--- State recolour under a stock style: the stock ring for the target, and the
+-- State recolor under a stock style: the stock ring for the target, and the
 -- CludesUI hover border (stock has no hover) drawn solid in the user's
--- hover colour on the stood-down border frame `bf`. Its exact size counts only
+-- hover color on the stood-down border frame `bf`. Its exact size counts only
 -- while it was set against Solid (the texture drawn here).
 local SOLID_S = { borderTexture = "solid" }
 function mod.RF_StockHighlight(stockStyle, bf, cfg, hover, target)
@@ -404,7 +404,7 @@ mod.RF_KITS = {
         auraRow = { x = 48, y = -29 },
     },
 }
--- The kit's target glow: the stock selection colour (not a user setting,
+-- The kit's target glow: the stock selection color (not a user setting,
 -- as the stock raid ring under Phase 1).
 local KIT_SEL_R, KIT_SEL_G, KIT_SEL_B = 1, 0.973, 0.678 -- #FFF8AD
 -- Defaults (user 2026-09-22): Frame Scale 120% (nil = this), and the gap
@@ -499,7 +499,7 @@ end
 -- Anchor To). Beside the frame the icons run along its top edge and the
 -- squares along its bottom edge; above it the icons run right from its
 -- left end and the squares left from its right end.
--- Fixed-slot indicators (per-spell cells that never compact: mixed-colour
+-- Fixed-slot indicators (per-spell cells that never compact: mixed-color
 -- squares) go end to end at the start of their run and the compacting run
 -- starts after them, so nothing shares a cell. Bars and effects keep the
 -- user's placement. A VIEW over the live indicator tables: each proxy reads
@@ -840,14 +840,14 @@ local function MakeBevel(barFrame, mask)
 end
 local function SeatBevel(sh, barFrame, hgt)
     if not sh then return end
-    local topY, bottom, ends =
+    local top, bottom, ends =
         math.max(2, math.floor(hgt * 0.2)),
         math.max(1, math.floor(hgt * 0.1)),
         math.max(2, math.floor(hgt * 0.15))
     sh[1]:ClearAllPoints()
     sh[1]:SetPoint("TOPLEFT", barFrame, "TOPLEFT", 0, 0)
     sh[1]:SetPoint("TOPRIGHT", barFrame, "TOPRIGHT", 0, 0)
-    sh[1]:SetHeight(topY)
+    sh[1]:SetHeight(top)
     sh[2]:ClearAllPoints()
     sh[2]:SetPoint("BOTTOMLEFT", barFrame, "BOTTOMLEFT", 0, 0)
     sh[2]:SetPoint("BOTTOMRIGHT", barFrame, "BOTTOMRIGHT", 0, 0)
@@ -1143,7 +1143,7 @@ function mod.RF_KitPreviewPortrait(frame, classToken, isPlayer, offline)
 end
 
 -- Hover and target: the art-tracing glow (stock has neither), hover in the
--- user's hover colour, target in the stock selection colour; target draws
+-- user's hover color, target in the stock selection color; target draws
 -- over hover. The stood-down border frame stays clear.
 function mod.RF_KitHighlight(stockStyle, bf, cfg, hover, target)
     local hov, sel = stockStyle._kitHov, stockStyle._kitSel

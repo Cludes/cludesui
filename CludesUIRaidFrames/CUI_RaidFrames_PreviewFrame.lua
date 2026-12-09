@@ -603,8 +603,8 @@ local function CreatePreviewFrame(index, party)
     frame._combatIcon = combatIcon
 
     -- Helper: create a preview aura icon with texture, cooldown, border
-    local function MakePreviewAuraIcon(hostFrame, level, sz)
-        local di = CreateFrame("Frame", nil, hostFrame)
+    local function MakePreviewAuraIcon(parent, level, sz)
+        local di = CreateFrame("Frame", nil, parent)
         di:SetFrameLevel(level)
         di:SetSize(sz, sz)
         di:Hide()

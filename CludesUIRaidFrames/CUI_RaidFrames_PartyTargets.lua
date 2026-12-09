@@ -51,8 +51,8 @@ Inner.dbSetters[#Inner.dbSetters + 1] = function(val) saved = val end
 -- Fill Color and Background.
 -- Updates: a party member's target has no unit events, so one hidden 0.5 s
 -- ticker reads the values while such a frame shows, and re-checks a mob's
--- tap and reaction (its colour); your own target is evented. Names and
--- colours otherwise repaint on target changes, unit re-assignments, roster
+-- tap and reaction (its color); your own target is evented. Names and
+-- colors otherwise repaint on target changes, unit re-assignments, roster
 -- edges and settings pushes only.
 -------------------------------------------------------------------------------
 mod._partyTargetFrames = mod._partyTargetFrames or {}
@@ -63,7 +63,7 @@ mod._ptInclDesired = false
 do
     local CUI = mod.CludesUI
     -- Layout state (the last applied size, side, gaps and offsets: the layout's delta gate and the
-    -- reserve's source), the colour settings the paint reads (cached by the restyle), the listeners,
+    -- reserve's source), the color settings the paint reads (cached by the restyle), the listeners,
     -- and the owner bookkeeping: owner token -> "<token>target", header button -> its target frame.
     local PartyTgt = {
         tgtOf = {},
@@ -125,8 +125,8 @@ do
         return changed
     end
 
-    -- Class colour for players and party AI (the custom one where a restricted token still allows it),
-    -- grey for a tapped mob, the reaction colour for other NPCs. Returns ok, r, g, b; r/g/b may be
+    -- Class color for players and party AI (the custom one where a restricted token still allows it),
+    -- gray for a tapped mob, the reaction color for other NPCs. Returns ok, r, g, b; r/g/b may be
     -- SECRET on the restricted path: only ever handed to a setter, never compared. A mob's tap and
     -- reaction (neither secret) are kept on frame, for the ticker's re-check.
     local function PT_ClassRGB(unit, widget)
@@ -161,11 +161,11 @@ do
         if c and c.GetRGB then health:SetStatusBarColor(c:GetRGB()) end
     end
 
-    -- Identity paint: name, fill and background colours, and the value, which jumps (a new unit). Runs
-    -- on target, unit and settings edges only. Names and colours can be secret: setters only.
+    -- Identity paint: name, fill and background colors, and the value, which jumps (a new unit). Runs
+    -- on target, unit and settings edges only. Names and colors can be secret: setters only.
     local function PT_Paint(widget)
         local u = widget._ptUnit
-        -- Set again below only for a mob whose colour reads its tap and reaction.
+        -- Set again below only for a mob whose color reads its tap and reaction.
         widget._ptNpc = nil
         if not (u and UnitExists(u)) then return end
         widget._nameText:SetText(UnitName(u))
@@ -213,7 +213,7 @@ do
         if PartyTgt.mode == "classic" then PT_PaintClassic(health, unit) end
     end
 
-    -- Every target frame on screen, in full (settings pushes: a restyle, Dark Mode and class colours
+    -- Every target frame on screen, in full (settings pushes: a restyle, Dark Mode and class colors
     -- through ERF:UpdateAllFrames, roster edges). Nothing while off.
     mod._PT_RepaintVisible = function()
         if not mod._ptEnabled then return end
@@ -283,7 +283,7 @@ do
     end
 
     -- The ticker (hidden while idle): every 0.5 s, the values of the polled frames on screen. A mob's
-    -- colour follows its tap and reaction, which raise no events on these units: a change repaints.
+    -- color follows its tap and reaction, which raise no events on these units: a change repaints.
     local function PT_Tick(_, elapsed)
         local acc = PartyTgt.acc + elapsed
         if acc < 0.5 then
@@ -573,8 +573,8 @@ do
         if reserve then PT_ReportReserve() end
     end
 
-    -- The target frames' own style inputs after the shared ones: Fill Color and its custom colour,
-    -- Background (class or custom colour, darkness) and Smooth Bars.
+    -- The target frames' own style inputs after the shared ones: Fill Color and its custom color,
+    -- Background (class or custom color, darkness) and Smooth Bars.
     local function PT_FpExtra(tbl)
         local p, num = saved.profile, mod._PF.STYLE_N
         local fc = p.partyTargetCustomFillColor or PartyTgt.DEF_FILL
@@ -600,7 +600,7 @@ do
         )
         if filePath then mod.RF_TexBgWatch() end
     end
-    -- A colour push (ns.RF_TexBgRecheck): Dark Mode Fill can cross 100 with no restyle.
+    -- A color push (ns.RF_TexBgRecheck): Dark Mode Fill can cross 100 with no restyle.
     -- ERF:UpdateAllFrames repaints the frames on screen right after.
     mod._PT_TexBgRecheck = function()
         if not mod._ptEnabled then return end
@@ -610,9 +610,9 @@ do
     end
 
     -- Texture, name font and border from the party settings (the stock edge under a stock style), and
-    -- the colour settings the paint reads, fingerprinted together: a reload or setting that changed
+    -- the color settings the paint reads, fingerprinted together: a reload or setting that changed
     -- none of them touches nothing; one that did repaints the frames on screen, restyling them only
-    -- when a shared input changed (a colour setting alone re-reads the colours). A change made while
+    -- when a shared input changed (a color setting alone re-reads the colors). A change made while
     -- off lands on the enable edge. Combat-legal: nothing here touches the secure buttons.
     mod._PT_Restyle = function()
         if not mod._ptEnabled then return end
@@ -898,7 +898,7 @@ do
     end
 
     -- Options preview: a made-up target beside each party preview frame while Party Targets is on, on
-    -- the real frames' visuals and with their size, side, offsets and colours. Plain frames, built the
+    -- the real frames' visuals and with their size, side, offsets and colors. Plain frames, built the
     -- first time a preview shows them; ns.PT_PreviewSpec measures them and the room they need.
     PartyTgt.pv, PartyTgt.pvSpec = {}, {}
     PartyTgt.PV = {
@@ -926,7 +926,7 @@ do
         end
         tbl.w, tbl.h, tbl.x, tbl.y, tbl.gap, tbl.off, tbl.side, tbl.across, tbl.pw, tbl.ph =
             wid, hgt, posX, posY, gap, off, side, across, pw, ph
-        -- The frame's box from its party frame's centre.
+        -- The frame's box from its party frame's center.
         local l, b
         if side == "left" then
             l, b = posX - off - pw / 2 - wid, posY - hgt / 2
@@ -950,11 +950,11 @@ do
 
     -- Preview target i at the spec's size: styled from the party settings, painted from the view s
     -- (made-up mobs: Class Color reads their reaction).
-    local function PT_PvFrame(i, hostFrame, cfg, specInfo)
+    local function PT_PvFrame(i, parent, cfg, specInfo)
         local FB = mod._FB
         local frame = PartyTgt.pv[i]
         if not frame then
-            frame = CreateFrame("Frame", nil, hostFrame)
+            frame = CreateFrame("Frame", nil, parent)
             FB.BuildVisuals(frame)
             FB.src[frame] = PT_Proxy
             local name = frame._nameText
@@ -963,10 +963,10 @@ do
             name:SetJustifyV("MIDDLE")
             name:SetTextColor(1, 1, 1, 1)
             PartyTgt.pv[i] = frame
-        elseif frame:GetParent() ~= hostFrame then
-            frame:SetParent(hostFrame)
+        elseif frame:GetParent() ~= parent then
+            frame:SetParent(parent)
         end
-        frame:SetFrameStrata(hostFrame == UIParent and "HIGH" or hostFrame:GetFrameStrata())
+        frame:SetFrameStrata(parent == UIParent and "HIGH" or parent:GetFrameStrata())
         local wid, hgt = specInfo.w, specInfo.h
         frame:SetSize(wid, hgt)
         FB.SizeVisuals(frame, wid, hgt)
@@ -1026,7 +1026,7 @@ do
 
     -- The preview targets beside the party preview frames on screen, parented to parent (skip: your
     -- own frame's index, without Include Own Target), or none without a spec.
-    function mod.PT_ShowPreview(specInfo, s, hostFrame, skip)
+    function mod.PT_ShowPreview(specInfo, s, parent, skip)
         local num = 0
         if specInfo then
             for i = 1, 5 do
@@ -1034,7 +1034,7 @@ do
                 if o and o:IsShown() and i ~= skip then
                     num = num + 1
                     PT_Place(
-                        PT_PvFrame(num, hostFrame, s, specInfo),
+                        PT_PvFrame(num, parent, s, specInfo),
                         o,
                         specInfo.side,
                         specInfo.off,

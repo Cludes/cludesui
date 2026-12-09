@@ -474,14 +474,14 @@ mod.ReloadPartyFrames = function(skipButtons)
     local texPath = ResolveHealthTexture()
 
     for _, button in ipairs(skipButtons and mod._emptyList or mod._partyAllButtons) do
-        local skinData = GetFFD(button)
-        if not skinData.styled then
+        local frameData = GetFFD(button)
+        if not frameData.styled then
             -- _isParty BEFORE StyleButton: the container setup inside it
             -- resolves the style key and settings proxy from this flag, and
             -- the dispel slots BIND that key permanently. Styling first
             -- registered party dispel slots under the RAID key -- party
             -- dispel mode/icons/colors never applied (8.8.3 field reports).
-            skinData._isParty = true
+            frameData._isParty = true
             mod._StyleButtonSecure(button)
             StyleButton(button)
         end
@@ -491,148 +491,148 @@ mod.ReloadPartyFrames = function(skipButtons)
 
         -- Party portrait (CUI_RaidFrames_Portrait.lua; the kit keeps its own):
         -- ahead of the bar layout below, which hangs the bars off its area.
-        if not skinData.kit then
+        if not frameData.kit then
             local pu = button:GetAttribute("unit")
-            mod.RF_PtApply(button, skinData, pp, bw, bh, pu and UnitExists(pu) and pu or nil)
+            mod.RF_PtApply(button, frameData, pp, bw, bh, pu and UnitExists(pu) and pu or nil)
         end
 
         -- Health bar height/anchor + Top Name Bar (reads party-resolved `raw`).
         -- The Party Frames kit owns its bar rects (its pass runs below, after
         -- the texture swaps, so its masks seat on the new fills).
-        if not skinData.kit then
+        if not frameData.kit then
             LayoutTopNameBar(
                 raw,
                 bh,
                 powerH,
-                skinData.health,
-                skinData.topNameBar,
-                skinData.topNameBarBg,
-                skinData.topNameBarText,
-                skinData.power
+                frameData.health,
+                frameData.topNameBar,
+                frameData.topNameBarBg,
+                frameData.topNameBarText,
+                frameData.power
             )
         end
-        if skinData.health then
-            skinData.health:SetStatusBarTexture(texPath)
-            skinData.health:GetStatusBarTexture():SetHorizTile(false)
-            if skinData.ReanchorAbsorbToFill then skinData.ReanchorAbsorbToFill() end
+        if frameData.health then
+            frameData.health:SetStatusBarTexture(texPath)
+            frameData.health:GetStatusBarTexture():SetHorizTile(false)
+            if frameData.ReanchorAbsorbToFill then frameData.ReanchorAbsorbToFill() end
         end
 
         -- Background: through its stamped owner (dark-mode aware), AFTER the
         -- fill texture swap (see the raid loop).
-        if skinData.bg then
-            skinData._bgSt, skinData._bgA = nil, nil
+        if frameData.bg then
+            frameData._bgSt, frameData._bgA = nil, nil
             local u = button:GetAttribute("unit")
-            if u and UnitExists(u) then mod._ApplyHealthBg(skinData, skinData.health, raw, u) end
+            if u and UnitExists(u) then mod._ApplyHealthBg(frameData, frameData.health, raw, u) end
         end
 
         -- Power bar (always hide here; UpdateButton handles per-role show). This is a
         -- second writer of health height alongside UpdateButton's own cached transition
         -- (LayoutTopNameBar above sized health assuming power reserved), so drop the
         -- cache or UpdateAllButtons below sees applied == computed and never corrects it.
-        if skinData.kit then
+        if frameData.kit then
             -- Party Frames kit: the mana bar always shows in the art's track
             -- (no role gate, no height); then the kit pass itself.
-            if skinData.power then
-                skinData.power:SetStatusBarTexture(texPath)
-                skinData.power:GetStatusBarTexture():SetHorizTile(false)
+            if frameData.power then
+                frameData.power:SetStatusBarTexture(texPath)
+                frameData.power:GetStatusBarTexture():SetHorizTile(false)
             end
             local u = button:GetAttribute("unit")
-            mod.RF_ApplyPartyKit(button, skinData, pp, u and UnitExists(u) and u or nil)
+            mod.RF_ApplyPartyKit(button, frameData, pp, u and UnitExists(u) and u or nil)
         else
-            skinData._appliedHidePower = nil
-            if skinData.power then
-                skinData.power:Hide()
+            frameData._appliedHidePower = nil
+            if frameData.power then
+                frameData.power:Hide()
                 if powerH > 0 then
-                    skinData.power:SetHeight(powerH)
-                    skinData.power:SetStatusBarTexture(texPath)
-                    skinData.power:GetStatusBarTexture():SetHorizTile(false)
+                    frameData.power:SetHeight(powerH)
+                    frameData.power:SetStatusBarTexture(texPath)
+                    frameData.power:GetStatusBarTexture():SetHorizTile(false)
                 end
             end
         end
-        if skinData.powerBg then
-            skinData.powerBg:SetColorTexture(
+        if frameData.powerBg then
+            frameData.powerBg:SetColorTexture(
                 (raw.powerBgColor or {}).r or 0,
                 (raw.powerBgColor or {}).g or 0,
                 (raw.powerBgColor or {}).b or 0,
                 (raw.powerBgDarkness or 70) / 100
             )
-            skinData._pwBgTintType = nil
+            frameData._pwBgTintType = nil
         end
-        if skinData.UpdatePowerBorder then skinData.UpdatePowerBorder(true) end
+        if frameData.UpdatePowerBorder then frameData.UpdatePowerBorder(true) end
 
         -- The texts: Power Text hidden with the bar above (not under the kit, whose
         -- mana bar stays shown) until _UpdateAllPartyButtons below shows it again; every
         -- text restyled and re-anchored, the name on the party bar width (the kit's is
         -- its own).
-        if skinData.AnchorTexts then
-            if not skinData.kit then mod.RF_TextPowerHide(skinData) end
-            skinData.AnchorTexts()
-            mod.RF_TextNameWidth(skinData, barW)
+        if frameData.AnchorTexts then
+            if not frameData.kit then mod.RF_TextPowerHide(frameData) end
+            frameData.AnchorTexts()
+            mod.RF_TextNameWidth(frameData, barW)
         end
 
         -- Status text
-        if skinData.statusText then
+        if frameData.statusText then
             local stc = raw.statusTextColor or { r = 1, g = 1, b = 1 }
-            ApplyFont(skinData.statusText, pp.statusTextSize or 14)
-            skinData.statusText:SetTextColor(stc.r, stc.g, stc.b)
-            if skinData.AnchorStatusText then skinData.AnchorStatusText() end
+            ApplyFont(frameData.statusText, pp.statusTextSize or 14)
+            frameData.statusText:SetTextColor(stc.r, stc.g, stc.b)
+            if frameData.AnchorStatusText then frameData.AnchorStatusText() end
         end
 
         -- Role icon
-        if skinData.roleIcon then
+        if frameData.roleIcon then
             local riSz = PixelSnap(pp.roleIconSize or 14)
-            skinData.roleIcon:SetSize(riSz, riSz)
-            if skinData.AnchorRoleIcon then skinData.AnchorRoleIcon() end
+            frameData.roleIcon:SetSize(riSz, riSz)
+            if frameData.AnchorRoleIcon then frameData.AnchorRoleIcon() end
         end
 
         -- Leader icon
-        if skinData.leaderIcon then
+        if frameData.leaderIcon then
             local liSz = PixelSnap(pp.leaderIconSize or 14)
-            skinData.leaderIcon:SetSize(liSz, liSz)
-            if skinData.kitG then
-                mod.RF_KitLeader(skinData, pp)
+            frameData.leaderIcon:SetSize(liSz, liSz)
+            if frameData.kitG then
+                mod.RF_KitLeader(frameData, pp)
             else
-                skinData.leaderIcon:ClearAllPoints()
+                frameData.leaderIcon:ClearAllPoints()
                 local liPos = (raw.leaderIconPosition or "top"):upper()
-                skinData.leaderIcon:SetPoint(
+                frameData.leaderIcon:SetPoint(
                     liPos,
-                    mod.RF_AnchorHost(skinData.health, pp),
+                    mod.RF_AnchorHost(frameData.health, pp),
                     liPos,
                     pp.leaderIconOffsetX or 0,
                     pp.leaderIconOffsetY or 0
                 )
             end
             -- Re-assert the host's strata/level above the border
-            if skinData.leaderHost then mod.ApplyLeaderStrata(skinData.leaderHost) end
+            if frameData.leaderHost then mod.ApplyLeaderStrata(frameData.leaderHost) end
         end
 
         -- Raid marker
-        if skinData.raidMarker then
+        if frameData.raidMarker then
             local rmSz = PixelSnap(pp.raidMarkerSize or 16)
-            skinData.raidMarker:SetSize(rmSz, rmSz)
-            if skinData.AnchorRaidMarker then skinData.AnchorRaidMarker() end
+            frameData.raidMarker:SetSize(rmSz, rmSz)
+            if frameData.AnchorRaidMarker then frameData.AnchorRaidMarker() end
         end
 
         -- Ready check / summon
-        if skinData.readyCheck then
+        if frameData.readyCheck then
             local rcSz = PixelSnap(pp.readyCheckSize or 20)
-            skinData.readyCheck:SetSize(rcSz, rcSz)
-            if skinData.AnchorReadyCheck then skinData.AnchorReadyCheck() end
+            frameData.readyCheck:SetSize(rcSz, rcSz)
+            if frameData.AnchorReadyCheck then frameData.AnchorReadyCheck() end
         end
 
         -- Combat icon
-        if skinData.combatIcon then
+        if frameData.combatIcon then
             local cciSz = PixelSnap(pp.combatIndicatorSize or 16)
-            skinData.combatIcon:SetSize(cciSz, cciSz)
-            if skinData.AnchorCombatIcon then skinData.AnchorCombatIcon() end
+            frameData.combatIcon:SetSize(cciSz, cciSz)
+            if frameData.AnchorCombatIcon then frameData.AnchorCombatIcon() end
         end
 
         -- Ping marker
-        if skinData.pingFrame then mod._RFAnchorPing(skinData) end
-        if mod.RF_FvMissingAnchor then mod.RF_FvMissingAnchor(button, skinData) end
+        if frameData.pingFrame then mod._RFAnchorPing(frameData) end
+        if mod.RF_FvMissingAnchor then mod.RF_FvMissingAnchor(button, frameData) end
 
         -- Border
-        if skinData.UpdateBorder then skinData.UpdateBorder() end
+        if frameData.UpdateBorder then frameData.UpdateBorder() end
     end
 
     -- Restore db.profile to raid values (via `swapped`, so a nil raid value

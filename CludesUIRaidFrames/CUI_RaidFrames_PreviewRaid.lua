@@ -98,7 +98,7 @@ end
 -- Where a preview window sits (not draggable, nothing saved): beside the
 -- options panel, level with the top of its settings, on the right when it
 -- fits on screen, else on the left, else over the sidebar's foot as a last
--- resort. Screen centre without the panel.
+-- resort. Screen center without the panel.
 function mod.RF_DockPreviewWindow(oc)
     oc:ClearAllPoints()
     local scrollFrame = CUI._scrollFrame
@@ -114,11 +114,11 @@ function mod.RF_DockPreviewWindow(oc)
     local scale = scrollFrame:GetEffectiveScale() / UIParent:GetEffectiveScale()
     local wid = oc:GetWidth() or 0
     local rightX = (right + 34) * scale -- clear of the panel's right border
-    local leftX = (left - 310) * scale -- clear of the sidebar's left border
+    local originX = (left - 310) * scale -- clear of the sidebar's left border
     if rightX + wid <= UIParent:GetWidth() then
         oc:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", rightX, t * scale)
-    elseif leftX - wid >= 0 then
-        oc:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", leftX, t * scale)
+    elseif originX - wid >= 0 then
+        oc:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", originX, t * scale)
     else
         oc:SetPoint("BOTTOMRIGHT", scrollFrame, "BOTTOMLEFT", 0, 0)
     end

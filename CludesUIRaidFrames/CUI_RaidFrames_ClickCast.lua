@@ -340,8 +340,8 @@ end
 -- Forever). A spec-less character answers id 0 there; that is "no spec".
 local function CurrentSpecID()
     local position = C_SpecializationInfo.GetSpecialization()
-    local ident = position and (C_SpecializationInfo.GetSpecializationInfo(position))
-    return (ident and ident ~= 0) and ident or nil
+    local specID = position and (C_SpecializationInfo.GetSpecializationInfo(position))
+    return (specID and specID ~= 0) and specID or nil
 end
 local function GetCurrentSpecName()
     if not CurrentSpecID() then return "No Spec" end
@@ -446,14 +446,14 @@ for _, spellRec in ipairs(DISPEL_SPELLS) do
     end
 end
 
-local function IsSpellIDKnown(ident)
-    if type(ident) ~= "number" or ident <= 0 or PET_SPELL_IDS[ident] then return true end
+local function IsSpellIDKnown(spellID)
+    if type(spellID) ~= "number" or spellID <= 0 or PET_SPELL_IDS[spellID] then return true end
     local spellBank = Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player
     if not (C_SpellBook.IsSpellInSpellBook and spellBank) then return true end
-    if C_SpellBook.IsSpellInSpellBook(ident, spellBank, true) then return true end
+    if C_SpellBook.IsSpellInSpellBook(spellID, spellBank, true) then return true end
     -- The saved id may be an override of a base spell the book lists instead.
-    local baseId = C_Spell.GetBaseSpell and C_Spell.GetBaseSpell(ident)
-    if type(baseId) == "number" and baseId > 0 and baseId ~= ident then
+    local baseId = C_Spell.GetBaseSpell and C_Spell.GetBaseSpell(spellID)
+    if type(baseId) == "number" and baseId > 0 and baseId ~= spellID then
         return C_SpellBook.IsSpellInSpellBook(baseId, spellBank, true) and true or false
     end
     return false
@@ -832,10 +832,10 @@ local MOUNT_GUARD = ",nomounted,noflying"
 -- casting the override name directly fails without it. Works for existing and new
 -- bindings with no DB rewrite; the binding still DISPLAYS the name the user picked.
 local function ResolveCastSpellName(bindRec)
-    local ident = bindRec.spellID
-    if type(ident) == "number" and ident > 0 and C_Spell and C_Spell.GetBaseSpell then
-        local baseId = C_Spell.GetBaseSpell(ident)
-        if type(baseId) == "number" and baseId > 0 and baseId ~= ident then
+    local spellID = bindRec.spellID
+    if type(spellID) == "number" and spellID > 0 and C_Spell and C_Spell.GetBaseSpell then
+        local baseId = C_Spell.GetBaseSpell(spellID)
+        if type(baseId) == "number" and baseId > 0 and baseId ~= spellID then
             local num = C_Spell.GetSpellName and C_Spell.GetSpellName(baseId)
             if num then return num end
         end
@@ -844,10 +844,10 @@ local function ResolveCastSpellName(bindRec)
 end
 
 local function ResolveHarmfulSpellName(bindRec)
-    local ident = bindRec.harmfulSpellID
-    if type(ident) == "number" and ident > 0 and C_Spell and C_Spell.GetBaseSpell then
-        local baseId = C_Spell.GetBaseSpell(ident)
-        if type(baseId) == "number" and baseId > 0 and baseId ~= ident then
+    local spellID = bindRec.harmfulSpellID
+    if type(spellID) == "number" and spellID > 0 and C_Spell and C_Spell.GetBaseSpell then
+        local baseId = C_Spell.GetBaseSpell(spellID)
+        if type(baseId) == "number" and baseId > 0 and baseId ~= spellID then
             local label = C_Spell.GetSpellName and C_Spell.GetSpellName(baseId)
             if label then return label end
         end
@@ -867,22 +867,22 @@ local RANKS = CludesUI.IS_FOREVER == true
 local rankProxies = {}
 local function PinnedRankID(bindRec, harmful)
     if not RANKS then return nil end
-    local ident
+    local spellID
     if harmful then
-        ident = bindRec.harmfulRankPinned and bindRec.harmfulSpellID
+        spellID = bindRec.harmfulRankPinned and bindRec.harmfulSpellID
     else
-        ident = bindRec.rankPinned and bindRec.spellID
+        spellID = bindRec.rankPinned and bindRec.spellID
     end
-    if type(ident) == "number" and ident > 0 then return ident end
+    if type(spellID) == "number" and spellID > 0 then return spellID end
     return nil
 end
 
 -- The proxy's global name is deterministic, so a macro can name it before the
 -- button exists. Built out of combat only; every caller writes secure
 -- attributes, which are out-of-combat writes themselves.
-local function RankProxyName(ident)
-    local label = "CUIClickCastRank" .. ident
-    if not rankProxies[ident] and not InCombatLockdown() then
+local function RankProxyName(spellID)
+    local label = "CUIClickCastRank" .. spellID
+    if not rankProxies[spellID] and not InCombatLockdown() then
         local p = CreateFrame("Button", label, UIParent, "SecureActionButtonTemplate")
         p:SetSize(1, 1)
         p:SetAlpha(0)
@@ -892,11 +892,11 @@ local function RankProxyName(ident)
         for i = 1, 5 do
             p:SetAttribute("type" .. i, "spell")
         end
-        p:SetAttribute("spell", ident)
+        p:SetAttribute("spell", spellID)
         p:SetAttribute("unit", "mouseover")
         -- Act on the up-click the /click delivers, whatever the cast-on-key-down setting.
         p:SetAttribute("useOnKeyDown", false)
-        rankProxies[ident] = p
+        rankProxies[spellID] = p
     end
     return label
 end
@@ -905,8 +905,8 @@ end
 -- the bracketed condition string condStr: /cast by name, or /click to the
 -- rank proxy while that half is pinned to a rank. Nil when there is no spell.
 local function SpellCastLine(bindRec, condStr, harmful)
-    local ident = PinnedRankID(bindRec, harmful)
-    if ident then return "/click " .. condStr .. " " .. RankProxyName(ident) end
+    local spellID = PinnedRankID(bindRec, harmful)
+    if spellID then return "/click " .. condStr .. " " .. RankProxyName(spellID) end
     local label
     if harmful then
         label = ResolveHarmfulSpellName(bindRec)
@@ -920,26 +920,26 @@ end
 -- The rank a pinned WoW Forever binding casts ("Rank 2"), for display; nil for
 -- every other binding and while the spell's text is not loaded.
 function mod.CC_GetBindingRankText(bind)
-    local ident = bind and bind.type == "spell" and PinnedRankID(bind)
-    if not ident then return nil end
-    local sub = C_Spell.GetSpellSubtext and C_Spell.GetSpellSubtext(ident)
+    local spellID = bind and bind.type == "spell" and PinnedRankID(bind)
+    if not spellID then return nil end
+    local sub = C_Spell.GetSpellSubtext and C_Spell.GetSpellSubtext(spellID)
     if sub and sub ~= "" then return sub end
     return nil
 end
 
 -- The "already bound" key of a spell picker entry or binding: a pinned WoW
 -- Forever rank dims only its own rank, anything else its name.
-function mod.CC_SpellBoundKey(ident, label, pinned)
-    if RANKS and pinned and ident then return "#" .. ident end
+function mod.CC_SpellBoundKey(spellID, label, pinned)
+    if RANKS and pinned and spellID then return "#" .. spellID end
     return label
 end
 
 -- True when a picker entry is already bound: by its own key, or (WoW Forever)
 -- by a binding pinned to exactly this rank -- bindings are account-wide, so
 -- another character's lower rank can be this one's top rank.
-function mod.CC_IsSpellBound(set, ident, label, lowRank)
-    return set[mod.CC_SpellBoundKey(ident, label, lowRank)]
-        or (RANKS and ident and set["#" .. ident])
+function mod.CC_IsSpellBound(set, spellID, label, lowRank)
+    return set[mod.CC_SpellBoundKey(spellID, label, lowRank)]
+        or (RANKS and spellID and set["#" .. spellID])
         or false
 end
 
@@ -947,13 +947,13 @@ end
 -- carries no rank (the caller keeps its own tooltip, if any).
 function mod.CC_RankTip(ownerFrame, entry)
     if not (entry and (entry.lowRank or entry.ranked)) then return false end
-    local textValue
+    local text
     if entry.lowRank then
-        textValue = entry.rankText and (entry.name .. " (" .. entry.rankText .. ")") or entry.name
+        text = entry.rankText and (entry.name .. " (" .. entry.rankText .. ")") or entry.name
     else
-        textValue = entry.name .. "\n" .. CludesUI.L("Always casts your highest rank.")
+        text = entry.name .. "\n" .. CludesUI.L("Always casts your highest rank.")
     end
-    CludesUI.ShowWidgetTooltip(ownerFrame, textValue)
+    CludesUI.ShowWidgetTooltip(ownerFrame, text)
     return true
 end
 
@@ -1251,12 +1251,12 @@ end
 -- lookup. Wiped at every apply, so texts an edit retired do not pile up.
 local clearMemo = {}
 
-local function AddTargetingClears(textValue)
-    if not textValue or not ClearTargetingOn() then return textValue end
-    local hit = clearMemo[textValue]
+local function AddTargetingClears(text)
+    if not text or not ClearTargetingOn() then return text end
+    local hit = clearMemo[text]
     if hit then return hit end
     local out, seen = {}, {}
-    for line in (textValue .. "\n"):gmatch("([^\n]*)\n") do
+    for line in (text .. "\n"):gmatch("([^\n]*)\n") do
         local cond = line:match("^/cast%s+(%b[])")
             or line:match("^/use%s+(%b[])")
             or line:match("^/click%s+(%b[])")
@@ -1269,7 +1269,7 @@ local function AddTargetingClears(textValue)
         out[#out + 1] = line
     end
     local outcome = table.concat(out, "\n")
-    clearMemo[textValue] = outcome
+    clearMemo[text] = outcome
     return outcome
 end
 
@@ -1280,10 +1280,10 @@ end
 -- conditional for one leading /stopmacro, which runs the same.
 local MACRO_MAX = 255
 local GUARD_STOP = "/stopmacro [mounted][flying]\n"
-local function TrimMacro(textValue, hover)
-    if not textValue or #textValue <= MACRO_MAX then return textValue end
+local function TrimMacro(text, hover)
+    if not text or #text <= MACRO_MAX then return text end
     if hover then
-        local macroBody = textValue:gsub("/stopmacro %[mounted%]%[flying%]\n", "")
+        local macroBody = text:gsub("/stopmacro %[mounted%]%[flying%]\n", "")
         macroBody = macroBody:gsub(",nomounted,noflying%]", "]")
         local compact = GUARD_STOP .. macroBody
         if #compact <= MACRO_MAX then return compact end
@@ -1325,16 +1325,16 @@ local function BuildMacroText(bindRec)
     -- The richest form that fits: clears on every line, then on the action
     -- only, then none, then without the combat rez item.
     local rezText = table.concat(rez, "\n")
-    local textValue = TrimMacro(Join(AddTargetingClears(rezText), cleared), hover)
+    local text = TrimMacro(Join(AddTargetingClears(rezText), cleared), hover)
         or TrimMacro(Join(rezText, cleared), hover)
         or TrimMacro(Join(rezText, plain), hover)
-    if not textValue and rezItemID then
+    if not text and rezItemID then
         local spellList = BuildRezLines(bindRec, guardCond, false, true)
         if spellList and #spellList > 0 then
-            textValue = TrimMacro(Join(table.concat(spellList, "\n"), plain), hover)
+            text = TrimMacro(Join(table.concat(spellList, "\n"), plain), hover)
         end
     end
-    return textValue or base
+    return text or base
 end
 
 function mod.CC_GetBindingIcon(bind)
@@ -2007,9 +2007,9 @@ local regDrift = false
 -- CC_ApplyBindings -- where every settings write ends -- refreshes it in place.
 local burst = {}
 burst.Get = function()
-    local nowTime = GetTime()
-    if burst.at ~= nowTime then
-        burst.at = nowTime
+    local now = GetTime()
+    if burst.at ~= now then
+        burst.at = now
         burst.list = ActiveBindingList()
     end
     return burst.list
@@ -3188,7 +3188,7 @@ end
 
 -- Ends a picker refill of n cells over rows rows: hides the unused cells and
 -- divider lines, then replays the focused cell's OnEnter.
-local function CC_PickerFinish(childFrame, num, rowList)
+local function CC_PickerFinish(childFrame, num, rows)
     local cells = childFrame._cells
     if cells then
         for i = num + 1, #cells do
@@ -3197,7 +3197,7 @@ local function CC_PickerFinish(childFrame, num, rowList)
     end
     local divs = childFrame._divs
     if divs then
-        for r = max(rowList, 1), #divs do
+        for r = max(rows, 1), #divs do
             divs[r]:Hide()
         end
     end
@@ -3209,7 +3209,7 @@ end
 --  Layout: Left sidebar (Global) | Center (Options + Per-Binding) | Right sidebar (Spec)
 --  Sidebars are 1:1 replica of Buff Manager tile style.
 -------------------------------------------------------------------------------
-function mod.CC_BuildPage(page, hostFrame, yOffset)
+function mod.CC_BuildPage(page, parent, yOffset)
     local W = CludesUI.Widgets
     local Pix = CludesUI.PanelPP
     local saved = mod.db
@@ -3273,10 +3273,10 @@ function mod.CC_BuildPage(page, hostFrame, yOffset)
     local globalH = floor((visibleH - COL_GAP) * 0.5)
 
     -- The page in the options panel's card style. CC.Button: a square
-    -- button, dark with an accent outline and accent text (primary) or a grey
+    -- button, dark with an accent outline and accent text (primary) or a gray
     -- outline (secondary), a faint wash on hover. CC.Sidebar: a sidebar as a
     -- card with a heading band (title left, binding count right). CC.Card:
-    -- a card behind a centre section, from its heading down to bottomY.
+    -- a card behind a center section, from its heading down to bottomY.
     local CC = {}
     function CC.Button(btn, backdrop, labelFS, primary)
         local red, green, blue = 1, 1, 1
@@ -3331,10 +3331,10 @@ function mod.CC_BuildPage(page, hostFrame, yOffset)
         num:SetPoint("RIGHT", outer, "TOPRIGHT", -14, -19)
         num:SetText(tostring(total))
     end
-    function CC.Card(host, posX, topY, wid, bottomY)
+    function CC.Card(host, posX, top, wid, bottomY)
         local macroBody = Edge(host, "BACKGROUND", 0.025)
-        macroBody:SetPoint("TOPLEFT", host, "TOPLEFT", posX, topY)
-        macroBody:SetSize(wid, topY - bottomY)
+        macroBody:SetPoint("TOPLEFT", host, "TOPLEFT", posX, top)
+        macroBody:SetSize(wid, top - bottomY)
         local band = Edge(host, "BACKGROUND", 0.035)
         band:SetPoint("TOPLEFT", macroBody, "TOPLEFT")
         band:SetPoint("TOPRIGHT", macroBody, "TOPRIGHT")
@@ -3387,7 +3387,7 @@ function mod.CC_BuildPage(page, hostFrame, yOffset)
         hgt,
         icon,
         dimmed,
-        textValue,
+        text,
         lblSize,
         lblGap
     )
@@ -3403,7 +3403,7 @@ function mod.CC_BuildPage(page, hostFrame, yOffset)
         if Pix then Pix.SetBorderColor(iconEdgeFrame, accentColor.r, accentColor.g, accentColor.b, 1) end
         iconFr:ClearAllPoints()
         local labelFS = cellFrame._lbl
-        if textValue then
+        if text then
             if labelFS then
                 StyleFont(labelFS, lblSize, 1, 1, 1, dimmed and 0.3 or 0.7)
             else
@@ -3416,7 +3416,7 @@ function mod.CC_BuildPage(page, hostFrame, yOffset)
             labelFS:SetWidth(wid + 4)
             labelFS:SetJustifyH("CENTER")
             labelFS:SetWordWrap(false)
-            labelFS:SetText(textValue)
+            labelFS:SetText(text)
             labelFS:Show()
             iconFr:SetPoint("TOP", labelFS, "BOTTOM", 0, -lblGap)
             return cellFrame, iconEdgeFrame, labelFS
@@ -3943,7 +3943,7 @@ function mod.CC_BuildPage(page, hostFrame, yOffset)
             mod._ccSpecPopup:Hide()
             mod._ccSpecPopup = nil
         end
-        mod.CC_BuildPage(page, hostFrame, yOffset)
+        mod.CC_BuildPage(page, parent, yOffset)
     end
 
     local function SelectBinding(side, position)
@@ -4893,7 +4893,7 @@ function mod.CC_BuildPage(page, hostFrame, yOffset)
             ccPickers.spec = picker
         end
         local dialog, gridScroll, gridChild = picker.popup, picker.scroll, picker.child
-        -- Left edge flush with the bindings column's right edge, centred vertically on the add button
+        -- Left edge flush with the bindings column's right edge, centered vertically on the add button
         local btnMidY = select(2, newSpecBtn:GetCenter()) or 0
         local sidebarMidY = select(2, rightFrame:GetCenter()) or 0
         local offsetY = btnMidY - sidebarMidY
@@ -5229,7 +5229,7 @@ function mod.CC_BuildPage(page, hostFrame, yOffset)
         return line
     end
 
-    local function RowLabel(line, textValue)
+    local function RowLabel(line, text)
         local labelFS = CludesUI.MakeFont(
             line,
             14,
@@ -5239,7 +5239,7 @@ function mod.CC_BuildPage(page, hostFrame, yOffset)
             CludesUI.TEXT_WHITE_B
         )
         Pix.Point(labelFS, "LEFT", line, "LEFT", SIDE_PAD, 0)
-        labelFS:SetText(CludesUI.L(textValue))
+        labelFS:SetText(CludesUI.L(text))
         return labelFS
     end
 

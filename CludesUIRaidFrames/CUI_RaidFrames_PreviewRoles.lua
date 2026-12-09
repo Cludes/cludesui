@@ -135,8 +135,8 @@ local function BuildPreviewRoles()
                         local ra, rb = rolePri[lhs.role] or 99, rolePri[rhs.role] or 99
                         if ra ~= rb then return ra < rb end
                     end
-                    local ca, callback = classPri[lhs.classToken] or 99, classPri[rhs.classToken] or 99
-                    if ca ~= callback then return ca < callback end
+                    local ca, cb = classPri[lhs.classToken] or 99, classPri[rhs.classToken] or 99
+                    if ca ~= cb then return ca < cb end
                     -- Slot 1 (the player) carries no preview name.
                     local na, nb = lhs.name or pName, rhs.name or pName
                     if na ~= nb then return na < nb end

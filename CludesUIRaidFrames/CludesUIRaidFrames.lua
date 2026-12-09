@@ -104,10 +104,10 @@ mod.LVL_MARKER = 26 -- raid marker icon (always on top -- above the dispel
 --  reload to recover from container SetFrameStrata cascade resets.
 -------------------------------------------------------------------------------
 function mod.ApplyLeaderStrata(widget)
-    local hostFrame = widget:GetParent()
-    if hostFrame then
-        widget:SetFrameStrata(hostFrame:GetFrameStrata())
-        widget:SetFrameLevel(hostFrame:GetFrameLevel() + (mod.LVL_AURA - 1))
+    local parent = widget:GetParent()
+    if parent then
+        widget:SetFrameStrata(parent:GetFrameStrata())
+        widget:SetFrameLevel(parent:GetFrameLevel() + (mod.LVL_AURA - 1))
     end
 end
 
@@ -264,27 +264,27 @@ end
 -- Text shares the icon's carrier and anchor, and is created only when enabled.
 function mod.ApplyRoleText(iconTex, role, cfg)
     if not cfg.roleText then return end
-    local textValue = iconTex._roleText
-    if not textValue then
-        textValue = iconTex:GetParent():CreateFontString(nil, "OVERLAY")
-        iconTex._roleText = textValue
+    local text = iconTex._roleText
+    if not text then
+        text = iconTex:GetParent():CreateFontString(nil, "OVERLAY")
+        iconTex._roleText = text
     end
     local colorKey = role == "TANK" and "roleTextTankColor"
         or role == "HEALER" and "roleTextHealerColor"
         or "roleTextDPSColor"
     local color = cfg[colorKey] or mod._internals.defaults.profile[colorKey]
-    textValue:SetTextColor(color.r, color.g, color.b)
-    CUI.ApplyModuleFont(textValue, nil, cfg.roleIconSize or 14, "raidFrames")
+    text:SetTextColor(color.r, color.g, color.b)
+    CUI.ApplyModuleFont(text, nil, cfg.roleIconSize or 14, "raidFrames")
     local place = iconTex:GetPoint() or "CENTER"
-    textValue:ClearAllPoints()
-    textValue:SetPoint(place, iconTex, place, 0, 0)
-    textValue:SetText(
+    text:ClearAllPoints()
+    text:SetPoint(place, iconTex, place, 0, 0)
+    text:SetText(
         role == "TANK" and CUI.L("Tank")
             or role == "HEALER" and CUI.L("Healer")
             or CUI.L("DPS")
     )
     iconTex:Hide()
-    textValue:Show()
+    text:Show()
 end
 
 -- Raid marker textures
@@ -516,7 +516,7 @@ local defaultSet = {
         namePosition = "topleft", -- "topleft", "top", "topright", "left", "center", "right", "bottomleft", "bottom"
         nameOffsetX = 0,
         nameOffsetY = 0,
-        -- Level Text: the unit's level in front of the name, or on its own spot in the name's colour
+        -- Level Text: the unit's level in front of the name, or on its own spot in the name's color
         -- (Health Text's host). None = nothing built.
         levelTextSize = 10,
         levelTextPosition = mod.RF_LEVEL_DEFAULT, -- "name" ("60 Name"), "nameDiv" ("60 | Name"), "none" or a 9-point spot
@@ -942,8 +942,8 @@ do
         wipe(looseFrames)
     end)
 
-    local function resetParent(self, hostFrame)
-        if hostFrame ~= mod._blizzHiddenParent then
+    local function resetParent(self, parent)
+        if parent ~= mod._blizzHiddenParent then
             if InCombatLockdown() and self:IsProtected() then
                 looseFrames[self] = true
             else
@@ -1131,7 +1131,7 @@ local healthBarTextureNames = {}
 local healthBarTextureOrder = {}
 
 local function InitHealthBarTextures()
-    -- Seed from the shared catalogue INTO the existing file-scope tables
+    -- Seed from the shared catalog INTO the existing file-scope tables
     -- (their identity is load-bearing: resolver closures capture them).
     local t, num, o = CUI.BuildBarTextureTables(true)
     for key, val in pairs(t) do
@@ -1236,11 +1236,11 @@ end
 -- own border instead (ApplyBorderColor, below hover/target): no inner border is
 -- drawn and the slider size does not gate it. The border repaints only when the
 -- aggro state flips; d is the FFD table, never the Blizzard button.
-function mod.RF_PaintThreat(skinData, cfg, unitToken)
-    local tf = skinData.threatFrame
+function mod.RF_PaintThreat(frameData, cfg, unitToken)
+    local tf = frameData.threatFrame
     if not tf then return end
     local bs = cfg.threatBorderSize or 0
-    local compact = mod.RF_ButtonCompact(skinData, cfg)
+    local compact = mod.RF_ButtonCompact(frameData, cfg)
     local rc = not compact and cfg.threatCustomBorder == true and mod.RF_CustomBorderOn(cfg)
     local status
     if bs > 0 or rc then
@@ -1250,15 +1250,15 @@ function mod.RF_PaintThreat(skinData, cfg, unitToken)
         if issecretvalue(status) then status = nil end
     end
     local on = status and THREAT_ACTIVE[status] and Pix and true or false
-    if skinData.stockHl then
+    if frameData.stockHl then
         tf:Hide()
-        mod.RF_StockAggro(skinData, on and status or nil)
+        mod.RF_StockAggro(frameData, on and status or nil)
         return
     end
     local agg = (rc and on) or nil
-    if skinData._aggroBdr ~= agg then
-        skinData._aggroBdr = agg
-        if skinData.ApplyBorderColor then skinData.ApplyBorderColor() end
+    if frameData._aggroBdr ~= agg then
+        frameData._aggroBdr = agg
+        if frameData.ApplyBorderColor then frameData.ApplyBorderColor() end
     end
     if on and not rc then
         Pix.UpdateBorder(tf, bs, 1, 0, 0, 1)
@@ -1294,7 +1294,7 @@ mod.RF_ApplyFillRotation = function(barFrame)
 end
 
 -- Inverted health fill: SetReverseFill swaps which SIDE of the seam the fill
--- texture paints -- missing health takes the bar colour and current health is
+-- texture paints -- missing health takes the bar color and current health is
 -- left to the background. Raid and party resolve through the caller's settings
 -- table (party gets its own when the Health Bar section is unsynced).
 mod.RF_IsInvertedFill = function(s) return (s or saved.profile).healthInvertFill and true or false end
@@ -1366,12 +1366,12 @@ mod.RF_TintOverBarFill = function(texture, barFrame, red, green, blue, a)
         ent.r, ent.g, ent.b, ent.a = red, green, blue, a
     end
     -- Inherit the bar's configured Fill Opacity, so a tinted frame is as
-    -- translucent as its untinted neighbours instead of the one solid bar in the
+    -- translucent as its untinted neighbors instead of the one solid bar in the
     -- group. Read from the stamp the style pass leaves, NOT from the live fill
-    -- colour: _ApplyHealthBg drives that alpha down to 0.3 offline and 0.5 dead,
+    -- color: _ApplyHealthBg drives that alpha down to 0.3 offline and 0.5 dead,
     -- and nothing repaints tints when a unit reconnects, so a tint painted during
     -- either would latch dimmed. Dark Mode is deliberately not inherited -- it
-    -- dims the fill texture, and a colour the user picked should not be
+    -- dims the fill texture, and a color the user picked should not be
     -- auto-dimmed.
     if barFrame then a = a * (barFrame._cuiFillOpacity or 1) end
     local fillTex = barFrame and barFrame.GetStatusBarTexture and barFrame:GetStatusBarTexture()

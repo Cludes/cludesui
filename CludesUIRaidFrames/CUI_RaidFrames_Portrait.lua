@@ -40,8 +40,8 @@ local function Zoom3DOf(z)
     if z <= ZOOM3D_STOCK then return 1, z / 100 end
     if z > ZOOM3D_MAX then z = ZOOM3D_MAX end
     local t = (z - ZOOM3D_STOCK) / (ZOOM3D_MAX - ZOOM3D_STOCK)
-    local skinData = ZOOM3D_STOCK / 100
-    return 1 - t, skinData - (skinData - 1) * t
+    local frameData = ZOOM3D_STOCK / 100
+    return 1 - t, frameData - (frameData - 1) * t
 end
 
 local function Point(region, p, rel, rp, posX, posY)
@@ -121,7 +121,7 @@ local function Ensure3D(edge)
 end
 
 -- Character Size: a scaled model renders on a canvas the box's size times
--- k, bottom-centred on the Inside box, which clips it; the box never
+-- k, bottom-centered on the Inside box, which clips it; the box never
 -- changes. At k = 1 the model fills the box.
 local function ModelCanvas(edge, scale, wid, hgt)
     local m = edge._3d
@@ -262,7 +262,7 @@ local function Seat(ownerFrame, edge, health, style, side, inside, size, px, py,
         edge._lvl = 6
     else
         -- Detached: off the health bar's edge, a little larger than the
-        -- frame, over its neighbours' borders.
+        -- frame, over its neighbors' borders.
         area:SetAllPoints(ownerFrame)
         wid = bh + size + 10
         if wid < 8 then wid = 8 end
@@ -303,8 +303,8 @@ local function Shape(edge, cfg, shaped, wid, hgt)
     local bs = cfg.partyPortraitBorderSize or 7
     local op = cfg.partyPortraitBorderOpacity or 100
     local art = cfg.partyPortraitArtScale or 100
-    local colour = cfg.partyPortraitBorderColor
-    local cr, cg, callback = colour and colour.r or 0, colour and colour.g or 0, colour and colour.b or 0
+    local color = cfg.partyPortraitBorderColor
+    local cr, cg, cb = color and color.r or 0, color and color.g or 0, color and color.b or 0
     local cc = cfg.partyPortraitBorderClassColor ~= false
     if
         edge._sShape == shape
@@ -315,14 +315,14 @@ local function Shape(edge, cfg, shaped, wid, hgt)
         and edge._sH == hgt
         and edge._sR == cr
         and edge._sG == cg
-        and edge._sB == callback
+        and edge._sB == cb
         and edge._sCC == cc
         and edge._sSet
     then
         return false
     end
     edge._sShape, edge._sBs, edge._sOp, edge._sArt, edge._sW, edge._sH = shape, bs, op, art, wid, hgt
-    edge._sR, edge._sG, edge._sB, edge._sCC, edge._sSet = cr, cg, callback, cc, true
+    edge._sR, edge._sG, edge._sB, edge._sCC, edge._sSet = cr, cg, cb, cc, true
     edge._tintClass = nil
     if not shape then
         Unmask(edge)
@@ -361,7 +361,7 @@ local function Shape(edge, cfg, shaped, wid, hgt)
             edge._masked = true
         end
         edge._bA = op / 100
-        bt:SetVertexColor(cr, cg, callback, edge._bA)
+        bt:SetVertexColor(cr, cg, cb, edge._bA)
         edge._tintClass = cc or nil
         bt:Show()
         local vis = (128 - 2 * (MASK_INSETS[shape] or 17)) / 128
@@ -375,8 +375,8 @@ local function Shape(edge, cfg, shaped, wid, hgt)
     return true
 end
 
--- Class-coloured shape border: the unit's class for players, its reaction
--- colour otherwise, the player's own class in dark mode or with no unit.
+-- Class-colored shape border: the unit's class for players, its reaction
+-- color otherwise, the player's own class in dark mode or with no unit.
 local function PlayerClassColor()
     local _, classTok = UnitClass("player")
     local color = classTok and CUI.GetClassColor(classTok)
@@ -527,12 +527,12 @@ function mod.RF_PtPaint(st, unitToken, evt)
             repainted = true
         end
     end
-    -- The class-coloured border follows the occupant (a real assignment
+    -- The class-colored border follows the occupant (a real assignment
     -- too: a same-guid return after a no-unit re-shape).
     if repainted or changed or evt == "UnitChanged" then TintBorder(edge, unitToken) end
 end
 
--- Offline grey (from the health-background pass, which every connection
+-- Offline gray (from the health-background pass, which every connection
 -- edge reaches): 2D and class desaturate, 3D swaps to the question mark.
 function mod.RF_PtOffline(st, unitToken, connected)
     local edge = st.pt
@@ -552,12 +552,12 @@ end
 -- own tooltip and hover border.
 local PORTRAIT_CLICK = {
     wanted = function(ownerFrame)
-        local skinData = mod.GetFFD(ownerFrame)
-        local edge = skinData.pt
+        local frameData = mod.GetFFD(ownerFrame)
+        local edge = frameData.pt
         local cfg = mod._scaledPartyProxy
         return edge
                 and edge._on
-                and not skinData.kitPortrait
+                and not frameData.kitPortrait
                 and cfg.partyPortraitClickable
                 and (cfg.partyPortraitStyle or "none") == "detached"
             or false
@@ -661,7 +661,7 @@ function mod.RF_PtApply(ownerFrame, st, cfg, bw, bh, unitToken)
     -- Background under square and shaped art; none under a bare model.
     local shaped = style == "detached" and (cfg.partyPortraitShape or "portrait") ~= "none"
     edge._bg:SetShown(not inside and (style == "attached" or shaped))
-    -- Detached: the Background Color (unset = the stock grey).
+    -- Detached: the Background Color (unset = the stock gray).
     local bgc = style == "detached" and cfg.partyPortraitBgColor
     if bgc then
         edge._bg:SetColorTexture(bgc.r, bgc.g, bgc.b, bgc.a or 1)
@@ -688,14 +688,14 @@ function mod.RF_PtApply(ownerFrame, st, cfg, bw, bh, unitToken)
     end
     if unitToken then
         mod.RF_PtPaint(st, unitToken, "Apply")
-        -- The border colour is in no paint memo (a re-shape, dark mode).
+        -- The border color is in no paint memo (a re-shape, dark mode).
         TintBorder(edge, unitToken)
         -- A new model starts at full alpha: take the unit's range fade now.
         if swapped and mode == "3d" and not edge._preview and mod._UpdateButtonRange then
             mod._UpdateButtonRange(unitToken, ownerFrame)
         end
     elseif reshaped and edge._tintClass and not edge._preview then
-        -- A re-shaped border takes the default colour: re-tint it.
+        -- A re-shaped border takes the default color: re-tint it.
         local u = ownerFrame:GetAttribute("unit")
         TintBorder(edge, (u and UnitExists(u)) and u or nil)
     end
@@ -721,10 +721,10 @@ function mod.RF_PtRepaintAll(evt)
     local GetFFD = mod.GetFFD
     for index = 1, #entries do
         local widget = entries[index]
-        local skinData = GetFFD(widget)
-        if skinData.kitPortrait or (skinData.pt and skinData.pt._on) then
+        local frameData = GetFFD(widget)
+        if frameData.kitPortrait or (frameData.pt and frameData.pt._on) then
             local u = widget:GetAttribute("unit")
-            if u and UnitExists(u) then mod.RF_PtPaint(skinData, u, evt) end
+            if u and UnitExists(u) then mod.RF_PtPaint(frameData, u, evt) end
         end
     end
 end
@@ -741,16 +741,16 @@ function mod.RF_PtRefreshAll()
     local bw, bh = mod.PixelSnap(pw), mod.PixelSnap(ph)
     for index = 1, #entries do
         local widget = entries[index]
-        local skinData = GetFFD(widget)
-        if skinData.styled then
+        local frameData = GetFFD(widget)
+        if frameData.styled then
             local u = widget:GetAttribute("unit")
             if u and not UnitExists(u) then u = nil end
-            if skinData.kitPortrait then
-                if u then mod.RF_KitPortrait(skinData, u) end
+            if frameData.kitPortrait then
+                if u then mod.RF_KitPortrait(frameData, u) end
                 -- A click button from before the kit stands down.
-                if skinData.pt then CUI.SyncPortraitClick(widget, PORTRAIT_CLICK) end
+                if frameData.pt then CUI.SyncPortraitClick(widget, PORTRAIT_CLICK) end
             else
-                mod.RF_PtApply(widget, skinData, s, bw, bh, u)
+                mod.RF_PtApply(widget, frameData, s, bw, bh, u)
             end
         end
     end
@@ -810,7 +810,7 @@ end
 --  its first need; the raid preview never reaches here), then a mock paint:
 --  the player's own portrait or model in the player's slot, the class crest
 --  in the others (five copies of one face, or five models, would read
---  wrong), class art per slot, the offline slot greyed.
+--  wrong), class art per slot, the offline slot grayed.
 -------------------------------------------------------------------------------
 function mod.RF_PtPreview(frame, cfg, classToken, isPlayer, offline)
     if (cfg.partyPortraitStyle or "none") == "none" and not frame.pt then return end

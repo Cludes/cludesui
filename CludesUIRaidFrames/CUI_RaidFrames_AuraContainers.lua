@@ -401,9 +401,9 @@ function mod.RFC_PreviewAuraBorder(icon, host, s, prefixText)
     )
 end
 
--- A Class-mode glow draws the palette's class colour, so that colour is an
+-- A Class-mode glow draws the palette's class color, so that color is an
 -- input of every glow print (a Colors page edit must restyle); "" for every
--- other mode. The colour last printed feeds the colours-changed hook below
+-- other mode. The color last printed feeds the colors-changed hook below
 -- RFC_ReloadAll. On ns: the Debuff Manager's prints use it too.
 function mod.RF_GlowClassFP(mode, classFlag)
     local G = CludesUI.Glows
@@ -1233,12 +1233,12 @@ local function ApplyDispLocConfig(boxHolder, d, cfg)
     if isActive and (cfg.debuffFilter or "all") ~= "none" then cap = cfg.debuffCap or 3 end
 
     local ex = {}
-    for ident in pairs(ALWAYS_HIDE_DEBUFFS) do
-        ex[ident] = true
+    for spellID in pairs(ALWAYS_HIDE_DEBUFFS) do
+        ex[spellID] = true
     end
     if cfg.hideLustDebuff ~= false then
-        for ident in pairs(SATED_DEBUFFS) do
-            ex[ident] = true
+        for spellID in pairs(SATED_DEBUFFS) do
+            ex[spellID] = true
         end
     end
     local cand = { excludeSpellIDs = ex, includeDispelTypes = DISPLOC_TYPES }
@@ -1494,8 +1494,8 @@ local function BuildBmCand(indicator, spellList, spellId)
         include = {}
         for k = 1, #(spellList or {}) do
             local spellRef = spellList[k]
-            for ident in pairs(BmIncludeMap(spellRef, ex and ex[spellRef])) do
-                include[ident] = true
+            for spellID in pairs(BmIncludeMap(spellRef, ex and ex[spellRef])) do
+                include[spellID] = true
             end
         end
     end
@@ -1671,13 +1671,13 @@ local function ApplyBmPandemicBorder(btnFrame, dropdown, look)
         for i = 1, 4 do
             dropdown.bmPandemicEdges[i] = holderFrame:CreateTexture(nil, "OVERLAY")
         end
-        local topY, bottom, leftX, right = unpack(dropdown.bmPandemicEdges)
-        topY:SetPoint("TOPLEFT")
-        topY:SetPoint("TOPRIGHT")
+        local top, bottom, left, right = unpack(dropdown.bmPandemicEdges)
+        top:SetPoint("TOPLEFT")
+        top:SetPoint("TOPRIGHT")
         bottom:SetPoint("BOTTOMLEFT")
         bottom:SetPoint("BOTTOMRIGHT")
-        leftX:SetPoint("TOPLEFT")
-        leftX:SetPoint("BOTTOMLEFT")
+        left:SetPoint("TOPLEFT")
+        left:SetPoint("BOTTOMLEFT")
         right:SetPoint("TOPRIGHT")
         right:SetPoint("BOTTOMRIGHT")
     end
@@ -2421,8 +2421,8 @@ local function BuildBmSlots(inds, d, healthBar, iconScale, styleBase)
     do
         local byId = {}
         for i = 1, #chains do
-            local ident = chains[i].ind.id
-            if ident ~= nil then byId[ident] = chains[i] end
+            local indicatorID = chains[i].ind.id
+            if indicatorID ~= nil then byId[indicatorID] = chains[i] end
         end
         local function ResolveRoot(childFrame)
             local seen = { [childFrame] = true }
@@ -4111,7 +4111,7 @@ end
 
 -- Colors page edits (swatches, darken, resets, profile switches) all end in
 -- ApplyColorsToOUF. Once a Class-mode glow was printed (ns.RF_GlowClassFP), a
--- changed class colour re-runs the fingerprinted reload, which restyles only
+-- changed class color re-runs the fingerprinted reload, which restyles only
 -- the glows whose print changed. Calls in one frame (a profile switch can
 -- make two) collapse into one check on the next frame: the flush frame stays
 -- hidden until a call and hides itself before working.

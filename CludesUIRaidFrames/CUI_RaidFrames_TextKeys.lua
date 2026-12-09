@@ -5,7 +5,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --  The texts a raid frame can show, by their setting keys: Name, Level, Health,
 --  Power and Heal Absorb Text on their own keys, plus a second Health Text and
 --  up to four Custom texts. Every text keeps its position, offsets, size and
---  colour (texts may share a position). Read by the engine and the tiles.
+--  color (texts may share a position). Read by the engine and the tiles.
 -------------------------------------------------------------------------------
 local _, mod = ...
 local Inner = mod._internals
@@ -26,10 +26,10 @@ mod.RF_TEXT_POSITIONS, mod.RF_TEXT_POS_INDEX = POSITIONS, POS_INDEX
 
 -- One text: kind, label, and its keys. mode: the mode key (Health, Power, Heal
 -- Absorb); fmt: the template key (Custom); above: Show Above Icons (unset: as the
--- name's). The level is drawn in the name's colour.
-local function TextDef(ident, kind, labelText, prefixText, mode)
+-- name's). The level is drawn in the name's color.
+local function TextDef(key, kind, labelText, prefixText, mode)
     return {
-        id = ident,
+        id = key,
         kind = kind,
         label = labelText,
         mode = mode and (prefixText .. "Mode") or nil,

@@ -316,8 +316,8 @@ do
         local unit = FB.UnitOf(petBtn)
         local g = unit and UnitGUID(unit)
         if issecretvalue(g) then g = nil end
-        local skinData = GetFFD(petBtn)
-        skinData.pfPaintUnit, skinData.pfGuid = unit, g
+        local frameData = GetFFD(petBtn)
+        frameData.pfPaintUnit, frameData.pfGuid = unit, g
     end
 
     -- Repaints a shown button only when its occupant differs from the stamped one (a secret or missing
@@ -325,16 +325,16 @@ do
     PetKit.Revalidate = function(petBtn)
         if not (petBtn and petBtn:IsVisible()) then return end
         local unit = FB.UnitOf(petBtn)
-        local skinData = GetFFD(petBtn)
-        if unit and unit == skinData.pfPaintUnit then
+        local frameData = GetFFD(petBtn)
+        if unit and unit == frameData.pfPaintUnit then
             local g = UnitGUID(unit)
             if issecretvalue(g) then g = nil end
-            if g and g == skinData.pfGuid then return end
+            if g and g == frameData.pfGuid then return end
         end
         PetKit.Refresh(petBtn)
     end
 
-    -- Every pet button on screen (cross-module colour and name pushes).
+    -- Every pet button on screen (cross-module color and name pushes).
     function mod._PF_RefreshVisible() PetKit.EachShown(PetKit.Refresh) end
 
     -- The buttons of one list that are on screen (PF.buttons or PF.ownerButtons), after a settings
@@ -422,11 +422,11 @@ do
             -- and dropped while this one was off screen with the same unit.
             if map then
                 local unit = self:GetAttribute("unit")
-                local skinData = GetFFD(self)
-                local old = skinData.pfUnit
+                local frameData = GetFFD(self)
+                local old = frameData.pfUnit
                 if old and old ~= unit and map[old] == self then map[old] = nil end
                 if unit then map[unit] = self end
-                skinData.pfUnit = unit
+                frameData.pfUnit = unit
             end
             -- Header buttons hidden at the last restyle catch up as they show.
             local g = PetKit.styledGen[self]
@@ -436,8 +436,8 @@ do
         end)
         petBtn:HookScript("OnHide", function(self)
             PetKit.visCount = math.max(0, (PetKit.visCount or 0) - 1)
-            local skinData = GetFFD(self)
-            skinData.pfPaintUnit, skinData.pfGuid = nil, nil
+            local frameData = GetFFD(self)
+            frameData.pfPaintUnit, frameData.pfGuid = nil, nil
             PetKit.SyncShownEvents()
         end)
         petBtn:HookScript("OnEnter", function(self)
@@ -454,22 +454,22 @@ do
         -- map write. A hidden button paints as it shows.
         petBtn:HookScript("OnAttributeChanged", function(self, name, value)
             if name ~= "unit" then return end
-            local skinData = GetFFD(self)
+            local frameData = GetFFD(self)
             if map then
-                local old = skinData.pfUnit
+                local old = frameData.pfUnit
                 if old and map[old] == self then map[old] = nil end
                 if value then map[value] = self end
-                skinData.pfUnit = value
+                frameData.pfUnit = value
             end
             if not value or not self:IsVisible() then
-                skinData.pfPaintUnit, skinData.pfGuid = nil, nil
+                frameData.pfPaintUnit, frameData.pfGuid = nil, nil
                 if not value then FB.tgt[self] = nil end
                 return
             end
-            if value == skinData.pfPaintUnit then
+            if value == frameData.pfPaintUnit then
                 local g = UnitGUID(value)
                 if issecretvalue(g) then g = nil end
-                if g and g == skinData.pfGuid then return end
+                if g and g == frameData.pfGuid then return end
             end
             PetKit.Refresh(self)
         end)
@@ -527,7 +527,7 @@ do
     -- True when the inputs differ from the ones last styled under key ("hdr": the header, "owner": the
     -- Beside Owner pets, "pt": the party target frames), which they then become (two lists trade
     -- places, nothing allocated). extra(t), when given, writes the key's own inputs after the shared
-    -- ones, n slots in all (the party target frames' colour settings). The second return is the first
+    -- ones, n slots in all (the party target frames' color settings). The second return is the first
     -- slot that differs (0 with nothing styled yet), so a key with extra slots can tell a change to
     -- its own inputs alone (past PF.STYLE_N) from one the styler reads.
     PetKit.StyleChanged = function(key, src, texPath, extra, num)
@@ -1181,7 +1181,7 @@ do
     end
 
     -- Free Move: the header is pinned at the corner its pets grow from, so pet 1 stays put as pets come
-    -- and go. The overlay covers five pets; until its first drag they are centred on freePos. ctx: the
+    -- and go. The overlay covers five pets; until its first drag they are centered on freePos. ctx: the
     -- tab whose spot and size this is.
     PetKit.FreeCorner = function(keySet, context)
         local wid, hgt, petSettings, unitGrowth, groupGrowth = PetKit.Geometry(context)
@@ -1268,7 +1268,7 @@ do
     PetKit.PvStyle = function() return PetKit.pvStyle end
 
     -- One preview pass's shared paint values (reused table). The texts are the frame's texts (no
-    -- class for pets: a class colour mode reads white).
+    -- class for pets: a class color mode reads white).
     PetKit.pvc = {}
     PetKit.PvColors = function(src)
         local c = PetKit.pvc
@@ -1282,24 +1282,24 @@ do
     end
 
     -- Preview pet i at w x h, styled and painted (the caller places it).
-    PetKit.PvFrame = function(index, hostFrame, src, wid, hgt, cfg, grouped)
+    PetKit.PvFrame = function(index, parent, src, wid, hgt, cfg, grouped)
         local frame = PetKit.pv[index]
         if not frame then
-            frame = CreateFrame("Frame", nil, hostFrame)
+            frame = CreateFrame("Frame", nil, parent)
             FB.BuildVisuals(frame, true)
             FB.src[frame] = PetKit.PvStyle
             PetKit.pv[index] = frame
-        elseif frame:GetParent() ~= hostFrame then
-            frame:SetParent(hostFrame)
+        elseif frame:GetParent() ~= parent then
+            frame:SetParent(parent)
         end
-        frame:SetFrameStrata(hostFrame == UIParent and "HIGH" or hostFrame:GetFrameStrata())
+        frame:SetFrameStrata(parent == UIParent and "HIGH" or parent:GetFrameStrata())
         frame:SetSize(wid, hgt)
-        local skinData = Inner.FFD[frame]
+        local frameData = Inner.FFD[frame]
         if grouped and mod.RF_CompactOn(src, mod._partyPvActive == true) then
-            skinData = GetFFD(frame)
-            skinData._petGroupedPreview, skinData._petPreviewParty = true, mod._partyPvActive == true
-        elseif skinData then
-            skinData._petGroupedPreview = nil
+            frameData = GetFFD(frame)
+            frameData._petGroupedPreview, frameData._petPreviewParty = true, mod._partyPvActive == true
+        elseif frameData then
+            frameData._petGroupedPreview = nil
         end
         FB.StyleVisuals(frame, src, wid, hgt, cfg.texPath, cfg.bgc)
 
@@ -1468,10 +1468,10 @@ do
 
     -- Shows the spec's pets with the group's top-left at x, y from rel's top-left. s: the settings they
     -- are styled from.
-    function mod.PF_ShowPreview(specInfo, src, hostFrame, rel, posX, posY)
+    function mod.PF_ShowPreview(specInfo, src, parent, rel, posX, posY)
         local color = PetKit.PvColors(src)
         for index = 1, specInfo.n do
-            local frame = PetKit.PvFrame(index, hostFrame, src, specInfo.w, specInfo.h, color, true)
+            local frame = PetKit.PvFrame(index, parent, src, specInfo.w, specInfo.h, color, true)
             local off = index - 1
             local fx, fy = posX, posY
             if specInfo.grow == "RIGHT" then
@@ -1494,7 +1494,7 @@ do
 
     -- Beside Owner preview: a pet beside each shown party preview frame, and with Hide Self one after
     -- lastF (the last frame along the growth). s: the settings they are styled from.
-    function mod.PF_ShowOwnerPreview(specInfo, src, hostFrame, lastF)
+    function mod.PF_ShowOwnerPreview(specInfo, src, parent, lastF)
         mod.RF_PreviewPetCompact(nil)
         local color = PetKit.PvColors(src)
         local num = 0
@@ -1502,14 +1502,14 @@ do
             local owner = mod._partyPvFrames[index]
             if owner and owner:IsShown() then
                 num = num + 1
-                local frame = PetKit.PvFrame(num, hostFrame, src, specInfo.w, specInfo.h, color)
+                local frame = PetKit.PvFrame(num, parent, src, specInfo.w, specInfo.h, color)
                 frame:ClearAllPoints()
                 PetKit.OwnerPoint(frame, owner, specInfo.side, specInfo.gap)
             end
         end
         if specInfo.selfSlot and lastF and num < #PetKit.PV_PETS then
             num = num + 1
-            local frame = PetKit.PvFrame(num, hostFrame, src, specInfo.w, specInfo.h, color)
+            local frame = PetKit.PvFrame(num, parent, src, specInfo.w, specInfo.h, color)
             frame:ClearAllPoints()
             frame:SetPoint(specInfo.sPt, lastF, specInfo.sRp, specInfo.sX, specInfo.sY)
         end

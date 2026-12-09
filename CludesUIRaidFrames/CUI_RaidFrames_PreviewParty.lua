@@ -139,8 +139,8 @@ local function MakePartyPreviewRoles()
                     if ra ~= rb then return ra < rb end
                 end
                 if classPri then
-                    local ca, callback = classPri[lhs.classToken] or 99, classPri[rhs.classToken] or 99
-                    if ca ~= callback then return ca < callback end
+                    local ca, cb = classPri[lhs.classToken] or 99, classPri[rhs.classToken] or 99
+                    if ca ~= cb then return ca < cb end
                 end
                 return lhs.idx < rhs.idx
             end)
@@ -316,7 +316,7 @@ local function ApplyPartyPreviewData(frame, index)
         -- Forced: the refresh above re-laid the bars out at the box's edges.
         mod.RF_ApplyPartyKit(frame, frame, mod._scaledPartyProxy, nil, true)
         local roles = mod._partyPvRoles
-        -- (Greyed only while the preview actually shows that slot offline.)
+        -- (Grayed only while the preview actually shows that slot offline.)
         mod.RF_KitPreviewPortrait(
             frame,
             mod._partyPvCT[index],
