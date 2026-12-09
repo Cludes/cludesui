@@ -122,7 +122,7 @@ CUI.AtOptionsLogin(function()
         -- Enable Cursor Circle ---- Color (multiSwatch: custom left, class colored right)
         row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
-            text = "Enable Cursor Circle",
+            text = "Cursor Circle",
             tooltip = "Shows a circle around your cursor.",
             getValue = function()
                 local profile = DB()
@@ -426,7 +426,7 @@ CUI.AtOptionsLogin(function()
         -- Enable GCD Circle ---- Color (multiSwatch: custom left, class colored right)
         row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
-            text = "Enable GCD Circle",
+            text = "GCD Circle",
             tooltip = "Shows the global cooldown as a circle at the cursor.",
             getValue = function() return GcdCfg().enabled or false end,
             -- DependentSetValue: the rows below Row 1 are hidden while the
@@ -641,7 +641,7 @@ CUI.AtOptionsLogin(function()
         -- Enable Cast Bar Circle ---- Color (multiSwatch: custom left, class colored right)
         row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
-            text = "Enable Cast Bar Circle",
+            text = "Cast Bar Circle",
             tooltip = "Shows your cast progress as a circle at the cursor.",
             getValue = function() return CastCfg().enabled or false end,
             -- DependentSetValue: the rows below Row 1 are hidden while the

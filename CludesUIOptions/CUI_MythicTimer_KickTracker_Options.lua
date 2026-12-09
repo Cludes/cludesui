@@ -289,7 +289,7 @@ mod._KT_BuildPage = function(page, parent, yOffset)
 
     row, height = W:DualRow(parent, cursorY, {
         type = "toggle",
-        text = "Enable Kick Tracker",
+        text = "Kick Tracker",
         tooltip = "Who in the group kicked each enemy and when their interrupt comes back, read from Blizzard's own damage meter (which must be on). Others' cooldowns follow their class, spec and talents, read before a key starts; yours follow your own talents.",
         getValue = On,
         setValue = CUI.SectionToggleSetValue(function(val)

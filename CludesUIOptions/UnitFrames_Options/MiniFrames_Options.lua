@@ -36,10 +36,10 @@ end
 -- section): the requirement its Move in Unlock Mode button names while that
 -- toggle is off.
 local MINI_ENABLE_LABELS = {
-    targettarget = "Enable Target of Target",
-    focustarget = "Enable Focus Target",
+    targettarget = "Target of Target",
+    focustarget = "Focus Target",
     pet = "Pet Frame",
-    boss = "Enable Boss Frames",
+    boss = "Boss Frames",
 }
 
 ---------------------------------------------------------------------------
@@ -1617,7 +1617,7 @@ function mod.UFO_BuildFoTToTOptions(W, parent, posY, unitSettings, unitName)
     local RebuildAndReload, abs, saved = environ.ReloadAndUpdate, environ.abs, environ.db
     unitSettings = unitSettings or saved.profile.targettarget
     unitName = unitName or "targettarget"
-    local enableText = (unitName == "focustarget") and "Enable Focus Target" or "Enable Target of Target"
+    local enableText = (unitName == "focustarget") and "Focus Target" or "Target of Target"
     local _, height
 
     _, height = BuildApplyAllRow(parent, posY, MINI_GROUP_ORDER, unitName, true)
@@ -2254,7 +2254,7 @@ function mod.UFO_BuildBossOptions(W, parent, posY)
         local eh
         portraitLine, eh = Ww:DualRow(profile, rowY, {
             type = "toggle",
-            text = "Enable Boss Frames",
+            text = "Boss Frames",
             getValue = function() return saved.profile.enabledFrames.boss ~= false end,
             setValue = function(value)
                 saved.profile.enabledFrames.boss = value

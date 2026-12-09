@@ -3841,7 +3841,7 @@ function mod.BM_BuildPage(page, parent, yOffset)
             -- The engine color curve is the only threshold display the duration bindings support.
             local thRow = AddDualSettingsRow({
                 type = "toggle",
-                text = "Enable Threshold Text",
+                text = "Threshold Text",
                 getValue = function() return indicator.thresholdEnabled or false end,
                 setValue = function(v)
                     indicator.thresholdEnabled = v
@@ -3856,7 +3856,7 @@ function mod.BM_BuildPage(page, parent, yOffset)
                 step = 1,
                 trackWidth = 120,
                 disabled = thOff,
-                disabledTooltip = "Enable Threshold Text",
+                disabledTooltip = "Threshold Text",
                 getValue = function() return indicator.threshold or 3 end,
                 setValue = function(v)
                     indicator.threshold = v
@@ -3893,7 +3893,7 @@ function mod.BM_BuildPage(page, parent, yOffset)
                     function()
                         CludesUI.ShowWidgetTooltip(
                             colorSwatch,
-                            thOff() and CludesUI.DisabledTooltip("Enable Threshold Text")
+                            thOff() and CludesUI.DisabledTooltip("Threshold Text")
                                 or "Threshold Text Color"
                         )
                     end

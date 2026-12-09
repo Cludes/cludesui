@@ -2095,7 +2095,7 @@ function mod.UFO_BuildPortraitSection(parent, cursorY, context)
             cursorY,
             CUI.BlizzStyle.Gate("unitframes", {
                 type = "toggle",
-                text = playerDragon and "Enable Player Frame Dragon" or "Enable Elite Enemy Dragon",
+                text = playerDragon and "Player Frame Dragon" or "Enable Elite Enemy Dragon",
                 tooltip = playerDragon and "Curls Blizzard's gold dragon around the portrait."
                     or "Curls a gold dragon around the portrait of elite and boss enemies, and a silver one around rares.",
                 getValue = function() return DVal("on") end,
@@ -2239,7 +2239,7 @@ function mod.UFO_BuildTextBarSection(parent, cursorY, context)
         -- Row 1: Enable Text Bar + Position
         sharedBtbToggleRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
-            text = "Enable Text Bar",
+            text = "Text Bar",
             getValue = SValRow("bottomTextBar", false),
             -- DependentSetValue: Rows 2-4 below are hidden while the Text
             -- Bar is off; the flip forces the full rebuild.
@@ -2274,7 +2274,7 @@ function mod.UFO_BuildTextBarSection(parent, cursorY, context)
         -- Sync icon: Enable Text Bar
         if not CUI._prebuilding then
             local region = sharedBtbToggleRow._leftRegion
-            mod.UFO_UnitSync(region, "Enable Text Bar", {
+            mod.UFO_UnitSync(region, "Text Bar", {
                 key = "bottomTextBar",
                 default = false,
             })

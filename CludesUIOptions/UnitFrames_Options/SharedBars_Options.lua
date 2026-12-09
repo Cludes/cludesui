@@ -3373,7 +3373,7 @@ function mod.UFO_BuildClassResourceSection(parent, cursorY, context)
         -- Row 1: Enable Class Resource + Class Colors (with inline swatch)
         sharedClassResRow, height = W:DualRow(parent, cursorY, {
             type = "dropdown",
-            text = "Enable Class Resource",
+            text = "Class Resource",
             values = classPowerStyleValues,
             order = classPowerStyleOrder,
             -- Forever ships no class resource bar that can be re-parented: the

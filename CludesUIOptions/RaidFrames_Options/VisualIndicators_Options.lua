@@ -1696,7 +1696,7 @@ local function BuildVisualIndicators(
         -- Enable Top Name Bar | Height. The master toggle HIDES the dependent rows while off; SectionToggleSetValue forces that rebuild.
         row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
-            text = "Enable Top Name Bar",
+            text = "Top Name Bar",
             tooltip = "A separate bar above each frame that holds the name.",
             getValue = SValRow("topNameBarEnabled", false),
             setValue = CUI.SectionToggleSetValue(function(val) WriteSetting("topNameBarEnabled", val) end),
@@ -1720,7 +1720,7 @@ local function BuildVisualIndicators(
                         or not CUI._pixelArtBorders[key]
                 end,
                 disabledTooltip = function()
-                    return TNBOff() and "Enable Top Name Bar" or "Pixels or Pixels Textured Border Style"
+                    return TNBOff() and "Top Name Bar" or "Pixels or Pixels Textured Border Style"
                 end,
                 title = "Top Name Bar Options",
                 rows = {

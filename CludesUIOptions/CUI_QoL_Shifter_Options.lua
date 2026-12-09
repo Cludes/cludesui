@@ -109,7 +109,7 @@ _G._CUI_BuildShifterPage = function(page, parent, yOffset)
     -- Row 1: Enable Shifter | Reset Specific Window
     _, height = W:DualRow(parent, cursorY, {
         type = "toggle",
-        text = "Enable Shifter",
+        text = "Shifter",
         tooltip = "Lets you move Blizzard windows.",
         getValue = function() return CludesUIDB and CludesUIDB.shifterEnabled or false end,
         setValue = function(val)

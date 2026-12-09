@@ -356,7 +356,7 @@ CUI.AtOptionsLogin(function()
         CUI.BuildSectionUnlockJump(heading, {
             key = "EMT_MythicTimer",
             disabled = ModOff,
-            disabledTooltip = "Enable Mythic+ Timer",
+            disabledTooltip = "Mythic+ Timer",
         })
 
         local alignAllValues = { LEFT = "Left", RIGHT = "Right" }
@@ -364,7 +364,7 @@ CUI.AtOptionsLogin(function()
 
         row, height = W:DualRow(parent, cursorY, {
             type = "toggle",
-            text = "Enable Mythic+ Timer",
+            text = "Mythic+ Timer",
             tooltip = "The Mythic+ timer window in keys.",
             getValue = NotOff("enabled"),
             setValue = function(value)
@@ -418,7 +418,7 @@ CUI.AtOptionsLogin(function()
             end)
             eye:SetScript("OnEnter", function(self)
                 if ModOff() then
-                    CUI.ShowWidgetTooltip(self, CUI.DisabledTooltip("Enable Mythic+ Timer"), TIP)
+                    CUI.ShowWidgetTooltip(self, CUI.DisabledTooltip("Mythic+ Timer"), TIP)
                 else
                     CUI.SetGlyphAlpha(self, 0.7)
                     CUI.ShowWidgetTooltip(self, "Show/Hide Preview", TIP)
@@ -2043,7 +2043,7 @@ CUI.AtOptionsLogin(function()
             caps = { mode = true, params = true, bg = true },
             defaultColor = { r = 1, g = 0.2, b = 0.2 },
             disabled = tsbAcc.NotOn("enabled"),
-            disabledTooltip = "Enable Cast Bars",
+            disabledTooltip = "Cast Bars",
             isOff = tsbAcc.NotOn("importantGlow"),
             onChange = TSBRefresh,
             get = function(field)
@@ -2091,7 +2091,7 @@ CUI.AtOptionsLogin(function()
         local A = Accessors(TSB, TSBRefresh)
         local On = A.IsOn("enabled")
         local function Off() return not On() end
-        local REQ = "Enable Cast Bars"
+        local REQ = "Cast Bars"
         -- Every row below grays out with the group's own switch.
         local function Gated(cfg)
             cfg.disabled, cfg.disabledTooltip = Off, REQ
@@ -2141,7 +2141,7 @@ CUI.AtOptionsLogin(function()
         Row(
             {
                 type = "toggle",
-                text = "Enable Cast Bars",
+                text = "Cast Bars",
                 tooltip = "Show one plain cast bar per enemy nameplate that is casting, gathered into a single movable group with the spell name, its target, and the cast timer.",
                 getValue = On,
                 setValue = A.Flag("enabled", true),
@@ -2542,8 +2542,8 @@ CUI.AtOptionsLogin(function()
             end
         end
 
-        BuildBarSection("target", "TARGET CAST BAR", "Enable Target Cast Bar")
-        BuildBarSection("focus", "FOCUS CAST BAR", "Enable Focus Cast Bar")
+        BuildBarSection("target", "TARGET CAST BAR", "Target Cast Bar")
+        BuildBarSection("focus", "FOCUS CAST BAR", "Focus Cast Bar")
 
         -- CAST COLORS AND EFFECTS (shared by both bars)
         _, height = W:SectionHeader(parent, "CAST COLORS AND EFFECTS", cursorY)
@@ -2695,7 +2695,7 @@ CUI.AtOptionsLogin(function()
         if CUI.ClearContentHeader then CUI:ClearContentHeader() end
         parent._showRowDivider = true
 
-        local REQ = "Enable Run Summary"
+        local REQ = "Run Summary"
         local function Row(left, right)
             _, height = W:DualRow(parent, cursorY, left, right)
             cursorY = cursorY - height
@@ -2767,7 +2767,7 @@ CUI.AtOptionsLogin(function()
         Row(
             {
                 type = "toggle",
-                text = "Enable Run Summary",
+                text = "Run Summary",
                 tooltip = "Records every finished Mythic+ key and shows an overview of the group when the run ends. Nothing is registered or created while this is off.",
                 getValue = RSOn,
                 setValue = function(value)

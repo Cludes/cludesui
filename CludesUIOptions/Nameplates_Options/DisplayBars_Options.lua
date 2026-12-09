@@ -1371,7 +1371,7 @@ local function BuildDisplayBars(parent, cursorY, context)
     local targetColorRow
     targetColorRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
-        text = "Enable Target Color",
+        text = "Target Color",
         tooltip = "Colors your target's nameplate.",
         getValue = function()
             local saved = DB()

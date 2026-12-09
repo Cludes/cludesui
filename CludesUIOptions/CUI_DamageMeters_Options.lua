@@ -2361,7 +2361,7 @@ CUI.AtOptionsLogin(function()
         -- Row 1: Enable Icon History | "Hold Shift+Click..." label
         _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
-            text = "Enable Icon History",
+            text = "Icon History",
             tooltip = "Shows a movable strip of recent spell icons. Shift-drag to reposition.",
             getValue = function() return SpellHistoryDB().iconEnabled end,
             setValue = function(val)
@@ -2579,7 +2579,7 @@ CUI.AtOptionsLogin(function()
         local barVisRow
         barVisRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
-            text = "Enable Bar History",
+            text = "Bar History",
             tooltip = "Shows a standalone window with spell cast history as bars. Matches your Damage Meters styling.",
             getValue = function() return SpellHistoryDB().barEnabled end,
             setValue = function(val)

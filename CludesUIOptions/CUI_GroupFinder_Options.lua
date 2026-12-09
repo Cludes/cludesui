@@ -54,7 +54,7 @@ CludesUI.AtLogin(function()
         local bgRow
         bgRow, height = W:DualRow(parent, cursorY, {
             type = "toggle",
-            text = "Enable Group Finder",
+            text = "Group Finder",
             disabled = function() return PGFLoaded() and not mod.Enabled() end,
             disabledTooltip = "Premade Groups Filter",
             requireState = "disabled",
@@ -65,7 +65,7 @@ CludesUI.AtLogin(function()
                 if value == mod.Enabled() then return end
                 -- only saved once the reload's confirmed
                 CUI:ShowConfirmPopup({
-                    title = value and "Enable Group Finder" or "Disable Group Finder",
+                    title = value and "Group Finder" or "Disable Group Finder",
                     message = value and "Your UI will reload to turn on the Group Finder."
                         or "Your UI will reload to turn off the Group Finder.",
                     confirmText = "Reload Now",

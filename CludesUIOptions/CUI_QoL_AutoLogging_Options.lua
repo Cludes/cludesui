@@ -174,7 +174,7 @@ local function ReminderSection(W, host, y)
         y,
         {
             type = "toggle",
-            text = "Enable LFG Reminder",
+            text = "LFG Reminder",
             tooltip = "When you join a Group Finder group for a dungeon that has a teleport, shows a small movable popup with the dungeon name and a one-click teleport button. It hides when you enter the dungeon, leave the group, or enter combat.",
             getValue = On,
             -- The 'Disable Feature' row below shows only while it is on.
@@ -217,7 +217,7 @@ local function WaySection(W, host, y)
     y = Section(W, host, y, "WAYPOINT COMMAND")
     local row, h = W:DualRow(host, y, {
         type = "toggle",
-        text = "Enable /way Command",
+        text = "/way Command",
         tooltip = "Adds /way, which prints a map pin link.",
         getValue = function() return Way().enabled == true end,
         setValue = function(val)
@@ -297,7 +297,7 @@ local function WaySection(W, host, y)
     CUI.BuildInlineCog(row._leftRegion, {
         title = "/way Command",
         disabled = function() return Way().enabled ~= true end,
-        disabledTooltip = "Enable /way Command",
+        disabledTooltip = "/way Command",
         rows = {
             {
                 type = "toggle",

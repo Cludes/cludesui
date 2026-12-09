@@ -118,7 +118,7 @@ function mod.ERB_BuildSwingTimerPage(page, parent, yOffset)
     local enableRow
     enableRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
-        text = "Enable Swing Timer",
+        text = "Swing Timer",
         tooltip = "One bar per weapon that can swing, each filling over the time to the next auto attack.",
         getValue = Getter("enabled"),
         setValue = Setter("enabled", true),

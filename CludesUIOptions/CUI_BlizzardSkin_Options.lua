@@ -4928,7 +4928,7 @@ CUI.AtOptionsLogin(function()
         cursorY = BS.Note(parent, cursorY, "dragonriding")
         _, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
-            text = "Enable Skyriding Bar",
+            text = "Skyriding Bar",
             tooltip = "Shows the skyriding vigor bar.",
             getValue = function() return DragonRidingCfg("enabled") == true end,
             -- DependentSetValue: everything below Row 1 is hidden while the

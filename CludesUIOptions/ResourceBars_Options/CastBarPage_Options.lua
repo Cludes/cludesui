@@ -109,7 +109,7 @@ function mod.ERB_BuildCastBarPage(page, parent, yOffset)
     local castEnableRow
     castEnableRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
-        text = "Enable Player Cast Bar",
+        text = "Player Cast Bar",
         tooltip = "Shows your own cast bar.",
         getValue = Getter("enabled"),
         setValue = Setter("enabled", true),
@@ -1406,7 +1406,7 @@ function mod.ERB_BuildCastBarPage(page, parent, yOffset)
     local marksRow1
     marksRow1, height = W:DualRow(parent, cursorY, {
         type = "toggle",
-        text = "Enable Tick Markers",
+        text = "Tick Markers",
         tooltip = "Marks each tick of channelled spells.",
         disabled = castBarOff,
         disabledTooltip = "Player Cast Bar",
@@ -1500,7 +1500,7 @@ function mod.ERB_BuildCastBarPage(page, parent, yOffset)
     local latRow1
     latRow1, height = W:DualRow(parent, cursorY, {
         type = "toggle",
-        text = "Enable Latency Overlay",
+        text = "Latency Overlay",
         tooltip = "Shows a colored overlay at the end of the cast bar representing your network latency for each spell. Helps you time spell queuing.",
         disabled = castBarOff,
         disabledTooltip = "Player Cast Bar",

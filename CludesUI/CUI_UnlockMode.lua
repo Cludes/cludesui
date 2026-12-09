@@ -676,7 +676,7 @@ CUI._unlockCoreInit = function()
             page = "Main Frames",
             sectionName = "CLASS RESOURCE",
             preSelectFn = SelectUnitFrame("player"),
-            highlightText = "Enable Class Resource",
+            highlightText = "Class Resource",
         },
 
         -- Unit-frame cast bars (configured on the Main Frames page, CAST BAR section, per selected unit)
@@ -883,13 +883,13 @@ CUI._unlockCoreInit = function()
             module = "CludesUIQoL",
             page = "QoL",
             sectionName = "BATTLE RES",
-            highlightText = "Enable BattleRes Icon",
+            highlightText = "BattleRes Icon",
         },
         ["CUI_Bloodlust"] = {
             module = "CludesUIQoL",
             page = "QoL",
             sectionName = "BLOODLUST TRACKER",
-            highlightText = "Enable Bloodlust Icon",
+            highlightText = "Bloodlust Icon",
         },
 
         -- Forever Essentials (WoW Forever only): Junk Items sits on the Trade page
@@ -911,19 +911,19 @@ CUI._unlockCoreInit = function()
             module = "CludesUIMythicTimer",
             page = "Targeted Spell Bars",
             sectionName = "CAST BARS",
-            highlightText = "Enable Cast Bars",
+            highlightText = "Cast Bars",
         },
         ["EMT_TargetCastBar"] = {
             module = "CludesUIMythicTimer",
             page = "Target/Focus Bars",
             sectionName = "TARGET CAST BAR",
-            highlightText = "Enable Target Cast Bar",
+            highlightText = "Target Cast Bar",
         },
         ["EMT_FocusCastBar"] = {
             module = "CludesUIMythicTimer",
             page = "Target/Focus Bars",
             sectionName = "FOCUS CAST BAR",
-            highlightText = "Enable Focus Cast Bar",
+            highlightText = "Focus Cast Bar",
         },
         ["EMT_KickBars"] = {
             module = "CludesUIMythicTimer",
@@ -937,7 +937,7 @@ CUI._unlockCoreInit = function()
             module = "CludesUIBlizzardSkin",
             page = "Dragon Riding",
             sectionName = "GENERAL",
-            highlightText = "Enable Skyriding Bar",
+            highlightText = "Skyriding Bar",
         },
 
         -- Fixed-position tooltip anchor (Blizz UI Enhanced > Tooltips, Menus & Popups)
@@ -973,7 +973,7 @@ CUI._unlockCoreInit = function()
             module = "CludesUIDamageMeters",
             page = "Spell History",
             sectionName = "ICON HISTORY",
-            highlightText = "Enable Icon History",
+            highlightText = "Icon History",
         },
 
         -- Raid + Party Frames (separate registered pages/tabs)

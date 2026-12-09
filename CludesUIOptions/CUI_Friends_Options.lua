@@ -198,7 +198,7 @@ local function BuildPage(_, host, yOffset)
         host,
         y,
         Gate(Toggle("Accent Colors", "accentColors", Reapply, true)),
-        Gate(Toggle("Enable Faction Banners", "factionBanners", RepaintRows, true))
+        Gate(Toggle("Faction Banners", "factionBanners", RepaintRows, true))
     )
     y = y - h
 

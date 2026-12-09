@@ -1116,7 +1116,7 @@ CUI._deferredInits[#CUI._deferredInits + 1] = function()
     --  Hidden-While-Disabled Section Gate
     --  For sections whose master toggle HIDES the dependent rows instead of graying them: the page builder simply
     --  skips building those rows while the toggle is off, and the toggle's setValue is wrapped with this so flipping it re-runs the page builder to reveal/hide them:
-    --      { type="toggle", text="Enable Top Name Bar",
+    --      { type="toggle", text="Top Name Bar",
     --        getValue=...,
     --        setValue=CludesUI.SectionToggleSetValue(function(v)
     --            SSet("tnbEnabled", v); ApplyAll()

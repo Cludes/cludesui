@@ -466,7 +466,7 @@ local function BuildMovementAlertPage(page, parent, yOffset)
     local enableRow
     enableRow, height = W:DualRow(parent, cursorY, {
         type = "label",
-        text = "Enable Movement Alerts",
+        text = "Movement Alerts",
         tooltip = "Shows the checked classes' mobility spell(s) counting down on cooldown. Nothing checked = feature disabled. Use Edit Layout to reposition/resize.",
     }, {
         type = "toggle",

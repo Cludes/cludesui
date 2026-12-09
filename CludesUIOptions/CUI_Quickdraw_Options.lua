@@ -3534,7 +3534,7 @@ CUI.AtOptionsLogin(function()
             cursorY,
             {
                 type = "toggle",
-                text = "Enable Action Wheel",
+                text = "Action Wheel",
                 tooltip = "Turns the Action Wheel on.",
                 getValue = function() return ProfileGet("enabled") == true end,
                 setValue = function(value)

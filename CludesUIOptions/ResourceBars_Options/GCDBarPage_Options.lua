@@ -101,7 +101,7 @@ function mod.ERB_BuildGCDBarPage(page, parent, yOffset)
     local enableRow
     enableRow, height = W:DualRow(parent, cursorY, {
         type = "toggle",
-        text = "Enable GCD Bar",
+        text = "GCD Bar",
         tooltip = "Shows a bar that fills over the global cooldown.",
         getValue = Getter("enabled"),
         setValue = Setter("enabled", true),

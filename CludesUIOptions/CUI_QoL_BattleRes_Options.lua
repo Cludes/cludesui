@@ -178,7 +178,7 @@ local function BuildBattleResPage(page, parent, yOffset)
     -- Enable + Icon Size
     row, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
-        text = "Enable BattleRes Icon",
+        text = "BattleRes Icon",
         tooltip = "Shows an icon for the group's battle resurrections.",
         values = VIS_VALUES,
         order = VIS_ORDER,
@@ -397,7 +397,7 @@ _G._CUI_BuildBattleResSection = function(parent, yOffset, W, Pix)
 
     row, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
-        text = "Enable BattleRes Icon",
+        text = "BattleRes Icon",
         tooltip = "Shows an icon for the group's battle resurrections.",
         values = VIS_VALUES,
         order = VIS_ORDER,
@@ -836,7 +836,7 @@ _G._CUI_BuildBloodlustSection = function(parent, yOffset, W, Pix)
 
     row, height = W:DualRow(parent, cursorY, {
         type = "dropdown",
-        text = "Enable Bloodlust Icon",
+        text = "Bloodlust Icon",
         tooltip = "Shows an icon while Bloodlust or a similar effect is on you.",
         values = VIS_VALUES,
         order = VIS_ORDER,
