@@ -372,9 +372,9 @@ function NameplateFrame:UpdateHealthValues()
                     lg[index]:SetVertexColor(0, 0, 0, 1)
                 end
             else
-                local success, colour = pcall(UnitHealthPercent, unitToken, true, curve)
-                if success and colour and colour.GetRGBA then
-                    local red, green, blue, a = colour:GetRGBA()
+                local success, color = pcall(UnitHealthPercent, unitToken, true, curve)
+                if success and color and color.GetRGBA then
+                    local red, green, blue, a = color:GetRGBA()
                     for index = 1, #lg do
                         lg[index]:SetVertexColor(red, green, blue, a)
                     end
@@ -404,7 +404,7 @@ function NameplateFrame:UpdateHealthColor()
     -- compare against the last applied values and skip the setter. Cache nil'd in ClearUnit.
     local hr, hg, hb = GetReactionColor(unitToken, self._castSeen)
     -- Enemy player whose class token was redacted (instanced PvP): the token still keys
-    -- C_ClassColor, Blizzard's palette as step 6 paints a readable token. The colour may be
+    -- C_ClassColor, Blizzard's palette as step 6 paints a readable token. The color may be
     -- secret, so it skips the skip-if-unchanged compare, goes straight to the setter and is
     -- re-applied every pass. hr/hg/hb stay the plain fallback for the tints below.
     local mirrored, mr, mg, mb = false
@@ -424,7 +424,7 @@ function NameplateFrame:UpdateHealthColor()
         folded, fr, fg, fb, fa = mod.ComputeOffTankFold(unitToken, hr, hg, hb, otc.r, otc.g, otc.b)
     end
     if mirrored then
-        -- Cache invalidated, never written with a secret: the next plain colour must reapply.
+        -- Cache invalidated, never written with a secret: the next plain color must reapply.
         self._lastHCr, self._lastHCg, self._lastHCb = nil, nil, nil
         self.health:SetStatusBarColor(mr, mg, mb)
     elseif folded then
@@ -486,7 +486,7 @@ function NameplateFrame:UpdateHealthColor()
     -- name's memo, so it repaints the moment threat hands the name back). Each lane keeps
     -- its own skip-if-unchanged cache, and handing the name from one to another clears the
     -- previous owner's cache so the new owner always repaints once. A custom-mode name
-    -- threat hands back takes its static slot colour here; changing a slot's mode runs
+    -- threat hands back takes its static slot color here; changing a slot's mode runs
     -- ApplyAppearance, whose static write and cache resets hand the name back to the lanes.
     local nameThreat = tcName and tcOn
     local wasNameThreat = self._threatNameOn
@@ -571,7 +571,7 @@ function NameplateFrame:UpdateHealthColor()
         local texPath = mod._focusOverlayTexPath
         local overlayAlpha = db2.focusOverlayAlpha or defaultSet.focusOverlayAlpha
         local ocr, ocg, ocb
-        -- No Tint means "wear the bar's colour", so on a mirrored plate it has to take the
+        -- No Tint means "wear the bar's color", so on a mirrored plate it has to take the
         -- mirrored values, not the plain fallback -- tinting from hr/hg/hb there would show
         -- the exact mismatch No Tint exists to avoid. Secrets cannot be value-keyed, so
         -- forced re-applies every pass and the cache is left unset (the `or` below

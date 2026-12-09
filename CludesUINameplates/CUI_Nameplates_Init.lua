@@ -36,10 +36,10 @@ Inner.profileSetters[#Inner.profileSetters + 1] = function(val) p = val end
 do
     -- True when any preset's assigned spec list holds spec id (the store
     -- test for the WoW Forever spec pick below).
-    mod.NP_PresetHoldsSpec = function(ident, specMap)
+    mod.NP_PresetHoldsSpec = function(specID, specMap)
         if not specMap then return false end
         for _, specList in pairs(specMap) do
-            if specList[ident] then return true end
+            if specList[specID] then return true end
         end
         return false
     end
@@ -228,7 +228,7 @@ function npAddon:OnEnable()
         end
         mod.NP_SeedStock(p)
     end
-    -- The same for the Classic cast colours. An CludesUI slot banked before
+    -- The same for the Classic cast colors. An CludesUI slot banked before
     -- they rode the slots gains their current values first, so a switch back
     -- still restores the user's own.
     if mod.NP_Classic() and not p.classicCastSeeded then

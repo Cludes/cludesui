@@ -36,8 +36,8 @@ local owner, boxHolder, containerUnit
 
 local function Enabled()
     local saved = _G._CUABR_AceDB
-    local skinData = saved and saved.profile and saved.profile.display
-    return skinData and skinData.beaconMPlus == true
+    local display = saved and saved.profile and saved.profile.display
+    return display and display.beaconMPlus == true
 end
 
 local function IsHoly()
@@ -80,7 +80,7 @@ end
 -- decorated: the aura icon, no mouse (the tank's frame keeps its clicks and
 -- mouseover casts), and the red glow on a child host, whose C-side animation
 -- runs the same in and out of restricted content.
-local function InitButton(btnFrame, skinData)
+local function InitButton(btnFrame, frameData)
     local iconTex = btnFrame:CreateTexture(nil, "ARTWORK")
     iconTex:SetAllPoints(btnFrame)
     iconTex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
@@ -98,21 +98,21 @@ local function InitButton(btnFrame, skinData)
     -- hidden too, and the group's cap is a fixed 1: only the one button it
     -- can ever show carries the glow.
     if
-        not Glows.BindEngineHost(glow, btnFrame, skinData, iconTex)
+        not Glows.BindEngineHost(glow, btnFrame, frameData, iconTex)
         and not CUI.AuraKit.ButtonCanShow(btnFrame)
     then
         return
     end
     Glows.PrewarmEngineHost(glow, ICON_SIZE, ICON_SIZE, GLOW_NEED)
-    skinData.abrBeaconGlow = glow
+    frameData.abrBeaconGlow = glow
     Glows.StartSpecGlow(glow, GLOW_SPEC, ICON_SIZE, ICON_SIZE, "engine")
 end
 
 -- The style's restyle runs only when AuraKit deferred it to the restriction
 -- lift, after the button refused the glow's registration: it starts the glow
 -- again (an unchanged one returns at once).
-local function RetryGlow(btnFrame, skinData)
-    local glow = skinData.abrBeaconGlow
+local function RetryGlow(btnFrame, frameData)
+    local glow = frameData.abrBeaconGlow
     if glow then CUI.Glows.StartSpecGlow(glow, GLOW_SPEC, ICON_SIZE, ICON_SIZE, "engine") end
 end
 
@@ -149,7 +149,7 @@ local function EnsureContainer(unitToken)
 end
 
 -- Engine aura hosts stay UIParent-anchored (an engine subtree must never join
--- another frame's anchor family), so the host takes the button's centre as a
+-- another frame's anchor family), so the host takes the button's center as a
 -- number.
 local function PlaceOver(btnFrame)
     local posX, posY = btnFrame:GetCenter()

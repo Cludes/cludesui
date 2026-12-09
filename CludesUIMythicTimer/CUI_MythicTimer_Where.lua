@@ -18,7 +18,7 @@ local MTWhere = {}
 mod.MTWhere = MTWhere
 
 -- The nameplate unit tokens, as a list and as a set, for every feature that
--- walks or recognises plates (this file loads first).
+-- walks or recognizes plates (this file loads first).
 local NAMEPLATE_TOKENS, NAMEPLATE_UNITS = {}, {}
 for i = 1, 40 do
     local unit = "nameplate" .. i

@@ -30,8 +30,8 @@ Inner.cursorAnchorSetters[#Inner.cursorAnchorSetters + 1] = function(val) cursor
 --  Unlock Mode
 -------------------------------------------------------------------------------
 -- Nominal two-icon row width from settings alone: the nil-position grow edge and the converter's empty-row width.
-function REMIND.NominalRowW(skinData)
-    return 2 * floor(ICON_SIZE * (skinData.scale or 1.0) + 0.5) + (skinData.iconSpacing or 8)
+function REMIND.NominalRowW(display)
+    return 2 * floor(ICON_SIZE * (display.scale or 1.0) + 0.5) + (display.iconSpacing or 8)
 end
 
 local function ApplyUnlockPos()
@@ -62,27 +62,27 @@ local function ApplyUnlockPos()
         -- No saved position: the row sits at the configured offset from screen center, anchored by its grow edge.
         -- Grow Right/Left place that edge half a nominal two-icon row out (settings only, never the live width) so
         -- it never follows the icon count; LayoutIcons hangs the icons off the same edge and owns the anchor's size.
-        local skinData = saved.profile.display
-        local growDir = skinData.growDirection
+        local display = saved.profile.display
+        local growDir = display.growDirection
         iconAnchor:ClearAllPoints()
         if growDir == "RIGHT" then
             iconAnchor:SetPoint(
                 "LEFT",
                 UIParent,
                 "CENTER",
-                (skinData.xOffset or 0) - REMIND.NominalRowW(skinData) / 2,
-                skinData.yOffset or 0
+                (display.xOffset or 0) - REMIND.NominalRowW(display) / 2,
+                display.yOffset or 0
             )
         elseif growDir == "LEFT" then
             iconAnchor:SetPoint(
                 "RIGHT",
                 UIParent,
                 "CENTER",
-                (skinData.xOffset or 0) + REMIND.NominalRowW(skinData) / 2,
-                skinData.yOffset or 0
+                (display.xOffset or 0) + REMIND.NominalRowW(display) / 2,
+                display.yOffset or 0
             )
         else
-            iconAnchor:SetPoint("CENTER", UIParent, "CENTER", skinData.xOffset or 0, skinData.yOffset or 0)
+            iconAnchor:SetPoint("CENTER", UIParent, "CENTER", display.xOffset or 0, display.yOffset or 0)
         end
     end
 end
@@ -118,8 +118,8 @@ function REMIND.UpdateUnlockPosForGrowDir(newGrowDir)
 end
 
 function CUI.GetAuraBuffGrowDir()
-    local skinData = saved and saved.profile and saved.profile.display
-    return skinData and skinData.growDirection or "CENTER"
+    local display = saved and saved.profile and saved.profile.display
+    return display and display.growDirection or "CENTER"
 end
 
 function CUI.SetAuraBuffGrowDir(val)
@@ -156,8 +156,8 @@ local function RegisterUnlockElements()
                 local total = #activeIcons
                 local beaconsOnCursor = CursorAttachActive(display) and cursorAnchor
                 if _B.icons and not beaconsOnCursor then
-                    for _, ident in ipairs(_B.ALL or {}) do
-                        if _B.iconState and _B.iconState[ident] and _B.icons[ident] then total = total + 1 end
+                    for _, id in ipairs(_B.ALL or {}) do
+                        if _B.iconState and _B.iconState[id] and _B.icons[id] then total = total + 1 end
                     end
                 end
                 if total < 1 then total = 2 end

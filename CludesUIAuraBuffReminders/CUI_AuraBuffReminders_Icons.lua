@@ -364,11 +364,11 @@ local function BuildCombatIcon(name)
     iconTex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     frame._icon = iconTex
     REMIND.ApplyIconBorder(frame, false)
-    local textValue = REMIND.GetIconTextOverlay(frame):CreateFontString(nil, "OVERLAY")
-    textValue:SetPoint("TOP", frame, "BOTTOM", 0, -2)
-    SetABRFont(textValue, ResolveFontPath(), 11)
-    textValue:SetTextColor(1, 1, 1, 1)
-    frame._text = textValue
+    local text = REMIND.GetIconTextOverlay(frame):CreateFontString(nil, "OVERLAY")
+    text:SetPoint("TOP", frame, "BOTTOM", 0, -2)
+    SetABRFont(text, ResolveFontPath(), 11)
+    text:SetTextColor(1, 1, 1, 1)
+    frame._text = text
     REMIND.CreateIconCountOverlay(frame)
     REMIND.CreateIconQualityOverlay(frame)
     REMIND.CreateIconBagCountOverlay(frame)
@@ -538,11 +538,11 @@ local function GetOrCreateCursorIcon(index)
     iconTex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     frame._icon = iconTex
     REMIND.ApplyIconBorder(frame, false)
-    local textValue = REMIND.GetIconTextOverlay(frame):CreateFontString(nil, "OVERLAY")
-    textValue:SetPoint("TOP", frame, "BOTTOM", 0, -2)
-    SetABRFont(textValue, ResolveFontPath(), 11)
-    textValue:SetTextColor(1, 1, 1, 1)
-    frame._text = textValue
+    local text = REMIND.GetIconTextOverlay(frame):CreateFontString(nil, "OVERLAY")
+    text:SetPoint("TOP", frame, "BOTTOM", 0, -2)
+    SetABRFont(text, ResolveFontPath(), 11)
+    text:SetTextColor(1, 1, 1, 1)
+    frame._text = text
     REMIND.CreateIconCountOverlay(frame)
     REMIND.CreateIconQualityOverlay(frame)
     REMIND.CreateIconBagCountOverlay(frame)
@@ -709,11 +709,11 @@ function REMIND.EnsureProviderCastButton()
     iconTex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     button._icon = iconTex
     REMIND.ApplyIconBorder(button, true)
-    local textValue = REMIND.GetIconTextOverlay(button):CreateFontString(nil, "OVERLAY")
-    textValue:SetPoint("TOP", button, "BOTTOM", 0, -2)
-    SetABRFont(textValue, ResolveFontPath(), 11)
-    textValue:SetTextColor(1, 1, 1, 1)
-    button._text = textValue
+    local text = REMIND.GetIconTextOverlay(button):CreateFontString(nil, "OVERLAY")
+    text:SetPoint("TOP", button, "BOTTOM", 0, -2)
+    SetABRFont(text, ResolveFontPath(), 11)
+    text:SetTextColor(1, 1, 1, 1)
+    button._text = text
     REMIND.CreateIconCountOverlay(button)
     REMIND.CreateIconQualityOverlay(button)
     REMIND.CreateIconBagCountOverlay(button)
@@ -963,8 +963,8 @@ function REMIND.ApplyIconTooltipData(frame, m)
 end
 
 function REMIND.ShowIconTooltip(frame)
-    local skinData = db and db.profile and db.profile.display
-    if not skinData or skinData.showTooltips == false then return end
+    local display = db and db.profile and db.profile.display
+    if not display or display.showTooltips == false then return end
     if not frame then return end
     if frame._tooltipItem or frame._tooltipSpell then
         -- Item/spell data tooltips render through GameTooltip (the only
@@ -1015,9 +1015,9 @@ end
 
 -- Visual-only combat/cursor icons: tell the player why left-click does nothing.
 function REMIND.NotifyCombatClickDisabled()
-    local nowTime = GetTime()
-    if REMIND._clickHintAt and nowTime - REMIND._clickHintAt < 2.5 then return end
-    REMIND._clickHintAt = nowTime
+    local now = GetTime()
+    if REMIND._clickHintAt and now - REMIND._clickHintAt < 2.5 then return end
+    REMIND._clickHintAt = now
     if UIErrorsFrame then
         UIErrorsFrame:AddMessage(CUI.L("Click-to-use is disabled in combat"), 1.0, 0.3, 0.3, 1.0)
     end
@@ -1042,15 +1042,15 @@ do
 
     -- Custom text as saved: "|" and control characters dropped (the chat API
     -- rejects stray escape codes), trimmed, capped; nil when empty.
-    local function CleanRequestText(textValue)
-        if type(textValue) ~= "string" then return nil end
-        textValue = CutBytes(strtrim((textValue:gsub("[%c|]", ""))), 200)
-        if textValue == "" then return nil end
-        return textValue
+    local function CleanRequestText(text)
+        if type(text) ~= "string" then return nil end
+        text = CutBytes(strtrim((text:gsub("[%c|]", ""))), 200)
+        if text == "" then return nil end
+        return text
     end
     -- Custom text until the player saves their own (shows where the token goes).
     local function RequestExample() return CUI.Lf("Could I get %1$s, please?", REQUEST_TOKEN) end
-    local function HasRequestToken(textValue) return textValue:find(TOKEN_PATTERN) ~= nil end
+    local function HasRequestToken(text) return text:find(TOKEN_PATTERN) ~= nil end
     _G._CUABR_REQUEST_TOKEN = REQUEST_TOKEN
     _G._CUABR_HasRequestToken = HasRequestToken
     _G._CUABR_CleanRequestText = CleanRequestText
@@ -1079,9 +1079,9 @@ do
             end
             return
         end
-        local nowTime = GetTime()
-        if sentAt[key] and nowTime - sentAt[key] < REQUEST_THROTTLE then return end
-        sentAt[key] = nowTime
+        local now = GetTime()
+        if sentAt[key] and now - sentAt[key] < REQUEST_THROTTLE then return end
+        sentAt[key] = now
         local rb = db.profile.raidBuffs
         local custom = rb.requestCustom and CleanRequestText(rb.requestText or RequestExample())
         local message
@@ -1381,11 +1381,11 @@ local function GetOrCreateIcon(index)
     button._icon = iconTex
     REMIND.ApplyIconBorder(button, true)
 
-    local textValue = REMIND.GetIconTextOverlay(button):CreateFontString(nil, "OVERLAY")
-    textValue:SetPoint("TOP", button, "BOTTOM", 0, -2)
-    SetABRFont(textValue, ResolveFontPath(), 11)
-    textValue:SetTextColor(1, 1, 1, 1)
-    button._text = textValue
+    local text = REMIND.GetIconTextOverlay(button):CreateFontString(nil, "OVERLAY")
+    text:SetPoint("TOP", button, "BOTTOM", 0, -2)
+    SetABRFont(text, ResolveFontPath(), 11)
+    text:SetTextColor(1, 1, 1, 1)
+    button._text = text
 
     REMIND.CreateIconCountOverlay(button)
     REMIND.CreateIconQualityOverlay(button)
@@ -1457,18 +1457,18 @@ end
 
 local pickerSpellData = {}
 
-function REMIND.ForeverPickerSpellData(ident, ranked)
-    local payload = pickerSpellData[ident]
+function REMIND.ForeverPickerSpellData(spellID, ranked)
+    local payload = pickerSpellData[spellID]
     if not payload or (ranked and not payload.rank) then
-        local name = SpellName(ident)
+        local name = SpellName(spellID)
         if not name then return end
-        local subtext = C_Spell.GetSpellSubtext(ident)
+        local subtext = C_Spell.GetSpellSubtext(spellID)
         local rank = subtext and subtext:match("%d+")
         if subtext and subtext ~= "" then name = name .. "(" .. subtext .. ")" end
         -- A faded pooled button can still receive clicks during lockdown.
         payload = { macro = "/cast [@player,nocombat] " .. name, rank = rank }
         -- Retry incomplete metadata for spells with more than one known rank.
-        if rank or not ranked then pickerSpellData[ident] = payload end
+        if rank or not ranked then pickerSpellData[spellID] = payload end
     end
     return payload.macro, payload.rank
 end
@@ -1521,18 +1521,18 @@ ShowForeverGroupMenu = function(button)
         return forever and forever.customGroups and tContains(forever.customGroups, set)
     end
     local function CanChange(spellId) return IsCurrent() and tContains(set.ids, spellId) end
-    local function ApplySpell(ident, ranked)
-        local macro, rank = REMIND.ForeverPickerSpellData(ident, ranked)
+    local function ApplySpell(spellID, ranked)
+        local macro, rank = REMIND.ForeverPickerSpellData(spellID, ranked)
         if not macro then return end
-        SetIconMacro(button, macro, Tex(ident), ident)
+        SetIconMacro(button, macro, Tex(spellID), spellID)
         REMIND.ApplyIconBagCount(button, nil, nil, nil, rank)
     end
     local function SelectSpell(spellId)
         if not CanChange(spellId) then return end
-        local ident, ranks = REMIND.ForeverGroupCastSpell(set, spellId)
-        if not ident or (set.actions and not C_SpellBook.IsSpellKnown(ident)) then return end
+        local spellID, ranks = REMIND.ForeverGroupCastSpell(set, spellId)
+        if not spellID or (set.actions and not C_SpellBook.IsSpellKnown(spellID)) then return end
         SaveSettings().castSpellID = spellId
-        ApplySpell(ident, #ranks > 1)
+        ApplySpell(spellID, #ranks > 1)
     end
     local function AddRankControl(btnFrame, spellId)
         btnFrame:AddInitializer(function(widget)
@@ -1542,9 +1542,9 @@ ShowForeverGroupMenu = function(button)
             badge:SetWidth(30)
             badge:SetJustifyH("RIGHT")
             badge:SetPoint("CENTER", widget, "CENTER", 0, -10)
-            local ident, ranks = REMIND.ForeverGroupCastSpell(set, spellId)
-            if not ident then return end
-            local _, rank = REMIND.ForeverPickerSpellData(ident, #ranks > 1)
+            local spellID, ranks = REMIND.ForeverGroupCastSpell(set, spellId)
+            if not spellID then return end
+            local _, rank = REMIND.ForeverPickerSpellData(spellID, #ranks > 1)
             badge:SetText(rank or "")
             if #ranks < 2 then return end
             widget:EnableMouseWheel(true)
@@ -1611,8 +1611,8 @@ ShowForeverGroupMenu = function(button)
         root:SetGridMode(MenuConstants.HorizontalGridDirection, columns, 2)
         -- The context menu otherwise applies a minimum width meant for text rows.
         root:SetMaximumWidth(columns * 38 + 8)
-        for _, ident in ipairs(ids) do
-            local btnFrame = root:CreateButton("", SelectSpell, ident)
+        for _, spellID in ipairs(ids) do
+            local btnFrame = root:CreateButton("", SelectSpell, spellID)
             btnFrame:AddInitializer(function(widget, description)
                 local spellId = description:GetData()
                 if IsSelected(spellId) then
@@ -1636,7 +1636,7 @@ ShowForeverGroupMenu = function(button)
                 local spellId = REMIND.ForeverGroupCastSpell(set, description:GetData())
                 if spellId then tooltip:SetSpellByID(spellId) end
             end)
-            AddRankControl(btnFrame, ident)
+            AddRankControl(btnFrame, spellID)
         end
     end)
     button.menuMixin = previousStyle

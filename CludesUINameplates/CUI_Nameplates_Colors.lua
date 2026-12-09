@@ -348,15 +348,15 @@ local function ResolveQuestObjectiveType(questId, tooltipText, isOnQuest)
         end
         objectiveList = {}
         for index, objectiveRec in ipairs(result) do
-            local textValue, objectiveType
+            local text, objectiveType
             if not issecretvalue(objectiveRec) and objectiveRec then
-                textValue, objectiveType = objectiveRec.text, objectiveRec.type
-                if issecretvalue(textValue) then textValue = nil end
+                text, objectiveType = objectiveRec.text, objectiveRec.type
+                if issecretvalue(text) then text = nil end
                 if issecretvalue(objectiveType) then objectiveType = nil end
-                if type(textValue) ~= "string" then textValue = nil end
+                if type(text) ~= "string" then text = nil end
                 if type(objectiveType) ~= "string" then objectiveType = nil end
             end
-            objectiveList[index] = { text = textValue, type = objectiveType }
+            objectiveList[index] = { text = text, type = objectiveType }
         end
         objectiveTypeCache[questId] = objectiveList
     elseif objectiveList == false then
@@ -389,7 +389,7 @@ do
     local built, builtType
     -- 1 while the Quest Objective Text element is on (the scan reads the objective text).
     -- In instanced content, plus 2 while a consumer may show the result there (the Quest
-    -- Indicator, the quest mob health colour or the Quest Objective Text, each with its Show
+    -- Indicator, the quest mob health color or the Quest Objective Text, each with its Show
     -- In Instances), else plus 4 (no scan: every unit reads as no quest mob). Open world: 0 / 1.
     local function ScanState()
         local state = (mod.NP_GetQuestTextSlot() ~= "none") and 1 or 0
@@ -442,9 +442,9 @@ do
         for _, line in ipairs(details.lines) do
             local kind = line.type
             if kind == LT.QuestTitle then
-                local ident = line.id
-                if ident and not (issecretvalue and issecretvalue(ident)) then
-                    questId = ident
+                local id = line.id
+                if id and not (issecretvalue and issecretvalue(id)) then
+                    questId = id
                 else
                     questId = nil
                 end
@@ -570,7 +570,7 @@ local function ResolveNeutralColor(unitToken)
     local color = _ColorOf("neutral")
     return color.r, color.g, color.b
 end
--- The Hostile or Neutral name colour (enemyNameHostileColor / enemyNameNeutralColor, shared
+-- The Hostile or Neutral name color (enemyNameHostileColor / enemyNameNeutralColor, shared
 -- by every text slot) for an NPC in a Hostility / Class text slot, matching the unit's
 -- reaction independent of the health-bar palette. Every NameplateFrame unit is an enemy
 -- (HideBlizzardFrame only suppresses Blizzard's frame on UnitCanAttack units), so only
@@ -593,7 +593,7 @@ end
 
 -- Core Text Coloring (ns.NP_SlotColorMode, per slot): a slot in
 -- Hostility / Class ("class") or Level Difficulty ("level") mode has whatever it shows
--- painted per unit from UpdateHealthColor; "custom" keeps the static slot colour.
+-- painted per unit from UpdateHealthColor; "custom" keeps the static slot color.
 -- ns._npSlotClassOn is materialized at login and by RefreshAllSettings (also the Spec
 -- Overrides refresher), so UpdateHealthColor pays one boolean read while every slot is
 -- custom. ns fields throughout: this file is at its local cap.
@@ -601,7 +601,7 @@ mod._npSlotClassOn = false
 mod._npSlotClassName = false
 mod._npSlotClassFS = {} -- plate font string keys painted in class mode
 mod._npSlotLevelFS = {} -- plate font string keys painted in level mode
-mod._npSlotLevelCK = {} -- parallel: the owning slot's colour key (unreadable-level fallback)
+mod._npSlotLevelCK = {} -- parallel: the owning slot's color key (unreadable-level fallback)
 -- Materialized with the class flags: the font string key each bottom slot owns
 -- (false = none, or a later slot rewrites that shared font string), whether
 -- either owns one (the cast show / hide re-anchor runs only then), the same for
@@ -636,7 +636,7 @@ do
         "textSlotTop",
     }
     local ownerFrame, ownerSlot, lastIdx = {}, {}, {}
-    local COLOR_KEY = {} -- slot -> its colour key (prebuilt for UpdateToT and the painter)
+    local COLOR_KEY = {} -- slot -> its color key (prebuilt for UpdateToT and the painter)
     for index = 1, #SLOTS do
         COLOR_KEY[SLOTS[index]] = SLOTS[index] .. "Color"
     end
@@ -713,22 +713,22 @@ do
         end
         mod._npSlotClassName = ownerFrame.name == "class" or ownerFrame.name == "level"
         mod._npSlotClassOn = (L[1] or V[1]) and true or false
-        -- The name text's combo part colours (read by SetNameElementText).
+        -- The name text's combo part colors (read by SetNameElementText).
         mod.NP_RefreshSlotNameParts()
     end
 end
 -- Paints one plate's class- and level-mode slots. Class mode: enemy players take the CUI
--- class palette (CludesUI.GetClassColor: custom class colours count; the bar's own class
--- colour reads RAID_CLASS_COLORS, so the two differ only under a custom palette). A redacted
--- class token takes the restricted-unit palette, else Blizzard's class colour, handed
+-- class palette (CludesUI.GetClassColor: custom class colors count; the bar's own class
+-- color reads RAID_CLASS_COLORS, so the two differ only under a custom palette). A redacted
+-- class token takes the restricted-unit palette, else Blizzard's class color, handed
 -- straight to the font strings and never memoized (the memo entry is cleared instead).
--- Tapped NPCs take the Tapped name colour (default: the plate's Tapped grey), other
--- NPCs the Hostile / Neutral name colours. The class token is read once per unit (keyed
--- on the unit token; ClearUnit resets it). Level mode: the unit's level difficulty colour
--- (NP_UnitLevelColor); while the level cannot be read the slot colour is written once
+-- Tapped NPCs take the Tapped name color (default: the plate's Tapped gray), other
+-- NPCs the Hostile / Neutral name colors. The class token is read once per unit (keyed
+-- on the unit token; ClearUnit resets it). Level mode: the unit's level difficulty color
+-- (NP_UnitLevelColor); while the level cannot be read the slot color is written once
 -- (memo marker false). Per font string memo on our plate (_scMemo), reset wherever the
--- slot colours are written statically. Returns true while the name's slot is in either
--- mode. An inline colour escape in the text (a Level | Name part colour) still wins over
+-- slot colors are written statically. Returns true while the name's slot is in either
+-- mode. An inline color escape in the text (a Level | Name part color) still wins over
 -- it. skipName leaves the name alone (Threat Colors "Text" holds it) and drops its memo
 -- entry, so the first call without it repaints the name. A custom text's font string
 -- is missing until the plate's next appearance pass builds it: skipped until then.
@@ -944,7 +944,7 @@ function mod.ResolveThreatColor(unitToken, threatLevel)
         local folded, fr, fg, fb, fa =
             mod.ComputeOffTankFold(unitToken, baseColor.r, baseColor.g, baseColor.b, otc.r, otc.g, otc.b)
         -- Secret when an isTanking read was: those components reach setters only. A
-        -- plain fold goes through the caller's memos like any other colour.
+        -- plain fold goes through the caller's memos like any other color.
         if folded then
             mod._threatOkA = fa
             return fr, fg, fb, (issecretvalue(fr) or issecretvalue(fg) or issecretvalue(fb))
@@ -1351,7 +1351,7 @@ local function GetReactionColor(unitToken, castSeen)
         end
     end
     -- 10. Non-tank no aggro (if enabled) below focus/caster/miniboss. Boss units gated behind
-    -- their own "Override Boss Colors" toggle (default ON = the behaviour before the toggle
+    -- their own "Override Boss Colors" toggle (default ON = the behavior before the toggle
     -- existed, so nothing changes for users who did not touch it), mirroring tank has-aggro's
     -- ovrBoss check at step 9 above -- previously unconditional, so a DPS/healer without aggro
     -- always lost the Bosses color on engage with no way to turn that off (unlike Mini-Boss/

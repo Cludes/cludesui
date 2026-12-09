@@ -200,7 +200,7 @@ do
         result = result or {}
         local position = mod.GetDispelGlowStyle()
         -- Blizzard Border sits outside the view and keeps Blizzard's own art
-        -- until a colour is picked (ns.GetDispelBorderColor); Blizzard
+        -- until a color is picked (ns.GetDispelBorderColor); Blizzard
         -- Pandemic Border is always drawn untinted.
         if position == CUI.Glows.STEALABLE_BORDER then
             result.style = position
@@ -220,14 +220,14 @@ do
         result.bgR, result.bgG, result.bgB = bgc and bgc.r, bgc and bgc.g, bgc and bgc.b
         return result
     end
-    -- Blizzard Border tint: the glow colour, except the untouched default gold
+    -- Blizzard Border tint: the glow color, except the untouched default gold
     -- (the profile merge fills the key, so it is compared, not nil-tested)
-    -- keeps Blizzard's own stealable art. Per-type colours always tint.
+    -- keeps Blizzard's own stealable art. Per-type colors always tint.
     mod.GetDispelBorderColor = function(dispelType)
         local red, green, blue = mod.GetDispelGlowColor(dispelType)
         if dispelType and mod.GetDispelGlowUseTypeColor() then return red, green, blue end
-        local skinData = defaultSet.dispelGlowColor
-        if red == nil or (skinData and red == skinData.r and green == skinData.g and blue == skinData.b) then
+        local glowColor = defaultSet.dispelGlowColor
+        if red == nil or (glowColor and red == glowColor.r and green == glowColor.g and blue == glowColor.b) then
             return nil, nil, nil
         end
         return red, green, blue
@@ -323,7 +323,7 @@ function mod.LayoutCastIcon(backing, castH)
     iconTex:ClearAllPoints()
     if mod.NP_Classic() then
         -- Classic WoW UI: the icon in the vanilla cast border's plate, a
-        -- fixed square at the plate's centre (the border's middle sits half
+        -- fixed square at the plate's center (the border's middle sits half
         -- a sheet row under the bar's); the offsets still nudge it.
         local C = mod.NP_CLASSIC
         local ix, iy = mod.NP_ClassicIconOffset(castH)
@@ -408,7 +408,7 @@ function mod.NP_FullIconPush(backing, edgeSide, y0, y1)
 end
 
 -- How far an icon in a side slot (raid marker, classification, faction, Quest Objective Text;
--- the target arrows too) steps out on `side`. It centres on the bar plus y and is sz tall.
+-- the target arrows too) steps out on `side`. It centers on the bar plus y and is sz tall.
 -- The normal-size cast icon's reserve always applies, the full-size icon's only where the two
 -- meet; plus Classic WoW UI's border reach or WoW Forever's level box (ns.NP_ClassicSide).
 function mod.NP_SideIconPush(backing, edgeSide, posY, sz)
@@ -472,7 +472,7 @@ function mod.NP_GetFactionStyle() return (p and p.factionStyle) or defaultSet.fa
 -- Which faction badge a unit gets: its faction ("Horde"/"Alliance", drawn with
 -- CludesUI.SetFactionArt in the Icon Style) and whether to dim it, or nil for none.
 -- Neutral units and unreadable (secret) values show nothing; an unreadable PvP flag
--- counts as flagged, so nothing is hidden or greyed on a guess. Faction NPCs count
+-- counts as flagged, so nothing is hidden or grayed on a guess. Faction NPCs count
 -- unless Players Only is on. Art matches Blizzard's Forever target frame badge.
 function mod.NP_FactionBadge(unitToken)
     if not unitToken or mod.NP_GetFactionSlot() == "none" then return nil end
@@ -601,9 +601,9 @@ do
         end
         return nil
     end
-    -- A slot's Core Text Coloring mode: "custom" (the slot colour),
+    -- A slot's Core Text Coloring mode: "custom" (the slot color),
     -- "class" (Hostility / Class, painted per unit) or "level" (Level Difficulty, the
-    -- unit's level difficulty colour; any text but Target of Target, which names
+    -- unit's level difficulty color; any text but Target of Target, which names
     -- another unit). An unset <slot>ColorMode is derived from keys read
     -- here and never written: levelDifficultyColor makes a standalone level "level";
     -- <slot>ClassColor, or enemyNameTextReactionColor on the first name slot, makes
@@ -628,8 +628,8 @@ do
         end
         return "custom"
     end
-    -- Level | Name / Name | Level: the level part in the difficulty colour (applies
-    -- while the slot's mode is not "level"). A custom level colour turns it off; unset
+    -- Level | Name / Name | Level: the level part in the difficulty color (applies
+    -- while the slot's mode is not "level"). A custom level color turns it off; unset
     -- follows levelDifficultyColor.
     function mod.NP_SlotLevelDiff(slotName, saved)
         saved = saved or p or defaultSet
@@ -640,8 +640,8 @@ do
         if val ~= nil then return val == true end
         return saved.levelDifficultyColor == true
     end
-    -- A combo part's stored colour (part "name" or "level"), falling back to the slot
-    -- colour; r, g, b. Whether it applies is <slot>NameColorOn / <slot>LevelColorOn.
+    -- A combo part's stored color (part "name" or "level"), falling back to the slot
+    -- color; r, g, b. Whether it applies is <slot>NameColorOn / <slot>LevelColorOn.
     function mod.NP_SlotPartColor(slotName, part, saved)
         saved = saved or p or defaultSet
         local k = SK[slotName]
@@ -650,9 +650,9 @@ do
         if color then return color.r, color.g, color.b end
         return 1, 1, 1
     end
-    -- Materializes every slot's combo format strings: a part with a custom colour is
+    -- Materializes every slot's combo format strings: a part with a custom color is
     -- wrapped in its escape inside the format (the name stays a %s argument), and diff
-    -- marks a level part drawn in the difficulty colour. Run by NP_RefreshSlotClassFlags.
+    -- marks a level part drawn in the difficulty color. Run by NP_RefreshSlotClassFlags.
     function mod.NP_RefreshSlotNameParts()
         local saved = p or defaultSet
         for i = 1, #textSlots do
@@ -670,8 +670,8 @@ do
             frame.diff = mod.NP_SlotColorMode(s, saved) ~= "level" and mod.NP_SlotLevelDiff(s, saved)
         end
     end
-    -- r, g, b for a readable level: the skull's colour below 0, else the difficulty
-    -- colour (nil when attackability or the player's level is secret). "player" is the
+    -- r, g, b for a readable level: the skull's color below 0, else the difficulty
+    -- color (nil when attackability or the player's level is secret). "player" is the
     -- options preview's stand-in mob, ranked as attackable like a hostile mob.
     -- friendly: rank friendly units by difficulty whatever levelDifficultyColorFriendly says.
     local function LevelRGB(unitToken, level, friendly)
@@ -682,7 +682,7 @@ do
             friendly or unitToken == "player" or (p and p.levelDifficultyColorFriendly)
         )
     end
-    -- The unit's level difficulty colour, r, g, b; nil while its level cannot be read.
+    -- The unit's level difficulty color, r, g, b; nil while its level cannot be read.
     function mod.NP_UnitLevelColor(unitToken)
         local level = UnitEffectiveLevel(unitToken)
         if type(level) ~= "number" or (issecretvalue and issecretvalue(level)) then return nil end
@@ -690,7 +690,7 @@ do
     end
     -- Display string for the unit's EFFECTIVE level (so scaling/Chromie time read as the game
     -- ranks them). "??" for skull-ranked (-1) or unreadable (secret) levels, matching default UI.
-    -- color "diff" wraps it in the difficulty colour (an unreadable level stays a plain
+    -- color "diff" wraps it in the difficulty color (an unreadable level stays a plain
     -- "??"); "diffAll" does too and ranks friendly units as well (the friendly player
     -- plates' Color Level by Difficulty); any other value returns it plain.
     function mod.GetUnitLevelText(unitToken, color)
@@ -708,8 +708,8 @@ do
     end
     -- Write a name-family element's text into a FontString (shared by runtime update and
     -- options preview). name may be SECRET: only ever passed as a %s display arg, never inspected.
-    -- slotKey (nil = FindNameSlot's) picks the combo's materialized part colours; the rest
-    -- of the text keeps the font string's colour.
+    -- slotKey (nil = FindNameSlot's) picks the combo's materialized part colors; the rest
+    -- of the text keeps the font string's color.
     function mod.SetNameElementText(fontStr, part, name, unitToken, slotName)
         if part == "levelName" or part == "nameLevel" then
             local frame = PARTS[slotName or mod.FindNameSlot()] or PLAIN
@@ -1040,78 +1040,78 @@ do
     -- The last fallback of a slot size with no defaults entry.
     local SLOT_LAST = { rare = 20, quest = 20, faction = 20 }
 
-    local function ClassSlot(skinData)
-        return (skinData and skinData.classificationSlot) or defaultSet.classificationSlot
+    local function ClassSlot(cfg)
+        return (cfg and cfg.classificationSlot) or defaultSet.classificationSlot
     end
-    local function HideQuest(skinData)
-        local val = skinData and skinData.classificationHideQuest
+    local function HideQuest(cfg)
+        local val = cfg and cfg.classificationHideQuest
         if val == nil then val = defaultSet.classificationHideQuest end
         return val and true or false
     end
     -- Quest Objective Text read from the legacy Replace Quest Icon with Objective key: no
     -- questTextSlot yet, Replace on and the Quest Indicator on in a slot. The text then
     -- takes the indicator's slot and the indicator reads off.
-    local function Legacy(skinData)
-        if skinData and skinData.questTextSlot ~= nil then return false end
-        local region = skinData and skinData.replaceQuestIconWithObjective
+    local function Legacy(cfg)
+        if cfg and cfg.questTextSlot ~= nil then return false end
+        local region = cfg and cfg.replaceQuestIconWithObjective
         if region == nil then region = defaultSet.replaceQuestIconWithObjective end
-        if region ~= true or ClassSlot(skinData) == "none" then return false end
-        return not HideQuest(skinData)
+        if region ~= true or ClassSlot(cfg) == "none" then return false end
+        return not HideQuest(cfg)
     end
-    local function QuestTextSlot(skinData)
-        local val = skinData and skinData.questTextSlot
+    local function QuestTextSlot(cfg)
+        local val = cfg and cfg.questTextSlot
         if val ~= nil then return val end
-        if Legacy(skinData) then return ClassSlot(skinData) end
+        if Legacy(cfg) then return ClassSlot(cfg) end
         return "none"
     end
-    local function ElementSlot(elem, skinData)
-        if elem == "questtext" then return QuestTextSlot(skinData) end
-        if elem == "faction" and skinData and skinData.classificationIncludeFaction then
-            return ClassSlot(skinData)
+    local function ElementSlot(elem, cfg)
+        if elem == "questtext" then return QuestTextSlot(cfg) end
+        if elem == "faction" and cfg and cfg.classificationIncludeFaction then
+            return ClassSlot(cfg)
         end
         local layoutKey = SLOT_KEY[elem]
         if not layoutKey then return "none" end
-        return (skinData and skinData[layoutKey]) or defaultSet[layoutKey]
+        return (cfg and cfg[layoutKey]) or defaultSet[layoutKey]
     end
 
     function mod.NP_LegacyQuestText(saved) return Legacy(saved or p) end
     function mod.NP_GetQuestTextSlot(saved) return QuestTextSlot(saved or p) end
     -- The Quest Indicator half of the Rare/Quest element is on.
     function mod.NP_QuestIconOn(saved)
-        local skinData = saved or p
-        if ClassSlot(skinData) == "none" or HideQuest(skinData) then return false end
-        return not Legacy(skinData)
+        local cfg = saved or p
+        if ClassSlot(cfg) == "none" or HideQuest(cfg) then return false end
+        return not Legacy(cfg)
     end
     function mod.NP_ElementSlot(elem, saved) return ElementSlot(elem, saved or p) end
     -- An element's size: its own key, else the size of slot pos (default: its own slot),
     -- else that slot's default; while the slot is None, the element's own fallback.
     function mod.NP_ElementSize(elem, saved, place)
-        local skinData = saved or p
+        local cfg = saved or p
         local layoutKey = SIZE_KEY[elem]
-        local val = layoutKey and skinData and skinData[layoutKey]
+        local val = layoutKey and cfg and cfg[layoutKey]
         if type(val) == "number" then return val end
-        place = place or ElementSlot(elem, skinData)
+        place = place or ElementSlot(elem, cfg)
         if not place or place == "none" then
             local nk = NONE_KEY[elem]
             return (nk and defaultSet[nk]) or NONE_LAST[elem] or 24
         end
         local m = GetSlotKeys(place)
-        return (skinData and skinData[m.size]) or defaultSet[m.size] or SLOT_LAST[elem] or 24
+        return (cfg and cfg[m.size]) or defaultSet[m.size] or SLOT_LAST[elem] or 24
     end
     -- Show In Instances of kind "rare" / "quest" / "questtext".
     function mod.NP_ShowInInstances(kind, saved)
-        local skinData = saved or p
+        local cfg = saved or p
         local layoutKey = SII_KEY[kind]
-        local val = layoutKey and skinData and skinData[layoutKey]
+        local val = layoutKey and cfg and cfg[layoutKey]
         if val == nil then
-            val = skinData and skinData.classificationShowInInstances
+            val = cfg and cfg.classificationShowInInstances
             if val == nil then val = defaultSet.classificationShowInInstances end
         end
         return val and true or false
     end
     function mod.NP_QuestTextSize(saved)
-        local skinData = saved or p
-        return (skinData and skinData.questObjectiveTextSize) or defaultSet.questObjectiveTextSize or 14
+        local cfg = saved or p
+        return (cfg and cfg.questObjectiveTextSize) or defaultSet.questObjectiveTextSize or 14
     end
     -- Writes the Quest Objective Text view into the profile before a change of the
     -- Elite/Rare, Quest or Quest Objective Text boxes: questTextSlot takes its effective
@@ -1378,7 +1378,7 @@ function mod.NP_CanShowCastIconSeparator(saved)
 end
 
 -- Shared by live plates and the preview; the cast bar owns this lazy divider. It
--- does not follow the target or threat tint, so the border-colour passes that land
+-- does not follow the target or threat tint, so the border-color passes that land
 -- here (every threat repaint) change nothing: only a moved style input restyles it.
 function mod.NP_ApplyCastIconSeparator(cast, iconTex, saved, customOn, strata)
     local seamTex = cast._iconSeam
@@ -1412,7 +1412,7 @@ function mod.NP_ApplyCastIconSeparator(cast, iconTex, saved, customOn, strata)
     local color = saved.customBorderColor or defaultSet.customBorderColor
     local a = saved.customBorderAlpha or defaultSet.customBorderAlpha
     -- Restyle inputs: shown state, strata, level (a strata change resets it), texture,
-    -- size step, exact px, side, the scale its width snaps to, and its colour.
+    -- size step, exact px, side, the scale its width snaps to, and its color.
     if
         seamTex:IsShown()
         and seamTex:GetFrameStrata() == st
@@ -1459,9 +1459,9 @@ function mod.NP_LayoutCastIconSeparator(seamTex)
     t:SetColorTexture(1, 1, 1, 1)
     t:SetTexCoord(0, 1, 0, 1)
     t:ClearAllPoints()
-    local topY = seamTex._right and "TOPRIGHT" or "TOPLEFT"
+    local topPoint = seamTex._right and "TOPRIGHT" or "TOPLEFT"
     local bottom = seamTex._right and "BOTTOMRIGHT" or "BOTTOMLEFT"
-    t:SetPoint(topY, seamTex, topY, 0, 0)
+    t:SetPoint(topPoint, seamTex, topPoint, 0, 0)
     t:SetPoint(bottom, seamTex, bottom, 0, 0)
     t:SetWidth(math.max(1, math.floor((seamTex._px or seamTex._size) + 0.5)) * onePixel)
     t:Show()
@@ -1475,7 +1475,7 @@ end
 -- hide with the icon, and turns off through ApplyBorderStyle(frame, 0) so the UI scale
 -- re-apply cannot bring it back. MEDIUM strata lifts it out of the plate's flattened
 -- layer above the icon art (the lift's strata while the cast bar is lifted). Style
--- inputs restyle only when one moved; a colour change (Use Target Border Color on the
+-- inputs restyle only when one moved; a color change (Use Target Border Color on the
 -- target) is a plain tint. Off, this is the 1px edge call plus the opt-in gates.
 function mod.ApplyCastIconBorder(backing)
     local iconTex = backing and backing.castIconFrame
@@ -1531,7 +1531,7 @@ function mod.ApplyCastIconBorder(backing)
     local offX, offY = p.customBorderOffset, p.customBorderOffsetY
     local shX, shY = p.customBorderShiftX, p.customBorderShiftY
     -- Restyle inputs: shown state, strata, level (a strata change resets it), texture,
-    -- size step, exact px, both offsets and both shifts. Anything else is colour.
+    -- size step, exact px, both offsets and both shifts. Anything else is color.
     if
         not barFrame:IsShown()
         or barFrame:GetFrameStrata() ~= strata
@@ -1585,7 +1585,7 @@ function mod.NP_BorderSize()
     if mod.NP_Classic() then return 1 end
     return (p and p.borderSize) or defaultSet.borderSize
 end
--- Cast bar border colour: black under Classic WoW UI, else the profile's.
+-- Cast bar border color: black under Classic WoW UI, else the profile's.
 function mod.NP_CastBorderColor()
     if mod.NP_Classic() then return 0, 0, 0 end
     local color = (p and p.castBorderColor) or defaultSet.castBorderColor
@@ -1820,7 +1820,7 @@ function mod.GetActiveCastLockout(backing)
 end
 
 -- How far one side-slot icon pushes a target arrow out: 0 unless it meets the arrow's span (the
--- icon centres on the bar plus y and is sz tall, the arrow ah tall), else its outer edge, past
+-- icon centers on the bar plus y and is sz tall, the arrow ah tall), else its outer edge, past
 -- its own cast icon push (as its Update* placed it) and its slot's X offset. w: its width
 -- (default sz; the Quest Objective Text is as wide as its text).
 local function ArrowSideReach(backing, edgeSide, posY, sz, xOff, ah, wid)
@@ -1833,7 +1833,7 @@ end
 -- Side guests: elements another module parks beside the bars (the Kick Tracker's icons). A
 -- guest provider answers (plate, side, a0, a1) with the outermost frame it has on that side of
 -- the plate whose vertical span meets a0..a1 (the arrows' span, above the bar's bottom) and
--- that frame's centre height over the bar's centre in plate units, or nil. The arrows hug it
+-- that frame's center height over the bar's center in plate units, or nil. The arrows hug it
 -- as they hug a side aura row, and ahead of one: the two cannot be measured against each other.
 mod.NP_SideGuests = {}
 function mod.NP_AddSideGuest(func)
@@ -1851,10 +1851,10 @@ end
 -- ("Can't measure restricted regions"); the symmetric pair keeps the centring exact under
 -- pixel-mult rounding. A side guest the arrow meets is hugged at the middle of its outer edge,
 -- both points on it, half the arrow up and down (less the guest's own height over the bar's
--- centre), so the arrow stays the bar's and exactly its own height. A side aura row the arrow
+-- center), so the arrow stays the bar's and exactly its own height. A side aura row the arrow
 -- meets is hugged at its engine-sized outer edge (aura counts are secret): rows are
 -- BOTTOM-anchored at the bar's bottom plus their slot's Y offset and grow outward, so the row's
--- bottom outer corner is the one point whose two axes are both truthful, and the arrow centres
+-- bottom outer corner is the one point whose two axes are both truthful, and the arrow centers
 -- on the bar from there. A row the full-size cast icon did not push out (it misses the icon)
 -- leaves the arrow to clear the icon too, one icon width further out. Otherwise the arrow's
 -- inner edge sits `extent` + 8 past the bar's edge.
@@ -1928,10 +1928,10 @@ local function PositionArrowsOutsideAuras(backing)
     end
     -- The Rare/Quest icon at the size its update set (elite/rare mark or quest icon).
     local clSlot = GetClassificationSlot()
-    local castFrame = backing.classFrame
-    if (clSlot == "left" or clSlot == "right") and castFrame and castFrame:IsShown() then
+    local classFrame = backing.classFrame
+    if (clSlot == "left" or clSlot == "right") and classFrame and classFrame:IsShown() then
         local cx, cy = GetAuraSlotOffsets("classification")
-        local region = ArrowSideReach(backing, clSlot, cy, castFrame._npSz or GetRareEliteIconSize(), cx, ah)
+        local region = ArrowSideReach(backing, clSlot, cy, classFrame._npSz or GetRareEliteIconSize(), cx, ah)
         if clSlot == "left" then
             leftExtent = math.max(leftExtent, region)
         else
@@ -1947,8 +1947,8 @@ local function PositionArrowsOutsideAuras(backing)
         and backing.factionFrame:IsShown()
     then
         local fx, fy = GetSlotOffsets(fcSlot)
-        if p and p.classificationIncludeFaction and castFrame:IsShown() then
-            fy = fy + math.floor((castFrame._npSz or GetRareEliteIconSize()) * 0.6 + 0.5)
+        if p and p.classificationIncludeFaction and classFrame:IsShown() then
+            fy = fy + math.floor((classFrame._npSz or GetRareEliteIconSize()) * 0.6 + 0.5)
         end
         local region = ArrowSideReach(backing, fcSlot, fy, mod.NP_GetFactionIconSize(), fx, ah)
         if fcSlot == "left" then

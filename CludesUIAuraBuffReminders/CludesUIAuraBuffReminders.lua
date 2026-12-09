@@ -234,11 +234,11 @@ end
 local _B = {} -- beacon state table, populated later
 -- The two spellbook checks Blizzard's IsPlayerSpell / IsSpellKnown wrap, called
 -- directly: those globals exist only while the loadDeprecationFallbacks CVar is on.
-local Known = function(ident)
-    return ident
+local Known = function(spellID)
+    return spellID
         and (
-            C_SpellBook.IsSpellKnown(ident)
-            or C_SpellBook.IsSpellInSpellBook(ident, Enum.SpellBookSpellBank.Player, false)
+            C_SpellBook.IsSpellKnown(spellID)
+            or C_SpellBook.IsSpellInSpellBook(spellID, Enum.SpellBookSpellBank.Player, false)
         )
 end
 local _eabrInCombat = false
@@ -303,20 +303,20 @@ local saved -- set in EABR:OnInitialize()
 -- Flask state snapshotted before PvP restriction activates (aura API locked in PvP).
 
 local texCache = {}
-local function Tex(ident)
-    local c = texCache[ident]
+local function Tex(spellID)
+    local c = texCache[spellID]
     if c then return c end
-    local t = C_Spell.GetSpellTexture(ident)
-    if t then texCache[ident] = t end
+    local t = C_Spell.GetSpellTexture(spellID)
+    if t then texCache[spellID] = t end
     return t
 end
 
 local spellNameCache = {}
-local function SpellName(ident)
-    local c = spellNameCache[ident]
+local function SpellName(spellID)
+    local c = spellNameCache[spellID]
     if c then return c end
-    local num = C_Spell.GetSpellName(ident)
-    if num then spellNameCache[ident] = num end
+    local num = C_Spell.GetSpellName(spellID)
+    if num then spellNameCache[spellID] = num end
     return num
 end
 
@@ -453,7 +453,7 @@ local function InKeystone()
 end
 
 -- Mythic raid diff IDs: 16 fixed-20p (PrimaryRaidMythic), 233 flex (RaidMythicFlexible). Add future IDs here so every gate below stays correct.
-local function IsMythicRaidDiff(skinData) return skinData == 16 or skinData == 233 end
+local function IsMythicRaidDiff(diffID) return diffID == 16 or diffID == 233 end
 
 -- Mythic 0 dungeon (difficulty 23). A keyed M+ run is not M0.
 -- Hung on EABR.
@@ -481,24 +481,24 @@ local function InPvPInstance() return _cachedIType == "pvp" or _cachedIType == "
 -- Fine-grained instanced difficulty category, or nil outside mapped content.
 function REMIND.CurrentDifficultyCat()
     if InKeystone() then return "d_mplus" end
-    local it, skinData = _cachedIType, _cachedDiffID
+    local it, diffID = _cachedIType, _cachedDiffID
     if it == "party" then
-        if skinData == 23 or skinData == 8 then return "d_mythic" end
-        if skinData == 2 then return "d_heroic" end
-        if skinData == 1 then return "d_normal" end
-        if skinData == 24 then return "d_timewalking" end
-        if skinData == 205 then return "d_follower" end
+        if diffID == 23 or diffID == 8 then return "d_mythic" end
+        if diffID == 2 then return "d_heroic" end
+        if diffID == 1 then return "d_normal" end
+        if diffID == 24 then return "d_timewalking" end
+        if diffID == 205 then return "d_follower" end
     elseif it == "raid" then
-        if IsMythicRaidDiff(skinData) then return "r_mythic" end
-        if skinData == 15 or skinData == 6 then return "r_heroic" end
-        if skinData == 14 or skinData == 3 or skinData == 4 or skinData == 5 then return "r_normal" end
-        if skinData == 17 or skinData == 7 then return "r_lfr" end
-        if skinData == 33 then return "d_timewalking" end
+        if IsMythicRaidDiff(diffID) then return "r_mythic" end
+        if diffID == 15 or diffID == 6 then return "r_heroic" end
+        if diffID == 14 or diffID == 3 or diffID == 4 or diffID == 5 then return "r_normal" end
+        if diffID == 17 or diffID == 7 then return "r_lfr" end
+        if diffID == 33 then return "d_timewalking" end
         -- WoW Forever raids report the legacy 40- and 20-player ids; they feed
         -- the Forever section's "Raids" bucket. Retail leaves them unmapped.
-        if REMIND.FOREVER and (skinData == 9 or skinData == 148) then return "r_normal" end
+        if REMIND.FOREVER and (diffID == 9 or diffID == 148) then return "r_normal" end
     elseif it == "scenario" then
-        if skinData == 208 then return "s_delve" end
+        if diffID == 208 then return "s_delve" end
     end
     return nil
 end
@@ -588,11 +588,11 @@ function REMIND.IsUnderDuration(duration, expirationTime, sectionKey)
     if not REMIND.ShowUnderThresholdApplies() then return false end
     local thresholdSeconds = REMIND.GetShowUnderMinutes() * 60
     if thresholdSeconds > 0 and duration >= thresholdSeconds then
-        local nowTime = GetTime()
-        if expirationTime - nowTime < thresholdSeconds then return true end
+        local now = GetTime()
+        if expirationTime - now < thresholdSeconds then return true end
         local refreshAt = expirationTime - thresholdSeconds
         if
-            refreshAt > nowTime
+            refreshAt > now
             and (not REMIND._nextDurationRefreshTime or refreshAt < REMIND._nextDurationRefreshTime)
         then
             REMIND._nextDurationRefreshTime = refreshAt

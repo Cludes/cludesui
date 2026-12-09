@@ -37,8 +37,8 @@ local SetupReadyCheckManaWarning = function()
     function REMIND.RCWColor()
         local profile = saved and saved.profile
         local c = profile and profile.consumables
-        local colour = c and c.rcManaWarnColor
-        if colour and colour.r then return colour.r, colour.g, colour.b end
+        local warnColor = c and c.rcManaWarnColor
+        if warnColor and warnColor.r then return warnColor.r, warnColor.g, warnColor.b end
         local mc = CUI.GetPowerColor("MANA")
         if mc then return math.min(mc.r * 1.5, 1), math.min(mc.g * 1.5, 1), math.min(mc.b * 1.5, 1) end
         return 0, 0.825, 1

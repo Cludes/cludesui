@@ -70,10 +70,10 @@ local frameCache = CreateFramePool("Frame", UIParent, nil, nil, false, function(
             backing.hpCalculator:SetDamageAbsorbClampMode(Enum.UnitDamageAbsorbClampMode.MaximumHealth)
         end
     end
-    local function AddBorder(hostFrame)
+    local function AddBorder(parent)
         local Pix = CUI and CUI.PP
         if Pix then
-            Pix.CreateBorder(hostFrame, 0, 0, 0, 1, 1, "OVERLAY", 5, true) -- scaleGuard: NP frame
+            Pix.CreateBorder(parent, 0, 0, 0, 1, 1, "OVERLAY", 5, true) -- scaleGuard: NP frame
         end
     end
     -- Border: single pixel-perfect PP.CreateBorder (BackdropTemplate).
@@ -158,7 +158,7 @@ local frameCache = CreateFramePool("Frame", UIParent, nil, nil, false, function(
                     1
                 )
                 -- The health border wears the parked tint now: UpdateBorderWrap reads this,
-                -- and every other border colour paint (base, target, hover) clears it.
+                -- and every other border color paint (base, target, hover) clears it.
                 backing._hbThreatTint = true
             end
         else
@@ -166,12 +166,12 @@ local frameCache = CreateFramePool("Frame", UIParent, nil, nil, false, function(
             if mod.IsCustomBorderEnabled() then
                 mod.ApplyCustomBorderColor(backing)
             else
-                local cr, cg, callback = GetBorderColor()
-                mod.NP_BasicBorderColor(backing, cr, cg, callback, 1)
+                local cr, cg, cb = GetBorderColor()
+                mod.NP_BasicBorderColor(backing, cr, cg, cb, 1)
             end
         end
-        -- ...and border colour edits and the target tint's restore (a tint only), on the
-        -- threat path too: untargeting a threat-tinted plate drops the target colour here.
+        -- ...and border color edits and the target tint's restore (a tint only), on the
+        -- threat path too: untargeting a threat-tinted plate drops the target color here.
         if
             (p and (p.castIconCustomBorder or p.castIconSeparator))
             or (backing.cast and backing.cast._iconSeam)
@@ -302,8 +302,8 @@ local frameCache = CreateFramePool("Frame", UIParent, nil, nil, false, function(
                 Pix.SetBorderSize(backing.cast, sz)
                 Pix.ShowBorder(backing.cast)
             else
-                local cr, cg, callback = mod.NP_CastBorderColor()
-                Pix.CreateBorder(backing.cast, cr, cg, callback, 1, sz, "OVERLAY", 7, true) -- scaleGuard: NP frame
+                local cr, cg, cb = mod.NP_CastBorderColor()
+                Pix.CreateBorder(backing.cast, cr, cg, cb, 1, sz, "OVERLAY", 7, true) -- scaleGuard: NP frame
             end
         elseif Pix.GetBorders(backing.cast) then
             Pix.HideBorder(backing.cast)
@@ -312,14 +312,14 @@ local frameCache = CreateFramePool("Frame", UIParent, nil, nil, false, function(
     end
     function backing:ApplyCastBorderColor()
         if not Pix or not Pix.GetBorders or not Pix.GetBorders(backing.cast) then return end
-        local cr, cg, callback = mod.NP_CastBorderColor()
-        Pix.SetBorderColor(backing.cast, cr, cg, callback, 1)
+        local cr, cg, cb = mod.NP_CastBorderColor()
+        Pix.SetBorderColor(backing.cast, cr, cg, cb, 1)
     end
     -- "Wrap Border Around Castbar" (opt-in). While cast bar shown + feature on, health + cast
     -- get ONE continuous border from two pieces: the REAL health border (top+sides, untouched
-    -- colour) and a region frame for the lower half (sides+bottom, full footprint width, health
+    -- color) and a region frame for the lower half (sides+bottom, full footprint width, health
     -- bottom -> cast bottom). Touching edges hidden so they read as one outline; region copies
-    -- the health border's colour. Each piece MUST live in its own bar's subtree: a PP border is
+    -- the health border's color. Each piece MUST live in its own bar's subtree: a PP border is
     -- an OVERLAY texture that reliably beats its OWN bar's ARTWORK fill in the flattened render
     -- layer -- one frame spanning BOTH bars does NOT work (health half would render over the
     -- cast fill, the unreliable cross-flatten case). The region rides "Casts In Front of
@@ -349,22 +349,22 @@ local frameCache = CreateFramePool("Frame", UIParent, nil, nil, false, function(
                     local tbsz = mod.GetTargetBorderSizeValue()
                     if tbsz then sz = tbsz end
                 end
-                local colour = hb._bdColor
+                local bdColor = hb._bdColor
                 local red, green, blue, a = 0, 0, 0, 1
-                if colour then
-                    red, green, blue, a = colour[1], colour[2], colour[3], colour[4] or 1
+                if bdColor then
+                    red, green, blue, a = bdColor[1], bdColor[2], bdColor[3], bdColor[4] or 1
                 end
                 -- Threat Colors "Border" tint on the health border: _bdColor keeps only the
-                -- last CLEAN colour (PP leaves a secret off-tank fold out of it), so the
+                -- last CLEAN color (PP leaves a secret off-tank fold out of it), so the
                 -- region and the re-snapped health border take the parked tint from the
                 -- plate. It may be secret: it only ever reaches PP.SetBorderColor, never
-                -- the CreateBorder below (which stores its colour) or a compare.
+                -- the CreateBorder below (which stores its color) or a compare.
                 local thr = backing._hbThreatTint and backing._threatBdOn
                 -- Region frame (child of plate.cast) spans the FULL footprint width from the
                 -- health bar's BOTTOM to the cast bar's BOTTOM, bridging any Cast Bar Y-offset
                 -- gap and enclosing an in-width cast icon; health border keeps top+sides. The
                 -- seam (health bottom + region top) is hidden to read as one outline, and the
-                -- health border's live colour is copied onto the region (target highlight carries over).
+                -- health border's live color is copied onto the region (target highlight carries over).
                 local regionFrame = backing.castWrapRegion
                 if not regionFrame then
                     regionFrame = CreateFrame("Frame", nil, backing.cast)
@@ -419,7 +419,7 @@ local frameCache = CreateFramePool("Frame", UIParent, nil, nil, false, function(
                 -- higher and draws over it); only the icon-separator line is hidden so an
                 -- in-width icon stays seamless.
                 if backing.castLeftBorder then backing.castLeftBorder:Hide() end
-                -- Optional: tint the full-size icon's border with the live target border colour
+                -- Optional: tint the full-size icon's border with the live target border color
                 -- to match the wrapped bar; else-branch keeps it black so toggling off resets it.
                 if backing.castIconFrame and Pix.GetBorders(backing.castIconFrame) then
                     if
@@ -441,7 +441,7 @@ local frameCache = CreateFramePool("Frame", UIParent, nil, nil, false, function(
         elseif backing._wrapActive then
             backing._wrapActive = false
             -- Clear the seam flag and re-snap the health border so its bottom edge/side insets
-            -- come back (re-applies the live colour). Drop the region, hand the cast border back.
+            -- come back (re-applies the live color). Drop the region, hand the cast border back.
             local hb = Pix.GetBorders(backing.health)
             if hb then
                 hb._hideBottom = nil
@@ -451,7 +451,7 @@ local frameCache = CreateFramePool("Frame", UIParent, nil, nil, false, function(
                     if tbsz then sz = tbsz end
                 end
                 Pix.SetBorderSize(backing.health, sz)
-                -- The re-snap re-applied the last clean colour: put a threat tint back.
+                -- The re-snap re-applied the last clean color: put a threat tint back.
                 if backing._hbThreatTint and backing._threatBdOn then
                     mod.NP_BasicBorderColor(
                         backing,
@@ -573,7 +573,7 @@ local frameCache = CreateFramePool("Frame", UIParent, nil, nil, false, function(
     -- two-secret-duration test resolves purely by where the marker texture edge lands: if the
     -- kick will NOT be ready the left/right anchors cross, the fill collapses to zero width and
     -- self-hides with no Lua branch on a secret. On plate.cast at ARTWORK sublevel 1: above the
-    -- bar fill, below the OVERLAY cast text and uninterruptible grey overlay (sublevel 2).
+    -- bar fill, below the OVERLAY cast text and uninterruptible gray overlay (sublevel 2).
     -- Anchors (re)applied per cast in UpdateKickTick.
     backing.kickReadyFill = backing.cast:CreateTexture(nil, "ARTWORK", nil, 1)
     backing.kickReadyFill:SetColorTexture(1, 1, 1, 1)
@@ -724,7 +724,7 @@ local function GetActiveKickSpell() return mod.GetActiveKickSpell() end
 local ComputeCastBarTint = mod.ComputeCastBarTint
 -- Re-evaluate the cast-bar wrap on every enemy plate; each plate self-decides to wrap or
 -- unwrap, so this both applies and tears down. Called unconditionally from the option toggle
--- (catches toggle-off) and, gated on the setting, from the border refreshers, so size/colour
+-- (catches toggle-off) and, gated on the setting, from the border refreshers, so size/color
 -- edits during a wrapped mid-cast plate keep the unified border in sync.
 function mod.ApplyBorderWrapToAll()
     for _, backing in pairs(mod.plates) do
@@ -736,7 +736,7 @@ function mod.RefreshBorder()
     mod._npAppearanceGen = (mod._npAppearanceGen or 0) + 1
     for _, backing in pairs(mod.plates) do
         if backing.ApplyBorder then backing:ApplyBorder() end
-        -- ApplyBorder draws the base colour (custom rebuild) or the last clean one (re-snap)
+        -- ApplyBorder draws the base color (custom rebuild) or the last clean one (re-snap)
         -- over a Threat Colors tint, and the _threatBdK memo would skip the repaint.
         if backing._threatBdOn and backing.unit then backing:RepaintThreatBorder(backing.unit) end
     end
@@ -769,7 +769,7 @@ function mod.RefreshBorderColor()
     -- Friendly plates mirror the enemy border settings 1:1.
     if mod.friendlyPlates then
         -- Target Border Effects: a friendly target keeps its target tint (a tint only;
-        -- its untarget restore paints the new base colour). One field read while off.
+        -- its untarget restore paints the new base color). One field read while off.
         local keepTint = p and p.friendlyTargetBorderFx and mod.GetTargetGlowBorderColor()
         for _, backing in pairs(mod.friendlyPlates) do
             if
@@ -893,16 +893,16 @@ function mod._ApplyHitboxOverlay(backing)
                 tex:SetColorTexture(0.298, 0.788, 0.941, 0.85)
                 return tex
             end
-            local topY, bottom, leftX, right = Edge(), Edge(), Edge(), Edge()
-            topY:SetPoint("TOPLEFT")
-            topY:SetPoint("TOPRIGHT")
-            topY:SetHeight(1)
+            local top, bottom, left, right = Edge(), Edge(), Edge(), Edge()
+            top:SetPoint("TOPLEFT")
+            top:SetPoint("TOPRIGHT")
+            top:SetHeight(1)
             bottom:SetPoint("BOTTOMLEFT")
             bottom:SetPoint("BOTTOMRIGHT")
             bottom:SetHeight(1)
-            leftX:SetPoint("TOPLEFT")
-            leftX:SetPoint("BOTTOMLEFT")
-            leftX:SetWidth(1)
+            left:SetPoint("TOPLEFT")
+            left:SetPoint("BOTTOMLEFT")
+            left:SetWidth(1)
             right:SetPoint("TOPRIGHT")
             right:SetPoint("BOTTOMRIGHT")
             right:SetWidth(1)
@@ -965,7 +965,7 @@ function mod.RefreshAllSettings()
     -- Hide Enemy Nameplates OOC is CVar + event driven, and its options setter plus
     -- PLAYER_LOGIN were its only callers: a value written straight into the profile
     -- (override group, profile switch, import) flipped the checkbox while plates kept
-    -- the old behaviour. Self-guarded, so an unchanged key costs nothing.
+    -- the old behavior. Self-guarded, so an unchanged key costs nothing.
     if mod.ApplyOOCPlates then mod.ApplyOOCPlates() end
     -- Friendly faction badges: redraw for this profile's faction settings.
     mod.NP_RefreshFriendlyFaction()
@@ -977,7 +977,7 @@ function mod.RefreshAllSettings()
             if fx or fp._targetBorderSized or fp._fxBorderTinted then fp:ApplyTarget() end
         end
     end
-    -- Friendly bar and name colours: a profile or override flip of the class colour
+    -- Friendly bar and name colors: a profile or override flip of the class color
     -- toggles reaches the live full plates.
     if mod.RefreshFriendlyColors then mod.RefreshFriendlyColors() end
     -- A profile or override flip of the friendly Name Format, the Subtitle Text

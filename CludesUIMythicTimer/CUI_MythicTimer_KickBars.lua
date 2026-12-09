@@ -5,7 +5,7 @@ local CUI = CludesUI
 --
 --  One movable group with a row for each group member who has an interrupt
 --  (you too), in roster order: the interrupt's icon, the member's name on a
---  bar in their class colour over a darker class colour (or a chosen colour)
+--  bar in their class color over a darker class color (or a chosen color)
 --  and, while the interrupt cools down, the seconds left on the right with
 --  the bar draining to the left (full again once it is back). Cooldowns come
 --  from the kick engine (ns.KickEngine), which knows each member's class, spec
@@ -67,7 +67,7 @@ local WHERE_KEYS = MTWhere.NewKeySet(KE.WHERE_LIST)
 local DEFAULT_X, DEFAULT_Y = -340, -120
 local TICK = 0.1 -- how often the seconds are painted while a row cools
 local TENTHS_BELOW = 10 -- under this many seconds left, show tenths
-local DARK_SHARE = 0.3 -- the class colour's share in the dark background
+local DARK_SHARE = 0.3 -- the class color's share in the dark background
 local DARK_ALPHA = 0.9
 local MARKER_GAP = 3 -- the kicked mob's raid marker sits this far outside the row
 local MARKER_MAX = 24
@@ -117,7 +117,7 @@ local moving = {} -- RelayLayers' scratch: layers following their member to a ne
 
 --------------------------------------------------------------------------------
 --  Container and position (unlock mode hands over a CENTER offset from
---  UIParent's centre, as for the cast bars)
+--  UIParent's center, as for the cast bars)
 --------------------------------------------------------------------------------
 local function PlaceContainer()
     if not container then return end
@@ -294,9 +294,9 @@ end
 --------------------------------------------------------------------------------
 --  Painting
 --------------------------------------------------------------------------------
--- The member: their interrupt's icon, name and class colour; the background
--- a darker class colour or the chosen one. A layer's row also paints its
--- backing: the background's colour, opaque.
+-- The member: their interrupt's icon, name and class color; the background
+-- a darker class color or the chosen one. A layer's row also paints its
+-- backing: the background's color, opaque.
 local function PaintMember(row, settings, class, kick, name)
     row.icon:SetTexture(kick and C_Spell.GetSpellTexture(kick) or WHITE)
     row.name:SetText(name or "")

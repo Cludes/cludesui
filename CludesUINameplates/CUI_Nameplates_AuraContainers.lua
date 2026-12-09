@@ -74,8 +74,8 @@ end
 local function ProfileVal(auraKey)
     local p = mod.NP_GetProfile and mod.NP_GetProfile()
     if p and p[auraKey] ~= nil then return p[auraKey] end
-    local skinData = mod.NP_GetDefaults and mod.NP_GetDefaults()
-    return skinData and skinData[auraKey]
+    local defaults = mod.NP_GetDefaults and mod.NP_GetDefaults()
+    return defaults and defaults[auraKey]
 end
 
 ------------------------------------------------------------------------------
@@ -129,8 +129,8 @@ local function ProfOnly(auraKey)
     return prof and prof[auraKey]
 end
 local function Dflt(auraKey)
-    local skinData = mod.NP_GetDefaults and mod.NP_GetDefaults()
-    return skinData and skinData[auraKey]
+    local defaults = mod.NP_GetDefaults and mod.NP_GetDefaults()
+    return defaults and defaults[auraKey]
 end
 local function AuraDurCfg(kindKey)
     return {
@@ -172,66 +172,66 @@ local TEXT_POS = {
 }
 
 -- Text pass shared by the three styles; anchors/sizes carried per style.
-local function ApplyNPText(btnFrame, skinData, look)
+local function ApplyNPText(btnFrame, frameData, look)
     if btnFrame.SetMouseMotionEnabled then
         local motion = not look.noTooltips
-        if skinData.npMotion ~= motion then
-            skinData.npMotion = motion
+        if frameData.npMotion ~= motion then
+            frameData.npMotion = motion
             btnFrame:SetMouseMotionEnabled(motion)
         end
     end
     local filePath = (CludesUI.GetFontPath("nameplates")) or "Fonts\\FRIZQT__.TTF"
-    if skinData.duration then
+    if frameData.duration then
         local fontKey = filePath .. "|" .. (look.durSize or 11)
-        if skinData.npDurFont ~= fontKey then
-            skinData.npDurFont = fontKey
-            CludesUI.ApplyIconTextFont(skinData.duration, filePath, look.durSize or 11, "nameplates")
+        if frameData.npDurFont ~= fontKey then
+            frameData.npDurFont = fontKey
+            CludesUI.ApplyIconTextFont(frameData.duration, filePath, look.durSize or 11, "nameplates")
         end
         local color = look.durColor
-        skinData.duration:SetTextColor(color and color.r or 1, color and color.g or 1, color and color.b or 1)
+        frameData.duration:SetTextColor(color and color.r or 1, color and color.g or 1, color and color.b or 1)
         local m = TEXT_POS[look.durPos] or TEXT_POS.topleft
         -- Anchor change-guarded (stamp AFTER the calls): SetPoint with the
         -- button as the relative frame is policed by the 12.1 button access
         -- restriction while auras are secret; unchanged anchors must make
         -- zero button-involving calls so restyles stay live in-instance.
         local aKey = m.point .. "|" .. (m.nx + (look.durOffX or 0)) .. "|" .. (m.ny + (look.durOffY or 0))
-        if skinData.npDurAnchor ~= aKey then
-            skinData.duration:ClearAllPoints()
-            skinData.duration:SetPoint(
+        if frameData.npDurAnchor ~= aKey then
+            frameData.duration:ClearAllPoints()
+            frameData.duration:SetPoint(
                 m.point,
                 btnFrame,
                 m.point,
                 m.nx + (look.durOffX or 0),
                 m.ny + (look.durOffY or 0)
             )
-            skinData.npDurAnchor = aKey
+            frameData.npDurAnchor = aKey
         end
-        skinData.duration:SetJustifyH(m.justify)
-        skinData.duration:SetShown(not look.hideDurationText)
+        frameData.duration:SetJustifyH(m.justify)
+        frameData.duration:SetShown(not look.hideDurationText)
     end
-    if skinData.stack then
-        skinData.stack:SetShown(look.showStacks ~= false)
+    if frameData.stack then
+        frameData.stack:SetShown(look.showStacks ~= false)
         local fontKey = filePath .. "|" .. (look.stackSize or 11)
-        if skinData.npStackFont ~= fontKey then
-            skinData.npStackFont = fontKey
-            CludesUI.ApplyIconTextFont(skinData.stack, filePath, look.stackSize or 11, "nameplates")
+        if frameData.npStackFont ~= fontKey then
+            frameData.npStackFont = fontKey
+            CludesUI.ApplyIconTextFont(frameData.stack, filePath, look.stackSize or 11, "nameplates")
         end
         local sc = look.stackColor
-        skinData.stack:SetTextColor(sc and sc.r or 1, sc and sc.g or 1, sc and sc.b or 1)
+        frameData.stack:SetTextColor(sc and sc.r or 1, sc and sc.g or 1, sc and sc.b or 1)
         local m = TEXT_POS[look.stackPos] or TEXT_POS.bottomright
         local sKey = m.point .. "|" .. (m.nx + (look.stackOffX or 0)) .. "|" .. (m.ny + (look.stackOffY or 0))
-        if skinData.npStackAnchor ~= sKey then
-            skinData.stack:ClearAllPoints()
-            skinData.stack:SetPoint(
+        if frameData.npStackAnchor ~= sKey then
+            frameData.stack:ClearAllPoints()
+            frameData.stack:SetPoint(
                 m.point,
                 btnFrame,
                 m.point,
                 m.nx + (look.stackOffX or 0),
                 m.ny + (look.stackOffY or 0)
             )
-            skinData.npStackAnchor = sKey
+            frameData.npStackAnchor = sKey
         end
-        skinData.stack:SetJustifyH(m.justify)
+        frameData.stack:SetJustifyH(m.justify)
     end
 end
 
@@ -328,21 +328,21 @@ end
 -- StartSpecGlow makes the regions of the style it draws, so a default host
 -- holds just the static border, and a later style makes its own. Made only on
 -- buttons that can ever show an aura (NPGlowable).
-local function NPGlowHost(btnFrame, skinData, auraKey)
-    local owner = skinData[auraKey]
+local function NPGlowHost(btnFrame, frameData, auraKey)
+    local owner = frameData[auraKey]
     if owner then return owner end
     owner = CreateFrame("Frame", nil, btnFrame)
     owner:SetAllPoints(btnFrame)
-    if skinData.stackCarrier then
-        owner:SetFrameLevel(skinData.stackCarrier:GetFrameLevel() - 1)
+    if frameData.stackCarrier then
+        owner:SetFrameLevel(frameData.stackCarrier:GetFrameLevel() - 1)
     else
         owner:SetFrameLevel(btnFrame:GetFrameLevel() + 1)
     end
     owner:EnableMouse(false)
-    skinData[auraKey] = owner
+    frameData[auraKey] = owner
     -- NPB.bound: some button plays a glow itself, so a pooled bundle's
     -- buttons are worth releasing (NPB.ReleaseGlowButtons).
-    if CludesUI.Glows.BindEngineHost(owner, btnFrame, skinData) then PlateBuffs.bound = true end
+    if CludesUI.Glows.BindEngineHost(owner, btnFrame, frameData) then PlateBuffs.bound = true end
     return owner
 end
 
@@ -369,12 +369,12 @@ end
 -- readback of per-aura state. purgeSpec is the dispel glow's full spec
 -- (ns.GetDispelGlowSpec), built once per style pass. The static Blizzard
 -- Border and Blizzard Pandemic Border render through the same call.
-local function ApplyNPBuffExtra(btnFrame, skinData, look)
-    ApplyNPText(btnFrame, skinData, look)
+local function ApplyNPBuffExtra(btnFrame, frameData, look)
+    ApplyNPText(btnFrame, frameData, look)
     if look.purgeGlow and look.purgeSpec and NPGlowable(btnFrame) then
-        NPStartGlow(NPGlowHost(btnFrame, skinData, "npGlowHost"), look.purgeSpec, look)
-    elseif skinData.npGlowHost then
-        local owner = skinData.npGlowHost
+        NPStartGlow(NPGlowHost(btnFrame, frameData, "npGlowHost"), look.purgeSpec, look)
+    elseif frameData.npGlowHost then
+        local owner = frameData.npGlowHost
         if owner._cuiGlowActive then CludesUI.Glows.StopGlow(owner) end
         owner:SetAlpha(0)
     end
@@ -388,20 +388,20 @@ end
 -- cleared, so the button no longer checks the window. Blizzard's aura code
 -- runs in its own environment (no global mixin to test), so the button's own
 -- method is the one capability check.
-local function ApplyNPDebuffExtra(btnFrame, skinData, look)
-    ApplyNPText(btnFrame, skinData, look)
-    local owner = skinData.npPanHost
+local function ApplyNPDebuffExtra(btnFrame, frameData, look)
+    ApplyNPText(btnFrame, frameData, look)
+    local owner = frameData.npPanHost
     if look.pandemicGlow and look.pandemicSpec and btnFrame.AddPandemicRegion and NPGlowable(btnFrame) then
-        owner = NPGlowHost(btnFrame, skinData, "npPanHost")
-        if not skinData.npPanRegion then
+        owner = NPGlowHost(btnFrame, frameData, "npPanHost")
+        if not frameData.npPanRegion then
             btnFrame:AddPandemicRegion(owner)
-            skinData.npPanRegion = true
+            frameData.npPanRegion = true
         end
         NPStartGlow(owner, look.pandemicSpec, look)
     elseif owner then
-        if skinData.npPanRegion then
+        if frameData.npPanRegion then
             btnFrame:ClearPandemicRegions()
-            skinData.npPanRegion = nil
+            frameData.npPanRegion = nil
         end
         if owner._cuiGlowActive then CludesUI.Glows.StopGlow(owner) end
         owner:SetAlpha(0)
@@ -422,11 +422,11 @@ end
 local function NPCustomIconBorder()
     local texture = ProfileVal("customBorderTexture")
     local sz = ProfileVal("customBorderSize") or 1
-    local colour = ProfileVal("customBorderColor")
+    local borderColor = ProfileVal("customBorderColor")
     local tbl = {
-        colour.r,
-        colour.g,
-        colour.b,
+        borderColor.r,
+        borderColor.g,
+        borderColor.b,
         ProfileVal("customBorderAlpha") or 1,
         size = sz,
         edgePx = CludesUI.BorderPx(ProfileVal("customBorderSizePx"), sz, texture),
@@ -640,9 +640,9 @@ function mod.NPF_FP()
     local function ListPart(prefixText, entries)
         if entries and next(entries) ~= nil then
             local o = {}
-            for ident, val in pairs(entries) do
+            for spellID, val in pairs(entries) do
                 -- Disabled entries prefix "-" (all strings: mixed-type sort errors)
-                o[#o + 1] = (val and "" or "-") .. ident
+                o[#o + 1] = (val and "" or "-") .. spellID
             end
             table.sort(o)
             parts[#parts + 1] = prefixText .. table.concat(o, ",")
@@ -755,14 +755,14 @@ local function NPF_ActiveIncludes(edgeSide)
     if not inc then return nil, nil end
     local anym = mod.NPF_IncludeAny(edgeSide)
     local m, mm
-    for ident, val in pairs(inc) do
+    for spellID, val in pairs(inc) do
         if val then
-            if anym and anym[ident] then
+            if anym and anym[spellID] then
                 m = m or {}
-                m[ident] = true
+                m[spellID] = true
             else
                 mm = mm or {}
-                mm[ident] = true
+                mm[spellID] = true
             end
         end
     end
@@ -785,10 +785,10 @@ local function NPF_Cand(extra, edgeSide)
     local m
     local ex = mod.NPF_Exclude(edgeSide)
     if ex then
-        for ident, val in pairs(ex) do
+        for spellID, val in pairs(ex) do
             if val then
                 m = m or {}
-                m[ident] = true
+                m[spellID] = true
             end
         end
     end
@@ -798,29 +798,29 @@ local function NPF_Cand(extra, edgeSide)
     local incm, incmm = NPF_ActiveIncludes(edgeSide)
     if incm then
         m = m or {}
-        for ident in pairs(incm) do
-            m[ident] = true
+        for spellID in pairs(incm) do
+            m[spellID] = true
         end
     end
     if incmm then
         m = m or {}
-        for ident in pairs(incmm) do
-            m[ident] = true
+        for spellID in pairs(incmm) do
+            m[spellID] = true
         end
     end
     -- Show-once exceptions render through their own single-frame groups
     -- (debuff side only, while the option is on), so no other group may
     -- render a copy. Option off = the id is an ordinary debuff again.
     if edgeSide ~= "cc" and ProfileVal("hideBloodPlagueCopies") ~= false then
-        for ident in pairs(NPF_ONCE_DEBUFFS) do
+        for spellID in pairs(NPF_ONCE_DEBUFFS) do
             m = m or {}
-            m[ident] = true
+            m[spellID] = true
         end
     end
     if edgeSide ~= "cc" and NPF_SunderOn() then
-        for ident in pairs(NPF_SUNDER_IDS) do
+        for spellID in pairs(NPF_SUNDER_IDS) do
             m = m or {}
-            m[ident] = true
+            m[spellID] = true
         end
     end
     if m then cand.excludeSpellIDs = m end
@@ -899,16 +899,16 @@ local function NPF_ApplyContainer(boxHolder, kindKey, styleKey, cap)
     -- excludes these ids while on (NPF_Cand), so this group is the sole renderer.
     if edgeSide ~= "cc" and ProfileVal("hideBloodPlagueCopies") ~= false then
         local ex = mod.NPF_Exclude(edgeSide)
-        for ident in pairs(NPF_ONCE_DEBUFFS) do
-            if not (ex and ex[ident]) then
-                local groupKey = "nponce:" .. ident
+        for spellID in pairs(NPF_ONCE_DEBUFFS) do
+            if not (ex and ex[spellID]) then
+                local groupKey = "nponce:" .. spellID
                 wanted[groupKey] = true
                 if not declaredSet[groupKey] then
                     AK.AddGroupToContainer(boxHolder, {
                         key = groupKey,
                         filter = { "HARMFUL", "PLAYER", "INCLUDE_NAME_PLATE_ONLY" },
                         maxFrameCount = 1,
-                        candidateFilters = { includeSpellIDs = { [ident] = true } },
+                        candidateFilters = { includeSpellIDs = { [spellID] = true } },
                         sortMethod = SORT_IMPORTANT,
                         style = styleKey,
                         layout = {
@@ -931,10 +931,10 @@ local function NPF_ApplyContainer(boxHolder, kindKey, styleKey, cap)
     if edgeSide ~= "cc" and NPF_SunderOn() then
         local ex, inc = mod.NPF_Exclude(edgeSide), mod.NPF_Include(edgeSide)
         local ids
-        for ident in pairs(NPF_SUNDER_IDS) do
-            if not (ex and ex[ident]) and not (inc and inc[ident]) then
+        for spellID in pairs(NPF_SUNDER_IDS) do
+            if not (ex and ex[spellID]) and not (inc and inc[spellID]) then
                 ids = ids or {}
-                ids[ident] = true
+                ids[spellID] = true
             end
         end
         if ids then
@@ -1515,8 +1515,8 @@ end
 -- icon push) ends here, and the chain places every shown member again: the first by its own
 -- rule (the pivot), each later one off the one before it. Left and Right grow outward, the
 -- corners by the slot's Grow, Top and Bottom around the first shown aura row, which keeps
--- its centred spot: the members before it in the order hang off its left edge, the ones
--- after off its right. Every element keeps its own size and height (an icon centred on the
+-- its centered spot: the members before it in the order hang off its left edge, the ones
+-- after off its right. Every element keeps its own size and height (an icon centered on the
 -- bar at the size its update gave it, _npSz; a row on the bar's bottom), so alone or chained
 -- it sits where it always did. A hidden member (no marker, no mark, no text, no badge) is
 -- skipped, so the chain closes up; an empty row
@@ -1576,10 +1576,10 @@ local function ChainOrder(place)
     local memo = ChainKit.orderMemo[place]
     if memo and memo.src == source then return memo.list end
     local entries, seen = {}, {}
-    local function add(ident)
-        if ident and not seen[ident] then
-            seen[ident] = true
-            entries[#entries + 1] = ident
+    local function add(spellID)
+        if spellID and not seen[spellID] then
+            seen[spellID] = true
+            entries[#entries + 1] = spellID
         end
     end
     local function take(text, textAfterQuest)
@@ -1621,26 +1621,26 @@ local function ChainMembers(place)
     local qtext = mod.NP_GetQuestTextSlot()
     local sequence = ChainOrder(place)
     for i = 1, #sequence do
-        local ident = sequence[i]
+        local spellID = sequence[i]
         local at
-        if ident == "debuffs" then
+        if spellID == "debuffs" then
             at = ds
-        elseif ident == "buffs" then
+        elseif spellID == "buffs" then
             at = bs
-        elseif ident == "cc" then
+        elseif spellID == "cc" then
             at = cs
-        elseif ident == "raid" then
+        elseif spellID == "raid" then
             at = raid
-        elseif ident == "class" then
+        elseif spellID == "class" then
             at = class
-        elseif ident == "qtext" then
+        elseif spellID == "qtext" then
             at = qtext
         else
             at = fac
         end
         if at == place then
             num = num + 1
-            m[num] = ident
+            m[num] = spellID
         end
     end
     for i = num + 1, #m do
@@ -1664,9 +1664,9 @@ local function ChainSpacing(place)
     if type(val) == "number" then return val end
     local m = ChainKit.m
     for i = 1, #m do
-        local ident = m[i]
-        if ident == "debuffs" or ident == "buffs" or ident == "cc" then
-            return mod.GetAuraSpacing((ident == "cc") and "ccs" or ident) or 4
+        local id = m[i]
+        if id == "debuffs" or id == "buffs" or id == "cc" then
+            return mod.GetAuraSpacing((id == "cc") and "ccs" or id) or 4
         end
     end
     return mod.GetAuraSpacing() or 4
@@ -1679,16 +1679,16 @@ function mod.NP_CoreElementSpacing(place)
 end
 
 -- A member's bottom edge over the slot's reference, as its own placement puts it: a row's
--- Y offset, an icon's centred on the bar at Left and Right; at the corners the row sits a
+-- Y offset, an icon's centered on the bar at Left and Right; at the corners the row sits a
 -- Debuff Y Offset up, the raid marker on the corner, the indicators 2 up (the class power
 -- push, shared, cancels). Top and Bottom align every member to the one before it.
-local function ChainBase(place, ident, isRow, sz, yOff, barH)
+local function ChainBase(place, id, isRow, sz, yOff, barH)
     if place == "left" or place == "right" then
         if isRow then return yOff end
         return yOff + barH / 2 - sz / 2
     elseif place == "topleft" or place == "topright" then
         if isRow then return mod.GetDebuffYOffset() + yOff end
-        if ident == "raid" then return yOff end
+        if id == "raid" then return yOff end
         return 2 + yOff
     end
     return 0
@@ -1704,11 +1704,11 @@ local function ChainShown(backing, place, num)
     local barH = mod.GetHealthBarHeight()
     local k = 0
     for i = 1, num do
-        local ident = ChainKit.m[i]
+        local id = ChainKit.m[i]
         local leadSlot, trail, isRow
-        if ident == "raid" then
+        if id == "raid" then
             leadSlot = backing.raidFrame
-        elseif ident == "class" then
+        elseif id == "class" then
             leadSlot = backing.classFrame
             -- Rare/Quest + Faction with no mark: the badge stands in for the pair.
             if
@@ -1717,15 +1717,15 @@ local function ChainShown(backing, place, num)
             then
                 leadSlot = backing.factionFrame
             end
-        elseif ident == "qtext" then
+        elseif id == "qtext" then
             leadSlot = backing.questTextFrame
-        elseif ident == "faction" then
+        elseif id == "faction" then
             leadSlot = backing.factionFrame
         else
-            local c = b and b.containers[ident]
+            local c = b and b.containers[id]
             if c and c._npcSlotVal == place then
                 leadSlot, isRow = c, true
-                if ident == "cc" then
+                if id == "cc" then
                     local lk = backing.npcLockout
                     if lk and lk:IsShown() then
                         trail = c
@@ -1739,9 +1739,9 @@ local function ChainShown(backing, place, num)
             local sz = 0
             if not isRow then sz = leadSlot._npSz or mod.GetSlotSize(place) end
             ChainKit.lead[k], ChainKit.trail[k], ChainKit.row[k], ChainKit.id[k] =
-                leadSlot, trail or leadSlot, isRow or false, ident
+                leadSlot, trail or leadSlot, isRow or false, id
             ChainKit.sz[k] = sz
-            ChainKit.base[k] = ChainBase(place, ident, isRow, sz, yOff, barH)
+            ChainKit.base[k] = ChainBase(place, id, isRow, sz, yOff, barH)
         end
     end
     for i = k + 1, #ChainKit.lead do
@@ -1767,11 +1767,11 @@ end
 -- Places member i by its own rule: an icon by the slot icon placer (Name.lua), a row by
 -- AnchorNPContainer, behind its lockout icon where one shows (PositionLockout).
 local function ChainPlaceOwn(backing, place, i)
-    local ident, leadSlot = ChainKit.id[i], ChainKit.lead[i]
+    local id, leadSlot = ChainKit.id[i], ChainKit.lead[i]
     if ChainKit.row[i] then
         local c = ChainKit.trail[i]
         if leadSlot ~= c then PositionLockout(backing, leadSlot, place) end
-        AnchorNPContainer(c, ident, backing, place)
+        AnchorNPContainer(c, id, backing, place)
     else
         local xOff, yOff = mod.GetSlotOffsets(place)
         mod.NP_PlaceSlotIcon(
@@ -1780,7 +1780,7 @@ local function ChainPlaceOwn(backing, place, i)
             place,
             xOff,
             yOff,
-            (ident == "raid") and 0 or 2,
+            (id == "raid") and 0 or 2,
             ChainKit.sz[i]
         )
     end
@@ -1884,50 +1884,50 @@ end
 -- The cast-lockout icon is hand-built outside AuraKit, so Custom Border on Aura Icons
 -- reaches it through its own child frame (the icon inset drops to 0 while that draws);
 -- off, the plain 1px edge. Runs on every lockout show, so the restyle is
--- skipped while its inputs (shown state, level, texture, size step, exact px, colour,
+-- skipped while its inputs (shown state, level, texture, size step, exact px, color,
 -- alpha, offsets, shifts) are unchanged; the child turns off through
 -- ApplyBorderStyle(frame, 0) so the UI scale re-apply cannot bring it back.
 local function NPLockoutBorder(frame)
     local enabled = mod.GetIconBorderEnabled("ccs")
-    local callback = frame._npCB
+    local borderFrame = frame._npCB
     if enabled and NPIconCustomBorderOn() then
-        if not callback then
-            callback = CreateFrame("Frame", nil, frame)
-            callback:SetAllPoints(frame)
-            callback:EnableMouse(false)
-            frame._npCB = callback
+        if not borderFrame then
+            borderFrame = CreateFrame("Frame", nil, frame)
+            borderFrame:SetAllPoints(frame)
+            borderFrame:EnableMouse(false)
+            frame._npCB = borderFrame
         end
         local texture = ProfileVal("customBorderTexture")
         local sz = ProfileVal("customBorderSize") or 1
         local px = CludesUI.BorderPx(ProfileVal("customBorderSizePx"), sz, texture)
-        local colour = ProfileVal("customBorderColor")
+        local borderColor = ProfileVal("customBorderColor")
         local a = ProfileVal("customBorderAlpha") or 1
         local ox, oy = ProfileVal("customBorderOffset"), ProfileVal("customBorderOffsetY")
         local sx, sy = ProfileVal("customBorderShiftX"), ProfileVal("customBorderShiftY")
         -- Above the swipe, as AuraKit seats its aura borders.
         local lvl = frame.cd:GetFrameLevel() + 1
         if
-            not callback:IsShown()
-            or callback:GetFrameLevel() ~= lvl
-            or callback._sTex ~= texture
-            or callback._sSz ~= sz
-            or callback._sPx ~= px
-            or callback._sR ~= colour.r
-            or callback._sG ~= colour.g
-            or callback._sB ~= colour.b
-            or callback._sA ~= a
-            or callback._sOX ~= ox
-            or callback._sOY ~= oy
-            or callback._sSX ~= sx
-            or callback._sSY ~= sy
+            not borderFrame:IsShown()
+            or borderFrame:GetFrameLevel() ~= lvl
+            or borderFrame._sTex ~= texture
+            or borderFrame._sSz ~= sz
+            or borderFrame._sPx ~= px
+            or borderFrame._sR ~= borderColor.r
+            or borderFrame._sG ~= borderColor.g
+            or borderFrame._sB ~= borderColor.b
+            or borderFrame._sA ~= a
+            or borderFrame._sOX ~= ox
+            or borderFrame._sOY ~= oy
+            or borderFrame._sSX ~= sx
+            or borderFrame._sSY ~= sy
         then
-            callback:SetFrameLevel(lvl)
+            borderFrame:SetFrameLevel(lvl)
             CludesUI.ApplyBorderStyle(
-                callback,
+                borderFrame,
                 sz,
-                colour.r,
-                colour.g,
-                colour.b,
+                borderColor.r,
+                borderColor.g,
+                borderColor.b,
                 a,
                 texture,
                 ox,
@@ -1940,12 +1940,12 @@ local function NPLockoutBorder(frame)
                 px
             )
             local Pix = CludesUI.PP
-            if Pix.GetBorders(callback) then
-                Pix.CreateBorder(callback, nil, nil, nil, nil, nil, nil, nil, true)
+            if Pix.GetBorders(borderFrame) then
+                Pix.CreateBorder(borderFrame, nil, nil, nil, nil, nil, nil, nil, true)
             end
-            callback._sTex, callback._sSz, callback._sPx = texture, sz, px
-            callback._sR, callback._sG, callback._sB, callback._sA = colour.r, colour.g, colour.b, a
-            callback._sOX, callback._sOY, callback._sSX, callback._sSY = ox, oy, sx, sy
+            borderFrame._sTex, borderFrame._sSz, borderFrame._sPx = texture, sz, px
+            borderFrame._sR, borderFrame._sG, borderFrame._sB, borderFrame._sA = borderColor.r, borderColor.g, borderColor.b, a
+            borderFrame._sOX, borderFrame._sOY, borderFrame._sSX, borderFrame._sSY = ox, oy, sx, sy
         end
         if not frame._npCBInset0 then
             frame._npCBInset0 = true
@@ -1956,9 +1956,9 @@ local function NPLockoutBorder(frame)
         mod.ApplyFrameIconBorder(frame, false)
         return
     end
-    if callback and callback:IsShown() then
-        CludesUI.ApplyBorderStyle(callback, 0)
-        callback:Hide()
+    if borderFrame and borderFrame:IsShown() then
+        CludesUI.ApplyBorderStyle(borderFrame, 0)
+        borderFrame:Hide()
     end
     if frame._npCBInset0 then
         -- Back to the creation inset (0 under the stock styles, else 1).
@@ -2056,9 +2056,9 @@ function mod.NPC_SideRow(backing, edgeSide, a0, a1)
     if not ChainKit.busy and mod.NP_CoreChained(edgeSide) then
         local k = ChainShown(backing, edgeSide, #ChainKit.m)
         for i = k, 1, -1 do
-            local ident = ChainKit.id[i]
+            local id = ChainKit.id[i]
             local posY = ChainKit.base[i]
-            local hgt = ChainKit.row[i] and (NPHeight(ident, NPSize(ident))) or ChainKit.sz[i]
+            local hgt = ChainKit.row[i] and (NPHeight(id, NPSize(id))) or ChainKit.sz[i]
             if not a0 or (posY < a1 and a0 < posY + hgt) then return ChainKit.trail[i], posY, hgt end
         end
         return nil
@@ -2315,18 +2315,18 @@ local function StyleFPFor(kindName, position)
     -- Custom Border on Aura Icons: every input of NPCustomIconBorder, folded in only
     -- while it is on (a constant "-" otherwise, so a border edit never restyles default
     -- users' icons): the toggle and Border = Custom (the gate), texture, size step, the
-    -- exact-size value, colour, alpha, both offsets and both shifts. Colour and alpha go
+    -- exact-size value, color, alpha, both offsets and both shifts. Color and alpha go
     -- in as exact strings, not FP's two-decimal numbers.
     local cbFP = "-"
     if NPIconCustomBorderOn() then
-        local colour = ProfileVal("customBorderColor")
+        local borderColor = ProfileVal("customBorderColor")
         cbFP = FP(
             ProfileVal("customBorderTexture"),
             ProfileVal("customBorderSize"),
             tostring(ProfileVal("customBorderSizePx")),
-            tostring(colour.r),
-            tostring(colour.g),
-            tostring(colour.b),
+            tostring(borderColor.r),
+            tostring(borderColor.g),
+            tostring(borderColor.b),
             tostring(ProfileVal("customBorderAlpha")),
             ProfileVal("customBorderOffset"),
             ProfileVal("customBorderOffsetY"),
@@ -2499,8 +2499,8 @@ local function QueueBundleEnsure(b)
 end
 
 -- Class mode on an aura glow (Dispel or Pandemic) that takes a color: the style
--- prints hold the palette colour, kept here for the colours-changed hook below
--- NPC_ReloadAll. Any other state clears it, so later colour edits never reload.
+-- prints hold the palette color, kept here for the colors-changed hook below
+-- NPC_ReloadAll. Any other state clears it, so later color edits never reload.
 function PlateBuffs.SnapClassColor()
     local PB = CludesUI.Glows.PANDEMIC_BORDER
     local class = (
@@ -2652,7 +2652,7 @@ end
 
 -- Colors page edits (swatches, darken, resets, profile switches) all end in
 -- ApplyColorsToOUF. Once a Class-mode aura glow was printed, a changed class
--- colour re-runs the reload; the glow prints carry the colour, so only the
+-- color re-runs the reload; the glow prints carry the color, so only the
 -- glow styles restyle. Calls in one frame (a profile switch can make two)
 -- collapse into one check on the next frame: the flush frame stays hidden
 -- until a call and hides itself before working.

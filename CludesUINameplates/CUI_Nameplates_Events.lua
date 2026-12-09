@@ -261,7 +261,7 @@ factionFrame:SetScript("OnEvent", function(_, evt, unitToken)
     end
     -- Tap state changes arrive here, not on any per-plate event. WoW
     -- Forever's level box follows too: whether a unit can be attacked picks
-    -- its level's colour, and the player's own faction moves every one.
+    -- its level's color, and the player's own faction moves every one.
     local backing = mod.plates[unitToken]
     if backing then
         backing:UpdateHealthColor()
@@ -347,7 +347,7 @@ end
 -- Baseline lift for friendly plates, applied to BOTH distance settings: Name Distance
 -- (name-only) and the friendly plate cog's Distance slider (full plate). Name-only needs it
 -- because the friendly module collapses Blizzard's two-point name anchor onto the UnitFrame
--- centre (so long names stop truncating and the guild line has room), landing the name this
+-- center (so long names stop truncating and the guild line has room), landing the name this
 -- far below Blizzard's own anchor; the full plate carries the same lift so switching modes
 -- does not jump. On ns (local cap).
 mod.FRIENDLY_Y_BASE = 26

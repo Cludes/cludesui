@@ -70,7 +70,7 @@ function NameplateFrame:UpdateName()
     end
     -- Standalone level renders on its own FontString and can share the plate with a
     -- name-family slot. Refreshed here (plate acquire/unit swap) so pooled reuse never stales.
-    -- Plain text: its colour is the slot's Text Coloring mode (font string colour).
+    -- Plain text: its color is the slot's Text Coloring mode (font string color).
     if self.levelText and self.levelText:IsShown() then
         self.levelText:SetText(mod.GetUnitLevelText(unitToken))
     end
@@ -79,7 +79,7 @@ function NameplateFrame:UpdateName()
     -- WoW Forever: the level in the box right of the bar.
     if self._fvLevelBox then mod.NP_UpdateForeverLevel(self) end
     -- The slotted name-family variant decides what renders: name or a level+name
-    -- combo (in the slot's materialized part colours). A nil slot keeps the plain-name
+    -- combo (in the slot's materialized part colors). A nil slot keeps the plain-name
     -- write (RefreshNamePosition hides it).
     local slotRec = mod.FindNameSlot()
     local el = slotRec and GetTextSlot(slotRec) or "enemyName"
@@ -99,7 +99,7 @@ function NameplateFrame:UpdateName()
     self:PaintCustomTexts()
 end
 -- Places an icon of a Core Positions slot (the raid marker, the Rare/Quest indicator, the
--- Quest Objective Text, the faction badge; sz: its height) by the slot's own rule: centred
+-- Quest Objective Text, the faction badge; sz: its height) by the slot's own rule: centered
 -- above the bar at Top, beside the bar at Left and Right (past the cast icon where the two
 -- meet), on the bar's top corners (lift: the raid marker sits on the corner, the indicators
 -- 2 up; above the corner's Top Left / Top Right text while it shows one), under the cast bar
@@ -231,7 +231,7 @@ end
 -- font string of the module's own, outside every plate, and only when the text, its size, its
 -- font or its outline moved. chainedBy: the slot whose chain pass follows this call.
 local QT = {}
-local function QuestTextMeasure(textValue, size, font, outline)
+local function QuestTextMeasure(text, size, font, outline)
     local fontStr = QT.fs
     if not fontStr then
         local owner = CreateFrame("Frame", nil, UIParent)
@@ -243,9 +243,9 @@ local function QuestTextMeasure(textValue, size, font, outline)
         SetFSFont(fontStr, size, outline)
         QT.size, QT.font, QT.outline = size, font, outline
     end
-    fontStr:SetText(textValue)
+    fontStr:SetText(text)
     local wid, hgt = fontStr:GetStringWidth(), fontStr:GetStringHeight()
-    if not (wid and wid > 0) then wid = size * 0.6 * #textValue end
+    if not (wid and wid > 0) then wid = size * 0.6 * #text end
     if not (hgt and hgt > 0) then hgt = size end
     return math.ceil(wid), math.ceil(hgt)
 end
@@ -261,7 +261,7 @@ local function HideQuestTypeIcon(self)
 end
 -- The objective type icon beside the count: its size follows the text size and Icon Scale, 2 px
 -- right of the count. Returns the element's width and height, the count's x offset from the
--- frame's centre, the icon's left edge from the centre and the icon's size. The options
+-- frame's center, the icon's left edge from the center and the icon's size. The options
 -- preview lays its sample out with the same function.
 function mod.NP_QuestTypeIconLayout(counterW, counterH, fontSize, scale)
     local iconSize = math.max(8, math.floor(fontSize * 0.8 * scale / 100 + 0.5))
@@ -294,9 +294,9 @@ function NameplateFrame:UpdateQuestText(chainParent)
         QuestTextHide(self, chainParent)
         return
     end
-    local textValue = mod.GetQuestObjectiveText(unitToken)
+    local text = mod.GetQuestObjectiveText(unitToken)
     local iconSz
-    if not textValue then
+    if not text then
         -- No readable count or percent: the quest icon, unless the Quest Indicator draws it.
         if mod.NP_QuestIconOn() then
             QuestTextHide(self, chainParent)
@@ -325,21 +325,21 @@ function NameplateFrame:UpdateQuestText(chainParent)
         self.questText, self.questTextIcon, self.questTextFrame = fontStr, iconTex, frame
     end
     local wid, hgt
-    if textValue then
+    if text then
         local size, font, outline = mod.NP_QuestTextSize(), mod.GetFont(), GetNPOutline()
         local fontStr = self.questText
         -- Paint and measure only when the text or its font moved (the text is a verified
         -- plain string: SetFormattedText's "%s" is the secret-safe text path all the same).
         if
-            frame._qtText ~= textValue
+            frame._qtText ~= text
             or frame._qtSize ~= size
             or frame._qtFont ~= font
             or frame._qtOutline ~= outline
         then
             SetFSFont(fontStr, size, outline)
-            fontStr:SetFormattedText("%s", textValue)
-            frame._qtW, frame._qtH = QuestTextMeasure(textValue, size, font, outline)
-            frame._qtText, frame._qtSize, frame._qtFont, frame._qtOutline = textValue, size, font, outline
+            fontStr:SetFormattedText("%s", text)
+            frame._qtW, frame._qtH = QuestTextMeasure(text, size, font, outline)
+            frame._qtText, frame._qtSize, frame._qtFont, frame._qtOutline = text, size, font, outline
         end
         wid, hgt = frame._qtW, frame._qtH
         if p and p.showQuestObjectiveTypeIcon == true then
@@ -517,7 +517,7 @@ function NameplateFrame:UpdateFaction(artOnly)
 end
 -- The room a name has in the Top slot: the bar minus the raid marker, the Rare/Quest
 -- indicator, the Quest Objective Text and the faction badge while they show, and minus the
--- wider Top Left / Top Right text on each side (the name is centred between them). The Top
+-- wider Top Left / Top Right text on each side (the name is centered between them). The Top
 -- Custom text naming the unit takes it too (AddCustomText, then UpdateNameWidth keeps it
 -- current).
 local function TopNameWidth(self, barW)
@@ -548,7 +548,7 @@ end
 mod.NP_TopNameWidth = TopNameWidth
 function NameplateFrame:UpdateNameWidth()
     local barW = GetHealthBarWidth()
-    -- Width % scales the computed (bar-derived) width; 100 = historical behaviour.
+    -- Width % scales the computed (bar-derived) width; 100 = historical behavior.
     local pct = (p and p.enemyNameWidthPct) or defaultSet.enemyNameWidthPct
     local nameSlotKey = mod.FindNameSlot()
     local markerSpace = self._nameRaidMarkerShown == true
@@ -844,9 +844,9 @@ function NameplateFrame:ApplyTarget()
     else
         self:ApplyBorderColor()
     end
-    -- If this plate is wrapping its border around the cast bar, the colour just set landed on
+    -- If this plate is wrapping its border around the cast bar, the color just set landed on
     -- the HIDDEN health border: re-sync the visible unified border. One field read unless live.
-    -- (Custom wrap: re-syncs the lower piece and seam to the size and colour just set.)
+    -- (Custom wrap: re-syncs the lower piece and seam to the size and color just set.)
     if self._wrapActive or self._cbWrapActive then self:UpdateBorderWrap() end
     -- Blizzard Style: stock selection ring / deselected overlay. The classic
     -- plate marks its target through the CUI effects above alone.
@@ -919,7 +919,7 @@ function mod.ApplyHoverExtras(backing)
     if not backing or not backing.unit or not backing.health then return end
     local targeted = backing._isTarget
     local any = false
-    local wrapSync = false -- one cast bar wrap re-sync at the end, after size and colour
+    local wrapSync = false -- one cast bar wrap re-sync at the end, after size and color
     -- CUI Glow (shared self.glow visual).
     if mod.GetHoverGlowCludesUI() and not (targeted and mod.GetTargetGlowCludesUI()) then
         EnsureGlow(backing)
@@ -942,9 +942,9 @@ function mod.ApplyHoverExtras(backing)
             elseif Pix and IsBorderEnabled() then
                 Pix.SetBorderSize(backing.health, hbsz)
             end
-            -- The resize drew the base colour (custom rebuild) or the last clean one
+            -- The resize drew the base color (custom rebuild) or the last clean one
             -- (re-snap) over a Threat Colors tint: put it back unless a hover or target
-            -- border colour paints this border instead.
+            -- border color paints this border instead.
             if
                 backing._threatBdOn
                 and not mod.GetHoverGlowBorderColor()
@@ -973,8 +973,8 @@ function mod.ApplyHoverExtras(backing)
             end
             backing._hbThreatTint = nil
             any = true
-            -- A friendly plate's ApplyTarget has no border colour of its own to fall back
-            -- on: this flag tells it to repaint the base colour on the way out.
+            -- A friendly plate's ApplyTarget has no border color of its own to fall back
+            -- on: this flag tells it to repaint the base color on the way out.
             backing._fxBorderTinted = true
         end
         if backing._wrapActive or backing._cbWrapActive then wrapSync = true end

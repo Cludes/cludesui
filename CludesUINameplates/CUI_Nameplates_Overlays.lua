@@ -265,11 +265,11 @@ function mod.EnsureLowHpGlow(backing)
     br:SetSize(GLOW_CORNER, GLOW_CORNER)
     br:SetPoint("BOTTOMRIGHT")
     br:SetTexCoord(1 - GLOW_MARGIN, 1, 1 - GLOW_MARGIN, 1)
-    local topY = MkTex()
-    topY:SetHeight(GLOW_CORNER)
-    topY:SetPoint("TOPLEFT", tl, "TOPRIGHT")
-    topY:SetPoint("TOPRIGHT", tr, "TOPLEFT")
-    topY:SetTexCoord(GLOW_MARGIN, 1 - GLOW_MARGIN, 0, GLOW_MARGIN)
+    local topEdge = MkTex()
+    topEdge:SetHeight(GLOW_CORNER)
+    topEdge:SetPoint("TOPLEFT", tl, "TOPRIGHT")
+    topEdge:SetPoint("TOPRIGHT", tr, "TOPLEFT")
+    topEdge:SetTexCoord(GLOW_MARGIN, 1 - GLOW_MARGIN, 0, GLOW_MARGIN)
     local bot = MkTex()
     bot:SetHeight(GLOW_CORNER)
     bot:SetPoint("BOTTOMLEFT", bl, "BOTTOMRIGHT")
@@ -356,11 +356,11 @@ function mod.EnsureNearAggroGlow(backing)
     br:SetSize(GLOW_CORNER, GLOW_CORNER)
     br:SetPoint("BOTTOMRIGHT")
     br:SetTexCoord(1 - GLOW_MARGIN, 1, 1 - GLOW_MARGIN, 1)
-    local topY = MkTex()
-    topY:SetHeight(GLOW_CORNER)
-    topY:SetPoint("TOPLEFT", tl, "TOPRIGHT")
-    topY:SetPoint("TOPRIGHT", tr, "TOPLEFT")
-    topY:SetTexCoord(GLOW_MARGIN, 1 - GLOW_MARGIN, 0, GLOW_MARGIN)
+    local topEdge = MkTex()
+    topEdge:SetHeight(GLOW_CORNER)
+    topEdge:SetPoint("TOPLEFT", tl, "TOPRIGHT")
+    topEdge:SetPoint("TOPRIGHT", tr, "TOPLEFT")
+    topEdge:SetTexCoord(GLOW_MARGIN, 1 - GLOW_MARGIN, 0, GLOW_MARGIN)
     local bot = MkTex()
     bot:SetHeight(GLOW_CORNER)
     bot:SetPoint("BOTTOMLEFT", bl, "BOTTOMRIGHT")
@@ -751,7 +751,7 @@ end
 --  the next name on the table (group members and pets; your whole threat when
 --  you are alone on it). Not holding it: against the holder, read directly when
 --  they are in your group (the last holder's token is tried first, so a steady
---  fight costs one query), else from your percent of their threat. The colour
+--  fight costs one query), else from your percent of their threat. The color
 --  says who leads in raw threat. Returns false when a value reads secret, so
 --  the caller paints the percent instead. The scan covers the group's own
 --  tokens only, and the target plate's repaints run once per frame.

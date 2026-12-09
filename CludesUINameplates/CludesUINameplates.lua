@@ -521,7 +521,7 @@ local defaultSet = {
     dpsNoAggroEnabled = false,
     dpsNoAggroOverrideMiniBoss = false, -- on: overrides Mini-Boss (above priority step 7); off = stays low
     dpsNoAggroOverrideCaster = false, -- on: overrides Caster (above priority step 8); off = Casters keep own color
-    dpsNoAggroOverrideBoss = true, -- on (default, the pre-toggle behaviour): overrides Boss (step 10b); off = Bosses keep own color
+    dpsNoAggroOverrideBoss = true, -- on (default, the pre-toggle behavior): overrides Boss (step 10b); off = Bosses keep own color
     interruptReady = { r = 0.92, g = 0.35, b = 0.20 },
     castBar = { r = 0.70, g = 0.40, b = 0.90 },
     interruptMidCastEnabled = false,
@@ -676,7 +676,7 @@ local defaultSet = {
     classificationHideQuest = false,
     factionOppositeOnly = false,
     factionPlayersOnly = false,
-    factionPvP = "dim", -- "dim" greys unflagged units, "only" hides them, "ignore" draws both alike
+    factionPvP = "dim", -- "dim" grays unflagged units, "only" hides them, "ignore" draws both alike
     rareEliteIconSize = 20,
     castBarHeight = 17,
     castBarOffsetY = 0,
@@ -907,7 +907,7 @@ local defaultSet = {
     textSlotBottomRightColor = { r = 1, g = 1, b = 1 },
     textSlotTopLeftColor = { r = 1, g = 1, b = 1 },
     textSlotTopRightColor = { r = 1, g = 1, b = 1 },
-    -- Core Text Positions: per-slot class colour flag, read only by ns.NP_SlotColorMode
+    -- Core Text Positions: per-slot class color flag, read only by ns.NP_SlotColorMode
     -- while the slot's Text Coloring mode (<slot>ColorMode, no default) is unset.
     textSlotTopClassColor = false,
     textSlotRightClassColor = false,
@@ -988,7 +988,7 @@ function mod.ApplyCustomBorderStyle(backing, szOverride)
     -- target/hover effect size is a substitute and keeps the legacy path.
     local px
     if not szOverride then px = CludesUI.BorderPx(p and p.customBorderSizePx, sz, texture) end
-    local colour = (p and p.customBorderColor) or defaultSet.customBorderColor
+    local borderColor = (p and p.customBorderColor) or defaultSet.customBorderColor
     local a = (p and p.customBorderAlpha) or defaultSet.customBorderAlpha or 1
     local behind = p and p.customBorderBehind
     if behind == nil then behind = defaultSet.customBorderBehind end
@@ -1010,9 +1010,9 @@ function mod.ApplyCustomBorderStyle(backing, szOverride)
     CludesUI.ApplyBorderStyle(
         bf,
         sz,
-        colour.r,
-        colour.g,
-        colour.b,
+        borderColor.r,
+        borderColor.g,
+        borderColor.b,
         a,
         texture,
         p and p.customBorderOffset,
@@ -1037,9 +1037,9 @@ end
 function mod.ApplyCustomBorderColor(backing)
     if not backing or not backing._customBorder then return end
     if not (CludesUI and CludesUI.SetBorderStyleColor) then return end
-    local colour = (p and p.customBorderColor) or defaultSet.customBorderColor
+    local borderColor = (p and p.customBorderColor) or defaultSet.customBorderColor
     local a = (p and p.customBorderAlpha) or defaultSet.customBorderAlpha or 1
-    CludesUI.SetBorderStyleColor(backing._customBorder, colour.r, colour.g, colour.b, a)
+    CludesUI.SetBorderStyleColor(backing._customBorder, borderColor.r, borderColor.g, borderColor.b, a)
 end
 function mod.HideCustomBorder(backing)
     local bf = backing and backing._customBorder
@@ -1057,7 +1057,7 @@ end
 -- itself spans the health bar's top to the cast bar's bottom. Casts In Front of
 -- Nameplates moves the cast bar out of the plate: the border then stays on the health
 -- bar and a lower piece (a child of the cast bar, drawn with the border's style, size
--- and live colour) spans the health bar's bottom to the cast bar's bottom. The two
+-- and live color) spans the health bar's bottom to the cast bar's bottom. The two
 -- pieces drop the edges where they touch (solid: the strips; textured: the backdrop
 -- pieces, ns.NP_SetWrapJoin), so both modes draw the same single outline and the seam
 -- follows Show Seam Line alone. While wrapped, the cast bar's 1px icon separator is
@@ -1082,7 +1082,7 @@ function mod.NP_UpdateCustomBorderWrap(backing)
     local CUI = CludesUI
     local texture, sz, px = bf._cbTex, bf._cbSz, bf._cbPx
     local solid = not texture or texture == "" or texture == "solid"
-    -- The colour the border shows right now (base, hover or target), read back from it.
+    -- The color the border shows right now (base, hover or target), read back from it.
     local uc = Pix.GetBorders(bf)
     local red, green, blue, a
     local edge = not solid and CUI._bdBorderData[bf]
@@ -1120,7 +1120,7 @@ function mod.NP_UpdateCustomBorderWrap(backing)
         local offX, offY = p and p.customBorderOffset, p and p.customBorderOffsetY
         local shX, shY = p and p.customBorderShiftX, p and p.customBorderShiftY
         -- Full restyle only when a style input moved, the level was reset or the piece
-        -- is down; a colour change alone is a tint.
+        -- is down; a color change alone is a tint.
         if
             not lower:IsShown()
             or lower:GetFrameLevel() ~= lvl

@@ -80,9 +80,9 @@ end
 -- on roster, role and spec events too, so the plates are walked only when ns._inDungeon flips.
 local lastInDungeon
 function mod.NP_RefreshTypeScale()
-    local skinData = mod._inDungeon
-    if skinData == lastInDungeon then return end
-    lastInDungeon = skinData
+    local inDungeon = mod._inDungeon
+    if inDungeon == lastInDungeon then return end
+    lastInDungeon = inDungeon
     if not mod._typeScaleOn or nonEliteScale == 1 then return end
     for _, backing in pairs(mod.plates) do
         if backing.unit and backing:UpdateTypeScale() then backing:ApplyScale() end
@@ -288,7 +288,7 @@ function NameplateFrame:UpdateCast()
 
         if type(kickLocked) == "nil" then kickLocked = false end
         self._kickProtected = kickLocked
-        -- Cache the game's "important" flag for the cast bar colour. May be SECRET, so it is
+        -- Cache the game's "important" flag for the cast bar color. May be SECRET, so it is
         -- stored raw and only fed to a boolean-curve evaluator, never branched on. pcall
         -- guards a 0/invalid spellID. Persists across interruptible flips/kick ticker reuse.
         self._castImportant = false
@@ -305,8 +305,8 @@ function NameplateFrame:UpdateCast()
         local conf = p or defaultSet
         local lockedColor = conf.castBarUninterruptible or defaultSet.castBarUninterruptible
         if self._blizzCastArt then
-            -- Blizzard Style: the overlay IS the stock grey fill art (painted
-            -- white; the user's colour stays if that atlas never seated), and
+            -- Blizzard Style: the overlay IS the stock gray fill art (painted
+            -- white; the user's color stays if that atlas never seated), and
             -- the fill atlas follows the cast kind.
             if self._blizzShieldFill then
                 self.castBarOverlay:SetVertexColor(1, 1, 1)
@@ -452,7 +452,7 @@ function NameplateFrame:ApplyCastColor(cannotKick)
     local conf = p or defaultSet
     local kickReadyTint = conf.interruptReady or defaultSet.interruptReady
     local normalCastTint = conf.castBar or defaultSet.castBar
-    -- Blizzard Style: the fill atlas is its own colour, so the normal and
+    -- Blizzard Style: the fill atlas is its own color, so the normal and
     -- uninterruptible tints are white; the kick-ready and Important tints
     -- still layer on top exactly as before. No per-call allocation.
     local blizzCast = self._blizzCastArt
@@ -461,7 +461,7 @@ function NameplateFrame:ApplyCastColor(cannotKick)
         normalCastTint = mod._npWhite
     end
     -- Important Cast Color (opt-in): a cast the game flags important shows the Important
-    -- colour. The flag may be SECRET, so blend per channel via EvaluateColorValueFromBoolean
+    -- color. The flag may be SECRET, so blend per channel via EvaluateColorValueFromBoolean
     -- (ifTrue=Important, ifFalse=the tint it replaces), never branch on it. Two priorities
     -- (importantCastKickReadyAsInterruptible): off (default), Important replaces Interruptible
     -- and Interrupt-on-CD still wins; on, Interruptible wins while the kick is ready and
@@ -493,7 +493,7 @@ function NameplateFrame:ApplyCastColor(cannotKick)
             kickReadyTint = sc
         end
     end
-    local cr, cg, callback = ComputeCastBarTint(kickReadyTint, normalCastTint)
+    local cr, cg, cb = ComputeCastBarTint(kickReadyTint, normalCastTint)
 
     -- Match the base cast fill to uninterruptible casts so plate opacity
     -- doesn't reveal the interruptible color underneath the overlay.
@@ -510,9 +510,9 @@ function NameplateFrame:ApplyCastColor(cannotKick)
         local eventName = C_CurveUtil.EvaluateColorValueFromBoolean
         cr = eventName(isUnint, lockedColor.r, cr)
         cg = eventName(isUnint, lockedColor.g, cg)
-        callback = eventName(isUnint, lockedColor.b, callback)
+        cb = eventName(isUnint, lockedColor.b, cb)
     end
-    self.cast:GetStatusBarTexture():SetVertexColor(cr, cg, callback)
+    self.cast:GetStatusBarTexture():SetVertexColor(cr, cg, cb)
     -- Shield icon is opt-out: when disabled it never shows, even on uninterruptible casts. The
     -- setting is a clean boolean, so it gates the (possibly SECRET) flag without evaluating it.
     local showShield = true
@@ -892,12 +892,12 @@ function NameplateFrame:ShowInterrupted(kickerGuid)
 end
 function NameplateFrame:ShowCastLockout()
     if not mod.ShowCastLockoutAsCrowdControl() or not self.unit then return end
-    local nowTime = GetTime()
+    local now = GetTime()
     local lockout = {
         icon = mod.CAST_LOCKOUT_ICON,
-        start = nowTime,
+        start = now,
         duration = mod.DEFAULT_CAST_LOCKOUT_DURATION,
-        expires = nowTime + mod.DEFAULT_CAST_LOCKOUT_DURATION,
+        expires = now + mod.DEFAULT_CAST_LOCKOUT_DURATION,
     }
     self._castLockout = lockout
     if mod.NPC_UpdateLockout then mod.NPC_UpdateLockout(self) end

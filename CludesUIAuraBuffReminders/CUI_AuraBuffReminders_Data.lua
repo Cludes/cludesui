@@ -601,8 +601,8 @@ for _, frame in ipairs(FLASK_ITEMS) do
 end
 -- Every flask buff of the shared list, the PvP variants and the TWW flasks
 -- included (a player still on a TWW flask is not missing one).
-for _, ident in ipairs(PREP.flask) do
-    FLASK_BUFF_ID_SET[ident] = true
+for _, spellID in ipairs(PREP.flask) do
+    FLASK_BUFF_ID_SET[spellID] = true
 end
 
 -- Food Items (Midnight)
@@ -701,11 +701,11 @@ local WEAPON_ENCHANT_CHOICES = {
 
 -- Augment Runes (item IDs inlined at usage site in CollectConsumables)
 local RUNE_BUFF_IDS = {} -- every augment rune of the shared list, older ones included
-for _, ident in ipairs(PREP.rune) do
-    RUNE_BUFF_IDS[#RUNE_BUFF_IDS + 1] = ident
+for _, spellID in ipairs(PREP.rune) do
+    RUNE_BUFF_IDS[#RUNE_BUFF_IDS + 1] = spellID
 end
-for _, ident in ipairs(PREP.oldRune) do
-    RUNE_BUFF_IDS[#RUNE_BUFF_IDS + 1] = ident
+for _, spellID in ipairs(PREP.oldRune) do
+    RUNE_BUFF_IDS[#RUNE_BUFF_IDS + 1] = spellID
 end
 
 -- Inky Black Potion
@@ -771,8 +771,8 @@ function REMIND.UpdateEatingState(updateInfo)
     end
     local removed = updateInfo.removedAuraInstanceIDs
     if removed ~= nil and not isSecret(removed) and REMIND._eatingIID then
-        for _, ident in ipairs(removed) do
-            if ident ~= nil and not isSecret(ident) and ident == REMIND._eatingIID then
+        for _, spellID in ipairs(removed) do
+            if spellID ~= nil and not isSecret(spellID) and spellID == REMIND._eatingIID then
                 REMIND._eatingIID = nil
                 break
             end
@@ -865,8 +865,8 @@ local function PlayerHasFlaskBuff()
     if InPvPInstance() then return true end
     if REMIND.ConsumablePresenceUnverifiable() then return true end
     -- Direct ID lookup for known flask buff IDs (zero allocation)
-    for ident in pairs(FLASK_BUFF_ID_SET) do
-        local success, result = pcall(C_UnitAuras.GetPlayerAuraBySpellID, ident)
+    for spellID in pairs(FLASK_BUFF_ID_SET) do
+        local success, result = pcall(C_UnitAuras.GetPlayerAuraBySpellID, spellID)
         if success and result ~= nil then
             local dur, exp = result.duration, result.expirationTime
             if
@@ -976,16 +976,16 @@ local function FindFlaskItem(preferredKey, lastUsedItemID)
         if lastUsedItemID and BagCount(lastUsedItemID) > 0 then return lastUsedItemID end
         -- Fallback: first flask found in bags
         for _, frame in ipairs(FLASK_ITEMS) do
-            for _, ident in ipairs(frame.items) do
-                if BagCount(ident) > 0 then return ident end
+            for _, itemID in ipairs(frame.items) do
+                if BagCount(itemID) > 0 then return itemID end
             end
         end
         return nil
     end
     for _, frame in ipairs(FLASK_ITEMS) do
         if frame.key == preferredKey then
-            for _, ident in ipairs(frame.items) do
-                if BagCount(ident) > 0 then return ident end
+            for _, itemID in ipairs(frame.items) do
+                if BagCount(itemID) > 0 then return itemID end
             end
         end
     end

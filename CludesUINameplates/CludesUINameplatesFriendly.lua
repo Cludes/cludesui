@@ -103,16 +103,16 @@ local function GetNPCTitle(unitToken)
     local cbMode = tonumber(GetCVar("colorblindMode")) or 0
     local line = payload.lines[2 + cbMode]
     if not line then return nil end
-    local textValue = line.leftText
+    local text = line.leftText
     -- The secret guard MUST come before any comparison: line.leftText is a secret
     -- string under nameplate taint, and "text == ''" throws on a secret value.
     -- A truthiness check (not text) is secret-safe, so the nil-guard stays first.
-    if not textValue then return nil end
-    if issecretvalue and issecretvalue(textValue) then return nil end
-    if textValue == "" then return nil end
+    if not text then return nil end
+    if issecretvalue and issecretvalue(text) then return nil end
+    if text == "" then return nil end
     -- Filter out level strings (e.g. "Level 70 Humanoid")
-    if textValue:lower():match(LEVEL_PATTERN) then return nil end
-    return textValue
+    if text:lower():match(LEVEL_PATTERN) then return nil end
+    return text
 end
 
 -- Friendly NPC color: #00ff00
@@ -300,13 +300,13 @@ local function FixNameSizing(nameText)
     _nameFixGuard = true
     local okp, pts = pcall(nameText.GetNumPoints, nameText)
     if okp and (pts or 0) >= 2 then
-        -- Collapse the pair onto the parent's centre. No offset is read from the old
-        -- points, so a plate whose name sat off-centre vertically is re-centred. Only
+        -- Collapse the pair onto the parent's center. No offset is read from the old
+        -- points, so a plate whose name sat off-center vertically is re-centered. Only
         -- runs while actually two-point, so this is a one-shot.
-        local hostFrame = nameText:GetParent()
-        if hostFrame then
+        local parent = nameText:GetParent()
+        if parent then
             nameText:ClearAllPoints()
-            nameText:SetPoint("CENTER", hostFrame, "CENTER", 0, 0)
+            nameText:SetPoint("CENTER", parent, "CENTER", 0, 0)
         end
     end
     -- 0 on BOTH axes = auto-size to the text. Height matters as much as
@@ -366,7 +366,7 @@ function mod.RefreshFriendlyNameSize()
         -- Blizzard's per-instance name height overrides the font object, so the
         -- visible plates need the new size stamped on directly.
         if ReanchorAllPlayerNames then ReanchorAllPlayerNames() end
-        -- The guild line hangs half a name-height below the plate centre, so
+        -- The guild line hangs half a name-height below the plate center, so
         -- a new name size moves it (ns lookup: defined later in this file).
         if mod.RefreshFriendlyBelowName then mod.RefreshFriendlyBelowName() end
     end
@@ -608,11 +608,11 @@ function mod.RefreshNPCOverlayStyle()
 end
 
 -------------------------------------------------------------------------------
---  Class colours: the friendly bar, the name and the guild line
+--  Class colors: the friendly bar, the name and the guild line
 -------------------------------------------------------------------------------
--- The unit's class colour on the suite palette (custom class colours and Class
+-- The unit's class color on the suite palette (custom class colors and Class
 -- Color Darken). Returns ok, r, g, b. A redacted class token takes the
--- restricted-unit palette, else Blizzard's class colour; those r/g/b may be
+-- restricted-unit palette, else Blizzard's class color; those r/g/b may be
 -- secret, so they only ever reach a setter. plainOnly refuses a redacted token
 -- instead, for callers that need numbers they can do arithmetic on.
 local function ClassRGB(unitToken, plainOnly)
@@ -630,10 +630,10 @@ local function ClassRGB(unitToken, plainOnly)
     return true, color.r, color.g, color.b
 end
 
--- Paints one full plate's bar and name. Players: the bar takes the class colour
--- (Class Colored Health Bar) or friendlyBarColor, the name the class colour
+-- Paints one full plate's bar and name. Players: the bar takes the class color
+-- (Class Colored Health Bar) or friendlyBarColor, the name the class color
 -- (Class Colored Names) or white; with Class Colored Health Bar on, a class that
--- does not resolve paints both in the NPC colour. NPCs take the NPC colour. One
+-- does not resolve paints both in the NPC color. NPCs take the NPC color. One
 -- UnitClass read at most.
 local function PaintFriendlyColors(backing, unitToken, plate)
     if UnitIsPlayer(unitToken) then
@@ -670,7 +670,7 @@ local SUB_TEXT_R, SUB_TEXT_G, SUB_TEXT_B = 0.8, 0.8, 0.8
 
 -- Effective sub text color: the unit's class color when Class Colored is
 -- picked (a secret class token falls back to custom: name-only mode builds a
--- colour escape from these numbers), else the custom color.
+-- color escape from these numbers), else the custom color.
 local function GetSubTextColor(unitToken)
     local plate = FP()
     if plate and plate.friendlyBelowNameClassColor then
@@ -691,12 +691,12 @@ local function ShowFriendlyLevel()
     return plate and plate.friendlyShowLevel == true
 end
 -- Color Level by Difficulty (friendlyLevelDiffColor, default off): the level
--- in its difficulty colour against yours, as Blizzard's level box draws it.
+-- in its difficulty color against yours, as Blizzard's level box draws it.
 local function FriendlyLevelDiffColor()
     local plate = FP()
     return plate and plate.friendlyShowLevel == true and plate.friendlyLevelDiffColor == true
 end
--- The level part of a friendly player's name: plain, or difficulty-coloured
+-- The level part of a friendly player's name: plain, or difficulty-colored
 -- while that option is on. A secret or unreadable level stays a plain "??".
 local function FriendlyLevelText(unitToken)
     return mod.GetUnitLevelText(unitToken, FriendlyLevelDiffColor() and "diffAll" or nil)
@@ -750,13 +750,13 @@ do
         return b and (b >= 128 or (b >= 48 and b <= 57) or (b >= 65 and b <= 90) or (b >= 97 and b <= 122))
     end
     -- Where `part` sits in `text` as whole words (no name byte either side), or nil.
-    local function FindWords(textValue, part)
-        local i, jdx = string.find(textValue, part, 1, true)
+    local function FindWords(text, part)
+        local i, jdx = string.find(text, part, 1, true)
         while i do
-            if not NameByte(textValue:byte(i - 1)) and not NameByte(textValue:byte(jdx + 1)) then
+            if not NameByte(text:byte(i - 1)) and not NameByte(text:byte(jdx + 1)) then
                 return i, jdx
             end
-            i, jdx = string.find(textValue, part, i + 1, true)
+            i, jdx = string.find(text, part, i + 1, true)
         end
     end
     FormatFriendlyName = function(unitToken, label, mayHaveTitle)
@@ -856,8 +856,8 @@ end
 --  pixel-snapped; this removes the failure mode instead of compensating.
 --
 --  Cost of the approach: one FontString means ONE font size, so the guild
---  line renders at the name's size here (its colour still applies, via an
---  inline colour escape). The Guild Text Size setting governs full-plate
+--  line renders at the name's size here (its color still applies, via an
+--  inline color escape). The Guild Text Size setting governs full-plate
 --  mode, which draws its own separate FontString.
 --
 --  The unit token and last-written text for a Blizzard name FontString ride
@@ -912,7 +912,7 @@ local function UpdateNameOnlyText(nameText)
     if guildName then
         -- Second line via an explicit newline. The guild is only ever a
         -- SetFormattedText argument (display sinks accept secrets); the
-        -- colour escape and brackets are literals built from our own values.
+        -- color escape and brackets are literals built from our own values.
         local red, green, blue = GetSubTextColor(unitToken)
         local plate = FP()
         local body = (not plate or plate.friendlyBelowNameGuildBrackets ~= false) and "<%s>" or "%s"
@@ -1236,10 +1236,10 @@ local friendlyFrameCache = CreateFramePool("Frame", UIParent, nil, nil, false, f
     -- renders above the mouseover highlight (OVERLAY sublevel 6) and the health fill.
     local Pix = CUI and CUI.PP
     if Pix and Pix.CreateBorder then
-        local cr, cg, callback = mod.GetBorderColor()
+        local cr, cg, cb = mod.GetBorderColor()
         -- The classic plate's fixed 1px edge, else the friendly profile's own size.
         local sz = mod.NP_Classic() and 1 or ((FP() and FP().borderSize) or mod.defaults.borderSize)
-        Pix.CreateBorder(backing.health, cr, cg, callback, 1, sz, "OVERLAY", 7, true) -- scaleGuard: NP frame
+        Pix.CreateBorder(backing.health, cr, cg, cb, 1, sz, "OVERLAY", 7, true) -- scaleGuard: NP frame
         if not mod.IsBorderEnabled() or mod.NP_Classic() then Pix.HideBorder(backing.health) end
     end
 
@@ -1278,8 +1278,8 @@ local friendlyFrameCache = CreateFramePool("Frame", UIParent, nil, nil, false, f
         if mod.IsCustomBorderEnabled() then
             mod.ApplyCustomBorderColor(backing)
         else
-            local cr, cg, callback = mod.GetBorderColor()
-            mod.NP_BasicBorderColor(backing, cr, cg, callback, 1)
+            local cr, cg, cb = mod.GetBorderColor()
+            mod.NP_BasicBorderColor(backing, cr, cg, cb, 1)
         end
     end
 
@@ -1682,7 +1682,7 @@ function FriendlyFrame:ApplyTarget()
             self._targetBorderSized = nil
             self:ApplyBorder()
         end
-        -- Colour after size: a rebuilt custom border takes the tint right after. A tint only.
+        -- Color after size: a rebuilt custom border takes the tint right after. A tint only.
         if fx and mod.GetTargetGlowBorderColor() then
             local bc = mod.GetTargetBorderColor()
             if mod.IsCustomBorderEnabled() then
@@ -1890,7 +1890,7 @@ function mod.RefreshFriendlyHealthText()
     end
 end
 
--- Repaints every live full plate's bar and name (colour settings, the class
+-- Repaints every live full plate's bar and name (color settings, the class
 -- palette, profile switches), the same way the spawn path paints them.
 -- paletteChanged: the class palette moved, so a Class Colored guild line
 -- (either friendly mode) is repainted too.
@@ -1913,7 +1913,7 @@ end
 
 -- Show Level: a friendly player's level-up repaints that plate's name, and
 -- with Color Level by Difficulty your own level-up repaints them all (the
--- colours rank against your level). The event frame registers only while
+-- colors rank against your level). The event frame registers only while
 -- Show Level is on (armed from the settings refresh and the system pass), so
 -- it costs nothing while it is off.
 do
@@ -2249,7 +2249,7 @@ function mod.UpdateFriendlyNameplateSystem()
     -- Name-only font override: apply when name-only AND friendly plates are shown
     local _fp = FP()
     local showFriendly = _fp and _fp.showFriendlyPlayers ~= false
-    -- Class-colour CVar for the friendly player names Blizzard draws: every name
+    -- Class-color CVar for the friendly player names Blizzard draws: every name
     -- in name-only mode, the protected instance plates in full-plate mode. A
     -- combat skip is caught by the visibility retry above.
     if (nameOnly or shouldEnable) and not InCombatLockdown() then

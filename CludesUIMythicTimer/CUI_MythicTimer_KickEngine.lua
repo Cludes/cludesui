@@ -133,7 +133,7 @@ local gateT = -1 -- the update the packet was built for
 local countList = {} -- the counts event's members (read at once by the displays)
 local fightGen = 0 -- bumped whenever the counts restart (a new fight, a reset, a load); KE.FightGen
 local lateArmed = false -- a plate stop waits one frame for an update of its own (OnStop, LatePair)
-local rosterGrew, leftX = {}, {} -- Attribute's scratch
+local rosterGrew, keyCounts = {}, {} -- Attribute's scratch
 local growth = {} -- Attribute's scratch: unit -> entries its list gained this update
 local preNarrow = {} -- Pick's scratch: the candidates before the cooldown narrowing
 local rowIdx, rowAt, rowScratch = {}, {}, {} -- TieNarrow's scratch: unit -> its one row's index (false: several), index -> unit
@@ -192,10 +192,10 @@ local function IconSpecs(classID, classFile)
     specOfIcon[classFile] = tbl
     local num = C_SpecializationInfo.GetNumSpecializationsForClassID(classID) or 0
     for i = 1, num do
-        local ident, _, _, iconTex = GetSpecializationInfoForClassID(classID, i)
-        if ident and iconTex then
-            tbl[iconTex] = ident
-            specIconOf[ident] = iconTex
+        local specID, _, _, iconTex = GetSpecializationInfoForClassID(classID, i)
+        if specID and iconTex then
+            tbl[iconTex] = specID
+            specIconOf[specID] = iconTex
         end
     end
     return tbl
@@ -292,7 +292,7 @@ end
 -- Reads every slot: a new GUID resets the record (and asks for an inspect),
 -- an empty slot clears it. Role, pet and the kick are re-read every time.
 local function ReadRoster()
-    local nowTime = GetTime()
+    local now = GetTime()
     local didChange = false
     for i = 1, #PARTY_UNITS do
         local unitToken = PARTY_UNITS[i]
@@ -335,7 +335,7 @@ local function ReadRoster()
             didChange = true
         end
     end
-    if didChange then Notify("roster", nowTime) end
+    if didChange then Notify("roster", now) end
 end
 
 -- Your own spec and talents (IsPlayerSpell), read directly. Returns whether
@@ -344,8 +344,8 @@ RefreshPlayer = function(m, quiet)
     m = m or rosterMap.player
     if not m then return false end
     local position = C_SpecializationInfo.GetSpecialization()
-    local ident = position and C_SpecializationInfo.GetSpecializationInfo(position)
-    m.specID = (type(ident) == "number" and ident > 0) and ident or nil
+    local specID = position and C_SpecializationInfo.GetSpecializationInfo(position)
+    m.specID = (type(specID) == "number" and specID > 0) and specID or nil
     m.specIcon = IconOf(m.classID, m.class, m.specID)
     m.specSrc = "self"
     local tbl = m.talents or {}
@@ -573,10 +573,10 @@ end
 -- before the key), while a key is not running.
 local function RefreshStale()
     if KeyActive() then return end
-    local nowTime = GetTime()
+    local now = GetTime()
     for i = 2, #PARTY_UNITS do
         local member = rosterMap[PARTY_UNITS[i]]
-        if member and member.guid and (not member.readAt or nowTime - member.readAt >= INSPECT_FRESH) then
+        if member and member.guid and (not member.readAt or now - member.readAt >= INSPECT_FRESH) then
             AskRead(PARTY_UNITS[i])
         end
     end
@@ -617,18 +617,18 @@ end
 -- The session's own ID, where it is readable.
 local function SessionID(cfg)
     if type(cfg) ~= "table" or Secret(cfg) then return nil end
-    local ident = cfg.sessionID
-    if type(ident) == "number" and not Secret(ident) then return ident end
+    local sessionID = cfg.sessionID
+    if type(sessionID) == "number" and not Secret(sessionID) then return sessionID end
     return nil
 end
 
 -- One source's breakdown by its readable GUID: its entry count (plain) and
 -- its interrupt count (hidden in combat; only ever handed on), or nil.
 local function ReadSource(g)
-    local success, skinData = pcall(DM.GetCombatSessionSourceFromType, CUR, INT, g)
-    if success and type(skinData) == "table" and not Secret(skinData) then
-        local sp = skinData.combatSpells
-        if type(sp) == "table" and not Secret(sp) then return #sp, skinData.totalAmount end
+    local success, source = pcall(DM.GetCombatSessionSourceFromType, CUR, INT, g)
+    if success and type(source) == "table" and not Secret(source) then
+        local sp = source.combatSpells
+        if type(sp) == "table" and not Secret(sp) then return #sp, source.totalAmount end
     end
     return nil, nil
 end
@@ -940,11 +940,11 @@ end
 -- list while several are left.
 local function Narrow(entries, Now, method)
     if #entries > 1 then
-        local leftX = Eliminate(entries, Now)
-        if #leftX > 0 and #leftX < #entries then
+        local survivors = Eliminate(entries, Now)
+        if #survivors > 0 and #survivors < #entries then
             wipe(entries)
-            for i = 1, #leftX do
-                entries[i] = leftX[i]
+            for i = 1, #survivors do
+                entries[i] = survivors[i]
             end
             method = "cooldown"
         end
@@ -978,10 +978,10 @@ end
 
 -- The member landed `d` kicks for sure; `exact` while the count rose by no
 -- more than that.
-local function Count(m, skinData, exact)
+local function Count(m, amount, exact)
     if not (m and m.lo) then return end
-    m.lo = m.lo + skinData
-    m.hi = exact and (m.hi + skinData) or INF
+    m.lo = m.lo + amount
+    m.hi = exact and (m.hi + amount) or INF
 end
 
 -- The members of `list` with entries: a kick that changed nothing cannot be
@@ -1014,9 +1014,9 @@ end
 local function TieNarrow(entries)
     wipe(rowIdx)
     wipe(rowAt)
-    local rowList = cache.rows
-    for i = 1, #rowList do
-        local u = RowMember(rowList[i])
+    local rows = cache.rows
+    for i = 1, #rows do
+        local u = RowMember(rows[i])
         if u then
             if rowIdx[u] == nil then
                 rowIdx[u] = i
@@ -1192,10 +1192,10 @@ local Settle
 local function FlushStopped()
     flushArmed = false
     if #wasStopped == 0 then return end
-    local leftX = PAIR_WINDOW - (GetTime() - stoppedT)
-    if leftX > 0.001 then
+    local remaining = PAIR_WINDOW - (GetTime() - stoppedT)
+    if remaining > 0.001 then
         flushArmed = true
-        C_Timer.After(leftX, FlushStopped)
+        C_Timer.After(remaining, FlushStopped)
         return
     end
     EmitStopped(stoppedT, nil, nil, "unknown")
@@ -1361,11 +1361,11 @@ local function Attribute()
     wipe(growth)
     local grewBy = 0
     for u, num in pairs(nmap) do
-        local skinData = num - (prevN[u] or 0)
-        if skinData > 0 then
+        local delta = num - (prevN[u] or 0)
+        if delta > 0 then
             rosterGrew[#rosterGrew + 1] = u
-            growth[u] = skinData
-            grewBy = skinData
+            growth[u] = delta
+            grewBy = delta
         end
     end
     -- One member's list grew: by one entry, the plate paired with this
@@ -1374,14 +1374,14 @@ local function Attribute()
     cache.learn = (grewBy == 1) and rosterGrew[1] or nil
     local lineKey, rowHow, newCount = nil, nil, 0
     if #keyList > #prevKeys then
-        wipe(leftX)
+        wipe(keyCounts)
         for i = 1, #prevKeys do
-            leftX[prevKeys[i]] = (leftX[prevKeys[i]] or 0) + 1
+            keyCounts[prevKeys[i]] = (keyCounts[prevKeys[i]] or 0) + 1
         end
         for i = 1, #keyList do
             local k = keyList[i]
-            if (leftX[k] or 0) > 0 then
-                leftX[k] = leftX[k] - 1
+            if (keyCounts[k] or 0) > 0 then
+                keyCounts[k] = keyCounts[k] - 1
             else
                 lineKey = k
                 newCount = newCount + 1

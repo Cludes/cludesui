@@ -13,14 +13,14 @@ local ICON_SIZE = 40
 -------------------------------------------------------------------------------
 --  Helpers (self-contained, no ABR imports)
 -------------------------------------------------------------------------------
-local function Known(ident) return ident and (IsPlayerSpell(ident) or IsSpellKnown(ident)) end
+local function Known(spellID) return spellID and (IsPlayerSpell(spellID) or IsSpellKnown(spellID)) end
 
 local texCache = {}
-local function Tex(ident)
-    local c = texCache[ident]
+local function Tex(spellID)
+    local c = texCache[spellID]
     if c then return c end
-    local t = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(ident)
-    if t then texCache[ident] = t end
+    local t = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(spellID)
+    if t then texCache[spellID] = t end
     return t
 end
 
@@ -140,11 +140,11 @@ local function GetOrCreateIcon(index)
     button._icon = iconTex
     local Pix = CUI and CUI.PP
     if Pix then Pix.CreateBorder(button, 0, 0, 0, 1, 1, "OVERLAY", 7) end
-    local textValue = button:CreateFontString(nil, "OVERLAY")
-    textValue:SetPoint("TOP", button, "BOTTOM", 0, -2)
-    CUI.ApplyModuleFont(textValue, nil, 11, "auraBuff")
-    textValue:SetTextColor(1, 1, 1, 1)
-    button._text = textValue
+    local text = button:CreateFontString(nil, "OVERLAY")
+    text:SetPoint("TOP", button, "BOTTOM", 0, -2)
+    CUI.ApplyModuleFont(text, nil, 11, "auraBuff")
+    text:SetTextColor(1, 1, 1, 1)
+    button._text = text
     talentIconPool[index] = button
     return button
 end

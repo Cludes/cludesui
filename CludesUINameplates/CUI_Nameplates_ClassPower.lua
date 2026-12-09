@@ -1039,7 +1039,7 @@ local function DarkenColor(red, green, blue, factor)
     return red * factor, green * factor, blue * factor
 end
 -- Out-of-combat darkening, gated by "Modify Out of Combat". On (default): enemies
--- confirmed in combat (clean boolean) keep full colour, out-of-combat/secret states darken --
+-- confirmed in combat (clean boolean) keep full color, out-of-combat/secret states darken --
 -- or, with "Change Color", take the flat Out of Combat Color rather than dimming.
 local function MaybeDarken(red, green, blue, inCombat)
     local enabled = (p and p.darkenEnemiesOOC)

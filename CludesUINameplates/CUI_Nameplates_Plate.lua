@@ -175,10 +175,10 @@ local function HideBlizzardFrame(plateFrame, unitToken)
     if unitFrame.selectionHighlight and not hookedHighlights[unitFrame.selectionHighlight] then
         hookedHighlights[unitFrame.selectionHighlight] = true
         hooksecurefunc(unitFrame.selectionHighlight, "Show", function(self)
-            local hostFrame = self:GetParent()
-            if hostFrame == npOffscreenParent then return end
-            if hostFrame then
-                local frameUnit = hostFrame.unit or (hostFrame.GetUnit and hostFrame:GetUnit())
+            local parent = self:GetParent()
+            if parent == npOffscreenParent then return end
+            if parent then
+                local frameUnit = parent.unit or (parent.GetUnit and parent:GetUnit())
                 if frameUnit and UnitExists(frameUnit) and UnitCanAttack("player", frameUnit) then
                     self:SetAlpha(0)
                     self:Hide()
@@ -187,10 +187,10 @@ local function HideBlizzardFrame(plateFrame, unitToken)
         end)
         hooksecurefunc(unitFrame.selectionHighlight, "SetShown", function(self, isShown)
             if isShown then
-                local hostFrame = self:GetParent()
-                if hostFrame == npOffscreenParent then return end
-                if hostFrame then
-                    local frameUnit = hostFrame.unit or (hostFrame.GetUnit and hostFrame:GetUnit())
+                local parent = self:GetParent()
+                if parent == npOffscreenParent then return end
+                if parent then
+                    local frameUnit = parent.unit or (parent.GetUnit and parent:GetUnit())
                     if frameUnit and UnitExists(frameUnit) and UnitCanAttack("player", frameUnit) then
                         self:SetAlpha(0)
                         self:Hide()
@@ -446,7 +446,7 @@ function NameplateFrame:ApplyAppearance()
     end
     -- The Threat Colors name memo: the static write above replaces its tint.
     self._nameThR, self._nameThG, self._nameThB = nil, nil, nil
-    -- Same for the Text Coloring slot memo: the static slot colours written here and
+    -- Same for the Text Coloring slot memo: the static slot colors written here and
     -- in ApplyHealthTextAppearance below replace what it last painted.
     if self._scMemo then
         for _, entry in pairs(self._scMemo) do
@@ -639,8 +639,8 @@ function NameplateFrame:EnsureToTText()
 end
 -- The unit's target's name, repainted through RefreshTargetTexts below while a slot
 -- shows it. Name and class token may be secret: they only reach setters.
--- The slot's Class text mode paints a player target in its class colour; anything
--- else keeps the slot colour.
+-- The slot's Class text mode paints a player target in its class color; anything
+-- else keeps the slot color.
 function NameplateFrame:UpdateToT()
     local fontStr, unitToken, slotKey = self.totText, self.unit, mod._npToTSlot
     if not (fontStr and unitToken and slotKey) then return end
@@ -702,9 +702,9 @@ mod._npTgtDirty = mod._npTgtDirty or {}
 mod._npTgtFlush = mod._npTgtFlush or CreateFrame("Frame")
 mod._npTgtFlush:Hide()
 mod._npTgtFlush:SetScript("OnUpdate", function(self)
-    local nowTime, dirty = GetTime(), mod._npTgtDirty
+    local now, dirty = GetTime(), mod._npTgtDirty
     for backing, what in pairs(dirty) do
-        if nowTime - (backing._tgtT or 0) >= 0.2 then
+        if now - (backing._tgtT or 0) >= 0.2 then
             dirty[backing] = nil
             backing:RefreshTargetTexts(true, what)
         end
@@ -713,8 +713,8 @@ mod._npTgtFlush:SetScript("OnUpdate", function(self)
 end)
 function NameplateFrame:RefreshTargetTexts(force, what)
     if not self.unit then return end
-    local nowTime = GetTime()
-    if not force and nowTime - (self._tgtT or 0) < 0.2 then
+    local now = GetTime()
+    if not force and now - (self._tgtT or 0) < 0.2 then
         local dirty = mod._npTgtDirty
         local current = dirty[self]
         if current ~= "tgt" then dirty[self] = what or "tgt" end
@@ -722,7 +722,7 @@ function NameplateFrame:RefreshTargetTexts(force, what)
         if not current then mod._npTgtFlush:Show() end
         return
     end
-    self._tgtT = nowTime
+    self._tgtT = now
     mod._npTgtDirty[self] = nil
     self:UpdateToT()
     self:PaintCustomTexts(what or "tgt")
@@ -744,7 +744,7 @@ function NameplateFrame:SyncToT(unitToken)
 end
 
 -- Custom text in one slot (slot: its HP_BAR_SLOTS entry, nil for Top): its own font
--- string, placed and coloured like the slot's other texts, plus an entry in the
+-- string, placed and colored like the slot's other texts, plus an entry in the
 -- plate's custom list (ca._cu) for PaintCustomTexts.
 function NameplateFrame:AddCustomText(cachedSlots, slotKey, slotRec)
     local fsKey = mod.NP_CustomFSKey[slotKey]
@@ -1007,7 +1007,7 @@ function NameplateFrame:ApplyHealthTextAppearance()
         -- FontString themselves (only SetJustifyH needs ReflowFontString), and
         -- UpdateHealthValues re-sets text on the same SetUnit pass, so no reflow here. Default
         -- 100 = unconstrained (SetWidth 0 = auto-size): a width box on a single-point-anchored
-        -- FontString ignores SetJustifyH and would re-centre a right/left value, so only box
+        -- FontString ignores SetJustifyH and would re-center a right/left value, so only box
         -- it when narrowed.
         -- The corner slots never truncate: no Width % or Wrap there.
         local wpct = (not e.corner and p and e.slotKey and p[e.slotKey .. "WidthPct"]) or 100
@@ -1205,7 +1205,7 @@ function NameplateFrame:ClearUnit()
     -- next UpdateHealthColor uses that to hand them back if the new unit has no signal.
     self._threatBdKr, self._threatBdKg, self._threatBdKb = nil, nil, nil
     self._nameThR, self._nameThG, self._nameThB = nil, nil, nil
-    -- Hostility / Class slot colours: the next occupant's class token is read afresh.
+    -- Hostility / Class slot colors: the next occupant's class token is read afresh.
     self._scUnit = nil
     -- Health-text value memo (UpdateHealthValues): a recycled plate must
     -- always write its first values, never skip against the old unit's.

@@ -255,8 +255,8 @@ local function HarvestTotals(dmType, totals, perSec, identityRoster, countRows, 
     -- The whole walk sits inside the pcall, not just the call that produced
     -- the session: type() answers "table" for a secret table too, so indexing
     -- one raises rather than reading nil.
-    local walked, rowList = pcall(WalkSources, session, totals, perSec, identityRoster, countRows, owners)
-    return true, walked and rowList or nil
+    local walked, rows = pcall(WalkSources, session, totals, perSec, identityRoster, countRows, owners)
+    return true, walked and rows or nil
 end
 
 local function SessionDuration()
@@ -327,9 +327,9 @@ end
 
 -- Item link straight out of a chat line. Matching the hyperlink rather than the
 -- sentence keeps this independent of client language.
-local function LinkFromText(textValue)
-    if type(textValue) ~= "string" or IsSecret(textValue) then return nil end
-    return textValue:match("(|c%x+|Hitem:.-|h.-|h|r)") or textValue:match("(|Hitem:.-|h.-|h)")
+local function LinkFromText(text)
+    if type(text) ~= "string" or IsSecret(text) then return nil end
+    return text:match("(|c%x+|Hitem:.-|h.-|h|r)") or text:match("(|Hitem:.-|h.-|h)")
 end
 
 -- Bonus roll loot is announced through CHAT_MSG_LOOT like the chest's, and only
@@ -351,8 +351,8 @@ do
         return "^" .. p:gsub("\1", ".+"):gsub("\2", "%%d+")
     end
 
-    function IsBonusRollLine(textValue)
-        if type(textValue) ~= "string" or IsSecret(textValue) then return false end
+    function IsBonusRollLine(text)
+        if type(text) ~= "string" or IsSecret(text) then return false end
         if not patterns then
             patterns = {}
             for _, recKey in ipairs(BONUS_KEYS) do
@@ -361,7 +361,7 @@ do
             end
         end
         for i = 1, #patterns do
-            if textValue:find(patterns[i]) then return true end
+            if text:find(patterns[i]) then return true end
         end
         return false
     end
@@ -413,13 +413,13 @@ end
 -- are skipped. Quality is read from the link where there is one, since bonus
 -- IDs can raise it; an item not yet cached reports no quality and is let
 -- through on its equip slot alone.
-local function IsExcludedLootID(ident, itemLink)
-    if not ident then return true end
-    if ident == 180653 then return true end
-    if C_Item and C_Item.IsItemKeystoneByID and C_Item.IsItemKeystoneByID(ident) == true then return true end
-    if IsWarboundLoot(itemLink or ident) then return true end
+local function IsExcludedLootID(itemID, itemLink)
+    if not itemID then return true end
+    if itemID == 180653 then return true end
+    if C_Item and C_Item.IsItemKeystoneByID and C_Item.IsItemKeystoneByID(itemID) == true then return true end
+    if IsWarboundLoot(itemLink or itemID) then return true end
     if GetInstant then
-        local _, _, _, equipLoc, _, classID = GetInstant(ident)
+        local _, _, _, equipLoc, _, classID = GetInstant(itemID)
         classID = PlainNum(classID)
         if ITEM_CLASS and (classID == ITEM_CLASS.Questitem or classID == ITEM_CLASS.Housing) then
             return true
@@ -428,7 +428,7 @@ local function IsExcludedLootID(ident, itemLink)
         if not equipLoc or equipLoc == "INVTYPE_NON_EQUIP_IGNORE" then return true end
     end
     if ITEM_QUALITY and C_Item and C_Item.GetItemQualityByID then
-        local q = PlainNum(C_Item.GetItemQualityByID(itemLink or ident))
+        local q = PlainNum(C_Item.GetItemQualityByID(itemLink or itemID))
         if q and q < ITEM_QUALITY.Epic then return true end
     end
     return false
@@ -770,8 +770,8 @@ local function HarvestInto(runRecord, runState, base, baseDur, based, segment)
     -- amountPerSecond is Blizzard's own figure and is the honest fallback.
     if based and baseDur then
         local live = (duration and duration > baseDur) and (duration - baseDur) or 0
-        local skinData = live + segment.bankDur
-        if skinData > 0 then deltaDuration = skinData end
+        local duration = live + segment.bankDur
+        if duration > 0 then deltaDuration = duration end
     end
     runRecord.hasBaseline = based and true or false
     -- A mid-key meter reset cost a pull no checkpoint had banked.
@@ -781,7 +781,7 @@ local function HarvestInto(runRecord, runState, base, baseDur, based, segment)
         wipe(totals)
         wipe(perSec)
         local isDamage = (m.key == "damage")
-        local read, rowList = HarvestTotals(
+        local read, rows = HarvestTotals(
             m.dmType,
             totals,
             isDamage and perSec or nil,
@@ -797,7 +797,7 @@ local function HarvestInto(runRecord, runState, base, baseDur, based, segment)
             -- When the meter sits empty since a reset that landed after the last
             -- checkpoint, the bank IS the whole run, so it matches on its own.
             if bk then
-                local complete = isDamage and rowList == 0 and not segment.unbanked
+                local complete = isDamage and rows == 0 and not segment.unbanked
                 for unitGuid, val in pairs(bk) do
                     local runRec = runState[unitGuid]
                     if runRec and totals[unitGuid] == nil then
@@ -860,7 +860,7 @@ local function Checkpoint(segment, runState)
     local readable = false
     for _, m in ipairs(METRICS) do
         wipe(scratchTotals)
-        local read, rowList =
+        local read, rows =
             HarvestTotals(m.dmType, scratchTotals, nil, nil, m.countRows, m.pets and runState)
         if read then
             local cfg = segment.snap[m.key]
@@ -871,11 +871,11 @@ local function Checkpoint(segment, runState)
             for unitGuid, val in pairs(scratchTotals) do
                 cfg[unitGuid] = val
             end
-            if m.key == "damage" and (rowList == 0 or next(scratchTotals) ~= nil) then readable = true end
+            if m.key == "damage" and (rows == 0 or next(scratchTotals) ~= nil) then readable = true end
         end
     end
-    local skinData = SessionDuration()
-    if skinData then segment.snapDur = skinData end
+    local duration = SessionDuration()
+    if duration then segment.snapDur = duration end
     if readable then segment.unbanked = false end
 end
 
@@ -917,14 +917,14 @@ local function ApplyScores(runRecord, runState, order)
     for _, unitGuid in ipairs(order) do
         local runRec = runState[unitGuid]
         if StillIs(runRec) then
-            local nowTime = ScoreFor(runRec.unit)
-            if nowTime then
-                runRec.score = nowTime
+            local now = ScoreFor(runRec.unit)
+            if now then
+                runRec.score = now
                 -- No API reports another player's delta for the run, so it is
                 -- the score after the key minus the score sampled at its start.
                 -- Without a baseline the cell stays empty rather than showing a
                 -- wrong number.
-                if runRec.scoreStart then runRec.scoreGain = nowTime - runRec.scoreStart end
+                if runRec.scoreStart then runRec.scoreGain = now - runRec.scoreStart end
             end
         end
     end
@@ -1242,14 +1242,14 @@ local function OnEvent(_, evt, ...)
             local own = ownGUID and lastSummary.rst[ownGUID]
             if own and type(rewards) == "table" then
                 for _, reward in ipairs(rewards) do
-                    local ident = PlainNum(reward.rewardID)
-                    if ident and reward.isCurrency ~= true and not IsExcludedLootID(ident) then
+                    local rewardID = PlainNum(reward.rewardID)
+                    if rewardID and reward.isCurrency ~= true and not IsExcludedLootID(rewardID) then
                         -- Kept as an ID: the item is often not in the client's
                         -- cache yet here, so icon and tooltip resolve from the
                         -- ID at render time. A link from one of the two loot
                         -- events below is preferred when it arrives.
-                        if (own.lootID or IDFromLink(own.lootLink)) ~= ident then own.lootLink = nil end
-                        own.lootID = ident
+                        if (own.lootID or IDFromLink(own.lootLink)) ~= rewardID then own.lootLink = nil end
+                        own.lootID = rewardID
                         own.lootChest = true
                         break
                     end
@@ -1289,9 +1289,9 @@ local function OnEvent(_, evt, ...)
     elseif evt == "CHAT_MSG_LOOT" then
         local lastSummary = previousRun
         if lastSummary then
-            local textValue, who, unitGuid = select(1, ...), select(2, ...), select(12, ...)
-            local itemLink = LinkFromText(textValue)
-            if itemLink and IsBonusRollLine(textValue) then
+            local text, who, unitGuid = select(1, ...), select(2, ...), select(12, ...)
+            local itemLink = LinkFromText(text)
+            if itemLink and IsBonusRollLine(text) then
                 if ForgetBonusLoot(lastSummary, itemLink) then
                     BuildMembers(lastSummary.record, lastSummary.rst, lastSummary.ord)
                     if RefreshWindowIfOpen then RefreshWindowIfOpen() end
@@ -1511,7 +1511,7 @@ local SUB_STYLE = {
     score = { r = 0.35, g = 0.95, b = 0.35 },
 }
 
-local window, rowList, colHdr, titleFS, subFS, pickerButton, pickerLbl
+local window, rows, colHdr, titleFS, subFS, pickerButton, pickerLbl
 local visibleCols = {}
 local currentRecord
 local rowsTextSize -- the size the member rows were last stamped with
@@ -1590,10 +1590,10 @@ end
 local function ScoreText(m)
     if not m.score then return "-" end
     local hex = "ffffff"
-    local colour = C_ChallengeMode
+    local challengeMode = C_ChallengeMode
         and C_ChallengeMode.GetDungeonScoreRarityColor
         and C_ChallengeMode.GetDungeonScoreRarityColor(m.score)
-    if type(colour) == "table" and colour.r then hex = Hex(colour.r, colour.g, colour.b) end
+    if type(challengeMode) == "table" and challengeMode.r then hex = Hex(challengeMode.r, challengeMode.g, challengeMode.b) end
     return format("|cff%s%d|r", hex, floor(m.score))
 end
 
@@ -1603,8 +1603,8 @@ local function PositiveOr(v)
     return nil
 end
 
-local function CellText(colour, m, c)
-    local k = colour.key
+local function CellText(col, m, c)
+    local k = col.key
     if k == "name" then return format("|cff%s%s|r", ClassHex(m.class), ShortName(m.name)) end
     if k == "score" then return ScoreText(m) end
     if k == "dps" then return Abbrev(PositiveOr(m.dps)) or "-" end
@@ -1614,12 +1614,12 @@ local function CellText(colour, m, c)
     return ""
 end
 
-local function SubText(colour, m, cfg)
-    if colour.key == "name" then
+local function SubText(col, m, cfg)
+    if col.key == "name" then
         if cfg and cfg.colItemLevel ~= false and m.ilvl then return format("(%d)", m.ilvl) end
         return ""
     end
-    if colour.key == "score" then
+    if col.key == "score" then
         if m.scoreGain and m.scoreGain > 0 then return format("(+%d)", floor(m.scoreGain)) end
         return ""
     end
@@ -1682,24 +1682,24 @@ local function StampRowFonts(line, size)
     line:SetHeight(RowHeight(size))
 end
 
-local function MakeRow(hostFrame, size)
+local function MakeRow(parent, size)
     size = size or DEFAULT_TEXT_SZ
-    local line = CreateFrame("Frame", nil, hostFrame)
+    local line = CreateFrame("Frame", nil, parent)
     line:SetHeight(RowHeight(size))
     line.text, line.sub, line.icons = {}, {}, {}
     local px = (CUI.PP and CUI.PP.mult) or 1
-    for _, colour in ipairs(COLUMNS) do
+    for _, col in ipairs(COLUMNS) do
         local fontStr = line:CreateFontString(nil, "OVERLAY")
         SetRowFS(fontStr, size)
         fontStr:SetTextColor(1, 1, 1, 1)
-        fontStr:SetJustifyH(colour.justify or (colour.kind == "icon" and "CENTER" or "LEFT"))
+        fontStr:SetJustifyH(col.justify or (col.kind == "icon" and "CENTER" or "LEFT"))
         fontStr:SetWordWrap(false)
-        line.text[colour.key] = fontStr
-        if colour.kind == "icon" then
+        line.text[col.key] = fontStr
+        if col.kind == "icon" then
             local cellFrame = CreateFrame("Frame", nil, line)
             cellFrame:SetSize(ICON_SZ, ICON_SZ)
             cellFrame.tex = cellFrame:CreateTexture(nil, "ARTWORK")
-            if colour.key == "spec" or colour.key == "loot" then
+            if col.key == "spec" or col.key == "loot" then
                 -- Square icon on a black plate, inset by one physical pixel so
                 -- the plate reads as a 1px border.
                 cellFrame.bg = cellFrame:CreateTexture(nil, "BACKGROUND")
@@ -1710,15 +1710,15 @@ local function MakeRow(hostFrame, size)
             else
                 cellFrame.tex:SetAllPoints()
             end
-            line.icons[colour.key] = cellFrame
+            line.icons[col.key] = cellFrame
         else
-            local style = colour.sub and SUB_STYLE[colour.key]
+            local style = col.sub and SUB_STYLE[col.key]
             if style then
                 local subText = CUI.MakeFont(line, size - 2, nil, style.r, style.g, style.b, 1)
                 SetFS(subText, size - 2, "")
                 subText:SetJustifyH("LEFT")
                 subText:SetWordWrap(false)
-                line.sub[colour.key] = subText
+                line.sub[col.key] = subText
             end
         end
     end
@@ -1801,7 +1801,7 @@ local function BuildWindow()
     closeBtn:SetScript("OnClick", function() window:Hide() end)
 
     -- Run picker: the window-skin dropdown look every skinned Blizzard
-    -- window's dropdowns carry (flat block, 1px grey border, hover wash, the
+    -- window's dropdowns carry (flat block, 1px gray border, hover wash, the
     -- small pointing arrow, white left-aligned label), with its menu hung
     -- below the button like the options dropdowns (ShowPicker).
     pickerButton = CreateFrame("Button", nil, headerText)
@@ -1837,8 +1837,8 @@ local function BuildWindow()
     colHdr:SetPoint("TOPLEFT", window, "TOPLEFT", 0, -HEAD_H)
     colHdr:SetPoint("TOPRIGHT", window, "TOPRIGHT", 0, -HEAD_H)
     colHdr:SetHeight(COLHDR_H)
-    for _, colour in ipairs(COLUMNS) do
-        local fontStr = colHdr.text[colour.key]
+    for _, col in ipairs(COLUMNS) do
+        local fontStr = colHdr.text[col.key]
         if fontStr then
             SetRowFS(fontStr, COLHDR_SZ)
             fontStr:SetTextColor(1, 1, 1, 0.45)
@@ -1855,9 +1855,9 @@ local function BuildWindow()
     -- direction; stored on the profile. The active column is the bright
     -- header, nothing else marks it.
     colHdr.sortBtns = {}
-    for _, colour in ipairs(COLUMNS) do
-        if SORT_KEYS[colour.key] then
-            local fontStr = colHdr.text[colour.key]
+    for _, col in ipairs(COLUMNS) do
+        if SORT_KEYS[col.key] then
+            local fontStr = colHdr.text[col.key]
             local button = CreateFrame("Button", nil, colHdr)
             button:SetFrameLevel(colHdr:GetFrameLevel() + 2)
             button:SetScript("OnEnter", function()
@@ -1870,15 +1870,15 @@ local function BuildWindow()
                 local cfg = Cfg()
                 if not cfg then return end
                 local recKey, asc = SortState()
-                if recKey == colour.key then
+                if recKey == col.key then
                     cfg.sortAsc = not asc
                 else
-                    cfg.sortKey = colour.key
+                    cfg.sortKey = col.key
                     cfg.sortAsc = false
                 end
                 RefreshWindowIfOpen()
             end)
-            colHdr.sortBtns[colour.key] = button
+            colHdr.sortBtns[col.key] = button
         end
     end
 
@@ -1888,7 +1888,7 @@ local function BuildWindow()
     hsep:SetPoint("TOPRIGHT", colHdr, "BOTTOMRIGHT", -PAD, 0)
     hsep:SetColorTexture(1, 1, 1, 0.10)
 
-    rowList = {}
+    rows = {}
     -- The border spans the whole frame, header included: it lives on its own
     -- host above the header (frame level + 5), or the header would draw over
     -- the top edge and only the body would look framed.
@@ -1908,8 +1908,8 @@ end
 local function VisibleColumns()
     local c = Cfg() or {}
     wipe(visibleCols)
-    for _, colour in ipairs(COLUMNS) do
-        if not colour.cfg or c[colour.cfg] ~= false then visibleCols[#visibleCols + 1] = colour end
+    for _, col in ipairs(COLUMNS) do
+        if not col.cfg or c[col.cfg] ~= false then visibleCols[#visibleCols + 1] = col end
     end
     return visibleCols
 end
@@ -1929,9 +1929,9 @@ end
 -- square plate.
 local function FillSpecCell(cellFrame, m)
     local zoom = 0.08
-    local ident = m.specIcon
-    if type(ident) == "number" and ident ~= 0 then
-        cellFrame.tex:SetTexture(ident)
+    local iconID = m.specIcon
+    if type(iconID) == "number" and iconID ~= 0 then
+        cellFrame.tex:SetTexture(iconID)
         cellFrame.tex:SetTexCoord(zoom, 1 - zoom, zoom, 1 - zoom)
         cellFrame:Show()
         return
@@ -1980,8 +1980,8 @@ local function FillLootCell(cellFrame, m)
     cellFrame._itemID = m.lootID
     cellFrame._link = m.lootLink
     if m.lootID or m.lootLink then
-        local ident = m.lootID or IDFromLink(m.lootLink)
-        local iconTex = ident and C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(ident)
+        local itemID = m.lootID or IDFromLink(m.lootLink)
+        local iconTex = itemID and C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(itemID)
         cellFrame.tex:SetTexture(iconTex or "Interface\\Icons\\INV_Misc_QuestionMark")
         cellFrame.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     else
@@ -1998,16 +1998,16 @@ end
 -- of columns the user switched off.
 local function PlaceInto(boxHolder, cols, widths, primW, subW)
     local posX = PAD
-    for index, colour in ipairs(cols) do
+    for index, col in ipairs(cols) do
         local wt = widths[index]
-        local fontStr = boxHolder.text[colour.key]
-        local subText = boxHolder.sub and boxHolder.sub[colour.key]
-        local iconTex = boxHolder.icons[colour.key]
+        local fontStr = boxHolder.text[col.key]
+        local subText = boxHolder.sub and boxHolder.sub[col.key]
+        local iconTex = boxHolder.icons[col.key]
         if iconTex then
             iconTex:ClearAllPoints()
             iconTex:SetPoint("LEFT", boxHolder, "LEFT", posX + (wt - ICON_SZ) / 2, 0)
         end
-        local scrollBar = boxHolder.sortBtns and boxHolder.sortBtns[colour.key]
+        local scrollBar = boxHolder.sortBtns and boxHolder.sortBtns[col.key]
         if scrollBar then
             scrollBar:ClearAllPoints()
             scrollBar:SetPoint("TOPLEFT", boxHolder, "TOPLEFT", posX, 0)
@@ -2017,7 +2017,7 @@ local function PlaceInto(boxHolder, cols, widths, primW, subW)
         if fontStr then
             fontStr:ClearAllPoints()
             fontStr:SetPoint("LEFT", boxHolder, "LEFT", posX, 0)
-            if colour.sub == "inline" then
+            if col.sub == "inline" then
                 fontStr:SetWidth(wt)
                 if subText then
                     -- Anchored off this row's own text, so the item level sits
@@ -2039,24 +2039,24 @@ local function PlaceInto(boxHolder, cols, widths, primW, subW)
             end
             fontStr:Show()
         end
-        posX = posX + wt + (colour.gapAfter or COL_GAP)
+        posX = posX + wt + (col.gapAfter or COL_GAP)
     end
-    for _, colour in ipairs(COLUMNS) do
+    for _, col in ipairs(COLUMNS) do
         local isShown = false
         for _, vc in ipairs(cols) do
-            if vc.key == colour.key then
+            if vc.key == col.key then
                 isShown = true
                 break
             end
         end
         if not isShown then
-            local fontStr = boxHolder.text[colour.key]
+            local fontStr = boxHolder.text[col.key]
             if fontStr then fontStr:Hide() end
-            local subText = boxHolder.sub and boxHolder.sub[colour.key]
+            local subText = boxHolder.sub and boxHolder.sub[col.key]
             if subText then subText:Hide() end
-            local iconTex = boxHolder.icons[colour.key]
+            local iconTex = boxHolder.icons[col.key]
             if iconTex then iconTex:Hide() end
-            local scrollBar = boxHolder.sortBtns and boxHolder.sortBtns[colour.key]
+            local scrollBar = boxHolder.sortBtns and boxHolder.sortBtns[col.key]
             if scrollBar then scrollBar:Hide() end
         end
     end
@@ -2068,7 +2068,7 @@ local function RenderHeader(runRecord)
         and C_ChallengeMode.GetKeystoneLevelRarityColor
         and C_ChallengeMode.GetKeystoneLevelRarityColor(runRecord.level or 0)
     if type(kcol) == "table" and kcol.r then lvlHex = Hex(kcol.r, kcol.g, kcol.b) end
-    -- One string, keystone-rarity colour on the level only: "+12 Voidscar Arena".
+    -- One string, keystone-rarity color on the level only: "+12 Voidscar Arena".
     titleFS:SetText(format("|cff%s+%d|r %s", lvlHex, runRecord.level or 0, runRecord.mapName or "?"))
 
     local timeHex = runRecord.onTime and "40ff40" or "ff6060"
@@ -2126,42 +2126,42 @@ local function Render(runRecord)
     -- First pass: grow the row pool and give every cell its final text, so the
     -- widths measured below are the ones actually rendered.
     for i = 1, #memberList do
-        if not rowList[i] then
-            rowList[i] = MakeRow(window, textSize)
+        if not rows[i] then
+            rows[i] = MakeRow(window, textSize)
         elseif restamp then
-            StampRowFonts(rowList[i], textSize)
+            StampRowFonts(rows[i], textSize)
         end
         local posY = -(HEAD_H + COLHDR_H + (i - 1) * rowH)
-        rowList[i]:ClearAllPoints()
-        rowList[i]:SetPoint("TOPLEFT", window, "TOPLEFT", 0, posY)
-        rowList[i]:SetPoint("TOPRIGHT", window, "TOPRIGHT", 0, posY)
-        local line, m = rowList[i], memberList[i]
+        rows[i]:ClearAllPoints()
+        rows[i]:SetPoint("TOPLEFT", window, "TOPLEFT", 0, posY)
+        rows[i]:SetPoint("TOPRIGHT", window, "TOPRIGHT", 0, posY)
+        local line, m = rows[i], memberList[i]
         line:Show()
-        for _, colour in ipairs(COLUMNS) do
-            local fontStr = line.text[colour.key]
+        for _, col in ipairs(COLUMNS) do
+            local fontStr = line.text[col.key]
             if fontStr then
-                fontStr:SetText(CellText(colour, m, c))
+                fontStr:SetText(CellText(col, m, c))
                 fontStr:SetTextColor(1, 1, 1, 1)
             end
-            local subText = line.sub[colour.key]
-            if subText then subText:SetText(SubText(colour, m, c)) end
+            local subText = line.sub[col.key]
+            if subText then subText:SetText(SubText(col, m, c)) end
         end
         if line.icons.spec then FillSpecCell(line.icons.spec, m) end
         if line.icons.loot then FillLootCell(line.icons.loot, m) end
     end
-    for i = #memberList + 1, #rowList do
-        rowList[i]:Hide()
+    for i = #memberList + 1, #rows do
+        rows[i]:Hide()
     end
 
-    for _, colour in ipairs(COLUMNS) do
-        local fontStr = colHdr.text[colour.key]
-        if fontStr then fontStr:SetText(colour.header ~= "" and CUI.L(colour.header) or "") end
-        local subText = colHdr.sub[colour.key]
+    for _, col in ipairs(COLUMNS) do
+        local fontStr = colHdr.text[col.key]
+        if fontStr then fontStr:SetText(col.header ~= "" and CUI.L(col.header) or "") end
+        local subText = colHdr.sub[col.key]
         if subText then subText:SetText("") end
         -- Active sort column: bright header; the rest muted.
-        local scrollBar = colHdr.sortBtns and colHdr.sortBtns[colour.key]
+        local scrollBar = colHdr.sortBtns and colHdr.sortBtns[col.key]
         if scrollBar then
-            local isActive = (colour.key == sortKey)
+            local isActive = (col.key == sortKey)
             scrollBar.active = isActive
             if fontStr then fontStr:SetTextColor(1, 1, 1, isActive and 1 or 0.45) end
         end
@@ -2173,28 +2173,28 @@ local function Render(runRecord)
     wipe(widths)
     wipe(primW)
     wipe(subW)
-    for index, colour in ipairs(cols) do
-        local wp, ws, wt = colour.minW, 0, colour.minW
-        if colour.kind == "icon" then
-            wt = math.max(colour.minW, MeasuredWidth(colHdr.text[colour.key], 0))
+    for index, col in ipairs(cols) do
+        local wp, ws, wt = col.minW, 0, col.minW
+        if col.kind == "icon" then
+            wt = math.max(col.minW, MeasuredWidth(colHdr.text[col.key], 0))
             wp = wt
-        elseif colour.kind == "text" then
-            wp = MeasuredWidth(colHdr.text[colour.key], 0)
+        elseif col.kind == "text" then
+            wp = MeasuredWidth(colHdr.text[col.key], 0)
             for i = 1, #memberList do
-                wp = math.max(wp, MeasuredWidth(rowList[i].text[colour.key], 0))
-                if colour.sub then ws = math.max(ws, MeasuredWidth(rowList[i].sub[colour.key], 0)) end
+                wp = math.max(wp, MeasuredWidth(rows[i].text[col.key], 0))
+                if col.sub then ws = math.max(ws, MeasuredWidth(rows[i].sub[col.key], 0)) end
             end
-            if colour.sub == "inline" then
+            if col.sub == "inline" then
                 -- The primary is sized per row here, so the column only has to
                 -- fit the widest name plus its own extra.
-                wt = math.max(colour.minW, MeasuredWidth(colHdr.text[colour.key], 0))
+                wt = math.max(col.minW, MeasuredWidth(colHdr.text[col.key], 0))
                 for i = 1, #memberList do
-                    local a = MeasuredWidth(rowList[i].text[colour.key], 0)
-                    local b = MeasuredWidth(rowList[i].sub[colour.key], 0)
+                    local a = MeasuredWidth(rows[i].text[col.key], 0)
+                    local b = MeasuredWidth(rows[i].sub[col.key], 0)
                     wt = math.max(wt, a + (b > 0 and (SUB_GAP + b) or 0))
                 end
             else
-                wp = math.max(wp, colour.minW)
+                wp = math.max(wp, col.minW)
                 wt = wp + (ws > 0 and (SUB_GAP + ws) or 0)
             end
         end
@@ -2208,7 +2208,7 @@ local function Render(runRecord)
 
     PlaceInto(colHdr, cols, widths, primW, subW)
     for i = 1, #memberList do
-        PlaceInto(rowList[i], cols, widths, primW, subW)
+        PlaceInto(rows[i], cols, widths, primW, subW)
     end
 
     -- The header is laid out independently of the table, so with enough columns

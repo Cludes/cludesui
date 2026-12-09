@@ -24,9 +24,9 @@ local SpellName = Inner.SpellName
 -------------------------------------------------------------------------------
 local _preCombatAuraCache = {} -- [spellID] = true/false, snapshotted at REGEN_DISABLED
 
-function REMIND.IsRuntimeNonSecret(ident)
+function REMIND.IsRuntimeNonSecret(spellID)
     if C_Secrets and C_Secrets.ShouldSpellAuraBeSecret then
-        local success, secret = pcall(C_Secrets.ShouldSpellAuraBeSecret, ident)
+        local success, secret = pcall(C_Secrets.ShouldSpellAuraBeSecret, spellID)
         if not success or isSecret(secret) then return false end
         return secret == false
     end
@@ -43,9 +43,9 @@ local function SnapshotPlayerAuras()
     -- WoW Forever reads nothing from it: its own section shows nothing in
     -- combat, and its Raid Buffs read the live auras.
     if REMIND.FOREVER then return end
-    for ident in pairs(NON_SECRET_SPELL_IDS) do
-        local outcome = C_UnitAuras.GetPlayerAuraBySpellID(ident)
-        _preCombatAuraCache[ident] = (outcome ~= nil)
+    for spellID in pairs(NON_SECRET_SPELL_IDS) do
+        local outcome = C_UnitAuras.GetPlayerAuraBySpellID(spellID)
+        _preCombatAuraCache[spellID] = (outcome ~= nil)
     end
     -- Also snapshots non-whitelisted auras (e.g. Devotion Aura) going secret when a
     -- partymate combats first. 12.1: index scan hard-errors under restrictions (M+/raid) even OOC; whitelisted lookups still work, extras skipped.
@@ -121,9 +121,9 @@ local function PlayerHasAuraByID(spellIdList, section)
     local combatNow = InCombat()
     -- Direct GetPlayerAuraBySpellID lookup (zero-alloc, OOC+combat for whitelisted IDs); non-whitelisted IDs fall back to the pre-combat snapshot.
     for jdx = 1, #spellIdList do
-        local ident = spellIdList[jdx]
-        if NON_SECRET_SPELL_IDS[ident] then
-            local success, outcome = pcall(C_UnitAuras.GetPlayerAuraBySpellID, ident)
+        local spellID = spellIdList[jdx]
+        if NON_SECRET_SPELL_IDS[spellID] then
+            local success, outcome = pcall(C_UnitAuras.GetPlayerAuraBySpellID, spellID)
             if success then
                 if outcome ~= nil then
                     if section and IsUnderDuration(outcome.duration, outcome.expirationTime, section) then
@@ -131,13 +131,13 @@ local function PlayerHasAuraByID(spellIdList, section)
                     end
                     return true
                 end
-                if combatNow and _preCombatAuraCache[ident] then return true end
+                if combatNow and _preCombatAuraCache[spellID] then return true end
             else
-                if combatNow and _preCombatAuraCache[ident] then return true end
+                if combatNow and _preCombatAuraCache[spellID] then return true end
             end
         elseif not combatNow then
             -- Non-whitelisted OOC: GetPlayerAuraBySpellID may return secret values, but non-nil still means the aura exists.
-            local success, outcome = pcall(C_UnitAuras.GetPlayerAuraBySpellID, ident)
+            local success, outcome = pcall(C_UnitAuras.GetPlayerAuraBySpellID, spellID)
             if success and outcome ~= nil then
                 -- 12.1: fields can be secret even OOC in restricted content; math on secrets errors, so presence alone counts then.
                 local duration, expiresAt = outcome.duration, outcome.expirationTime
@@ -152,7 +152,7 @@ local function PlayerHasAuraByID(spellIdList, section)
                 return true
             end
         else
-            if _preCombatAuraCache[ident] then return true end
+            if _preCombatAuraCache[spellID] then return true end
         end
     end
     return false
@@ -174,8 +174,8 @@ local function IsAnyShapeshiftFormActive(spellIdList)
     for auraIndex = 1, numForms do
         local _, isActive, _, spellID = GetShapeshiftFormInfo(auraIndex)
         if isActive then
-            for _, ident in ipairs(spellIdList) do
-                if spellID == ident then return true end
+            for _, id in ipairs(spellIdList) do
+                if spellID == id then return true end
             end
         end
     end
@@ -194,23 +194,23 @@ local function _unitHasBuff(unit, spellIdList)
     -- Fast path for player: use GetPlayerAuraBySpellID for whitelisted IDs
     if UnitIsUnit(unit, "player") then
         for jdx = 1, #spellIdList do
-            local ident = spellIdList[jdx]
-            if NON_SECRET_SPELL_IDS[ident] then
-                local success, outcome = pcall(C_UnitAuras.GetPlayerAuraBySpellID, ident)
+            local spellID = spellIdList[jdx]
+            if NON_SECRET_SPELL_IDS[spellID] then
+                local success, outcome = pcall(C_UnitAuras.GetPlayerAuraBySpellID, spellID)
                 if success then
                     if outcome ~= nil then return true end
-                    if combatNow and _preCombatAuraCache[ident] then return true end
+                    if combatNow and _preCombatAuraCache[spellID] then return true end
                 else
-                    if combatNow and _preCombatAuraCache[ident] then return true end
+                    if combatNow and _preCombatAuraCache[spellID] then return true end
                 end
             end
         end
     else
         -- Non-player units: GetUnitAuraBySpellID for whitelisted IDs; works in combat for non-secret IDs.
         for jdx = 1, #spellIdList do
-            local ident = spellIdList[jdx]
-            if NON_SECRET_SPELL_IDS[ident] then
-                local success, outcome = pcall(C_UnitAuras.GetUnitAuraBySpellID, unit, ident)
+            local spellID = spellIdList[jdx]
+            if NON_SECRET_SPELL_IDS[spellID] then
+                local success, outcome = pcall(C_UnitAuras.GetUnitAuraBySpellID, unit, spellID)
                 if success and outcome ~= nil and not isSecret(outcome) then return true end
             end
         end
@@ -250,16 +250,16 @@ end
 -- Whether the player's OWN cast of `id` is on `unit`, for the in-combat cache
 -- updates where sourceUnit is secret: the PLAYER filter returns only auras the
 -- player applied, so another caster's copy never counts. Presence only.
-function REMIND._OwnCastOn(unitToken, ident)
+function REMIND._OwnCastOn(unitToken, spellID)
     local nameList = REMIND._ownCastNames
     if not nameList then
         nameList = {}
         REMIND._ownCastNames = nameList
     end
-    local name = nameList[ident]
+    local name = nameList[spellID]
     if name == nil then
-        name = C_Spell.GetSpellName(ident) or false
-        nameList[ident] = name
+        name = C_Spell.GetSpellName(spellID) or false
+        nameList[spellID] = name
     end
     if not name then return false end
     local success, auraInfo = pcall(C_UnitAuras.GetAuraDataBySpellName, unitToken, name, "HELPFUL|PLAYER")
@@ -278,9 +278,9 @@ local function _unitHasBuffFromPlayer(unit, spellIdList, strictSource)
 
     if UnitIsUnit(unit, "player") then
         -- Player-self: GetPlayerAuraBySpellID for whitelisted IDs
-        for ident in pairs(idLookup) do
-            if NON_SECRET_SPELL_IDS[ident] or (strictSource and not restricted) then
-                local success, auraInfo = pcall(C_UnitAuras.GetPlayerAuraBySpellID, ident)
+        for spellID in pairs(idLookup) do
+            if NON_SECRET_SPELL_IDS[spellID] or (strictSource and not restricted) then
+                local success, auraInfo = pcall(C_UnitAuras.GetPlayerAuraBySpellID, spellID)
                 if strictSource and (not success or isSecret(auraInfo)) then return nil end
                 if success and auraInfo ~= nil and not isSecret(auraInfo) then
                     if strictSource then return REMIND._StrictAuraFromMe(auraInfo) end
@@ -316,9 +316,9 @@ local function _unitHasBuffFromPlayer(unit, spellIdList, strictSource)
     if combatNow then return false end -- sourceUnit secret in combat, caller uses snapshot
     -- Fast path: 1 API call per whitelisted ID instead of scanning every aura on the unit via GetAuraDataByIndex.
     local needScan = false
-    for ident in pairs(idLookup) do
-        if NON_SECRET_SPELL_IDS[ident] or (strictSource and not restricted) then
-            local success, auraInfo = pcall(C_UnitAuras.GetUnitAuraBySpellID, unit, ident)
+    for spellID in pairs(idLookup) do
+        if NON_SECRET_SPELL_IDS[spellID] or (strictSource and not restricted) then
+            local success, auraInfo = pcall(C_UnitAuras.GetUnitAuraBySpellID, unit, spellID)
             if strictSource and (not success or isSecret(auraInfo)) then return nil end
             if success and auraInfo and not isSecret(auraInfo) then
                 if strictSource then return REMIND._StrictAuraFromMe(auraInfo) end
@@ -360,12 +360,12 @@ end
 local _snapScratch = {} -- reused for SnapshotOwnOnRaidBuffs
 SnapshotOwnOnRaidBuffs = function()
     wipe(_preCombatOwnOnRaidCache)
-    for _, ident in ipairs(_ownOnRaidIDs) do
+    for _, spellID in ipairs(_ownOnRaidIDs) do
         -- Secret right now (Blistering Scales in a key): no lookup can see it,
         -- so leave the entry nil (unknown, suppressed) instead of a false miss.
-        if REMIND.IsRuntimeNonSecret(ident) then
+        if REMIND.IsRuntimeNonSecret(spellID) then
             local found = false
-            _snapScratch[1] = ident
+            _snapScratch[1] = spellID
             if _unitHasBuffFromPlayer("player", _snapScratch) then found = true end
             if not found then
                 if IsInRaid() then
@@ -384,7 +384,7 @@ SnapshotOwnOnRaidBuffs = function()
                     end
                 end
             end
-            _preCombatOwnOnRaidCache[ident] = found
+            _preCombatOwnOnRaidCache[spellID] = found
         end
     end
 end
@@ -395,8 +395,8 @@ local function PlayerHasSelfCastAuraByID(spellIdList)
     if InCombat() then return false end -- safety: can't read sourceUnit in combat
     -- Direct lookup: for whitelisted IDs, GetPlayerAuraBySpellID returns full aura data incl. sourceUnit (zero iteration needed).
     for jdx = 1, #spellIdList do
-        local ident = spellIdList[jdx]
-        local success, auraInfo = pcall(C_UnitAuras.GetPlayerAuraBySpellID, ident)
+        local spellID = spellIdList[jdx]
+        local success, auraInfo = pcall(C_UnitAuras.GetPlayerAuraBySpellID, spellID)
         if success and auraInfo ~= nil and not isSecret(auraInfo) then
             local source = auraInfo.sourceUnit
             if source and not isSecret(source) and UnitIsUnit(source, "player") then return true end

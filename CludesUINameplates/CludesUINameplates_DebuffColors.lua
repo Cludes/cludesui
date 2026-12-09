@@ -65,14 +65,14 @@ mod.DebuffColorKit = DC
 function DC.Key(class) return "debuffColors" .. class end
 
 function DC.SpellID(val)
-    local ident = tonumber(val)
-    if ident and ident > 0 and ident == math.floor(ident) then return ident end
+    local spellID = tonumber(val)
+    if spellID and spellID > 0 and spellID == math.floor(spellID) then return spellID end
 end
 
-local function ParseColor(text, skinData)
+local function ParseColor(text, fallback)
     local red, green, blue = text:match("^([%d%.]+),([%d%.]+),([%d%.]+)$")
     red, green, blue = tonumber(red), tonumber(green), tonumber(blue)
-    if not (red and green and blue) then return { r = skinData.r, g = skinData.g, b = skinData.b } end
+    if not (red and green and blue) then return { r = fallback.r, g = fallback.g, b = fallback.b } end
     return { r = math.min(red, 1), g = math.min(green, 1), b = math.min(blue, 1) }
 end
 
@@ -87,9 +87,9 @@ function DC.Parse(text)
     local singlePart, comboPart = text:match("^([^/]*)/?(.*)$")
     for record in singlePart:gmatch("[^;]+") do
         if #singles == DC.MAX_SINGLES then break end
-        local miss, ident, rgb = record:match("^(!?)(%d*):?(.*)$")
+        local miss, spellID, rgb = record:match("^(!?)(%d*):?(.*)$")
         singles[#singles + 1] = {
-            spell = DC.SpellID(ident) or 0,
+            spell = DC.SpellID(spellID) or 0,
             color = ParseColor(rgb, DC.SINGLE_COLOR),
             missing = miss == "!" or nil,
         }
@@ -98,9 +98,9 @@ function DC.Parse(text)
         if #comboList == DC.MAX_COMBOS then break end
         local ids, rgb = record:match("^([%d%+]*):?(.*)$")
         local spellSet = {}
-        for ident in ids:gmatch("%d+") do
-            ident = DC.SpellID(ident)
-            if ident and #spellSet < DC.MAX_COMBO_SPELLS then spellSet[#spellSet + 1] = ident end
+        for spellID in ids:gmatch("%d+") do
+            spellID = DC.SpellID(spellID)
+            if spellID and #spellSet < DC.MAX_COMBO_SPELLS then spellSet[#spellSet + 1] = spellID end
         end
         comboList[#comboList + 1] = { spells = spellSet, color = ParseColor(rgb, DC.COMBO_COLOR) }
     end
@@ -136,10 +136,10 @@ end
 
 local function Distinct(spellSet)
     local result, seen = {}, {}
-    for _, ident in ipairs(spellSet) do
-        if not seen[ident] then
-            seen[ident] = true
-            result[#result + 1] = ident
+    for _, spellID in ipairs(spellSet) do
+        if not seen[spellID] then
+            seen[spellID] = true
+            result[#result + 1] = spellID
         end
     end
     return result
@@ -297,7 +297,7 @@ local function ReadConfig()
     return c
 end
 
--- Neighbouring combos (in declaration order) that have a debuff in common
+-- Neighboring combos (in declaration order) that have a debuff in common
 -- share their first slot. A combo shows only while all its debuffs are up, so
 -- the debuff its chain starts with never changes when it shows, and the
 -- shared slot nests the rest of each combo in the same bottom-to-top order,
@@ -307,34 +307,34 @@ local function GroupComboRuns(comboList)
     local runs, index = {}, 1
     while index <= #comboList do
         local common = {}
-        for _, ident in ipairs(comboList[index].spells) do
-            common[ident] = true
+        for _, spellID in ipairs(comboList[index].spells) do
+            common[spellID] = true
         end
         local jdx = index
         while jdx < #comboList do
             local both, any = {}, false
-            for _, ident in ipairs(comboList[jdx + 1].spells) do
-                if common[ident] then
-                    both[ident], any = true, true
+            for _, spellID in ipairs(comboList[jdx + 1].spells) do
+                if common[spellID] then
+                    both[spellID], any = true, true
                 end
             end
             if not any then break end
             common, jdx = both, jdx + 1
         end
         -- The run's first combo keeps its own spell order where it can, so a
-        -- combo with no neighbour to share with builds exactly as saved.
+        -- combo with no neighbor to share with builds exactly as saved.
         local first
-        for _, ident in ipairs(comboList[index].spells) do
-            if common[ident] then
-                first = ident
+        for _, spellID in ipairs(comboList[index].spells) do
+            if common[spellID] then
+                first = spellID
                 break
             end
         end
         local run = {}
         for k = index, jdx do
             local spellSet = { first }
-            for _, ident in ipairs(comboList[k].spells) do
-                if ident ~= first then spellSet[#spellSet + 1] = ident end
+            for _, spellID in ipairs(comboList[k].spells) do
+                if spellID ~= first then spellSet[#spellSet + 1] = spellID end
             end
             run[#run + 1] = { spells = spellSet, color = comboList[k].color }
         end
@@ -568,8 +568,8 @@ local function BindBundle(b, unitToken)
     b.holder:Show()
 end
 
-local function CreateTintContainer(b, hostFrame)
-    local c = CUI.AuraKit.CreateContainerShell(hostFrame, {})
+local function CreateTintContainer(b, parent)
+    local c = CUI.AuraKit.CreateContainerShell(parent, {})
     c:SetAllPoints(b.holder)
     c:SetFrameLevel(b.level)
     b.containers[#b.containers + 1] = c
@@ -625,8 +625,8 @@ end
 -- texture per edge-art slice (the shared cut table's keys). sensorMask: a
 -- Missing row's; the pieces draw through a copy of it on their own frame (it
 -- may draw on another strata).
-local function NewBorderCopy(hostFrame, specInfo, sensorMask)
-    local frame = CreateFrame("Frame", nil, hostFrame)
+local function NewBorderCopy(parent, specInfo, sensorMask)
+    local frame = CreateFrame("Frame", nil, parent)
     frame:EnableMouse(false)
     if specInfo.strata then frame:SetFrameStrata(specInfo.strata) end
     local maskTex
@@ -886,27 +886,27 @@ end
 
 -- Row i's chain: depth clips, each inside the last, the copy in the innermost.
 -- Pooled by index; a row that needs more clips adds them.
-local function Chain(kitKey, index, depth, hostFrame)
+local function Chain(kitKey, index, depth, parent)
     local channel = kitKey.chains[index]
     if not channel then
         channel = { clips = {} }
         kitKey.chains[index] = channel
     end
     local clips = channel.clips
-    for skinData = 1, depth do
-        local wanted = (skinData == 1) and hostFrame or clips[skinData - 1]
-        local clipFrame = clips[skinData]
+    for level = 1, depth do
+        local wanted = (level == 1) and parent or clips[level - 1]
+        local clipFrame = clips[level]
         if not clipFrame then
             clipFrame = CreateFrame("Frame", nil, wanted)
             clipFrame:SetClipsChildren(true)
-            clips[skinData] = clipFrame
+            clips[level] = clipFrame
         elseif clipFrame:GetParent() ~= wanted then
             clipFrame:SetParent(wanted)
         end
         clipFrame:Show()
     end
-    for skinData = depth + 1, #clips do
-        clips[skinData]:Hide()
+    for level = depth + 1, #clips do
+        clips[level]:Hide()
     end
     channel.depth = depth
     local inner = clips[depth]
@@ -943,10 +943,10 @@ local function LevelChains(kitKey)
     kitKey.gated:SetFrameLevel(base)
     for index = 1, kitKey.used do
         local channel = kitKey.chains[index]
-        for skinData = 1, channel.depth do
-            local clipFrame = channel.clips[skinData]
+        for level = 1, channel.depth do
+            local clipFrame = channel.clips[level]
             clipFrame:SetFrameStrata(strata)
-            clipFrame:SetFrameLevel(base + (index - 1) * CHAIN_STEP + skinData)
+            clipFrame:SetFrameLevel(base + (index - 1) * CHAIN_STEP + level)
         end
     end
 end
@@ -985,7 +985,7 @@ local function MirrorName(backing, shownOnly)
     local sx, sy = name:GetShadowOffset()
     local jh, jv = name:GetJustifyH(), name:GetJustifyV()
     local wrap, nsWrap, lines = name:CanWordWrap(), name:CanNonSpaceWrap(), name:GetMaxLines()
-    local textValue = name:GetText()
+    local text = name:GetText()
     for index = 1, kitKey.used do
         local fontStr = kitKey.chains[index].copy
         if fam then
@@ -1000,7 +1000,7 @@ local function MirrorName(backing, shownOnly)
         fontStr:SetWordWrap(wrap)
         fontStr:SetNonSpaceWrap(nsWrap)
         fontStr:SetMaxLines(lines)
-        fontStr:SetText(textValue)
+        fontStr:SetText(text)
     end
 end
 
@@ -1038,14 +1038,14 @@ local function CreateNameBundle(backing)
     local sensorOf = {}
     for index, entry in ipairs(settings.nameEntries) do
         local channel = Chain(kitKey, index, #entry.spells, entry.missing and kitKey.gated or kitKey.root)
-        for skinData, spell in ipairs(entry.spells) do
+        for idx, spell in ipairs(entry.spells) do
             local s = sensorOf[spell]
             if not s then
                 colorKit.used = colorKit.used + 1
                 s = PointSensor(colorKit, colorKit.used, spell)
                 sensorOf[spell] = s
             end
-            AnchorClip(channel.clips[skinData], s, entry.missing)
+            AnchorClip(channel.clips[idx], s, entry.missing)
         end
         local fontStr = channel.copy
         fontStr:ClearAllPoints()

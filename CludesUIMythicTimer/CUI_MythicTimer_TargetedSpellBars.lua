@@ -128,8 +128,8 @@ end
 --  StyleBar. `parent` is the options header sample's host; the live pool
 --  passes nothing and hangs its bars on the group container.
 --------------------------------------------------------------------------------
-local function BuildBar(hostFrame)
-    local holderFrame = CreateFrame("Frame", nil, hostFrame or MakeContainer())
+local function BuildBar(parent)
+    local holderFrame = CreateFrame("Frame", nil, parent or MakeContainer())
     holderFrame:Hide()
 
     holderFrame.bg = holderFrame:CreateTexture(nil, "BACKGROUND")
@@ -161,7 +161,7 @@ local function BuildBar(hostFrame)
     holderFrame.sb:SetMinMaxValues(0, 1)
     holderFrame.sb:SetValue(0)
 
-    -- Uninterruptible grey wash: rides the fill texture, alpha-gated by the
+    -- Uninterruptible gray wash: rides the fill texture, alpha-gated by the
     -- (possibly secret) protection flag via SetAlphaFromBoolean.
     holderFrame.overlay = holderFrame.sb:CreateTexture(nil, "ARTWORK", nil, 2)
     holderFrame.overlay:SetAllPoints(holderFrame.sb:GetStatusBarTexture())
@@ -507,16 +507,16 @@ local function ApplyCastColor(e, conf, offCd)
         impScratch.b = ev(imp, ic.b, base.b)
         base = impScratch
     end
-    local cr, cg, callback = base.r, base.g, base.b
+    local cr, cg, cb = base.r, base.g, base.b
     local ready = conf.interruptReady or { r = 0.92, g = 0.35, b = 0.20 }
     if type(offCd) ~= "nil" and ev then
         cr = ev(offCd, base.r, ready.r)
         cg = ev(offCd, base.g, ready.g)
-        callback = ev(offCd, base.b, ready.b)
+        cb = ev(offCd, base.b, ready.b)
     elseif ComputeCastBarTint then
-        cr, cg, callback = ComputeCastBarTint(ready, base)
+        cr, cg, cb = ComputeCastBarTint(ready, base)
     end
-    holderFrame.sb:GetStatusBarTexture():SetVertexColor(cr, cg, callback)
+    holderFrame.sb:GetStatusBarTexture():SetVertexColor(cr, cg, cb)
 end
 
 --------------------------------------------------------------------------------
@@ -590,19 +590,19 @@ end
 --  Duration lookup: ArmFill already knows which getter applies (it picks the
 --  fill direction), so the timer text reuses that instead of trying all three
 --  duration APIs every tick (O2). Falls back to the full chain on a transient
---  miss or before any kind has been cached, so behaviour never regresses.
+--  miss or before any kind has been cached, so behavior never regresses.
 --------------------------------------------------------------------------------
 local function GetDurationObj(e)
     local kind = e.durKind
     if kind == "cast" then
-        local skinData = UnitCastingDuration(e.unit)
-        if skinData then return skinData end
+        local duration = UnitCastingDuration(e.unit)
+        if duration then return duration end
     elseif kind == "empowered" then
-        local skinData = UnitEmpoweredChannelDuration and UnitEmpoweredChannelDuration(e.unit, true)
-        if skinData then return skinData end
+        local duration = UnitEmpoweredChannelDuration and UnitEmpoweredChannelDuration(e.unit, true)
+        if duration then return duration end
     elseif kind == "channel" then
-        local skinData = UnitChannelDuration and UnitChannelDuration(e.unit)
-        if skinData then return skinData end
+        local duration = UnitChannelDuration and UnitChannelDuration(e.unit)
+        if duration then return duration end
     end
     return UnitCastingDuration(e.unit)
         or (UnitEmpoweredChannelDuration and UnitEmpoweredChannelDuration(e.unit, true))
@@ -733,9 +733,9 @@ local function PaintTarget(e, conf)
         return
     end
     if conf.targetClassColor ~= false and type(spellTargetClass) ~= "nil" and C_ClassColor then
-        local colour = C_ClassColor.GetClassColor(spellTargetClass)
-        if colour then
-            fontStr:SetTextColor(colour:GetRGB())
+        local classColor = C_ClassColor.GetClassColor(spellTargetClass)
+        if classColor then
+            fontStr:SetTextColor(classColor:GetRGB())
         else
             fontStr:SetTextColor(1, 1, 1, 1)
         end
@@ -1144,8 +1144,8 @@ local function PaintSampleRow(e, conf, sample, slot, anchor)
         if conf.targetClassColor ~= false and C_ClassColor and UnitClassBase then
             -- Class token only: UnitClassBase also returns the class ID, which
             -- would land in GetClassColor's optional tint color argument.
-            local colour = C_ClassColor.GetClassColor((UnitClassBase("player")))
-            if colour then e.bar.target:SetTextColor(colour:GetRGB()) end
+            local classColor = C_ClassColor.GetClassColor((UnitClassBase("player")))
+            if classColor then e.bar.target:SetTextColor(classColor:GetRGB()) end
         elseif tc then
             e.bar.target:SetTextColor(tc.r, tc.g, tc.b, 1)
         end
@@ -1204,8 +1204,8 @@ local function ShowPreview()
     if not conf then return end
     ReleaseAllBars()
     MakeContainer()
-    local rowList = math.min(#PREVIEW_ROWS, conf.maxBars or 5)
-    for i = 1, rowList do
+    local rows = math.min(#PREVIEW_ROWS, conf.maxBars or 5)
+    for i = 1, rows do
         local e = { unit = "preview" .. i, bar = AcquireBarFrame(), preview = true }
         isShown[#isShown + 1] = e
         PaintSampleRow(e, conf, PREVIEW_ROWS[i], i, nil)

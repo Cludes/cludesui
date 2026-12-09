@@ -52,7 +52,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --  (LayoutPlate; a ghost always sits with the ones on cooldown).
 --
 --  Secret discipline: a kicker the engine names is a plain group unit, so
---  its spec, kick, class, colour and cooldown are plain; a class token the
+--  its spec, kick, class, color and cooldown are plain; a class token the
 --  engine could not read goes only into SetFormattedText (the inline class
 --  icon), never compared, concatenated or keyed, and the border stays black.
 --  Icons live in the nameplate tree, where nothing can be measured: layout is
@@ -61,7 +61,7 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --  whose aura row (debuffs, buffs or crowd control) sits on the icon's side,
 --  the icon sits past that row's outer edge, which only the engine knows (the
 --  shown counts are hidden): an edge frame of ours in the plate's own units
---  hangs from the row's bottom outer corner, level with the bar's centre, as
+--  hangs from the row's bottom outer corner, level with the bar's center, as
 --  the nameplate module's target arrows hug a row, and the icon hangs from
 --  it. An aura container may be anchored to only by an object born with the
 --  arrows' aspect, so the park every icon and edge is born under carries it.
@@ -118,7 +118,7 @@ local ICON_ZOOM = 0.08 -- the aura icons' crop, each side
 local PREVIEW_CD = 15 -- sample cooldown length
 local PREVIEW_REST = 4 -- seconds a sample sits ready before it kicks again
 
-local NEUTRAL = 0.55 -- grey border for a kicker without a class
+local NEUTRAL = 0.55 -- gray border for a kicker without a class
 
 local PAW_ATLAS = "paw-icon"
 
@@ -237,7 +237,7 @@ local GhostPool = { live = {}, free = {}, nWaiting = 0 }
 -- Show Above Overlapping Nameplates: `on` is the setting (ReadSettings),
 -- `frame` the shown holder under UIParent at STRATA that every placed icon,
 -- ghost and rail hangs from while it is on (EnsurePool, Place). A nameplate
--- composites as one unit, so nothing inside one can draw over a neighbouring
+-- composites as one unit, so nothing inside one can draw over a neighboring
 -- plate (the module's Raise Strata toggles and Casts In Front of Nameplates
 -- leave the plate's render tree for the same reason); an element under the
 -- lift still follows its plate through its anchors, with no per-frame work.
@@ -314,7 +314,7 @@ local function MatchScale(force)
     -- The area inside the border in physical pixels (the icon as PP.Size
     -- snaps it); the icon's inline size in scale-1 units: what it draws covers
     -- that area plus ICON_OVER pixels, rounded up, and the clip trims the
-    -- rest. Texcoords widened by the overfill, centred, inside the aura
+    -- rest. Texcoords widened by the overfill, centered, inside the aura
     -- icons' zoom: the clip trims the widening back off.
     local innerPx = Pix.Scale(iconPx) / onePx - 2 * BORDER_PX
     if innerPx < 1 then innerPx = 1 end
@@ -366,8 +366,8 @@ function PlateGate.Size(gateRec, about, cellW)
     gateRec:SetPoint("RIGHT", about, "RIGHT", m + 2, 0)
 end
 
-function PlateGate.New(hostFrame)
-    local gateRec = CreateFrame("StatusBar", nil, hostFrame)
+function PlateGate.New(parent)
+    local gateRec = CreateFrame("StatusBar", nil, parent)
     gateRec:EnableMouse(false)
     gateRec:SetStatusBarTexture("Interface\\Buttons\\WHITE8x8")
     local fillTex = gateRec:GetStatusBarTexture()
@@ -382,8 +382,8 @@ function PlateGate.New(hostFrame)
     return gateRec, fillTex
 end
 
-function PlateGate.NewClip(hostFrame)
-    local clipFrame = CreateFrame("Frame", nil, hostFrame)
+function PlateGate.NewClip(parent)
+    local clipFrame = CreateFrame("Frame", nil, parent)
     clipFrame:SetClipsChildren(true)
     clipFrame:EnableMouse(false)
     return clipFrame
@@ -434,8 +434,8 @@ end
 -- fixed length a plain offset undoes (Ghosts.Chain). A bar of a chain:
 -- a standard or a reverse fill (set before the texture, which a fill style
 -- change re-mints), drawing nothing, the fill unsnapped like the gates'.
-function PlateGate.NewBar(hostFrame, reverse)
-    local barFrame = CreateFrame("StatusBar", nil, hostFrame)
+function PlateGate.NewBar(parent, reverse)
+    local barFrame = CreateFrame("StatusBar", nil, parent)
     barFrame:EnableMouse(false)
     if reverse then barFrame:SetFillStyle(Enum.StatusBarFillStyle.Reverse) end
     barFrame:SetStatusBarTexture("Interface\\Buttons\\WHITE8x8")
@@ -450,9 +450,9 @@ function PlateGate.NewBar(hostFrame, reverse)
     return barFrame, fillTex
 end
 
-function PlateGate.NewStep(hostFrame)
-    local std, stdFill = PlateGate.NewBar(hostFrame, false)
-    local rev, revFill = PlateGate.NewBar(hostFrame, true)
+function PlateGate.NewStep(parent)
+    local std, stdFill = PlateGate.NewBar(parent, false)
+    local rev, revFill = PlateGate.NewBar(parent, true)
     return { std = std, stdFill = stdFill, rev = rev, revFill = revFill }
 end
 
@@ -614,8 +614,8 @@ local function PlateRatio(backing)
 end
 
 -- The side guest provider: for an CludesUI plate and a side ("left" /
--- "right"), the outermost icon there, with its centre's height over the bar's
--- centre in plate units, while the icons sit on that side and their span
+-- "right"), the outermost icon there, with its center's height over the bar's
+-- center in plate units, while the icons sit on that side and their span
 -- meets a0..a1 (the arrows', above the bar's bottom).
 local function SideGuest(backing, side, a0, a1)
     if stackAnchor ~= ((side == "left") and "LEFT" or "RIGHT") then return nil end
@@ -683,27 +683,27 @@ local AK
 
 -- The text pass (noDefaultFonts): the countdown in the module font at the
 -- chosen corner; stacks never show.
-local function ApplyText(btnFrame, skinData, style)
-    local fontStr = skinData.duration
+local function ApplyText(btnFrame, frameData, style)
+    local fontStr = frameData.duration
     if fontStr then
         local filePath = CludesUI.GetFontPath(FONT_KEY) or ICON_FONT
         local fontKey = filePath .. "|" .. style.timerSize
-        if skinData.ktFont ~= fontKey then
-            skinData.ktFont = fontKey
+        if frameData.ktFont ~= fontKey then
+            frameData.ktFont = fontKey
             CludesUI.ApplyIconTextFont(fontStr, filePath, style.timerSize, FONT_KEY)
         end
         fontStr:SetTextColor(1, 1, 1)
         local m = TEXT_POS[style.timerPos] or TEXT_POS.topleft
         local aKey = m.point .. "|" .. (m.nx + style.timerX) .. "|" .. (m.ny + style.timerY)
-        if skinData.ktAnchor ~= aKey then
+        if frameData.ktAnchor ~= aKey then
             fontStr:ClearAllPoints()
             fontStr:SetPoint(m.point, btnFrame, m.point, m.nx + style.timerX, m.ny + style.timerY)
-            skinData.ktAnchor = aKey
+            frameData.ktAnchor = aKey
         end
         fontStr:SetJustifyH(m.justify)
         fontStr:SetShown(not style.hideDurationText)
     end
-    if skinData.stack then skinData.stack:Hide() end
+    if frameData.stack then frameData.stack:Hide() end
 end
 
 local function BuildStyle()
@@ -751,7 +751,7 @@ local function SideRow(backing)
 end
 
 -- The icon's edge frame, in the plate's own units, at its row's outer edge
--- and level with the bar's centre: the row's bottom outer corner is the one
+-- and level with the bar's center: the row's bottom outer corner is the one
 -- point with both axes truthful (the target arrows hug it the same way), so
 -- the edge hangs from it, the bar's half height less the row's Y offset up.
 -- While the plate shows a cast whose full-size icon meets the kick icon but
@@ -938,19 +938,19 @@ local function SetIconLevels(widget, layerStrata, frameLvl)
     end
     widget:SetFrameStrata(layerStrata)
     widget:SetFrameLevel(frameLvl)
-    local skinData = widget.d
+    local frameData = widget.d
     widget.iconClip:SetFrameStrata(layerStrata)
     widget.iconClip:SetFrameLevel(frameLvl)
     widget.iconHolder:SetFrameStrata(layerStrata)
     widget.iconHolder:SetFrameLevel(frameLvl)
-    skinData.cooldown:SetFrameStrata(layerStrata)
-    skinData.cooldown:SetFrameLevel(frameLvl + 1)
-    skinData.borderHost:SetFrameStrata(layerStrata)
-    skinData.borderHost:SetFrameLevel(frameLvl + 2)
-    skinData.dispelHolder:SetFrameStrata(layerStrata)
-    skinData.dispelHolder:SetFrameLevel(frameLvl + 3)
-    skinData.stackCarrier:SetFrameStrata(layerStrata)
-    skinData.stackCarrier:SetFrameLevel(frameLvl + 4)
+    frameData.cooldown:SetFrameStrata(layerStrata)
+    frameData.cooldown:SetFrameLevel(frameLvl + 1)
+    frameData.borderHost:SetFrameStrata(layerStrata)
+    frameData.borderHost:SetFrameLevel(frameLvl + 2)
+    frameData.dispelHolder:SetFrameStrata(layerStrata)
+    frameData.dispelHolder:SetFrameLevel(frameLvl + 3)
+    frameData.stackCarrier:SetFrameStrata(layerStrata)
+    frameData.stackCarrier:SetFrameLevel(frameLvl + 4)
 end
 
 local function Place(b, owner, isCUI)
@@ -1001,7 +1001,7 @@ end
 
 -- The icons on a plate take their places in order: ready kicks nearest the
 -- plate, the ones on cooldown past them, each group in arrival order, sorted
--- only when a neighbouring pair is out of order (ReadyFirst); the plate's
+-- only when a neighboring pair is out of order (ReadyFirst); the plate's
 -- rail lays its lanes and chains out for that order (LayoutRail); each
 -- element hangs from the end of the one before it (AnchorIcon), the first
 -- past the ready ones from the rail's shift edge where there is a rail, and
@@ -1164,8 +1164,8 @@ local function StyleIcon(b)
     b.styleGen = styleStamp
 end
 
--- The border in the kicker's colour while Class Color Border is on and the
--- class is plain; black otherwise (grey for a kicker without a class).
+-- The border in the kicker's color while Class Color Border is on and the
+-- class is plain; black otherwise (gray for a kicker without a class).
 local function PaintBorder(b, classFile)
     local owner = b.d.borderHost
     if type(classFile) == "nil" then
@@ -1189,18 +1189,18 @@ end
 -- Both are kept on the icon as values only, so a restyle can repaint them.
 local function PaintKicker(b, classFile, texture)
     b.kClass, b.kTex = classFile, texture
-    local skinData = b.d
+    local frameData = b.d
     if texture then
-        skinData.icon:SetTexture(texture)
-        skinData.icon:Show()
+        frameData.icon:SetTexture(texture)
+        frameData.icon:Show()
         b.classFS:Hide()
         b.paw:Hide()
     elseif type(classFile) == "nil" then
-        skinData.icon:Hide()
+        frameData.icon:Hide()
         b.classFS:Hide()
         b.paw:Show()
     else
-        skinData.icon:Hide()
+        frameData.icon:Hide()
         b.paw:Hide()
         b.classFS:SetFormattedText(iconFmt, classFile)
         b.classFS:Show()
@@ -1208,8 +1208,8 @@ local function PaintKicker(b, classFile, texture)
     PaintBorder(b, classFile)
 end
 
--- Desaturate on Cooldown: the icon texture and the paw grey while a cooldown
--- runs (the inline class icon string cannot be greyed). Painted with the
+-- Desaturate on Cooldown: the icon texture and the paw gray while a cooldown
+-- runs (the inline class icon string cannot be grayed). Painted with the
 -- cooldown, taken off when the widget runs it out (OnCooldownDone).
 local function PaintGrey(b, running)
     local on = (running and sDesat) and true or false
@@ -1232,19 +1232,19 @@ end
 -- stays, plain, once it ends, and its plate's icons take their places by
 -- readiness.
 local function PaintCooldown(b, start, duration)
-    local skinData = b.d
+    local frameData = b.d
     b.cdStart, b.cdDur = start, duration
     if start and duration and duration > 0 then
-        skinData.cooldown:SetCooldown(start, duration)
+        frameData.cooldown:SetCooldown(start, duration)
         if b.binding then
             b.dur:SetTimeFromStart(start, duration)
             b.binding:SetEnabled(true)
         end
     else
-        skinData.cooldown:Clear()
+        frameData.cooldown:Clear()
         if b.binding then
             b.binding:SetEnabled(false)
-            skinData.duration:SetText("")
+            frameData.duration:SetText("")
         end
     end
     PaintGrey(b, CooldownRunning(b))
@@ -1376,8 +1376,8 @@ end
 local function PreviewTexture(classFile)
     if not classFile then return nil end
     if iconStyle == "spec" then
-        local ident = CLASS_IDS[classFile]
-        local _, _, _, iconTex = GetSpecializationInfoForClassID(ident, 1)
+        local classID = CLASS_IDS[classFile]
+        local _, _, _, iconTex = GetSpecializationInfoForClassID(classID, 1)
         return iconTex
     elseif iconStyle == "kick" then
         local spell = KD.ClassMainKick(classFile)
@@ -1404,7 +1404,7 @@ local function DriverOnUpdate(self, elapsed)
     driverAcc = driverAcc + elapsed
     if driverAcc < TICK then return end
     driverAcc = 0
-    local nowTime = GetTime()
+    local now = GetTime()
     local plateList = NPPlates()
     for unitToken, entries in pairs(onPlate) do
         -- The nameplate module's plates are pooled and can change hands
@@ -1431,7 +1431,7 @@ local function DriverOnUpdate(self, elapsed)
                 Place(b, p, true)
                 if b.isGhost then b.feed = true end
             end
-            if b.preview and b.unit and nowTime >= b.restartAt then RestartPreview(b) end
+            if b.preview and b.unit and now >= b.restartAt then RestartPreview(b) end
             -- The one deferred feed of a pooled icon's count gate after the
             -- icon moved (AnchorIcon).
             if b.feed and b.gate then
@@ -1441,7 +1441,7 @@ local function DriverOnUpdate(self, elapsed)
         end
     end
     MarkRails.Follow(plateList)
-    if GhostPool.live[1] then GhostPool.Tick(nowTime) end
+    if GhostPool.live[1] then GhostPool.Tick(now) end
     if liveCount == 0 and MarkRails.count == 0 then self:Hide() end
 end
 
@@ -1452,7 +1452,7 @@ end
 --  parent's scale and renders at UIParent's (StyleIcon); the icon string's
 --  holder renders at scale 1.
 --------------------------------------------------------------------------------
-local function CellExtra(btnFrame, skinData, style) ApplyText(btnFrame, skinData, style) end
+local function CellExtra(btnFrame, frameData, style) ApplyText(btnFrame, frameData, style) end
 
 -- `parent`: a lane's or a ghost cell's count clip, for a cell that hangs
 -- there for good (it gets no edge frame and keeps its parent's scale: the
@@ -1463,18 +1463,18 @@ local function CellExtra(btnFrame, skinData, style) ApplyText(btnFrame, skinData
 -- UIParent's (StyleIcon); under it the count gate (drawing nothing) and the
 -- clip the cell lives in, open over the cell while the gate's fill is whole
 -- (Gate.FeedWhole); the cell fills the wrap.
-local function BuildIcon(hostFrame)
+local function BuildIcon(parent)
     local wrap, gateRec, fillTex, clipFrame
-    if not hostFrame then
+    if not parent then
         wrap = CreateFrame("Frame", nil, parked)
         wrap:EnableMouse(false)
         wrap:SetIgnoreParentScale(true)
         gateRec, fillTex = PlateGate.New(wrap)
         clipFrame = PlateGate.NewClip(wrap)
     end
-    local b, skinData = AK.CreateStyledCell(hostFrame or clipFrame, STYLE, CellExtra)
-    b.d = skinData
-    if hostFrame then
+    local b, frameData = AK.CreateStyledCell(parent or clipFrame, STYLE, CellExtra)
+    b.d = frameData
+    if parent then
         b.laneCell = true
     else
         b.wrap, b.gate, b.fill, b.clip = wrap, gateRec, fillTex, clipFrame
@@ -1493,9 +1493,9 @@ local function BuildIcon(hostFrame)
     end
     b:Hide()
     b:EnableMouse(false)
-    skinData.cooldown:EnableMouse(false)
-    skinData.cooldown:SetHideCountdownNumbers(true)
-    skinData.icon:Hide()
+    frameData.cooldown:EnableMouse(false)
+    frameData.cooldown:SetHideCountdownNumbers(true)
+    frameData.icon:Hide()
 
     -- The class icon overfills the area inside the border by a hair and this
     -- frame, set to that area (StyleIcon), clips it there.
@@ -1526,9 +1526,9 @@ local function BuildIcon(hostFrame)
     b.paw:SetAtlas(PAW_ATLAS)
     b.paw:Hide()
 
-    -- The cooldown ran out: the greyed icon comes back (a cell of ours), and
+    -- The cooldown ran out: the grayed icon comes back (a cell of ours), and
     -- its plate's icons take their places again (a ready kick moves up).
-    skinData.cooldown:SetScript("OnCooldownDone", function()
+    frameData.cooldown:SetScript("OnCooldownDone", function()
         PaintGrey(b, false)
         ReadinessMoved(b)
     end)
@@ -1538,7 +1538,7 @@ local function BuildIcon(hostFrame)
     if C_DurationUtil and C_DurationUtil.CreateDurationTextBinding then
         b.dur = C_DurationUtil.CreateDuration()
         b.binding = C_DurationUtil.CreateDurationTextBinding()
-        b.binding:SetFontString(skinData.duration)
+        b.binding:SetFontString(frameData.duration)
         b.binding:SetDuration(b.dur)
         local fmt = AK.GetDurationFormatter(false)
         if fmt then b.binding:SetFormatter(fmt) end
@@ -1990,12 +1990,12 @@ end
 -- back onto it, dressed for the current style and fed again; one whose span
 -- ended meanwhile goes.
 function GhostPool.Return(unitToken, unitGuid, isTarget)
-    local liveSet, nowTime = GhostPool.live, GetTime()
+    local liveSet, now = GhostPool.live, GetTime()
     local owner, isCUI
     for i = #liveSet, 1, -1 do
         local g = liveSet[i]
         if g.waiting then
-            if nowTime >= g.expireAt then
+            if now >= g.expireAt then
                 GhostPool.Release(g)
             elseif (unitGuid and g.guid == unitGuid) or (isTarget and g.waitTarget) then
                 if not owner then
@@ -2019,11 +2019,11 @@ end
 
 -- The driver's pass: a ghost whose cooldowns can no longer run goes; a new
 -- one's gates are fed once more, a pass after it went up.
-function GhostPool.Tick(nowTime)
+function GhostPool.Tick(now)
     local liveSet = GhostPool.live
     for i = #liveSet, 1, -1 do
         local g = liveSet[i]
-        if nowTime >= g.expireAt then
+        if now >= g.expireAt then
             GhostPool.Release(g)
         elseif g.feed then
             g.feed = nil
@@ -2154,11 +2154,11 @@ end
 -- engine last read them.
 function GhostPool.LanesAfter(g)
     if MarkRails.count == 0 then return end
-    local subRows, nowTime = g.subs, GetTime()
+    local subRows, now = g.subs, GetTime()
     for k = 1, g.used do
         local m = GhostPool.MemberOf(subRows[k])
         local current = m and KE.Count(m.unit)
-        if current ~= nil then MarkRails.Counts(m.unit, current, nowTime) end
+        if current ~= nil then MarkRails.Counts(m.unit, current, now) end
     end
 end
 
@@ -2184,7 +2184,7 @@ end
 
 -- The ghost and its cells for the current style: sized, each cell restyled,
 -- its picture painted again by the Icon setting (from its member while they
--- are in the group, else as it was) and its greying again. The gates moved:
+-- are in the group, else as it was) and its graying again. The gates moved:
 -- the caller feeds them after placing the ghost.
 function GhostPool.Dress(g)
     GhostPool.Style(g)
@@ -2278,8 +2278,8 @@ function GhostPool.Supersede(kicker, start)
                 else
                     local longestText = 0
                     for k = 1, num do
-                        local skinData = subRows[k].cell.cdDur
-                        if skinData and skinData > longestText then longestText = skinData end
+                        local duration = subRows[k].cell.cdDur
+                        if duration and duration > longestText then longestText = duration end
                     end
                     g.cdDur, g.expireAt = longestText, g.t + longestText
                     -- Fewer cells: the chain, and the row after the ghost.
@@ -2316,10 +2316,10 @@ end
 -- arrives through the gate packet instead and shows as a ghost (Ghosts).
 local function OnKick(unitToken, who, _, _, _, _)
     if currentMode ~= MODE_LIVE or not who or not NAMEPLATE_UNITS[unitToken] then return end
-    local nowTime = GetTime()
+    local now = GetTime()
     local b = icons[who]
     -- Your cast and its landing a moment later, or two tokens of one mob.
-    if b and b.unit == unitToken and b.at and nowTime - b.at < DEDUPE then return end
+    if b and b.unit == unitToken and b.at and now - b.at < DEDUPE then return end
     if not IsHostile(unitToken) then return end
     local owner, isCUI = ResolveHost(unitToken)
     if not owner then return end
@@ -2327,7 +2327,7 @@ local function OnKick(unitToken, who, _, _, _, _)
     local classFile = (m and m.class) or UnitClassBase(who)
     local start, duration = KE.Cooldown(who)
     b = ShowIcon(who, who, unitToken, owner, isCUI, classFile, KickerTexture(m), start, duration, false)
-    b.at = nowTime
+    b.at = now
     -- The count gate's baseline: the kicker's count as the engine read it at
     -- this kick, in this fight (none for your own cast: you are never a
     -- candidate), the gate whole until a later read says they kicked again.
@@ -2847,7 +2847,7 @@ end
 -- whether their live icon stands in for it. Spare lanes hide.
 local function DressRail(track)
     local entries = MarkRails.kickers
-    local nowTime = GetTime()
+    local now = GetTime()
     for i = 1, #entries do
         local k = entries[i]
         local laneRec = track.lanes[i]
@@ -2857,7 +2857,7 @@ local function DressRail(track)
         laneRec.floor = k.marker - RAIL_SPAN
         laneRec.gate:SetMinMaxValues(laneRec.floor, k.marker + RAIL_SPAN)
         laneRec.kicker = k.unit
-        MarkRails.LaneFeed(laneRec, k.unit, KE.Count(k.unit), nowTime)
+        MarkRails.LaneFeed(laneRec, k.unit, KE.Count(k.unit), now)
         laneRec.cell:Show()
         laneRec.gate:Show()
     end
@@ -3217,9 +3217,9 @@ local function OnMarkerEvent(_, event, a1, a2, a3)
         end
     elseif event == "CHAT_MSG_ADDON" then
         if a1 ~= MarkRails.PREFIX or (a3 ~= "PARTY" and a3 ~= "INSTANCE_CHAT") then return end
-        local textValue = PlainString(a2)
-        if not textValue then return end
-        local kind, markerKey, unitGuid = textValue:match("^([FR])\t([0-8])\t(Player%-%d+%-%x+)$")
+        local text = PlainString(a2)
+        if not text then return end
+        local kind, markerKey, unitGuid = text:match("^([FR])\t([0-8])\t(Player%-%d+%-%x+)$")
         if not kind or unitGuid == PlainString(UnitGUID("player")) then return end
         MarkRails.Learn(unitGuid, tonumber(markerKey))
         if kind == "R" then Reply() end
@@ -3426,7 +3426,7 @@ end
 
 -- Settings write: the style is rebuilt and every icon still on its old stamp
 -- re-places itself and repaints its kicker (the Icon setting may have moved)
--- and the greying of its running cooldown; ghosts and rails likewise.
+-- and the graying of its running cooldown; ghosts and rails likewise.
 local function RestyleLive()
     if AK then AK.Restyle(STYLE) end
     for key, b in pairs(icons) do
@@ -3673,7 +3673,7 @@ function mod.KT_Dump()
             )
         )
     end
-    local nowTime = GetTime()
+    local now = GetTime()
     for i = 1, #GhostPool.live do
         local g = GhostPool.live[i]
         local cands = {}
@@ -3687,7 +3687,7 @@ function mod.KT_Dump()
                 g.slot or 0,
                 g.t or 0,
                 (#cands > 0) and table.concat(cands, ",") or "none",
-                (g.expireAt or nowTime) - nowTime
+                (g.expireAt or now) - now
             )
         )
     end
@@ -3741,7 +3741,7 @@ SlashCmdList.CUIKICKTRACKER = function() mod.KT_Dump() end
 -- SAMPLE_CD_LEFT seconds of swipe and countdown left, restarted on every
 -- paint and plain once run out), whatever the enable state; the plate takes
 -- the CludesUI plate's health bar size while that module is on, and sits
--- off the host's centre so the plate and the cells together are centred.
+-- off the host's center so the plate and the cells together are centered.
 -- Returns the scene's width and height in the host's units, or nil with
 -- nothing to paint from. The cells render at UIParent's scale like the live
 -- icons, so the host must sit at that scale (the kit's fit stays 1 for this
@@ -3805,9 +3805,9 @@ function mod.KT_PaintSampleIcon(owner)
         widget:Show()
     end
     -- The scene: the plate and the two cells (the snapped size, BuildStyle,
-    -- not the setting) in plate-centred units, where AnchorIcon puts them.
-    -- The plate then sits off the host's centre by the scene's lean, so the
-    -- whole scene is centred whichever side the icons take.
+    -- not the setting) in plate-centered units, where AnchorIcon puts them.
+    -- The plate then sits off the host's center by the scene's lean, so the
+    -- whole scene is centered whichever side the icons take.
     local cellFrame = Pix.Scale(iconPx)
     local along = 2 * cellFrame + ICON_GAP
     local bl, br, bt, bb = -pw / 2, pw / 2, ph / 2, -ph / 2

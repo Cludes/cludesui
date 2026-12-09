@@ -39,8 +39,8 @@ local TrackItemUse
 do
     local flaskSet, foodSet, weSet = {}, {}, {}
     for _, frame in ipairs(FLASK_ITEMS) do
-        for _, ident in ipairs(frame.items) do
-            flaskSet[ident] = true
+        for _, itemID in ipairs(frame.items) do
+            flaskSet[itemID] = true
         end
     end
     for _, frame in ipairs(FOOD_ITEMS) do
@@ -135,11 +135,11 @@ local function BeaconMakeIcon(spellId)
     frame._icon = iconTex
     frame._spellID = spellId
     REMIND.ApplyIconBorder(frame, false)
-    local textValue = REMIND.GetIconTextOverlay(frame):CreateFontString(nil, "OVERLAY")
-    textValue:SetPoint("TOP", frame, "BOTTOM", 0, -2)
-    SetABRFont(textValue, ResolveFontPath(), 11)
-    textValue:SetTextColor(1, 1, 1, 1)
-    frame._text = textValue
+    local text = REMIND.GetIconTextOverlay(frame):CreateFontString(nil, "OVERLAY")
+    text:SetPoint("TOP", frame, "BOTTOM", 0, -2)
+    SetABRFont(text, ResolveFontPath(), 11)
+    text:SetTextColor(1, 1, 1, 1)
+    frame._text = text
     return frame
 end
 
@@ -152,9 +152,9 @@ local function BeaconLayoutIcons()
     if useCursor then
         local visIcons = _cursorBeacons
         wipe(visIcons)
-        for _, ident in ipairs(_B.ALL or {}) do
-            if _B.iconState and _B.iconState[ident] and _B.icons[ident] then
-                visIcons[#visIcons + 1] = _B.icons[ident]
+        for _, id in ipairs(_B.ALL or {}) do
+            if _B.iconState and _B.iconState[id] and _B.icons[id] then
+                visIcons[#visIcons + 1] = _B.icons[id]
             end
         end
         _B.onCursor = #visIcons > 0
@@ -194,10 +194,10 @@ local function BeaconLayoutIcons()
 
     -- Restore beacon icons to normal strata after leaving cursor mode
     _B.onCursor = false
-    for _, ident in ipairs(_B.ALL or {}) do
-        if _B.icons and _B.icons[ident] then
-            _B.icons[ident]:SetFrameStrata("HIGH")
-            _B.icons[ident]:SetFrameLevel(120)
+    for _, id in ipairs(_B.ALL or {}) do
+        if _B.icons and _B.icons[id] then
+            _B.icons[id]:SetFrameStrata("HIGH")
+            _B.icons[id]:SetFrameLevel(120)
         end
     end
     -- Re-layout main icons to include/exclude beacon icons
@@ -356,10 +356,10 @@ if not REMIND.FOREVER then
     _B.frame:RegisterEvent("GROUP_ROSTER_UPDATE")
     _B.frame:RegisterEvent("PLAYER_LEVEL_CHANGED")
 end
-_B.frame:SetScript("OnEvent", function(_, e, ident)
+_B.frame:SetScript("OnEvent", function(_, e, id)
     if not _B.isPaladin then return end
     if e == "SPELL_ACTIVATION_OVERLAY_GLOW_SHOW" or e == "SPELL_ACTIVATION_OVERLAY_GLOW_HIDE" then
-        if ident == _B.BOL or ident == _B.BOF then SyncBeacons() end
+        if id == _B.BOL or id == _B.BOF then SyncBeacons() end
         return
     end
     if e == "PLAYER_ENTERING_WORLD" or e == "ZONE_CHANGED_NEW_AREA" or e == "GROUP_ROSTER_UPDATE" then

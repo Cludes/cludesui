@@ -63,16 +63,16 @@ local pendingOOCRefresh = false
 -------------------------------------------------------------------------------
 --  MAIN EVENT FRAME (forward-declared so OnEnable can reference it)
 -------------------------------------------------------------------------------
-local hostFrame = CreateFrame("Frame")
+local parent = CreateFrame("Frame")
 
 -- Toggles broad vs player-only UNIT_AURA registration; file-scope so OnEnable and the event handler can both use it.
 local function _setBroadWatch(on)
     if on and not _groupAuraBroadActive then
-        hostFrame:RegisterEvent("UNIT_AURA")
+        parent:RegisterEvent("UNIT_AURA")
         _groupAuraBroadActive = true
     elseif not on and _groupAuraBroadActive then
-        hostFrame:UnregisterEvent("UNIT_AURA")
-        hostFrame:RegisterUnitEvent("UNIT_AURA", "player")
+        parent:UnregisterEvent("UNIT_AURA")
+        parent:RegisterUnitEvent("UNIT_AURA", "player")
         _groupAuraBroadActive = false
     end
 end
@@ -345,11 +345,11 @@ function REMIND:OnEnable()
             and GetSpecID() == 102
             and Known(24858)
         if moonkinOn then
-            hostFrame:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
-            hostFrame:RegisterEvent("UPDATE_SHAPESHIFT_FORMS")
+            parent:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
+            parent:RegisterEvent("UPDATE_SHAPESHIFT_FORMS")
         else
-            hostFrame:UnregisterEvent("UPDATE_SHAPESHIFT_FORM")
-            hostFrame:UnregisterEvent("UPDATE_SHAPESHIFT_FORMS")
+            parent:UnregisterEvent("UPDATE_SHAPESHIFT_FORM")
+            parent:UnregisterEvent("UPDATE_SHAPESHIFT_FORMS")
         end
         _needGroupAura = false
         _isEvokerOwnOnRaid = false
@@ -424,8 +424,8 @@ function REMIND:OnEnable()
             end
         end
         if _needGroupAura then
-            hostFrame:RegisterEvent("GROUP_JOINED")
-            hostFrame:RegisterEvent("GROUP_LEFT")
+            parent:RegisterEvent("GROUP_JOINED")
+            parent:RegisterEvent("GROUP_LEFT")
             -- Start broad if OOC; in combat only while a group reader needs it
             -- (the same predicate as the pull edge).
             if InCombat() and not REMIND.KeepGroupAuraInCombat() then
@@ -435,8 +435,8 @@ function REMIND:OnEnable()
             end
         else
             _setBroadWatch(false)
-            hostFrame:UnregisterEvent("GROUP_JOINED")
-            hostFrame:UnregisterEvent("GROUP_LEFT")
+            parent:UnregisterEvent("GROUP_JOINED")
+            parent:UnregisterEvent("GROUP_LEFT")
         end
         -- Tracking just turned on: seed the cache (the scan is OOC-only;
         -- combat end rescans otherwise).
@@ -449,7 +449,7 @@ function REMIND:OnEnable()
 
     -- Register spellcast tracking for Hunters (combat reminder for Hunter's Mark)
     if not REMIND.FOREVER and (GetPlayerClass() == "HUNTER" or GetPlayerClass() == "EVOKER") then
-        hostFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
+        parent:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
     end
 
     -- WoW Forever's Raid Buffs watch tracks its own range (EABR.FvSyncGroupWatch).
@@ -567,7 +567,7 @@ end
 -------------------------------------------------------------------------------
 --  MAIN EVENT HANDLER (OnEvent script for runtime events)
 -------------------------------------------------------------------------------
-hostFrame:SetScript("OnEvent", function(_, e, firstArg, arg2, arg3)
+parent:SetScript("OnEvent", function(_, e, firstArg, arg2, arg3)
     if e == "ENCOUNTER_START" then
         SnapshotPlayerAuras()
         if _isEvokerOwnOnRaid then SnapshotOwnOnRaidBuffs() end
@@ -692,8 +692,8 @@ hostFrame:SetScript("OnEvent", function(_, e, firstArg, arg2, arg3)
             if not REMIND.FOREVER then REMIND.UpdateEatingState(arg2) end -- eating channel feeds the retail food reminder only
             local isEvoker = GetPlayerClass() == "EVOKER"
             if isEvoker and InCombat() and IsInGroup() then
-                for _, ident in ipairs(_ownOnRaidIDs) do
-                    if REMIND._OwnCastOn("player", ident) then _preCombatOwnOnRaidCache[ident] = true end
+                for _, spellID in ipairs(_ownOnRaidIDs) do
+                    if REMIND._OwnCastOn("player", spellID) then _preCombatOwnOnRaidCache[spellID] = true end
                 end
             end
             RequestRefresh()
@@ -702,9 +702,9 @@ hostFrame:SetScript("OnEvent", function(_, e, firstArg, arg2, arg3)
             if firstArg and (firstArg:match("^party%d+$") or firstArg:match("^raid%d+$")) then
                 if REMIND._trackOwnOtherAuraID then REMIND.UpdateOwnOtherAuraForUnit(firstArg) end
                 if _isEvokerOwnOnRaid and InCombat() and IsInGroup() then
-                    for _, ident in ipairs(_ownOnRaidIDs) do
-                        if not _preCombatOwnOnRaidCache[ident] and REMIND._OwnCastOn(firstArg, ident) then
-                            _preCombatOwnOnRaidCache[ident] = true
+                    for _, spellID in ipairs(_ownOnRaidIDs) do
+                        if not _preCombatOwnOnRaidCache[spellID] and REMIND._OwnCastOn(firstArg, spellID) then
+                            _preCombatOwnOnRaidCache[spellID] = true
                         end
                     end
                 end
@@ -830,20 +830,20 @@ if REMIND.FOREVER then
     -- events itself (EABR.FvSyncGroupWatch), the two trackers their minimap
     -- event (EABR.FvSyncTrackingEvent), the Action Picker its spellbook event
     -- (EABR.FvSyncPickerSpellEvents).
-    hostFrame:RegisterEvent("PLAYER_UPDATE_RESTING")
-    hostFrame:RegisterEvent("LEARNED_SPELL_IN_SKILL_LINE")
-    hostFrame:RegisterEvent("ENCOUNTER_START")
-    hostFrame:RegisterEvent("ENCOUNTER_END")
-    hostFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
-    hostFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
-    hostFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-    hostFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-    hostFrame:RegisterUnitEvent("UNIT_AURA", "player")
-    hostFrame:RegisterUnitEvent("UNIT_ENTERED_VEHICLE", "player")
-    hostFrame:RegisterUnitEvent("UNIT_EXITED_VEHICLE", "player")
-    hostFrame:RegisterEvent("PLAYER_DEAD")
-    hostFrame:RegisterEvent("PLAYER_ALIVE")
-    hostFrame:RegisterEvent("PLAYER_UNGHOST")
+    parent:RegisterEvent("PLAYER_UPDATE_RESTING")
+    parent:RegisterEvent("LEARNED_SPELL_IN_SKILL_LINE")
+    parent:RegisterEvent("ENCOUNTER_START")
+    parent:RegisterEvent("ENCOUNTER_END")
+    parent:RegisterEvent("PLAYER_REGEN_DISABLED")
+    parent:RegisterEvent("PLAYER_REGEN_ENABLED")
+    parent:RegisterEvent("PLAYER_ENTERING_WORLD")
+    parent:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+    parent:RegisterUnitEvent("UNIT_AURA", "player")
+    parent:RegisterUnitEvent("UNIT_ENTERED_VEHICLE", "player")
+    parent:RegisterUnitEvent("UNIT_EXITED_VEHICLE", "player")
+    parent:RegisterEvent("PLAYER_DEAD")
+    parent:RegisterEvent("PLAYER_ALIVE")
+    parent:RegisterEvent("PLAYER_UNGHOST")
     -- Class trackers and Find Treasure have no aura edge: their minimap event
     -- is listened to only while a reminder that reads them can show
     -- (EABR.CollectForever; EABR.FvStandDown turns it off).
@@ -853,9 +853,9 @@ if REMIND.FOREVER then
         if wanted then
             -- Nothing was heard while it was off: the minimap is read afresh.
             REMIND._fvTrackDirty = true
-            hostFrame:RegisterEvent("MINIMAP_UPDATE_TRACKING")
+            parent:RegisterEvent("MINIMAP_UPDATE_TRACKING")
         else
-            hostFrame:UnregisterEvent("MINIMAP_UPDATE_TRACKING")
+            parent:UnregisterEvent("MINIMAP_UPDATE_TRACKING")
         end
     end
     -- The Action Picker's choices follow the spellbook: SPELLS_CHANGED is
@@ -867,20 +867,20 @@ if REMIND.FOREVER then
             -- Talent changes may have happened while this listener was off.
             REMIND._fvFamDirty = true
             REMIND._fvClassPickerGroups = nil
-            hostFrame:RegisterEvent("SPELLS_CHANGED")
+            parent:RegisterEvent("SPELLS_CHANGED")
         else
-            hostFrame:UnregisterEvent("SPELLS_CHANGED")
+            parent:UnregisterEvent("SPELLS_CHANGED")
         end
     end
     function REMIND.FvSyncWeaponEvents(wanted)
         if wanted == (REMIND._fvWeaponEv or false) then return end
         REMIND._fvWeaponEv = wanted
         if wanted then
-            hostFrame:RegisterEvent("WEAPON_ENCHANT_CHANGED")
-            hostFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+            parent:RegisterEvent("WEAPON_ENCHANT_CHANGED")
+            parent:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
         else
-            hostFrame:UnregisterEvent("WEAPON_ENCHANT_CHANGED")
-            hostFrame:UnregisterEvent("PLAYER_EQUIPMENT_CHANGED")
+            parent:UnregisterEvent("WEAPON_ENCHANT_CHANGED")
+            parent:UnregisterEvent("PLAYER_EQUIPMENT_CHANGED")
         end
     end
     function REMIND.FvSyncBagEvent(wanted)
@@ -888,9 +888,9 @@ if REMIND.FOREVER then
         REMIND._fvBagEv = wanted
         if wanted then
             InvalidateItemCountCache()
-            hostFrame:RegisterEvent("BAG_UPDATE_DELAYED")
+            parent:RegisterEvent("BAG_UPDATE_DELAYED")
         else
-            hostFrame:UnregisterEvent("BAG_UPDATE_DELAYED")
+            parent:UnregisterEvent("BAG_UPDATE_DELAYED")
         end
     end
     -- A Cozy Sleeping Bag bought or looted while none is owned and the shared
@@ -918,36 +918,36 @@ if REMIND.FOREVER then
         end
     end
 else
-    hostFrame:RegisterEvent("ENCOUNTER_START")
-    hostFrame:RegisterEvent("ENCOUNTER_END")
-    hostFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
-    hostFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
-    hostFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-    hostFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-    hostFrame:RegisterEvent("SPELLS_CHANGED")
-    hostFrame:RegisterEvent("PLAYER_TALENT_UPDATE")
-    hostFrame:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
-    hostFrame:RegisterEvent("PLAYER_LEVEL_CHANGED")
-    hostFrame:RegisterEvent("TRAIT_CONFIG_UPDATED")
-    hostFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
-    hostFrame:RegisterUnitEvent("UNIT_AURA", "player")
-    hostFrame:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player")
-    hostFrame:RegisterEvent("CHALLENGE_MODE_START")
-    hostFrame:RegisterEvent("CHALLENGE_MODE_COMPLETED")
-    hostFrame:RegisterEvent("CHALLENGE_MODE_RESET")
-    hostFrame:RegisterEvent("BAG_UPDATE_DELAYED")
-    hostFrame:RegisterEvent("WEAPON_ENCHANT_CHANGED")
-    hostFrame:RegisterUnitEvent("UNIT_ENTERED_VEHICLE", "player")
-    hostFrame:RegisterUnitEvent("UNIT_EXITED_VEHICLE", "player")
-    hostFrame:RegisterEvent("PLAYER_MOUNT_DISPLAY_CHANGED")
-    hostFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
-    hostFrame:RegisterEvent("PLAYER_DEAD")
-    hostFrame:RegisterEvent("PLAYER_ALIVE")
-    hostFrame:RegisterEvent("PLAYER_UNGHOST")
-    hostFrame:RegisterEvent("BAG_UPDATE")
-    hostFrame:RegisterUnitEvent("UNIT_PET", "player")
+    parent:RegisterEvent("ENCOUNTER_START")
+    parent:RegisterEvent("ENCOUNTER_END")
+    parent:RegisterEvent("PLAYER_REGEN_DISABLED")
+    parent:RegisterEvent("PLAYER_REGEN_ENABLED")
+    parent:RegisterEvent("PLAYER_ENTERING_WORLD")
+    parent:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+    parent:RegisterEvent("SPELLS_CHANGED")
+    parent:RegisterEvent("PLAYER_TALENT_UPDATE")
+    parent:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
+    parent:RegisterEvent("PLAYER_LEVEL_CHANGED")
+    parent:RegisterEvent("TRAIT_CONFIG_UPDATED")
+    parent:RegisterEvent("GROUP_ROSTER_UPDATE")
+    parent:RegisterUnitEvent("UNIT_AURA", "player")
+    parent:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player")
+    parent:RegisterEvent("CHALLENGE_MODE_START")
+    parent:RegisterEvent("CHALLENGE_MODE_COMPLETED")
+    parent:RegisterEvent("CHALLENGE_MODE_RESET")
+    parent:RegisterEvent("BAG_UPDATE_DELAYED")
+    parent:RegisterEvent("WEAPON_ENCHANT_CHANGED")
+    parent:RegisterUnitEvent("UNIT_ENTERED_VEHICLE", "player")
+    parent:RegisterUnitEvent("UNIT_EXITED_VEHICLE", "player")
+    parent:RegisterEvent("PLAYER_MOUNT_DISPLAY_CHANGED")
+    parent:RegisterEvent("PLAYER_TARGET_CHANGED")
+    parent:RegisterEvent("PLAYER_DEAD")
+    parent:RegisterEvent("PLAYER_ALIVE")
+    parent:RegisterEvent("PLAYER_UNGHOST")
+    parent:RegisterEvent("BAG_UPDATE")
+    parent:RegisterUnitEvent("UNIT_PET", "player")
     -- UNIT_PET fires on pet summon/dismiss, NOT stance changes. Pet on Passive reacts to the pet's command state via the pet action bar -- PET_BAR_UPDATE is that event; without it the reminder only re-evaluated on reload.
-    hostFrame:RegisterEvent("PET_BAR_UPDATE")
+    parent:RegisterEvent("PET_BAR_UPDATE")
 end
 
 Inner.broken = false

@@ -4,14 +4,14 @@ local CUI = CludesUI
 --  CUI_MythicTimer_TargetFocusBars.lua - Target and Focus cast bars.
 --
 --  Two standalone cast bars (Mythic+ Tools), placed anywhere in unlock mode,
---  with the nameplates' cast colours and effects: the kick-ready tint, the
---  uninterruptible wash and shield, the Important-cast colour, the kick tick
+--  with the nameplates' cast colors and effects: the kick-ready tint, the
+--  uninterruptible wash and shield, the Important-cast color, the kick tick
 --  and kick-ready window during the cast, and the Interrupted flash.
 --
 --  Off, they cost nothing: no events, no frames until a bar is enabled. Hidden
 --  ("secret") values are never branched on: type() for existence, duration
---  objects straight into SetTimerDuration, colour curves (C_CurveUtil) to mix
---  colours, SetAlphaFromBoolean to show or hide.
+--  objects straight into SetTimerDuration, color curves (C_CurveUtil) to mix
+--  colors, SetAlphaFromBoolean to show or hide.
 --------------------------------------------------------------------------------
 local _, mod = ...
 
@@ -50,7 +50,7 @@ local DEFAULT_POS = {
     focus = { x = 0, y = -310 },
 }
 
--- Unlock mode hands over a CENTER offset from UIParent's centre; scale is
+-- Unlock mode hands over a CENTER offset from UIParent's center; scale is
 -- never divided out anywhere but this SetPoint.
 local function Place(barFrame)
     if not barFrame then return end
@@ -60,8 +60,8 @@ local function Place(barFrame)
     if position and position.centerX and position.centerY then
         barFrame.frame:SetPoint("CENTER", UIParent, "CENTER", position.centerX, position.centerY)
     else
-        local skinData = DEFAULT_POS[barFrame.which]
-        barFrame.frame:SetPoint("CENTER", UIParent, "CENTER", skinData.x, skinData.y)
+        local defPos = DEFAULT_POS[barFrame.which]
+        barFrame.frame:SetPoint("CENTER", UIParent, "CENTER", defPos.x, defPos.y)
     end
 end
 
@@ -156,15 +156,15 @@ end
 -- else whichever answers.
 local function CastDuration(barFrame)
     local unit, kind = barFrame.unit, barFrame.durKind
-    local skinData
+    local duration
     if kind == "cast" then
-        skinData = UnitCastingDuration(unit)
+        duration = UnitCastingDuration(unit)
     elseif kind == "empowered" then
-        skinData = UnitEmpoweredChannelDuration and UnitEmpoweredChannelDuration(unit, true)
+        duration = UnitEmpoweredChannelDuration and UnitEmpoweredChannelDuration(unit, true)
     elseif kind == "channel" then
-        skinData = UnitChannelDuration and UnitChannelDuration(unit)
+        duration = UnitChannelDuration and UnitChannelDuration(unit)
     end
-    return skinData
+    return duration
         or UnitCastingDuration(unit)
         or (UnitEmpoweredChannelDuration and UnitEmpoweredChannelDuration(unit, true))
         or (UnitChannelDuration and UnitChannelDuration(unit))
@@ -217,9 +217,9 @@ local function NewBar(which)
         local conf = BarSettings(barFrame.which)
         if not conf or conf.showTimer == false then return true end
         if UnitCastingDuration then
-            local skinData = CastDuration(barFrame)
-            if skinData then
-                barFrame.timer:SetFormattedText("%.1f", skinData:GetRemainingDuration())
+            local duration = CastDuration(barFrame)
+            if duration then
+                barFrame.timer:SetFormattedText("%.1f", duration:GetRemainingDuration())
             else
                 barFrame.timer:SetText("")
             end
@@ -296,8 +296,8 @@ local function Style(barFrame)
 end
 
 --------------------------------------------------------------------------------
---  Colour: the kick-ready tint over the base (or Important) colour, mixed by
---  colour curves; nothing branches on a hidden value.
+--  Color: the kick-ready tint over the base (or Important) color, mixed by
+--  color curves; nothing branches on a hidden value.
 --------------------------------------------------------------------------------
 local mixed = {} -- reused: the Important / base mix
 local function Paint(barFrame, uninterruptible)
@@ -351,10 +351,10 @@ end
 -- channel's), or the cast's.
 local function KickCastDuration(barFrame, isChannel, isEmpowered)
     if not isChannel then return UnitCastingDuration(barFrame.unit) end
-    local skinData = isEmpowered
+    local isEmp = isEmpowered
         and UnitEmpoweredChannelDuration
         and UnitEmpoweredChannelDuration(barFrame.unit, true)
-    return skinData or UnitChannelDuration(barFrame.unit)
+    return isEmp or UnitChannelDuration(barFrame.unit)
 end
 
 -- Tick and window alpha: shown while the kick cools and the cast can be
@@ -613,29 +613,29 @@ end
 local function ArmFill(barFrame, isChannel)
     local sb = barFrame.sb
     if not (UnitCastingDuration and sb.SetTimerDuration) then return false end
-    local skinData, empowered
+    local duration, empowered
     if isChannel then
         if UnitEmpoweredChannelDuration then
-            skinData = UnitEmpoweredChannelDuration(barFrame.unit, true)
-            empowered = skinData and true or nil
+            duration = UnitEmpoweredChannelDuration(barFrame.unit, true)
+            empowered = duration and true or nil
         end
-        skinData = skinData or UnitChannelDuration(barFrame.unit)
-        if skinData then
+        duration = duration or UnitChannelDuration(barFrame.unit)
+        if duration then
             sb:SetReverseFill(false)
             local direction = empowered and Enum.StatusBarTimerDirection.ElapsedTime
                 or Enum.StatusBarTimerDirection.RemainingTime
-            sb:SetTimerDuration(skinData, nil, direction)
+            sb:SetTimerDuration(duration, nil, direction)
             barFrame.durKind = empowered and "empowered" or "channel"
         end
     else
-        skinData = UnitCastingDuration(barFrame.unit)
-        if skinData then
+        duration = UnitCastingDuration(barFrame.unit)
+        if duration then
             sb:SetReverseFill(false)
-            sb:SetTimerDuration(skinData, nil, Enum.StatusBarTimerDirection.ElapsedTime)
+            sb:SetTimerDuration(duration, nil, Enum.StatusBarTimerDirection.ElapsedTime)
             barFrame.durKind = "cast"
         end
     end
-    return skinData ~= nil, empowered
+    return duration ~= nil, empowered
 end
 
 local function EndCast(barFrame)

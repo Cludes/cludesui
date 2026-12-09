@@ -101,8 +101,8 @@ local function LayoutIcons()
         if not g.pt or not _B.icons then return end
         if saved and CursorAttachActive(saved.profile.display) and cursorAnchor then return end
         local index = g.fixed
-        for _, ident in ipairs(_B.ALL or {}) do
-            local frame = _B.iconState and _B.iconState[ident] and _B.icons[ident]
+        for _, id in ipairs(_B.ALL or {}) do
+            local frame = _B.iconState and _B.iconState[id] and _B.icons[id]
             if frame then
                 index = index + 1
                 frame:SetSize(g.sz, g.iconH or g.sz)
@@ -127,9 +127,9 @@ local function LayoutIcons()
     local fixed = #allIcons
     local beaconsOnCursor = saved and CursorAttachActive(saved.profile.display) and cursorAnchor
     if _B.icons and not beaconsOnCursor then
-        for _, ident in ipairs(_B.ALL or {}) do
-            if _B.iconState and _B.iconState[ident] and _B.icons[ident] then
-                allIcons[#allIcons + 1] = _B.icons[ident]
+        for _, id in ipairs(_B.ALL or {}) do
+            if _B.iconState and _B.iconState[id] and _B.icons[id] then
+                allIcons[#allIcons + 1] = _B.icons[id]
             end
         end
     end
@@ -282,8 +282,8 @@ local function CollectRaidBuffs(missing, classFile, instanceNow, combatNow)
                         if buffRec.check == "huntersMark" then
                             checkable = true -- uses state flag, no aura reading needed
                         else
-                            for _, ident in ipairs(buffRec.buffIDs) do
-                                if not NON_SECRET_SPELL_IDS[ident] then
+                            for _, spellID in ipairs(buffRec.buffIDs) do
+                                if not NON_SECRET_SPELL_IDS[spellID] then
                                     checkable = false
                                     break
                                 end
@@ -401,8 +401,8 @@ local function CollectAuras(missing, classFile, specID, instanceNow, combatNow)
                         elseif auraInfo.combatOk == false then
                             checkable = false
                         elseif auraInfo.buffIDs and auraInfo.buffIDs[1] then
-                            for _, ident in ipairs(auraInfo.buffIDs) do
-                                if not NON_SECRET_SPELL_IDS[ident] then
+                            for _, spellID in ipairs(auraInfo.buffIDs) do
+                                if not NON_SECRET_SPELL_IDS[spellID] then
                                     checkable = false
                                     break
                                 end

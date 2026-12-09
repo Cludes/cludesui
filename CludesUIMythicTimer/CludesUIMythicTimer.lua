@@ -80,14 +80,14 @@ end
 -- filter fringe from the clip's textures is still cut off at the host edge
 -- (SetClipsChildren only affects child frames, not a frame's own textures -- so the
 -- fill must live on `clip`, not on `host`).
-local function EnsureBarShell(hostFrame, hostKey)
-    local owner = hostFrame[hostKey]
+local function EnsureBarShell(parent, hostKey)
+    local owner = parent[hostKey]
     if owner then
         -- Re-assert: shells created before the TICKS bleed fix may lack this.
         owner:SetClipsChildren(true)
         return owner, owner._clip
     end
-    owner = CreateFrame("Frame", nil, hostFrame)
+    owner = CreateFrame("Frame", nil, parent)
     owner:EnableMouse(false)
     -- Clip child rendering (the inset `clip` frame + its textures' filter fringe)
     -- to the host rect so nothing paints past the border's outer edge.
@@ -95,7 +95,7 @@ local function EnsureBarShell(hostFrame, hostKey)
     local clip = CreateFrame("Frame", nil, owner)
     clip:EnableMouse(false)
     owner._clip = clip
-    hostFrame[hostKey] = owner
+    parent[hostKey] = owner
     return owner, clip
 end
 
@@ -415,7 +415,7 @@ local DB_DEFAULTS = {
             otherOffsetY = 0, -- other nameplates: vertical offset
             classBorder = true, -- border in the kicker's class color (black when off or hidden)
             swipe = true, -- the cooldown swipe over the icon
-            desaturate = false, -- grey the icon while the kicker's interrupt is on cooldown
+            desaturate = false, -- gray the icon while the kicker's interrupt is on cooldown
             showTimer = true, -- the seconds left on the kicker's interrupt
             timerSize = 11, -- timer text size (6-24)
             timerPos = "center", -- "center" | "topleft" | "topright" | "bottomleft" | "bottomright"
@@ -428,7 +428,7 @@ local DB_DEFAULTS = {
             barSpacing = 2,
             barGrowUp = false, -- false = rows stack downward
             texture = "none", -- the rows' bar texture (the Textures page's row writes this key)
-            barBgMode = "class", -- "class" = a darkened class colour behind each row | "custom" = barBgColor
+            barBgMode = "class", -- "class" = a darkened class color behind each row | "custom" = barBgColor
             barBgColor = { r = 0, g = 0, b = 0, a = 0.45 },
             barBorderSize = 0,
             barShowIcon = true, -- the interrupt's icon at the row's end
@@ -1295,8 +1295,8 @@ local function LocalizePreview()
         runRec.mapName = C_ChallengeMode.GetMapUIInfo(runRec.mapID) or CUI.L(runRec.mapName)
     end
     if runRec._previewAffixIDs and C_ChallengeMode and C_ChallengeMode.GetAffixInfo then
-        for i, ident in ipairs(runRec._previewAffixIDs) do
-            local label = C_ChallengeMode.GetAffixInfo(ident)
+        for i, affixID in ipairs(runRec._previewAffixIDs) do
+            local label = C_ChallengeMode.GetAffixInfo(affixID)
             runRec._previewAffixNames[i] = label or CUI.L(runRec._previewAffixNames[i])
         end
     end
@@ -1373,24 +1373,24 @@ local unlockLayoutActive = false -- force preview layout while Unlock Mode is op
 -- textured border if the border lived inside the host. Frame level is raised
 -- above the host's tick layer every apply so the continuous TICKS fill cannot
 -- paint over the border strips.
-local function ApplyBorderTo(hostFrame, anchor, key, profile, size, texKey, red, green, blue, a, px)
-    if not hostFrame or not anchor then return end
+local function ApplyBorderTo(parent, anchor, key, profile, size, texKey, red, green, blue, a, px)
+    if not parent or not anchor then return end
 
-    local bf = hostFrame[key]
+    local bf = parent[key]
     -- Zero cost unless enabled: when the border is off (size 0 or the anchor is
     -- hidden) and no carrier frame was ever built, do nothing. No frame is
     -- created and no restyle runs for users who never turn a border on.
     if not bf and (size <= 0 or not anchor:IsShown()) then return end
     if not bf then
-        bf = CreateFrame("Frame", nil, hostFrame)
+        bf = CreateFrame("Frame", nil, parent)
         bf:EnableMouse(false)
         -- Clip every border (including textured styles with an outward
         -- offsetX/offsetY, e.g. Glow/Blizzard) strictly to the area of "bf"
         -- (== the bar/segment). Without this, textured border styles spill past
         -- the segment edges and overlap in the gaps between segments.
         bf:SetClipsChildren(true)
-        hostFrame[key] = bf
-        hostFrame._emtBordersBuilt = true
+        parent[key] = bf
+        parent._emtBordersBuilt = true
     end
 
     bf:ClearAllPoints()
@@ -1399,7 +1399,7 @@ local function ApplyBorderTo(hostFrame, anchor, key, profile, size, texKey, red,
     -- level at create time can lose to a later tick-layer bump on the continuous
     -- TICKS bar, letting the melli fill paint over the border.
     local anchorLevel = anchor.GetFrameLevel and anchor:GetFrameLevel() or 0
-    local parentLevel = hostFrame.GetFrameLevel and hostFrame:GetFrameLevel() or 0
+    local parentLevel = parent.GetFrameLevel and parent:GetFrameLevel() or 0
     bf:SetFrameLevel(max(parentLevel + 10, anchorLevel + 20))
 
     if size <= 0 or not anchor:IsShown() then
@@ -1588,28 +1588,28 @@ end
 
 -- SetText with skip-if-unchanged. Avoids the per-tick SetText call (and
 -- the implicit re-measure / re-layout) when the string hasn't changed.
-local function SetTextDiff(fontStr, textValue)
+local function SetTextDiff(fontStr, text)
     if not fontStr then return end
-    textValue = textValue or ""
-    if fontStr._lastText == textValue then return end
-    fontStr:SetText(textValue)
-    fontStr._lastText = textValue
+    text = text or ""
+    if fontStr._lastText == text then return end
+    fontStr:SetText(text)
+    fontStr._lastText = text
 end
 
-local function SetFittedText(fontStr, textValue, maxWidth, preferredSize, minSize)
+local function SetFittedText(fontStr, text, maxWidth, preferredSize, minSize)
     if not fontStr then return end
-    textValue = textValue or ""
+    text = text or ""
     preferredSize = preferredSize or 10
     minSize = minSize or 8
     local outline = OutlineFlag()
     SetFS(fontStr, preferredSize, outline)
     ApplyShadow(fontStr)
-    fontStr:SetText(textValue)
+    fontStr:SetText(text)
 
     for size = preferredSize, minSize, -1 do
         SetFS(fontStr, size, outline)
         ApplyShadow(fontStr)
-        fontStr:SetText(textValue)
+        fontStr:SetText(text)
         if not maxWidth or fontStr:GetStringWidth() <= maxWidth then return end
     end
 end
@@ -1624,8 +1624,8 @@ end
 local function WidestDigitChar(fontStr)
     fontStr:SetWidth(0)
     local widest, widestW = "9", 0
-    for skinData = 0, 9 do
-        local ch = tostring(skinData)
+    for digit = 0, 9 do
+        local ch = tostring(digit)
         fontStr:SetText(ch)
         local wid = fontStr:GetStringWidth() or 0
         if wid > widestW then
@@ -1643,15 +1643,15 @@ end
 -- row). Color escapes are zero-width, so they are stripped before templatizing.
 -- The caller (placeAt) sets JustifyH to match the anchor edge so one edge stays
 -- fixed. Returns the pinned width for the remaining-mode overlap packing.
-local function SetThreshText(fontStr, textValue)
-    local visible = (textValue:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+local function SetThreshText(fontStr, text)
+    local visible = (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
     fontStr:SetText((visible:gsub("%d", WidestDigitChar(fontStr))))
     -- +1px only (vs the clock's +3): the widest-digit template already covers the
     -- worst-case text for this length, so 1px is enough to absorb subpixel rounding
     -- at fractional UI scales -- keeps packed labels tight when GAP is 0.
     local wid = (fontStr:GetStringWidth() or 0) + 1
     fontStr:SetWidth(wid)
-    fontStr:SetText(textValue)
+    fontStr:SetText(text)
     return wid
 end
 
@@ -1861,12 +1861,12 @@ local function StripDefeated(label)
 end
 
 local objRows = {}
-local function GetObjRow(hostFrame, position)
+local function GetObjRow(parent, position)
     if objRows[position] then return objRows[position] end
-    local nameText = hostFrame:CreateFontString(nil, "OVERLAY")
+    local nameText = parent:CreateFontString(nil, "OVERLAY")
     nameText:SetWordWrap(false)
     nameText:SetNonSpaceWrap(false)
-    local timeText = hostFrame:CreateFontString(nil, "OVERLAY")
+    local timeText = parent:CreateFontString(nil, "OVERLAY")
     timeText:SetWordWrap(false)
     timeText:SetNonSpaceWrap(false)
     local record = { name = nameText, time = timeText }
@@ -2232,9 +2232,9 @@ local function DrawStandalone()
                 -- Use the cached affix names snapshotted at StartRun. Falls back
                 -- to GetAffixInfo only if cache is missing (run started before
                 -- this code path was added, or preview mode).
-                for i, ident in ipairs(runRec.affixes) do
+                for i, affixID in ipairs(runRec.affixes) do
                     local label = (runRec.affixNames and runRec.affixNames[i])
-                        or C_ChallengeMode.GetAffixInfo(ident)
+                        or C_ChallengeMode.GetAffixInfo(affixID)
                     if label then nameList[#nameList + 1] = label end
                 end
             end
@@ -2308,7 +2308,7 @@ local function DrawStandalone()
         if titleAffixBelowTimer and not p.deathsInTitle then posY = posY - 12 - ROW_GAP - 5 end
     end
 
-    -- Timer colours
+    -- Timer colors
     local timePassed = runRec.elapsed or 0
     local timeLimit = runRec.maxTime or 0
     local timeLeft = max(0, timeLimit - timePassed)

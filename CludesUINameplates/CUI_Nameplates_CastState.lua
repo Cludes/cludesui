@@ -319,7 +319,7 @@ end
 mod._cachedTargetPlate = nil
 mod._cachedFocusPlate = nil
 
--- Value (1/0) of the class-colour CVar for the friendly player names Blizzard draws.
+-- Value (1/0) of the class-color CVar for the friendly player names Blizzard draws.
 -- Name-only mode follows Class Colored Health Bar (its White / Class swatches). In
 -- full-plate mode Blizzard draws only the protected instance plates, and Class
 -- Colored Names turns it on as well so those names match ours.

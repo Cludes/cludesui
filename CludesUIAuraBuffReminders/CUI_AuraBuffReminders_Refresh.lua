@@ -71,13 +71,13 @@ local function PickerOn()
     return frameOrder ~= nil and frameOrder.pickerEnabled == true
 end
 
-function REMIND.ForeverFamily(ident)
+function REMIND.ForeverFamily(spellID)
     local fams = REMIND._fvFams
-    if not (fams and fams[ident]) or REMIND._fvFamDirty or REMIND._fvRanksEnabled ~= PickerOn() then
+    if not (fams and fams[spellID]) or REMIND._fvFamDirty or REMIND._fvRanksEnabled ~= PickerOn() then
         REMIND.BuildForeverFamilies()
         fams = REMIND._fvFams
     end
-    return fams[ident]
+    return fams[spellID]
 end
 
 function REMIND.BuildForeverFamilies()
@@ -198,11 +198,11 @@ function REMIND.ForeverGroupCastSpell(set, spellId, family)
     local prefs = set.settings or set
     local pinned = prefs.castRanks and prefs.castRanks[spellId]
     if pinned then
-        for index, ident in ipairs(rankList) do
-            if ident == pinned then
+        for index, spellID in ipairs(rankList) do
+            if spellID == pinned then
                 if index == #rankList then break end
-                local _, rank = REMIND.ForeverPickerSpellData(ident, true)
-                if rank then return ident, rankList, index end
+                local _, rank = REMIND.ForeverPickerSpellData(spellID, true)
+                if rank then return spellID, rankList, index end
                 break
             end
         end
@@ -210,12 +210,12 @@ function REMIND.ForeverGroupCastSpell(set, spellId, family)
     return rankList[#rankList], rankList, #rankList
 end
 
-local function SetForeverPickerSpell(record, set, ident, rankList)
-    local macroText, rank = REMIND.ForeverPickerSpellData(ident, #rankList > 1)
+local function SetForeverPickerSpell(record, set, spellID, rankList)
+    local macroText, rank = REMIND.ForeverPickerSpellData(spellID, #rankList > 1)
     if not macroText then return end
     record.mode = "macro"
     record.macro = macroText
-    record.spellID = ident
+    record.spellID = spellID
     record.foreverGroup = set
     record.spellRank = rank
 end
@@ -240,18 +240,18 @@ local function CastByName(record, castName, fallbackID)
         tops = {}
         REMIND._fvTopRank = tops
     end
-    local topY = tops[castName]
-    if topY == nil then
+    local top = tops[castName]
+    if top == nil then
         -- By name the client answers the highest rank in the spellbook.
         local details = C_Spell.GetSpellInfo(castName)
         if details then
-            topY = C_SpellBook.IsSpellKnown(details.spellID) and details.spellID or false
-            tops[castName] = topY
+            top = C_SpellBook.IsSpellKnown(details.spellID) and details.spellID or false
+            tops[castName] = top
         end
     end
     record.mode = "macro"
     record.macro = macroText
-    record.spellID = topY or fallbackID
+    record.spellID = top or fallbackID
 end
 
 -- WoW Forever spell groups: one reminder per group while no aura from its
@@ -371,11 +371,11 @@ end
 -- A cast-on-click reminder for a WoW Forever spell (gathering, Find Treasure,
 -- the mage armors, class buffs), labelled with the spell's name unless a
 -- label is given.
-function REMIND.FvSpellEntry(missing, ident, dismissKey, labelText)
+function REMIND.FvSpellEntry(missing, spellID, dismissKey, labelText)
     local entry = AcquireEntry()
     entry.mode = "spell"
-    entry.spellID = ident
-    entry.label = labelText or ShortLabel(SpellName(ident) or tostring(ident))
+    entry.spellID = spellID
+    entry.label = labelText or ShortLabel(SpellName(spellID) or tostring(spellID))
     entry.cat = "forever"
     entry.dismissKey = dismissKey
     missing[#missing + 1] = entry
@@ -384,8 +384,8 @@ end
 
 -- Whether the player's own aura of a spell is up: true, false (absent or
 -- another caster's), or nil when a secret or unreadable answer cannot tell.
-local function OwnAuraState(ident)
-    local success, aura = pcall(C_UnitAuras.GetPlayerAuraBySpellID, ident)
+local function OwnAuraState(spellID)
+    local success, aura = pcall(C_UnitAuras.GetPlayerAuraBySpellID, spellID)
     if not success or isSecret(aura) then return nil end
     if aura == nil then return false end
     local okMine, mine = pcall(REMIND._StrictAuraFromMe, aura)
@@ -462,14 +462,14 @@ local function CollectLines(missing, auraLock, ids, lines, last, dismissKey, lab
             if LineState(lines, index, ids, also, false) then return false end
         end
     end
-    local ident = first and REMIND.FvHighest(lines[first])
-    if not ident then
+    local spellID = first and REMIND.FvHighest(lines[first])
+    if not spellID then
         for index = #lines, 1, -1 do
-            ident = REMIND.FvHighest(lines[index])
-            if ident then break end
+            spellID = REMIND.FvHighest(lines[index])
+            if spellID then break end
         end
     end
-    if ident then return nil, REMIND.FvSpellEntry(missing, ident, dismissKey, labelText) end
+    if spellID then return nil, REMIND.FvSpellEntry(missing, spellID, dismissKey, labelText) end
 end
 
 local function CharStore(field)
@@ -532,9 +532,9 @@ local function CoverLines(lines)
     for index = 1, #lines do
         local rankList = lines[index]
         for jdx = 1, #rankList do
-            local ident = rankList[jdx]
-            coveredIDs[ident] = true
-            local label = SpellName(ident)
+            local spellID = rankList[jdx]
+            coveredIDs[spellID] = true
+            local label = SpellName(spellID)
             if label then coveredNames[label] = true end
         end
     end
@@ -568,8 +568,8 @@ local function BuildClassBuffPicker(buffRec, actions, prefs)
     local set = { ids = {}, ranksBySpell = {}, actions = actions, key = buffRec.key, settings = prefs }
     for _, line in ipairs(buffRec.lines) do
         local rankList = {}
-        for _, ident in ipairs(line) do
-            if C_SpellBook.IsSpellKnown(ident) and SpellName(ident) then rankList[#rankList + 1] = ident end
+        for _, spellID in ipairs(line) do
+            if C_SpellBook.IsSpellKnown(spellID) and SpellName(spellID) then rankList[#rankList + 1] = spellID end
         end
         if rankList[1] then
             set.ids[#set.ids + 1] = line[1]
@@ -582,8 +582,8 @@ end
 local function ClassPickerSpell(set, defaultID)
     local prefs = set.settings
     if prefs then
-        local ident, rankList = REMIND.ForeverGroupCastSpell(set, prefs.castSpellID)
-        if ident then return ident, rankList end
+        local spellID, rankList = REMIND.ForeverGroupCastSpell(set, prefs.castSpellID)
+        if spellID then return spellID, rankList end
     end
     for _, spellId in ipairs(set.ids) do
         if tContains(set.ranksBySpell[spellId], defaultID) then
@@ -601,17 +601,17 @@ local function ApplyClassBuffPicker(record, frameOrder, buffRec)
         REMIND._fvClassPickerGroups = cache
     end
     local set = cache[buffRec.key]
-    local ident, rankList
+    local spellID, rankList
     if set and set.actions == actions and set.settings == prefs then
-        ident, rankList = ClassPickerSpell(set, record.spellID)
+        spellID, rankList = ClassPickerSpell(set, record.spellID)
     end
     -- Talent changes can invalidate the cached choice without a spell-learned event.
-    if not ident or not C_SpellBook.IsSpellKnown(ident) then
+    if not spellID or not C_SpellBook.IsSpellKnown(spellID) then
         set = BuildClassBuffPicker(buffRec, actions, prefs)
         cache[buffRec.key] = set
-        ident, rankList = ClassPickerSpell(set, record.spellID)
+        spellID, rankList = ClassPickerSpell(set, record.spellID)
     end
-    if ident then SetForeverPickerSpell(record, set.ids[2] and set or nil, ident, rankList) end
+    if spellID then SetForeverPickerSpell(record, set.ids[2] and set or nil, spellID, rankList) end
 end
 
 function REMIND.CollectClassBuffs(missing, frameOrder, auraLock, ids, classKey)
@@ -698,13 +698,13 @@ local function FvWeaponEnchants(ws)
         local IMBUE, TEMPORARY = Enum.ItemEnchantType.Imbue, Enum.ItemEnchantType.Temporary
         for index = 1, #entries do
             local entry = entries[index]
-            local has, kind, leftX = entry.hasEnchant, entry.enchantType, entry.timeLeft
-            if isSecret(has) or isSecret(kind) or isSecret(leftX) then return false end
-            if has and leftX and leftX > 0 then
+            local has, kind, timeLeft = entry.hasEnchant, entry.enchantType, entry.timeLeft
+            if isSecret(has) or isSecret(kind) or isSecret(timeLeft) then return false end
+            if has and timeLeft and timeLeft > 0 then
                 if kind == IMBUE then
-                    imbueLeft = leftX / 1000
+                    imbueLeft = timeLeft / 1000
                 elseif kind == TEMPORARY then
-                    tempLeft = leftX / 1000
+                    tempLeft = timeLeft / 1000
                 end
             end
         end
@@ -742,10 +742,10 @@ local function FvPick(choice, isImbue, classKey, wcat, low)
     end
 end
 
-local function FvNeeds(leftX, warnSec)
-    if not leftX then return true end
-    if warnSec and leftX < warnSec then return true end
-    local at = GetTime() + leftX - (warnSec or 0)
+local function FvNeeds(timeLeft, warnSec)
+    if not timeLeft then return true end
+    if warnSec and timeLeft < warnSec then return true end
+    local at = GetTime() + timeLeft - (warnSec or 0)
     local nextAt = REMIND._nextDurationRefreshTime
     if not nextAt or at < nextAt then REMIND._nextDurationRefreshTime = at end
     return false
@@ -760,7 +760,7 @@ local function FvWeaponEntry(
     spellId,
     itemId,
     hideNoItem,
-    leftX
+    timeLeft
 )
     if buffRec.spells and not spellId then return end
     if buffRec.items and not itemId and hideNoItem then return end
@@ -786,9 +786,9 @@ local function FvWeaponEntry(
             entry.mode = "texture"
         end
     end
-    if leftX then
-        entry.expireAt = GetTime() + leftX
-        entry.expireTotal = leftX
+    if timeLeft then
+        entry.expireAt = GetTime() + timeLeft
+        entry.expireTotal = timeLeft
     end
     entry.label = labelText
     entry.cat = "forever"
@@ -972,19 +972,19 @@ function REMIND.CollectForever(missing, inInstance, inPvP)
         and not PlayerHasAuraByID(entries)
         and not (auraLock and not REMIND.FvRanksReadable(entries))
     then
-        local ident
+        local spellID
         for index = 1, #entries do
             if Known(entries[index]) then
-                ident = entries[index]
+                spellID = entries[index]
                 break
             end
         end
-        if ident then
+        if spellID then
             if frameOrder.gatherClassTrack ~= false then
                 scanned = true
                 treasureUp, classUp = REMIND.FvTrackingState()
             end
-            if not classUp then REMIND.FvSpellEntry(missing, ident, "forever:gather") end
+            if not classUp then REMIND.FvSpellEntry(missing, spellID, "forever:gather") end
         end
     end
     -- Find Treasure (Dwarf racial): no aura there, so read from the same
@@ -1032,32 +1032,32 @@ function REMIND.CollectForever(missing, inInstance, inPvP)
     -- (forever.customClasses[id][CLASS] = false unticks one; unset: every class).
     local classOff, classKey = frameOrder.customClasses, GetPlayerClass()
     for index = 1, #custom do
-        local ident = custom[index]
-        local off = classOff and classOff[ident]
+        local spellID = custom[index]
+        local off = classOff and classOff[spellID]
         if not (off and off[classKey] == false) then
-            local label = SpellName(ident)
-            if not (coveredIDs and (coveredIDs[ident] or (label and coveredNames[label]))) then
-                local fam = REMIND.ForeverFamily(ident)
+            local label = SpellName(spellID)
+            if not (coveredIDs and (coveredIDs[spellID] or (label and coveredNames[label]))) then
+                local fam = REMIND.ForeverFamily(spellID)
                 if
                     not PlayerHasAuraByID(fam) and not (auraLock and fam and not REMIND.FvRanksReadable(fam))
                 then
-                    local deathKnight = keyList[ident]
+                    local deathKnight = keyList[spellID]
                     if not deathKnight then
-                        deathKnight = "forever:" .. ident
-                        keyList[ident] = deathKnight
+                        deathKnight = "forever:" .. spellID
+                        keyList[spellID] = deathKnight
                     end
                     local entry = AcquireEntry()
                     -- A spell the character knows (a rank in the spellbook)
                     -- casts on click; any other (a buff someone else casts) is
                     -- only shown.
                     if label and fam and REMIND._fvKnownFams[fam] then
-                        CastByName(entry, label, ident)
+                        CastByName(entry, label, spellID)
                     else
                         entry.mode = "texture"
-                        entry.spellID = ident
+                        entry.spellID = spellID
                     end
-                    entry.texture = Tex(ident)
-                    entry.label = ShortLabel(label or tostring(ident))
+                    entry.texture = Tex(spellID)
+                    entry.label = ShortLabel(label or tostring(spellID))
                     entry.cat = "forever"
                     entry.dismissKey = deathKnight
                     missing[#missing + 1] = entry
@@ -1086,8 +1086,8 @@ function REMIND.FvNames(fam)
     local nameList = cache[fam]
     if nameList then return nameList end
     nameList = {}
-    for _, ident in ipairs(fam.names) do
-        local num = SpellName(ident)
+    for _, name in ipairs(fam.names) do
+        local num = SpellName(name)
         if num then nameList[#nameList + 1] = num end
     end
     if nameList[1] then cache[fam] = nameList end
@@ -1138,10 +1138,10 @@ function REMIND.FvReadable(fam, restricted)
         memo = {}
         REMIND._fvReadMemo = memo
     end
-    local nowTime = GetTime()
-    if memo.t ~= nowTime then
+    local now = GetTime()
+    if memo.t ~= now then
         wipe(memo)
-        memo.t = nowTime
+        memo.t = now
     end
     local val = memo[fam]
     if val == nil then
@@ -1823,8 +1823,8 @@ function REMIND.FvSyncGroupWatch(fams, roster)
         for index = 1, num do
             local fam = fams[index]
             Watch.fams[index] = fam
-            for _, ident in ipairs(fam.ids) do
-                Watch.ids[ident] = true
+            for _, spellID in ipairs(fam.ids) do
+                Watch.ids[spellID] = true
             end
         end
     end
