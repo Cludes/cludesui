@@ -72,6 +72,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
             type = "toggle",
             text = "Pick Most Valuable Reward",
             disabled = function() return qaOff() or not QA.Get("turnIn") end,
+            disabledTooltip = function() return qaOff() and "Quest Automation" or "Auto Turn In" end,
             tooltip = "With Auto Turn In, a quest with a choice of rewards takes the one that sells for most instead of stopping. When off, you always pick. It still stops when an item's price is not known yet.",
             getValue = function() return QA.Get("pickValuable") end,
             setValue = function(val) QASet("pickValuable", val) end,
@@ -566,6 +567,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
                 text = text,
                 tooltip = tipText,
                 disabled = off,
+                disabledTooltip = off and (f == gx and "Group XP" or "XP per Hour") or nil,
                 getValue = function() return f.Get(key) end,
                 setValue = function(val) Set(f, key, val and true or false) end,
             }
@@ -579,6 +581,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
                 step = step,
                 isPercent = false,
                 disabled = off,
+                disabledTooltip = off and (f == gx and "Group XP" or "XP per Hour") or nil,
                 getValue = function() return f.Get(key) end,
                 setValue = function(val) Set(f, key, math.floor(val + 0.5)) end,
             }

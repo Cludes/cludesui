@@ -20,6 +20,7 @@ function _G._CUI_BuildForeverPvPPage(_, parent, yOffset)
             text = text,
             tooltip = tipText,
             disabled = off,
+            disabledTooltip = off and "Enemy Detection" or nil,
             getValue = function() return P.Get(key) end,
             setValue = function(val)
                 rowConf[key] = val and true or false
@@ -72,6 +73,7 @@ function _G._CUI_BuildForeverPvPPage(_, parent, yOffset)
         step = 30,
         isPercent = false,
         disabled = Off,
+        disabledTooltip = "Enemy Detection",
         tooltip = "Seconds an enemy stays on the Nearby list after you last saw them.",
         getValue = function() return P.Get("removeAfter") end,
         setValue = function(val) rowConf.removeAfter = math.floor(val + 0.5) end,
@@ -84,6 +86,7 @@ function _G._CUI_BuildForeverPvPPage(_, parent, yOffset)
         step = 1,
         isPercent = false,
         disabled = Off,
+        disabledTooltip = "Enemy Detection",
         getValue = function() return P.Get("rows") end,
         setValue = function(val) rowConf.rows = math.floor(val + 0.5) end,
     })
@@ -223,6 +226,7 @@ function _G._CUI_BuildForeverPvPPage(_, parent, yOffset)
             placeholder = "Booty Bay, Gadgetzan",
             tooltip = "Zones or subzones, separated by commas, where enemy detection pauses (a city you idle in, for example).",
             disabled = Off,
+            disabledTooltip = "Enemy Detection",
             getValue = function() return P.Get("offZones") end,
             setValue = function(text) rowConf.offZones = text or "" end,
         }
@@ -343,8 +347,20 @@ function _G._CUI_BuildForeverPvPAuras(parent, cursorY)
         if refresh then CUI:RefreshPage() end
     end
     local function Off() return not A.Get("enabled") end
+    -- The option each Needs(key) row hangs off, for its grayed-out tooltip.
+    local NEEDS = { timer = "Show Time Left", buffs = "Short Buffs", cc = "Crowd Control", debuffs = "Debuffs", focus = "Focus Panel" }
+    local needOf = {}
     local function Needs(key)
-        return function() return Off() or not A.Get(key) end
+        local fn = function() return Off() or not A.Get(key) end
+        needOf[fn] = key
+        return fn
+    end
+    -- What a grayed row needs: PvP Auras, else the option it hangs off.
+    local function NeedTip(off)
+        if not off then return nil end
+        local key = needOf[off]
+        if not key then return "PvP Auras" end
+        return function() return Off() and "PvP Auras" or NEEDS[key] end
     end
     local function Tog(key, text, tipText, off, refresh)
         return {
@@ -352,6 +368,7 @@ function _G._CUI_BuildForeverPvPAuras(parent, cursorY)
             text = text,
             tooltip = tipText,
             disabled = off,
+            disabledTooltip = NeedTip(off),
             getValue = function() return A.Get(key) == true end,
             setValue = function(val) Set(key, val and true or false, refresh) end,
         }
@@ -366,6 +383,7 @@ function _G._CUI_BuildForeverPvPAuras(parent, cursorY)
             step = step,
             isPercent = false,
             disabled = off,
+            disabledTooltip = NeedTip(off),
             getValue = function() return A.Get(key) end,
             setValue = function(val) Set(key, math.floor(val + 0.5)) end,
         }
@@ -522,6 +540,7 @@ function _G._CUI_BuildForeverPvPAuras(parent, cursorY)
             width = 90,
             tooltip = "Lights every crowd control spell below. Shift-click to dim them all, to light only the few you want.",
             disabled = Off,
+            disabledTooltip = "PvP Auras",
             onClick = function() SetAll(A.Spells.crowdControl, A.CC_PREFIX, not IsShiftKeyDown()) end,
         }
     )
@@ -536,6 +555,7 @@ function _G._CUI_BuildForeverPvPAuras(parent, cursorY)
         placeholder = "12294, 21551",
         tooltip = "More debuffs to show by spell ID, separated by spaces or commas (Wowhead has the ID).",
         disabled = Off,
+        disabledTooltip = "PvP Auras",
         getValue = function() return A.Get("debuffExtra") end,
         setValue = function(text) Set("debuffExtra", text or "") end,
     }, {
@@ -545,6 +565,7 @@ function _G._CUI_BuildForeverPvPAuras(parent, cursorY)
         width = 90,
         tooltip = "Lights every debuff below. Shift-click to dim them all.",
         disabled = Off,
+        disabledTooltip = "PvP Auras",
         onClick = function() SetAll(A.Spells.debuffs, A.DEBUFF_PREFIX, not IsShiftKeyDown()) end,
     })
     SpellGrid(A.Spells.debuffs, A.DEBUFF_PREFIX, Off)
