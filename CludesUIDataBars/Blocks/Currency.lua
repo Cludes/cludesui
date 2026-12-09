@@ -44,8 +44,8 @@ mod.BlockFactories.currency = function(blockCfg, slot, contentFrame, barCtx)
     local function Details()
         local id = Settings().currencyId
         if not (id and C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo) then return nil end
-        local skinData = C_CurrencyInfo.GetCurrencyInfo(id)
-        if skinData and skinData.discovered ~= false then return skinData end
+        local info = C_CurrencyInfo.GetCurrencyInfo(id)
+        if info and info.discovered ~= false then return info end
     end
 
     local hovered = false
@@ -65,7 +65,7 @@ mod.BlockFactories.currency = function(blockCfg, slot, contentFrame, barCtx)
 
     function inst:Refresh()
         local cfg = Settings()
-        local skinData = Details()
+        local info = Details()
         local barH = barCtx.GetThickness()
         local fontSize = max(9, floor(K.CONTENT_BASE * 0.4333 + 0.5))
         local text
@@ -73,16 +73,16 @@ mod.BlockFactories.currency = function(blockCfg, slot, contentFrame, barCtx)
             -- Bar text is set directly, not through the tooltip helpers that
             -- translate, so it is translated here.
             text = CUI.L(Loc["SELECT_CURRENCY"])
-        elseif skinData then
-            text = Number(skinData.quantity)
+        elseif info then
+            text = Number(info.quantity)
         else
             text = "-"
         end
 
         local iconSize = 0
-        if cfg.showIcon ~= false and skinData and skinData.iconFileID then
+        if cfg.showIcon ~= false and info and info.iconFileID then
             iconSize = fontSize + 2
-            iconTex:SetTexture(skinData.iconFileID)
+            iconTex:SetTexture(info.iconFileID)
             iconTex:SetTexCoord(TRIM, 1 - TRIM, TRIM, 1 - TRIM)
             iconTex:Show()
         else
@@ -148,24 +148,24 @@ mod.BlockFactories.currency = function(blockCfg, slot, contentFrame, barCtx)
             mod.Tip_Show()
             return
         end
-        local skinData = C_CurrencyInfo
+        local info = C_CurrencyInfo
             and C_CurrencyInfo.GetCurrencyInfo
             and C_CurrencyInfo.GetCurrencyInfo(cfg.currencyId)
-        if not skinData then return end
+        if not info then return end
         mod.Tip_Begin(button)
-        local q = skinData.quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[skinData.quality]
-        mod.Tip_AddLine(skinData.name or "?", q and q.r or 1, q and q.g or 1, q and q.b or 1)
+        local q = info.quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[info.quality]
+        mod.Tip_AddLine(info.name or "?", q and q.r or 1, q and q.g or 1, q and q.b or 1)
         -- Some descriptions run to paragraphs; the setting drops just the text.
-        if cfg.showDescription ~= false and skinData.description and skinData.description ~= "" then
+        if cfg.showDescription ~= false and info.description and info.description ~= "" then
             mod.Tip_AddLine(" ")
-            mod.Tip_AddWrappedLine(skinData.description, 280, 0.8, 0.8, 0.8)
+            mod.Tip_AddWrappedLine(info.description, 280, 0.8, 0.8, 0.8)
         end
         mod.Tip_AddLine(" ")
-        local total = Number(skinData.quantity)
-        local cap = skinData.maxQuantity
-        if cap and cap > 0 and skinData.useTotalEarnedForMaxQty then
+        local total = Number(info.quantity)
+        local cap = info.maxQuantity
+        if cap and cap > 0 and info.useTotalEarnedForMaxQty then
             -- A season cap (crests) limits what was EARNED, not what is held.
-            total = total .. " |cffaaaaaa(" .. Number(skinData.totalEarned) .. "/" .. Number(cap) .. ")|r"
+            total = total .. " |cffaaaaaa(" .. Number(info.totalEarned) .. "/" .. Number(cap) .. ")|r"
         elseif cap and cap > 0 then
             total = total .. " / " .. Number(cap)
         end

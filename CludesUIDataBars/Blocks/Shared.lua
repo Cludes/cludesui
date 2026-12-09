@@ -327,8 +327,8 @@ function mod.BlockIconDefault(bType, prefs)
         local gb = 0.35 + 0.65 * (t / 100)
         return 1, gb, gb
     end
-    local skinData = ICON_DEFAULTS[bType]
-    if skinData then return skinData[1], skinData[2], skinData[3] end
+    local rgb = ICON_DEFAULTS[bType]
+    if rgb then return rgb[1], rgb[2], rgb[3] end
     return 1, 1, 1
 end
 

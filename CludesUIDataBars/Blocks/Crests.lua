@@ -42,26 +42,26 @@ end
 local function Number(n) return BreakUpLargeNumbers and BreakUpLargeNumbers(n or 0) or tostring(n or 0) end
 
 -- What counts towards the season cap: earned (crests), else what is held.
-local function Earned(skinData)
-    if skinData.useTotalEarnedForMaxQty then return skinData.totalEarned or skinData.quantity or 0 end
-    return skinData.quantity or 0
+local function Earned(info)
+    if info.useTotalEarnedForMaxQty then return info.totalEarned or info.quantity or 0 end
+    return info.quantity or 0
 end
 
 -- The bar's figure: what can be spent, or the season's earned/cap (a
 -- different number once some are spent, hence "Season Progress", not "Cap").
-local function BarAmount(skinData, progress)
-    local cap = skinData.maxQuantity
-    if not progress or not cap or cap <= 0 then return Number(skinData.quantity or 0) end
-    return Number(Earned(skinData)) .. "/" .. Number(cap)
+local function BarAmount(info, progress)
+    local cap = info.maxQuantity
+    if not progress or not cap or cap <= 0 then return Number(info.quantity or 0) end
+    return Number(Earned(info)) .. "/" .. Number(cap)
 end
 
 -- The tooltip's figure: what is held, then the season's progress dimmed, so
 -- it never seems to contradict the bar.
-local function TipAmount(skinData)
-    local held = Number(skinData.quantity or 0)
-    local cap = skinData.maxQuantity
+local function TipAmount(info)
+    local held = Number(info.quantity or 0)
+    local cap = info.maxQuantity
     if not cap or cap <= 0 then return held end
-    return held .. " " .. DIM .. "(" .. Number(Earned(skinData)) .. "/" .. Number(cap) .. ")|r"
+    return held .. " " .. DIM .. "(" .. Number(Earned(info)) .. "/" .. Number(cap) .. ")|r"
 end
 
 mod.BlockFactories.crests = function(blockCfg, slot, contentFrame, barCtx)
@@ -100,15 +100,15 @@ mod.BlockFactories.crests = function(blockCfg, slot, contentFrame, barCtx)
         for i = first, last, step do
             local crest = K.CRESTS[i]
             if cfg[crest.key] ~= false then
-                local skinData = Info(crest.id)
-                if not skinData then
+                local info = Info(crest.id)
+                if not info then
                     parts[#parts + 1] = "-"
-                elseif not (cfg.hideEmpty == true and (skinData.quantity or 0) <= 0) then
-                    local part = BarAmount(skinData, cfg.showSeasonProgress == true)
-                    if cfg.showIcons ~= false and skinData.iconFileID then
+                elseif not (cfg.hideEmpty == true and (info.quantity or 0) <= 0) then
+                    local part = BarAmount(info, cfg.showSeasonProgress == true)
+                    if cfg.showIcons ~= false and info.iconFileID then
                         part = format(
                             "|T%s:%d:%d:0:0:64:64:5:59:5:59|t",
-                            skinData.iconFileID,
+                            info.iconFileID,
                             iconSize,
                             iconSize
                         ) .. part
@@ -180,11 +180,11 @@ mod.BlockFactories.crests = function(blockCfg, slot, contentFrame, barCtx)
         mod.Tip_AddLine(" ")
         -- All five, whatever the bar shows.
         for _, crest in ipairs(K.CRESTS) do
-            local skinData = Info(crest.id)
-            if skinData then
+            local info = Info(crest.id)
+            if info then
                 mod.Tip_AddDouble(
-                    skinData.name or "?",
-                    TipAmount(skinData),
+                    info.name or "?",
+                    TipAmount(info),
                     crest.r,
                     crest.g,
                     crest.b,

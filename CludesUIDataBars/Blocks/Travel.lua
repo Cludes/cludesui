@@ -104,8 +104,8 @@ local TRAVEL_EXTRAS = {
     1238686, -- Rootwalking (Haranir)
 }
 local TRAVEL_EXTRA_SET = {}
-for _, ident in ipairs(TRAVEL_EXTRAS) do
-    TRAVEL_EXTRA_SET[ident] = true
+for _, entryID in ipairs(TRAVEL_EXTRAS) do
+    TRAVEL_EXTRA_SET[entryID] = true
 end
 -- Entries that are not toys.
 local TRAVEL_EXTRA_KIND = {
@@ -125,38 +125,38 @@ local TRAVEL_EXTRA_SUPERSEDED_BY = { [18960] = 193753 }
 -- Engine-level cache: the underlying cooldown is shared game-wide.
 local primaryHearthId
 
-local function TravelIsUsable(ident)
-    if not ident then return false end
+local function TravelIsUsable(entryID)
+    if not entryID then return false end
     -- A race-restricted hearthstone toy counts only on the races that can use it.
-    if not CUI.CanUseHearthToy(ident) then return false end
-    if PlayerHasToy(ident) then return true end
-    if IsPlayerSpell(ident) then return true end
-    return (C_Item and C_Item.GetItemCount and C_Item.GetItemCount(ident) or 0) > 0
+    if not CUI.CanUseHearthToy(entryID) then return false end
+    if PlayerHasToy(entryID) then return true end
+    if IsPlayerSpell(entryID) then return true end
+    return (C_Item and C_Item.GetItemCount and C_Item.GetItemCount(entryID) or 0) > 0
 end
 
-local function TravelExtraKind(ident)
-    local sup = TRAVEL_EXTRA_SUPERSEDED_BY[ident]
+local function TravelExtraKind(entryID)
+    local sup = TRAVEL_EXTRA_SUPERSEDED_BY[entryID]
     if sup and IsPlayerSpell(sup) then return nil end
-    local kindName = TRAVEL_EXTRA_KIND[ident]
-    if kindName == "spell" then return IsPlayerSpell(ident) and kindName or nil end
+    local kindName = TRAVEL_EXTRA_KIND[entryID]
+    if kindName == "spell" then return IsPlayerSpell(entryID) and kindName or nil end
     if kindName == "item" then
-        return (C_Item and C_Item.GetItemCount and C_Item.GetItemCount(ident) or 0) > 0 and kindName or nil
+        return (C_Item and C_Item.GetItemCount and C_Item.GetItemCount(entryID) or 0) > 0 and kindName or nil
     end
-    return PlayerHasToy(ident) and "toy" or nil
+    return PlayerHasToy(entryID) and "toy" or nil
 end
 
 -- nil until the game has cached the name.
-local function TravelEntryName(ident)
-    if TRAVEL_EXTRA_SET[ident] and TravelExtraKind(ident) == "spell" then
-        local details = C_Spell.GetSpellInfo(ident)
+local function TravelEntryName(entryID)
+    if TRAVEL_EXTRA_SET[entryID] and TravelExtraKind(entryID) == "spell" then
+        local details = C_Spell.GetSpellInfo(entryID)
         return details and details.name
     end
     if C_ToyBox and C_ToyBox.GetToyInfo then
-        local _, tn = C_ToyBox.GetToyInfo(ident)
+        local _, tn = C_ToyBox.GetToyInfo(entryID)
         if tn then return tn end
     end
     if C_Item and C_Item.GetItemNameByID then
-        local num = C_Item.GetItemNameByID(ident)
+        local num = C_Item.GetItemNameByID(entryID)
         if num then return num end
     end
     return nil
@@ -166,24 +166,24 @@ end
 mod.TravelHearthstoneIDs = HEARTHSTONE_IDS
 mod.TravelIsUsable = TravelIsUsable
 mod.TravelExtraIDs = TRAVEL_EXTRAS
-mod.TravelExtraUsable = function(ident) return TravelExtraKind(ident) ~= nil end
+mod.TravelExtraUsable = function(entryID) return TravelExtraKind(entryID) ~= nil end
 mod.TravelEntryName = TravelEntryName
 
 -- Returns remaining, known. In restricted combat cooldown numbers are SECRET: comparing
 -- or dead-reckoning them throws (type() still says "number"), so those report 0, false and
 -- callers degrade -- tooltip "-" on gray rows, block tints as cooling, probe keeps ticking and self-corrects on a clean read.
-local function TravelGetRemainingCooldown(ident, isSpell)
+local function TravelGetRemainingCooldown(entryID, isSpell)
     local startTime, durationSecs
     if isSpell then
-        local details = C_Spell.GetSpellCooldown(ident)
+        local details = C_Spell.GetSpellCooldown(entryID)
         if details then
             startTime, durationSecs = details.startTime, details.duration
         end
     else
         if C_Item and C_Item.GetItemCooldown then
-            startTime, durationSecs = C_Item.GetItemCooldown(ident)
+            startTime, durationSecs = C_Item.GetItemCooldown(entryID)
         elseif C_Container and C_Container.GetItemCooldown then
-            startTime, durationSecs = C_Container.GetItemCooldown(ident)
+            startTime, durationSecs = C_Container.GetItemCooldown(entryID)
         end
     end
     if issecretvalue(startTime) or issecretvalue(durationSecs) then return 0, false end
@@ -341,10 +341,10 @@ local _hearthList = {}
 local _hearthListCount = 0
 local function TravelGetAvailableHearthstones()
     _hearthListCount = 0
-    for _, ident in ipairs(HEARTHSTONE_IDS) do
-        if TravelIsUsable(ident) then
+    for _, hearthID in ipairs(HEARTHSTONE_IDS) do
+        if TravelIsUsable(hearthID) then
             _hearthListCount = _hearthListCount + 1
-            _hearthList[_hearthListCount] = ident
+            _hearthList[_hearthListCount] = hearthID
         end
     end
     for index = _hearthListCount + 1, #_hearthList do
@@ -353,21 +353,21 @@ local function TravelGetAvailableHearthstones()
     return _hearthList
 end
 
-local function TravelBuildMacro(ident)
-    if PlayerHasToy(ident) then return "/use item:" .. ident end
-    if IsPlayerSpell(ident) then
-        local details = C_Spell.GetSpellInfo(ident)
+local function TravelBuildMacro(entryID)
+    if PlayerHasToy(entryID) then return "/use item:" .. entryID end
+    if IsPlayerSpell(entryID) then
+        local details = C_Spell.GetSpellInfo(entryID)
         if details and details.name then return "/cast " .. details.name end
     end
-    return "/use item:" .. ident
+    return "/use item:" .. entryID
 end
 
 local function TravelPickHearthstone(randomize)
     local entries = TravelGetAvailableHearthstones()
     if #entries == 0 then return nil end
     if randomize then return entries[mrandom(#entries)] end
-    for _, ident in ipairs(entries) do
-        if ident == 6948 then return ident end
+    for _, entryID in ipairs(entries) do
+        if entryID == 6948 then return entryID end
     end
     return entries[1]
 end
@@ -511,15 +511,15 @@ local function TravelAddAltRows(ar, ag, ab, onRemoved)
     table.sort(_altBuf, TravelAltSort)
     mod.Tip_AddLine(" ")
     mod.Tip_AddLine(Loc["OTHER_CHARACTERS"], ar, ag, ab)
-    local nowTime = time()
+    local now = time()
     for index = 1, num do
         local e = _altBuf[index]
         local classColor = e.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[e.class]
-        local cr, cg, callback = 1, 1, 1
+        local cr, cg, cb = 1, 1, 1
         if classColor then
-            cr, cg, callback = classColor.r, classColor.g, classColor.b
+            cr, cg, cb = classColor.r, classColor.g, classColor.b
         end
-        local rem = (e.readyAt or 0) - nowTime
+        local rem = (e.readyAt or 0) - now
         local cooldownText, rr, rg, rb = Loc["READY"], 0, 1, 0
         if rem > 0 then
             cooldownText = mod.FormatCooldown(rem) or Loc["READY"]
@@ -532,7 +532,7 @@ local function TravelAddAltRows(ar, ag, ab, onRemoved)
             local cfg = TravelHearthStore()
             if cfg then cfg[key] = nil end
             if onRemoved then onRemoved() end
-        end, cr, cg, callback, rr, rg, rb)
+        end, cr, cg, cb, rr, rg, rb)
     end
     return num
 end
@@ -582,9 +582,9 @@ local function TravelBarDestination(pick, tagHouses)
         return CUI.L(TravelHouseName(hgt))
     end
     if TRAVEL_EXTRA_SET[pick] and TravelExtraKind(pick) then
-        local skinData = TRAVEL_DESTINATIONS[pick]
-        local name = skinData
-            and ((skinData.global and _G[skinData.global]) or (skinData.key and CUI.L(Loc[skinData.key])))
+        local dest = TRAVEL_DESTINATIONS[pick]
+        local name = dest
+            and ((dest.global and _G[dest.global]) or (dest.key and CUI.L(Loc[dest.key])))
         if name then return name end
         if pick ~= 556 then return TravelEntryName(pick) end -- Astral Recall: the bind point
     end
@@ -698,8 +698,8 @@ end
 
 local function TravelResolveMythicId(idOrTable)
     if type(idOrTable) == "table" then
-        for _, ident in ipairs(idOrTable) do
-            if IsPlayerSpell(ident) then return ident end
+        for _, spellID in ipairs(idOrTable) do
+            if IsPlayerSpell(spellID) then return spellID end
         end
         return nil
     end
@@ -1034,8 +1034,8 @@ mod.BlockFactories.travel = function(blockCfg, slot, contentFrame, barCtx)
                     hearthBtn:SetAttribute("*macrotext" .. button, "")
                 else
                     hearthBtn:SetAttribute("*type" .. button, "macro")
-                    local ident = TravelResolveChoice(pick)
-                    hearthBtn:SetAttribute("*macrotext" .. button, ident and TravelBuildMacro(ident) or "")
+                    local entryID = TravelResolveChoice(pick)
+                    hearthBtn:SetAttribute("*macrotext" .. button, entryID and TravelBuildMacro(entryID) or "")
                 end
             end
         end

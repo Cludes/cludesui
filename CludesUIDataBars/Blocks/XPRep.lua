@@ -33,16 +33,16 @@ local function Number(n) return BreakUpLargeNumbers and BreakUpLargeNumbers(n) o
 local function Watched()
     local legacy = rawget(_G, "GetWatchedFactionInfo")
     if legacy then return legacy() end
-    local skinData = C_Reputation
+    local faction = C_Reputation
         and C_Reputation.GetWatchedFactionData
         and C_Reputation.GetWatchedFactionData()
-    if skinData then
-        return skinData.name,
-            skinData.reaction,
-            skinData.currentReactionThreshold,
-            skinData.nextReactionThreshold,
-            skinData.currentStanding,
-            skinData.factionID
+    if faction then
+        return faction.name,
+            faction.reaction,
+            faction.currentReactionThreshold,
+            faction.nextReactionThreshold,
+            faction.currentStanding,
+            faction.factionID
     end
 end
 

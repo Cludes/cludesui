@@ -76,9 +76,9 @@ local function MakeBlock(blockCfg, slot, contentFrame, barCtx, secondary)
                 local name, iconTex, rank, maxRank, _, _, line = GetProfessionInfo(index)
                 local row = rows[secondary and SECONDARY_ORDER[line] or i]
                 if row then
-                    local skinData = row.data
-                    skinData.idx, skinData.name, skinData.icon, skinData.id = index, name or "", iconTex, line
-                    skinData.rank, skinData.maxRank = rank or 0, maxRank or 0
+                    local info = row.data
+                    info.idx, info.name, info.icon, info.id = index, name or "", iconTex, line
+                    info.rank, info.maxRank = rank or 0, maxRank or 0
                 end
             end
         end
@@ -95,16 +95,16 @@ local function MakeBlock(blockCfg, slot, contentFrame, barCtx, secondary)
             barCtx.GetThickness(),
         }
         for _, row in ipairs(rows) do
-            local skinData = row.data
-            parts[#parts + 1] = skinData.idx
+            local info = row.data
+            parts[#parts + 1] = info.idx
                     and table.concat(
                         {
-                            skinData.idx,
-                            skinData.name,
-                            tostring(skinData.icon),
-                            skinData.id or 0,
-                            skinData.rank,
-                            skinData.maxRank,
+                            info.idx,
+                            info.name,
+                            tostring(info.icon),
+                            info.id or 0,
+                            info.rank,
+                            info.maxRank,
                         },
                         ":"
                     )
@@ -114,17 +114,17 @@ local function MakeBlock(blockCfg, slot, contentFrame, barCtx, secondary)
     end
     local drawn -- the fingerprint last drawn
 
-    local function OpenProfession(skinData)
-        if not skinData or not skinData.id or InCombatLockdown() then return end
+    local function OpenProfession(info)
+        if not info or not info.id or InCombatLockdown() then return end
         local open = C_TradeSkillUI
             and C_TradeSkillUI.GetBaseProfessionInfo
             and C_TradeSkillUI.GetBaseProfessionInfo()
         local frame = _G.ProfessionsFrame
         -- A second click on the open profession closes it.
-        if open and open.professionID == skinData.id and frame and frame:IsShown() then
+        if open and open.professionID == info.id and frame and frame:IsShown() then
             C_TradeSkillUI.CloseTradeSkill()
         else
-            C_TradeSkillUI.OpenTradeSkill(skinData.id)
+            C_TradeSkillUI.OpenTradeSkill(info.id)
         end
     end
 
@@ -135,10 +135,10 @@ local function MakeBlock(blockCfg, slot, contentFrame, barCtx, secondary)
         mod.Tip_AddLine(title, 1, 1, 1)
         mod.Tip_AddLine(" ")
         for _, row in ipairs(rows) do
-            local skinData = row.data
-            if skinData.idx and skinData.name then
-                local rank = CUI.COLOR_CODES.WHITE .. skinData.rank .. "|r / " .. skinData.maxRank
-                mod.Tip_AddDouble(skinData.name, rank, 1, 1, 1, 1, 1, 1)
+            local info = row.data
+            if info.idx and info.name then
+                local rank = CUI.COLOR_CODES.WHITE .. info.rank .. "|r / " .. info.maxRank
+                mod.Tip_AddDouble(info.name, rank, 1, 1, 1, 1, 1, 1)
             end
         end
         mod.Tip_AddLine(" ")
@@ -203,18 +203,18 @@ local function MakeBlock(blockCfg, slot, contentFrame, barCtx, secondary)
     end
 
     local function FillSkillBar(row)
-        local skinData = row.data
+        local info = row.data
         local red, green, blue = mod.GetAccent()
-        row.skill:SetMinMaxValues(1, skinData.maxRank)
-        row.skill:SetValue(skinData.rank)
+        row.skill:SetMinMaxValues(1, info.maxRank)
+        row.skill:SetValue(info.rank)
         row.skill:SetStatusBarColor(red, green, blue, 1)
         row.track:SetColorTexture(BAR_TRACK[1], BAR_TRACK[2], BAR_TRACK[3], BAR_TRACK[4])
     end
 
     -- Draws one profession into its row's button; hides the button if not learned.
     local function DrawRow(row)
-        local skinData, frame, iconTex, text, skill = row.data, row.frame, row.icon, row.text, row.skill
-        if not skinData.idx then
+        local info, frame, iconTex, text, skill = row.data, row.frame, row.icon, row.text, row.skill
+        if not info.idx then
             frame:Hide()
             return
         end
@@ -223,12 +223,12 @@ local function MakeBlock(blockCfg, slot, contentFrame, barCtx, secondary)
         local fontSize = max(9, floor(K.CONTENT_BASE * 0.4333 + 0.5))
         local iconSize = fontSize + 8
         local valuesOnly = cfg.textDisplay == "values"
-        local withBar = not valuesOnly and skinData.rank ~= skinData.maxRank
+        local withBar = not valuesOnly and info.rank ~= info.maxRank
         local withIcon = cfg.showIcon ~= false
 
         -- Ours, unless the setting asks for the game's (or we have none).
-        local ours = cfg.iconStyle ~= "wow" and OUR_ICONS[skinData.id]
-        iconTex:SetTexture(ours and (ART .. ours .. ".png") or skinData.icon)
+        local ours = cfg.iconStyle ~= "wow" and OUR_ICONS[info.id]
+        iconTex:SetTexture(ours and (ART .. ours .. ".png") or info.icon)
         if ours then
             iconTex:SetTexCoord(0, 1, 0, 1)
         else
@@ -246,7 +246,7 @@ local function MakeBlock(blockCfg, slot, contentFrame, barCtx, secondary)
         mod.SetFont(text, fontSize, barCtx.cfg)
         local red, green, blue = K.BlockColorOf(blockCfg)
         text:SetTextColor(red, green, blue, 1)
-        text:SetText(valuesOnly and (skinData.rank .. "/" .. skinData.maxRank) or (skinData.name or ""))
+        text:SetText(valuesOnly and (info.rank .. "/" .. info.maxRank) or (info.name or ""))
 
         if barCtx.IsVertical() then
             -- Icon, text and bar stacked, centered in the bar's width.

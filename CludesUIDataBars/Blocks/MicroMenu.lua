@@ -632,9 +632,9 @@ local function MMAddCharStats()
 
     -- Versatility: secret-value-safe (see block comment above).
     local success, dmg, rating = pcall(function()
-        local skinData = (GetCombatRatingBonus(CR_VERSATILITY_DAMAGE_DONE) or 0)
+        local vers = (GetCombatRatingBonus(CR_VERSATILITY_DAMAGE_DONE) or 0)
             + (GetVersatilityBonus(CR_VERSATILITY_DAMAGE_DONE) or 0)
-        return skinData, GetCombatRating(CR_VERSATILITY_DAMAGE_DONE) or 0
+        return vers, GetCombatRating(CR_VERSATILITY_DAMAGE_DONE) or 0
     end)
     if success then pctRating(STAT_VERSATILITY or "Versatility", dmg, rating) end
 end
@@ -710,7 +710,7 @@ local function MMBuildSocialTip()
             if acc.isAFK or ga.isGameAFK then iconTex = FRIENDS_TEXTURE_AFK end
             if acc.isDND or ga.isGameBusy then iconTex = FRIENDS_TEXTURE_DND end
             -- Left text carries NO |c codes so hover recolor (Tip_Show) shows; its blue rides the left-color args. Right column keeps its codes.
-            local leftX = format("|T%s:16|t %s", iconTex, acc.accountName or "?")
+            local label = format("|T%s:16|t %s", iconTex, acc.accountName or "?")
             -- A cross-faction BNet friend's characterName can be secret; format("%s", ...)
             -- rejects it outright, so display text uses a nil'd-out copy. The real
             -- charName below is kept whole for BuildFullName (invite/whisper). The
@@ -739,7 +739,7 @@ local function MMBuildSocialTip()
             local sameFaction = (not secretFaction) and ((not faction) or (faction == playerFaction))
             -- Fix "Name-Realm-Realm" to "Name-Realm"
             local inviteName = CUI.BuildFullName(charName, realmName)
-            mod.Tip_AddClickable(leftX, right, function(mouseButton)
+            mod.Tip_AddClickable(label, right, function(mouseButton)
                 if mouseButton == "LeftButton" then
                     if IsShiftKeyDown() and sameFaction and inviteName then
                         C_PartyInfo.InviteUnit(inviteName)
@@ -767,15 +767,15 @@ local function MMBuildSocialTip()
                 if fi.dnd then iconTex = FRIENDS_TEXTURE_DND end
                 -- No |c codes on the left (hover recolor needs a plain string); the class
                 -- color rides the left-color args (white when the class is unknown).
-                local leftX = format("|T%s:16|t %s  %s", iconTex, fi.name or "?", fi.level or "")
-                local cr, cg, callback = 1, 1, 1
+                local label = format("|T%s:16|t %s  %s", iconTex, fi.name or "?", fi.level or "")
+                local cr, cg, cb = 1, 1, 1
                 local token = CUI.ClassTokenFromLocalized(fi.className)
                 if token then
                     local classColor = CUI.GetClassColor(token)
-                    cr, cg, callback = classColor.r, classColor.g, classColor.b
+                    cr, cg, cb = classColor.r, classColor.g, classColor.b
                 end
                 local fname = fi.name
-                mod.Tip_AddClickable(leftX, fi.area or "", function(mouseButton)
+                mod.Tip_AddClickable(label, fi.area or "", function(mouseButton)
                     local num = fname
                     if not num then return end
                     if not num:find("%-") then num = num .. "-" .. GetRealmName():gsub("%s+", "") end
@@ -784,7 +784,7 @@ local function MMBuildSocialTip()
                     elseif mouseButton == "LeftButton" and IsShiftKeyDown() then
                         C_PartyInfo.InviteUnit(num)
                     end
-                end, cr, cg, callback, 0.8, 0.8, 0.8)
+                end, cr, cg, cb, 0.8, 0.8, 0.8)
                 isShown = isShown + 1
             end
         end
@@ -811,9 +811,9 @@ local function MMBuildGuildTip(cfg)
         return
     end
 
-    local nowTime = GetTime()
-    if not InCombatLockdown() and (nowTime - mmLastTipRoster) >= 10 then
-        mmLastTipRoster = nowTime
+    local now = GetTime()
+    if not InCombatLockdown() and (now - mmLastTipRoster) >= 10 then
+        mmLastTipRoster = now
         C_GuildInfo.GuildRoster()
     end
 
@@ -850,11 +850,11 @@ local function MMBuildGuildTip(cfg)
             local st = (status == 1 and DEFAULT_AFK_MESSAGE) or (status == 2 and DEFAULT_DND_MESSAGE) or ""
             local cn = name and name:match("[^-]+") or "?"
             -- Left plain (no |c): the class color rides the left-color args so the hover recolor to accent shows, like the M+ teleport rows.
-            local leftX = format("%s  %s %s", level or "", cn, st)
+            local label = format("%s  %s %s", level or "", cn, st)
             -- Own color codes: the note keeps its color under the hover accent.
-            if noteFmt and note and note ~= "" then leftX = leftX .. format(noteFmt, note) end
+            if noteFmt and note and note ~= "" then label = label .. format(noteFmt, note) end
             local fname = name
-            mod.Tip_AddClickable(leftX, zone or "", function(mouseButton)
+            mod.Tip_AddClickable(label, zone or "", function(mouseButton)
                 if not fname then return end
                 if mouseButton == "LeftButton" then
                     if IsShiftKeyDown() then
@@ -1273,9 +1273,9 @@ mod.BlockFactories.micromenu = function(blockCfg, slot, contentFrame, barCtx)
             return
         end
         -- Throttled: GuildRoster() itself fires GUILD_ROSTER_UPDATE, which re-enters this function; unthrottled that is a request loop.
-        local nowTime = GetTime()
-        if not InCombatLockdown() and (nowTime - lastRosterRequest) >= 15 then
-            lastRosterRequest = nowTime
+        local now = GetTime()
+        if not InCombatLockdown() and (now - lastRosterRequest) >= 15 then
+            lastRosterRequest = now
             C_GuildInfo.GuildRoster()
         end
         SetCounterText("guild", OnlineCount("guild"))

@@ -126,8 +126,8 @@ mod.BlockFactories.spec = function(blockCfg, slot, contentFrame, barCtx)
         specCache = {}
         numSpecs = GetNumSpecializations() or 0
         for index = 1, numSpecs do
-            local ident, name, _, iconTex, role = C_SpecializationInfo.GetSpecializationInfo(index)
-            if ident then specCache[index] = { id = ident, name = name, icon = iconTex, role = role } end
+            local specID, name, _, iconTex, role = C_SpecializationInfo.GetSpecializationInfo(index)
+            if specID then specCache[index] = { id = specID, name = name, icon = iconTex, role = role } end
         end
     end
 
@@ -160,18 +160,18 @@ mod.BlockFactories.spec = function(blockCfg, slot, contentFrame, barCtx)
     end
 
     local function GetBarDisplayText()
-        local skinData = D()
-        local textValue
-        if skinData.showLoadout ~= false then textValue = GetCurrentLoadoutName() end
-        if not textValue then
+        local cfg = D()
+        local text
+        if cfg.showLoadout ~= false then text = GetCurrentLoadoutName() end
+        if not text then
             if currentSpecIdx and specCache[currentSpecIdx] then
-                textValue = specCache[currentSpecIdx].name
+                text = specCache[currentSpecIdx].name
             end
         end
-        if not textValue then textValue = "" end
+        if not text then text = "" end
         -- Opt-in only (default off): never force-capitalize.
-        if skinData.useUppercase == true then return textValue:upper() end
-        return textValue
+        if cfg.useUppercase == true then return text:upper() end
+        return text
     end
 
     local specButton = CreateFrame("Button", nil, contentFrame)
@@ -189,7 +189,7 @@ mod.BlockFactories.spec = function(blockCfg, slot, contentFrame, barCtx)
     -- Generic popup builder (shared across the three popups of THIS instance)
     local function BuildPopup(
         pool,
-        hostFrame,
+        parent,
         title,
         entries,
         onClickEntry,
@@ -201,7 +201,7 @@ mod.BlockFactories.spec = function(blockCfg, slot, contentFrame, barCtx)
         pool:ReleaseAll()
         local dialog = pool._popup
         if not dialog then
-            dialog = mod.CreatePopupFrame(hostFrame)
+            dialog = mod.CreatePopupFrame(parent)
             pool._popup = dialog
         end
         dialog._wbNoCatcher = noCatcher and true or nil
@@ -374,17 +374,17 @@ mod.BlockFactories.spec = function(blockCfg, slot, contentFrame, barCtx)
         dialog:ClearAllPoints()
         if barCtx.IsVertical() then
             -- Bar on the right half of the screen: popup opens to the left.
-            local cx = hostFrame:GetCenter()
+            local cx = parent:GetCenter()
             if cx and cx > UIParent:GetWidth() / 2 then
-                dialog:SetPoint("RIGHT", hostFrame, "LEFT", -4, 0)
+                dialog:SetPoint("RIGHT", parent, "LEFT", -4, 0)
             else
-                dialog:SetPoint("LEFT", hostFrame, "RIGHT", 4, 0)
+                dialog:SetPoint("LEFT", parent, "RIGHT", 4, 0)
             end
         else
             if barCtx.IsBarAtTop() then
-                dialog:SetPoint("TOP", hostFrame, "BOTTOM", 0, -4)
+                dialog:SetPoint("TOP", parent, "BOTTOM", 0, -4)
             else
-                dialog:SetPoint("BOTTOM", hostFrame, "TOP", 0, 4)
+                dialog:SetPoint("BOTTOM", parent, "TOP", 0, 4)
             end
         end
         dialog:SetClampedToScreen(true)
@@ -538,11 +538,11 @@ mod.BlockFactories.spec = function(blockCfg, slot, contentFrame, barCtx)
         -- never go live in combat) and dismisses via the hover watcher.
         local inCombat = InCombatLockdown()
         BuildPopup(lootPool, specButton, Loc["CHANGE_LOOT_SPEC"], entries, function(e)
-            local ident = 0
+            local specID = 0
             if e.specIndex > 0 then
-                ident = select(1, C_SpecializationInfo.GetSpecializationInfo(e.specIndex)) or 0
+                specID = select(1, C_SpecializationInfo.GetSpecializationInfo(e.specIndex)) or 0
             end
-            SetLootSpecialization(ident)
+            SetLootSpecialization(specID)
         end, inCombat, nil, true)
         if inCombat and hoverWatch then
             hoverWatch._watchPool = lootPool
@@ -611,16 +611,16 @@ mod.BlockFactories.spec = function(blockCfg, slot, contentFrame, barCtx)
     -- Everything the block shows, as one string: equal = nothing to redraw.
     local drawn
     local function Fingerprint()
-        local skinData = D()
+        local cfg = D()
         local current = currentSpecIdx and specCache[currentSpecIdx]
         return table.concat({
             GetBarDisplayText(),
             tostring(GetLootSpecName()),
             tostring(currentSpecIdx),
             tostring(current and current.icon),
-            tostring(skinData.showIcon),
-            tostring(skinData.iconStyle),
-            tostring(skinData.useUppercase),
+            tostring(cfg.showIcon),
+            tostring(cfg.iconStyle),
+            tostring(cfg.useUppercase),
         }, "|")
     end
 
@@ -642,7 +642,7 @@ mod.BlockFactories.spec = function(blockCfg, slot, contentFrame, barCtx)
         -- No combat gate: only our own insecure frames (text, textures, sizes),
         -- and an in-combat loot spec change must repaint at once.
         ReadCurrentSpec()
-        local skinData = D()
+        local cfg = D()
         local barCfg = BC()
         local barH = barCtx.GetThickness()
         local fontSize = max(9, floor(CONTENT_BASE * 0.4333 + 0.5))
@@ -681,7 +681,7 @@ mod.BlockFactories.spec = function(blockCfg, slot, contentFrame, barCtx)
             activeSpecName = specCache[currentSpecIdx].name
         end
         if lootName and lootName ~= activeSpecName then
-            if skinData.useUppercase ~= false then
+            if cfg.useUppercase ~= false then
                 infoText:SetText("(" .. lootName:upper() .. ")")
             else
                 infoText:SetText("(" .. lootName .. ")")
@@ -693,7 +693,7 @@ mod.BlockFactories.spec = function(blockCfg, slot, contentFrame, barCtx)
         end
 
         -- Show Icon (default ON): hidden drops the icon width and gap entirely.
-        local showIcon = skinData.showIcon ~= false
+        local showIcon = cfg.showIcon ~= false
         if showIcon then
             specIcon:Show()
         else
