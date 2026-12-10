@@ -41,14 +41,48 @@ local function Mine()
     return entry
 end
 
--- After a cast: a long cooldown is remembered with its ready time (clock time).
-local function Note(spellID)
+-- A spell's ready time (clock time) when it is on a long cooldown, else nil.
+local function ReadyAt(spellID)
     local cd = C_Spell.GetSpellCooldown(spellID)
     local start, duration = cd and Plain(cd.startTime), cd and Plain(cd.duration)
-    if not (start and duration and duration > LONG) then return end
+    if not (start and duration and duration > LONG) then return nil end
+    return time() + (start + duration - GetTime())
+end
+
+-- After a cast: a long cooldown is remembered with its ready time. Spells
+-- that share it (every transmute shares one) are dropped, so an older
+-- transmute is not listed as ready while the new one runs.
+local function Note(spellID)
+    local readyAt = ReadyAt(spellID)
+    if not readyAt then return end
     local mine = Mine()
     if not mine then return end
-    mine.spells[spellID] = { name = C_Spell.GetSpellName(spellID) or ("#" .. spellID), readyAt = time() + (start + duration - GetTime()) }
+    local shared = {}
+    for otherID in pairs(mine.spells) do
+        local otherReady = otherID ~= spellID and ReadyAt(otherID)
+        if otherReady and math.abs(otherReady - readyAt) < 5 then shared[#shared + 1] = otherID end
+    end
+    for _, otherID in ipairs(shared) do
+        mine.spells[otherID] = nil
+    end
+    mine.spells[spellID] = { name = C_Spell.GetSpellName(spellID) or ("#" .. spellID), readyAt = readyAt }
+end
+
+-- At login: this character's remembered cooldowns re-read from the game, so a
+-- stored time that is off (a shared cooldown used by another spell, a
+-- server reset) is corrected before anything is said.
+local function Refresh()
+    local mine = Mine()
+    if not mine then return end
+    local ids = {}
+    for spellID in pairs(mine.spells) do
+        ids[#ids + 1] = spellID
+    end
+    for _, spellID in ipairs(ids) do
+        local spell = mine.spells[spellID]
+        local readyAt = spell and ReadyAt(spellID)
+        if readyAt then spell.readyAt = readyAt end
+    end
 end
 
 local function Left(seconds)
@@ -80,6 +114,7 @@ local function All(now)
 end
 
 local function Show()
+    Refresh()
     local list = All()
     if #list == 0 then
         CUI.Print("|cff4cc9f0" .. CUI.L("Profession Cooldowns:") .. "|r " .. CUI.L("None yet. They are picked up when you use them (a transmute, Mooncloth and the like)."))
@@ -140,7 +175,10 @@ events:SetScript("OnEvent", function(_, event, unit, _, spellID)
     -- PLAYER_ENTERING_WORLD: once a session.
     if not reminded then
         reminded = true
-        if Get("remindAtLogin") then C_Timer.After(5, Remind) end
+        C_Timer.After(5, function()
+            Refresh()
+            if Get("remindAtLogin") then Remind() end
+        end)
     end
 end)
 
@@ -156,6 +194,6 @@ local function Apply()
     ticker = C_Timer.NewTicker(60, CheckReady)
 end
 
-CUI._ProfessionCooldowns = { Get = Get, Cfg = Cfg, Apply = Apply, Show = Show, All = All, Note = Note, Remind = Remind, CheckReady = CheckReady }
+CUI._ProfessionCooldowns = { Get = Get, Cfg = Cfg, Apply = Apply, Show = Show, All = All, Note = Note, Refresh = Refresh, Remind = Remind, CheckReady = CheckReady }
 
 F.Start(Apply)
