@@ -28,9 +28,18 @@ function _G._CUI_BuildForeverDungeonsPage(_, parent, yOffset)
             text = "Dungeon Journal",
             buttonText = "Open",
             width = 90,
-            tooltip = "Every dungeon and raid: bosses in kill order, their loot and drop chances, a tip per boss, and the quests. Alt+Shift-click an item to add it to your BiS list. Slash command: /cjournal.",
+            tooltip = "Every dungeon and raid: bosses in kill order, their loot and drop chances, a tip per boss, and the quests. It opens on the dungeon you are in. Alt+Shift-click an item to add it to your BiS list. Slash command: /cjournal.",
             onClick = function() CUI._Journal.Show() end,
-        }, { type = "label", text = "Opens on the dungeon you are in." })
+        }, CUI._Journal.MapKey and {
+            type = "toggle",
+            text = "Open With the Map Key",
+            tooltip = "Inside a dungeon, your world map key (M) opens the Journal on that dungeon: its map with every boss marked. Everywhere else it opens the world map as usual. The key switches over out of combat.",
+            getValue = function() return CUI._Journal.MapKey.Get("enabled") end,
+            setValue = function(val)
+                CUI._Journal.MapKey.Cfg().enabled = val and true or false
+                CUI._Journal.MapKey.Apply()
+            end,
+        } or { type = "label", text = "Opens on the dungeon you are in." })
         cursorY = cursorY - height
         local DQ = CUI._DungeonQuests
         if DQ then

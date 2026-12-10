@@ -17,8 +17,10 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --                       and the entrance.
 --  The data (bosses, loot, chances, tips, quests) is in JournalData.lua;
 --  this file is the window around it.
+--    The map key        inside a dungeon with a map, your world map key opens
+--                       the Journal on it (Map Key, below; on by default).
 -------------------------------------------------------------------------------
-local _, module = ...
+local THIS_ADDON, module = ...
 
 local J = { dungeons = {}, byKey = {} }
 module.Journal = J
@@ -729,3 +731,94 @@ CUI._Journal = {
 
 SLASH_CUIJOURNAL1 = "/cjournal"
 SlashCmdList.CUIJOURNAL = function() module.ShowJournal() end
+
+-------------------------------------------------------------------------------
+--  Map Key (on by default): inside a dungeon the Journal has a map for, your
+--  world map key (M) opens the Journal on that dungeon, its map with every
+--  boss marked, and closes it again; everywhere else the key opens the world
+--  map as usual (the game has no dungeon maps of its own). Bindings change
+--  only out of combat, so the switch waits for combat to end.
+-------------------------------------------------------------------------------
+local MK = module.Feature("journalMapKey", { enabled = true })
+local KEY_BUTTON = "CludesUIJournalMapKey"
+local keyButton, keyBound = nil, false
+local keyEvents = CreateFrame("Frame")
+
+-- The Journal dungeon you are in, when the Journal has its map.
+local function InsideWithMap()
+    local inside, kind = IsInInstance()
+    if not (inside and (kind == "party" or kind == "raid")) then return nil end
+    local name, _, _, _, _, _, _, id = GetInstanceInfo()
+    for _, dungeon in ipairs(J.dungeons) do
+        if dungeon.instance == id or dungeon.name == name then
+            return (J.Maps and J.Maps[dungeon.key]) and dungeon or nil
+        end
+    end
+end
+
+local function UpdateKey()
+    local want = (MK.Enabled() and InsideWithMap() ~= nil) or false
+    if want == keyBound then
+        keyEvents:UnregisterEvent("PLAYER_REGEN_ENABLED")
+        return
+    end
+    if InCombatLockdown() then
+        keyEvents:RegisterEvent("PLAYER_REGEN_ENABLED")
+        return
+    end
+    keyEvents:UnregisterEvent("PLAYER_REGEN_ENABLED")
+    if not keyButton then
+        keyButton = CreateFrame("Button", KEY_BUTTON, UIParent)
+        keyButton:SetScript("OnClick", function()
+            if win and win:IsShown() then
+                win:Hide()
+                return
+            end
+            local dungeon = InsideWithMap()
+            if dungeon then
+                Show(dungeon)
+            elseif ToggleWorldMap then
+                ToggleWorldMap()
+            end
+        end)
+    end
+    ClearOverrideBindings(keyButton)
+    if want then
+        for _, key in ipairs({ GetBindingKey("TOGGLEWORLDMAP") }) do
+            SetOverrideBindingClick(keyButton, false, key, KEY_BUTTON)
+        end
+    end
+    keyBound = want
+end
+keyEvents:SetScript("OnEvent", UpdateKey)
+
+-- Should the game ever refuse the key swap, the Map Key turns itself off
+-- and says so once.
+local keyBlockWatch = CreateFrame("Frame")
+keyBlockWatch:SetScript("OnEvent", function(_, _, addon, func)
+    if addon ~= THIS_ADDON or type(func) ~= "string" or not func:find("OverrideBinding", 1, true) then return end
+    MK.Cfg().enabled = false
+    keyBlockWatch:UnregisterAllEvents()
+    CUI.Print("|cff4cc9f0" .. CUI.L("Dungeon Journal:") .. "|r " .. CUI.L("The game did not let the world map key open the Journal in dungeons, so that has been turned off."))
+end)
+
+local function ApplyMapKey()
+    keyEvents:UnregisterAllEvents()
+    keyBlockWatch:UnregisterAllEvents()
+    if MK.Enabled() then
+        keyEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
+        keyEvents:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+        keyBlockWatch:RegisterEvent("ADDON_ACTION_BLOCKED")
+        keyBlockWatch:RegisterEvent("ADDON_ACTION_FORBIDDEN")
+    end
+    UpdateKey()
+end
+
+CUI._Journal.MapKey = {
+    Get = MK.Get,
+    Cfg = MK.Cfg,
+    Apply = ApplyMapKey,
+    Bound = function() return keyBound end,
+}
+
+MK.Start(ApplyMapKey)
