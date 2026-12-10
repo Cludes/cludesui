@@ -3,10 +3,11 @@ local CUI = CludesUI
 if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 --  CludesUIForeverEssentials_RestWarning.lua  (WoW Forever only)
---  Logout Rest Warning: starting to log out away from an inn or a city, while
---  still leveling, says so on screen and in chat during the countdown:
---  rested XP builds four times slower out here, so there is time to cancel
---  and walk to an inn.
+--  Logout Rest Warning: starting to log out or exit the game away from an
+--  inn or a city, while still leveling, says so on screen and in chat during
+--  the countdown: rested XP builds four times slower out here, so there is
+--  time to cancel and walk to an inn. Nothing is said when your rested XP is
+--  already full, since resting would add nothing.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -23,8 +24,9 @@ end
 -- The on-screen line sits just above the logout countdown window (the game's
 -- error text would land behind it) and goes when that window does.
 local banner, watcher
+local popupName = "CAMP" -- "QUIT" while exiting the game
 local function CampPopup()
-    return StaticPopup_FindVisible and StaticPopup_FindVisible("CAMP") or nil
+    return StaticPopup_FindVisible and StaticPopup_FindVisible(popupName) or nil
 end
 
 local function ShowBanner(text)
@@ -60,8 +62,11 @@ local function ShowBanner(text)
     end)
 end
 
-local function Check()
+local function Check(_, event)
     if not Enabled() or IsResting() or not Leveling() then return false end
+    local RF = CUI._RestedFull
+    if RF and RF.IsFull and RF.IsFull() then return false end
+    popupName = event == "PLAYER_QUITING" and "QUIT" or "CAMP"
     local text = CUI.L("You are not at an inn or in a city. You will earn less rested XP while logged out here.")
     CUI.Print("|cff4cc9f0" .. CUI.L("Rested XP:") .. "|r " .. text)
     ShowBanner(text)
@@ -73,7 +78,10 @@ events:SetScript("OnEvent", Check)
 
 local function Apply()
     events:UnregisterAllEvents()
-    if Enabled() then events:RegisterEvent("PLAYER_CAMPING") end
+    if Enabled() then
+        events:RegisterEvent("PLAYER_CAMPING")
+        events:RegisterEvent("PLAYER_QUITING") -- the game's own spelling
+    end
 end
 
 CUI._RestWarning = { Get = Get, Cfg = Cfg, Apply = Apply, Check = Check }

@@ -52,6 +52,6 @@ local function Apply()
     Check()
 end
 
-CUI._RestedFull = { Get = Get, Cfg = Cfg, Apply = Apply }
+CUI._RestedFull = { Get = Get, Cfg = Cfg, Apply = Apply, IsFull = IsFull }
 
 F.Start(Apply)

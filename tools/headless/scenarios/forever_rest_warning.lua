@@ -14,12 +14,12 @@ UnitLevel = function() return level end
 GetMaxLevelForPlayerExpansion = function() return 60 end
 local popup = CreateFrame("Frame", nil, UIParent)
 popup:Show()
-StaticPopup_FindVisible = function(which) return which == "CAMP" and popup or nil end
+StaticPopup_FindVisible = function(which) return (which == "CAMP" or which == "QUIT") and popup or nil end
 local said = {}
 local oldPrint = CUI.Print
 CUI.Print = function(t) said[#said + 1] = (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
-local function Camp(label)
-    HARNESS_FIRE_EVENT("PLAYER_CAMPING")
+local function Camp(label, event)
+    HARNESS_FIRE_EVENT(event or "PLAYER_CAMPING")
     local b = _G.CludesUIRestWarning
     local where = ""
     if b and b:IsShown() then
@@ -33,6 +33,16 @@ end
 CludesUIDB.restWarning = nil
 RW.Apply()
 Camp("level 30 in the open")
+-- Exiting the game warns the same way; with rested XP full (a level and a
+-- half), neither says anything.
+UnitXPMax = function() return 1000 end
+local rested = 0
+GetXPExhaustion = function() return rested end
+Camp("exit game in the open", "PLAYER_QUITING")
+rested = 1500
+Camp("logout with rested full")
+Camp("exit game with rested full", "PLAYER_QUITING")
+rested = 0
 resting = true
 Camp("level 30 at an inn")
 resting, level = false, 60

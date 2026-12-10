@@ -760,7 +760,7 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
         _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Logout Rest Warning",
-            tooltip = "Starting to log out away from an inn or a city, while still leveling, warns you during the countdown: rested XP builds four times slower out there, so you can cancel and walk to an inn.",
+            tooltip = "Starting to log out or exit the game away from an inn or a city, while still leveling, warns you during the countdown: rested XP builds four times slower out there, so you can cancel and walk to an inn. Silent once your rested XP is full.",
             getValue = function() return RW.Get("enabled") end,
             setValue = function(val)
                 RW.Cfg().enabled = val and true or false
