@@ -40,14 +40,30 @@ local function Way(bearing, facing)
     return CUI.L("behind")
 end
 
+-- Your spot and your corpse's, in world yards. A corpse across a zone border
+-- is not on your zone's map, so the parent maps are tried (up to the
+-- continent, where both show); world positions agree across them.
+local function Spots(map)
+    for _ = 1, 4 do
+        local corpse = C_DeathInfo.GetCorpseMapPosition(map)
+        if corpse then
+            return WorldSpot(map, C_Map.GetPlayerMapPosition(map, "player")), WorldSpot(map, corpse)
+        end
+        local info = C_Map.GetMapInfo(map)
+        local parent = info and info.parentMapID
+        if not parent or parent == 0 or Secret(parent) then return nil end
+        map = parent
+    end
+    return nil
+end
+
 -- "Corpse: 85 yards, ahead to the left", or nil when it cannot be told.
 local function Line()
     if IsInInstance() then return nil end
     local map = C_Map.GetBestMapForUnit("player")
     if not map or Secret(map) then return nil end
-    local corpse = C_DeathInfo and C_DeathInfo.GetCorpseMapPosition and C_DeathInfo.GetCorpseMapPosition(map)
-    local me = C_Map.GetPlayerMapPosition(map, "player")
-    local a, b = WorldSpot(map, me), WorldSpot(map, corpse)
+    if not (C_DeathInfo and C_DeathInfo.GetCorpseMapPosition) then return nil end
+    local a, b = Spots(map)
     if not (a and b) then return nil end
     local north, west = b.x - a.x, b.y - a.y
     local yards = math.floor(math.sqrt(north * north + west * west) + 0.5)

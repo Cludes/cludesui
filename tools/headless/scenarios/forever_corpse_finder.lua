@@ -34,3 +34,12 @@ OUT:write("== on screen: " .. tostring(f and f:IsShown() and f.text:GetText()) .
 ghost = false
 for _ = 1, 3 do HARNESS_ADVANCE(0.25) end
 OUT:write("== alive again, shown: " .. tostring(f and f:IsShown()) .. "\n")
+-- Across a zone border: the corpse is not on your zone's map (1429), only on
+-- its parent, the continent (1415), where it is 60 yards north as before.
+ghost = true
+facing = 0
+C_DeathInfo.GetCorpseMapPosition = function(map) return map == 1415 and { x = 0.5, y = 0.5 } or nil end
+C_Map.GetMapInfo = function(map) return map == 1429 and { parentMapID = 1415 } or { parentMapID = 0 } end
+OUT:write("== corpse in the next zone: " .. tostring(CF.Line()) .. "\n")
+C_DeathInfo.GetCorpseMapPosition = function() return nil end
+OUT:write("== corpse on no map: " .. tostring(CF.Line()) .. "\n")
