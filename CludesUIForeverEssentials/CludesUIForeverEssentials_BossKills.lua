@@ -5,7 +5,7 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  CludesUIForeverEssentials_BossKills.lua  (WoW Forever only)
 --  Boss Kill History: each Dungeon Journal boss this character has killed,
 --  how many times, when, how long each fight took and who was with you. The
---  Journal and the Dungeon Map show it under each boss; a fight faster than
+--  Journal shows it under each boss; a fight faster than
 --  your best says so in chat. Kept per character, the last ten kills of each
 --  boss (the count and best time cover every kill).
 --    CludesUIDB.bossKills.chars[name-realm][encounterID] =

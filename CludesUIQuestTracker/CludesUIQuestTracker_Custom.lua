@@ -953,6 +953,13 @@ local function Draw()
         return
     end
     stale = false
+    -- The Dungeon Quests button: only inside a dungeon with quests for you.
+    local DQ, dungeonHasQuests = CUI._DungeonQuests, false
+    if DQ and DQ.Current then
+        local _, hasQuests = DQ.Current()
+        dungeonHasQuests = hasQuests == true
+    end
+    headerFrame.dungeon:SetShown(dungeonHasQuests)
     HideOverlay()
     widget:SetMouseMotionEnabled(HoverWanted() and true or false)
     if not TrackerCfg("customFlashUpdates") then wipe(prevObj) end
@@ -1449,6 +1456,7 @@ local function PaintBackground()
     local hr, hg, hb = TrackerNS.GetHeaderRGB()
     headerFrame.text:SetTextColor(hr, hg, hb)
     headerFrame.toggle:SetTextColor(hr, hg, hb)
+    headerFrame.dungeon.text:SetTextColor(hr, hg, hb)
 end
 
 local function RestyleFonts()
@@ -1458,6 +1466,9 @@ local function RestyleFonts()
     StyleText(headerFrame.text, px)
     StyleText(headerFrame.toggle, px)
     StyleText(headerFrame.count, TrackerCfg("objectiveFontSize") or 10)
+    StyleText(headerFrame.dungeon.text, TrackerCfg("objectiveFontSize") or 10)
+    headerFrame.dungeon.text:SetText(CUI.L("Dungeon Quests"))
+    headerFrame.dungeon:SetWidth(headerFrame.dungeon.text:GetStringWidth() + 6)
     headerFrame.text:SetText(TRACKER_HEADER_QUESTS)
     Queue()
 end
@@ -1720,6 +1731,33 @@ local function BuildFrame()
     headerFrame.count = headerFrame:CreateFontString(nil, "OVERLAY")
     headerFrame.count:SetPoint("RIGHT", headerFrame.toggle, "LEFT", -8, 0)
     headerFrame.count:SetTextColor(1, 1, 1, 0.5)
+    -- Dungeon Quests (Forever Tools): shown inside a dungeon with quests;
+    -- hover for its quests, click to share the ones in your log.
+    local dungeonButton = CreateFrame("Button", "CUI_QuestTrackerDungeonQuests", headerFrame)
+    dungeonButton:SetHeight(HEADER_H)
+    dungeonButton:SetPoint("RIGHT", headerFrame.count, "LEFT", -8, 0)
+    dungeonButton.text = dungeonButton:CreateFontString(nil, "OVERLAY")
+    dungeonButton.text:SetPoint("CENTER")
+    dungeonButton:SetScript("OnClick", function()
+        local DQ = CUI._DungeonQuests
+        local dungeon = DQ and DQ.Current()
+        if dungeon then DQ.ShareAll(dungeon) end
+    end)
+    dungeonButton:SetScript("OnEnter", function(self)
+        SyncHover()
+        local DQ = CUI._DungeonQuests
+        local dungeon = DQ and DQ.Current()
+        if not dungeon then return end
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        DQ.FillTooltip(GameTooltip, dungeon)
+        GameTooltip:Show()
+    end)
+    dungeonButton:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+        SyncHover()
+    end)
+    dungeonButton:Hide()
+    headerFrame.dungeon = dungeonButton
     headerFrame:SetScript("OnClick", function() ToggleCollapsed("all") end)
     headerFrame:SetScript("OnEnter", SyncHover)
     headerFrame:SetScript("OnLeave", SyncHover)

@@ -4547,7 +4547,6 @@ local HELP_COMMANDS = {
     { "COTANKAURAS", "/ctank", "Tank Kit" },
     { "TITLELINE", "/titleline", "Title Line" },
     { "CUIWAY", "/way", "Set a map waypoint" },
-    { "CUIDUNGEONMAP", "/cdmap", "Dungeon Map: the dungeon's route, boss by boss" },
     { "CUIRESET", "/creset", "Reset Dungeons, or say why it cannot happen yet" },
     { "CUILFG", "/clfg", "Looking For Group: browse, apply to and list groups" },
     { "CUILFMBOARD", "/cboard", "LFM Board: group adverts from chat in one list" },

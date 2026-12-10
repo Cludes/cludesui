@@ -1,11 +1,11 @@
 -- Dungeon Quests (CludesUIForeverEssentials_DungeonQuests.lua, Forever):
 -- entering the Deadmines with its first quest in your log and the second
--- done prints a summary; the Quests button's tooltip lists them; clicking it
--- shares the one in your log; a shared dungeon quest from a player is
+-- done prints a summary; the quest tracker's Dungeon Quests button shows
+-- inside and its tooltip lists them; clicking it shares the one in your log; a shared dungeon quest from a player is
 -- accepted with Accept Shared on, and a normal quest is not.
 local CUI = rawget(_G, "CludesUI")
-local DQ, DM = CUI._DungeonQuests, CUI._DungeonMap
-if not (DQ and DM) then
+local DQ = CUI._DungeonQuests
+if not DQ then
     OUT:write("== no Dungeon Quests on this client\n")
     return
 end
@@ -18,7 +18,7 @@ CUI.Print = function(t) printed[#printed + 1] = (t:gsub("|c%x%x%x%x%x%x%x%x", ""
 
 HARNESS_FIRE_EVENT("PLAYER_ENTERING_WORLD", false, false)
 for _ = 1, 5 do HARNESS_ADVANCE(0.1) end
-local dungeon = DM.State()
+local dungeon = DQ.Current()
 local rows = DQ.QuestsOf(dungeon)
 OUT:write(("== %s: %d quests for the Alliance\n"):format(dungeon and dungeon.name or "?", #rows))
 local inLogId, doneId = rows[1] and rows[1].quest[1], rows[2] and rows[2].quest[1]
@@ -52,10 +52,13 @@ IsInGroup, IsInRaid, GetNumSubgroupMembers = realInGroup, realInRaid, realSubgro
 -- The tooltip.
 local lines = {}
 local fake = { AddLine = function(_, t) lines[#lines + 1] = t end, AddDoubleLine = function(_, l, r) lines[#lines + 1] = l .. " | " .. r end }
-CUI._DungeonQuests.QuestsOf(dungeon)
-local DQmod = CUI._DungeonMap and rawget(_G, "CludesUIDungeonMap")
-local fill = DQmod and DQmod.questsButton and DQmod.questsButton:GetScript("OnEnter")
-OUT:write("== Quests button on the map " .. tostring(fill ~= nil) .. "\n")
+DQ.FillTooltip(fake, dungeon)
+OUT:write("== tooltip: " .. table.concat(lines, " / ") .. "\n")
+-- The quest tracker's header button (custom tracker only): shown in here.
+HARNESS_FIRE_EVENT("QUEST_LOG_UPDATE")
+HARNESS_ADVANCE(0.5)
+local button = rawget(_G, "CUI_QuestTrackerDungeonQuests")
+OUT:write("== tracker button " .. (button and tostring(button:IsShown()) or "absent") .. "\n")
 
 -- Sharing: in a group, the quest in your log is pushed.
 IsInGroup = function() return true end
@@ -86,5 +89,8 @@ OUT:write("== turn-in line: " .. tostring(DQ.TurnInLine(dungeon)) .. "\n")
 IsInInstance = function() return false, "none" end
 HARNESS_FIRE_EVENT("ZONE_CHANGED_NEW_AREA")
 for _ = 1, 30 do HARNESS_ADVANCE(0.1) end
+HARNESS_FIRE_EVENT("QUEST_LOG_UPDATE")
+HARNESS_ADVANCE(0.5)
+OUT:write("== tracker button after leaving " .. (button and tostring(button:IsShown()) or "absent") .. "\n")
 OUT:write("== on leaving: " .. (#printed > 0 and table.concat(printed, " / ") or "nothing") .. "\n")
 CUI.Print = oldPrint

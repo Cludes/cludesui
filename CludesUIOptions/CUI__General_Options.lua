@@ -438,7 +438,7 @@ CUI._WHATSNEW_PATCHES = {
                 module = "Forever Tools",
                 forever = true,
                 title = "Forever Tools Menu",
-                desc = "Shift-click the CludesUI minimap button for every Forever Tools window by name: Weekly Checklist, Dungeon Map, Professions and the rest.",
+                desc = "Shift-click the CludesUI minimap button for every Forever Tools window by name: Weekly Checklist, Dungeon Journal, Professions and the rest.",
             },
             {
                 module = "Forever Tools",
@@ -539,12 +539,6 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
-                title = "Mark bosses on the Dungeon Map",
-                desc = "Click a boss on the Dungeon Map to mark it killed or skipped, and the route moves on to the next.",
-            },
-            {
-                module = "Forever Tools",
-                forever = true,
                 title = "Who Pulled",
                 desc = "In a dungeon or raid group, says who was first into each fight, and on which mob.",
             },
@@ -570,7 +564,7 @@ CUI._WHATSNEW_PATCHES = {
                 module = "Forever Tools",
                 forever = true,
                 title = "Dungeons & Raids page",
-                desc = "Everything for dungeons and raids in one place in Forever Tools: the Journal, Dungeon Map, Boss Kills, CC Marker Bar, Res Helper, Interrupt Tracker, Who Pulled, Looking For Group, Group Inspect, Instance Tracker and Raid Debuffs.",
+                desc = "Everything for dungeons and raids in one place in Forever Tools: the Journal, Boss Kills, CC Marker Bar, Res Helper, Interrupt Tracker, Who Pulled, Looking For Group, Group Inspect, Instance Tracker and Raid Debuffs.",
             },
             {
                 module = "Forever Tools",
@@ -590,7 +584,7 @@ CUI._WHATSNEW_PATCHES = {
                 module = "Forever Tools",
                 forever = true,
                 title = "Dungeon Quests",
-                desc = "Entering a dungeon tells you which of its quests you have and its level range; the Dungeon Map's Quests button lists them and shares yours with the group.",
+                desc = "Entering a dungeon tells you which of its quests you have and its level range; the Dungeon Quests button on the quest tracker lists them and shares yours with the group.",
             },
             {
                 module = "Forever Tools",
@@ -632,14 +626,8 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
-                title = "Dungeon Map",
-                desc = "Inside a dungeon, a small map with the route: bosses numbered in kill order, the next one ringed, killed ones dimmed, turning to the next boss's floor. /cdmap.",
-            },
-            {
-                module = "Forever Tools",
-                forever = true,
                 title = "Boss Kill History",
-                desc = "The Journal and the Dungeon Map show how often you have killed each boss, your best time and who was with you.",
+                desc = "The Journal shows how often you have killed each boss, your best time and who was with you.",
             },
             {
                 module = "Forever Tools",

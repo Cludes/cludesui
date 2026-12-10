@@ -8,10 +8,11 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --    On entering    one chat line: how many are in your log, done, or still
 --                   to pick up (and where the first of those is given), and
 --                   the dungeon's level range when you are outside it.
---    Quests button  on the Dungeon Map's title bar. Hover it for the list;
---                   click it to share the ones in your log with your group,
---                   one at a time (each waits a moment so the group can
---                   answer, and sharing waits out combat).
+--    Quests button  on the quest tracker's header while you are in a
+--                   dungeon with quests. Hover it for the list; click it to
+--                   share the ones in your log with your group, one at a
+--                   time (each waits a moment so the group can answer, and
+--                   sharing waits out combat).
 --    Accept Shared  a dungeon quest a group member shares with you is
 --                   accepted as it opens (off by default).
 --  Quest rows: { id, name, level, side ("A", "H", "B"), shareable, where }.
@@ -66,6 +67,25 @@ local function Tally(rows)
         end
     end
     return inLog, done, todo, firstTodo
+end
+
+-- The Journal dungeon you are in, or nil (looked up once per instance).
+local seenInstance, current, currentHasQuests
+local function Current()
+    local inside, kind = IsInInstance()
+    if not (inside and (kind == "party" or kind == "raid")) then return nil, false end
+    local name, _, _, _, _, _, _, id = GetInstanceInfo()
+    if id ~= seenInstance then
+        seenInstance, current = id, nil
+        for _, d in ipairs(J and J.dungeons or {}) do
+            if (d.instance and d.instance == id) or d.name == name then
+                current = d
+                break
+            end
+        end
+        currentHasQuests = current ~= nil and #QuestsOf(current) > 0
+    end
+    return current, currentHasQuests
 end
 
 -------------------------------------------------------------------------------
@@ -134,7 +154,7 @@ local function ShareAll(dungeon)
 end
 
 -------------------------------------------------------------------------------
---  The tooltip for the Dungeon Map's Quests button
+--  The tooltip for the quest tracker's Quests button
 -------------------------------------------------------------------------------
 local STANDING_TEXT = { done = "|cff60d080done|r", log = "|cffffd060in your log|r", todo = "|cffa3adb5not picked up|r" }
 
@@ -246,10 +266,9 @@ events:SetScript("OnEvent", function(_, event)
         return
     end
     -- Entering a dungeon: one summary line per dungeon visit, read a moment
-    -- later so the Dungeon Map has worked out where you are.
+    -- later so the instance details have settled.
     C_Timer.After(2, function()
-        local DM = CUI._DungeonMap
-        local dungeon = DM and DM.State and DM.State()
+        local dungeon = Current()
         local inside = IsInInstance()
         if not inside then
             if lastSummary and Get("turnIns") then
@@ -283,6 +302,9 @@ CUI._DungeonQuests = {
     TurnInLine = TurnInLine,
     QuestsOf = QuestsOf,
     ShareAll = ShareAll,
+    FillTooltip = FillTooltip,
+    -- The dungeon you are in (or nil) and whether it has quests for you.
+    Current = Current,
     IsDungeonQuest = IsDungeonQuest,
 }
 

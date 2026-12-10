@@ -17,7 +17,6 @@ local GROUPS = {
         { "CUIHONOR", "Honor Today" },
     } },
     { "Dungeons", {
-        { "CUIDUNGEONMAP", "Dungeon Map" },
         { "CUILFG", "Looking For Group" },
         { "CUILFMBOARD", "LFM Board" },
         { "CUIRESET", "Reset Dungeons" },

@@ -3,7 +3,7 @@ local CUI = CludesUI
 -------------------------------------------------------------------------------
 --  CUI_ForeverEssentials_Dungeons_Options.lua
 --  Forever Tools > Dungeons: everything for dungeons and raids in one place:
---  the Dungeon Journal, Dungeon Map and Boss Kill History, the CC Marker
+--  the Dungeon Journal and Boss Kill History, the CC Marker
 --  Bar, Res Helper, Interrupt Tracker, Who Pulled, Looking For Group, Group
 --  Inspect, the Instance Tracker and Raid Debuffs. Each section reads and writes its own feature's keys (the same
 --  ones it had on the General page).
@@ -32,38 +32,12 @@ function _G._CUI_BuildForeverDungeonsPage(_, parent, yOffset)
             onClick = function() CUI._Journal.Show() end,
         }, { type = "label", text = "Opens on the dungeon you are in." })
         cursorY = cursorY - height
-        local DM = CUI._DungeonMap
-        if DM then
-            _, height = W:DualRow(parent, cursorY, {
-                type = "toggle",
-                text = "Dungeon Map",
-                tooltip = "Inside a dungeon, a small map with the route: bosses numbered in kill order and joined by a line, the next one ringed, killed ones dimmed. It turns to the next boss's floor and moves on with each kill; click a boss to mark it killed (or not) yourself. /cdmap shows or hides it; move it in Edit Layout.",
-                getValue = function() return DM.Get("enabled") end,
-                setValue = function(val)
-                    DM.Cfg().enabled = val and true or false
-                    DM.Apply()
-                    CUI:RefreshPage()
-                end,
-            }, {
-                type = "toggle",
-                text = "Open on Entering",
-                tooltip = "Opens the Dungeon Map when you enter a dungeon, and closes it when you leave.",
-                disabled = function() return not DM.Get("enabled") end,
-                disabledTooltip = "Dungeon Map",
-                getValue = function() return DM.Get("autoShow") end,
-                setValue = function(val)
-                    DM.Cfg().autoShow = val and true or false
-                    DM.Apply()
-                end,
-            })
-            cursorY = cursorY - height
-        end
         local DQ = CUI._DungeonQuests
         if DQ then
             _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Dungeon Quests on Entering",
-                tooltip = "A chat line as you enter a dungeon: how many of its quests are in your log, and how many you have not picked up yet (with where the first is given), and which group members are below its level range. The Dungeon Map's Quests button lists them; click it to share yours with your group.",
+                tooltip = "A chat line as you enter a dungeon: how many of its quests are in your log, and how many you have not picked up yet (with where the first is given), and which group members are below its level range. Inside the dungeon, the Dungeon Quests button on the quest tracker lists them; click it to share yours with your group.",
                 getValue = function() return DQ.Get("summary") end,
                 setValue = function(val)
                     DQ.Cfg().summary = val and true or false
@@ -94,7 +68,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, parent, yOffset)
             _, height = W:DualRow(parent, cursorY, {
                 type = "toggle",
                 text = "Boss Kill History",
-                tooltip = "Remembers each boss this character kills: how many times, when, how long the fight took and who was with you. The Journal and the Dungeon Map show it under each boss, and a fight faster than your best says so in chat.",
+                tooltip = "Remembers each boss this character kills: how many times, when, how long the fight took and who was with you. The Journal shows it under each boss, and a fight faster than your best says so in chat.",
                 getValue = function() return BK.Get("enabled") end,
                 setValue = function(val)
                     BK.Cfg().enabled = val and true or false
