@@ -3171,6 +3171,7 @@ CUI.AtOptionsLogin(function()
                         getValue = SFieldOr("textFormat", "context"),
                         setValue = SFieldThen("textFormat"),
                         disabled = function() return mod.GetXPRepTextDisplay(cfg) == "off" end,
+                        disabledTooltip = "Text Display",
                     },
                     {
                         type = "dropdown",

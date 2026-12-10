@@ -866,6 +866,8 @@ local function BuildBarVisibilityLayout(parent, cursorY, context)
                 local details = BAR_LOOKUP[SelectedKey()]
                 return details and details.isStance
             end,
+            disabledTooltip = "The stance bar has one button per stance.",
+            rawTooltip = true,
             getValue = function()
                 local value = ReadSetting("overrideNumIcons")
                 if value and value > 0 then return value end

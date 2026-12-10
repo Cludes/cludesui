@@ -1204,6 +1204,7 @@ function mod.ERB_BuildHealthSection(parent, cursorY, context)
                             local rowCfg = rowConf()
                             return not (rowCfg and rowCfg.oocFadeEnabled)
                         end,
+                        disabledTooltip = "Fade Out of Combat",
                         get = function()
                             local rowCfg = rowConf()
                             return math.floor(((rowCfg and rowCfg.oocAlpha) or 0.5) * 100 + 0.5)

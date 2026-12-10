@@ -4005,6 +4005,7 @@ local function InitBuffBarsPage(
                         local barData = SelectedTBB()
                         return not barData or barData.chargeHashShade ~= true
                     end,
+                    disabledTooltip = "Partial Charge Shade",
                     get = function()
                         local barData = SelectedTBB()
                         return barData and math.floor(((barData.chargeHashShadeAlpha or 0.5) * 100) + 0.5)

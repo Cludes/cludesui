@@ -68,6 +68,12 @@ CUI.AtLogin(function()
         local mode = ShowAsMode()
         return ModeNever() or mode == "compact" or mode == "markers"
     end
+    -- Why a Raid Tools row is grayed: the window is off, or the Show as
+    -- layout picked leaves that part out.
+    local function LayoutTip()
+        if ModeNever() then return CUI.DisabledTooltip("Show Raid Tools") end
+        return CUI.L("The Show as layout you picked leaves this out.")
+    end
     -- Raid Buff Check is retail only: its rows are not built on WoW Forever.
     local function BuffCheckOff() return RaidToolsCfg("buffCheck") ~= true end
     local function PullDisabled() return ModeNever() or ShowAsMode() == "markers" end
@@ -332,6 +338,8 @@ CUI.AtLogin(function()
                 text = text,
                 tooltip = tooltip,
                 disabled = disabled or ModeNever,
+                disabledTooltip = LayoutTip,
+                rawTooltip = true,
                 getValue = function() return RaidToolsCfg(key) ~= false end,
                 setValue = function(value)
                     Set(key, value)
@@ -432,6 +440,8 @@ CUI.AtLogin(function()
                 step = 1,
                 tooltip = PULL_TIP,
                 disabled = PullDisabled,
+                disabledTooltip = LayoutTip,
+                rawTooltip = true,
                 getValue = function() return PullGet(idx) end,
                 setValue = function(value) PullSet(idx, value) end,
             }

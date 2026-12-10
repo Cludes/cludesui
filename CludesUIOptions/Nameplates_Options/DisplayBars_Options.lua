@@ -262,6 +262,8 @@ local function BuildDisplayBars(parent, cursorY, context)
                     label = "Hide Border",
                     tooltip = "Hide the 1-pixel border around the cast bar spell icon.",
                     disabled = function() return CUI.BlizzStyle.Get("nameplates") end,
+                    disabledTooltip = "Blizzard Style",
+                    requireState = "disabled",
                     get = function()
                         local saved = DB()
                         if saved and saved.hideCastIconBorder ~= nil then
