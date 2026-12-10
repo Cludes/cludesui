@@ -4,9 +4,10 @@ if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 --  CludesUIForeverEssentials_ActiveForm.lua  (WoW Forever only)
 --  One click-through icon for the active warrior stance, druid form, paladin
---  aura or hunter aspect; hidden when none is active. Stances and forms read
---  from the stance bar (GetShapeshiftFormInfo); aspects, and auras the game
---  keeps off the stance bar, are matched by spell id on the player's buffs.
+--  aura, hunter aspect, rogue Stealth or priest Shadowform; hidden when none
+--  is active. Stances and forms read from the stance bar
+--  (GetShapeshiftFormInfo); aspects, and auras the game keeps off the stance
+--  bar, are matched by spell id on the player's buffs.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -54,7 +55,8 @@ local BUFF_SPELLS = {
 local _, class = UnitClass("player")
 local buffSpells = BUFF_SPELLS[class]
 -- The classes the icon draws for; on any other it stays hidden.
-local FORM_CLASSES = { WARRIOR = true, DRUID = true, PALADIN = true, HUNTER = true }
+-- Rogue Stealth and priest Shadowform sit on the stance bar like the forms.
+local FORM_CLASSES = { WARRIOR = true, DRUID = true, PALADIN = true, HUNTER = true, ROGUE = true, PRIEST = true }
 local supported = FORM_CLASSES[class] == true
 local buffIDs -- [spell id] = true, built the first time it is needed
 -- The last buff scan's answer (the aspect or aura icon and its aura instance),
@@ -282,6 +284,7 @@ CUI._ActiveForm = {
     Read = Read,
     Cfg = F.Cfg,
     Apply = Apply,
+    Supported = supported,
 }
 
 F.Start(Apply, {

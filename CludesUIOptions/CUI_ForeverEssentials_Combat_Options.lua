@@ -17,8 +17,9 @@ function _G._CUI_BuildForeverCombatPage(_, parent, yOffset)
     ---------------------------------------------------------------------------
     --  ACTIVE STANCE, FORM, ASPECT & AURA
     ---------------------------------------------------------------------------
+    -- Shown only to classes it can draw for, like the Pet Tracker below.
     local AF = CUI._ActiveForm
-    if AF then
+    if AF and AF.Supported then
         local function afOff() return not AF.Get("enabled") end
         local function AFSet(key, val)
             AF.Cfg()[key] = val
@@ -29,6 +30,8 @@ function _G._CUI_BuildForeverCombatPage(_, parent, yOffset)
             or class == "DRUID" and "Show Current Form"
             or class == "PALADIN" and "Show Current Aura"
             or class == "HUNTER" and "Show Current Aspect"
+            or class == "ROGUE" and "Show Stealth"
+            or class == "PRIEST" and "Show Shadowform"
             or "Show Current Stance / Form"
 
         heading, height = W:SectionHeader(parent, "ACTIVE STANCE, FORM, ASPECT & AURA", cursorY)
