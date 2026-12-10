@@ -103,20 +103,51 @@ local function Lines(now)
     return lines
 end
 
+local PREFIX = "|cff4cc9f0" .. CUI.L("Alt Rested XP:") .. "|r "
+
 local function Show()
     local lines = Lines()
     if #lines == 0 then
-        CUI.Print("|cff4cc9f0" .. CUI.L("Alt Rested XP:") .. "|r " .. CUI.L("Log in to your other characters once so they can be counted."))
+        CUI.Print(PREFIX .. CUI.L("Log in to your other characters once so they can be counted."))
         return
     end
     CUI.Print("|cff4cc9f0" .. CUI.L("Alt Rested XP (estimated):") .. "|r")
     for _, line in ipairs(lines) do
         CUI.Print("   " .. line)
     end
+    CUI.Print("   |cff999999" .. CUI.L("Deleted a character? /calts forget <name> takes it off the list.") .. "|r")
+end
+
+-- "/calts forget <name>": drops a deleted (or renamed) character. Names are
+-- matched without regard to case; the same name on two realms drops both.
+local function Forget(name)
+    local typed = name and strtrim(name) or ""
+    name = typed:lower()
+    if name == "" then
+        CUI.Print(PREFIX .. CUI.L("Type a name after /calts forget."))
+        return
+    end
+    local me = Plain(UnitGUID("player"))
+    local dropped
+    for guid, alt in pairs(Store()) do
+        if guid ~= me and type(alt) == "table" and type(alt.name) == "string" and alt.name:lower() == name then
+            Store()[guid] = nil
+            dropped = alt.name
+        end
+    end
+    if dropped then
+        CUI.Print(PREFIX .. CUI.Lf("%s is off the list.", dropped))
+    else
+        CUI.Print(PREFIX .. CUI.Lf("No other character named %s is on the list.", typed))
+    end
 end
 
 SLASH_CUIALTRESTED1 = "/calts"
-SlashCmdList.CUIALTRESTED = Show
+SlashCmdList.CUIALTRESTED = function(msg)
+    local word, rest = strtrim(msg or ""):match("^(%S*)%s*(.-)$")
+    if word and word:lower() == "forget" then return Forget(rest) end
+    Show()
+end
 
 local events = CreateFrame("Frame")
 events:SetScript("OnEvent", Save)
@@ -129,6 +160,6 @@ local function Apply()
     end
 end
 
-CUI._AltRested = { Get = Get, Cfg = Cfg, Apply = Apply, Show = Show, Lines = Lines, Save = Save, Estimate = Estimate }
+CUI._AltRested = { Get = Get, Cfg = Cfg, Apply = Apply, Show = Show, Forget = Forget, Lines = Lines, Save = Save, Estimate = Estimate }
 
 F.Start(Apply)

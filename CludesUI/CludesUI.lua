@@ -4553,7 +4553,7 @@ local HELP_COMMANDS = {
     { "CUICCMARK", "/ccmark", "CC Marker Bar: raid marks and crowd control assignments" },
     { "CUIQUESTSHARE", "/cshare", "Quest Sharing: share your quests with group members who lack them" },
     { "CUIGROUPQUESTS", "/clfm", "Group Quests: an LFM line for the group quests in your log" },
-    { "CUIALTRESTED", "/calts", "Alt Rested XP: your other characters' rested XP" },
+    { "CUIALTRESTED", "/calts", "Alt Rested XP: your other characters' rested XP (/calts forget <name> drops a deleted one)" },
     { "CUIZONES", "/czones", "Where to Level: zones and dungeons for your level" },
     { "CUIPROFCD", "/ccd", "Profession Cooldowns on all your characters" },
     { "CUIWEAPONSKILLS", "/cskills", "Weapon Skills below their cap" },

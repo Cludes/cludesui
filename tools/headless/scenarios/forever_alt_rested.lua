@@ -42,4 +42,15 @@ OUT:write(("== saved me: level %s, rested %s, resting %s\n"):format(tostring(me 
 UnitLevel = function() return 60 end
 HARNESS_FIRE_EVENT("PLAYER_LOGOUT")
 OUT:write("== at 60, saved me: " .. tostring(CludesUIDB.altRested["Player-1-ME"] ~= nil) .. "\n")
+-- /calts forget: a deleted character comes off the list (any case); an
+-- unknown name and a missing name say so.
+local function Slash(msg)
+    wipe(said)
+    SlashCmdList.CUIALTRESTED(msg)
+    OUT:write(("== /calts %s: %s\n"):format(msg, table.concat(said, " / ")))
+end
+Slash("forget wanderer")
+OUT:write("== wanderer saved: " .. tostring(CludesUIDB.altRested["Player-1-B"] ~= nil) .. "\n")
+Slash("forget Nobody")
+Slash("forget")
 CUI.Print = oldPrint
