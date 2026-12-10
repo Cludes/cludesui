@@ -7,7 +7,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  turned on (Find Treasure, the hunter tracks, Druid Track Humanoids, Sense
 --  Undead, Sense Demons, and Find Herbs / Find Minerals unless turned off).
 --  Click an icon to cast it. Forever can track several things at once, so
---  each one missing gets its own icon.
+--  each one missing gets its own icon. Right-click one you never use to hide
+--  it (the options page shows them all again).
 --
 --  The icons are secure spell buttons. They are laid out only out of
 --  combat, and a state driver hides the row in combat, so nothing protected
@@ -82,9 +83,10 @@ end
 local function Missing()
     local on, listed = ActiveTracking()
     local inCat = GetShapeshiftFormID and GetShapeshiftFormID() == CAT_FORM
+    local hidden = F.Read().hidden or {}
     local result = {}
     local function Consider(spellID)
-        if not Known(spellID) or on[spellID] then return end
+        if not Known(spellID) or on[spellID] or hidden[spellID] then return end
         if CAT_ONLY[spellID] and not inCat then return end
         if not listed[spellID] and HasBuff(spellID) then return end
         result[#result + 1] = spellID
@@ -112,7 +114,7 @@ local function Button(index)
     local button = buttons[index]
     if button then return button end
     button = CreateFrame("Button", nil, holderFrame, "SecureActionButtonTemplate")
-    button:RegisterForClicks("AnyUp", "AnyDown")
+    button:RegisterForClicks("LeftButtonUp", "LeftButtonDown")
     button:SetAttribute("type", "spell")
     button.icon = button:CreateTexture(nil, "ARTWORK")
     button.icon:SetAllPoints()
@@ -126,9 +128,21 @@ local function Button(index)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetSpellByID(self.spellID)
         GameTooltip:AddLine(CUI.L("Click to turn this tracking on."), 0.6, 0.8, 1)
+        GameTooltip:AddLine(CUI.L("Right-click to stop reminding you of it."), 0.6, 0.6, 0.6)
         GameTooltip:Show()
     end)
     button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    -- Right-click hides this tracking. Only left clicks reach the secure
+    -- action (RegisterForClicks), so a right-click never casts; the row is
+    -- hidden in combat, and the layout waits for combat to end anyway.
+    button:SetScript("OnMouseUp", function(self, mouseButton)
+        if mouseButton ~= "RightButton" or not self.spellID then return end
+        local cfg = F.Cfg()
+        cfg.hidden = cfg.hidden or {}
+        cfg.hidden[self.spellID] = true
+        GameTooltip:Hide()
+        module.TrackingRefresh()
+    end)
     buttons[index] = button
     return button
 end
@@ -158,6 +172,21 @@ local function Refresh()
         buttons[index].spellID = nil
     end
     holderFrame:SetSize(math.max(1, #entries) * (size + GAP) - GAP, size)
+end
+module.TrackingRefresh = Refresh
+
+-- Options page: how many are hidden, and showing them all again.
+local function HiddenCount()
+    local count = 0
+    for _ in pairs(F.Read().hidden or {}) do
+        count = count + 1
+    end
+    return count
+end
+
+local function ShowAll()
+    F.Cfg().hidden = nil
+    Refresh()
 end
 
 local eventFrame = CreateFrame("Frame")
@@ -195,7 +224,14 @@ local function Apply()
 end
 
 -- Entry points for the options page.
-CUI._TrackingReminder = { Get = Get, Read = F.Read, Cfg = F.Cfg, Apply = Apply }
+CUI._TrackingReminder = {
+    Get = Get,
+    Read = F.Read,
+    Cfg = F.Cfg,
+    Apply = Apply,
+    HiddenCount = HiddenCount,
+    ShowAll = ShowAll,
+}
 
 F.Start(Apply, {
     key = "CUI_TrackingReminder",

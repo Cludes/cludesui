@@ -313,7 +313,23 @@ function _G._CUI_BuildForeverCombatPage(_, parent, yOffset)
             disabledTooltip = "Tracking Reminder",
             getValue = function() return TR.Get("iconSize") end,
             setValue = function(val) TRSet("iconSize", math.floor(val + 0.5)) end,
-        }, { type = "label", text = "" })
+        }, {
+            type = "labeledButton",
+            text = "Hidden Tracking",
+            buttonText = "Show All",
+            width = 90,
+            tooltip = "Right-click an icon in the row to stop reminding you of that tracking. This brings every hidden one back.",
+            disabled = function() return trOff() or (TR.HiddenCount and TR.HiddenCount() == 0) end,
+            disabledTooltip = function()
+                if trOff() then return CUI.DisabledTooltip("Tracking Reminder") end
+                return CUI.L("Nothing is hidden.")
+            end,
+            rawTooltip = true,
+            onClick = function()
+                if TR.ShowAll then TR.ShowAll() end
+                CUI:RefreshPage() -- gray the button again
+            end,
+        })
         cursorY = cursorY - height
     end
 
