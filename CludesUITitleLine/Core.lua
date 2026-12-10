@@ -902,10 +902,10 @@ end)
 local function PrintDebug()
     local context = mod.Context()
     mod.Print(
-        ("region %s, data %s, %s"):format(
+        ("Region %s, data %s. %s."):format(
             tostring(context.regionKey),
             mod.Data and mod.Data.season.slug or "missing",
-            context.region and ("updated " .. mod.DateText(context.region.updatedAt)) or "no region data"
+            context.region and ("Updated " .. mod.DateText(context.region.updatedAt)) or "No region data"
         )
     )
     if context.error then
@@ -914,7 +914,7 @@ local function PrintDebug()
     end
     local hgt = context.history
     mod.Print(
-        ("%d scored runs, rebuilt %s vs actual %s (%s)"):format(
+        ("%d scored runs: rebuilt %s, actual %s (%s)."):format(
             hgt.runs,
             mod.Fmt(hgt.rebuilt),
             mod.Fmt(hgt.actual),
@@ -924,11 +924,11 @@ local function PrintDebug()
     local first, last = hgt.points[1], hgt.points[#hgt.points - 1]
     if first and last and first.gain then
         mod.Print(
-            ("first scored run %s, latest %s"):format(mod.DateText(first.t, true), mod.DateText(last.t, true))
+            ("First scored run %s, latest %s."):format(mod.DateText(first.t, true), mod.DateText(last.t, true))
         )
     end
     mod.Print(
-        ("game season %s, data season %s"):format(
+        ("Game season %s, data season %s."):format(
             tostring(C_MythicPlus.GetCurrentSeason()),
             tostring(mod.Data.season.blizzardId)
         )
