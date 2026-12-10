@@ -74,13 +74,21 @@ local function Rebuild() CUI:RefreshPage(true) end
 -------------------------------------------------------------------------------
 local function Empty() return { type = "label", text = "" } end
 
-local function Check(check)
+local function CheckLabel(check)
+    local title = check.ftmTip and check.ftmTip[1]
+    return Label(title and TL(title) or (check.text and check.text:GetText()))
+end
+
+-- needs: the Trinket Menu check this one depends on (it grays out while that
+-- one is off), named in the grayed row's tooltip.
+local function Check(check, needs)
     if not check then return Empty() end
     local function On() return check:GetChecked() and true or false end
-    local title = check.ftmTip and check.ftmTip[1]
     return {
         type = "toggle",
-        text = Label(title and TL(title) or (check.text and check.text:GetText())),
+        text = CheckLabel(check),
+        disabledTooltip = needs and function() return CUI.DisabledTooltip(CheckLabel(needs)) end or nil,
+        rawTooltip = needs and true or nil,
         tooltip = Tip(check),
         getValue = On,
         setValue = function(val)
@@ -408,11 +416,11 @@ function _G._CUI_BuildForeverTrinketsPage(_, parent, yOffset)
     if o.hint and (o.hint:GetText() or "") ~= "" then Row({ type = "label", text = Sentence(o.hint:GetText()) }) end
 
     Header(TL("HEAD_LIST"))
-    Row(Check(o.hover), Check(o.menuOnShift))
+    Row(Check(o.hover), Check(o.menuOnShift, o.hover))
     Row(Check(o.menuFixed), Check(o.classicClicks))
     Row(Check(o.pinnedList), Check(o.pinnedGear))
     Row(Check(o.hideEquipped), Check(o.shiftHide))
-    Row(Check(o.shiftHidden), Check(o.hidePerSlot))
+    Row(Check(o.shiftHidden, o.shiftHide), Check(o.hidePerSlot, o.shiftHide))
     Row(Check(o.hideTooltips), Choice(o.listOrderLabel, o.listOrderButtons, "OPT_LIST_ORDER_DESC"))
 
     Header(TL("HEAD_LIST_LAYOUT"))
