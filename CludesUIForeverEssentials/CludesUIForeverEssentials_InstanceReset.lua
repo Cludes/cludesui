@@ -28,9 +28,14 @@ local function Reset()
     ResetInstances()
     local IT = CUI._InstanceTracker
     if IT and IT.Get and IT.Get("enabled") and IT.Count then
-        local count = IT.Count()
+        local count, freeIn = IT.Count()
         local cap = IT.Get("cap") or 10
-        Say(CUI.Lf("Reset sent. You have entered %1$d of %2$d dungeons this hour.", count, cap))
+        local text = CUI.Lf("Reset sent. You have entered %1$d of %2$d dungeons this hour.", count, cap)
+        -- At the cap a fresh copy cannot be entered yet: say when one frees.
+        if count >= cap and freeIn and freeIn > 0 then
+            text = text .. " " .. CUI.Lf("You can enter another in %d min.", math.max(1, math.ceil(freeIn / 60)))
+        end
+        Say(text)
     end
 end
 

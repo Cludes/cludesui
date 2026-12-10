@@ -29,6 +29,15 @@ Try("in a group, not leader")
 leader = true
 CludesUIDB.instanceTracker = { enabled = true }
 Try("leader outside, Instance Tracker on")
+-- At the hourly cap (10 entered, the oldest 47 minutes ago): it also says
+-- when the next dungeon can be entered (13 min).
+local now = time()
+local entries = {}
+for i = 1, 10 do
+    entries[i] = { t = now - 47 * 60 + (i - 1) * 60, map = 36 }
+end
+CludesUIDB.instanceTracker = { enabled = true, entries = entries }
+Try("leader outside, at the cap")
 grouped, leader = false, false
 CludesUIDB.instanceTracker = nil
 Try("solo outside")
