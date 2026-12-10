@@ -33,4 +33,24 @@ WS.Warn()
 CludesUIDB.weaponSkills.behind = 5
 WS.Warn()
 for _, line in ipairs(said) do OUT:write("== " .. line .. "\n") end
+-- Equipping a freshly trained dagger (1/150) warns at once; swapping to it
+-- again later in the session stays quiet; a ring is not a weapon slot.
+wipe(said)
+CludesUIDB.weaponSkills.behind = 20
+SKILL[173].rank = 1
+HELD[16] = "item:dagger"
+local realInstant = C_Item.GetItemInfoInstant
+C_Item.GetItemInfoInstant = function(link)
+    if link == "item:dagger" then return 1, "", "", "", 0, 2, 15 end
+    return realInstant(link)
+end
+local function Equip(label, slot)
+    HARNESS_FIRE_EVENT("PLAYER_EQUIPMENT_CHANGED", slot, false)
+    for _ = 1, 6 do HARNESS_ADVANCE(0.25) end
+    OUT:write(("== %s: %s\n"):format(label, #said > 0 and table.concat(said, " / ") or "nothing"))
+    wipe(said)
+end
+Equip("equip the dagger", 16)
+Equip("equip it again", 16)
+Equip("a ring", 11)
 CUI.Print = oldPrint

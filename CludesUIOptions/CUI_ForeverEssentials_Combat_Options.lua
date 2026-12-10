@@ -176,7 +176,7 @@ function _G._CUI_BuildForeverCombatPage(_, parent, yOffset)
         _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Weapon Skill Warning",
-            tooltip = "When you log in or level up, chat warns when the weapon in your hands has a skill well behind its cap: a low weapon skill misses more. /cskills lists every weapon skill below its cap.",
+            tooltip = "When you log in, level up or equip a weapon, chat warns when the weapon in your hands has a skill well behind its cap: a low weapon skill misses more. /cskills lists every weapon skill below its cap.",
             getValue = function() return not wsOff() end,
             setValue = function(val)
                 WS.Cfg().enabled = val and true or false

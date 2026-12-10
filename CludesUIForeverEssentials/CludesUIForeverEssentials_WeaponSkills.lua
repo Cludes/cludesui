@@ -4,9 +4,11 @@ if not (CUI and CUI.IS_FOREVER) then return end
 -------------------------------------------------------------------------------
 --  CludesUIForeverEssentials_WeaponSkills.lua  (WoW Forever only)
 --  Weapon Skills: /cskills lists your weapon skills and Defense that are
---  below their cap, with how far behind. Logging in and leveling up, chat
---  warns when the weapon in your hands has a skill well behind (20 points by
---  default): a low weapon skill misses more and is glanced more.
+--  below their cap, with how far behind. Logging in, leveling up and
+--  equipping a weapon, chat warns when the weapon in your hands has a skill
+--  well behind (20 points by default): a low weapon skill misses more and is
+--  glanced more. Equipping warns once a session per skill, so swapping
+--  weapons back and forth stays quiet.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -75,13 +77,19 @@ local function Show()
     CUI.Print("|cff4cc9f0" .. CUI.L("Weapon Skills:") .. "|r " .. CUI.L("Below their cap:") .. " " .. table.concat(parts, ", ") .. ".")
 end
 
-local function Warn()
+local warnedSkills = {} -- [skill name] = true once warned this session
+
+-- onlyNew: an equip, which skips skills already warned about this session.
+local function Warn(onlyNew)
     local held = HeldBehind(Get("behind"))
-    if #held == 0 then return end
     local parts = {}
     for _, s in ipairs(held) do
-        parts[#parts + 1] = CUI.Lf("%1$s is %2$d behind", s.name, s.gap)
+        if not (onlyNew and warnedSkills[s.name]) then
+            warnedSkills[s.name] = true
+            parts[#parts + 1] = CUI.Lf("%1$s is %2$d behind", s.name, s.gap)
+        end
     end
+    if #parts == 0 then return end
     CUI.Print("|cff4cc9f0" .. CUI.L("Weapon Skills:") .. "|r " .. table.concat(parts, ", ") .. ". " .. CUI.L("You will miss more until you train it up on easier mobs."))
 end
 
@@ -90,13 +98,25 @@ SlashCmdList.CUIWEAPONSKILLS = Show
 
 local events = CreateFrame("Frame")
 local warnedLogin = false
-events:SetScript("OnEvent", function(_, event)
+local WEAPON_SLOT = { [16] = true, [17] = true, [18] = true }
+local equipQueued = false
+events:SetScript("OnEvent", function(_, event, slot)
+    if event == "PLAYER_EQUIPMENT_CHANGED" then
+        if not WEAPON_SLOT[slot] or equipQueued then return end
+        -- One check once a weapon set swap has settled.
+        equipQueued = true
+        C_Timer.After(1, function()
+            equipQueued = false
+            Warn(true)
+        end)
+        return
+    end
     if event == "PLAYER_ENTERING_WORLD" then
         if warnedLogin then return end
         warnedLogin = true
     end
     -- After the skills update for the new level (or the login has settled).
-    C_Timer.After(3, Warn)
+    C_Timer.After(3, function() Warn(false) end)
 end)
 
 local function Apply()
@@ -104,6 +124,7 @@ local function Apply()
     if not Enabled() then return end
     events:RegisterEvent("PLAYER_ENTERING_WORLD")
     events:RegisterEvent("PLAYER_LEVEL_UP")
+    events:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 end
 
 CUI._WeaponSkills = { Get = Get, Cfg = Cfg, Apply = Apply, Show = Show, Warn = Warn, Behind = Behind, HeldBehind = HeldBehind }
