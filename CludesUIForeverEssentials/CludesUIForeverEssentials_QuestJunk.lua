@@ -8,7 +8,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --
 --  An item that starts a quest is safe once that quest is done, or once a
 --  quest that closes it is done (one of a pick-one set). Any other quest
---  item is kept while its name is in an objective of a quest in your log;
+--  item is kept while a quest in your log gives it to you to use, or its
+--  name is in an objective of a quest in your log;
 --  otherwise it is a "check first": it may be for a quest you have not
 --  picked up yet, or a hand-in item that is not an objective. Bags only.
 -------------------------------------------------------------------------------
@@ -16,8 +17,10 @@ local QUEST_CLASS = Enum.ItemClass and Enum.ItemClass.Questitem or 12
 local PREFIX = "|cff4cc9f0" .. "%s" .. "|r "
 
 -- Every objective line in the quest log ("Gnoll Paw: 3/8") with its quest's title.
+-- Also the item each quest gives you to use (a cage, a censer, a torch...):
+-- itemID -> quest title. Objectives rarely name those.
 local function Objectives()
-    local list = {}
+    local list, uses = {}, {}
     for i = 1, C_QuestLog.GetNumQuestLogEntries() or 0 do
         local info = C_QuestLog.GetInfo(i)
         if info and not info.isHeader and info.questID then
@@ -26,9 +29,13 @@ local function Objectives()
                     list[#list + 1] = { text = objective.text, quest = info.title }
                 end
             end
+            local logIndex = C_QuestLog.GetLogIndexForQuestID and C_QuestLog.GetLogIndexForQuestID(info.questID) or i
+            local useLink = GetQuestLogSpecialItemInfo and GetQuestLogSpecialItemInfo(logIndex)
+            local useID = useLink and tonumber(useLink:match("item:(%d+)"))
+            if useID then uses[useID] = info.title end
         end
     end
-    return list
+    return list, uses
 end
 
 local function NeededBy(objectives, name)
@@ -50,7 +57,7 @@ end
 -- The quest items in your bags: { safe = {}, check = {}, keep = {} }, each
 -- entry a chat line (the item link and why).
 local function Sort()
-    local objectives = Objectives()
+    local objectives, uses = Objectives()
     local out, seen = { safe = {}, check = {}, keep = {} }, {}
     for bag = 0, NUM_BAG_SLOTS or 4 do
         for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
@@ -74,7 +81,9 @@ local function Sort()
                     else
                         local name = link:match("%[(.-)%]") or link
                         local neededFor = NeededBy(objectives, name)
-                        if neededFor then
+                        if uses[itemID] then
+                            out.keep[#out.keep + 1] = CUI.Lf("%1$s: you use it for %2$s.", link, uses[itemID])
+                        elseif neededFor then
                             out.keep[#out.keep + 1] = CUI.Lf("%1$s: needed for %2$s.", link, neededFor)
                         else
                             out.check[#out.check + 1] = CUI.Lf("%s: not an objective of any quest in your log.", link)

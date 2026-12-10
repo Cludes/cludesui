@@ -1,7 +1,8 @@
--- Quest Items (CludesUIForeverEssentials_QuestJunk.lua): six quest items in
+-- Quest Items (CludesUIForeverEssentials_QuestJunk.lua): seven quest items in
 -- the bags (a starter for a done quest, for the quest you are on, for a quest
 -- closed by one you have done, for a quest not done, an objective item, and a
--- stray quest item), then empty bags; logs every chat line. Also: the slash
+-- stray quest item, and a cage the quest you are on gives you to use), then
+-- empty bags; logs every chat line. Also: the slash
 -- commands are registered at login.
 local CUI = rawget(_G, "CludesUI")
 local QJ = CUI and CUI._QuestJunk
@@ -18,6 +19,7 @@ local bags = {
     [1] = {
         { id = 105, name = "Gnoll Paw", quest = { isQuestItem = true } },
         { id = 106, name = "Murloc Fin", quest = { isQuestItem = true } },
+        { id = 108, name = "Empty Worg Pup Cage", quest = { isQuestItem = true } },
         { id = 105, name = "Gnoll Paw", quest = { isQuestItem = true } },
         { id = 107, name = "Linen Cloth", quest = {} },
     },
@@ -39,6 +41,11 @@ C_QuestLog.GetNumQuestLogEntries = function() return 2 end
 C_QuestLog.GetInfo = function(i)
     if i == 1 then return { isHeader = true, title = "Elwynn Forest" } end
     return { questID = 1002, title = "The Fargodeep Mine" }
+end
+-- The quest on log line 2 gives you the cage to use (the tracker's item button).
+C_QuestLog.GetLogIndexForQuestID = function(id) return id == 1002 and 2 or nil end
+GetQuestLogSpecialItemInfo = function(index)
+    if index == 2 then return "|cffffffff|Hitem:108|h[Empty Worg Pup Cage]|h|r", 0, 1, false end
 end
 C_QuestLog.GetQuestObjectives = function(id)
     if id == 1002 then return { { text = "Gnoll Paw: 3/8" } } end
