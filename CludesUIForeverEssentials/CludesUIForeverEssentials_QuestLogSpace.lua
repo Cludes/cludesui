@@ -5,8 +5,10 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  CludesUIForeverEssentials_QuestLogSpace.lua  (WoW Forever only)
 --  Quest Log Space: when accepting a quest leaves the log nearly full (two
 --  free slots or fewer by default), chat says how many are left and names the
---  quests furthest below your level, the ones worth abandoning, so a quest
---  giver never turns you away with a full log.
+--  quests ready to hand in (the quickest way to free a slot) and those
+--  furthest below your level, the ones worth abandoning, so a quest giver
+--  never turns you away with a full log. A finished quest is never
+--  suggested for abandoning.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -26,18 +28,27 @@ local function Count()
     return count, C_QuestLog.GetMaxNumQuestsCanAccept()
 end
 
--- The quests furthest below your level: { title, level }, lowest first.
+local function Finished(info)
+    return info.questID and C_QuestLog.IsComplete and C_QuestLog.IsComplete(info.questID) == true
+end
+
+-- The unfinished quests furthest below your level: { title, level }, lowest
+-- first; and the titles of the finished ones, ready to hand in.
 local function Droppable()
     local mine = UnitLevel("player") or 0
-    local list = {}
+    local list, ready = {}, {}
     for i = 1, C_QuestLog.GetNumQuestLogEntries() do
         local info = C_QuestLog.GetInfo(i)
-        if info and not info.isHeader and not info.isHidden and info.level and info.level > 0 and info.level <= mine - FAR_BELOW then
-            list[#list + 1] = { title = info.title, level = info.level }
+        if info and not info.isHeader and not info.isHidden then
+            if Finished(info) then
+                ready[#ready + 1] = info.title
+            elseif info.level and info.level > 0 and info.level <= mine - FAR_BELOW then
+                list[#list + 1] = { title = info.title, level = info.level }
+            end
         end
     end
     table.sort(list, function(a, b) return a.level < b.level end)
-    return list
+    return list, ready
 end
 
 local function Check()
@@ -47,7 +58,14 @@ local function Check()
     if left > Get("warnAt") then return end
     local text = left <= 0 and CUI.Lf("Quest log full (%1$d/%2$d).", count, most)
         or CUI.Lf("Quest log %1$d/%2$d: room for %3$d more.", count, most, left)
-    local drop = Droppable()
+    local drop, ready = Droppable()
+    if #ready > 0 then
+        local names = {}
+        for i = 1, math.min(#ready, SHOWN) do
+            names[#names + 1] = ready[i]
+        end
+        text = text .. " " .. CUI.L("Ready to hand in:") .. " " .. table.concat(names, ", ") .. "."
+    end
     if #drop > 0 then
         local names = {}
         for i = 1, math.min(#drop, SHOWN) do

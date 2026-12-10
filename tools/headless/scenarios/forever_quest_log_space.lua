@@ -1,7 +1,8 @@
 -- Quest Log Space (CludesUIForeverEssentials_QuestLogSpace.lua, Forever): a
 -- level 30 with room for 25 quests. At 20 quests accepting one says nothing;
 -- at 23 it says room for 2 and names the quests far below level 30 (lowest
--- first); at 25 it says the log is full.
+-- first; finished ones are listed to hand in, never to abandon); at 25 it
+-- says the log is full.
 local CUI = rawget(_G, "CludesUI")
 local QLS = CUI._QuestLogSpace
 if not QLS then
@@ -20,11 +21,16 @@ local function Fill(n)
         log[3].title, log[3].level = "Red Leather Bandanas", 18
         log[4].title, log[4].level = "Hidden Thing", 5
         log[4].isHidden = true
+        -- Finished: listed to hand in, never to abandon, even far below level.
+        log[5].title, log[5].level, log[5].questID = "Bounty on Murlocs", 10, 905
+        log[6].title, log[6].questID = "The Defias Brotherhood", 906
     end
 end
 C_QuestLog.GetNumQuestLogEntries = function() return #log end
 C_QuestLog.GetInfo = function(i) return log[i] end
 C_QuestLog.GetMaxNumQuestsCanAccept = function() return 25 end
+local DONE = { [905] = true, [906] = true }
+C_QuestLog.IsComplete = function(id) return DONE[id] == true end
 UnitLevel = function() return 30 end
 local said = {}
 local oldPrint = CUI.Print
