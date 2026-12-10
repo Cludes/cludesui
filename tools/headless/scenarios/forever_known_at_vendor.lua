@@ -35,5 +35,18 @@ Paint("vendor tab")
 MerchantFrame.selectedTab = 2
 Paint("buyback tab")
 MerchantFrame.selectedTab = 1
+-- Buy and learn recipe 3 at the open vendor: it turns green once the game
+-- says your spells changed, without reopening the vendor.
+local learned = { [2] = true }
+C_TooltipInfo.GetMerchantItem = function(i)
+    local lines = { { leftText = "Recipe: Thing " .. i } }
+    if learned[i] then lines[2] = { leftText = "Already known" } end
+    return { lines = lines }
+end
+MerchantFrame:Show()
+learned[3] = true
+HARNESS_FIRE_EVENT("SPELLS_CHANGED")
+HARNESS_ADVANCE(0.1)
+Paint("after learning recipe 3")
 KV.Cfg().enabled = false
 Paint("switched off")

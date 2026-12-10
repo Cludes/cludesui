@@ -14,7 +14,10 @@ local F = module.Feature("knownAtVendor", { enabled = true })
 local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
 
 local MAX_ROWS = 200
-local cache = {} -- merchant index -> true / false, wiped when a vendor opens
+-- merchant index -> true / false. Wiped when a vendor opens, when its list
+-- changes (stock selling out moves the indexes) and when you learn something
+-- (a recipe bought and used here turns green without reopening the vendor).
+local cache = {}
 
 local function Known(index)
     if cache[index] ~= nil then return cache[index] end
@@ -59,7 +62,8 @@ end
 local hooked = false
 local events = CreateFrame("Frame")
 events:SetScript("OnEvent", function(_, event)
-    if event == "MERCHANT_SHOW" then wipe(cache) end
+    wipe(cache)
+    if event == "SPELLS_CHANGED" and not (MerchantFrame and MerchantFrame:IsShown()) then return end
     -- After the window (and the skin) has drawn its rows.
     C_Timer.After(0, Paint)
 end)
@@ -69,6 +73,7 @@ local function Apply()
     if not Enabled() then return end
     events:RegisterEvent("MERCHANT_SHOW")
     events:RegisterEvent("MERCHANT_UPDATE")
+    events:RegisterEvent("SPELLS_CHANGED")
     if not hooked and type(MerchantFrame_Update) == "function" then
         hooked = true
         hooksecurefunc("MerchantFrame_Update", function() C_Timer.After(0, Paint) end)
