@@ -4558,6 +4558,7 @@ local HELP_COMMANDS = {
     { "CUIZONES", "/czones", "Where to Level: zones and dungeons for your level" },
     { "CUIPROFCD", "/ccd", "Profession Cooldowns on all your characters" },
     { "CUIWEAPONSKILLS", "/cskills", "Weapon Skills below their cap" },
+    { "CUIQUESTJUNK", "/questjunk", "Quest Items: which quest items in your bags you can destroy" },
     { "CUIHONOR", "/chonor", "Honor Tracker: today's honorable kills" },
     { "CUIBGHISTORY", "/cbg", "Battleground History: your record in each battleground" },
     { "CUIWEEKLY", "/cweekly", "Weekly Checklist for level 60" },

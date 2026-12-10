@@ -1951,6 +1951,26 @@ CUI._QuestList = {
         local quest = questID and LoadQuestData().Quests[questID]
         return quest and quest[2] or nil
     end,
+    -- The quests that close this one once done (one of a pick-one set, or
+    -- listed as closing it): it can no longer be taken after any of them.
+    Closers = function(questID)
+        local D = LoadQuestData()
+        local out = {}
+        for _, other in ipairs(D.ClosedBy and D.ClosedBy[questID] or {}) do
+            out[#out + 1] = other
+        end
+        for _, set in ipairs(D.Exclusive or {}) do
+            for _, id in ipairs(set) do
+                if id == questID then
+                    for _, other in ipairs(set) do
+                        if other ~= questID then out[#out + 1] = other end
+                    end
+                    break
+                end
+            end
+        end
+        return out
+    end,
     Apply = function() module.QuestListApply() end,
     TestAlert = RareAlert.Test,
 }

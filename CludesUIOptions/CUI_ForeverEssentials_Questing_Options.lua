@@ -229,7 +229,14 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
                 QST.Cfg().enabled = val and true or false
                 QST.Apply()
             end,
-        }, { type = "label", text = "" })
+        }, CUI._QuestJunk and {
+            type = "labeledButton",
+            text = "Quest Items in Your Bags",
+            buttonText = "Check",
+            width = 90,
+            tooltip = "Lists the quest items in your bags in chat: safe to destroy, check first, or keep, with the reason for each. Slash command: /questjunk.",
+            onClick = function() CUI._QuestJunk.Show() end,
+        } or { type = "label", text = "" })
         cursorY = cursorY - height
     end
 
