@@ -30,3 +30,28 @@ Step("2 free", 2)
 Step("1 free", 1)
 Step("full", 0)
 Step("room again", 6)
+
+-- Tooltip: the cheapest items in general bags (the arrows in the quiver are
+-- left out) and how many slots selling gray items frees.
+local items = {
+    [0] = { { itemID = 1, hyperlink = "[Broken Fang]", stackCount = 1, quality = 0 }, { itemID = 2, hyperlink = "[Linen Cloth]", stackCount = 5, quality = 1 }, { itemID = 1, hyperlink = "[Broken Fang]", stackCount = 2, quality = 0 } },
+    [4] = { { itemID = 3, hyperlink = "[Rough Arrow]", stackCount = 200, quality = 1 } },
+}
+local PRICE = { [1] = 7, [2] = 13, [3] = 1 }
+-- The fake client has no item quality enum; the game's Poor is 0.
+Enum.ItemQuality = { Poor = 0 }
+C_Container.GetContainerNumSlots = function(bag) return items[bag] and #items[bag] or 0 end
+C_Container.GetContainerItemInfo = function(bag, slot) return items[bag] and items[bag][slot] end
+C_Item.GetItemInfo = function(id) return "x", nil, nil, nil, nil, nil, nil, nil, nil, nil, PRICE[id] end
+GetCoinTextureString = function(c) return c .. "c" end
+local tipLines = {}
+local tip = GameTooltip
+local saved = { tip.SetOwner, tip.AddLine, tip.AddDoubleLine, tip.Show }
+tip.SetOwner = function() wipe(tipLines) end
+tip.AddLine = function(_, t) tipLines[#tipLines + 1] = t end
+tip.AddDoubleLine = function(_, l, r) tipLines[#tipLines + 1] = l .. " = " .. r end
+tip.Show = function() end
+local onEnter = _G.CludesUIBagSpace and _G.CludesUIBagSpace:GetScript("OnEnter")
+if onEnter then onEnter(_G.CludesUIBagSpace) end
+for _, l in ipairs(tipLines) do OUT:write("tip: " .. l .. "\n") end
+tip.SetOwner, tip.AddLine, tip.AddDoubleLine, tip.Show = unpack(saved)

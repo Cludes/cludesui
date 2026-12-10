@@ -38,22 +38,31 @@ local function Space()
 end
 module.BagSpace = Space
 
+--- The vendor-sellable items in general bags, cheapest first, and the number
+--- of slots gray items take with their total value. Quivers, ammo pouches
+--- and soul bags are left out: ammo and soul shards are not for selling.
 local function Cheapest()
-    local entries = {}
+    local entries, junkSlots, junkValue = {}, 0, 0
     for bag = 0, NUM_BAG_SLOTS or 4 do
-        for slot = 1, C_Container.GetContainerNumSlots(bag) do
-            local details = C_Container.GetContainerItemInfo(bag, slot)
-            if details and details.itemID and not details.hasNoValue then
-                local price = select(11, C_Item.GetItemInfo(details.itemID))
-                if price and price > 0 then
-                    entries[#entries + 1] =
-                        { link = details.hyperlink, value = price * (details.stackCount or 1) }
+        local _, family = C_Container.GetContainerNumFreeSlots(bag)
+        if (family or 0) == 0 then
+            for slot = 1, C_Container.GetContainerNumSlots(bag) do
+                local details = C_Container.GetContainerItemInfo(bag, slot)
+                if details and details.itemID and not details.hasNoValue then
+                    local price = select(11, C_Item.GetItemInfo(details.itemID))
+                    if price and price > 0 then
+                        local value = price * (details.stackCount or 1)
+                        entries[#entries + 1] = { link = details.hyperlink, value = value }
+                        if details.quality == Enum.ItemQuality.Poor then
+                            junkSlots, junkValue = junkSlots + 1, junkValue + value
+                        end
+                    end
                 end
             end
         end
     end
     table.sort(entries, function(lhs, rhs) return lhs.value < rhs.value end)
-    return entries
+    return entries, junkSlots, junkValue
 end
 
 local function Paint()
@@ -96,12 +105,26 @@ local function Build()
     widget:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine(CUI.L("Cheapest items you carry"), CUI.Kit.Accent())
-        local entries = Cheapest()
+        local entries, junkSlots, junkValue = Cheapest()
         if #entries == 0 then GameTooltip:AddLine(CUI.L("Nothing a vendor buys."), 0.6, 0.6, 0.6) end
         for index = 1, math.min(CHEAPEST, #entries) do
             GameTooltip:AddDoubleLine(
                 entries[index].link,
                 GetCoinTextureString(entries[index].value),
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+            )
+        end
+        if junkSlots > 0 then
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddDoubleLine(
+                junkSlots == 1 and CUI.L("Selling your gray item frees 1 slot.")
+                    or CUI.Lf("Selling your gray items frees %d slots.", junkSlots),
+                GetCoinTextureString(junkValue),
                 1,
                 1,
                 1,
