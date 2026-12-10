@@ -343,7 +343,7 @@ local function ApplyTBBTickMarks(scrollBar, conf, tickCache, isVert, tickParent)
             tickCache[i]:Hide()
         end
     end
-    -- Ticks are governed by Max Stacks alone (the options input unlocks with it); Enable Stack Threshold only drives the recolor overlay, not ticks.
+    -- Ticks are governed by Max Stacks alone (the options input unlocks with it); Stack Threshold Color only drives the recolor overlay, not ticks.
     if
         (conf.trackType == "cooldown" and conf.chargeHashLines == true)
         or not conf.stackThresholdMaxEnabled

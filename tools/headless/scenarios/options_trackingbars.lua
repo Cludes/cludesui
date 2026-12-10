@@ -225,7 +225,7 @@ do
     end
 end
 
--- The stack threshold editor: the first bar's Enable Stack Threshold cog
+-- The stack threshold editor: the first bar's Stack Threshold Color cog
 -- (found by its tooltip), opened, and with several thresholds on.
 local function OpenThresholdEditor(label)
     if mod._TBBSelectBar then mod._TBBSelectBar(#bars - 2) end

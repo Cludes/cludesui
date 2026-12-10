@@ -4734,7 +4734,7 @@ local function InitBuffBarsPage(
             Dim()
         end
 
-        -- Enable Stack Threshold (+ editor cog and swatch) | Stack Threshold.
+        -- Stack Threshold Color (+ editor cog and swatch) | Stack Threshold.
         -- Several thresholds (multi) replace the single one: they mask its
         -- slider and color; the cog stays usable, as the only way back out.
         local function MultiThresholds()
@@ -4748,7 +4748,7 @@ local function InitBuffBarsPage(
         local threshRow
         threshRow, height = W:DualRow(body, cursorY, {
             type = "toggle",
-            text = "Enable Stack Threshold",
+            text = "Stack Threshold Color",
             tooltip = "This will change the color of your bar if you have more than your chosen number of stacks.",
             getValue = function()
                 local barData = SelectedTBB()
@@ -4771,7 +4771,7 @@ local function InitBuffBarsPage(
             disabled = ThresholdOff,
             disabledTooltip = function()
                 return MultiThresholds() and StackThreshReplacesTip()
-                    or CUI.DisabledTooltip("Stack Threshold")
+                    or CUI.DisabledTooltip("Stack Threshold Color")
             end,
             rawTooltip = true,
             getValue = function()
@@ -4803,7 +4803,7 @@ local function InitBuffBarsPage(
                     local barData = SelectedTBB()
                     return not (barData and barData.stackThresholdEnabled)
                 end,
-                disabledTooltip = "Stack Threshold",
+                disabledTooltip = "Stack Threshold Color",
             })
             local swatch, updateSwatch = CUI.BuildColorSwatch(
                 region,
@@ -4833,7 +4833,7 @@ local function InitBuffBarsPage(
                 swatch,
                 function()
                     return MultiThresholds() and StackThreshReplacesTip()
-                        or CUI.DisabledTooltip("Stack Threshold")
+                        or CUI.DisabledTooltip("Stack Threshold Color")
                 end
             )
             local function Dim()
