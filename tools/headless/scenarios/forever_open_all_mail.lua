@@ -20,7 +20,8 @@ local function Fill()
     }
     money, log = 10000, {}
 end
-GetInboxNumItems = function() return #inbox end
+local waiting = 0 -- letters past the 50 the inbox shows
+GetInboxNumItems = function() return #inbox, #inbox + waiting end
 GetInboxHeaderInfo = function(i)
     local m = inbox[i]
     return nil, nil, m.sender, "subject", m.money, m.cod or 0, 30, m.items, false, false, false, true, m.gm or false
@@ -49,6 +50,10 @@ Fill(); free = 10
 Run("Open All")
 Fill(); free = 0
 Run("bags full")
+Fill(); free = 10; waiting = 12
+Run("more letters on the server")
+waiting = 0; inbox = {}
+Run("empty inbox")
 
 -- The button on the inbox: the house (Kit) button, dimmed while it runs.
 InboxFrame = InboxFrame or CreateFrame("Frame", "InboxFrame", UIParent)

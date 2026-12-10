@@ -33,7 +33,7 @@ local function Coins(copper)
     return fn and fn(copper) or tostring(copper)
 end
 
-local function Finish(reason)
+local function Finish(reason, closed)
     if not running then return end
     running = false
     if button then
@@ -41,9 +41,22 @@ local function Finish(reason)
         button:SetAlpha(1)
     end
     local gained = (GetMoney() or 0) - startMoney
-    local text = CUI.Lf("Took gold and items from %d letters", letters)
-    if gained > 0 then text = text .. " " .. CUI.Lf("and collected %s", Coins(gained)) end
+    local text
+    if letters == 0 and gained <= 0 then
+        text = CUI.L("Nothing to take")
+    else
+        text = CUI.Lf("Took gold and items from %d letters", letters)
+        if gained > 0 then text = text .. " " .. CUI.Lf("and collected %s", Coins(gained)) end
+    end
     if reason then text = text .. ". " .. reason end
+    -- The inbox shows 50 letters at most; the rest come in as room frees up.
+    local shown, total = GetInboxNumItems()
+    local waiting = (total or 0) - (shown or 0)
+    if not (reason or closed) and waiting > 0 then
+        text = text .. ". "
+            .. (waiting == 1 and CUI.L("1 more letter is on its way to the inbox; press Open All again in a minute")
+                or CUI.Lf("%d more letters are on their way to the inbox; press Open All again in a minute", waiting))
+    end
     CUI.Print("|cff4cc9f0" .. CUI.L("Open All:") .. "|r " .. text .. ".")
 end
 
@@ -111,7 +124,7 @@ events:SetScript("OnEvent", function(_, event, _, message)
         MakeButton()
         if button then button:SetShown(Enabled()) end
     elseif event == "MAIL_CLOSED" then
-        Finish()
+        Finish(nil, true)
     elseif event == "UI_ERROR_MESSAGE" and running and message == ERR_INV_FULL then
         Finish(CUI.L("Your bags are full"))
     end
