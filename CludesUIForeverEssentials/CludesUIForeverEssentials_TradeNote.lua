@@ -6,7 +6,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  Trade Partner Note (off by default): when a trade window opens, a chat
 --  line names who you are trading with, their level, class and guild:
 --  "Trade: Trading with Bob, a level 40 Mage of <Iron Vanguard>." Useful
---  for crafting services and spotting a stranger before you hand anything.
+--  for crafting services and spotting a stranger before you hand anything:
+--  a guildmate or someone on your friends list is said to be one.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -36,11 +37,21 @@ local function Note()
     else
         who = shown
     end
+    local text
     if type(guild) == "string" and guild ~= "" then
-        Say(CUI.Lf("Trading with %1$s of <%2$s>.", who, guild))
+        text = CUI.Lf("Trading with %1$s of <%2$s>.", who, guild)
     else
-        Say(CUI.Lf("Trading with %s, who is not in a guild.", who))
+        text = CUI.Lf("Trading with %s, who is not in a guild.", who)
     end
+    -- Someone you know, said outright: the rest are strangers.
+    local guid = Plain(UnitGUID(UNIT))
+    local mine = Plain(GetGuildInfo("player"))
+    if type(guild) == "string" and guild ~= "" and guild == mine then
+        text = text .. " " .. CUI.L("They are in your guild.")
+    elseif guid and C_FriendList and C_FriendList.IsFriend and C_FriendList.IsFriend(guid) then
+        text = text .. " " .. CUI.L("They are on your friends list.")
+    end
+    Say(text)
 end
 
 local events = CreateFrame("Frame")
