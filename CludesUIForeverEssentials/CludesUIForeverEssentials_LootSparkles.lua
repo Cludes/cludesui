@@ -52,9 +52,12 @@ local function EnsureSoon(delay)
     end)
 end
 
+local Apply
 local eventFrame = CreateFrame("Frame")
 eventFrame:SetScript("OnEvent", function(_, evt, name)
     if evt == "PLAYER_REGEN_ENABLED" then
+        -- Switched off during the fight: finish it now.
+        if not Enabled() then return Apply() end
         if pending then
             pending = false
             Ensure()
@@ -64,7 +67,7 @@ eventFrame:SetScript("OnEvent", function(_, evt, name)
     end
 end)
 
-local function Apply()
+function Apply()
     if Enabled() then
         eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
         pcall(eventFrame.RegisterEvent, eventFrame, "CVAR_UPDATE")
@@ -74,9 +77,16 @@ local function Apply()
         eventFrame:UnregisterAllEvents()
         -- Only a switch from on: a login with it off leaves the setting alone.
         if wasOn or (F.Read().switchedOff and C_CVar.GetCVar(CVAR) == "1") then
+            -- In combat the write waits for the fight to end; the switch stays
+            -- marked until then, so a logout first still finishes it next login.
+            if InCombatLockdown() then
+                F.Cfg().switchedOff = true
+                eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+                return
+            end
             wasOn = false
             F.Cfg().switchedOff = nil
-            if not InCombatLockdown() then Write("0") end
+            Write("0")
             CUI.Print("|cff4cc9f0" .. CUI.L("Loot Sparkles:") .. "|r "
                 .. CUI.L("Turned off. Sparkles already showing stay until you restart the game; /reload is not enough."))
         end
