@@ -35,6 +35,13 @@ Report("a wipe")
 Fight(72, 1)
 Report("second kill, 72s")
 OUT:write("== chat: " .. table.concat(printed, " / "):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") .. "\n")
+-- Every word of the summary goes through translation: with a translator
+-- that marks what it is given, no bare English is left.
+local realL, realLf = CUI.L, CUI.Lf
+CUI.L = function(s) return "<" .. s .. ">" end
+CUI.Lf = function(fmt, ...) return "<" .. fmt:format(...) .. ">" end
+Report("marked translation")
+CUI.L, CUI.Lf = realL, realLf
 BK.Cfg().enabled = false
 BK.Apply()
 Report("history off")

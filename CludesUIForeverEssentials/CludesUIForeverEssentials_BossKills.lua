@@ -73,8 +73,8 @@ end
 
 local function DaysAgo(at)
     local days = math.floor((time() - at) / DAY)
-    if days <= 0 then return "today" end
-    if days == 1 then return "yesterday" end
+    if days <= 0 then return CUI.L("today") end
+    if days == 1 then return CUI.L("yesterday") end
     return CUI.Lf("%d days ago", days)
 end
 
@@ -120,10 +120,10 @@ local function Summary(boss)
     if not Enabled() then return nil end
     local record = KillRecord(boss)
     if not record or record.n == 0 then return nil end
-    local parts = { record.n == 1 and "Killed once" or CUI.Lf("Killed %d times", record.n) }
+    local parts = { record.n == 1 and CUI.L("Killed once") or CUI.Lf("Killed %d times", record.n) }
     local last = record.at[#record.at]
-    if last then parts[#parts + 1] = "last " .. DaysAgo(last) end
-    if record.best then parts[#parts + 1] = "best " .. Length(record.best) end
+    if last then parts[#parts + 1] = CUI.Lf("last %s", DaysAgo(last)) end
+    if record.best then parts[#parts + 1] = CUI.Lf("best %s", Length(record.best)) end
     return table.concat(parts, ", ")
 end
 
@@ -135,7 +135,7 @@ local function Recent(boss, most)
     for i = #record.at, math.max(1, #record.at - (most or 3) + 1), -1 do
         local line = DaysAgo(record.at[i])
         if record.took[i] then line = line .. ", " .. Length(record.took[i]) end
-        if record.team[i] then line = line .. ", with " .. record.team[i] end
+        if record.team[i] then line = line .. ", " .. CUI.Lf("with %s", record.team[i]) end
         out[#out + 1] = line
     end
     return out
