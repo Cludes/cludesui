@@ -48,6 +48,7 @@ local function Members()
 end
 
 local OFF_HAND, ARMOR, SHIELD = 17, 4, 6 -- an off-hand shield takes an enchant too
+local RANGED = 18 -- a hunter's bow, gun or crossbow takes a scope
 
 local function BareSlots(unitToken)
     local bare = {}
@@ -59,6 +60,12 @@ local function BareSlots(unitToken)
             slots = CopyTable(ENCHANT_SLOTS)
             slots[OFF_HAND] = "Shield"
         end
+    end
+    -- Only hunters: other classes' wands and thrown weapons take no scope.
+    local _, class = UnitClass(unitToken)
+    if class == "HUNTER" then
+        if slots == ENCHANT_SLOTS then slots = CopyTable(ENCHANT_SLOTS) end
+        slots[RANGED] = "Ranged"
     end
     for slot, name in pairs(slots) do
         local itemLink = GetInventoryItemLink(unitToken, slot)

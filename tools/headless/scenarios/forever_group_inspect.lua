@@ -55,3 +55,17 @@ for _, ch in ipairs({ win:GetChildren() }) do
 end
 table.sort(lines, function(a, b) return a.y > b.y end)
 for _, l in ipairs(lines) do OUT:write("== row: " .. tostring(l.text) .. "\n") end
+-- Bob as a hunter with a bow but no scope: "Ranged" joins his bare slots.
+-- (A warrior's thrown weapon in the same slot is never listed.)
+UnitClass = function(u) return u == "player" and "Paladin" or "Hunter", u == "player" and "PALADIN" or "HUNTER" end
+gear.party1[18] = "item:400:0:"
+gear.player[18] = "item:401:0:"
+asked = nil
+win:Hide()
+GI.Show()
+HARNESS_ADVANCE(0.1)
+HARNESS_FIRE_EVENT("INSPECT_READY", "Player-1-B")
+HARNESS_ADVANCE(0.1)
+for _, ch in ipairs({ win:GetChildren() }) do
+    if ch.text and ch:IsShown() then OUT:write("== hunter row: " .. tostring(ch.text:GetText()) .. "\n") end
+end
