@@ -1,6 +1,6 @@
 -- Quest Area Tint (CludesUIForeverEssentials_QuestAreaTint.lua): the quest
 -- blob pins take the chosen colour's textures and opacity, a pin added later
--- is tinted on the next map change, and off puts the game's textures back.
+-- is tinted on the next map change or as soon as the map acquires it, and off puts the game's textures back.
 local CUI = rawget(_G, "CludesUI")
 local QT = CUI._QuestAreaTint
 OUT:write("== tint " .. tostring(QT ~= nil) .. "\n")
@@ -24,6 +24,8 @@ map.EnumeratePinsByTemplate = function(_, template)
     end
 end
 map.OnMapChanged = map.OnMapChanged or function() end
+-- A real function to hook (the fake client stands in with a non-function).
+map.AcquirePin = function() end
 local function Show(tag, p)
     local l = p.log
     OUT:write(("== %s: fill=%s edge=%s alpha=%s/%s\n"):format(tag, tostring(l.fill and l.fill:match("[^\\]+$")),
@@ -39,6 +41,10 @@ Show("gold 30%", pins[1])
 pins[2] = Pin()
 map:OnMapChanged()
 Show("a pin added, map changed", pins[2])
+-- A pin acquired while the map is open (a quest hovered) is tinted at once.
+pins[3] = Pin()
+map:AcquirePin("QuestBlobPinTemplate")
+Show("a pin acquired, no map change", pins[3])
 QT.Cfg().enabled = false
 QT.Apply()
 Show("off", pins[1])

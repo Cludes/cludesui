@@ -57,6 +57,13 @@ local function Apply()
         mapHooked = true
         if worldMap.OnMapChanged then hooksecurefunc(worldMap, "OnMapChanged", TintAll) end
         worldMap:HookScript("OnShow", TintAll)
+        -- A quest area shown while the map is open (hovering or picking a
+        -- quest) gets a pin then: tint it as it comes.
+        if worldMap.AcquirePin then
+            hooksecurefunc(worldMap, "AcquirePin", function(_, template)
+                if template == BLOB_TEMPLATE then TintAll() end
+            end)
+        end
     end
     TintAll()
 end
