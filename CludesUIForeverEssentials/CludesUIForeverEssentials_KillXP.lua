@@ -7,8 +7,9 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  last time you killed one at your level, and about how many like it you
 --  need for your next level: "Kill XP: 320 (~42 to level)". Learned from the
 --  game's own "dies, you gain N experience" line, so it is what Forever really
---  gives (group share included, rested bonus not), never a formula. Kept per
---  character and forgotten on each new level.
+--  gives (group share included, rested bonus not), never a formula. The kill
+--  count counts your rested XP, which doubles kills until it runs out. Kept
+--  per character and forgotten on each new level.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -61,13 +62,33 @@ local function Note(message)
     if xp > 0 then Mine().mobs[name] = xp end
 end
 
+-- Kills of `xp` each to cover `left`, with the rested pool doubling each
+-- kill (by up to its own XP) until the pool runs out.
+local function KillsToLevel(left, xp, rested)
+    rested = math.max(0, rested or 0)
+    local doubled = math.floor(rested / xp) -- kills that get the full bonus
+    if doubled * 2 * xp >= left then return math.ceil(left / (2 * xp)) end
+    left = left - doubled * 2 * xp
+    rested = rested - doubled * xp
+    -- One kill takes what is left of the pool, then plain kills.
+    if rested > 0 then
+        doubled = doubled + 1
+        left = left - xp - rested
+    end
+    if left <= 0 then return doubled end
+    return doubled + math.ceil(left / xp)
+end
+
 -- The tooltip line for a creature by name, or nil.
 local function Line(name)
     local xp = name and Mine().mobs[name]
     if not xp then return nil end
     local left = (UnitXPMax("player") or 0) - (UnitXP("player") or 0)
     local text = CUI.Lf("Kill XP: %d", xp)
-    if left > 0 then text = text .. " " .. CUI.Lf("(~%d to level)", math.ceil(left / xp)) end
+    if left > 0 then
+        local rested = Plain(GetXPExhaustion and GetXPExhaustion()) or 0
+        text = text .. " " .. CUI.Lf("(~%d to level)", KillsToLevel(left, xp, rested))
+    end
     return text
 end
 
