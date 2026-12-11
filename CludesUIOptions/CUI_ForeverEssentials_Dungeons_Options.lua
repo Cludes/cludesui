@@ -308,7 +308,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, parent, yOffset)
             text = "Say in Group",
             disabled = wOff,
             disabledTooltip = "Who Pulled",
-            tooltip = "Says it in group chat. When off, only you see it.",
+            tooltip = "Says it in group chat, except when the tank pulled. When off, only you see it.",
             getValue = function() return PW.Get("say") end,
             setValue = function(val)
                 PW.Cfg().say = val and true or false

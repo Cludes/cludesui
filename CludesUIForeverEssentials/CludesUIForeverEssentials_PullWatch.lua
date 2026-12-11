@@ -6,8 +6,9 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  Who Pulled: in a dungeon or raid group, says who was first into each
 --  fight: "Pull: Sneaky pulled Defias Thug." when they had a hostile target,
 --  or "Pull: Holy was attacked first." when a mob came to them. Printed for you;
---  with Say in Group on, also in group chat. A fight is over once the group
---  is out of combat for a few seconds.
+--  with Say in Group on, also in group chat, except when the assigned tank
+--  pulled (the pull went as it should). A fight is over once the group is out
+--  of combat for a few seconds.
 --  The game keeps the combat log from addons on this client, so this reads
 --  who enters combat first (UNIT_FLAGS), pets counting for their owner.
 -------------------------------------------------------------------------------
@@ -55,9 +56,11 @@ local function GroupInCombat()
     return false
 end
 
-local function Announce(text)
+-- byTank: the assigned tank pulled, which is how a pull should go, so the
+-- group is not told (you still see it).
+local function Announce(text, byTank)
     CUI.Print("|cff4cc9f0Pull:|r " .. text)
-    if not Get("say") then return end
+    if not Get("say") or byTank then return end
     if C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() then return end
     local channel = IsInGroup(LE_PARTY_CATEGORY_INSTANCE) and "INSTANCE_CHAT" or IsInRaid() and "RAID" or "PARTY"
     C_ChatInfo.SendChatMessage("Pull: " .. text, channel)
@@ -91,7 +94,8 @@ local function Entered(unit)
     local target = unit .. "target"
     local foe = UnitExists(target) and UnitCanAttack(unit, target) and Plain(UnitName(target))
     if foe then
-        Announce(("%s pulled %s."):format(who, foe))
+        local role = UnitGroupRolesAssigned and UnitGroupRolesAssigned(owner)
+        Announce(("%s pulled %s."):format(who, foe), role == "TANK" and not Secret(role))
     else
         Announce(("%s was attacked first."):format(who))
     end

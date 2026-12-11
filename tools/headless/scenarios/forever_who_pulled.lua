@@ -56,3 +56,24 @@ HARNESS_FIRE_EVENT("ZONE_CHANGED_NEW_AREA")
 Enter("party1")
 Report("outside")
 CUI.Print = oldPrint
+-- Say in Group: a pull by the assigned tank stays in your chat only; a pull
+-- by anyone else is said in the group too.
+inside = true
+HARNESS_FIRE_EVENT("ZONE_CHANGED_NEW_AREA")
+Calm()
+local sent = {}
+C_ChatInfo.SendChatMessage = function(text) sent[#sent + 1] = text end
+C_ChatInfo.InChatMessagingLockdown = function() return false end
+UnitGroupRolesAssigned = function(u) return u == "party2" and "TANK" or "DAMAGER" end
+PW.Cfg().say = true
+PW.Apply()
+CUI.Print = function(t) said[#said + 1] = (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+targets.party2target = "Defias Thug"
+Enter("party2")
+OUT:write("== tank pulls, group told: " .. (sent[1] or "nothing") .. "\n")
+wipe(sent)
+Calm()
+targets.party1target = "Defias Thug"
+Enter("party1")
+OUT:write("== rogue pulls, group told: " .. (sent[1] or "nothing") .. "\n")
+CUI.Print = oldPrint
