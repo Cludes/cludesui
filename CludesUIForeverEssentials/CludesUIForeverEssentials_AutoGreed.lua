@@ -5,8 +5,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  CludesUIForeverEssentials_AutoGreed.lua  (WoW Forever only)
 --  Auto Greed on Greens (off by default): in a group, every green item that
 --  comes up for a roll gets Greed for you, and chat says which. Blue and
---  better are always left to you, and so is a green on your BiS list or one
---  Upgrades on Tooltips rates as an upgrade for you. A bind-on-pickup green
+--  better are always left to you, and so is a green recipe, a green on your
+--  BiS list or one Upgrades on Tooltips rates as an upgrade for you. A bind-on-pickup green
 --  still asks: the game's own confirmation comes up and is never clicked.
 -------------------------------------------------------------------------------
 local THIS_ADDON, module = ...
@@ -25,6 +25,11 @@ local function Say(text) CUI.Print("|cff4cc9f0" .. CUI.L("Auto Greed:") .. "|r "
 local function WantedByYou(link)
     local itemID = link and tonumber(link:match("item:(%d+)"))
     if not itemID then return nil end
+    -- A recipe or pattern may be one you can learn: your call, not a Greed.
+    local classID = select(6, C_Item.GetItemInfoInstant(itemID))
+    if classID == Enum.ItemClass.Recipe then
+        return CUI.Lf("%s is a recipe, so the roll is yours.", link)
+    end
     local bis = CUI._BiS
     if bis and bis.Get("enabled") and module.BisSlotOf and module.BisSlotOf(itemID) then
         return CUI.Lf("%s is on your BiS list, so the roll is yours.", link)
