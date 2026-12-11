@@ -28,6 +28,7 @@ local ROW_W, ROW_H, GAP = 170, 22, 3
 local panel, title, rows = nil, nil, {}
 local pendingTarget -- the name a click is casting on
 local dirty = false
+local recheckQueued = false -- a cooldown recheck timer is pending
 
 local function Secret(v) return v ~= nil and issecretvalue and issecretvalue(v) end
 
@@ -53,7 +54,11 @@ local function GroupUnits()
     return units
 end
 
--- The dead group members: { unit, name, class, ghost, incoming }.
+-- Classes that resurrect too: brought back first, they help with the rest.
+local RESURRECTERS = { PRIEST = true, PALADIN = true, SHAMAN = true, DRUID = true }
+
+-- The dead group members: { unit, name, class, ghost, incoming }. Healers
+-- and other resurrecters first, anyone already being resurrected last.
 local function DeadMembers()
     local out = {}
     for _, unit in ipairs(GroupUnits()) do
@@ -74,9 +79,23 @@ local function DeadMembers()
             end
         end
     end
+    table.sort(out, function(a, b)
+        if a.incoming ~= b.incoming then return not a.incoming end
+        local ra, rb = RESURRECTERS[a.class] == true, RESURRECTERS[b.class] == true
+        if ra ~= rb then return ra end
+        return a.name < b.name
+    end)
     return out
 end
 CUI._ResDeadMembers = DeadMembers
+
+-- Seconds left on your resurrection's cooldown (Rebirth), or 0.
+local function CooldownLeft(spellId)
+    local cd = C_Spell.GetSpellCooldown(spellId)
+    local start, duration = cd and cd.startTime, cd and cd.duration
+    if Secret(start) or Secret(duration) or not (start and duration) or start <= 0 or duration <= 1.5 then return 0 end
+    return math.max(0, start + duration - GetTime())
+end
 
 local function ClassHex(class)
     local cc = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
@@ -128,7 +147,21 @@ local function Refresh()
         return
     end
     Build()
-    title:SetText(("%s (%d)"):format(spellName or CUI.L("Resurrect"), #dead))
+    local heading = ("%s (%d)"):format(spellName or CUI.L("Resurrect"), #dead)
+    local wait = CooldownLeft(spellId)
+    if wait > 0 then
+        heading = heading .. " |cffa3adb5" .. CUI.Lf("ready in %d min", math.max(1, math.ceil(wait / 60))) .. "|r"
+        -- Look again each minute until it is ready (the list is otherwise
+        -- event driven); one timer at a time.
+        if not recheckQueued then
+            recheckQueued = true
+            C_Timer.After(math.min(wait, 60) + 0.1, function()
+                recheckQueued = false
+                Refresh()
+            end)
+        end
+    end
+    title:SetText(heading)
     local shown = math.min(#dead, MAX_ROWS)
     for i = 1, shown do
         local d = dead[i]
@@ -139,7 +172,7 @@ local function Refresh()
         local note = d.incoming and ("  |cff60d080" .. CUI.L("being resurrected") .. "|r")
             or d.ghost and ("  |cffa3adb5" .. CUI.L("released") .. "|r") or ""
         row:SetText(ClassHex(d.class) .. d.name .. "|r" .. note)
-        row:SetAlpha(d.incoming and 0.55 or 1)
+        row:SetAlpha((d.incoming or wait > 0) and 0.55 or 1)
         row:Show()
     end
     for i = shown + 1, #rows do
