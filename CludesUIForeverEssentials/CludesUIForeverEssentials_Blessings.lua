@@ -2451,7 +2451,7 @@ do
         end,
     }
     local function AskConfirm(text, func)
-        local dialog = StaticPopup_Show("CUI_BLESS_CONFIRM", text)
+        local dialog = StaticPopup_Show("CUI_BLESS_CONFIRM", CUI.L(text))
         if dialog then dialog.data = func end
     end
 
@@ -2708,7 +2708,7 @@ do
 
     local function WindowButton(parent, text, posX, onClick, tipText)
         local b =
-            CUI.Kit.Button(parent, text, 96, 22, onClick, { key = "essentials", tip = tipText })
+            CUI.Kit.Button(parent, CUI.L(text), 96, 22, onClick, { key = "essentials", tip = tipText and CUI.L(tipText) })
         b:SetPoint("TOPLEFT", posX, -34)
         return b
     end
@@ -2761,10 +2761,10 @@ do
         end, "Saves the plan below to load again with this group.")
         WindowButton(window, "Report", 310, function(self)
             CUI.Kit.ContextMenu(self, function(_, root)
-                root:CreateTitle("Report the blessings to")
+                root:CreateTitle(CUI.L("Report the blessings to"))
                 for _, channel in ipairs(REPORT_CHATS) do
                     if channel.can() then
-                        root:CreateButton(channel.label, function() PostReport(channel.key) end)
+                        root:CreateButton(CUI.L(channel.label), function() PostReport(channel.key) end)
                     end
                 end
             end)
@@ -2784,7 +2784,7 @@ do
         end, "Asks the group's paladins for their plans.")
         window.free = CUI.Kit.Check(
             window,
-            "Free Assignment: other paladins may change your blessings without being the leader or an assistant",
+            CUI.L("Free Assignment: other paladins may change your blessings without being the leader or an assistant"),
             nil,
             "essentials"
         )
