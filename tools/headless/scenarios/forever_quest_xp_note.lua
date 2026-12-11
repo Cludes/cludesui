@@ -32,6 +32,10 @@ TurnIn(42, "42 XP")
 most = 1250000
 TurnIn(1250000, "a whole level, big numbers")
 TurnIn(0, "no XP")
+-- With its title known, the line names the quest.
+most = 10400
+C_QuestLog.GetTitleForQuestID = function(id) return id == 123 and "The Defias Brotherhood" or nil end
+TurnIn(1250, "titled quest")
 QX.Cfg().enabled = nil
 QX.Apply()
 CUI.Print = oldPrint

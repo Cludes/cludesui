@@ -26,14 +26,19 @@ local function Comma(n)
 end
 
 local events = CreateFrame("Frame")
-events:SetScript("OnEvent", function(_, _, _, xp)
+events:SetScript("OnEvent", function(_, _, questID, xp)
     xp = tonumber(Plain(xp))
     local most = tonumber(Plain(UnitXPMax("player")))
     if not xp or xp <= 0 or not most or most <= 0 then return end
     local share = xp / most * 100
     local shown = share < 1 and CUI.L("less than 1%") or ("%d%%"):format(math.floor(share + 0.5))
-    CUI.Print("|cff4cc9f0" .. CUI.L("Quest XP:") .. "|r "
-        .. CUI.SentenceCase(CUI.Lf("That quest gave %1$s XP, %2$s of a level.", Comma(xp), shown)))
+    -- Named, so several hand-ins at one quest giver can be told apart.
+    questID = Plain(questID)
+    local title = questID and C_QuestLog.GetTitleForQuestID and Plain(C_QuestLog.GetTitleForQuestID(questID))
+    local text = type(title) == "string" and title ~= ""
+            and CUI.Lf("%1$s gave %2$s XP, %3$s of a level.", title, Comma(xp), shown)
+        or CUI.Lf("That quest gave %1$s XP, %2$s of a level.", Comma(xp), shown)
+    CUI.Print("|cff4cc9f0" .. CUI.L("Quest XP:") .. "|r " .. CUI.SentenceCase(text))
 end)
 
 local function Apply()
