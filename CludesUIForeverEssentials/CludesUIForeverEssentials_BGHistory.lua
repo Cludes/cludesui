@@ -100,11 +100,18 @@ local function Show()
     end
     table.sort(names)
     CUI.Print("|cff4cc9f0" .. CUI.L("Battleground History:") .. "|r")
+    local function Line(label, won, lost)
+        local total = won + lost
+        CUI.Print("  " .. CUI.Lf("%1$s: %2$d-%3$d (%4$d%% won)", label, won, lost, total > 0 and math.floor(won / total * 100 + 0.5) or 0))
+    end
+    local allWon, allLost = 0, 0
     for _, map in ipairs(names) do
         local rec = mine.maps[map]
-        local total = rec.won + rec.lost
-        CUI.Print("  " .. CUI.Lf("%1$s: %2$d-%3$d (%4$d%% won)", map, rec.won, rec.lost, total > 0 and math.floor(rec.won / total * 100 + 0.5) or 0))
+        Line(map, rec.won, rec.lost)
+        allWon, allLost = allWon + rec.won, allLost + rec.lost
     end
+    -- With more than one battleground, the whole record too.
+    if #names > 1 then Line(CUI.L("All battlegrounds"), allWon, allLost) end
     local last = mine.games[1]
     if last then
         CUI.Print("  " .. CUI.Lf("Last game: %1$s, %2$s, %3$d killing blows, %4$d honor.", last.map, last.draw and CUI.L("draw") or last.won and CUI.L("won") or CUI.L("lost"), last.kb, last.honor))

@@ -49,3 +49,12 @@ winner = 0
 HARNESS_FIRE_EVENT("UPDATE_BATTLEFIELD_SCORE")
 OUT:write("== outside a battleground: " .. (#said > 0 and table.concat(said, " / ") or "nothing") .. "\n")
 CUI.Print = oldPrint
+-- A game in Arathi Basin too: /cbg adds the whole record across both.
+kind = "pvp"
+GetInstanceInfo = function() return "Arathi Basin", kind end
+CUI.Print = function(t) said[#said + 1] = (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+Game("Arathi Basin win", 0)
+BH.Show()
+OUT:write("== /cbg, two battlegrounds: " .. table.concat(said, " / ") .. "\n")
+wipe(said)
+CUI.Print = oldPrint
