@@ -10,6 +10,8 @@ if not LL then
 end
 LOOT_ITEM_SELF = "You receive loot: %s."
 LOOT_ITEM_SELF_MULTIPLE = "You receive loot: %sx%d."
+LOOT_ITEM = "%s receives loot: %s."
+LOOT_ITEM_MULTIPLE = "%s receives loot: %sx%d."
 UnitName = function() return "Me" end
 local grouped = true
 IsInGroup = function() return grouped end
@@ -20,6 +22,10 @@ Loot("Tanky receives loot: " .. Link("a335ee", "Cruel Barb") .. ".", "Tanky-Real
 Loot("You receive loot: " .. Link("1eff00", "Thick Leather") .. "x3.")
 Loot("Healz receives loot: " .. Link("ffffff", "Linen Cloth") .. ".", "Healz")
 Loot("Healz receives loot: " .. Link("9d9d9d", "Broken Fang") .. ".", "Healz")
+-- Roll lines carry the link too, but nobody received anything: not logged.
+Loot("Healz has selected Need for: " .. Link("0070dd", "Rolled Blue"), "Healz")
+Loot("Need Roll - 47 for " .. Link("0070dd", "Rolled Blue") .. " by Healz", "Healz")
+Loot("Healz won: " .. Link("0070dd", "Rolled Blue"), "Healz")
 grouped = false
 Loot("You receive loot: " .. Link("0070dd", "Solo Blue") .. ".")
 local out = {}

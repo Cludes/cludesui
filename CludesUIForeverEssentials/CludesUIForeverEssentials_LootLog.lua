@@ -37,11 +37,35 @@ local function IsMine(message)
     return false
 end
 
+-- The game's "receives loot" lines as patterns. Loot chat also carries the
+-- roll lines (selected Need, rolled 47, won), each with the item's link;
+-- only a line saying someone received the item is logged.
+local receivedPatterns
+local function ToPattern(fmt)
+    fmt = fmt:gsub("%%%d%$", "%%") -- "%1$s" (other languages) reads as "%s"
+    fmt = fmt:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1")
+    return "^" .. fmt:gsub("%%s", "(.+)"):gsub("%%d", "%%d+") .. "$"
+end
+local function Received(message)
+    if not receivedPatterns then
+        receivedPatterns = {}
+        for _, key in ipairs({ "LOOT_ITEM", "LOOT_ITEM_MULTIPLE", "LOOT_ITEM_SELF", "LOOT_ITEM_SELF_MULTIPLE" }) do
+            local fmt = _G[key]
+            if type(fmt) == "string" and fmt ~= "" then receivedPatterns[#receivedPatterns + 1] = ToPattern(fmt) end
+        end
+    end
+    if #receivedPatterns == 0 then return true end -- nothing to check against
+    for _, pattern in ipairs(receivedPatterns) do
+        if message:find(pattern) then return true end
+    end
+    return false
+end
+
 local Refresh
 
 local function Note(message, looter)
     message, looter = Plain(message), Plain(looter)
-    if type(message) ~= "string" or not IsInGroup() then return end
+    if type(message) ~= "string" or not IsInGroup() or not Received(message) then return end
     local color, link = message:match("|c%x%x(%x%x%x%x%x%x)(|Hitem:.-|h.-|h)|r")
     if not link then return end
     local quality = QUALITY[color:lower()]
