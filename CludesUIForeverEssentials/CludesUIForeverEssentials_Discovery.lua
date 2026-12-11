@@ -343,21 +343,21 @@ function Field.Source(record) return record[Side()] or record.B end
 function Field.Where(page, record)
     if page == "dishes" then
         local how, from = record.how, Field.Source(record)
-        if how == "trainer" then return "Taught by cooking trainers" end
-        if how == "world" then return "A world drop" end
-        if how == "unknown" then return "Where to learn it is not known yet" end
+        if how == "trainer" then return CUI.L("Taught by cooking trainers") end
+        if how == "world" then return CUI.L("A world drop") end
+        if how == "unknown" then return CUI.L("Where to learn it is not known yet") end
         if not from then
-            if how == "vendor" and not (record.A or record.H) then return "Sold by a vendor" end
-            return "Only for the other faction"
+            if how == "vendor" and not (record.A or record.H) then return CUI.L("Sold by a vendor") end
+            return CUI.L("Only for the other faction")
         end
         if how == "vendor" then return CUI.Lf("Sold by %s, %s", from[1], ZoneName(from[2])) end
         if how == "quest" then return CUI.Lf("From the quest %s", from[1]) end
         return CUI.Lf("Drops from %s", from[1])
     end
     if page == "herbs" then return FieldZones(record, false) end
-    if not record.zones then return "Caught from schools of fish" end
+    if not record.zones then return CUI.L("Caught from schools of fish") end
     local zones = FieldZones(record, true)
-    return record.schools and (zones .. ", and from schools of fish") or zones
+    return record.schools and CUI.Lf("%s, and from schools of fish", zones) or zones
 end
 
 function Field.Link(record)
@@ -745,19 +745,19 @@ local function GoalLine(goal, done)
     local status = Library.GoalState(goal, done)
     local words, color
     if status == "claimed" then
-        words, color = "Claimed", MUTED
+        words, color = CUI.L("Claimed"), MUTED
     elseif status == "ready" then
-        words, color = "Ready to hand in", READY
+        words, color = CUI.L("Ready to hand in"), READY
     elseif status == "level" then
         words, color = CUI.Lf("At level %d", goal.level), GOLD
     else
-        words, color = ("%d to go"):format(goal.books - done), { 1, 1, 1 }
+        words, color = CUI.Lf("%d to go", goal.books - done), { 1, 1, 1 }
     end
     local names = {}
     for _, reward in ipairs(goal.rewards) do
         names[#names + 1] = C_Item.GetItemNameByID(reward[1]) or reward[2]
     end
-    return ("%s (%d)"):format(goal.name, goal.books), words, color, table.concat(names, " or ")
+    return ("%s (%d)"):format(goal.name, goal.books), words, color, table.concat(names, " " .. CUI.L("or") .. " ")
 end
 
 local function BookTip(book, spot)
@@ -832,7 +832,7 @@ local function DrawBooks(R)
             })
             for index = 2, #book.spots do
                 local other = book.spots[index]
-                R:Line(Muted("or " .. ZoneName(other[SPOT_MAP]) .. ", " .. Library.Where(other)), {
+                R:Line(Muted(CUI.Lf("or %s", ZoneName(other[SPOT_MAP]) .. ", " .. Library.Where(other))), {
                     indent = 24,
                     tip = BookTip(book, other),
                     onClick = function() Library.LinkBook(book, other) end,

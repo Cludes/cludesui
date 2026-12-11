@@ -48,3 +48,19 @@ OUT:write(("== books tab (%d texts), first 30 after the tabs:\n"):format(#lines)
 for index = 8, math.min(#lines, 37) do
     OUT:write("  " .. lines[index] .. "\n")
 end
+-- The goal states go through translation: with a translator that marks what
+-- it is given, they read <...>.
+local realL, realLf = CUI.L, CUI.Lf
+CUI.L = function(s) return "<" .. s .. ">" end
+CUI.Lf = function(fmt, ...) return "<" .. fmt:format(...) .. ">" end
+_G.CludesUIDiscovery:Hide()
+SlashCmdList.CUIDISCOVERY("books")
+HARNESS_ADVANCE(0.3)
+local marked = {}
+for _, text in ipairs(Texts(_G.CludesUIDiscovery, {})) do
+    if text:find("to go", 1, true) or text:find("Claimed", 1, true) or text:find("Ready to hand in", 1, true) or text:find(" or ", 1, true) then
+        marked[#marked + 1] = text
+    end
+end
+OUT:write("== goal states, marked translation: " .. table.concat(marked, " | ", 1, math.min(#marked, 4)) .. "\n")
+CUI.L, CUI.Lf = realL, realLf
