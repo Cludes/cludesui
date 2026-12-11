@@ -1,6 +1,6 @@
 -- Quest Starter Alert (CludesUIForeverEssentials_QuestStarters.lua, Forever):
 -- a bag holds a quest starter you do not have, one whose quest is already in
--- your log, and a plain item. A bag update names only the first, once; a
+-- your log, one whose quest is already done, and a plain item. A bag update names only the first, once; a
 -- second update says nothing; a new starter is named; off says nothing.
 local CUI = rawget(_G, "CludesUI")
 local QST = CUI._QuestStarters
@@ -13,8 +13,12 @@ local bags = {
         { link = "[A Mysterious Letter]", info = { questID = 101, isActive = false } },
         { link = "[Head of VanCleef]", info = { questID = 102, isActive = true } },
         { link = "[Linen Cloth]", info = nil },
+        -- Its quest already done: offers nothing, never named.
+        { link = "[Head of Rend Blackhand]", info = { questID = 105, isActive = false } },
     },
 }
+local done = { [105] = true }
+C_QuestLog.IsQuestFlaggedCompleted = function(id) return done[id] == true end
 C_Container.GetContainerNumSlots = function(bag) return bags[bag] and #bags[bag] or 0 end
 C_Container.GetContainerItemQuestInfo = function(bag, slot) return bags[bag] and bags[bag][slot] and bags[bag][slot].info end
 C_Container.GetContainerItemLink = function(bag, slot) return bags[bag] and bags[bag][slot] and bags[bag][slot].link end

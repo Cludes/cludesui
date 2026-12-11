@@ -14,14 +14,17 @@ local Get, Enabled, Cfg = F.Get, F.Enabled, F.Cfg
 
 local told = {} -- questID -> true, once per session
 
--- Items in your bags that start a quest you do not have: { link, questID }.
+-- Items in your bags that start a quest you do not have and have not done:
+-- { link, questID }. A starter for a quest already done offers nothing (Quest
+-- Items lists it as safe to destroy).
 local function Starters()
     local list, seen = {}, {}
+    local Done = C_QuestLog.IsQuestFlaggedCompleted
     for bag = 0, NUM_BAG_SLOTS or 4 do
         for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
             local info = C_Container.GetContainerItemQuestInfo(bag, slot)
             local id = info and info.questID
-            if id and not info.isActive and not seen[id] then
+            if id and not info.isActive and not seen[id] and not (Done and Done(id)) then
                 seen[id] = true
                 list[#list + 1] = { link = C_Container.GetContainerItemLink(bag, slot), questID = id }
             end
