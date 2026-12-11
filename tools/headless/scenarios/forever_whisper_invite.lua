@@ -10,7 +10,10 @@ if not WI then
 end
 local grouped, leader, members = false, false, 1
 IsInGroup = function() return grouped end
-IsInRaid = function() return false end
+local raid, inGroup = false, {}
+IsInRaid = function() return raid end
+UnitInParty = function(n) return inGroup[n] == true end
+UnitInRaid = function(n) return raid and inGroup[n] and 1 or nil end
 UnitIsGroupLeader = function() return leader end
 UnitIsGroupAssistant = function() return false end
 GetNumGroupMembers = function() return members end
@@ -39,6 +42,12 @@ leader, members = true, 5
 Whisper("inv", "Edda-Forever", "leading a full party")
 members = 4
 Whisper("inv", "Edda-Forever", "leading a party of 4")
+-- Someone already in the group, and a full raid of 40, are not invited.
+inGroup.Gwen = true
+Whisper("inv", "Gwen-Forever", "already in the party")
+raid, members = true, 40
+Whisper("inv", "Hale-Forever", "leading a full raid")
+raid, members = false, 4
 HARNESS_FIRE_EVENT("ADDON_ACTION_BLOCKED", "CludesUIForeverEssentials", "C_PartyInfo.InviteUnit()")
 Whisper("inv", "Fenn-Forever", "blocked (on " .. tostring(WI.Get("enabled")) .. ")")
 WI.Cfg().enabled = nil

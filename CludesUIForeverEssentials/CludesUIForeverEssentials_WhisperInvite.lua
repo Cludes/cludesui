@@ -34,12 +34,21 @@ events:SetScript("OnEvent", function(_, _, text, sender)
     text, sender = Plain(text), Plain(sender)
     if type(text) ~= "string" or type(sender) ~= "string" or not Asks(text) then return end
     if IsInGroup() then
+        local short = Short(sender)
+        if UnitInParty(short) or UnitInRaid(short) then
+            Say(CUI.Lf("%s asked for an invite, but is already in your group.", short))
+            return
+        end
         if not (UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")) then
-            Say(CUI.Lf("%s asked for an invite, but only the group leader can invite.", Short(sender)))
+            Say(CUI.Lf("%s asked for an invite, but only the group leader can invite.", short))
             return
         end
         if not IsInRaid() and GetNumGroupMembers() >= 5 then
-            Say(CUI.Lf("%s asked for an invite, but your party is full.", Short(sender)))
+            Say(CUI.Lf("%s asked for an invite, but your party is full.", short))
+            return
+        end
+        if IsInRaid() and GetNumGroupMembers() >= 40 then
+            Say(CUI.Lf("%s asked for an invite, but your raid is full.", short))
             return
         end
     end
