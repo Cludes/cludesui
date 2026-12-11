@@ -20,7 +20,16 @@ local full, ready = false, false
 
 local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) and v or nil end
 
+-- At the level cap rested XP means nothing (the XP bar's size can still read
+-- above 0 there), so it is never "full".
+local function AtLevelCap()
+    local most = (GetMaxLevelForPlayerExpansion and GetMaxLevelForPlayerExpansion()) or 0
+    if most <= 0 and GetMaxPlayerLevel then most = GetMaxPlayerLevel() or 0 end
+    return most > 0 and (UnitLevel("player") or 0) >= most
+end
+
 local function IsFull()
+    if AtLevelCap() then return false end
     local most = Plain(UnitXPMax("player"))
     if type(most) ~= "number" or most <= 0 then return false end
     local rested = Plain(GetXPExhaustion()) or 0
