@@ -25,6 +25,9 @@ jobs:
           done < <(find . -name '*.lua' -not -path './.git/*')
           exit $fail
 
+      - name: No local function used before its declaration
+        run: python3 tools/check-late-locals.py
+
       - name: Raid Lead planner tests
         run: |
           luajit tools/test-raidlead.lua
