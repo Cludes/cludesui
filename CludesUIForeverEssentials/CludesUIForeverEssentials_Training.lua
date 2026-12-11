@@ -185,16 +185,20 @@ eventFrame:SetScript("OnEvent", function(_, evt, newLevel)
             end
         end
         if fresh > 0 then
-            CUI.Print(
-                CUI.Lf("|cff4cc9f0Training:|r Level %d brings %d new spell%s (%s). %d in all to train now (%s).", 
-                    newLevel,
-                    fresh,
-                    fresh == 1 and "" or "s",
-                    mod.TrainingMoney(cost),
-                    #plan.now,
-                    mod.TrainingMoney(plan.nowCost)
-                )
+            local text = CUI.Lf("|cff4cc9f0Training:|r Level %d brings %d new spell%s (%s). %d in all to train now (%s).",
+                newLevel,
+                fresh,
+                fresh == 1 and "" or "s",
+                mod.TrainingMoney(cost),
+                #plan.now,
+                mod.TrainingMoney(plan.nowCost)
             )
+            -- Whether the gold you carry covers it, before the walk to town.
+            local money = GetMoney() or 0
+            if money < plan.nowCost then
+                text = text .. " " .. CUI.Lf("You are %s short.", mod.TrainingMoney(plan.nowCost - money))
+            end
+            CUI.Print(text)
         end
     end)
 end)
