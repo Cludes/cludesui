@@ -66,9 +66,11 @@ end
 
 -- The items to show: { {id, order, level}, ... } in bar order: by category,
 -- then the highest required level first (your best potion or food leads, so
--- the icon limit drops the old ones), then by ID.
+-- the icon limit drops the old ones), then by ID. Items above your level are
+-- left out: they cannot be used yet and would take the first spots.
 local function Collect()
     local wanted, seen, entries = WantedSubs(), {}, {}
+    local mine = UnitLevel("player") or 0
     for bag = 0, NUM_BAG_SLOTS or 4 do
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
             local itemID = C_Container.GetContainerItemID(bag, slot)
@@ -77,8 +79,10 @@ local function Collect()
                 local _, _, _, _, _, classID, subID = C_Item.GetItemInfoInstant(itemID)
                 local sequence = classID == Enum.ItemClass.Consumable and wanted[subID]
                 if sequence and (subID ~= SUB.other or C_Item.GetItemSpell(itemID)) then
-                    local level = select(5, C_Item.GetItemInfo(itemID)) -- nil until the item has loaded
-                    entries[#entries + 1] = { id = itemID, order = sequence, level = level or 0 }
+                    local level = select(5, C_Item.GetItemInfo(itemID)) or 0 -- 0 until the item has loaded
+                    if level <= mine then
+                        entries[#entries + 1] = { id = itemID, order = sequence, level = level }
+                    end
                 end
             end
         end
@@ -196,6 +200,7 @@ local function Apply()
         eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
         eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
         eventFrame:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+        eventFrame:RegisterEvent("PLAYER_LEVEL_UP") -- items you can now use join the bar
         if not CUI._unlockActive and not InCombatLockdown() then F.Place(holderFrame) end
     else
         eventFrame:UnregisterAllEvents()

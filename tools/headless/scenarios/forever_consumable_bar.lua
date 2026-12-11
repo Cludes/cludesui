@@ -1,6 +1,7 @@
 -- Consumable Bar (CludesUIForeverEssentials_ConsumableBar.lua, Forever): the
 -- bar lists potions before food, and within each the highest required level
--- first, so with a small icon limit the best items stay on the bar.
+-- first, so with a small icon limit the best items stay on the bar; items
+-- above your level are left off until you reach it.
 local CUI = rawget(_G, "CludesUI")
 local CB = CUI._ConsumableBar
 if not CB then
@@ -44,3 +45,20 @@ end
 table.sort(shown, function(a, b) return select(4, a:GetPoint(1)) < select(4, b:GetPoint(1)) end)
 for _, b in ipairs(shown) do names[#names + 1] = ITEMS[b.itemID][1] end
 OUT:write("== bar (5 icons): " .. table.concat(names, ", ") .. "\n")
+-- At level 30 the Superior Healing Potion (35) and Roasted Quail (45) cannot
+-- be used yet, so they stay off the bar; at 45 they come back.
+UnitLevel = function() return 30 end
+local function Bar(label)
+    CB.Apply()
+    local list = {}
+    for _, child in ipairs({ holder:GetChildren() }) do
+        if child:IsShown() and child.itemID then list[#list + 1] = child end
+    end
+    table.sort(list, function(a, b) return select(4, a:GetPoint(1)) < select(4, b:GetPoint(1)) end)
+    local out = {}
+    for _, b in ipairs(list) do out[#out + 1] = ITEMS[b.itemID][1] end
+    OUT:write("== " .. label .. ": " .. table.concat(out, ", ") .. "\n")
+end
+Bar("level 30")
+UnitLevel = function() return 45 end
+Bar("level 45")
