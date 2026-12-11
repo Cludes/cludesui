@@ -926,7 +926,7 @@ function Plan.Render()
             row.icon:SetTexture(c.icon or 134400)
             if c.train then
                 local ready = c.from <= plan.skill
-                row.name:SetText((ready and "Train: " or CUI.Lf("Train at %d: ", c.from)) .. c.name)
+                row.name:SetText((ready and (CUI.L("Train:") .. " ") or CUI.Lf("Train at %d: ", c.from)) .. c.name)
                 local color = ready and { 0.37, 0.77, 0.42 } or MUTED
                 row.name:SetTextColor(color[1], color[2], color[3])
             else

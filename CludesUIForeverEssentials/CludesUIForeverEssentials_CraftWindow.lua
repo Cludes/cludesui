@@ -466,7 +466,7 @@ local function BuildRecipeList()
         local shown = BestSkillUpRecipe()
         learnedCount = #shown
         if #shown > 0 then
-            entries[#entries + 1] = { head = "best", name = "BEST FOR SKILL-UPS", count = #shown }
+            entries[#entries + 1] = { head = "best", name = CUI.L("BEST FOR SKILL-UPS"), count = #shown }
             for _, item in ipairs(shown) do
                 first = first or item.info
                 if state.selected == item.info.recipeID then found = true end
@@ -503,7 +503,7 @@ local function BuildRecipeList()
         for _, group in ipairs(UNLEARNED_GROUPS) do
             local list = groups[group.status]
             if list then
-                entries[#entries + 1] = { head = "u_" .. group.status, name = group.name, count = #list }
+                entries[#entries + 1] = { head = "u_" .. group.status, name = CUI.L(group.name), count = #list }
                 for _, entry in ipairs(list) do
                     if not IsCollapsed("u_" .. group.status) then
                         entries[#entries + 1] = { unlearned = entry }
@@ -1244,7 +1244,7 @@ function Window.RenderList()
                             or C_Spell.GetSpellTexture(spell)
                             or 134400
                     )
-                    row.name:SetText(C_Spell.GetSpellName(spell) or ("Recipe " .. spell))
+                    row.name:SetText(C_Spell.GetSpellName(spell) or CUI.Lf("Recipe %d", spell))
                     Paint(row.name, UnlearnedColour(unlearned))
                     row.count:SetText(unlearned.need)
                     Paint(row.count, UnlearnedColour(unlearned))
@@ -1394,7 +1394,7 @@ function Window.RenderLearn()
             or C_Spell.GetSpellTexture(region.spell)
             or 134400
     )
-    pane.name:SetText(C_Spell.GetSpellName(region.spell) or ("Recipe " .. region.spell))
+    pane.name:SetText(C_Spell.GetSpellName(region.spell) or CUI.Lf("Recipe %d", region.spell))
     Paint(pane.name, UnlearnedColour(entry))
     local prof = state.prof
     pane.req:SetText(CUI.Lf("Requires %s %d   (you: %d/%d)", prof.name, entry.need, prof.skill, prof.max))
@@ -1483,7 +1483,7 @@ end
 
 function Window.RenderHeader(prof)
     win.title:SetText(state.linked and (state.linked ~= "" and (state.linked .. "'s " .. prof.name)) or prof.name)
-    win.rankTitle:SetText(RANK_TITLE[prof.max] or "")
+    win.rankTitle:SetText(RANK_TITLE[prof.max] and CUI.L(RANK_TITLE[prof.max]) or "")
     PlaceTitleButtons()
     local r, g, b = Kit.Accent()
     win.logo:SetVertexColor(r, g, b)

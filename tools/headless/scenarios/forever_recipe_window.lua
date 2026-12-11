@@ -489,3 +489,17 @@ for _, step in ipairs(built.steps) do
 end
 OUT:write("== plan by cost at 176: " .. table.concat(picks, ", ") .. "\n")
 RW.Plan.Candidates, RW.SkillUps.Skill, RW.State.prof = Candidates, Skill, prof
+-- Section headers and the rank title go through translation: with a
+-- translator that marks what it is given, they read <...>.
+local realL, realLf = CUI.L, CUI.Lf
+CUI.L = function(s) return "<" .. s .. ">" end
+CUI.Lf = function(fmt, ...) return "<" .. fmt:format(...) .. ">" end
+win.tabs[2]:GetScript("OnClick")(win.tabs[2])
+W.Render()
+local heads = {}
+for _, r in ipairs(win.rows or {}) do
+    local text = r:IsShown() and r.name:GetText()
+    if text and (text:find("^%+  ") or text:find("^%-  ")) then heads[#heads + 1] = text end
+end
+OUT:write("== marked headers: " .. table.concat(heads, "; ") .. " | rank title: " .. tostring(win.rankTitle and win.rankTitle:GetText()) .. "\n")
+CUI.L, CUI.Lf = realL, realLf
