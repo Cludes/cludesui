@@ -5,7 +5,8 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  CludesUIForeverEssentials_QuestRewards.lua  (WoW Forever only)
 --  Most Valuable Reward: among a quest's reward choices (quest window, quest
 --  log and map), a money bag (the minimap's banker icon) at the bottom right
---  of the one that sells for most, its count included.
+--  of the one that sells for most, its count included. Only with two or
+--  more choices: a lone reward gets no purse.
 --
 --  The game lays the rewards out within QuestInfo_Display (its templates
 --  hold their own reference to QuestInfo_ShowRewards, so that one cannot be
@@ -71,9 +72,10 @@ function Update()
     end
     local rewards = QuestInfoFrame.rewardsFrame
     if not (rewards and rewards.RewardButtons) then return end
-    local best, bestValue, missing = nil, 0, false
+    local best, bestValue, missing, choices = nil, 0, false, 0
     for _, btnFrame in ipairs(rewards.RewardButtons) do
         if btnFrame:IsShown() and btnFrame.type == "choice" and btnFrame.objectType == "item" then
+            choices = choices + 1
             local entry, total = ChoiceItem(btnFrame)
             if entry then
                 local sellPrice = select(11, C_Item.GetItemInfo(entry))
@@ -85,6 +87,8 @@ function Update()
             end
         end
     end
+    -- A single choice is no choice: no purse on it.
+    if choices < 2 then return end
     if missing then WaitForItems() end
     if best then Coin(best):Show() end
 end
