@@ -16,6 +16,14 @@ if not (CUI and CUI.IS_FOREVER) then return end
 --  count is taken back as soon as you target or mouse over anything that
 --  shows the copy is one you were already in this hour. A reload or login
 --  inside an instance never counts.
+--
+--  Run timer: the run's clock starts at the group's first pull (two seconds
+--  of group combat, not in the first five seconds after zoning in), and in a
+--  dungeon the Journal knows with one wing it stops when the last of its
+--  bosses dies: that is the run's clear time. The HUD shows the timer, the
+--  bosses killed (of how many), wipes, the gold made so far and your best
+--  clear of that dungeon; a faster clear says so. The run in progress
+--  survives a /reload.
 -------------------------------------------------------------------------------
 local _, module = ...
 
@@ -29,6 +37,9 @@ local Get, Enabled = F.Get, F.Enabled
 
 local HOUR = 3600
 local KEEP_RUNS = 20
+local PULL_HOLD = 2 -- seconds of group combat that make the first pull
+local ZONE_GRACE = 5 -- seconds after zoning in when combat does not start the clock
+local LIVE_MAX = 4 * HOUR -- a saved run older than this is not picked up again after a reload
 
 local function Say(text) CUI.Print("|cff4cc9f0Instances:|r " .. CUI.SentenceCase(text)) end
 local function Secret(run) return issecretvalue and issecretvalue(run) end
@@ -61,8 +72,58 @@ function module.InstanceCount()
     return #list, oldest and (oldest + HOUR - time()) or nil
 end
 
-local visit -- { map, name, start, entry, deaths, xp, items, copy }
+local visit -- { map, name, start, entry, deaths, xp, items, copy, pull, kills, wipes, cleared, party }
 local lastXP, lastMax
+
+-- The run's clock: from the first pull to the clear (or now); 0 before the pull.
+local function Elapsed(run)
+    if not (run and run.pull) then return 0 end
+    return math.max(0, (run.cleared or time()) - run.pull)
+end
+
+-- How many bosses make a clear of the dungeon you are in: its Journal boss
+-- list, when it has one wing (the wings of a multi-wing dungeon share one
+-- instance, so which wing is being run cannot be told); else nil.
+local function BossTotal()
+    local DQ = CUI._DungeonQuests
+    local dungeon
+    if DQ and DQ.Current then dungeon = DQ.Current() end
+    local wings = dungeon and dungeon.wings
+    if not (wings and #wings == 1 and wings[1].bosses) then return nil end
+    local total = #wings[1].bosses
+    return total > 0 and total or nil
+end
+
+-- In combat: you, or a group member the game shows near you (a friend
+-- fighting outside does not start the clock).
+local function Fighting(unit)
+    if not UnitExists(unit) then return false end
+    local on = UnitAffectingCombat(unit)
+    if Secret(on) or not on then return false end
+    if UnitIsUnit(unit, "player") then return true end
+    local near = UnitIsVisible(unit)
+    return near and not Secret(near) and true or false
+end
+
+local function GroupInCombat()
+    if Fighting("player") then return true end
+    local prefix, count = "party", GetNumSubgroupMembers()
+    if IsInRaid() then prefix, count = "raid", GetNumGroupMembers() end
+    for index = 1, count do
+        if Fighting(prefix .. index) then return true end
+    end
+    return false
+end
+
+-- The party members seen on this run (names, in the order they were seen).
+local function NoteParty(run)
+    run.party = run.party or {}
+    if IsInRaid() then return end
+    for index = 1, 4 do
+        local name = UnitExists("party" .. index) and UnitName("party" .. index)
+        if name and not Secret(name) and not tContains(run.party, name) then run.party[#run.party + 1] = name end
+    end
+end
 
 local function InGroupInstance()
     local inside, kind = IsInInstance()
@@ -119,11 +180,24 @@ local PastRuns
 local function StartVisit(reload)
     local name, _, _, _, _, _, _, mapID = GetInstanceInfo()
     if visit and visit.map == mapID then return end -- still the same visit
+    local guid = UnitGUID("player")
+    -- A reload inside: carry on with the run saved before it.
+    local live = Store().live
+    if reload and type(live) == "table" and live.guid == guid and live.map == mapID and time() - (live.start or 0) < LIVE_MAX then
+        visit = live
+        visit.entry = nil -- the hour's record is already counted
+        lastXP, lastMax = UnitXP("player"), UnitXPMax("player")
+        return
+    end
     if not reload and Get("pastRuns") then
         local past = PastRuns(name)
         if past then Say(past) end
     end
-    visit = { map = mapID, name = name, start = time(), deaths = 0, xp = 0, items = 0, bosses = 0, money = GetMoney(), loot = {} }
+    visit = {
+        map = mapID, name = name, start = time(), deaths = 0, xp = 0, items = 0, bosses = 0, money = GetMoney(), loot = {},
+        guid = guid, entered = time(), kills = {}, wipes = 0, party = {},
+    }
+    Store().live = visit
     lastXP, lastMax = UnitXP("player"), UnitXPMax("player")
     if not reload then
         local record = { t = time(), map = mapID }
@@ -163,6 +237,26 @@ function PastRuns(name)
     if count == 1 then return CUI.Lf("Your last run of %s took %s.", name, M(best)) end
     return CUI.Lf("Your best run of %s took %s, and %s on average over %d runs.", name, M(best), M(total / count), count)
 end
+
+-- Your best clear of an instance (first pull to last boss), or nil. Only
+-- runs the run timer marked cleared count: older runs timed the whole visit.
+local function BestClear(name)
+    local best
+    for _, run in ipairs(Store().runs[UnitGUID("player")] or {}) do
+        if run.name == name and run.cleared and (run.seconds or 0) > 0 then
+            if not best or run.seconds < best then best = run.seconds end
+        end
+    end
+    return best
+end
+
+local function Clock(seconds)
+    seconds = math.max(0, math.floor(seconds))
+    if seconds >= HOUR then
+        return ("%d:%02d:%02d"):format(math.floor(seconds / HOUR), math.floor(seconds % HOUR / 60), seconds % 60)
+    end
+    return ("%d:%02d"):format(math.floor(seconds / 60), seconds % 60)
+end
 -- Item link colors worth naming in a run's summary: rare, epic, legendary.
 local NOTABLE = { ["0070dd"] = true, ["a335ee"] = true, ["ff8000"] = true }
 local MAX_LOOT = 6
@@ -176,6 +270,7 @@ function module.RunSummaryText(name, seconds, run)
     local parts = { SecondsToClock and SecondsToClock(seconds) or (math.floor(seconds / 60) .. "m") }
     if (run.bosses or 0) > 0 then parts[#parts + 1] = run.bosses == 1 and "1 boss" or (run.bosses .. " bosses") end
     parts[#parts + 1] = Plural(run.deaths or 0, "death")
+    if (run.wipes or 0) > 0 then parts[#parts + 1] = Plural(run.wipes, "wipe") end
     local xp = run.xp or 0
     if xp > 0 then
         local extra = {}
@@ -204,8 +299,11 @@ local function EndVisit()
     if not visit then return end
     local run = visit
     visit = nil
+    Store().live = nil
     copyEvents:UnregisterAllEvents()
-    local seconds = time() - run.start
+    -- Pulled: the run's own clock (to the clear, or to leaving); never
+    -- pulled: the time inside, as before the run timer.
+    local seconds = run.pull and Elapsed(run) or (time() - run.start)
     local guid = UnitGUID("player")
     local runs = Store().runs
     runs[guid] = runs[guid] or {}
@@ -220,6 +318,11 @@ local function EndVisit()
         money = math.max(0, GetMoney() - (run.money or GetMoney())),
         loot = run.loot,
         vendor = run.vendor,
+        wipes = run.wipes,
+        cleared = run.cleared and true or nil,
+        kills = run.kills,
+        party = run.party,
+        inside = time() - run.start,
     })
     while #runs[guid] > KEEP_RUNS do
         table.remove(runs[guid])
@@ -247,7 +350,7 @@ local hud, hudText
 local function Build()
     if hud then return hud end
     hud = CreateFrame("Frame", "CludesUIInstanceTracker", UIParent)
-    hud:SetSize(170, 30)
+    hud:SetSize(200, 30)
     hudText = hud:CreateFontString(nil, "OVERLAY")
     CUI.Kit.Font(hudText, 12, "essentials")
     hudText:SetPoint("TOPLEFT")
@@ -268,10 +371,80 @@ local function PaintHud()
     local line = CUI.Lf("%sInstances %d/%d|r", color, num, cap)
     if frees and num > 0 then line = line .. CUI.Lf("  |cff9aa6b2next in %dm|r", math.ceil(frees / 60)) end
     if visit then
-        local s = time() - visit.start
-        line = line .. CUI.Lf("\n%s  |cff9aa6b2%d:%02d|r", visit.name or "", math.floor(s / 60), s % 60)
+        -- The run: its clock (waiting until the first pull, green once
+        -- cleared), the bosses killed, wipes, gold made and the best clear.
+        local muted = "|cff9aa6b2"
+        local clock
+        if not visit.pull then
+            clock = muted .. CUI.L("waiting for the pull") .. "|r"
+        elseif visit.cleared then
+            clock = "|cff5ec46b" .. Clock(Elapsed(visit)) .. "|r"
+        else
+            clock = Clock(Elapsed(visit))
+        end
+        line = line .. "\n" .. (visit.name or "") .. "  " .. clock
+        local kills = #(visit.kills or {})
+        local total = BossTotal()
+        local parts = {}
+        if total then
+            parts[#parts + 1] = CUI.Lf("Bosses %d/%d", math.min(kills, total), total)
+        elseif kills > 0 then
+            parts[#parts + 1] = CUI.Lf("Bosses %d", kills)
+        end
+        if (visit.wipes or 0) > 0 then parts[#parts + 1] = CUI.Lf("Wipes %d", visit.wipes) end
+        local gained = math.max(0, GetMoney() - (visit.money or GetMoney()))
+        if gained > 0 then
+            local Coins = GetCoinTextureString or GetMoneyString
+            parts[#parts + 1] = Coins and Coins(gained) or (math.floor(gained / 10000) .. "g")
+        end
+        local best = BestClear(visit.name)
+        if best then parts[#parts + 1] = muted .. CUI.Lf("best %s", Clock(best)) .. "|r" end
+        if #parts > 0 then line = line .. "\n" .. table.concat(parts, "  ") end
     end
     hudText:SetText(line)
+    hud:SetHeight(math.max(30, hudText:GetStringHeight() + 4))
+end
+
+-- Once a second: is this the first pull, and who is in the party.
+local function Tick()
+    if visit then
+        NoteParty(visit)
+        if not visit.pull and time() - (visit.entered or visit.start) >= ZONE_GRACE then
+            if GroupInCombat() then
+                visit.combatSince = visit.combatSince or time()
+                if time() - visit.combatSince >= PULL_HOLD then
+                    visit.pull, visit.combatSince = visit.combatSince, nil
+                end
+            else
+                visit.combatSince = nil
+            end
+        end
+    end
+    PaintHud()
+end
+
+-- A boss died (or the group wiped on it): its split, and the clear once the
+-- dungeon's last boss is down.
+local function BossEnded(name, success)
+    if success ~= 1 then
+        visit.wipes = (visit.wipes or 0) + 1
+        return
+    end
+    visit.bosses = (visit.bosses or 0) + 1
+    visit.kills = visit.kills or {}
+    visit.pull = visit.pull or visit.encounterAt or time() -- a boss before any pull was seen
+    visit.kills[#visit.kills + 1] = { name = name, t = Elapsed(visit) }
+    local total = BossTotal()
+    if total and #visit.kills >= total and not visit.cleared then
+        visit.cleared = time()
+        local took = Elapsed(visit)
+        local best = BestClear(visit.name)
+        if best and took < best then
+            Say(CUI.Lf("New best clear of %1$s: %2$s (was %3$s).", visit.name or "?", Clock(took), Clock(best)))
+        else
+            Say(CUI.Lf("%1$s cleared in %2$s.", visit.name or "?", Clock(took)))
+        end
+    end
 end
 
 -- Coming back to life outside ends a run left open while a ghost.
@@ -308,8 +481,10 @@ eventFrame:SetScript("OnEvent", function(_, evt, a1, a2, _, _, a5)
         return
     elseif evt == "PLAYER_DEAD" then
         visit.deaths = visit.deaths + 1
+    elseif evt == "ENCOUNTER_START" then
+        visit.encounterAt = visit.encounterAt or time()
     elseif evt == "ENCOUNTER_END" then
-        if a5 == 1 and not Secret(a5) then visit.bosses = (visit.bosses or 0) + 1 end
+        if not Secret(a5) and not Secret(a2) then BossEnded(type(a2) == "string" and a2 or "?", a5) end
     elseif evt == "PLAYER_XP_UPDATE" then
         local xp, max = UnitXP("player"), UnitXPMax("player")
         if lastXP then
@@ -353,11 +528,12 @@ local function Apply()
             "PLAYER_UNGHOST",
             "PLAYER_XP_UPDATE",
             "CHAT_MSG_LOOT",
+            "ENCOUNTER_START",
             "ENCOUNTER_END",
         }) do
             eventFrame:RegisterEvent(event)
         end
-        if not ticker then ticker = C_Timer.NewTicker(1, PaintHud) end
+        if not ticker then ticker = C_Timer.NewTicker(1, Tick) end
         if not CUI._unlockActive then F.Place(hud) end
         if InGroupInstance() and not visit then StartVisit(true) end
     else
@@ -368,6 +544,7 @@ local function Apply()
             ticker = nil
         end
         visit = nil
+        F.Cfg().live = nil -- switched off: no run to pick up after a reload
     end
     PaintHud()
 end
@@ -393,7 +570,7 @@ F.Start(Apply, {
         end
         return hud
     end,
-    size = function() return 170, 30 end,
+    size = function() return 200, 46 end,
     noAnchorTarget = true,
     noSizeMatchTarget = true,
 })
