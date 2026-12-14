@@ -318,6 +318,7 @@ local function EndVisit()
         money = math.max(0, GetMoney() - (run.money or GetMoney())),
         loot = run.loot,
         vendor = run.vendor,
+        auction = run.auction,
         wipes = run.wipes,
         cleared = run.cleared and true or nil,
         kills = run.kills,
@@ -327,6 +328,7 @@ local function EndVisit()
     while #runs[guid] > KEEP_RUNS do
         table.remove(runs[guid])
     end
+    if module.RunLogRefresh then module.RunLogRefresh() end -- Dungeon Runs, when open
     if Get("summary") then
         local num, frees = module.InstanceCount()
         Say(CUI.Lf("%s. %d of %d this hour%s.", 
@@ -511,6 +513,9 @@ eventFrame:SetScript("OnEvent", function(_, evt, a1, a2, _, _, a5)
                 local price = select(11, C_Item.GetItemInfo(link))
                 local count = tonumber(a1:match("|h|r%s*x(%d+)")) or 1
                 if type(price) == "number" and price > 0 then visit.vendor = (visit.vendor or 0) + price * count end
+                -- And what it is worth at the auction house (Auctionator, or The Market's scan).
+                local auction = module.AuctionPrice and module.AuctionPrice(link)
+                if type(auction) == "number" and auction > 0 then visit.auction = (visit.auction or 0) + auction * count end
             end
         end
     end

@@ -440,7 +440,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, parent, yOffset)
         _, height = W:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Show the Counter",
-            tooltip = "A small counter on screen with how many new instances your account has entered this hour.",
+            tooltip = "A small counter on screen with how many new instances your account has entered this hour, and inside a dungeon the run: its time from the first pull, bosses, wipes, gold made and your best clear.",
             disabled = itOff,
             disabledTooltip = "Instance Tracker",
             getValue = function() return IT.Get("hud") end,
@@ -472,6 +472,17 @@ function _G._CUI_BuildForeverDungeonsPage(_, parent, yOffset)
             onClick = function() CUI._InstanceReset.Reset() end,
         } or { type = "label", text = "" })
         cursorY = cursorY - height
+        if CUI._RunLog then
+            _, height = W:DualRow(parent, cursorY, {
+                type = "labeledButton",
+                text = "Dungeon Runs",
+                buttonText = "Open",
+                width = 90,
+                tooltip = "Your last runs in one window: time, bosses, deaths and wipes, gold and what the loot is worth. Hover a run for its bosses, party and loot. Slash command: /cruns.",
+                onClick = function() CUI._RunLog.Toggle() end,
+            }, { type = "label", text = "" })
+            cursorY = cursorY - height
+        end
         if not itOff() then
             local runs = IT.Runs()
             for idx = 1, math.min(#runs, 6), 2 do
