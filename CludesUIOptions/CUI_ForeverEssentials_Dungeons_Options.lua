@@ -658,7 +658,7 @@ function _G._CUI_BuildForeverDungeonsPage(_, parent, yOffset)
         _, height = W:DualRow(parent, cursorY, {
             type = "slider",
             text = "Debuff Icons",
-            tooltip = "How many debuffs show under the health bar. 0 hides the row.",
+            tooltip = "How many debuffs show by the health bar. 0 hides the row.",
             min = 0,
             max = 10,
             step = 1,
@@ -678,6 +678,18 @@ function _G._CUI_BuildForeverDungeonsPage(_, parent, yOffset)
             disabledTooltip = "Co-Tank Panel",
             getValue = function() return CT.Get("iconSize") end,
             setValue = function(val) CTSet("iconSize", math.floor(val + 0.5)) end,
+        })
+        cursorY = cursorY - height
+        _, height = W:DualRow(parent, cursorY, {
+            type = "dropdown",
+            text = "Debuff Position",
+            tooltip = "Where the debuff row sits: below, above, left or right of the health bar.",
+            values = { below = "Below", above = "Above", left = "Left", right = "Right" },
+            order = { "below", "above", "left", "right" },
+            disabled = ctOff,
+            disabledTooltip = "Co-Tank Panel",
+            getValue = function() return CT.Get("debuffPosition") end,
+            setValue = function(val) CTSet("debuffPosition", val) end,
         })
         cursorY = cursorY - height
         _, height = W:DualRow(parent, cursorY, {

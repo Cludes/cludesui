@@ -15,6 +15,7 @@ CreateFrame = function(kind, name, parent, template)
     if kind ~= "AuraContainer" then return realCreate(kind, name, parent, template) end
     local c = realCreate("Frame", name, parent)
     rec.made = (rec.made or 0) + 1
+    rec.frame = c
     function c:AddAuraGroup(key, filter, opts)
         rec.group = key .. ":" .. filter
         rec.cap = opts.maxFrameCount
@@ -118,6 +119,28 @@ Show("in combat, Main Tank left")
 combat = false
 HARNESS_FIRE_EVENT("PLAYER_REGEN_ENABLED")
 Show("after combat")
+
+-- Debuff row positions: panel size and where the bar and row sit.
+local function Points(tag)
+    local holder = _G.CludesUICoTank
+    local bar = select(1, holder:GetChildren())
+    local _, _, _, bx, by = bar:GetPoint(1)
+    local box = rec.frame
+    local rx, ry = "?", "?"
+    if box and box.GetPoint then
+        local _, _, _, x, y = box:GetPoint(1)
+        rx, ry = tostring(x), tostring(y)
+    end
+    OUT:write(("== position %s: size=%sx%s bar=%s,%s row=%s,%s\n"):format(tag, tostring(holder:GetWidth()),
+        tostring(holder:GetHeight()), tostring(bx), tostring(by), rx, ry))
+end
+for _, where in ipairs({ "below", "above", "left", "right" }) do
+    c.debuffPosition = where
+    CT.Apply()
+    Points(where)
+end
+c.debuffPosition = nil
+CT.Apply()
 
 -- No debuff row; then the panel off.
 c.debuffMax = 0

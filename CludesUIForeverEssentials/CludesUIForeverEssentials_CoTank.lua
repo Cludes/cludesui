@@ -27,6 +27,7 @@ local DEFAULTS = {
     count = true,
     clickTarget = true,
     pinned = "",
+    debuffPosition = "below",
 }
 local F = module.Feature("coTank", DEFAULTS, { point = "CENTER", relPoint = "CENTER", x = -300, y = -140 })
 local Get, Enabled = F.Get, F.Enabled
@@ -170,10 +171,37 @@ end
 --  The panel
 -------------------------------------------------------------------------------
 
+-- Where the debuff row sits around the health bar. The row always grows to the
+-- right from its top left corner, so each side is just an offset.
+local function RowWidth()
+    local n = Get("debuffMax")
+    if n <= 0 then return 0 end
+    return n * Get("iconSize") + (n - 1) * GAP
+end
+
+-- Offsets from the panel's top left: bar x, bar y, row x, row y.
+local function PartOffsets()
+    local width, barHeight, size = Get("width"), Get("barHeight"), Get("iconSize")
+    local where = Get("debuffPosition")
+    if Get("debuffMax") <= 0 then return 0, 0, 0, 0 end
+    if where == "above" then return 0, size + GAP, 0, 0 end
+    if where == "left" or where == "right" then
+        local tall = math.max(barHeight, size)
+        local barY, rowY = (tall - barHeight) / 2, (tall - size) / 2
+        if where == "left" then return RowWidth() + GAP, barY, 0, rowY end
+        return 0, barY, width + GAP, rowY
+    end
+    return 0, 0, 0, barHeight + GAP
+end
+
 local function PanelSize()
-    local height = Get("barHeight")
-    if Get("debuffMax") > 0 then height = height + GAP + Get("iconSize") end
-    return Get("width"), height
+    local width, height = Get("width"), Get("barHeight")
+    if Get("debuffMax") <= 0 then return width, height end
+    local where = Get("debuffPosition")
+    if where == "left" or where == "right" then
+        return width + GAP + RowWidth(), math.max(height, Get("iconSize"))
+    end
+    return width, height + GAP + Get("iconSize")
 end
 
 -- Plain frames only, so it can be made at any time (Layout Mode included).
@@ -215,7 +243,8 @@ local function Layout()
     local width, barHeight = Get("width"), Get("barHeight")
     holder:SetSize(PanelSize())
     bar:ClearAllPoints()
-    bar:SetPoint("TOPLEFT", holder, "TOPLEFT", BORDER, -BORDER)
+    local barX, barY = PartOffsets()
+    bar:SetPoint("TOPLEFT", holder, "TOPLEFT", barX + BORDER, -(barY + BORDER))
     bar:SetSize(width - 2 * BORDER, barHeight - 2 * BORDER)
     local size = TextSize(barHeight, BAR_TEXT_SIZE)
     -- The name is another player's, so it takes a font family.
@@ -231,7 +260,8 @@ local function BuildContainer()
     end
     local ok, err = pcall(function()
         local c = CreateFrame("AuraContainer", nil, holder, "CustomAuraContainerTemplate")
-        c:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, -(Get("barHeight") + GAP))
+        local _, _, rowX, rowY = PartOffsets()
+        c:SetPoint("TOPLEFT", holder, "TOPLEFT", rowX, -rowY)
         c:SetSize(1, 1)
         c:AddAuraGroup("debuffs", "HARMFUL", {
             maxFrameCount = DEBUFF_CAP,
@@ -356,7 +386,8 @@ local function Apply()
         if not BuildContainer() then pending = true end
         if container then
             container:ClearAllPoints()
-            container:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, -(Get("barHeight") + GAP))
+            local _, _, rowX, rowY = PartOffsets()
+            container:SetPoint("TOPLEFT", holder, "TOPLEFT", rowX, -rowY)
         end
     else
         eventFrame:UnregisterAllEvents()
