@@ -112,8 +112,8 @@ local function StyleAuraButton(button)
     if not r then return end
     local size = Get("iconSize")
     button:SetSize(size, size)
-    r.time:SetFont(Font(), TextSize(size, TIME_TEXT_SIZE), "OUTLINE")
-    r.count:SetFont(Font(), TextSize(size, COUNT_TEXT_SIZE), "OUTLINE")
+    CUI.ApplyIconTextFont(r.time, Font(), TextSize(size, TIME_TEXT_SIZE), "essentials")
+    CUI.ApplyIconTextFont(r.count, Font(), TextSize(size, COUNT_TEXT_SIZE), "essentials")
     r.time:SetShown(Get("timer") == true)
     r.count:SetShown(Get("count") == true)
     if Get("timer") and not r.timerBound then
@@ -143,8 +143,8 @@ local function SetupAuraButton(button)
     local countText = textLayer:CreateFontString(nil, "OVERLAY")
     countText:SetPoint("TOPRIGHT", -2, -2)
     regions[button] = { time = timeText, count = countText }
-    timeText:SetFont(Font(), TEXT_MIN, "OUTLINE")
-    countText:SetFont(Font(), TEXT_MIN, "OUTLINE")
+    CUI.ApplyIconTextFont(timeText, Font(), TEXT_MIN, "essentials")
+    CUI.ApplyIconTextFont(countText, Font(), TEXT_MIN, "essentials")
     button:SetIcon(icon)
     button:SetDurationCooldown(swipe)
     button:SetApplicationCount(countText)
@@ -218,8 +218,9 @@ local function Layout()
     bar:SetPoint("TOPLEFT", holder, "TOPLEFT", BORDER, -BORDER)
     bar:SetSize(width - 2 * BORDER, barHeight - 2 * BORDER)
     local size = TextSize(barHeight, BAR_TEXT_SIZE)
-    nameText:SetFont(Font(), size, "OUTLINE")
-    pctText:SetFont(Font(), size, "OUTLINE")
+    -- The name is another player's, so it takes a font family.
+    CUI.ApplyModuleFontFamily(nameText, nil, size, "essentials")
+    CUI.ApplyModuleFont(pctText, nil, size, "essentials")
 end
 
 local function BuildContainer()
