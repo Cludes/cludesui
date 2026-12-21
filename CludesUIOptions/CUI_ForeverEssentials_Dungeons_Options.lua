@@ -5,7 +5,7 @@ local CUI = CludesUI
 --  Forever Tools > Dungeons: everything for dungeons and raids in one place:
 --  the Dungeon Journal and Boss Kill History, the CC Marker
 --  Bar, Res Helper, Interrupt Tracker, Who Pulled, Looking For Group, Group
---  Inspect, the Instance Tracker and Raid Debuffs. Each section reads and writes its own feature's keys (the same
+--  Inspect, the Instance Tracker, Raid Debuffs and the Co-Tank Panel. Each section reads and writes its own feature's keys (the same
 --  ones it had on the General page).
 -------------------------------------------------------------------------------
 if not CUI._ModuleNS["CludesUIForeverEssentials"] then return end
@@ -567,6 +567,136 @@ function _G._CUI_BuildForeverDungeonsPage(_, parent, yOffset)
             getValue = function() return RD.Get("iconSize") end,
             setValue = function(val) RDSet("iconSize", math.floor(val + 0.5)) end,
         }, { type = "label", text = "" })
+        cursorY = cursorY - height
+    end
+
+    ---------------------------------------------------------------------------
+    --  CO-TANK PANEL
+    ---------------------------------------------------------------------------
+    local CT = CUI._CoTank
+    if CT then
+        local function ctOff() return not CT.Get("enabled") end
+        local function CTSet(key, val)
+            CT.Cfg()[key] = val
+            CT.Apply()
+        end
+        _, height = W:Spacer(parent, cursorY, 20)
+        cursorY = cursorY - height
+        heading, height = W:SectionHeader(parent, "CO-TANK PANEL", cursorY)
+        cursorY = cursorY - height
+        CUI.BuildSectionUnlockJump(
+            heading,
+            { key = "CUI_CoTank", disabled = ctOff, disabledTooltip = "Co-Tank Panel" }
+        )
+        _, height = W:DualRow(parent, cursorY, {
+            type = "toggle",
+            text = "Co-Tank Panel",
+            tooltip = "The other tank's health and every debuff on them, so a swap is easy to call. Shows in a group with another tank: the name you pin, else the raid's Main Tank, else the player with the Tank role. Changes apply out of combat.",
+            getValue = function() return not ctOff() end,
+            setValue = function(val) CTSet("enabled", val and true or false) end,
+        }, {
+            type = "toggle",
+            text = "Click to Target",
+            tooltip = "Clicking the health bar targets the co-tank.",
+            disabled = ctOff,
+            disabledTooltip = "Co-Tank Panel",
+            getValue = function() return CT.Get("clickTarget") end,
+            setValue = function(val) CTSet("clickTarget", val and true or false) end,
+        })
+        cursorY = cursorY - height
+        _, height = W:DualRow(parent, cursorY, {
+            type = "input",
+            text = "Pin Co-Tank",
+            inputWidth = 140,
+            inputStyle = "popup",
+            placeholder = "Player name",
+            tooltip = "Always show this player while they are in your group. Leave it empty to find the co-tank by Main Tank or Tank role.",
+            disabled = ctOff,
+            disabledTooltip = "Co-Tank Panel",
+            getValue = function() return CT.Get("pinned") end,
+            setValue = function(text) CTSet("pinned", text or "") end,
+        }, {
+            type = "labeledButton",
+            text = "Current Co-Tank",
+            buttonText = "Pin",
+            width = 90,
+            tooltip = "Pins the player the panel shows now.",
+            disabled = ctOff,
+            disabledTooltip = "Co-Tank Panel",
+            onClick = function()
+                if CT.PinCurrent() then
+                    CT.Apply()
+                    if CUI.RefreshPage then CUI:RefreshPage() end
+                end
+            end,
+        })
+        cursorY = cursorY - height
+        _, height = W:DualRow(parent, cursorY, {
+            type = "slider",
+            text = "Width",
+            min = 100,
+            max = 320,
+            step = 1,
+            isPercent = false,
+            disabled = ctOff,
+            disabledTooltip = "Co-Tank Panel",
+            getValue = function() return CT.Get("width") end,
+            setValue = function(val) CTSet("width", math.floor(val + 0.5)) end,
+        }, {
+            type = "slider",
+            text = "Health Bar Height",
+            min = 12,
+            max = 40,
+            step = 1,
+            isPercent = false,
+            disabled = ctOff,
+            disabledTooltip = "Co-Tank Panel",
+            getValue = function() return CT.Get("barHeight") end,
+            setValue = function(val) CTSet("barHeight", math.floor(val + 0.5)) end,
+        })
+        cursorY = cursorY - height
+        _, height = W:DualRow(parent, cursorY, {
+            type = "slider",
+            text = "Debuff Icons",
+            tooltip = "How many debuffs show under the health bar. 0 hides the row.",
+            min = 0,
+            max = 10,
+            step = 1,
+            isPercent = false,
+            disabled = ctOff,
+            disabledTooltip = "Co-Tank Panel",
+            getValue = function() return CT.Get("debuffMax") end,
+            setValue = function(val) CTSet("debuffMax", math.floor(val + 0.5)) end,
+        }, {
+            type = "slider",
+            text = "Icon Size",
+            min = 16,
+            max = 48,
+            step = 1,
+            isPercent = false,
+            disabled = ctOff,
+            disabledTooltip = "Co-Tank Panel",
+            getValue = function() return CT.Get("iconSize") end,
+            setValue = function(val) CTSet("iconSize", math.floor(val + 0.5)) end,
+        })
+        cursorY = cursorY - height
+        _, height = W:DualRow(parent, cursorY, {
+            type = "toggle",
+            text = "Time Left",
+            tooltip = "The time left on each debuff.",
+            disabled = ctOff,
+            disabledTooltip = "Co-Tank Panel",
+            getValue = function() return CT.Get("timer") end,
+            setValue = function(val) CTSet("timer", val and true or false) end,
+        }, {
+            type = "toggle",
+            text = "Stacks",
+            tooltip = "The stack count on each debuff.",
+            disabled = ctOff,
+            disabledTooltip = "Co-Tank Panel",
+            getValue = function() return CT.Get("count") end,
+            setValue = function(val) CTSet("count", val and true or false) end,
+        })
         cursorY = cursorY - height
     end
 
