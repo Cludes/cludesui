@@ -4,9 +4,10 @@ local CUI = CludesUI
 --  Nicknames.lua -- Raid Lead: CludesUI's own nicknames, synced with the guild.
 --
 --  Set your nickname once. CludesUI sends it to your guild when you log in
---  and to your group when it changes, and keeps every nickname it hears. Raid
---  and unit frames then show nicknames in place of character names (the other
---  nickname addons CludesUI already reads still work alongside this).
+--  and to your group when it changes or someone joins, and keeps every
+--  nickname it hears. Raid and unit frames then show nicknames in place of
+--  character names (the other nickname addons CludesUI already reads still
+--  work alongside this).
 --
 --  Nicknames can also be pasted in, one "Character=Nickname" per line.
 --
@@ -101,12 +102,33 @@ function mod.NicknameCount()
     return num
 end
 
+local groupSize, sendQueued = 0, false
+
+-- Players who join after you missed what you sent when you joined.
+local function AnnounceToNewcomers()
+    local size = GetNumGroupMembers()
+    local grew = size > groupSize
+    groupSize = size
+    if not grew or sendQueued or mod.MyNickname() == "" then return end
+    sendQueued = true
+    C_Timer.After(math.max(5, lastGroupSend + 61 - GetTime()), function()
+        sendQueued = false
+        if C_ChatInfo.InChatMessagingLockdown() or not IsInGroup() then return end
+        if GetTime() - lastGroupSend <= 60 then return end
+        lastGroupSend = GetTime()
+        mod.SendNickname(mod.MyNickname(), nil)
+    end)
+end
+
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("PLAYER_LOGIN")
 eventFrame:RegisterEvent("GROUP_JOINED")
+eventFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
 eventFrame:SetScript("OnEvent", function(_, evt)
     if evt == "PLAYER_LOGIN" then
         C_Timer.After(15, function() Announce(false) end)
+    elseif evt == "GROUP_ROSTER_UPDATE" then
+        AnnounceToNewcomers()
     else
         C_Timer.After(3, function() Announce(true) end)
     end
