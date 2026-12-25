@@ -7077,6 +7077,7 @@ L["Change health visibility out of combat"] = "você esteja fora de combate para
 L["Class Style"] = "Estilo de Classe"
 L["Color Custom Borders"] = "Colorir Bordas Personalizadas"
 L["Damage meter was reset mid-run, some numbers are low"] = "O medidor de dano foi redefinido durante a corrida, alguns números estão baixos"
+L["Counting started mid-run, some numbers are low"] = "A contagem começou no meio da corrida, alguns números estão baixos"
 L["Frame Source & Visibility"] = "Fonte do Quadro e Visibilidade"
 L["FrameSort sets the order while Sort By is FrameSort."] = "O FrameSort define a ordem enquanto Ordenar Por estiver como FrameSort."
 L["Glow Style"] = "Estilo do Brilho"

@@ -753,6 +753,8 @@ local function HarvestInto(runRecord, runState, base, baseDur, based, segment)
     if baseDur == nil then baseDur = baseDuration end
     if based == nil then based = hasBaseline end
     segment = segment or segRec
+    -- the baseline taken mid-key subtracts everything done before it
+    if segment.late then runRecord.startedLate = true end
     if not DamageMeterReady() then
         -- Must be recorded here too, or the panel shows empty combat columns
         -- with no word of why the meter had nothing to give.
@@ -1388,6 +1390,7 @@ function mod.RS_Apply()
             and C_ChallengeMode.IsChallengeModeActive()
         then
             BeginCollecting()
+            segRec.late = true
         end
         -- Unlock Mode entry intentionally not registered for now; the panel is
         -- moved by dragging its header. RegisterUnlock is kept for later.
@@ -2096,6 +2099,8 @@ local function RenderHeader(runRecord)
         warn = CludesUI.L("Combat data stayed restricted for this run")
     elseif runRecord.meterGaps then
         warn = CludesUI.L("Damage meter was reset mid-run, some numbers are low")
+    elseif runRecord.startedLate then
+        warn = CludesUI.L("Counting started mid-run, some numbers are low")
     end
     if warn then sub = sub .. "   |cffff8040" .. warn .. "|r" end
     subFS:SetText(sub)
