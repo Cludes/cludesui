@@ -490,7 +490,7 @@ end
 
 -- Client identity
 local IFACE = FLAVOR == "forever" and 16001 or 120107
-G.GetBuildInfo = function() return FLAVOR == "forever" and "1.60.1" or "12.1.5", "99999", "Nov 1 2026", IFACE end
+G.GetBuildInfo = function() return FLAVOR == "forever" and "1.60.1" or "12.1.7", "99999", "Nov 1 2026", IFACE end
 G.WOW_PROJECT_ID, G.WOW_PROJECT_MAINLINE, G.WOW_PROJECT_CLASSIC = 1, 1, 2
 G.GetLocale = function() return "enUS" end
 G.GetRealmName = function() return "TestRealm" end
