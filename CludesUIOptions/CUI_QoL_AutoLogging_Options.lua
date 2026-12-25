@@ -5,7 +5,8 @@ local CUI = CludesUI
 --
 --  Not a tab of its own: BuildQoLPage (CUI_QoL_Options.lua) chains into it
 --  through _G._CUI_BuildAutoLoggingPage. Sections, top to bottom: the /keys
---  popup and the LFG reminder (retail only), the /way command, auto combat
+--  popup, the LFG reminder and the rare alert (retail only), the /way command,
+--  auto combat
 --  logging, then the alert, battle res and bloodlust sections that their own
 --  files build. Like every section builder it lays out from yOffset and
 --  returns the height it used.
@@ -207,6 +208,77 @@ local function ReminderSection(W, host, y)
                 Call("_CUI_RefreshTeleportPrompt")
             end,
         }, { type = "label", text = "" })
+        y = y - h
+    end
+    return Gap(W, host, y)
+end
+
+-- RARE ALERT (runtime in CludesUIQoL_RareAlert.lua). Off by default.
+local function RareSection(W, host, y)
+    local R = CUI._RareAlert
+    if not R then return y end
+    y = Section(W, host, y, "RARE ALERTS")
+    local function On() return R.Get("enabled") == true end
+    local function Toggle(key, text, tooltip)
+        return {
+            type = "toggle",
+            text = text,
+            tooltip = tooltip,
+            getValue = function() return R.Get(key) == true end,
+            setValue = function(val)
+                R.Cfg()[key] = val and true or false
+                R.Apply()
+            end,
+        }
+    end
+    local _, h = W:DualRow(host, y, {
+        type = "toggle",
+        text = "Rare Alerts",
+        tooltip = "A card and a sound when a rare or a treasure appears on your minimap. Left-click the card to have the game point the way, right-click to close it. Quiet inside dungeons, raids, delves and battlegrounds.",
+        getValue = On,
+        -- The rows below show only while it is on.
+        setValue = CUI.DependentSetValue(On, function(val)
+            R.Cfg().enabled = val and true or false
+            R.Apply()
+            CUI:RefreshPage()
+        end),
+    }, {
+        type = "labeledButton",
+        text = "Example Card",
+        buttonText = "Show",
+        width = 90,
+        tooltip = "Shows the card with an example, so you can drag it where you want it.",
+        onClick = function() R.Preview() end,
+    })
+    y = y - h
+    if On() then
+        _, h = W:DualRow(
+            host,
+            y,
+            Toggle("rares", "Rares", "Announces rare creatures."),
+            Toggle("treasures", "Treasures", "Announces chests and other treasures.")
+        )
+        y = y - h
+        _, h = W:DualRow(
+            host,
+            y,
+            Toggle("events", "World Events", "Announces the events the game marks on your minimap."),
+            ScaleRow(
+                function() return { scale = R.Get("scale") } end,
+                "Scale of the rare alert card.",
+                function(scale)
+                    R.Cfg().scale = scale
+                    R.Preview()
+                end
+            )
+        )
+        y = y - h
+        _, h = W:DualRow(
+            host,
+            y,
+            Toggle("sound", "Alert Sound", "Plays the raid warning sound with the card."),
+            Toggle("chat", "Chat Message", "Also prints the name and map spot in your chat window.")
+        )
         y = y - h
     end
     return Gap(W, host, y)
@@ -415,6 +487,7 @@ local function Build(_, host, yOffset)
     if not CUI.IS_FOREVER then
         y = KeysSection(W, host, y)
         y = ReminderSection(W, host, y)
+        y = RareSection(W, host, y)
     end
     y = WaySection(W, host, y)
     y = LoggingSection(W, host, y)
