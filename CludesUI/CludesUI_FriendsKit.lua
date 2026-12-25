@@ -1462,6 +1462,18 @@ local function InviterGUID(...)
     return type(eighth) == "string" and eighth or nil
 end
 
+-- What the game's invite window warns about, so the invite is left for the
+-- player to answer: joining would drop a dungeon, raid or battleground queue
+-- or a group application, or join a Party Sync quest session (the argument
+-- after the GUID).
+local function AcceptHasCost(...)
+    if WillAcceptInviteRemoveQueues and WillAcceptInviteRemoveQueues() then return true end
+    local seventh, eighth, ninth = select(7, ...)
+    local quest = eighth
+    if type(seventh) ~= "string" then quest = ninth end
+    return quest == true
+end
+
 local function AutoAcceptOnEvent(self, evt, ...)
     if evt == "PARTY_INVITE_REQUEST" then
         local friendPane = autoAcceptSettings and autoAcceptSettings()
@@ -1478,7 +1490,7 @@ local function AutoAcceptOnEvent(self, evt, ...)
             friended = C_FriendList.IsFriend(inviterGUID)
         end
         if not friended and friendPane.autoAcceptGuildInvites then friended = IsGuildMember(inviterGUID) end
-        if friended then
+        if friended and not AcceptHasCost(...) then
             AcceptGroup()
             autoAcceptHidePopup = true
             self:RegisterEvent("GROUP_ROSTER_UPDATE")
