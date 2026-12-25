@@ -76,9 +76,7 @@ end
 
 local function CooldownsNotReady()
     local result = {}
-    local presets = CUI.BUFF_PRESETS
-        and CUI.BUFF_PRESETS.spells
-        and CUI.BUFF_PRESETS.spells.raidcds
+    local presets = CUI.BUFF_PRESETS and CUI.BUFF_PRESETS.spells and CUI.BUFF_PRESETS.spells.raidcds
     local _, class = UnitClass("player")
     for spellID, details in pairs(presets or {}) do
         if details.class == class and IsPlayerSpell(spellID) then
@@ -212,10 +210,8 @@ local function Members()
     local result = {}
     for idx = 1, GetNumGroupMembers() do
         local unitToken = IsInRaid() and ("raid" .. idx) or (idx == 1 and "player" or ("party" .. (idx - 1)))
-        local name = UnitName(unitToken)
-        if type(name) == "string" and not (issecretvalue and issecretvalue(name)) then
-            result[#result + 1] = name
-        end
+        local name = mod.GroupName(unitToken)
+        if name then result[#result + 1] = name end
     end
     return result
 end
@@ -226,7 +222,7 @@ function mod.RefreshReadyWindow()
     local lines = {}
     local silent = {}
     for _, name in ipairs(Members()) do
-        local r = reports[name]
+        local r = reports[mod.NameKey(name)]
         if not r then
             silent[#silent + 1] = name
         else
@@ -256,10 +252,12 @@ function mod.RefreshReadyWindow()
             end
             lines[#lines + 1] = {
                 bad = #problems > 0,
-                text = CUI.Lf("%s  |cff9aa6b2%s|r  %s", 
+                text = CUI.Lf(
+                    "%s  |cff9aa6b2%s|r  %s",
                     name,
                     CUI.Lf("Item Level %d", r.ilvl),
-                    #problems > 0 and table.concat(problems, "   ") or ("|cff60d080" .. CUI.L("All good") .. "|r")
+                    #problems > 0 and table.concat(problems, "   ")
+                        or ("|cff60d080" .. CUI.L("All good") .. "|r")
                 ),
             }
         end
@@ -270,8 +268,9 @@ function mod.RefreshReadyWindow()
     end)
     if #silent > 0 then
         table.sort(silent)
-        lines[#lines + 1] =
-            { text = "|cff9aa6b2" .. CUI.Lf("No answer (no CludesUI): %s", table.concat(silent, ", ")) .. "|r" }
+        lines[#lines + 1] = {
+            text = "|cff9aa6b2" .. CUI.Lf("No answer (no CludesUI): %s", table.concat(silent, ", ")) .. "|r",
+        }
     end
     for idx, l in ipairs(lines) do
         Row(idx):SetText(l.text)
@@ -297,7 +296,7 @@ function mod.ReceiveReadyReport(name, report)
         end
         return t
     end
-    reports[name] =
+    reports[mod.NameKey(name)] =
         { dur = tonumber(dur), ilvl = tonumber(ilvl), enchants = List(ench), cds = List(cds), cons = cons }
     mod.RefreshReadyWindow()
 end
@@ -305,7 +304,7 @@ end
 --- Shows the window as it is now (for testing outside a ready check).
 function mod.ShowReadyWindow()
     BuildWindow()
-    reports[UnitName("player")] = nil
+    reports[mod.NameKey(UnitName("player"))] = nil
     mod.ReceiveReadyReport(UnitName("player"), mod.MyReadyReport())
     window:Show()
 end

@@ -200,9 +200,17 @@ end
 --  whatever the player had bound there and saved that. An override binding
 --  clicks our button directly and saves nothing.
 -------------------------------------------------------------------------------
--- The name of a quest item in the log, preferring a tracked quest's.
+-- The name of a quest item in the log: the focused quest's, else a tracked
+-- quest's, else the first.
 local function FindQuestItem()
     if not C_QuestLog then return nil end
+    local focused = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID()
+    if focused and focused > 0 then
+        local logIndex = C_QuestLog.GetLogIndexForQuestID(focused)
+        local link = logIndex and GetQuestLogSpecialItemInfo(logIndex)
+        local name = link and link:match("%[(.-)%]")
+        if name then return name end
+    end
     local untracked
     for i = 1, C_QuestLog.GetNumQuestLogEntries() or 0 do
         local info = C_QuestLog.GetInfo(i)
@@ -340,6 +348,7 @@ local function InstallQuestItemHotkey()
         "QUEST_ACCEPTED",
         "QUEST_REMOVED",
         "QUEST_TURNED_IN",
+        "SUPER_TRACKING_CHANGED",
         "UPDATE_BINDINGS",
         "PLAYER_REGEN_ENABLED",
     }) do

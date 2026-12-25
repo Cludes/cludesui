@@ -398,6 +398,13 @@ local QUERY_SYNONYMS = {
     { "quest", { "objective", "tracker" } },
     -- A choice inside a dropdown (dropdown values are not indexed): its row
     { "compact", { "bag display", "bank display" } },
+    -- Game words and everyday names for rows labeled otherwise
+    { "heroism", { "bloodlust" } },
+    { "time warp", { "bloodlust" } },
+    { "cutscene", { "cinematic" } },
+    { "damage numbers", { "combat text" } },
+    { "new item", { "recent item" } },
+    { "copy chat", { "sidebar visibility" } },
 }
 -- WoW Forever's Name Format (first or last names; Forever Essentials > General),
 -- the words players use for the Dungeons & Raids page's CC Marker Bar and Res Helper,

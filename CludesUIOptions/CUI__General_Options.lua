@@ -143,6 +143,18 @@ CUI._WHATSNEW_PATCHES = {
             {
                 module = "Forever Tools",
                 forever = true,
+                title = "Read Quest Text Aloud",
+                desc = "Off by default (Questing page): a speaker button on quest, character chat and book windows reads the text with the game's own text to speech, and can start by itself. /cread stops it.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
+                title = "Buffs in the Raid Check",
+                desc = "Off by default (Dungeons & Raids page): Raid Check also names who is missing Fortitude, Mark of the Wild, Arcane Intellect, food or, in a raid, a flask.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
                 title = "Quest XP Share",
                 desc = "Off by default (Questing page, XP per Hour section): after a quest hand-in, a chat line says how much of a level its experience was.",
             },
