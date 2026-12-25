@@ -1210,7 +1210,13 @@ do
         local xAdd = relIsTab and 0 or SIDE_TAB_X
         local yMult = relIsTab and 1 or ((index or 1) - 1)
         tabBtn:ClearAllPoints()
-        tabBtn:SetPoint(point, relTo, relPoint, frameData.origX + xAdd, frameData.origY - SIDE_TAB_GAP * yMult)
+        tabBtn:SetPoint(
+            point,
+            relTo,
+            relPoint,
+            frameData.origX + xAdd,
+            frameData.origY - SIDE_TAB_GAP * yMult
+        )
     end
 
     local function SkinSideTab(tabBtn, index)
@@ -1726,19 +1732,21 @@ do
             local function SkinAllEJSearch()
                 -- Re-assert the container panel: Blizzard re-raises corner art on popout show, hiding our border.
                 Skin.Panel(prevC)
-                for idx = 1, (_G.EJ_NUM_SEARCH_PREVIEWS or 5) do
-                    SkinEJSearchBtn(sbox["searchPreview" .. idx])
+                -- The rows are sbox.searchButtons now, searchPreview1 to 5 before.
+                local listed = sbox.searchButtons
+                for idx = 1, listed and #listed or (_G.EJ_NUM_SEARCH_PREVIEWS or 5) do
+                    SkinEJSearchBtn(listed and listed[idx] or sbox["searchPreview" .. idx])
                 end
                 SkinEJSearchBtn(sbox.showAllResults, true)
             end
             SkinAllEJSearch()
             -- Preview rows re-populate as you type; re-white after each update.
-            if
-                not FrameDataOf(sbox).searchHook
-                and type(_G.EncounterJournal_SetSearchPreview) == "function"
-            then
+            local refresh = type(_G.EncounterJournal_UpdateSearchPreview) == "function"
+                    and "EncounterJournal_UpdateSearchPreview"
+                or "EncounterJournal_SetSearchPreview"
+            if not FrameDataOf(sbox).searchHook and type(_G[refresh]) == "function" then
                 FrameDataOf(sbox).searchHook = true
-                hooksecurefunc("EncounterJournal_SetSearchPreview", SkinAllEJSearch)
+                hooksecurefunc(refresh, SkinAllEJSearch)
             end
         end
         local sr = _G.EncounterJournalSearchResults
@@ -2468,14 +2476,18 @@ do
         SeatProfHelp()
 
         TintProfessions()
-        if not _profHook and type(_G.ProfessionsBookFrame_Update) == "function" then
+        -- A frame method since 12.1.5, a global function before.
+        local asMethod = type(win.Update) == "function"
+        if not _profHook and (asMethod or type(_G.ProfessionsBookFrame_Update) == "function") then
             _profHook = true
-            hooksecurefunc(
-                "ProfessionsBookFrame_Update",
-                Skin.Debounce(function()
-                    if win:IsVisible() then TintProfessions() end
-                end)
-            )
+            local retint = Skin.Debounce(function()
+                if win:IsVisible() then TintProfessions() end
+            end)
+            if asMethod then
+                hooksecurefunc(win, "Update", retint)
+            else
+                hooksecurefunc("ProfessionsBookFrame_Update", retint)
+            end
         end
 
         Skin.ButtonsIn(win)
@@ -3060,7 +3072,8 @@ do
                         Skin.Button(guildDialog.JoinButton)
                         local jfs = guildDialog.JoinButton.Text
                             or (
-                                guildDialog.JoinButton.GetFontString and guildDialog.JoinButton:GetFontString()
+                                guildDialog.JoinButton.GetFontString
+                                and guildDialog.JoinButton:GetFontString()
                             )
                         if jfs then Skin.White(jfs) end
                     end
@@ -5561,6 +5574,14 @@ do
     end
 
     local _mailHook = false
+    -- 12.1.5 turned the mail window's update functions into frame methods.
+    local function HookMailUpdate(frame, oldName, after)
+        if frame and type(frame.Update) == "function" then
+            hooksecurefunc(frame, "Update", after)
+        elseif type(_G[oldName]) == "function" then
+            hooksecurefunc(oldName, after)
+        end
+    end
     local function Skin_Mail()
         local win = _G.MailFrame
         if not win then return end
@@ -5602,8 +5623,11 @@ do
             Skin.Button(_G.OpenAllMail)
             Skin.WhiteButtonLabel(_G.OpenAllMail)
         end
-        SkinLabeledPageButton(_G.InboxPrevPageButton, "<")
-        SkinLabeledPageButton(_G.InboxNextPageButton, ">", 2) -- right arrow 2px back to the right
+        -- Since 12.1.5 the page buttons are keys on InboxFrame, not globals.
+        local inbox = _G.InboxFrame
+        SkinLabeledPageButton(_G.InboxPrevPageButton or (inbox and inbox.PrevPageButton), "<")
+        -- right arrow 2px back to the right
+        SkinLabeledPageButton(_G.InboxNextPageButton or (inbox and inbox.NextPageButton), ">", 2)
         if _G.InboxCurrentPage then
             Skin.Font(_G.InboxCurrentPage)
             Skin.White(_G.InboxCurrentPage)
@@ -5719,31 +5743,29 @@ do
 
         if not _mailHook then
             _mailHook = true
-            if type(_G.InboxFrame_Update) == "function" then
-                hooksecurefunc(
-                    "InboxFrame_Update",
-                    Skin.Debounce(function()
-                        if win:IsVisible() then
-                            for idx = 1, 7 do
-                                SkinMailRow(_G["MailItem" .. idx])
-                            end
-                            Skin.Restrip()
+            HookMailUpdate(
+                _G.InboxFrame,
+                "InboxFrame_Update",
+                Skin.Debounce(function()
+                    if win:IsVisible() then
+                        for idx = 1, 7 do
+                            SkinMailRow(_G["MailItem" .. idx])
                         end
-                    end)
-                )
-            end
-            if type(_G.OpenMail_Update) == "function" then
-                hooksecurefunc(
-                    "OpenMail_Update",
-                    Skin.Debounce(function()
-                        StyleMailItem(_G.OpenMailLetterButton)
-                        for idx = 1, 16 do
-                            StyleMailItem(_G["OpenMailAttachmentButton" .. idx])
-                        end
-                        WhitenMailText()
-                    end)
-                )
-            end
+                        Skin.Restrip()
+                    end
+                end)
+            )
+            HookMailUpdate(
+                _G.OpenMailFrame,
+                "OpenMail_Update",
+                Skin.Debounce(function()
+                    StyleMailItem(_G.OpenMailLetterButton)
+                    for idx = 1, 16 do
+                        StyleMailItem(_G["OpenMailAttachmentButton" .. idx])
+                    end
+                    WhitenMailText()
+                end)
+            )
         end
 
         Skin.HookShow(
@@ -14638,7 +14660,8 @@ do
         -- as a lopsided hole down the left side of the panel. No inset is reserved
         -- in the wrap box either -- the full width is usable now.
         local pad = LfgPacks.RC_PAD * 2
-        local want = math.max(frameData.rcBaseW, math.min(need + pad, frameData.rcBaseW * LfgPacks.RC_MAX_GROW))
+        local want =
+            math.max(frameData.rcBaseW, math.min(need + pad, frameData.rcBaseW * LfgPacks.RC_MAX_GROW))
         -- A protected frame anchored to the popup makes it protected too, and in
         -- combat its SetWidth is then blocked: it keeps the width it has, and the
         -- message wraps inside that.

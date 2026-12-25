@@ -81,6 +81,100 @@ function _G._CUI_BuildForeverQuestingPage(_, parent, yOffset)
     end
 
     ---------------------------------------------------------------------------
+    --  QUEST TEXT
+    ---------------------------------------------------------------------------
+    local QV = CUI._QuestVoice
+    if QV then
+        local function qvOff() return not QV.Get("enabled") end
+        local function QVSet(key, val)
+            QV.Cfg()[key] = val
+            QV.Apply()
+        end
+        local function QVToggle(key, text, tooltip)
+            return {
+                type = "toggle",
+                text = text,
+                tooltip = tooltip,
+                disabled = qvOff,
+                disabledTooltip = "Read Quest Text Aloud",
+                getValue = function() return QV.Get(key) end,
+                setValue = function(val) QVSet(key, val and true or false) end,
+            }
+        end
+        -- The voices this computer has, after the first choice (first, label).
+        local function Voices(first, label)
+            local values, order = { [first] = label }, { first }
+            local voices = C_VoiceChat and C_VoiceChat.GetTtsVoices and C_VoiceChat.GetTtsVoices()
+            for _, voice in ipairs(voices or {}) do
+                values[voice.voiceID] = voice.name
+                order[#order + 1] = voice.voiceID
+            end
+            return values, order
+        end
+        local function VoiceRow(key, text, tooltip, first, label)
+            local values, order = Voices(first, label)
+            return {
+                type = "dropdown",
+                text = text,
+                tooltip = tooltip,
+                values = values,
+                order = order,
+                disabled = qvOff,
+                disabledTooltip = "Read Quest Text Aloud",
+                getValue = function() return QV.Get(key) end,
+                setValue = function(val) QVSet(key, val) end,
+            }
+        end
+        local function VoiceSlider(key, text, tooltip, low, high)
+            return {
+                type = "slider",
+                text = text,
+                tooltip = tooltip,
+                min = low,
+                max = high,
+                step = 1,
+                disabled = qvOff,
+                disabledTooltip = "Read Quest Text Aloud",
+                getValue = function() return QV.Get(key) end,
+                setValue = function(val) QV.Cfg()[key] = math.floor(val + 0.5) end,
+            }
+        end
+        _, height = W:Spacer(parent, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(parent, "QUEST TEXT", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(parent, cursorY, {
+            type = "toggle",
+            text = "Read Quest Text Aloud",
+            tooltip = "A speaker button on quest, character chat and book windows reads the text to you with the game's own text to speech. Click it again, or type /cread, to stop.",
+            getValue = function() return not qvOff() end,
+            setValue = function(val) QVSet("enabled", val and true or false) end,
+        }, QVToggle("auto", "Read by Itself", "Starts reading as soon as the window opens. Works together with Quest Automation: you keep hearing a quest after it has been accepted."))
+        cursorY = cursorY - height
+        _, height = W:DualRow(
+            parent,
+            cursorY,
+            QVToggle("books", "Read Books and Letters", "Puts the speaker button on books, plaques and letters too."),
+            QVToggle("stopOnClose", "Stop on Closing", "Reading stops when you close the window. When off, it carries on while you walk away.")
+        )
+        cursorY = cursorY - height
+        _, height = W:DualRow(
+            parent,
+            cursorY,
+            VoiceRow("voice", "Voice", "Which of your computer's voices reads. Game Setting follows the voice chosen in the game's own text to speech settings.", "game", "Game Setting"),
+            VoiceRow("femaleVoice", "Female Voice", "A different voice when the character speaking to you is female.", "same", "Same Voice")
+        )
+        cursorY = cursorY - height
+        _, height = W:DualRow(
+            parent,
+            cursorY,
+            VoiceSlider("rate", "Reading Speed", "Zero is the voice's normal speed; higher is faster.", -10, 10),
+            VoiceSlider("volume", "Reading Volume", "How loud the voice reads.", 0, 100)
+        )
+        cursorY = cursorY - height
+    end
+
+    ---------------------------------------------------------------------------
     --  QUEST SHARING
     ---------------------------------------------------------------------------
     local QS = CUI._QuestShare
