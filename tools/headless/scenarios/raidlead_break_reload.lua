@@ -32,3 +32,11 @@ mod.ReceiveBreak(60, "Ann")
 serverNow = serverNow + 90
 Reload()
 OUT:write("== reload after it ran out: " .. Bar() .. "\n")
+mod.ReceiveBreak(300, "Ann")
+local realGUID = UnitGUID
+UnitGUID = function() return "Player-1-000000AB" end
+Reload()
+OUT:write("== another character logs in: " .. Bar() .. "\n")
+UnitGUID = realGUID
+Reload()
+OUT:write("== back on the first character: " .. Bar() .. "\n")

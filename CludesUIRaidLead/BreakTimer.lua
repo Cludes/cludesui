@@ -79,7 +79,8 @@ local function Update()
     end
     bar:SetValue(remaining)
     labelText:SetText(
-        CUI.Lf("Break  %s%s", 
+        CUI.Lf(
+            "Break  %s%s",
             mod.FormatDuration(remaining),
             current.from and ("  |cff9aa6b2" .. current.from .. "|r") or ""
         )
@@ -97,11 +98,12 @@ local function Run(seconds, total, from)
 end
 
 -- A /reload or a relog drops the bar: the break is kept by the server's
--- clock and picked up again.
+-- clock and picked up again, for the character it was on (settings can be
+-- shared between characters).
 local function Resume()
     local cfg = mod.BreakSettings()
     local kept = cfg.running
-    if not kept or current or not cfg.enabled then return end
+    if not kept or current or not cfg.enabled or kept.guid ~= UnitGUID("player") then return end
     local remaining = kept.ends - GetServerTime()
     if remaining <= 0 then
         cfg.running = nil
@@ -124,7 +126,8 @@ function mod.ReceiveBreak(seconds, from)
         return
     end
     seconds = math.min(seconds, MAX_MINUTES * 60)
-    mod.BreakSettings().running = { ends = GetServerTime() + seconds, total = seconds, from = from }
+    mod.BreakSettings().running =
+        { ends = GetServerTime() + seconds, total = seconds, from = from, guid = UnitGUID("player") }
     Run(seconds, seconds, from)
 end
 
