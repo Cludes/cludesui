@@ -791,6 +791,7 @@ CUI.AtOptionsLogin(function()
             setValue = function(text)
                 text = text and text:match("^%s*(.-)%s*$") or ""
                 DB().pinnedTank = (text ~= "") and text or nil
+                if mod.Reassign then mod.Reassign() end
                 Rebuild()
             end,
         }, {
@@ -806,6 +807,7 @@ CUI.AtOptionsLogin(function()
                     local name = unitToken and UnitName(unitToken)
                     if type(name) == "string" then DB().pinnedTank = name end
                 end
+                if mod.Reassign then mod.Reassign() end
                 Rebuild()
             end,
         })

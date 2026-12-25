@@ -6,7 +6,6 @@ if CUI_CLIENT_BLOCKED then return end -- pre-12.1 client failsafe (CludesUI_Clie
 --  turned down for you and chat says who asked. Friends and guildmates still
 --  get the game's prompt unless that is switched off too.
 -------------------------------------------------------------------------------
-local THIS_ADDON = ...
 local CUI = CludesUI
 
 local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) and v or nil end
@@ -62,9 +61,9 @@ function CUI.DuelDecliner(opts)
     -- off and says so once.
     local blockWatch = CreateFrame("Frame")
     blockWatch:SetScript("OnEvent", function(_, _, addon, func)
-        if addon ~= THIS_ADDON or type(func) ~= "string" or not func:find(opts.cancelName, 1, true) then
-            return
-        end
+        -- Any of our folders: the call starts here but can run a caller's function.
+        if type(addon) ~= "string" or not addon:find("^CludesUI") then return end
+        if type(func) ~= "string" or not func:find(opts.cancelName, 1, true) then return end
         opts.turnOff()
         Apply()
         Say(CUI.L(opts.blocked))
