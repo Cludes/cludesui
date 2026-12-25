@@ -275,7 +275,7 @@ local function PetFamily(unitToken)
     local pet = PET_UNIT[unitToken]
     if not (pet and UnitExists(pet)) then return nil end
     local g = PlainString(UnitGUID(pet))
-    local npc = g and tonumber(g:match("^%a+%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"))
+    local npc = g and tonumber(g:match("^%a+%-[^%-]*%-[^%-]*%-[^%-]*%-[^%-]*%-(%d+)%-"))
     if npc and DEMON_BY_NPC[npc] then return DEMON_BY_NPC[npc] end
     local success, fam = pcall(UnitCreatureFamily, pet)
     if success then return PlainString(fam) end
