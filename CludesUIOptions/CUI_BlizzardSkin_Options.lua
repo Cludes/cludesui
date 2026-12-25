@@ -2559,7 +2559,7 @@ CUI.AtOptionsLogin(function()
         row, height = Widg:DualRow(parent, cursorY, {
             type = "toggle",
             text = "Auto-Accept Friend Invites",
-            tooltip = "Auto-accepts all group invites from people on your friends list.",
+            tooltip = "Automatically accepts group invites from people on your friends list. If joining would take you out of a queue, the invite is left for you to answer.",
             getValue = function() return mod.FriendsCardGet("autoAcceptFriendInvites") == true end,
             setValue = function(val)
                 mod.FriendsCardSet("autoAcceptFriendInvites", val)

@@ -216,7 +216,7 @@ local function BuildPage(_, host, yOffset)
         Toggle("Auto-Accept Friend Invites", "autoAcceptFriendInvites", function()
             Call("_CUFR_SyncAutoAccept")
             CUI:RefreshPage() -- the cog's disabled state follows the toggle
-        end, false, "Auto-accepts all group invites from people on your friends list.")
+        end, false, "Automatically accepts group invites from people on your friends list. If joining would take you out of a queue, the invite is left for you to answer.")
     )
     y = y - h
 

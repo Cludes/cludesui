@@ -4707,7 +4707,7 @@ L["Accept Invites from Guildmates"] = "接受公会成员的邀请"
 -- 好友列表鼠标提示 (Friends Tooltip)
 L["\nClick to change"] = "\n点击更改"
 L["Accent Colored"] = "强调色"
-L["Auto-accepts all group invites from people on your friends list."] = "自动接受来自好友列表的所有组队邀请"
+L["Automatically accepts group invites from people on your friends list. If joining would take you out of a queue, the invite is left for you to answer."] = "自动接受好友列表中玩家的组队邀请。如果加入队伍会让你离开排队，则保留邀请由你自己决定。"
 L["Set Border Size above 0"] = "将边框大小设为大于 0"
 L["Set Status Message"] = "设置状态消息"
 L["Shows a map icon of the friend's region if they are not playing within your region."] = "如果好友不在您所在区域游戏，则显示其区域地图图标"

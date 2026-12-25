@@ -6536,7 +6536,7 @@ L["Class Icon Theme"] = "직업 아이콘 테마"
 -- add Friends Tooltip (친구 목록 툴팁)
 L["\nClick to change"] = "\n클릭하여 변경"
 L["Accent Colored"] = "강조 색상"
-L["Auto-accepts all group invites from people on your friends list."] = "친구 목록에 있는 사람의 모든 그룹 초대를 자동 수락합니다"
+L["Automatically accepts group invites from people on your friends list. If joining would take you out of a queue, the invite is left for you to answer."] = "친구 목록에 있는 사람의 그룹 초대를 자동 수락합니다. 참여하면 대기열에서 나가게 되는 경우에는 직접 응답하도록 초대를 남겨 둡니다."
 L["Set Border Size above 0"] = "테두리 크기를 0보다 크게 설정하세요"
 L["Set Status Message"] = "상태 메시지 설정"
 L["Shows a map icon of the friend's region if they are not playing within your region."] = "친구가 다른 지역에서 플레이 중이면 친구의 지역 지도 아이콘을 표시합니다"
