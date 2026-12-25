@@ -429,7 +429,10 @@ CUI.AtOptionsLogin(function()
             text = "Show Boss Pace",
             tooltip = "A bar with the boss's health and a marker for where it should be to kill it in your target time: green while ahead, red while behind. The pace is a straight line, so phases and intermissions throw it off. Move it in Edit Layout.",
             getValue = function() return pace.enabled end,
-            setValue = function(val) pace.enabled = val and true or false end,
+            setValue = function(val)
+                pace.enabled = val and true or false
+                if not pace.enabled then mod.StopPace() end
+            end,
         }, {
             type = "input",
             text = "Add a Boss",
@@ -464,8 +467,8 @@ CUI.AtOptionsLogin(function()
                 text = "Try It Now",
                 buttonText = "Test",
                 width = 70,
-                tooltip = "Shows the bar for this boss now, with your target as the clock. With no boss targeted the bar stays empty.",
-                onClick = function() mod.StartPace(t.boss, t.seconds) end,
+                tooltip = "Shows the bar for this boss now, with your target as the clock. With no boss in front of you the bar stays empty. Press Test again to hide it.",
+                onClick = function() mod.TestPace(t.boss, t.seconds) end,
             })
             cursorY = cursorY - height
             _, height = W:DualRow(parent, cursorY, {
@@ -740,7 +743,7 @@ CUI.AtOptionsLogin(function()
                     CUI:ShowImportPopup(function(str)
                         note.text = str or ""
                         Redraw()
-                    end, "Reminders for " .. note.boss, "Paste the note, then press Save")
+                    end, "Reminders for " .. note.boss, "Paste the note, then press Import")
                 end,
             }, {
                 type = "labeledButton",

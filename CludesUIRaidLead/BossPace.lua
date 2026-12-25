@@ -53,7 +53,7 @@ local function TargetFor(bossName)
 end
 
 local bar, marker, labelText, curve
-local fight -- { start, target, name }
+local fight -- { start, target, name, test }
 
 local function Build()
     if bar then return end
@@ -134,6 +134,16 @@ function mod.StartPace(name, seconds)
     if ticker then ticker:Cancel() end
     ticker = C_Timer.NewTicker(TICK, Update)
     Update()
+end
+mod.StopPace = Stop
+
+--- The options page's Test button: shows the bar, or hides the one it showed.
+--- A real pull's bar is left alone.
+function mod.TestPace(name, seconds)
+    if fight and not fight.test then return end
+    if fight and fight.name == name then return Stop() end
+    mod.StartPace(name, seconds)
+    if fight then fight.test = true end
 end
 
 local eventFrame = CreateFrame("Frame")
