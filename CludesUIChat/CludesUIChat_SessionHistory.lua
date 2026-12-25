@@ -298,11 +298,12 @@ local function AppendLogEntry(record)
     local log = savedVars.sessionLog
     local norm = NormalizeForDedup(record.message)
     if norm then
-        -- The bridge tail fires once per window that displays the line, so
-        -- the same message can arrive more than once back to back.
+        -- The bridge tail fires once per window that displays the line, all
+        -- in the same frame. The same words said again later are a new line.
         local checkN = math.min(#log, 10)
         for index = #log, #log - checkN + 1, -1 do
-            if NormalizeForDedup(log[index].message) == norm then return end
+            local earlier = log[index]
+            if earlier.timestamp == record.timestamp and NormalizeForDedup(earlier.message) == norm then return end
         end
     end
     log[#log + 1] = record
