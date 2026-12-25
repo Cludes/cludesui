@@ -5,8 +5,8 @@ local CUI = CludesUI
 --
 --  Not a tab of its own: BuildQoLPage (CUI_QoL_Options.lua) chains into it
 --  through _G._CUI_BuildAutoLoggingPage. Sections, top to bottom: the /keys
---  popup, the LFG reminder and the rare alert (retail only), the /way command,
---  auto combat
+--  popup, the LFG reminder, the rare alert and the weekly overview (retail
+--  only), the /way command, auto combat
 --  logging, then the alert, battle res and bloodlust sections that their own
 --  files build. Like every section builder it lays out from yOffset and
 --  returns the height it used.
@@ -284,6 +284,48 @@ local function RareSection(W, host, y)
     return Gap(W, host, y)
 end
 
+-- WEEKLY OVERVIEW (/cweek; runtime in CludesUIQoL_Weekly.lua). Off by default.
+local function WeeklySection(W, host, y)
+    local Week = CUI._Weekly
+    if not Week then return y end
+    y = Section(W, host, y, "WEEKLY OVERVIEW")
+    local function On() return Week.Enabled() end
+    local _, h = W:DualRow(host, y, {
+        type = "toggle",
+        text = "Weekly Overview",
+        tooltip = "Keeps each character's item level, keystone, Great Vault progress, raid lockouts, crests and gold, and shows them side by side when you type /cweek. A character is listed once you have logged into it with this on.",
+        getValue = On,
+        -- The row below shows only while it is on.
+        setValue = CUI.DependentSetValue(On, function(val)
+            Week.Cfg().enabled = val and true or false
+            Week.Apply()
+            CUI:RefreshPage()
+        end),
+    }, {
+        type = "labeledButton",
+        text = "Weekly Window",
+        buttonText = "Open",
+        width = 90,
+        tooltip = "Opens the Weekly Overview window, the same as /cweek.",
+        onClick = function() Week.Toggle() end,
+    })
+    y = y - h
+    if On() then
+        _, h = W:DualRow(host, y, {
+            type = "toggle",
+            text = "Only Max Level",
+            tooltip = "Lists only characters at the level cap, besides the one you are playing.",
+            getValue = Week.MaxOnly,
+            setValue = function(val)
+                Week.Cfg().maxOnly = val and true or false
+                Week.Refresh()
+            end,
+        }, { type = "label", text = "" })
+        y = y - h
+    end
+    return Gap(W, host, y)
+end
+
 -- WAYPOINT COMMAND (/way; runtime in CludesUIQoL_Waypoint.lua). Off by default.
 local function WaySection(W, host, y)
     y = Section(W, host, y, "WAYPOINT COMMAND")
@@ -488,6 +530,7 @@ local function Build(_, host, yOffset)
         y = KeysSection(W, host, y)
         y = ReminderSection(W, host, y)
         y = RareSection(W, host, y)
+        y = WeeklySection(W, host, y)
     end
     y = WaySection(W, host, y)
     y = LoggingSection(W, host, y)

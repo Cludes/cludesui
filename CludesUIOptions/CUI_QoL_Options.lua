@@ -3058,6 +3058,9 @@ CUI.AtOptionsLogin(function()
         "countdown",
         "rare",
         "treasure",
+        "weekly",
+        "vault",
+        "alts",
     }
     -- Terms for features WoW Forever does not have (the Battle Res indicator,
     -- the Macro Factory) are dropped there, so a sidebar search for them does
@@ -3071,6 +3074,9 @@ CUI.AtOptionsLogin(function()
             ["macro"] = true,
             ["rare"] = true,
             ["treasure"] = true,
+            ["weekly"] = true,
+            ["vault"] = true,
+            ["alts"] = true,
         }
         for idx = #searchTerms, 1, -1 do
             if foreverDrop[searchTerms[idx]] then table.remove(searchTerms, idx) end
@@ -3229,6 +3235,10 @@ CUI.AtOptionsLogin(function()
                 CludesUIDB.keystonePopup = nil
                 CludesUIDB.teleportPrompt = nil
                 CludesUIDB.rareAlert = nil
+                -- The characters on record stay; only the switches go back.
+                if CludesUIDB.weekly then
+                    CludesUIDB.weekly.enabled, CludesUIDB.weekly.maxOnly = nil, nil
+                end
                 CludesUIDB.waypointCmd = nil
             end
             CludesUIDB.autoLogging = nil
@@ -3239,6 +3249,7 @@ CUI.AtOptionsLogin(function()
             CUI._applyHideBlizzardPartyFrame()
             if CUI._applyBonusRollConfirmation then CUI._applyBonusRollConfirmation() end
             if CUI._RareAlert then CUI._RareAlert.Apply() end
+            if CUI._Weekly then CUI._Weekly.Apply() end
             if CUI._applyHideErrorMessages then CUI._applyHideErrorMessages() end
             if CUI._applyAnnounceGroupDeaths then CUI._applyAnnounceGroupDeaths() end
             if CUI._applyCombatAlert then CUI._applyCombatAlert() end
