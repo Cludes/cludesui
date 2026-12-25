@@ -101,7 +101,7 @@ local function ModuleOutlineCfg(folder, display)
     return {
         type = "dropdown",
         text = "Module Outline",
-        tooltip = "Outline style override for all."
+        tooltip = "Outline style override for all "
             .. display
             .. " text. CUI Global Outline follows the global Outline Mode setting above.",
         values = MODULE_OUTLINE_VALUES,

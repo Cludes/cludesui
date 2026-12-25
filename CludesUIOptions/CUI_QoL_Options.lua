@@ -3157,7 +3157,7 @@ CUI.AtOptionsLogin(function()
                 CludesUIDB.skipCinematics = false
                 CludesUIDB.skipCinematicsAuto = false
                 CludesUIDB.autoFillDelete = false
-                CludesUIDB.autoInsertKeystone = false
+                CludesUIDB.autoInsertKeystone = nil
                 CludesUIDB.instanceResetAnnounce = false
                 CludesUIDB.instanceResetAnnounceMsg = ""
                 CludesUIDB.quickSignup = false
@@ -3166,7 +3166,7 @@ CUI.AtOptionsLogin(function()
                 CludesUIDB.ahCurrentExpansion = false
                 CludesUIDB.hideTalkingHead = false
                 CludesUIDB.muteTalkingHead = nil
-                CludesUIDB.hideScreenshotStatus = false
+                CludesUIDB.hideScreenshotStatus = nil
                 CludesUIDB.trainAllButton = false
                 CludesUIDB.autoUnwrapCollections = false
                 CludesUIDB.autoOpenContainers = false
@@ -3174,7 +3174,14 @@ CUI.AtOptionsLogin(function()
                 CludesUIDB.bonusRollOnly = true
                 CludesUIDB.autoOpenContainersExcludeWarbound = true
                 CludesUIDB.autoOpenContainersHoldCappedArtisanPayouts = false
-                CludesUIDB.autoRepairGuild = false
+                CludesUIDB.autoRepairGuild = nil
+                CludesUIDB.autoRepair = nil
+                CludesUIDB.autoSellJunk = nil
+                CludesUIDB.repairWarning = nil
+                CludesUIDB.disableRightClickTarget = nil
+                CludesUIDB.disableRightClickTargetAllyCombat = nil
+                CludesUIDB.guildChatPrivacy = nil
+                CludesUIDB.mapCoords = nil
                 -- Low Durability Warning settings (its on/off switch is in the
                 -- Global Settings reset).
                 CludesUIDB.durWarnThreshold = nil
