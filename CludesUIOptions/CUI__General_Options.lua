@@ -141,6 +141,18 @@ CUI._WHATSNEW_PATCHES = {
         },
         features = {
             {
+                module = "Bags",
+                retail = true,
+                title = "Uncollected Appearance Mark",
+                desc = "Off by default: marks bag and bank items whose look you have not collected yet, if one of your characters can still learn it.",
+            },
+            {
+                module = "Utilities",
+                retail = true,
+                title = "Decline Duels",
+                desc = "Off by default (QoL page): duel and pet battle duel requests are turned down for you and chat says who asked. Friends and guildmates still get the game's prompt.",
+            },
+            {
                 module = "Utilities",
                 retail = true,
                 title = "Rare Alerts",
