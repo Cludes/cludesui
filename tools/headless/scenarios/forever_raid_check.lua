@@ -105,3 +105,46 @@ RC.Post()
 local longest = 0
 for _, line in ipairs(sent) do longest = math.max(longest, #line) end
 OUT:write(("== big raid: %d lines posted, longest %d characters\n"):format(#sent, longest))
+
+-- Buffs in the Raid Check: a raid of four with a priest and a mage. Tanky
+-- lacks Fortitude and food, Frosty has no flask, Holy is too far to read;
+-- warriors are not asked for Intellect; no druid, so no Mark. Off by default,
+-- and not read in combat.
+local classes = { player = "PRIEST", raid2 = "WARRIOR", raid3 = "MAGE", raid4 = "PALADIN" }
+local who = { player = "Me", raid1 = "Me", raid2 = "Tanky", raid3 = "Frosty", raid4 = "Holy" }
+local fort, int, fed, flask = { spellId = 10938, name = "Fortitude" }, { spellId = 10157, name = "Intellect" }, { spellId = 24799, name = "Well Fed", icon = 136000 }, { spellId = 17626, name = "Flask" }
+local worn = { player = { fort, int, fed, flask }, raid2 = { flask }, raid3 = { fort, int, fed } }
+IsInRaid = function() return true end
+GetNumGroupMembers = function() return 4 end
+UnitExists = function(u) return who[u] ~= nil end
+UnitName = function(u) return who[u] end
+UnitIsUnit = function(a, b) return who[a] == who[b] end
+UnitClass = function(u) return classes[u], classes[u] end
+UnitIsConnected = function() return true end
+UnitIsDeadOrGhost = function() return false end
+UnitIsVisible = function(u) return u ~= "raid4" end
+local combat = false
+InCombatLockdown = function() return combat end
+CUI.AuraKit.AurasRestricted = function() return false end
+C_UnitAuras.GetAuraDataByIndex = function(u, i) return worn[u] and worn[u][i] end
+GetRaidRosterInfo = function(i)
+    local n = who["raid" .. i]
+    return n, 0, 1, 60, "x", "x", "Dustwallow Marsh", true, false, nil, nil, "DAMAGER"
+end
+CUI.Print = function(t) said[#said + 1] = (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+UnitLevel = function() return 30 end
+CludesUIDB.raidCheck = nil
+local function Report(label)
+    wipe(said)
+    RC.Show()
+    OUT:write("== " .. label .. ": " .. table.concat(said, " / ") .. "\n")
+end
+Report("buffs off")
+RC.Cfg().buffs = true
+Report("buffs on")
+wipe(sent)
+RC.Post()
+OUT:write("== buffs posted: " .. table.concat(sent, " / ") .. "\n")
+combat = true
+Report("in combat")
+CUI.Print = oldPrint

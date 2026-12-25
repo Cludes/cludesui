@@ -852,6 +852,14 @@ function _G._CUI_BuildForeverDungeonsPage(_, parent, yOffset)
             end,
         })
         cursorY = cursorY - height
+        _, height = W:DualRow(parent, cursorY, {
+            type = "toggle",
+            text = "Buffs in the Raid Check",
+            tooltip = "The raid check also names who is missing Fortitude, Mark of the Wild or Arcane Intellect (when that class is in the group), who is not Well Fed and, in a raid, who has no flask. It reads buffs out of combat only, from players near you.",
+            getValue = function() return RC.Get("buffs") end,
+            setValue = function(val) RC.Cfg().buffs = val and true or false end,
+        }, { type = "label", text = "" })
+        cursorY = cursorY - height
     end
 
     ---------------------------------------------------------------------------
