@@ -45,6 +45,20 @@ local pre = row1 and row1:GetScript("PreClick")
 if pre then pre(row1, "LeftButton") end
 HARNESS_FIRE_EVENT("UNIT_SPELLCAST_START", "player", "cast-1", 2006)
 OUT:write("== said: " .. tostring(said[1]) .. "\n")
+-- A click that never cast (out of range): a later cast does not name its body.
+if pre then pre(row1, "LeftButton") end
+HARNESS_ADVANCE(10)
+HARNESS_FIRE_EVENT("UNIT_SPELLCAST_START", "player", "cast-2", 2006)
+OUT:write("== after a failed click, lines said " .. #said .. "\n")
+-- Turned off in a fight: the list goes when the fight ends.
+InCombatLockdown = function() return true end
+CludesUIDB.resHelper.enabled = false
+RH.Apply()
+InCombatLockdown = function() return false end
+HARNESS_FIRE_EVENT("PLAYER_REGEN_ENABLED")
+OUT:write("== off in combat, then out, shown " .. tostring(panel:IsShown()) .. "\n")
+CludesUIDB.resHelper.enabled = true
+RH.Apply()
 dead = {}
 HARNESS_FIRE_EVENT("UNIT_HEALTH", "party1")
 for _ = 1, 5 do HARNESS_ADVANCE(0.1) end
