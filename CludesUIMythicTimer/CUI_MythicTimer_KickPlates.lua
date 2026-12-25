@@ -3219,7 +3219,7 @@ local function OnMarkerEvent(_, event, a1, a2, a3)
         if a1 ~= MarkRails.PREFIX or (a3 ~= "PARTY" and a3 ~= "INSTANCE_CHAT") then return end
         local text = PlainString(a2)
         if not text then return end
-        local kind, markerKey, unitGuid = text:match("^([FR])\t([0-8])\t(Player%-%d+%-%x+)$")
+        local kind, markerKey, unitGuid = text:match("^([FR])\t([0-8])\t(Player%-[^%-]+%-%x+)$")
         if not kind or unitGuid == PlainString(UnitGUID("player")) then return end
         MarkRails.Learn(unitGuid, tonumber(markerKey))
         if kind == "R" then Reply() end
