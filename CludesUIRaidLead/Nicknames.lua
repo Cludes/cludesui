@@ -61,8 +61,10 @@ end
 local lastGroupSend = 0
 
 local function Announce(toGroup)
-    local nick = mod.MyNickname()
-    if nick == "" or not mod.SendNickname then return end
+    -- "" is sent too: it tells the others a nickname was taken back. nil means
+    -- none was ever set.
+    local nick = CludesUIDB.cuiNickname
+    if not nick or not mod.SendNickname then return end
     if IsInGuild() then mod.SendNickname(nick, "GUILD") end
     if toGroup and IsInGroup() and GetTime() - lastGroupSend > 60 then
         lastGroupSend = GetTime()
