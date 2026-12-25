@@ -66,9 +66,16 @@ local Refresh
 local function Note(message, looter)
     message, looter = Plain(message), Plain(looter)
     if type(message) ~= "string" or not IsInGroup() or not Received(message) then return end
-    local color, link = message:match("|c%x%x(%x%x%x%x%x%x)(|Hitem:.-|h.-|h)|r")
+    -- The link's colour is |cffRRGGBB or a named one, |cnIQ<quality>:
+    local prefix, link = message:match("(|c[^|]*)(|Hitem:.-|h.-|h)|r")
     if not link then return end
-    local quality = QUALITY[color:lower()]
+    local named = tonumber(prefix:match("^|cnIQ(%d+):$"))
+    local quality
+    if named then
+        quality = named >= 2 and named <= 5 and named or nil
+    else
+        quality = QUALITY[prefix:sub(5):lower()]
+    end
     if not quality then return end
     local who
     if IsMine(message) then
@@ -79,7 +86,7 @@ local function Note(message, looter)
         who = message:match("^(%S+)") or "?"
     end
     local count = tonumber(message:match("|r[x\195\151](%d+)")) or 1
-    table.insert(log, 1, { who = who, link = "|c" .. message:match("|c(%x%x%x%x%x%x%x%x)|Hitem:") .. link .. "|r", quality = quality, count = count, at = time() })
+    table.insert(log, 1, { who = who, link = prefix .. link .. "|r", quality = quality, count = count, at = time() })
     while #log > KEEP do table.remove(log) end
     if Refresh then Refresh() end
 end

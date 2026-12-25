@@ -786,7 +786,7 @@ end
 local function RecolorLinks(fontStr)
     local txt = fontStr.GetText and fontStr:GetText()
     if not txt or txt == "" or not txt:find("|H", 1, true) then return end
-    local new, n = txt:gsub("|c%x%x%x%x%x%x%x%x|H", "|cff" .. Skin.LinkColorHex() .. "|H")
+    local new, n = txt:gsub("|c[^|]*|H", "|cff" .. Skin.LinkColorHex() .. "|H")
     if n > 0 and new ~= txt then fontStr:SetText(new) end
 end
 

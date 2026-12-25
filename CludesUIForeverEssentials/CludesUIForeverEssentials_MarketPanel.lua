@@ -792,7 +792,7 @@ local function GuideItem(element)
         local fs = element.frame and element.frame.text
         local shown = fs and fs.GetText and fs:GetText() or element.text
         if type(shown) ~= "string" then return end
-        shown = shown:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T[^|]*|t", ""):gsub("|H[^|]*|h", ""):gsub("|h", "")
+        shown = shown:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[^:|]*:", ""):gsub("|r", ""):gsub("|T[^|]*|t", ""):gsub("|H[^|]*|h", ""):gsub("|h", "")
         local name, got, want = shown:match("^%s*(.-):%s*(%d+)%s*/%s*(%d+)%s*$")
         if not name then return end
         name = name:gsub("^%[", ""):gsub("%]$", "")

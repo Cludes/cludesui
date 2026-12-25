@@ -24,3 +24,8 @@ Sync()
 Fire("12.1.7 shape, friend", "Pal", false, false, false, true, false, false, FRIEND, false)
 Fire("older shape, friend", "Pal", false, false, false, true, false, FRIEND, false)
 Fire("12.1.7 shape, stranger", "Who", false, false, false, true, false, false, "Player-1-S", false)
+Fire("quest session invite", "Pal", false, false, false, true, false, false, FRIEND, true)
+WillAcceptInviteRemoveQueues = function() return true end
+Fire("friend while queued", "Pal", false, false, false, true, false, false, FRIEND, false)
+WillAcceptInviteRemoveQueues = function() return false end
+Fire("friend, not queued", "Pal", false, false, false, true, false, false, FRIEND, false)

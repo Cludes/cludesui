@@ -329,7 +329,7 @@ end
 -- sentence keeps this independent of client language.
 local function LinkFromText(text)
     if type(text) ~= "string" or IsSecret(text) then return nil end
-    return text:match("(|c%x+|Hitem:.-|h.-|h|r)") or text:match("(|Hitem:.-|h.-|h)")
+    return text:match("(|c[^|]*|Hitem:.-|h.-|h|r)") or text:match("(|Hitem:.-|h.-|h)")
 end
 
 -- Bonus roll loot is announced through CHAT_MSG_LOOT like the chest's, and only

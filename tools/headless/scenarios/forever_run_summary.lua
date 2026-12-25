@@ -55,6 +55,7 @@ Loot("ffffff", "Linen Cloth", 3)
 Loot("0070dd", "Cruel Barb")
 Loot("a335ee", "Smite's Mighty Hammer")
 HARNESS_FIRE_EVENT("CHAT_MSG_LOOT", "Sneaky receives loot: |cffa335ee|Hitem:2::::::::|h[Not Mine]|h|r.")
+HARNESS_FIRE_EVENT("CHAT_MSG_LOOT", "You receive loot: |cnIQ4:|Hitem:1::::::::|h[Named Epic]|h|r.")
 money = 80000
 -- Twenty minutes later, out.
 local realTime = time
