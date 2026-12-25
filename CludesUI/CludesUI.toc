@@ -99,6 +99,7 @@ CludesUI_SpellCostPrediction.lua
 # Friends list kit: realm regions, the 12.1 Social UI tiles and invite auto-accept,
 # shared by the Friends List module (retail) and Blizzard Skins+ (WoW Forever)
 CludesUI_FriendsKit.lua
+CludesUI_Duels.lua
 # Custom friends list: rows of our own over the Social UI friends list, for a
 # tile height and friend groups (its hosts start it after the kit's tiles)
 CludesUI_FriendsList.lua
