@@ -25,7 +25,9 @@ local function ReplaceSplashOnHide()
     splash:SetScript("OnHide", function(self)
         local fromGameMenu = self.screenInfo and self.screenInfo.gameMenuRequest
         self.screenInfo = nil
-        if C_TalkingHead_SetConversationsDeferred then C_TalkingHead_SetConversationsDeferred(false) end
+        if C_TalkingHead and C_TalkingHead.SetConversationsDeferred then
+            C_TalkingHead.SetConversationsDeferred(false)
+        end
         if _G.AlertFrame and _G.AlertFrame.SetAlertsEnabled then
             _G.AlertFrame:SetAlertsEnabled(true, "splashFrame")
         end
