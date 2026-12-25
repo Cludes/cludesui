@@ -141,6 +141,24 @@ CUI._WHATSNEW_PATCHES = {
         },
         features = {
             {
+                module = "Utilities",
+                retail = true,
+                title = "Rare Alerts",
+                desc = "Off by default (QoL page): a card and a sound when a rare or a treasure appears on your minimap. Click the card to have the game point the way.",
+            },
+            {
+                module = "Utilities",
+                retail = true,
+                title = "Weekly Overview",
+                desc = "Off by default (QoL page): /cweek lists each character's item level, keystone, Great Vault, lockouts, crests and gold, and says who has a vault reward waiting.",
+            },
+            {
+                module = "Forever Tools",
+                forever = true,
+                title = "Drop Source on Tooltips",
+                desc = "Off by default (Dungeons & Raids page): an item's tooltip says which boss, chest or trash drops it, where, and how often.",
+            },
+            {
                 module = "Forever Tools",
                 forever = true,
                 title = "Read Quest Text Aloud",

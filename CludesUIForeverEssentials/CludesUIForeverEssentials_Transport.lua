@@ -268,7 +268,7 @@ local function WatchCalls(map)
         callFrame:SetScript("OnEvent", function(_, _, ...)
             local guid = select(12, ...)
             if not guid or Secret(guid) then return end
-            local stop = CALL_SOURCES[tonumber(guid:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"))]
+            local stop = CALL_SOURCES[tonumber(guid:match("^Creature%-[^-]*%-[^-]*%-[^-]*%-[^-]*%-(%d+)%-"))]
             if not stop or (silentUntil[stop] and GetTime() < silentUntil[stop]) then return end
             local name, index = TimesFor.RouteAt(stop)
             local dock = RouteList[name].docks[index]

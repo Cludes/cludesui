@@ -41,6 +41,17 @@ function _G._CUI_BuildForeverDungeonsPage(_, parent, yOffset)
             end,
         } or { type = "label", text = "Opens on the dungeon you are in." })
         cursorY = cursorY - height
+        local DS = CUI._DropSource
+        if DS then
+            _, height = W:DualRow(parent, cursorY, {
+                type = "toggle",
+                text = "Drop Source on Tooltips",
+                tooltip = "An item's tooltip names the boss, chest or trash that drops it, the dungeon or raid, and the drop chance where it is known, from the Dungeon Journal's loot lists.",
+                getValue = function() return DS.Get("enabled") end,
+                setValue = function(val) DS.Cfg().enabled = val and true or false end,
+            }, { type = "label", text = "" })
+            cursorY = cursorY - height
+        end
         local DQ = CUI._DungeonQuests
         if DQ then
             _, height = W:DualRow(parent, cursorY, {

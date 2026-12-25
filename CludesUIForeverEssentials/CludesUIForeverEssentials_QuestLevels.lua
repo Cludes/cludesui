@@ -76,7 +76,24 @@ local function TagGossip()
     end)
 end
 
--- Greeting: rows from the quest window's pool; their levels from the game.
+-- The level of a greeting row's quest: the game has no level by row, so it is
+-- asked by the row's quest ID, then CludesUI's quest data.
+local function GreetingTag(index, active)
+    local older = active and GetActiveLevel or (not active and GetAvailableLevel)
+    if older then return LevelTag(older(index)) end
+    local id
+    if active then
+        id = GetActiveQuestID and GetActiveQuestID(index)
+    elseif GetAvailableQuestInfo then
+        id = select(5, GetAvailableQuestInfo(index))
+    end
+    id = Plain(id)
+    if not id or id == 0 then return nil end
+    local level = C_QuestLog and C_QuestLog.GetQuestDifficultyLevel and C_QuestLog.GetQuestDifficultyLevel(id)
+    return LevelTag(level) or Tag(id)
+end
+
+-- Greeting: rows from the quest window's pool.
 local function TagGreeting()
     if not Get("lists") then return end
     local panel = QuestFrameGreetingPanel
@@ -84,15 +101,7 @@ local function TagGreeting()
     if not (pool and pool.EnumerateActive) then return end
     for button in pool:EnumerateActive() do
         local index = button.GetID and button:GetID()
-        local level
-        if index and index > 0 then
-            if button.isActive == 1 then
-                level = GetActiveLevel and GetActiveLevel(index)
-            else
-                level = GetAvailableLevel and GetAvailableLevel(index)
-            end
-        end
-        TagRow(button, LevelTag(level))
+        if index and index > 0 then TagRow(button, GreetingTag(index, button.isActive == 1)) end
     end
 end
 
@@ -107,6 +116,13 @@ local function Apply()
     if box and box.Update then
         listsHooked = true
         hooksecurefunc(box, "Update", TagGossip)
+    end
+    -- The window's own OnShow keeps the function it was built with, so the
+    -- panel is hooked too; the global covers the game redrawing it while open.
+    local panel = QuestFrameGreetingPanel
+    if panel and panel.HookScript then
+        listsHooked = true
+        panel:HookScript("OnShow", TagGreeting)
     end
     if type(QuestFrameGreetingPanel_OnShow) == "function" then
         listsHooked = true

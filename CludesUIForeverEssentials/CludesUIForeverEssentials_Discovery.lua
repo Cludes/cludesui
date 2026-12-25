@@ -229,7 +229,7 @@ local PAGES = { "fish", "herbs", "dishes" }
 local PAGE_NAMES = { fish = "Fish", herbs = "Herbs", dishes = "Cooking" }
 local RANK_CAPS = { 75, 150, 225 }
 local RANK_NAMES = { "Apprentice", "Journeyman", "Expert", "Artisan" }
-local GUID_OBJECT = "^GameObject%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"
+local GUID_OBJECT = "^GameObject%-[^-]*%-[^-]*%-[^-]*%-[^-]*%-(%d+)%-"
 local lookup, fieldEvents
 local lootPage, lootItem, lootQty = {}, {}, {}
 local OnFieldChange

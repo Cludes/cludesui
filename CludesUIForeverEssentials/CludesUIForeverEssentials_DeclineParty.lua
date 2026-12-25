@@ -27,9 +27,25 @@ local whispered = {}
 local function BaseName(name) return (name:gsub("%-.*$", "")):lower() end
 
 local function Known(guid)
-    if C_BattleNet and C_BattleNet.GetGameAccountInfoByGUID and C_BattleNet.GetGameAccountInfoByGUID(guid) then return true end
+    if
+        C_BattleNet
+        and C_BattleNet.GetGameAccountInfoByGUID
+        and C_BattleNet.GetGameAccountInfoByGUID(guid)
+    then
+        return true
+    end
     if C_FriendList and C_FriendList.IsFriend and C_FriendList.IsFriend(guid) then return true end
     return IsGuildMember and IsGuildMember(guid) or false
+end
+
+-- The inviter's GUID in the arguments after the name. The client puts
+-- isCrossShard in front of it, which makes it the event's eighth argument;
+-- before that it was the seventh.
+local function InviterGUID(...)
+    local seventh, eighth = select(6, ...)
+    seventh, eighth = Plain(seventh), Plain(eighth)
+    if type(seventh) == "string" then return seventh end
+    return type(eighth) == "string" and eighth or nil
 end
 
 local events = CreateFrame("Frame")
@@ -39,9 +55,13 @@ events:SetScript("OnEvent", function(_, event, name, ...)
         if type(target) == "string" and target ~= "" then whispered[BaseName(target)] = GetTime() end
         return
     end
-    local guid = select(6, ...)
-    name, guid = Plain(name), Plain(guid)
-    if type(name) == "string" and whispered[BaseName(name)] and GetTime() - whispered[BaseName(name)] < WHISPER_GRACE then
+    local guid = InviterGUID(...)
+    name = Plain(name)
+    if
+        type(name) == "string"
+        and whispered[BaseName(name)]
+        and GetTime() - whispered[BaseName(name)] < WHISPER_GRACE
+    then
         return
     end
     -- Without a GUID the inviter cannot be checked: the game's prompt stays.
@@ -59,7 +79,11 @@ blockWatch:SetScript("OnEvent", function(_, _, addon, func)
     if addon ~= THIS_ADDON or type(func) ~= "string" or not func:find("DeclineGroup", 1, true) then return end
     Cfg().enabled = false
     Apply()
-    Say(CUI.L("The game does not let addons decline invites, so Decline Invites from Strangers has been turned off."))
+    Say(
+        CUI.L(
+            "The game does not let addons decline invites, so Decline Invites from Strangers has been turned off."
+        )
+    )
 end)
 
 function Apply()
