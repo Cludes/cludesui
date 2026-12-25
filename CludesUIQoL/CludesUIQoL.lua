@@ -4720,14 +4720,18 @@ do
         alertFrame:Hide()
     end
 
+    local function ClassColored(label, classFile)
+        local c = classFile and RAID_CLASS_COLORS and RAID_CLASS_COLORS[classFile]
+        if c then return "|c" .. (c.colorStr or "ffffffff") .. label .. "|r" end
+        return label
+    end
+
     local function ShowLabelAlert(label, classFile)
         if not label then return end
         BuildAlertOverlay()
         StyleAlertOverlay()
 
-        local colored = label
-        local c = classFile and RAID_CLASS_COLORS and RAID_CLASS_COLORS[classFile]
-        if c then colored = "|c" .. (c.colorStr or "ffffffff") .. label .. "|r" end
+        local colored = ClassColored(label, classFile)
         local skull = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_8:0|t"
         alertFrame._text:SetText(skull .. " " .. colored .. " |cffff2020" .. CUI.L("DIED!") .. "|r")
 
@@ -4786,10 +4790,27 @@ do
         PlayGroupDeathSound()
     end
 
+    -- The names on the alert: someone who dies while it is up joins them.
+    local NAMES_SHOWN = 4
+    local alertNames = {}
+
+    local function ShowDeaths(died)
+        if not (alertFrame and alertFrame:IsShown()) then wipe(alertNames) end
+        for _, name in ipairs(died) do
+            alertNames[#alertNames + 1] = name
+        end
+        local label
+        for i = 1, math.min(#alertNames, NAMES_SHOWN) do
+            label = label and (label .. ", " .. alertNames[i]) or alertNames[i]
+        end
+        if #alertNames > NAMES_SHOWN then label = label .. " +" .. (#alertNames - NAMES_SHOWN) end
+        ShowLabelAlert(label)
+    end
+
     local function PollTopUpEvent()
         if not (CludesUIDB and CludesUIDB.announceGroupDeaths) then return end
         local seen = {}
-        local newlyDeadName, newlyDeadClass, newlyDeadCount
+        local died
         ForEachGroupUnit(function(unit)
             local unitGuid = UnitGUID(unit)
             if not unitGuid then return end
@@ -4800,9 +4821,11 @@ do
             -- (first sighting/rejoin) primes state silently so an already-dead member at start is never announced.
             if deadState[unitGuid] == false and dead then
                 local _, classFile = UnitClass(unit)
-                newlyDeadName = UnitName(unit)
-                newlyDeadClass = classFile
-                newlyDeadCount = (newlyDeadCount or 0) + 1
+                local name = UnitName(unit)
+                if name then
+                    died = died or {}
+                    died[#died + 1] = ClassColored(name, classFile)
+                end
             end
             deadState[unitGuid] = dead
         end)
@@ -4810,8 +4833,8 @@ do
             if not seen[unitGuid] then deadState[unitGuid] = nil end
         end
         -- One alert per poll (extra ShowAlert calls would just clobber each other) and at most one throttled sound.
-        if newlyDeadCount then
-            ShowLabelAlert(newlyDeadName, newlyDeadClass)
+        if died then
+            ShowDeaths(died)
             TryPlayDeathSound()
         end
     end
