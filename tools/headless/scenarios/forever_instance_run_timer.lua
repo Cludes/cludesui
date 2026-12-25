@@ -90,6 +90,11 @@ HARNESS_FIRE_EVENT("ENCOUNTER_END", 1, "Rhahk'zor", 1, 5, 1)
 Wait(60)
 HARNESS_FIRE_EVENT("ENCOUNTER_END", 2, "Edwin VanCleef", 1, 5, 1)
 Hud("second run cleared faster")
+-- Taken from one instance straight into another: the first run is saved.
+GetInstanceInfo = function() return "Wailing Caverns", "party", 1, "Normal", 5, 0, false, 43 end
+HARNESS_FIRE_EVENT("PLAYER_ENTERING_WORLD", false, false)
+local left = IT.Runs()[1]
+OUT:write(("== straight into another: saved %s, runs %d, pulled %s\n"):format(tostring(left and left.name), #IT.Runs(), tostring(left and left.pulled)))
 CludesUIDB.instanceTracker.enabled = false
 IT.Apply()
 CUI.Print = oldPrint
