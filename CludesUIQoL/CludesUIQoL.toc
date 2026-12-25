@@ -20,6 +20,8 @@ CludesUIQoL_Keys.lua
 CludesUIQoL_TeleportPrompt.lua
 CludesUIQoL_Waypoint.lua
 CludesUIQoL_WaypointPin.lua
+CludesUIQoL_RareAlert.lua
+CludesUIQoL_Weekly.lua
 CludesUIQoL_Shifter.lua
 CludesUIQoL_ConsoleVariables.lua
 CludesUIQoL_MovementAlert.lua
