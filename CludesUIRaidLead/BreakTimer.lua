@@ -56,6 +56,7 @@ end
 
 local function Stop()
     current = nil
+    mod.BreakSettings().running = nil
     if ticker then
         ticker:Cancel()
         ticker = nil
@@ -78,11 +79,39 @@ local function Update()
     end
     bar:SetValue(remaining)
     labelText:SetText(
-        CUI.Lf("Break  %s%s", 
+        CUI.Lf(
+            "Break  %s%s",
             mod.FormatDuration(remaining),
             current.from and ("  |cff9aa6b2" .. current.from .. "|r") or ""
         )
     )
+end
+
+local function Run(seconds, total, from)
+    Build()
+    current = { ends = GetTime() + seconds, total = total, from = from }
+    bar:SetMinMaxValues(0, total)
+    bar:Show()
+    if ticker then ticker:Cancel() end
+    ticker = C_Timer.NewTicker(0.5, Update)
+    Update()
+end
+
+-- A /reload or a relog drops the bar: the break is kept by the server's
+-- clock and picked up again, for the character it was on (settings can be
+-- shared between characters).
+local function Resume()
+    local cfg = mod.BreakSettings()
+    local kept = cfg.running
+    if not kept or current or not cfg.enabled or kept.guid ~= UnitGUID("player") then return end
+    local remaining = kept.ends - GetServerTime()
+    if remaining <= 0 then
+        cfg.running = nil
+        return
+    end
+    Run(remaining, kept.total, kept.from)
+    -- Past the one minute mark already: its line was said before.
+    if remaining <= 60 then current.warned = true end
 end
 
 --- Shows a break of `seconds` (0 ends it). `from` is who started it.
@@ -97,13 +126,9 @@ function mod.ReceiveBreak(seconds, from)
         return
     end
     seconds = math.min(seconds, MAX_MINUTES * 60)
-    Build()
-    current = { ends = GetTime() + seconds, total = seconds, from = from }
-    bar:SetMinMaxValues(0, seconds)
-    bar:Show()
-    if ticker then ticker:Cancel() end
-    ticker = C_Timer.NewTicker(0.5, Update)
-    Update()
+    mod.BreakSettings().running =
+        { ends = GetServerTime() + seconds, total = seconds, from = from, guid = UnitGUID("player") }
+    Run(seconds, seconds, from)
 end
 
 --- Starts (minutes > 0) or ends (0) a break for the group.
@@ -124,6 +149,7 @@ local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 local registered
 eventFrame:SetScript("OnEvent", function()
+    Resume()
     if registered or InCombatLockdown() or not CUI.RegisterUnlockElements then return end
     Build()
     registered = true
