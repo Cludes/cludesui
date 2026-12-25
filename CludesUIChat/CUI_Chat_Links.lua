@@ -274,15 +274,6 @@ end
 -------------------------------------------------------------------------------
 --  URL detection + inline copy popup
 -------------------------------------------------------------------------------
-local URL_PATTERNS = {
-    "%f[%S](%a[%w+.-]+://%S+)",
-    "^(%a[%w+.-]+://%S+)",
-    "%f[%S](www%.[-%w_%%]+%.%a%a+/%S+)",
-    "^(www%.[-%w_%%]+%.%a%a+/%S+)",
-    "%f[%S](www%.[-%w_%%]+%.%a%a+)",
-    "^(www%.[-%w_%%]+%.%a%a+)",
-}
-
 -- Literal pre-check so the regex pass is skipped entirely for messages with no
 -- URL-like substring (the overwhelming majority).
 local function ContainsURL(text)
@@ -296,18 +287,45 @@ local function _GetUrlSubstitution()
     if not _urlSubstitution then
         local eg = CUI.CLUDES_GREEN or { r = 0.05, g = 0.82, b = 0.61 }
         local hex = CludesUI.HexColor(eg.r, eg.g, eg.b)
-        _urlSubstitution = hex .. "|H" .. addonName .. "url:%1|h[%1]|h|r"
+        _urlSubstitution = hex .. "|H" .. addonName .. "url:%s|h[%s]|h|r"
     end
     return _urlSubstitution
 end
 
+local CLOSERS = { [")"] = "%(", ["]"] = "%[", ["}"] = "{", [">"] = "<" }
+
+-- The address without the sentence around it: trailing punctuation goes, and
+-- so does a closing bracket the address never opened.
+local function TrimURL(url)
+    while true do
+        local last = url:sub(-1)
+        local opener = CLOSERS[last]
+        if opener then
+            local _, opened = url:gsub(opener, "")
+            local _, closed = url:gsub("%" .. last, "")
+            if closed <= opened then return url end
+        elseif not last:find("^[%.,;:!%?'\"]") then
+            return url
+        end
+        url = url:sub(1, -2)
+    end
+end
+
+-- One word of the message: nil leaves it as typed.
+local function WrapWord(word)
+    local lead, rest = word:match("^([%(%[{<'\"]*)(.*)$")
+    local url = rest:match("^%a[%w+.-]+://%S+")
+        or rest:match("^www%.[-%w_%%]+%.%a%a+/%S+")
+        or rest:match("^www%.[-%w_%%]+%.%a%a+")
+    if not url then return nil end
+    local trimmed = TrimURL(url)
+    if trimmed:find("://$") then return nil end
+    return lead .. _GetUrlSubstitution():format(trimmed, trimmed) .. rest:sub(#trimmed + 1)
+end
+
 local function WrapURLs(text)
     if not text then return text end
-    local sub = _GetUrlSubstitution()
-    for _, p in ipairs(URL_PATTERNS) do
-        text = text:gsub(p, sub)
-    end
-    return text
+    return (text:gsub("%S+", WrapWord))
 end
 
 local urlBackdrop, urlPopup

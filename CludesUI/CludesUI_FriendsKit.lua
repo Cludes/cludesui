@@ -1454,12 +1454,21 @@ end
 local acceptWatcher, autoAcceptSettings
 local autoAcceptHidePopup = false
 
-local function AutoAcceptOnEvent(self, evt, _, _, _, _, _, _, inviterGUID)
+-- The inviter's GUID in PARTY_INVITE_REQUEST's arguments. Retail 12.1.7 put
+-- isCrossShard in front of it, so it is eighth there and seventh before.
+local function InviterGUID(...)
+    local seventh, eighth = select(7, ...)
+    if type(seventh) == "string" then return seventh end
+    return type(eighth) == "string" and eighth or nil
+end
+
+local function AutoAcceptOnEvent(self, evt, ...)
     if evt == "PARTY_INVITE_REQUEST" then
         local friendPane = autoAcceptSettings and autoAcceptSettings()
         if not friendPane or friendPane.enabled == false or not friendPane.autoAcceptFriendInvites then
             return
         end
+        local inviterGUID = InviterGUID(...)
         if not inviterGUID or inviterGUID == "" or IsInGroup() then return end
         local friended = false
         if C_BattleNet and C_BattleNet.GetGameAccountInfoByGUID then

@@ -26,8 +26,9 @@ if CludesUI and CludesUI.IS_FOREVER then return end -- retail only: WoW Forever'
 --     Hide calls.
 --   - Its placement follows two hooksecurefunc post-hooks, installed on the
 --     first enable and returning at once while off: MailFrameTab_OnClick (the
---     tab switches, Reply's included) and InboxFrame_Update (which every close
---     of the letter window runs, from OpenMailFrame_OnHide).
+--     tab switches, Reply's included) and the inbox's update (which every
+--     close of the letter window runs): InboxFrame:Update since 12.1.5,
+--     InboxFrame_Update before it.
 --   - A click only calls SendMailNameEditBox:SetText. The box's OnTextChanged
 --     runs in our execution, and for a name Blizzard's handler writes no Lua
 --     state (AutoCompleteEditBox_OnTextChanged acts on typed text or an empty
@@ -241,11 +242,7 @@ local function RowEnter(self)
     end
     CUI.ShowWidgetTooltip(
         self,
-        text
-            .. "\n"
-            .. CUI.COLOR_CODES.DIM
-            .. CludesUI.L("Click to mail, right-click for options.")
-            .. "|r",
+        text .. "\n" .. CUI.COLOR_CODES.DIM .. CludesUI.L("Click to mail, right-click for options.") .. "|r",
         { anchor = "right", justify = "LEFT" }
     )
 end
@@ -593,12 +590,17 @@ local function OnInboxUpdate()
 end
 
 local function HookMail()
-    if hooked or type(_G.MailFrameTab_OnClick) ~= "function" or type(_G.InboxFrame_Update) ~= "function" then
-        return
-    end
+    if hooked or type(_G.MailFrameTab_OnClick) ~= "function" then return end
+    local inbox = _G.InboxFrame
+    local asMethod = inbox and type(inbox.Update) == "function"
+    if not asMethod and type(_G.InboxFrame_Update) ~= "function" then return end
     hooked = true
     hooksecurefunc("MailFrameTab_OnClick", OnTab)
-    hooksecurefunc("InboxFrame_Update", OnInboxUpdate)
+    if asMethod then
+        hooksecurefunc(inbox, "Update", OnInboxUpdate)
+    else
+        hooksecurefunc("InboxFrame_Update", OnInboxUpdate)
+    end
 end
 
 local function Install()

@@ -39,9 +39,19 @@ function mod.SplitNames(text)
     return result
 end
 
+-- The group member of this name (its unit and full name), or nil. A name
+-- without a realm means your own realm, as an invite would.
+local function Member(name)
+    local key = mod.NameKey(name)
+    for idx = 1, GetNumGroupMembers() do
+        local unitToken = IsInRaid() and ("raid" .. idx) or (idx == 1 and "player" or ("party" .. (idx - 1)))
+        local full = mod.GroupName(unitToken)
+        if full and mod.NameKey(full) == key then return unitToken, full end
+    end
+end
+
 local function InGroup(name)
-    local short = name:match("^([^%-]+)") or name
-    return UnitInParty(short) or UnitInRaid(short) or UnitIsUnit(short, "player")
+    return Member(name) ~= nil or mod.NameKey(name) == mod.NameKey(UnitName("player"))
 end
 
 local pending = {}
@@ -90,11 +100,12 @@ function mod.PromoteList(quiet)
     end
     local num = 0
     for _, name in ipairs(mod.SplitNames(Settings().promote)) do
-        local short = name:match("^([^%-]+)") or name
-        if UnitInRaid(short) and not UnitIsGroupAssistant(short) and not UnitIsGroupLeader(short) then
-            if not (quiet and promoted[short:lower()]) then
-                promoted[short:lower()] = true
-                pcall(C_PartyInfo.PromoteToAssistant, short)
+        local unitToken, full = Member(name)
+        if unitToken and not UnitIsGroupAssistant(unitToken) and not UnitIsGroupLeader(unitToken) then
+            local key = mod.NameKey(full)
+            if not (quiet and promoted[key]) then
+                promoted[key] = true
+                pcall(C_PartyInfo.PromoteToAssistant, full)
                 num = num + 1
             end
         end
