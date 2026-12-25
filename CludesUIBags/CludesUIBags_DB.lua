@@ -78,6 +78,7 @@ local BAGS_DEFAULTS = {
         bagDesaturateJunkItems = false, -- Junk Item Visuals: gray items and Junk Marker junk, every display
         bagShowJunkCoin = false, -- Junk Item Visuals: the coin badge on junk (Grid and Compact)
         bagQualityBorder = true, -- Quality Item Border, every display
+        bagShowAppearanceMark = false, -- Retail: mark items whose look is not collected
         bagDisplayBindType = false,
         bagBindTypeFontSize = 11,
         bagDisplayMode = "modern", -- "grid" | "list" | "compact" | "modern" (reload to apply)
