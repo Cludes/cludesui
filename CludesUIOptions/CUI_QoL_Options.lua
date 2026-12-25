@@ -1244,14 +1244,8 @@ CUI.AtOptionsLogin(function()
 
             -- Custom swatch (nearest the cog): a click switches to custom
             -- mode first; a second click opens the picker.
-            local fpsSwatch, fpsUpdateSwatch = CUI.BuildColorSwatch(
-                leftRegion,
-                leftRegion:GetFrameLevel() + 5,
-                fpsSwGet,
-                fpsSwSet,
-                true,
-                20
-            )
+            local fpsSwatch, fpsUpdateSwatch =
+                CUI.BuildColorSwatch(leftRegion, leftRegion:GetFrameLevel() + 5, fpsSwGet, fpsSwSet, true, 20)
             do
                 local openPicker = fpsSwatch:GetScript("OnClick")
                 fpsSwatch:SetScript("OnClick", function(self)
@@ -1480,14 +1474,8 @@ CUI.AtOptionsLogin(function()
                 Account().durWarnColor = { r = red, g = green, b = blue }
                 if CUI._applyDurWarn then CUI._applyDurWarn() end
             end
-            local durSwatch, durUpdateSwatch = CUI.BuildColorSwatch(
-                leftRegion,
-                leftRegion:GetFrameLevel() + 5,
-                durSwGet,
-                durSwSet,
-                nil,
-                20
-            )
+            local durSwatch, durUpdateSwatch =
+                CUI.BuildColorSwatch(leftRegion, leftRegion:GetFrameLevel() + 5, durSwGet, durSwSet, nil, 20)
             Pix.Point(durSwatch, "RIGHT", leftRegion._lastInline or leftRegion._control, "LEFT", -8, 0)
             leftRegion._lastInline = durSwatch
 
@@ -1495,9 +1483,7 @@ CUI.AtOptionsLogin(function()
             local durSwBlock = CUI.NewSwatchBlocker(durSwatch)
             durSwBlock:SetScript(
                 "OnEnter",
-                function()
-                    CUI.ShowWidgetTooltip(durSwatch, CUI.DisabledTooltip("Low Durability Warning"))
-                end
+                function() CUI.ShowWidgetTooltip(durSwatch, CUI.DisabledTooltip("Low Durability Warning")) end
             )
             durSwBlock:SetScript("OnLeave", function() CUI.HideWidgetTooltip() end)
 
@@ -1563,9 +1549,7 @@ CUI.AtOptionsLogin(function()
             local eyeBlock = CUI.NewSwatchBlocker(eyeButton)
             eyeBlock:SetScript(
                 "OnEnter",
-                function()
-                    CUI.ShowWidgetTooltip(eyeButton, CUI.DisabledTooltip("Low Durability Warning"))
-                end
+                function() CUI.ShowWidgetTooltip(eyeButton, CUI.DisabledTooltip("Low Durability Warning")) end
             )
             eyeBlock:SetScript("OnLeave", function() CUI.HideWidgetTooltip() end)
 
@@ -1657,8 +1641,7 @@ CUI.AtOptionsLogin(function()
                 "speed",
             }
             local function StatItems()
-                local sequence = CUI._secondaryStatsOrder and CUI._secondaryStatsOrder()
-                    or DEFAULT_STAT_ORDER
+                local sequence = CUI._secondaryStatsOrder and CUI._secondaryStatsOrder() or DEFAULT_STAT_ORDER
                 local itemList = {}
                 for _, settingKey in ipairs(sequence) do
                     itemList[#itemList + 1] = { key = settingKey, label = STAT_LABELS[settingKey] }
@@ -1856,10 +1839,7 @@ CUI.AtOptionsLogin(function()
                                     return 1, 1, 1
                                 end,
                                 setValue = function(red, green, blue)
-                                    CUI.QoLExtrasSet(
-                                        "tertiaryStatsColor",
-                                        { r = red, g = green, b = blue }
-                                    )
+                                    CUI.QoLExtrasSet("tertiaryStatsColor", { r = red, g = green, b = blue })
                                     CUI.QoLExtrasSet("tertiaryStatsColorMode", "custom")
                                     if CUI._applySecondaryStats then CUI._applySecondaryStats() end
                                 end,
@@ -1981,9 +1961,7 @@ CUI.AtOptionsLogin(function()
                 local block = CUI.NewSwatchBlocker(sw)
                 block:SetScript(
                     "OnEnter",
-                    function()
-                        CUI.ShowWidgetTooltip(sw, CUI.DisabledTooltip("Secondary Stat Display"))
-                    end
+                    function() CUI.ShowWidgetTooltip(sw, CUI.DisabledTooltip("Secondary Stat Display")) end
                 )
                 block:SetScript("OnLeave", function() CUI.HideWidgetTooltip() end)
                 ssBlocks[#ssBlocks + 1] = block
@@ -2235,6 +2213,58 @@ CUI.AtOptionsLogin(function()
             resRow, height = W:DualRow(parent, cursorY, resCfg, CUI.BlankRowCfg())
             cursorY = cursorY - height
             BuildResCog(resRow._leftRegion)
+        end
+
+        -- Decline Duels | Decline Pet Duels (Retail; Forever has its own on
+        -- the PvP page).
+        if not CUI.IS_FOREVER then
+            local function Duel(key, text, tooltip)
+                return {
+                    type = "toggle",
+                    text = text,
+                    tooltip = tooltip,
+                    getValue = function() return CludesUIDB and CludesUIDB[key] or false end,
+                    setValue = function(val)
+                        Account()[key] = val
+                        CUI._ApplyDeclineDuels()
+                        CUI:RefreshPage()
+                    end,
+                }
+            end
+            local duelRow
+            duelRow, height = W:DualRow(
+                parent,
+                cursorY,
+                Duel(
+                    "declineDuels",
+                    "Decline Duels",
+                    "Duel requests are turned down for you, and chat says who asked. Friends and guildmates still get the game's prompt unless you change that with the cog."
+                ),
+                Duel(
+                    "declinePetDuels",
+                    "Decline Pet Duels",
+                    "Pet battle duel requests are turned down for you the same way."
+                )
+            )
+            cursorY = cursorY - height
+            if not CUI._prebuilding then
+                CUI.BuildInlineCog(duelRow._leftRegion, {
+                    title = "Decline Duels",
+                    rows = {
+                        {
+                            type = "toggle",
+                            label = "Also Decline Friends and Guild",
+                            get = function() return CludesUIDB and CludesUIDB.declineDuelsFriends or false end,
+                            set = AccountField("declineDuelsFriends"),
+                        },
+                    },
+                    gap = 9,
+                    disabled = function()
+                        return not (CludesUIDB and (CludesUIDB.declineDuels or CludesUIDB.declinePetDuels))
+                    end,
+                    disabledTooltip = "Decline Duels",
+                })
+            end
         end
 
         _, height = W:Spacer(parent, cursorY, 20)
@@ -2568,9 +2598,7 @@ CUI.AtOptionsLogin(function()
                     get = function() return cursorGet("crosshairHpalMelee") == true end,
                     set = function(val)
                         cset("crosshairHpalMelee", val)
-                        if CUI._RefreshCrosshairCutoffRange then
-                            CUI._RefreshCrosshairCutoffRange()
-                        end
+                        if CUI._RefreshCrosshairCutoffRange then CUI._RefreshCrosshairCutoffRange() end
                         applyCrosshair()
                     end,
                 }
@@ -2598,23 +2626,15 @@ CUI.AtOptionsLogin(function()
                 cset("crosshairColor", { r = red, g = green, b = blue, a = a or 1 })
                 if CUI._applyCrosshair then CUI._applyCrosshair() end
             end
-            local chSwatch, chUpdateSwatch = CUI.BuildColorSwatch(
-                leftRegion,
-                leftRegion:GetFrameLevel() + 5,
-                chSwGet,
-                chSwSet,
-                true,
-                20
-            )
+            local chSwatch, chUpdateSwatch =
+                CUI.BuildColorSwatch(leftRegion, leftRegion:GetFrameLevel() + 5, chSwGet, chSwSet, true, 20)
             Pix.Point(chSwatch, "RIGHT", leftRegion._lastInline or leftRegion._control, "LEFT", -8, 0)
             leftRegion._lastInline = chSwatch
 
             local chSwBlock = CUI.NewSwatchBlocker(chSwatch)
             chSwBlock:SetScript(
                 "OnEnter",
-                function()
-                    CUI.ShowWidgetTooltip(chSwatch, CUI.DisabledTooltip("Character Crosshair"))
-                end
+                function() CUI.ShowWidgetTooltip(chSwatch, CUI.DisabledTooltip("Character Crosshair")) end
             )
             chSwBlock:SetScript("OnLeave", function() CUI.HideWidgetTooltip() end)
 
@@ -2644,8 +2664,7 @@ CUI.AtOptionsLogin(function()
             type = "toggle",
             text = "Color Out of Range",
             tooltip = function()
-                local text =
-                    CUI.L("Changes the crosshair color when your current target is out of range.")
+                local text = CUI.L("Changes the crosshair color when your current target is out of range.")
                 if CUI._getCrosshairCutoffRange then
                     local range = CUI._getCrosshairCutoffRange()
                     text = text .. " " .. CUI.Lf("Currently active range cutoff: %1$syd.", range)
@@ -2684,9 +2703,7 @@ CUI.AtOptionsLogin(function()
             local mcBlock = CUI.NewSwatchBlocker(mcSwatch)
             mcBlock:SetScript(
                 "OnEnter",
-                function()
-                    CUI.ShowWidgetTooltip(mcSwatch, CUI.DisabledTooltip("Color Out of Range"))
-                end
+                function() CUI.ShowWidgetTooltip(mcSwatch, CUI.DisabledTooltip("Color Out of Range")) end
             )
             mcBlock:SetScript("OnLeave", function() CUI.HideWidgetTooltip() end)
             CUI.RegisterWidgetRefresh(function()
@@ -2962,9 +2979,7 @@ CUI.AtOptionsLogin(function()
                             get = function() return not CludesUIDB or CludesUIDB.bonusRollOnly ~= false end,
                             set = function(val)
                                 Account().bonusRollOnly = val
-                                if CUI._applyBonusRollConfirmation then
-                                    CUI._applyBonusRollConfirmation()
-                                end
+                                if CUI._applyBonusRollConfirmation then CUI._applyBonusRollConfirmation() end
                             end,
                         },
                     },

@@ -1390,6 +1390,25 @@ CUI.AtOptionsLogin(function()
                 })
                 cursorY = cursorY - height
 
+                -- Uncollected Appearance Mark (Retail)
+                if not CUI.IS_FOREVER then
+                    _, height = W:DualRow(parent, cursorY, {
+                        type = "toggle",
+                        text = "Uncollected Appearance Mark",
+                        tooltip = "Marks bag and bank items whose look you have not collected from any item, if one of your characters can still learn it.",
+                        getValue = function() return saved.profile.bagShowAppearanceMark == true end,
+                        setValue = function(val)
+                            saved.profile.bagShowAppearanceMark = val and true or false
+                            local bags = _G.CUI_Bags
+                            if bags and bags.SyncHeaderIcons then
+                                bags:SyncHeaderIcons()
+                                bags:RefreshInventory()
+                            end
+                        end,
+                    }, CUI.BlankRowCfg())
+                    cursorY = cursorY - height
+                end
+
                 -- Bag Top Bar Icons (+ inline cog: Sort to Bottom) | Gold Tracking and History
                 local iconsRow
                 iconsRow, height = W:DualRow(parent, cursorY, {

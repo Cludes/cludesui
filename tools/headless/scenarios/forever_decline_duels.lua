@@ -40,8 +40,15 @@ C_BattleNet.GetFriendAccountInfo = function() return { gameAccountInfo = { chara
 Duel("on, Battle.net friend", "Bestie")
 DD.Cfg().allowFriends = false
 Duel("friends not allowed, friend", "Pal")
-HARNESS_FIRE_EVENT("ADDON_ACTION_BLOCKED", "CludesUIForeverEssentials", "CancelDuel()")
+HARNESS_FIRE_EVENT("ADDON_ACTION_BLOCKED", "CludesUI", "CancelDuel()")
 OUT:write("== after a block: setting " .. tostring(DD.Get("enabled")) .. " | " .. table.concat(said, " / ") .. string.char(10))
 wipe(said)
 Duel("after the block", "Gankmaster")
+DD.Cfg().enabled = true
+DD.Apply()
+HARNESS_FIRE_EVENT("ADDON_ACTION_BLOCKED", "SomeoneElse", "CancelDuel()")
+OUT:write("== another addon's block: setting " .. tostring(DD.Get("enabled")) .. string.char(10))
+HARNESS_FIRE_EVENT("ADDON_ACTION_BLOCKED", "CludesUIForeverEssentials", "CancelDuel()")
+OUT:write("== our other folder's block: setting " .. tostring(DD.Get("enabled")) .. string.char(10))
+wipe(said)
 CUI.Print = oldPrint

@@ -186,9 +186,17 @@ function mod.FindCoTank()
     -- Prefer pinned tank if set
     local pinned = mod.DB().pinnedTank
     if pinned then
+        -- Typed by hand: any capitals, with or without the realm.
+        local wanted = pinned:lower()
         for idx = 1, total do
             local unitToken = groupType .. idx
-            if UnitExists(unitToken) and UnitName(unitToken) == pinned then return unitToken end
+            local name, realm = UnitName(unitToken)
+            if UnitExists(unitToken) and type(name) == "string" and not mod.IsSecret(name) then
+                name = name:lower()
+                if name == wanted or (realm and name .. "-" .. realm:lower() == wanted) then
+                    return unitToken
+                end
+            end
         end
         -- pinned player not in group; fall through to auto-detect
     end
@@ -397,6 +405,8 @@ local function InitializeFrame()
         widget:RefreshDefensiveLayout()
     end
     manager:SetScript("OnEvent", function(_, evt) OnGroupEvent(evt) end)
+    -- A change of pinned co-tank applies at once, as a roster change would.
+    mod.Reassign = function() OnGroupEvent("GROUP_ROSTER_UPDATE") end
 
     -- Clique support
     _G["ClickCastFrames"] = _G["ClickCastFrames"] or {}

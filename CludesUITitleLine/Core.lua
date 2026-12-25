@@ -310,8 +310,7 @@ function mod.Summary(regionFrame, history, now, you)
                 cfg.afterEnd = cfg.eta and endsAt and cfg.eta > endsAt
                 -- The same crossing against the low and high side of the line's range.
                 local early, late =
-                    mod.Crossing(pts, fit, now, you, pace, -1),
-                    mod.Crossing(pts, fit, now, you, pace, 1)
+                    mod.Crossing(pts, fit, now, you, pace, -1), mod.Crossing(pts, fit, now, you, pace, 1)
                 cfg.etaEarly = early and (now + early * DAY)
                 cfg.etaLate = late and (now + late * DAY)
             end
@@ -601,9 +600,7 @@ local function StoredChar(key, now)
         points[#points + 1] = { t = p[1], score = p[2], gain = p[3], map = p[4], level = p[5] }
     end
     -- Flat from when you last played it to today.
-    if #points == 0 or points[#points].t < now then
-        points[#points + 1] = { t = now, score = c.score }
-    end
+    if #points == 0 or points[#points].t < now then points[#points + 1] = { t = now, score = c.score } end
     local runs = {}
     for _, r in ipairs(c.runs) do
         runs[#runs + 1] =
@@ -763,13 +760,16 @@ function mod.CheckAlerts()
         local key = tier.tier.key
         local above = tier.gap <= 0
         local was = status[key]
-        if was == "below" and above then
+        -- A line hidden on the options page is still followed, so showing it
+        -- again announces nothing old.
+        local shown = not CludesUITitleLineDB.hidden[key]
+        if shown and was == "below" and above then
             Alert(
                 ("%s passed the %s line (%s)."):format(who, tier.tier.label, mod.Fmt(tier.lineNow)),
                 true,
                 true
             )
-        elseif was == "above" and not above then
+        elseif shown and was == "above" and not above then
             Alert(
                 ("The %s line (%s) passed %s: %s to go."):format(
                     tier.tier.label,
@@ -783,7 +783,7 @@ function mod.CheckAlerts()
         end
         status[key] = above and "above" or "below"
 
-        if above and sum.daysLeft and status[key .. ":warned"] ~= today then
+        if shown and above and sum.daysLeft and status[key .. ":warned"] ~= today then
             local d = mod.Overtake(tier.pts, tier.fit, context.now, sum.you, sum.pace, sum.daysLeft)
             if d then
                 status[key .. ":warned"] = today
@@ -924,7 +924,10 @@ local function PrintDebug()
     local first, last = hgt.points[1], hgt.points[#hgt.points - 1]
     if first and last and first.gain then
         mod.Print(
-            ("First scored run %s, latest %s."):format(mod.DateText(first.t, true), mod.DateText(last.t, true))
+            ("First scored run %s, latest %s."):format(
+                mod.DateText(first.t, true),
+                mod.DateText(last.t, true)
+            )
         )
     end
     mod.Print(
@@ -949,7 +952,9 @@ SlashCmdList.TITLELINE = function(msg)
             mod.Graph:ApplyScale()
             mod.Print(("Window scale set to %.2f."):format(num))
         else
-            mod.Print("Usage: /titleline scale <0.7 to 2>, for example /titleline scale 1.2 (the default is 1.15).")
+            mod.Print(
+                "Usage: /titleline scale <0.7 to 2>, for example /titleline scale 1.2 (the default is 1.15)."
+            )
         end
     elseif msg == "alerts" then
         CludesUITitleLineDB.alerts = not CludesUITitleLineDB.alerts

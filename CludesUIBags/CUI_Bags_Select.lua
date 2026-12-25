@@ -603,6 +603,7 @@ do
         else
             CUI_BagsWindow:Hide() -- opened only from Show Bags
         end
+        if mod.SyncAppearanceMark then mod.SyncAppearanceMark() end
         -- Quick Actions (CludesUIBags_QuickActions.lua), off by default
         local quick = mod.SyncQuickActionsIcon(previous, gap)
         if quick then
