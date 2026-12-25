@@ -723,6 +723,66 @@ eventFrame:SetScript("OnEvent", function()
     end)
 end)
 
+-------------------------------------------------------------------------------
+--  Drop Source on Tooltips (off by default): an item's tooltip says which
+--  boss, chest or trash drops it, and in which dungeon or raid, from the
+--  Journal's loot lists.
+-------------------------------------------------------------------------------
+local DS = module.Feature("dropSource", { enabled = false })
+local MOST_SOURCES = 3
+
+-- item ID -> { line, ... }, built the first time a tooltip asks.
+local drops
+local function Drops()
+    if drops then return drops end
+    drops = {}
+    Prepare()
+    for _, dungeon in ipairs(J.dungeons) do
+        for _, wing in ipairs(dungeon.wings or {}) do
+            for _, boss in ipairs(wing.bosses or {}) do
+                for i, id in ipairs(boss.loot or {}) do
+                    local chance = boss.chance and boss.chance[i] or 0
+                    local line
+                    if boss.trash then
+                        line = CUI.Lf("Drops from trash in %s", dungeon.name)
+                    else
+                        line = CUI.Lf("Drops from %1$s, %2$s", boss.name, dungeon.name)
+                    end
+                    if chance > 0 then line = line .. (" (%d%%)"):format(chance) end
+                    local list = drops[id]
+                    if not list then
+                        list = {}
+                        drops[id] = list
+                    end
+                    if list[#list] ~= line then list[#list + 1] = line end
+                end
+            end
+        end
+    end
+    return drops
+end
+
+-- The lines for an item: the first few sources, then how many more.
+local function DropLines(itemID)
+    local list = Drops()[itemID]
+    if not list then return nil end
+    local lines = {}
+    for i = 1, math.min(#list, MOST_SOURCES) do lines[i] = list[i] end
+    if #list > MOST_SOURCES then lines[#lines + 1] = CUI.Lf("and %d more places", #list - MOST_SOURCES) end
+    return lines
+end
+
+if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
+        if not DS.Get("enabled") or not data then return end
+        local id = data.id
+        if type(id) ~= "number" or (issecretvalue and issecretvalue(id)) then return end
+        for _, line in ipairs(DropLines(id) or {}) do tooltip:AddLine(line, 0.6, 0.8, 1) end
+    end)
+end
+
+CUI._DropSource = { Get = DS.Get, Cfg = DS.Cfg, Lines = DropLines }
+
 CUI._Journal = {
     Show = function() module.ShowJournal() end,
     -- Opens on one dungeon, by its JournalData key.
