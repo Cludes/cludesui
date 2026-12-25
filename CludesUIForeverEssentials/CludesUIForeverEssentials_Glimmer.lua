@@ -73,7 +73,7 @@ local Get, Enabled = F.Get, F.Enabled
 
 local SOFT_UNIT = "softinteract"
 local BOBBER_ID = 35591
-local OBJECT_GUID_KIND = "^GameObject%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"
+local OBJECT_GUID_KIND = "^GameObject%-[^-]*%-[^-]*%-[^-]*%-[^-]*%-(%d+)%-"
 local SKILL_LINE_KIND = { ore = 186, herb = 182 }
 local ICON_FOR_SPELL = { herb = 2383, ore = 2580 }
 local SPOT_UNIT = 1000

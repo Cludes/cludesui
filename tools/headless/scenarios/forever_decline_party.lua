@@ -20,7 +20,7 @@ local said = {}
 local oldPrint = CUI.Print
 CUI.Print = function(t) said[#said + 1] = (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 local function Invite(name, guid, label)
-    HARNESS_FIRE_EVENT("PARTY_INVITE_REQUEST", name, false, false, false, true, false, guid)
+    HARNESS_FIRE_EVENT("PARTY_INVITE_REQUEST", name, false, false, false, true, false, false, guid, false)
     OUT:write(("== %s: declined %d, prompts hidden %d%s\n"):format(label, declined, hidden, #said > 0 and (" | " .. table.concat(said, " / ")) or ""))
     wipe(said)
 end
@@ -37,6 +37,12 @@ Invite("Nobody-Forever", nil, "no GUID")
 -- You whispered an LFM poster for an invite: their invite keeps the prompt.
 HARNESS_FIRE_EVENT("CHAT_MSG_WHISPER_INFORM", "inv please", "Leader-Forever")
 Invite("Leader-Forever", "Player-1-L", "someone you whispered")
+-- The older argument order, the GUID seventh.
+HARNESS_FIRE_EVENT("PARTY_INVITE_REQUEST", "Older-Forever", false, false, false, true, false, "Player-1-O")
+OUT:write(("== older order, stranger: declined %d%s\n"):format(declined, #said > 0 and (" | " .. table.concat(said, " / ")) or ""))
+wipe(said)
+HARNESS_FIRE_EVENT("PARTY_INVITE_REQUEST", "OldPal-Forever", false, false, false, true, false, FRIEND)
+OUT:write(("== older order, friend: declined %d\n"):format(declined))
 HARNESS_FIRE_EVENT("ADDON_ACTION_BLOCKED", "CludesUIForeverEssentials", "DeclineGroup()")
 Invite("Spammer2-Forever", "Player-1-T", "blocked (on " .. tostring(DP.Get("enabled")) .. ")")
 DP.Cfg().enabled = nil

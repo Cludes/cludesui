@@ -76,7 +76,8 @@ GL.Apply()
 C_Map.GetBestMapForUnit = function() return 1411 end
 C_Map.GetPlayerMapPosition = function() return { GetXY = function() return 0.4, 0.6 end } end
 GetNumLootItems = function() return 1 end
-GetLootSourceInfo = function() return "GameObject-0-1-2-3-1617-00000FFFFF", 1 end
+-- The second field is a hidden realm ID since the client obfuscates it.
+GetLootSourceInfo = function() return "GameObject-0-x7Qz-2-3-1617-00000FFFFF", 1 end
 HARNESS_FIRE_EVENT("LOOT_READY")
 local n, entry = 0, nil
 for _, e in pairs(GL.Gathered(1411) or {}) do
