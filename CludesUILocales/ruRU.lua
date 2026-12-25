@@ -9623,6 +9623,7 @@ L["No loot recorded for this player in this run."] = "Для этого игро
 L["Blizzard damage meter is off"] = "Счетчик урона Blizzard выключен"
 L["Combat data stayed restricted for this run"] = "Данные боя оставались ограничены весь забег"
 L["Damage meter was reset mid-run, some numbers are low"] = "Счетчик урона сбросили посреди забега, часть чисел занижена"
+L["Counting started mid-run, some numbers are low"] = "Подсчёт начался по ходу прохождения, некоторые цифры занижены"
 L["Run Summary is disabled in Mythic+ Tools."] = "Итоги забега отключены в инструментах М+."
 L["CludesUI Default"] = "По умолчанию CludesUI"
 L["Fritz Quadrata (Cyrillic)"] = "Fritz Quadrata (кириллица)"
