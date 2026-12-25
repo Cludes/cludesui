@@ -72,6 +72,19 @@ local function OnGossip()
     end
 end
 
+-- Whether an offered quest is gray. The greeting window's list says it first
+-- in GetAvailableQuestInfo, the offer page by quest ID; the older functions
+-- are asked on a client that has neither.
+local function RowTrivial(index)
+    if GetAvailableQuestInfo then return (GetAvailableQuestInfo(index)) end
+    return IsAvailableQuestTrivial and IsAvailableQuestTrivial(index)
+end
+local function OfferTrivial()
+    local id = GetQuestID and GetQuestID()
+    if C_QuestLog and C_QuestLog.IsQuestTrivial and id and id ~= 0 then return C_QuestLog.IsQuestTrivial(id) end
+    return QuestIsTrivial and QuestIsTrivial()
+end
+
 -- The older quest greeting window (an NPC with only quests to offer).
 local function OnGreeting()
     if Get("turnIn") then
@@ -82,8 +95,7 @@ local function OnGreeting()
     end
     if Get("accept") then
         for index = 1, GetNumAvailableQuests() do
-            local trivial = IsAvailableQuestTrivial and IsAvailableQuestTrivial(index)
-            if not (Get("skipGrey") and trivial) then return SelectAvailableQuest(index) end
+            if not (Get("skipGrey") and RowTrivial(index)) then return SelectAvailableQuest(index) end
         end
     end
 end
@@ -107,7 +119,7 @@ eventFrame:SetScript("OnEvent", function(_, evt, a1, a2)
     elseif evt == "QUEST_GREETING" then
         OnGreeting()
     elseif evt == "QUEST_DETAIL" then
-        if Get("accept") and not (Get("skipGrey") and QuestIsTrivial and QuestIsTrivial()) then
+        if Get("accept") and not (Get("skipGrey") and OfferTrivial()) then
             AcceptQuest()
         end
     elseif evt == "QUEST_ACCEPT_CONFIRM" then

@@ -72,3 +72,22 @@ box:Update()
 Show("row reused for another quest")
 OUT:write("== colour on a tag: " .. tostring(gossipRows[2].text:match("|cff%x%x%x%x%x%x%[20%]") ~= nil) .. "\n")
 QLV.Cfg().lists = nil
+
+-- The client's real shape: no level by row, only the row's quest ID, and a
+-- greeting window whose rows are tagged when the panel itself shows.
+-- false, not nil: the fake client invents a function for a missing global.
+rawset(_G, "GetAvailableLevel", false)
+rawset(_G, "GetActiveLevel", false)
+rawset(_G, "GetActiveQuestID", function() return 67 end)
+rawset(_G, "GetAvailableQuestInfo", function() return false, 0, false, false, 180 end)
+C_QuestLog.GetQuestDifficultyLevel = function(id) return id == 67 and 20 or 26 end
+local panel = CreateFrame("Frame")
+panel.titleButtonPool = QuestFrameGreetingPanel.titleButtonPool
+rawset(_G, "QuestFrameGreetingPanel", panel)
+greetRows[1].text, greetRows[2].text = "Seasoned Wolf Pelts", "Bounty on Murlocs"
+greetRows[1]._cuiLevelText, greetRows[2]._cuiLevelText = nil, nil
+rawset(_G, "QuestFrameGreetingPanel_OnShow", nil)
+QLV.Cfg().lists = true
+QLV.TagGreeting()
+Show("by quest ID")
+QLV.Cfg().lists = nil
