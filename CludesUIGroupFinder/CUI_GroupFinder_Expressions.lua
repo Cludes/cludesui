@@ -60,7 +60,7 @@ local LUST = { SHAMAN = true, MAGE = true, HUNTER = true, EVOKER = true }
 local BREZ = { DRUID = true, DEATHKNIGHT = true, WARLOCK = true, PALADIN = true }
 
 -------------------------------------------------------------------------------
---  tokens
+--  tokens: t = kind, v = value, s = what was typed (for error messages)
 -------------------------------------------------------------------------------
 local TWO = {
     ["<="] = "<=",
@@ -96,25 +96,25 @@ local function Tokens(source)
             local word = not num and source:match("^[%a_][%w_]*", index)
             local two = source:sub(index, index + 1)
             if num then
-                result[#result + 1] = { t = "num", v = tonumber(num) }
+                result[#result + 1] = { t = "num", v = tonumber(num), s = num }
                 index = index + #num
             elseif word then
                 local lw = word:lower()
                 if KEYWORDS[lw] then
-                    result[#result + 1] = { t = KEYWORDS[lw] }
+                    result[#result + 1] = { t = KEYWORDS[lw], s = word }
                 elseif lw == "true" or lw == "false" then
-                    result[#result + 1] = { t = "num", v = lw == "true" and 1 or 0 }
+                    result[#result + 1] = { t = "num", v = lw == "true" and 1 or 0, s = word }
                 elseif WORDS[lw] then
-                    result[#result + 1] = { t = "var", v = WORDS[lw] }
+                    result[#result + 1] = { t = "var", v = WORDS[lw], s = word }
                 else
                     return nil, CUI.Lf("unknown word: %1$s", word)
                 end
                 index = index + #word
             elseif TWO[two] then
-                result[#result + 1] = { t = TWO[two] }
+                result[#result + 1] = { t = TWO[two], s = two }
                 index = index + 2
             elseif ONE[c] then
-                result[#result + 1] = { t = ONE[c] }
+                result[#result + 1] = { t = ONE[c], s = c }
                 index = index + 1
             else
                 return nil, CUI.Lf('can\'t use "%1$s"', c)
@@ -161,7 +161,7 @@ local function Compile(source)
             if nextTok() == nil or toks[place - 1].t ~= ")" then error(CUI.L("missing )"), 0) end
             return frame
         end
-        error(CUI.Lf('unexpected "%1$s"', tk.t), 0)
+        error(CUI.Lf('unexpected "%1$s"', tk.s), 0)
     end
     local function Unary()
         if peekKind() == "-" then
@@ -245,7 +245,7 @@ local function Compile(source)
 
     local success, frame = pcall(Or)
     if not success then return nil, frame end
-    if place <= #toks then return nil, CUI.Lf('unexpected "%1$s"', toks[place].t) end
+    if place <= #toks then return nil, CUI.Lf('unexpected "%1$s"', toks[place].s) end
     return frame
 end
 
