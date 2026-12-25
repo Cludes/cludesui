@@ -718,7 +718,8 @@ do
                     sold, earned = sold + 1, earned + values[sent[num]]
                 end
             end
-            -- Not sold: the junk kept back (equipment sets, pins, refundable), and a gathered slot still holding its item (a sale
+            -- Not sold: the junk kept back (equipment sets, pins,
+            -- refundable), and a gathered slot still holding its item (a sale
             -- refused or waiting on its confirmation, or the sweep cut short)
             local unsold = keptSet
             for k = 1, #slotList do

@@ -68,6 +68,31 @@ end
 
 local function MyVersion() return (C_AddOns.GetAddOnMetadata("CludesUI", "Version")) or "?" end
 
+-------------------------------------------------------------------------------
+--  Names. A player from another realm is Name-Realm, everywhere: two players
+--  in one raid can share a name.
+-------------------------------------------------------------------------------
+--- A group member's name, with the realm for a player from another one.
+function mod.GroupName(unitToken)
+    local name, realm = UnitName(unitToken)
+    if type(name) ~= "string" or (issecretvalue and issecretvalue(name)) then return nil end
+    if type(realm) == "string" and not (issecretvalue and issecretvalue(realm)) and realm ~= "" then
+        return name .. "-" .. realm
+    end
+    return name
+end
+
+--- The form two names are compared in: lower case, the realm without spaces
+--- or hyphens, and no realm at all for your own.
+function mod.NameKey(name)
+    local first, realm = name:match("^([^%-]+)%-(.+)$")
+    if not first then return name:lower() end
+    realm = realm:gsub("[%s%-]", ""):lower()
+    local own = GetNormalizedRealmName and GetNormalizedRealmName()
+    if own and realm == own:lower() then return first:lower() end
+    return first:lower() .. "-" .. realm
+end
+
 -- Only the group leader or an assistant may hand out notes.
 local function IsLeaderOrAssist(sender)
     if not sender then return false end
@@ -86,16 +111,16 @@ mod.versions = versions
 function mod.VersionCheck()
     if not Channel() then return Say(CUI.L("you are not in a group.")) end
     wipe(versions)
-    versions[UnitName("player")] = MyVersion()
+    versions[mod.NameKey(UnitName("player"))] = MyVersion()
     Send("V?")
     C_Timer.After(4, function()
         local have, missing = {}, {}
         for idx = 1, GetNumGroupMembers() do
             local unitToken = IsInRaid() and ("raid" .. idx)
                 or (idx == 1 and "player" or ("party" .. (idx - 1)))
-            local name = UnitName(unitToken)
-            if type(name) == "string" and not (issecretvalue and issecretvalue(name)) then
-                local val = versions[name]
+            local name = mod.GroupName(unitToken)
+            if name then
+                local val = versions[mod.NameKey(name)]
                 if val then
                     have[#have + 1] = name .. " " .. val
                 else
@@ -129,15 +154,7 @@ function mod.ShareNote(boss, text)
     local noteID = tostring(math.random(10000, 99999))
     local num = math.max(1, math.ceil(#text / PART))
     for idx = 1, num do
-        Send(
-            ("N|%s|%d|%d|%s|%s"):format(
-                noteID,
-                idx,
-                num,
-                boss,
-                text:sub((idx - 1) * PART + 1, idx * PART)
-            )
-        )
+        Send(("N|%s|%d|%d|%s|%s"):format(noteID, idx, num, boss, text:sub((idx - 1) * PART + 1, idx * PART)))
     end
     Say(CUI.Lf("sending the %s reminders to the group (%d message%s).", boss, num, num == 1 and "" or "s"))
 end
@@ -155,9 +172,7 @@ local function OnNotePart(sender, noteID, idx, num, boss, part)
     if record.got >= record.n then
         incoming[key] = nil
         local text = table.concat(record.parts):gsub("||", "|")
-        if mod.ReceiveSharedNote then
-            mod.ReceiveSharedNote(Ambiguate(sender, "none"), record.boss, text)
-        end
+        if mod.ReceiveSharedNote then mod.ReceiveSharedNote(Ambiguate(sender, "none"), record.boss, text) end
     end
 end
 
@@ -196,7 +211,7 @@ widget:SetScript("OnEvent", function(_, _, prefixText, msg, channel, sender)
             mod.ReceiveBreak(seconds, not UnitIsUnit(who, "player") and who or nil)
         end
     elseif msg:sub(1, 2) == "V|" then
-        versions[Ambiguate(sender, "none")] = msg:sub(3, 40)
+        versions[mod.NameKey(sender)] = msg:sub(3, 40)
     elseif msg:sub(1, 2) == "N|" then
         local noteID, idx, num, boss, part = msg:match("^N|(%d+)|(%d+)|(%d+)|([^|]*)|(.*)$")
         idx, num = tonumber(idx), tonumber(num)
