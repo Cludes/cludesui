@@ -26,7 +26,7 @@ local MAX_ROWS = 10
 local ROW_W, ROW_H, GAP = 170, 22, 3
 
 local panel, title, rows = nil, nil, {}
-local pendingTarget -- the name a click is casting on
+local pendingTarget, pendingAt -- the name a click is casting on, and when
 local dirty = false
 local recheckQueued = false -- a cooldown recheck timer is pending
 
@@ -112,7 +112,7 @@ local function Row(i)
     row.label:SetPoint("LEFT", 8, 0)
     row.label:SetPoint("RIGHT", -8, 0)
     row.label:SetJustifyH("LEFT")
-    row:HookScript("PreClick", function(self) pendingTarget = self.who end)
+    row:HookScript("PreClick", function(self) pendingTarget, pendingAt = self.who, GetTime() end)
     rows[i] = row
     return row
 end
@@ -193,7 +193,8 @@ local queued = false
 events:SetScript("OnEvent", function(_, event, unit, _, spellId)
     if event == "UNIT_SPELLCAST_START" then
         if unit ~= "player" or Secret(spellId) or spellId ~= (MyResurrection()) then return end
-        if pendingTarget and Get("announce") and not (C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown()) then
+        -- A click that never cast (out of range, no mana) is not this cast.
+        if pendingTarget and GetTime() - pendingAt < 2 and Get("announce") and not (C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown()) then
             local channel = Channel()
             if channel then C_ChatInfo.SendChatMessage("Resurrecting " .. pendingTarget .. ".", channel) end
         end
@@ -216,7 +217,10 @@ end)
 local function Apply()
     events:UnregisterAllEvents()
     if not Enabled() then
-        if panel and not InCombatLockdown() then panel:Hide() end
+        if panel then
+            -- A secure button's panel hides out of combat only.
+            if InCombatLockdown() then events:RegisterEvent("PLAYER_REGEN_ENABLED") else panel:Hide() end
+        end
         return
     end
     for _, ev in ipairs({ "GROUP_ROSTER_UPDATE", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD",

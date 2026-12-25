@@ -321,6 +321,7 @@ local function EndVisit()
         auction = run.auction,
         wipes = run.wipes,
         cleared = run.cleared and true or nil,
+        pulled = run.pull ~= nil,
         kills = run.kills,
         party = run.party,
         inside = time() - run.start,
@@ -473,6 +474,8 @@ eventFrame:SetScript("OnEvent", function(_, evt, a1, a2, _, _, a5)
         local reload = a1 or a2 -- isInitialLogin, isReloadingUi
         -- A ghost running back from the graveyard is still on the run.
         if InGroupInstance() then
+            -- Taken straight into another instance: the run left behind ends.
+            if visit and visit.map ~= select(8, GetInstanceInfo()) then EndVisit() end
             StartVisit(reload)
         elseif not UnitIsDeadOrGhost("player") then
             EndVisit()

@@ -89,6 +89,8 @@ local function ShowRun(owner, run)
     GameTooltip:AddDoubleLine(run.name or "?", date("%d %b %H:%M", run.start or 0), Kit.Accent())
     if run.cleared then
         GameTooltip:AddLine(CUI.Lf("Cleared in %s.", Clock(run.seconds)), P.green[1], P.green[2], P.green[3])
+    elseif run.pulled == false then
+        GameTooltip:AddLine(CUI.Lf("Not cleared. %s inside.", Clock(run.seconds)), P.muted[1], P.muted[2], P.muted[3])
     else
         GameTooltip:AddLine(CUI.Lf("Not cleared. %s from the first pull.", Clock(run.seconds)), P.muted[1], P.muted[2], P.muted[3])
     end

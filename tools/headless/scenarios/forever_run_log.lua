@@ -60,5 +60,11 @@ G.Show = function() end
 local second = found[2] and found[2].row
 if second then second:GetScript("OnEnter")(second) end
 OUT:write("== hover: " .. table.concat(tip, " / ") .. "\n")
+local third = found[1] and found[1].row
+if third then
+    third.run.pulled = false
+    third:GetScript("OnEnter")(third)
+    OUT:write("== hover, never pulled: " .. tostring(tip[2]) .. "\n")
+end
 G.SetOwner, G.AddLine, G.AddDoubleLine, G.Show = unpack(saved)
 CUI.Print = oldPrint
