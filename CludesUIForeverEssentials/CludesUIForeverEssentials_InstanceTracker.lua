@@ -502,9 +502,11 @@ eventFrame:SetScript("OnEvent", function(_, evt, a1, a2, _, _, a5)
             visit.items = visit.items + 1
             -- Rare and better (blue, purple, orange by the link's own color,
             -- read before the item is cached): kept for the summary.
-            local hex = a1:match("|c%x%x(%x%x%x%x%x%x)|Hitem:")
-            local link = a1:match("|c%x+|Hitem:.-|h.-|h|r")
-            if hex and link and NOTABLE[hex:lower()] and #visit.loot < MAX_LOOT then
+            local link = a1:match("|c[^|]*|Hitem:.-|h.-|h|r")
+            local hex = link and link:match("^|c%x%x(%x%x%x%x%x%x)|H")
+            local named = link and tonumber(link:match("^|cnIQ(%d+):"))
+            local notable = (hex and NOTABLE[hex:lower()]) or (named and named >= 3 and named <= 5)
+            if notable and #visit.loot < MAX_LOOT then
                 visit.loot[#visit.loot + 1] = link
             end
             -- What it sells for at a vendor, times the stack ("[Linen Cloth]x3").

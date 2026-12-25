@@ -24,7 +24,7 @@ local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue
 
 -- Adverts space out and swap letters to slip past filters: "w w w . g 0 l d".
 local function Squash(text)
-    return (text:lower():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("0", "o"):gsub("[%s%p]", ""))
+    return (text:lower():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[^:|]*:", ""):gsub("|r", ""):gsub("0", "o"):gsub("[%s%p]", ""))
 end
 
 local function NamesSite(text, squashed)

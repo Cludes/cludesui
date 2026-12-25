@@ -26,6 +26,11 @@ Loot("Healz receives loot: " .. Link("9d9d9d", "Broken Fang") .. ".", "Healz")
 Loot("Healz has selected Need for: " .. Link("0070dd", "Rolled Blue"), "Healz")
 Loot("Need Roll - 47 for " .. Link("0070dd", "Rolled Blue") .. " by Healz", "Healz")
 Loot("Healz won: " .. Link("0070dd", "Rolled Blue"), "Healz")
+-- The other colour form a link can come in: a named quality colour.
+local function Named(quality, name) return "|cnIQ" .. quality .. ":|Hitem:1::::::::60:::::|h[" .. name .. "]|h|r" end
+Loot("You receive loot: " .. Named(4, "Named Epic") .. ".")
+Loot("Healz receives loot: " .. Named(2, "Named Green") .. "x2.", "Healz")
+Loot("Healz receives loot: " .. Named(1, "Named White") .. ".", "Healz")
 grouped = false
 Loot("You receive loot: " .. Link("0070dd", "Solo Blue") .. ".")
 local out = {}

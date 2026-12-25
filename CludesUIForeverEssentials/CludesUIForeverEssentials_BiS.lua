@@ -242,7 +242,7 @@ eventFrame:SetScript("OnEvent", function(_, evt, a1)
         end
     elseif evt == "CHAT_MSG_LOOT" then
         if type(a1) == "string" and not Secret(a1) then
-            local itemLink = a1:match("|c%x+|Hitem:.-|h.-|h|r")
+            local itemLink = a1:match("|c[^|]*|Hitem:.-|h.-|h|r")
             if itemLink then Announce(itemLink) end
         end
     elseif Refresh then

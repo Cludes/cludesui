@@ -68,6 +68,7 @@ local function PlainText(text, max)
             :gsub("|T.-|t", "")
             :gsub("|A.-|a", "")
             :gsub("|c%x%x%x%x%x%x%x%x", "")
+            :gsub("|cn[^:|]*:", "")
             :gsub("|r", "")
             :gsub("|n", " ")
     end
