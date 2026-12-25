@@ -50,11 +50,14 @@ function mod.NoteFor(bossName)
     local key = Clean(bossName)
     if shared[key] then return shared[key].text, shared[key].from end
     if shared.any then return shared.any.text, shared.any.from end
+    -- The boss's own note wins over an "any" note, wherever each sits.
+    local anyText
     for _, num in ipairs(Settings().notes) do
         local b = Clean(num.boss)
-        if b == key or b == "any" then return num.text, nil end
+        if b == key then return num.text, nil end
+        if b == "any" then anyText = anyText or num.text end
     end
-    return nil
+    return anyText
 end
 
 -------------------------------------------------------------------------------
@@ -238,7 +241,8 @@ function mod.ReceiveSharedNote(from, boss, text)
     shared[Clean(boss)] = { from = from, text = text }
     local entries, skipped = Parser.Parse(text, SpellName)
     CUI.Print(
-        CUI.Lf("|cff4cc9f0Raid Lead:|r %s sent reminders for %s (%d line%s%s).", 
+        CUI.Lf(
+            "|cff4cc9f0Raid Lead:|r %s sent reminders for %s (%d line%s%s).",
             from,
             boss,
             #entries,

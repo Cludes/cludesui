@@ -54,9 +54,13 @@ local function InGroup(name)
     return Member(name) ~= nil or mod.NameKey(name) == mod.NameKey(UnitName("player"))
 end
 
-local pending = {}
+-- Names still waiting for room. They are dropped with the group, and after a
+-- few minutes, so a later group is never sent an old roster's invites.
+local pending, pendingUntil = {}, 0
+local PENDING_SECONDS = 180
 
 local function InviteSome()
+    if GetTime() > pendingUntil then wipe(pending) end
     if #pending == 0 then return end
     if
         IsInGroup()
@@ -82,6 +86,7 @@ function mod.InviteList()
         return Say(CUI.L("only the leader or an assistant can invite."))
     end
     wipe(pending)
+    pendingUntil = GetTime() + PENDING_SECONDS
     for _, name in ipairs(mod.SplitNames(Settings().list)) do
         if not InGroup(name) then pending[#pending + 1] = name end
     end
@@ -101,6 +106,8 @@ function mod.PromoteList(quiet)
     local num = 0
     for _, name in ipairs(mod.SplitNames(Settings().promote)) do
         local unitToken, full = Member(name)
+        -- Someone who left is promoted again when they come back.
+        if not unitToken then promoted[mod.NameKey(name)] = nil end
         if unitToken and not UnitIsGroupAssistant(unitToken) and not UnitIsGroupLeader(unitToken) then
             local key = mod.NameKey(full)
             if not (quiet and promoted[key]) then
@@ -117,7 +124,13 @@ end
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("GROUP_ROSTER_UPDATE")
-events:SetScript("OnEvent", function()
+events:RegisterEvent("GROUP_LEFT")
+events:SetScript("OnEvent", function(_, evt)
+    if evt == "GROUP_LEFT" then
+        wipe(pending)
+        wipe(promoted)
+        return
+    end
     if #pending > 0 then C_Timer.After(0.5, InviteSome) end
     if Settings().autoPromote then C_Timer.After(1, function() mod.PromoteList(true) end) end
 end)
