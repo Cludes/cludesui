@@ -649,13 +649,15 @@ do
             if not (special and special[bagId]) then
                 for slotBtn = 1, C_Container.GetContainerNumSlots(bagId) or 0 do
                     local details = C_Container.GetContainerItemInfo(bagId, slotBtn)
+                    -- No sell price: nothing to sell, and nothing to report
+                    -- at every merchant.
                     if
                         details
                         and details.itemID
+                        and not details.hasNoValue
                         and CUI_CategoryManager:IsJunk(details.itemID, details.quality)
                     then
-                        local keep = details.hasNoValue
-                            or setGear[bagId * 1000 + slotBtn]
+                        local keep = setGear[bagId * 1000 + slotBtn]
                             or (isPinned and IsItemPinned(isPinned, details.hyperlink, details.itemID))
                         if not keep then
                             local p = C_Container.GetContainerItemPurchaseInfo(bagId, slotBtn, false)
@@ -716,8 +718,7 @@ do
                     sold, earned = sold + 1, earned + values[sent[num]]
                 end
             end
-            -- Not sold: the junk kept back (no sell price, equipment sets, pins,
-            -- refundable), and a gathered slot still holding its item (a sale
+            -- Not sold: the junk kept back (equipment sets, pins, refundable), and a gathered slot still holding its item (a sale
             -- refused or waiting on its confirmation, or the sweep cut short)
             local unsold = keptSet
             for k = 1, #slotList do
