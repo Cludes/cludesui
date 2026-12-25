@@ -31,6 +31,7 @@ for id = 1, 6 do
     local shown = false
     local texture = { SetAtlas = function() end, SetSize = function() end, SetPoint = function() end }
     texture.SetShown = function(_, v) shown = v end
+    texture.Hide = function() shown = false end
     local button = { _textOverlay = { CreateTexture = function() return texture end } }
     paint(button, {
         bag = 0,
