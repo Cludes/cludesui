@@ -5,7 +5,7 @@ ns.Data = {
 	levels = { { 2, 1240 }, { 3, 1360 }, { 4, 1480 }, { 5, 1720 }, { 6, 1840 }, { 7, 2080 }, { 8, 2200 }, { 9, 2320 }, { 10, 2560 }, { 11, 2680 }, { 12, 2920 }, { 13, 3040 }, { 14, 3160 }, { 15, 3280 }, { 16, 3400 }, { 17, 3520 }, { 18, 3640 }, { 19, 3760 }, { 20, 3880 }, { 21, 4000 }, { 22, 4120 }, { 23, 4240 }, { 24, 4360 }, { 25, 4480 }, { 26, 4600 }, { 27, 4720 }, { 28, 4840 }, { 29, 4960 } },
 	regions = {
 		us = {
-			startsAt = 1787065200, endsAt = 1799766000, endsEstimated = true, updatedAt = 1798117540,
+			startsAt = 1787065200, endsAt = 1803394800, endsEstimated = true, updatedAt = 1798117540,
 			lines = {
 				p999 = {
 					{ 1787096174, 2661.77 },
@@ -272,7 +272,7 @@ ns.Data = {
 			},
 		},
 		eu = {
-			startsAt = 1787112000, endsAt = 1799812800, endsEstimated = true, updatedAt = 1798117540,
+			startsAt = 1787112000, endsAt = 1803441600, endsEstimated = true, updatedAt = 1798117540,
 			lines = {
 				p999 = {
 					{ 1787147813, 2735.37 },
@@ -537,7 +537,7 @@ ns.Data = {
 			},
 		},
 		kr = {
-			startsAt = 1787180400, endsAt = 1799881200, endsEstimated = true, updatedAt = 1798117540,
+			startsAt = 1787180400, endsAt = 1803510000, endsEstimated = true, updatedAt = 1798117540,
 			lines = {
 				p999 = {
 					{ 1787267008, 2737.88 },
@@ -800,7 +800,7 @@ ns.Data = {
 			},
 		},
 		tw = {
-			startsAt = 1787180400, endsAt = 1799881200, endsEstimated = true, updatedAt = 1798117540,
+			startsAt = 1787180400, endsAt = 1803510000, endsEstimated = true, updatedAt = 1798117540,
 			lines = {
 				p999 = {
 					{ 1787267008, 2821.37 },
@@ -1063,7 +1063,7 @@ ns.Data = {
 			},
 		},
 		cn = {
-			startsAt = 1787180400, endsAt = 1799881200, endsEstimated = true, updatedAt = 1798117540,
+			startsAt = 1787180400, endsAt = 1803510000, endsEstimated = true, updatedAt = 1798117540,
 			lines = {
 				p999 = {
 					{ 1787267008, 2900.01 },

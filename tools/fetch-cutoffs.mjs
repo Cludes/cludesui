@@ -49,24 +49,31 @@ async function rio(path) {
 
 const epoch = (iso) => Math.round(Date.parse(iso) / 1000);
 
-// The current main season, and the one before it (whose length stands in for
-// the current season's until Blizzard announces an end date).
+// The current main season, the one before it (whose length stands in for the
+// current season's until an end date is known) and the next one, which
+// Raider.IO lists, without cutoffs, weeks before it starts.
 async function seasons() {
   const data = await rio(`/mythic-plus/static-data?expansion_id=${EXPANSION_ID}`);
   const mains = data.seasons
     .filter((s) => s.is_main_season)
     .sort((a, b) => Date.parse(b.starts.us) - Date.parse(a.starts.us));
-  if (!mains[0]) throw new Error('No main season in static-data');
-  return { season: mains[0], previous: mains[1] };
+  const now = mains.findIndex((s) => Date.parse(s.starts.us) <= Date.now());
+  if (now < 0) throw new Error('No main season in static-data');
+  return { season: mains[now], previous: mains[now + 1], next: mains[now - 1] };
 }
 
 // Raider.IO fills an unannounced end with a far-future placeholder (2030).
 const PLACEHOLDER_AFTER = Date.parse('2029-01-01T00:00:00Z');
 
-function seasonEnd(season, previous, region) {
+function seasonEnd(season, previous, next, region) {
   const end = season.ends?.[region];
   if (end && Date.parse(end) < PLACEHOLDER_AFTER) {
     return { endsAt: epoch(end), endsEstimated: false };
+  }
+  // A season runs until the next one; Raider.IO's date for that is not Blizzard's word.
+  const nextStart = next?.starts?.[region];
+  if (nextStart && Date.parse(nextStart) < PLACEHOLDER_AFTER) {
+    return { endsAt: epoch(nextStart), endsEstimated: true };
   }
   if (!previous?.ends?.[region]) return { endsAt: null, endsEstimated: true };
   const length = epoch(previous.ends[region]) - epoch(previous.starts[region]);
@@ -83,7 +90,7 @@ function series(graph, tier) {
 }
 
 async function main() {
-  const { season, previous } = await seasons();
+  const { season, previous, next } = await seasons();
   const regions = {};
   let levels = null;
 
@@ -101,7 +108,7 @@ async function main() {
       .sort((a, b) => a[0] - b[0]);
     regions[region] = {
       startsAt: epoch(season.starts[region]),
-      ...seasonEnd(season, previous, region),
+      ...seasonEnd(season, previous, next, region),
       updatedAt: epoch(cutoffs.updatedAt),
       lines,
     };
