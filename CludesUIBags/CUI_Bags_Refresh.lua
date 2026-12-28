@@ -569,7 +569,9 @@ local function FinishRefresh(curY, gridContentW, sidebarW, bagUsed, bagTotal, re
     if CUI_Bags.Header and CUI_Bags.Header.itemCount then
         -- Optional capacity formats count physical slots, not filtered items.
         local format = BP().bagSlotCountFormat
-        local separate = not CludesUI.IS_FOREVER and BP().bagSeparateReagentSlots == true
+        -- WoW Forever has no option for it: the reagent bag always gets its own
+        -- line, so full main bags never read as having room.
+        local separate = CludesUI.IS_FOREVER or BP().bagSeparateReagentSlots == true
         local countLabel
         if
             not separate
