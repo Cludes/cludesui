@@ -38,6 +38,7 @@ local F = module.Feature("pvp", {
     enabled = false,
     sound = true,
     stealthWarn = true,
+    targetWarn = false,
     kosWarn = true,
     kosGuildWarn = true,
     share = true,
@@ -62,6 +63,7 @@ local SPY_VERSION = "1.3.8"
 local SCAN = 1
 local CAST_DEDUP = 1
 local TARGETING_WINDOW = 6
+local TARGET_ALERT_GAP = 10
 local HOUR = 3600
 local PURGE_DAYS = 90
 local SKULL = -1
@@ -381,9 +383,17 @@ local function SeedPlates()
     end
 end
 
+-- An enemy with you targeted; a warning when one starts (again after
+-- TARGET_ALERT_GAP seconds without, so one fight warns once).
 local function NoteTargetingMe(unit, name)
     local ok, same = pcall(UnitIsUnit, unit .. "target", "player")
-    if ok and R(same) then targetingMe[name] = GetTime() end
+    if not (ok and R(same)) then return end
+    local now = GetTime()
+    local prev = targetingMe[name]
+    targetingMe[name] = now
+    if Get("targetWarn") and (not prev or now - prev > TARGET_ALERT_GAP) then
+        Warn(Label(name) .. " is targeting you!", 1, 0.3, 0.3, true)
+    end
 end
 
 local function Tick()

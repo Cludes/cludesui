@@ -127,6 +127,18 @@ function _G._CUI_BuildForeverPvPPage(_, parent, yOffset)
         parent,
         cursorY,
         Tog(
+            "targetWarn",
+            "Warn When an Enemy Targets You",
+            "A warning on screen and an alarm when an enemy player you can see targets you. Once per enemy until they have stopped for 10 seconds. Nameplates show the most enemies.",
+            Off
+        ),
+        { type = "label", text = "" }
+    )
+    cursorY = cursorY - height
+    _, height = W:DualRow(
+        parent,
+        cursorY,
+        Tog(
             "kosWarn",
             "Warn on Kill on Sight",
             "A warning on screen when someone on your Kill on Sight list is spotted.",
