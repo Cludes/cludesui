@@ -239,7 +239,14 @@ local function Clicker()
     return clicker
 end
 
+-- Out of combat only: the secure click button sits inside the panel, so the
+-- game blocks resizing it in combat. Apply runs again when combat ends.
 local function Layout()
+    if InCombatLockdown() then
+        pending = true
+        eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+        return
+    end
     local width, barHeight = Get("width"), Get("barHeight")
     holder:SetSize(PanelSize())
     bar:ClearAllPoints()

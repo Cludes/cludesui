@@ -142,6 +142,30 @@ end
 c.debuffPosition = nil
 CT.Apply()
 
+-- The position restore after a loading screen, still in combat: the click
+-- button makes the panel protected,
+-- so nothing may resize it until combat ends.
+do
+    local holder = _G.CludesUICoTank
+    local blocked = 0
+    local realSetSize = holder.SetSize
+    holder.SetSize = function(self, ...)
+        if combat and _G.CludesUICoTankClick then blocked = blocked + 1 end
+        return realSetSize(self, ...)
+    end
+    combat = true
+    c.width = 220
+    HARNESS_FIRE_EVENT("PLAYER_ENTERING_WORLD")
+    HARNESS_ADVANCE(2)
+    OUT:write("== position restore in combat: resized while protected=" .. blocked .. "\n")
+    combat = false
+    HARNESS_FIRE_EVENT("PLAYER_REGEN_ENABLED")
+    OUT:write("== after combat width=" .. tostring(holder:GetWidth()) .. "\n")
+    holder.SetSize = realSetSize
+    c.width = nil
+    CT.Apply()
+end
+
 -- No debuff row; then the panel off.
 c.debuffMax = 0
 CT.Apply()
