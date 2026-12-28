@@ -905,6 +905,37 @@ function _G._CUI_BuildForeverDungeonsPage(_, parent, yOffset)
     end
 
     ---------------------------------------------------------------------------
+    --  UNDERMINE REALS
+    ---------------------------------------------------------------------------
+    local RR = CUI._RealReminder
+    if RR then
+        local function rrOff() return not RR.Get("enabled") end
+        _, height = W:Spacer(parent, cursorY, 20)
+        cursorY = cursorY - height
+        _, height = W:SectionHeader(parent, "UNDERMINE REALS", cursorY)
+        cursorY = cursorY - height
+        _, height = W:DualRow(parent, cursorY, {
+            type = "toggle",
+            text = "Undermine Real Reminder",
+            tooltip = "At level 60, after a boss kill in Blackrock Depths, Blackrock Spire, Dire Maul, Scholomance or Stratholme, a warning to loot the boss if no Tarnished Undermine Real reaches your bags within 30 seconds. Bosses drop one on their first kill of the day, so a boss you already killed today is skipped.",
+            getValue = function() return not rrOff() end,
+            setValue = function(val)
+                RR.Cfg().enabled = val and true or false
+                RR.Apply()
+            end,
+        }, {
+            type = "toggle",
+            text = "Reminder Sound",
+            disabled = rrOff,
+            disabledTooltip = "Undermine Real Reminder",
+            tooltip = "Plays the raid warning sound with the reminder.",
+            getValue = function() return RR.Get("sound") end,
+            setValue = function(val) RR.Cfg().sound = val and true or false end,
+        })
+        cursorY = cursorY - height
+    end
+
+    ---------------------------------------------------------------------------
     --  LFM BOARD
     ---------------------------------------------------------------------------
     local LB = CUI._LFMBoard
